@@ -10,7 +10,8 @@ WORKDIR /app
 COPY app/package.json app/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY app/ ./
-RUN npm run build:web
+RUN npm run build:web \
+ && find dist-web -type f \( -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.wasm' -o -name '*.data' -o -name '*.svg' \) -size +1k -exec gzip -9 -k {} \;
 
 FROM nginx:stable-alpine AS runtime
 # standart konfiguratsiya o‘rniga o‘zimizniki

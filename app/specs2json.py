@@ -1,7 +1,8 @@
 """specs.txt -> src/runner/specs.json"""
 import re, json, pathlib
 root = pathlib.Path(__file__).parent
-s = (root / 'specs.txt').read_text(encoding='utf-8')
+# specs.txt (1–2-tomlar) + specs-t3.txt, … — har tom o‘z faylida
+s = '\n'.join(f.read_text(encoding='utf-8') for f in [root / 'specs.txt', *sorted(root.glob('specs-*.txt'))])
 specs = {}
 for b in re.split(r'^=== ', s, flags=re.M)[1:]:
     head, *secs = re.split(r'^--- ', b, flags=re.M)
@@ -24,5 +25,14 @@ for b in re.split(r'^=== ', s, flags=re.M)[1:]:
         else:
             sp[name.strip()] = body.strip('\n') if name.strip() == 'note' else body
     specs[sid] = sp
+
+# umumiy bo‘laklar: '=== @nom' bloki (--- body), ishlatilishi: alohida qatorda '@include nom'
+snips = {k[1:]: v.get('body', '') for k, v in specs.items() if k.startswith('@')}
+specs = {k: v for k, v in specs.items() if not k.startswith('@')}
+inc = re.compile(r'^@include\s+([\w-]+)\s*$', re.M)
+for sp in specs.values():
+    for k, v in list(sp.items()):
+        if isinstance(v, str) and '@include' in v:
+            sp[k] = inc.sub(lambda m: snips[m.group(1)].rstrip('\n'), v)
 (root / 'src' / 'runner' / 'specs.json').write_text(json.dumps(specs, ensure_ascii=False, indent=0), encoding='utf-8')
 print(len(specs), 'specs:', ' '.join(specs))

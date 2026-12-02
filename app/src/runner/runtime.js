@@ -448,6 +448,47 @@
       unmount: function () { app.unmount(); el.remove() },
     })
   }
+  /* ---------- PostgreSQL ko‘prigi: db.query() → host → PGlite worker (node-postgres’ga o‘xshash) ---------- */
+  var dbSeq = 0, dbWait = {}
+  window.addEventListener('message', function (e) {
+    var d = e.data
+    if (e.source !== parent || !d || d.type !== 'dbres' || d.rid !== RID) return
+    var w = dbWait[d.id]
+    if (!w) return
+    delete dbWait[d.id]
+    if (d.ok) return w.res(d.result)
+    var err = new Error((d.error && d.error.message) || 'Baza xatosi')
+    err.name = 'DatabaseError'
+    ;['code', 'detail', 'hint', 'constraint', 'table', 'column'].forEach(function (k) { if (d.error && d.error[k] != null) err[k] = d.error[k] })
+    w.rej(err)
+  })
+  function dbCall(op, sql, params) {
+    if (typeof sql !== 'string') return Promise.reject(new TypeError('db.' + op + '(): birinchi argument SQL matni bo‘lishi kerak'))
+    if (params != null && !Array.isArray(params)) return Promise.reject(new TypeError('db.query(): parametrlar massiv bo‘lishi kerak — [$1, $2, …]'))
+    return new Promise(function (res, rej) {
+      var id = ++dbSeq
+      dbWait[id] = { res: res, rej: rej }
+      try { post({ type: 'db', id: id, op: op, sql: sql, params: params || [] }) } catch (e) { delete dbWait[id]; rej(new TypeError('Parametrni bazaga yuborib bo‘lmaydi: ' + e.message)) }
+    })
+  }
+  window.db = {
+    query: function (sql, params) { return dbCall('query', sql, params) },
+    exec: function (sql) { return dbCall('exec', sql) },
+    transaction: async function (fn) {
+      await dbCall('query', 'BEGIN')
+      try { var r = await fn(window.db); await dbCall('query', 'COMMIT'); return r } catch (e) { try { await dbCall('query', 'ROLLBACK') } catch (_) { /* */ } throw e }
+    },
+  }
+
+  // testlar uchun: so‘rov aynan shu SQLSTATE bilan rad etilishi kerak (23505, 23514, …)
+  window.expectSqlError = async function (sql, code, params) {
+    var err = null
+    try { await window.db.query(sql, params) } catch (e) { err = e }
+    if (!err) throw AssertionError('Baza bu so‘rovni rad etishi kerak edi (' + code + '), lekin qabul qildi: ' + sql)
+    if (code && err.code !== code) throw AssertionError('Kutilgan xato kodi ' + code + ', olindi ' + (err.code || '—') + ': ' + err.message)
+    return err
+  }
+
   window.__realST = realST
   window.__mod = function (name) { var m = (window.__mods || {})[name]; if (!m) throw new Error("Sandbox’da '" + name + "' moduli yo‘q"); return m }
   window.__post = post

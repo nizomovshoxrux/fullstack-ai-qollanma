@@ -56,6 +56,7 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 .z-teal .ch-k{color:var(--teal)}
 .z-navy .ch-k{color:var(--head)}
 .z-coral .ch-k{color:var(--coral)}
+.z-amber .ch-k{color:var(--amber)}
 .ch-h h1{font-family:var(--display);font-size:clamp(32px,4.4vw,46px);line-height:1.06;letter-spacing:-.022em;color:var(--head);margin:8px 0 6px;font-weight:800}
 .ch-en{margin:0 0 14px;color:var(--muted);font-size:15px}
 .ch-lead{font-size:18px;line-height:1.55;color:var(--ink);margin:0 0 16px;max-width:68ch}
@@ -122,6 +123,7 @@ td code,th code{font-size:.84em;white-space:nowrap}
 .d-zb{fill:var(--blue-bg);stroke:none}
 .d-zt{fill:var(--teal-bg);stroke:none}
 .d-zc{fill:var(--coral-bg);stroke:none}
+.d-za{fill:var(--amber-bg);stroke:none}
 .d-t{fill:var(--ink)}
 .d-h{fill:var(--head)}
 .d-m{fill:var(--muted)}

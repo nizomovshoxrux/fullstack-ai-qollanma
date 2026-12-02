@@ -21,7 +21,13 @@ export default defineConfig(({ mode }) => ({
     { find: /^@lib\/dompurify(?=\?|$)/, replacement: nm('dompurify/dist/purify.min.js') },
     { find: /^@lib\/tailwind(?=\?|$)/, replacement: nm('@tailwindcss/browser/dist/index.global.js') },
     { find: /^@lib\/compiler-sfc(?=\?|$)/, replacement: nm('@vue/compiler-sfc/dist/compiler-sfc.esm-browser.js') },
+    // PostgreSQL 19 (PGlite) fayllari — worker ularni o‘zi yuklaydi (3-tom SQL mashqlari)
+    { find: /^@lib\/pglite-wasm(?=\?|$)/, replacement: nm('@electric-sql/pglite/dist/pglite.wasm') },
+    { find: /^@lib\/pglite-initdb(?=\?|$)/, replacement: nm('@electric-sql/pglite/dist/initdb.wasm') },
+    { find: /^@lib\/pglite-data(?=\?|$)/, replacement: nm('@electric-sql/pglite/dist/pglite.data') },
   ] },
+  optimizeDeps: { exclude: ['@electric-sql/pglite'] },
+  worker: { format: 'es' },
   define: { __VUE_OPTIONS_API__: true, __VUE_PROD_DEVTOOLS__: false, __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false },
   build: {
     outDir: 'dist',

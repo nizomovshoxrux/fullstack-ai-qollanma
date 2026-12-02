@@ -31,6 +31,11 @@ page = f'''<title>Frontend qo‘llanma</title>
 files = {}
 for f in sorted((DIST / 'assets').glob('*.js')):
     files['assets/' + f.name] = str(f)
+# PostgreSQL (PGlite) — worker o‘zi yuklaydi; turini aniq beramiz
+MIME = {'.wasm': 'application/wasm', '.data': 'application/octet-stream', '.gz': 'application/gzip'}
+for f in sorted((DIST / 'assets').iterdir()):
+    if f.suffix in MIME:
+        files['assets/' + f.name] = {'from': str(f), 'contentType': MIME[f.suffix]}
 for cj in sorted((ROOT.parent / 'app' / 'public').glob('content*.json')):
     files[cj.name] = str(cj)
 (OUT / 'files.json').write_text(json.dumps(files, indent=1))
@@ -38,6 +43,6 @@ for cj in sorted((ROOT.parent / 'app' / 'public').glob('content*.json')):
 T = OUT / 'test'
 if T.exists(): shutil.rmtree(T)
 (T / 'assets').mkdir(parents=True)
-for k, v in files.items(): shutil.copy(v, T / k)
+for k, v in files.items(): shutil.copy(v['from'] if isinstance(v, dict) else v, T / k)
 (T / 'index.html').write_text('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>')
-print('page', len(page) // 1024, 'KB; files', len(files), sum(pathlib.Path(v).stat().st_size for v in files.values()) // 1024, 'KB')
+print('page', len(page) // 1024, 'KB; files', len(files), sum(pathlib.Path(v['from'] if isinstance(v, dict) else v).stat().st_size for v in files.values()) // 1024, 'KB')

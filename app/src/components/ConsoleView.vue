@@ -15,14 +15,27 @@ watch(() => props.events.length, () => nextTick(() => { if (box.value) box.value
         <span class="con-t"><template v-for="(p, j) in e.parts" :key="j"><span :class="'k-' + p.k">{{ p.s }}</span>{{ j < e.parts.length - 1 ? ' ' : '' }}</template></span>
       </div>
       <div v-else-if="e.type === 'error'" class="con-row lv-error">
-        <span class="con-gl" aria-hidden="true">×</span><span class="con-t">{{ e.message }}</span>
+        <span class="con-gl" aria-hidden="true">×</span><span class="con-t">{{ e.message }}<span v-if="e.hint" class="con-hint">{{ e.hint }}</span></span>
+      </div>
+      <div v-else-if="e.type === 'table'" class="con-tbl">
+        <div class="con-tbl-h"><span v-if="e.line" class="con-ln">{{ e.line }}-qator</span><b>{{ e.title || 'Natija' }}</b><span>{{ e.count }} qator</span></div>
+        <div class="con-tbl-w" tabindex="0" :aria-label="'Natija jadvali, ' + e.count + ' qator'">
+          <table>
+            <thead><tr><th v-for="(c, j) in e.cols" :key="j">{{ c }}</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, k) in e.rows" :key="k"><td v-for="(v, j) in r" :key="j" :class="{ nil: v === null }">{{ v === null ? 'NULL' : v }}</td></tr>
+              <tr v-if="!e.rows.length"><td :colspan="e.cols.length || 1" class="nil">(0 qator)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-if="e.more" class="con-tbl-m">… yana {{ e.more }} qator ko‘rsatilmadi</p>
       </div>
       <div v-else-if="e.type === 'test'" class="con-row con-test" :class="e.ok ? 'is-ok' : 'is-no'">
         <span class="con-ti" aria-hidden="true"><Icon :name="e.ok ? 'check' : 'x'" :size="13" :stroke="3" /></span>
         <span class="con-t"><b>{{ e.name }}</b><span v-if="!e.ok" class="con-err">{{ e.error }}</span></span>
         <span v-if="e.ok && e.ms != null" class="con-ms">{{ e.ms }} ms</span>
       </div>
-      <div v-else-if="e.type === 'note'" class="con-row con-note"><span class="con-t">{{ e.text }}</span></div>
+      <div v-else-if="e.type === 'note'" class="con-row con-note"><span class="con-t"><span v-if="e.line" class="con-ln">{{ e.line }}-qator</span>{{ e.text }}</span></div>
     </template>
     <div v-if="running" class="con-row con-run"><span class="spin" aria-hidden="true"></span><span class="con-t">Bajarilmoqda…</span></div>
   </div>

@@ -94,6 +94,42 @@ function hlCss(s) {
     (all, c, prop, colon, num) => c ? `<span class="c1">${c}</span>` : prop ? `<span class="na">${prop}</span>${colon}` : `<span class="m">${num}</span>`)
 }
 
+
+/* ---------- SQL (PostgreSQL) ---------- */
+const SQL_KW = new Set(('select from where and or not in is null as on join inner left right full outer cross lateral using natural group by having order asc desc nulls first last limit offset fetch next rows only ' +
+  'insert into values default update set delete returning truncate merge matched then when else end case distinct all any some exists between like ilike similar ' +
+  'create table alter drop add column constraint primary key foreign references unique check index concurrently if replace view materialized schema sequence type enum extension function procedure trigger language ' +
+  'begin commit rollback savepoint release transaction isolation level read committed repeatable serializable for share skip locked nowait start ' +
+  'with recursive union intersect except over partition window range unbounded preceding following current row filter within ' +
+  'grant revoke to role policy enable disable row security owner cascade restrict no action generated always identity stored ' +
+  'explain analyze verbose costs buffers format vacuum repack cluster do conflict nothing ignore respect cast collate tablespace include ' +
+  'true false asc deferrable initially deferred immediate temp temporary unlogged comment is of only').split(' '))
+const SQL_TYPES = new Set(('int integer bigint smallint serial bigserial numeric decimal real double precision float text varchar char character varying boolean bool ' +
+  'date time timestamp timestamptz interval uuid json jsonb bytea inet cidr citext tsvector tsquery int4 int8 int2 float8 money xml point daterange tstzrange int4range zone without').split(' '))
+const SQL_RE = /(--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:''|[^'])*'?|\$\$[\s\S]*?(?:\$\$|$))|("(?:""|[^"])*"?)|(\$\d+|\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w$]*)(\s*\()?|(::|[^\sA-Za-z_\d'"$]+)/g
+export function hlSql(src) {
+  let out = '', last = 0, m
+  SQL_RE.lastIndex = 0
+  while ((m = SQL_RE.exec(src))) {
+    if (m.index > last) out += esc(src.slice(last, m.index))
+    if (m[1]) out += span('c1', m[1])
+    else if (m[2]) out += span('s1', m[2])
+    else if (m[3]) out += span('nv', m[3])
+    else if (m[4]) out += span('m', m[4])
+    else if (m[5]) {
+      const w = m[5], lw = w.toLowerCase()
+      if (SQL_KW.has(lw)) out += span('k', w)
+      else if (SQL_TYPES.has(lw)) out += span('kt', w)
+      else if (m[6]) out += span('nf', w)
+      else out += esc(w)
+      if (m[6]) out += esc(m[6])
+    } else if (m[7]) out += span('o', m[7])
+    last = SQL_RE.lastIndex
+    if (m[0] === '') SQL_RE.lastIndex++
+  }
+  return out + esc(src.slice(last))
+}
+
 export function highlight(src, lang) {
-  return lang === 'vue' ? hlVue(src) : hlJs(src)
+  return lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : hlJs(src)
 }

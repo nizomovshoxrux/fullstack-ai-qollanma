@@ -1,5 +1,6 @@
 /* Runner host: builds a sandboxed iframe, sends code, collects messages. */
 import runtimeSrc from './runtime.js?raw'
+import { pgCall, pgState, toTable, explainPgError } from './pg.js'
 
 let seq = 0
 let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
@@ -212,7 +213,7 @@ input,select,textarea{border:1px solid ${ln};border-radius:8px;padding:6px 9px;b
 </head><body><div id="app"></div><div id="__tests" aria-hidden="true"></div>
 <script>window.__RID__=${rid};</script>
 <script>${runtimeSrc}</script>
-<script>(function(){var go=function(e){if(e.source!==parent||!e.data||e.data.type!=='exec'||e.data.rid!==${rid})return;removeEventListener('message',go);e.data.scripts.forEach(function(src){var s=document.createElement('script');s.textContent=src;document.body.appendChild(s)})};addEventListener('message',go)})()</script>
+<script>(function(){var go=function(e){if(e.source!==parent||!e.data||e.data.type!=='exec'||e.data.rid!==${rid})return;removeEventListener('message',go);window.__data=e.data.data||null;e.data.scripts.forEach(function(src){var s=document.createElement('script');s.textContent=src;document.body.appendChild(s)})};addEventListener('message',go)})()</script>
 </body></html>`
 }
 
@@ -242,6 +243,7 @@ export function run(opts) {
     const d = e.data
     if (!d || d.rid !== rid) return
     if (d.type === 'ready') { ready(); return }
+    if (d.type === 'db') { dbBridge(d); return }
     if (d.type === 'error' && d.line && userOffset) {
       const l = d.line - userOffset
       if (l > 0 && l <= userLines) d.message += ` (${l}-qator)`
@@ -251,11 +253,20 @@ export function run(opts) {
   }
 
   let scripts = null
+  const data = {}
+  const useDb = opts.lang === 'sql' || !!opts.db
   let readyTimer = null
+  // sandbox’dagi db.query()/db.exec() → PostgreSQL worker → javob iframe’ga
+  const dbBridge = d => {
+    const reply = r => { if (iframe && iframe.contentWindow && !finished) iframe.contentWindow.postMessage({ type: 'dbres', rid, id: d.id, ok: r.ok, result: r.result, error: r.error }, '*') }
+    if (!useDb) { reply({ ok: false, error: { message: 'Bu mashqda baza yo‘q' } }); return }
+    pgCall(d.op === 'exec' ? 'exec' : 'query', { sql: d.sql, params: d.params }, 8000)
+      .then(reply, e => reply({ ok: false, error: { message: e.message } }))
+  }
   const ready = () => {
     clearTimeout(readyTimer)
     if (strategy === 'broken') strategy = 'sandbox'
-    iframe.contentWindow.postMessage({ type: 'exec', rid, scripts }, '*')
+    iframe.contentWindow.postMessage({ type: 'exec', rid, scripts, data }, '*')
     timer = setTimeout(() => {
       emit({ type: 'error', message: 'Kod 15 soniyada tugamadi — to‘xtatildi.' })
       finish({ status: 'timeout' })
@@ -292,7 +303,30 @@ export function run(opts) {
     mount()
   })()
 
+  async function prepareDb(o) {
+    if (pgState.state !== 'ready') emit({ type: 'note', text: 'PostgreSQL 19 ishga tushirilmoqda… (birinchi marta ~5 MB yuklanadi)' })
+    let res
+    try {
+      res = await pgCall('run', { schema: o.schema || '', sql: o.lang === 'sql' ? o.code || '' : '' }, 8000)
+    } catch (e) {
+      throw new Error(e.timeout ? e.message : 'PostgreSQL ishga tushmadi: ' + e.message)
+    }
+    if (res.schemaError) throw new Error('Mashqning tayyor sxemasida xato: ' + res.schemaError.message)
+    if (o.lang === 'sql') {
+      for (const r of res.results) {
+        if (r.error) { const x = explainPgError(r.error); emit({ type: 'error', message: x.text, hint: x.hint, sql: true }) }
+        else if (r.fields.length) emit(toTable(r))
+        else emit({ type: 'note', text: `${r.command || 'OK'}${r.rowCount ? ' — ' + r.rowCount + ' qator' : ''}`, line: r.line })
+      }
+      if (!res.results.length) emit({ type: 'note', text: 'SQL bo‘sh — bajariladigan buyruq yo‘q.' })
+      if (res.rolledBack) emit({ type: 'log', level: 'warn', parts: [{ k: 'str', s: 'Tugallanmagan tranzaksiya qoldi — ROLLBACK qilindi (COMMIT unutildimi?)' }] })
+    }
+    data.results = res.results.filter(r => !r.error).map(r => ({ sql: r.sql, line: r.line, command: r.command, fields: r.fields.map(f => f.name), rows: r.rows, rowCount: r.rowCount }))
+    data.sqlError = (res.results.find(r => r.error) || {}).error || null
+  }
+
   async function build(o) {
+    if (useDb) await prepareDb(o)
     const libs = new Set(o.libs || [])
     if (o.lang === 'vue') libs.add('vue')
     const list = []
@@ -315,7 +349,15 @@ export function run(opts) {
       : ''
     let user = o.code || ''
     let filesJs = ''
-    if (o.lang === 'vue') {
+    if (o.lang === 'sql') {
+      user = ''
+      list.push(`window.results = (window.__data && window.__data.results) || [];
+window.sqlError = window.__data && window.__data.sqlError;
+window.result = window.results.filter(function (r) { return r.fields.length }).pop() || new Proxy({}, { get: function (_, k) {
+  if (['rows', 'fields', 'rowCount', 'command'].indexOf(k) === -1) return undefined
+  throw new Error(window.sqlError ? 'SQL xato bilan tugadi — avval konsoldagi xatoni tuzating' : 'So‘rov jadval qaytarmadi (SELECT yoki … RETURNING kerak)')
+} });`)
+    } else if (o.lang === 'vue') {
       const { files, css } = await compileVue(user)
       if (css.trim()) list.push(`(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s)})()`)
       filesJs = 'const __files = window.__files = {};\n' + files.map(f => `__files.${f.name} = (function(){\n${f.js}\nreturn __sfc__ })();\n__files.${f.name}.name = __files.${f.name}.name || ${JSON.stringify(f.name)};\n`).join('')

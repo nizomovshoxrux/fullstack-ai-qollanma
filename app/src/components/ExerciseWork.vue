@@ -8,11 +8,13 @@ import { P, award, markAuto, markRevealed, countRun, xpFor } from '../lib/store.
 import { highlight } from '../lib/highlight.js'
 import { isDark } from '../lib/theme.js'
 import { loadDraft as readDraft, saveDraft, pullDraft } from '../lib/drafts.js'
+import { pgWarm, pgState } from '../runner/pg.js'
 
 const props = defineProps({ id: String, spec: Object })
 const emit = defineEmits(['solved'])
 const spec = props.spec
-const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC' }
+const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19' }
+const usesDb = spec.lang === 'sql' || spec.db === 'yes'
 
 const loadDraft = () => readDraft(props.id)
 const code = ref(spec.mode === 'predict' ? '' : (loadDraft() ?? spec.starter))
@@ -26,6 +28,8 @@ watch([code, guess], () => {
 })
 // boshqa qurilmada yozilgan yangiroq kod bo‘lsa — olib kelamiz (foydalanuvchi hali yozmagan bo‘lsa)
 onMounted(() => {
+  // bazani oldindan yuklab qo‘yamiz — birinchi ishga tushirish tez bo‘lsin
+  if (usesDb) pgWarm().catch(() => {})
   pullDraft(props.id).then(c => {
     if (c == null || touched) return
     remote = true
@@ -48,6 +52,7 @@ const rec = computed(() => P.ex[props.id] || {})
 const done = computed(() => rec.value.s === 'done')
 const hasPreview = computed(() => !!spec.preview)
 const helperCode = computed(() => spec.prelude || spec.globals || '')
+const schemaCode = computed(() => spec.schema || '')
 const testsCode = computed(() => spec.mode === 'code' ? spec.tests : '')
 
 async function run() {
@@ -105,6 +110,7 @@ function reset() {
 }
 const testsHtml = computed(() => highlight(testsCode.value || '', 'js'))
 const helperHtml = computed(() => highlight(helperCode.value, 'js'))
+const schemaHtml = computed(() => highlight(schemaCode.value, 'sql'))
 const segs = computed(() => (result.value && result.value.tests ? result.value.tests : []))
 onBeforeUnmount(() => { if (current) current.dispose() })
 </script>
@@ -113,6 +119,10 @@ onBeforeUnmount(() => { if (current) current.dispose() })
   <section class="wk" :class="['wk-' + spec.mode, { 'is-solved': done }]" aria-label="Amaliy mashq">
     <div v-if="spec.note" class="wk-note"><span class="wk-note-k">Talab</span><div v-html="spec.note"></div></div>
 
+    <details v-if="schemaCode" class="wk-help">
+      <summary><Icon name="database" :size="15" /> Tayyor jadvallar va ma’lumotlar (har ishga tushirishda qaytadan yaratiladi)</summary>
+      <pre class="code wk-pre"><code v-html="schemaHtml"></code></pre>
+    </details>
     <details v-if="helperCode" class="wk-help">
       <summary><Icon name="code" :size="15" /> Tayyor kod (sandbox’da e’lon qilingan)</summary>
       <pre class="code wk-pre"><code v-html="helperHtml"></code></pre>
@@ -144,7 +154,9 @@ onBeforeUnmount(() => { if (current) current.dispose() })
     <template v-else>
       <div class="wk-bar">
         <span class="wk-lang">{{ LANG[spec.lang] }}</span>
-        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : 'Kodni yozing va ishga tushiring' }}</span>
+        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : 'Kodni yozing va ishga tushiring' }}</span>
+        <span v-if="usesDb" class="wk-pg" :class="'pg-' + pgState.state" :title="pgState.version ? 'PostgreSQL ' + pgState.version + ' brauzerda (PGlite)' : 'PostgreSQL brauzerda (PGlite)'">
+          <span class="dot" aria-hidden="true"></span>{{ pgState.state === 'ready' ? 'Baza tayyor' : pgState.state === 'loading' ? 'Baza yuklanmoqda…' : pgState.state === 'error' ? 'Baza xatosi' : 'Baza' }}</span>
         <button v-if="testsCode" class="lnk" type="button" :aria-expanded="showTests" @click="showTests = !showTests"><Icon name="flask" :size="14" /> {{ showTests ? 'Testlarni yashirish' : 'Testlarni ko‘rish' }}</button>
       </div>
       <Transition name="fold"><pre v-if="showTests" class="code wk-pre wk-tsrc"><code v-html="testsHtml"></code></pre></Transition>
