@@ -8,7 +8,7 @@ let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
 /* ---------- source transforms ---------- */
 
 // import { a as b, c } from 'vue'  ->  const { a: b, c } = Vue
-export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer']
+export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis']
 export function rewriteModules(code, { files = [], used } = {}) {
   const errors = []
   code = code.replace(/^[ \t]*import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"];?[ \t]*$/gm, (all, what, from) => {
@@ -195,6 +195,7 @@ const libLoaders = {
   tailwind: () => import('@lib/tailwind?raw'),
   backend: () => import('./backend.js?raw'),
   zod: () => import('./vendor/zod.iife.js?raw'),
+  redis: () => import('./redis-mock.js?raw'),
 }
 const libCache = {}
 async function lib(name) {
@@ -335,7 +336,8 @@ export function run(opts) {
     rewriteModules(probe, { used })
     if (/from\s+['"](express|supertest|node:|events|process|crypto|timers|path)/.test(probe) || /\b(express\(|request\(app|process\.(env|nextTick|on|exit)|EventEmitter|setImmediate|Buffer\.)/.test(probe)) libs.add('backend')
     if (used.has('zod') || /\bz\.(object|string|number|enum|array|coerce|boolean|infer)\b/.test(probe)) libs.add('zod')
-    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod']) {
+    if (used.has('redis') || /\bcreateClient\(/.test(probe)) libs.add('redis')
+    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))

@@ -2251,3 +2251,553 @@ BEGIN
 END $$;
 
 CALL backfill_org(700);
+
+=== @rc
+--- body
+import { createClient } from 'redis'
+
+const redis = createClient({ url: 'redis://localhost:6379' })
+redis.on('error', err => console.error('redis:', err))
+await redis.connect()
+
+=== t3:7.1
+mode: code
+lang: js
+--- note
+<code>getTask(id)</code>: avval <code>task:{id}</code> (JSON), bo‘lmasa <code>loadTask(id)</code> va keshga <b>60 s</b> TTL bilan; <code>null</code> keshlanmaydi.
+--- starter
+@include rc
+// sekin “baza” — har chaqiruv loads ni oshiradi
+const DB = { 1: { id: 1, title: 'Login ekrani' }, 2: { id: 2, title: 'Push xabarlar' } }
+let loads = 0
+async function loadTask(id) {
+  loads++
+  return DB[id] ? { ...DB[id] } : null
+}
+
+async function getTask(id) {
+  return loadTask(id)          // TODO: avval kesh
+}
+
+console.log(await getTask(1), await getTask(1), 'bazaga murojaat:', loads)
+--- tests
+test('ikkinchi chaqiruv keshdan — bazaga bir marta', async () => {
+  await redis.flushAll(); loads = 0
+  expect(await getTask(1)).toEqual({ id: 1, title: 'Login ekrani' })
+  expect(await getTask(1)).toEqual({ id: 1, title: 'Login ekrani' })
+  expect(loads).toBe(1)
+})
+test('kalit task:{id}, qiymat JSON, TTL 60 s', async () => {
+  await redis.flushAll()
+  await getTask(2)
+  expect(JSON.parse(await redis.get('task:2'))).toEqual({ id: 2, title: 'Push xabarlar' })
+  const ttl = await redis.ttl('task:2')
+  expect(ttl).toBeGreaterThan(55)
+  expect(ttl).toBeLessThanOrEqual(60)
+})
+test('TTL tugagach qayta yuklaydi', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll(); loads = 0
+    await getTask(1)
+    vi.advanceTimersByTime(61_000)
+    await getTask(1)
+    expect(loads).toBe(2)
+  } finally { vi.useRealTimers() }
+})
+test('yo‘q vazifa — null va keshlanmaydi', async () => {
+  await redis.flushAll()
+  expect(await getTask(99)).toBe(null)
+  expect(await redis.exists('task:99')).toBe(0)
+})
+--- solution
+@include rc
+const DB = { 1: { id: 1, title: 'Login ekrani' }, 2: { id: 2, title: 'Push xabarlar' } }
+let loads = 0
+async function loadTask(id) {
+  loads++
+  return DB[id] ? { ...DB[id] } : null
+}
+
+async function getTask(id) {
+  const key = `task:${id}`
+  const hit = await redis.get(key)
+  if (hit) return JSON.parse(hit)
+  const task = await loadTask(id)
+  if (task) await redis.set(key, JSON.stringify(task), { EX: 60 })
+  return task
+}
+
+console.log(await getTask(1), await getTask(1), 'bazaga murojaat:', loads)
+
+=== t3:7.2
+mode: code
+lang: js
+--- note
+<code>renameTask(id, title)</code>: avval <code>saveTitle</code> (baza), keyin <code>task:{id}</code> ni o‘chirish. Keyingi <code>getTask</code> yangi sarlavhani qaytarsin.
+--- starter
+@include rc
+const DB = { 1: { id: 1, title: 'Login ekrani' } }
+const writes = []
+async function saveTitle(id, title) {
+  // test uchun: yozish paytida kesh hali bormidi?
+  writes.push({ id, cachedAtSave: await redis.exists(`task:${id}`) })
+  DB[id] = { ...DB[id], title }
+}
+async function getTask(id) {
+  const hit = await redis.get(`task:${id}`)
+  if (hit) return JSON.parse(hit)
+  const task = DB[id] ? { ...DB[id] } : null
+  if (task) await redis.set(`task:${id}`, JSON.stringify(task), { EX: 60 })
+  return task
+}
+
+async function renameTask(id, title) {
+  await saveTitle(id, title)
+  // TODO: kesh
+}
+
+await getTask(1)
+await renameTask(1, 'Login ekrani v2')
+console.log(await getTask(1))
+--- tests
+test('o‘zgarishdan keyin yangi sarlavha', async () => {
+  await redis.flushAll()
+  await getTask(1)
+  await renameTask(1, 'Kirish sahifasi')
+  expect((await getTask(1)).title).toBe('Kirish sahifasi')
+})
+test('kesh kaliti o‘chirilgan', async () => {
+  await redis.flushAll()
+  await getTask(1)
+  await renameTask(1, 'Yana bir nom')
+  expect(await redis.exists('task:1')).toBe(0)
+})
+test('tartib: avval baza, keyin kesh', async () => {
+  await redis.flushAll()
+  await getTask(1)
+  await renameTask(1, 'Tartib')
+  expect(writes[writes.length - 1].cachedAtSave).toBe(1)
+})
+--- solution
+@include rc
+const DB = { 1: { id: 1, title: 'Login ekrani' } }
+const writes = []
+async function saveTitle(id, title) {
+  writes.push({ id, cachedAtSave: await redis.exists(`task:${id}`) })
+  DB[id] = { ...DB[id], title }
+}
+async function getTask(id) {
+  const hit = await redis.get(`task:${id}`)
+  if (hit) return JSON.parse(hit)
+  const task = DB[id] ? { ...DB[id] } : null
+  if (task) await redis.set(`task:${id}`, JSON.stringify(task), { EX: 60 })
+  return task
+}
+
+async function renameTask(id, title) {
+  await saveTitle(id, title)
+  await redis.del(`task:${id}`)
+}
+
+await getTask(1)
+await renameTask(1, 'Login ekrani v2')
+console.log(await getTask(1))
+
+=== t3:7.3
+mode: code
+lang: js
+--- note
+<code>allow(userId, limit = 5, windowSec = 60)</code> — belgilangan oyna: kalit <code>rl:{userId}:{oyna}</code>, <code>INCR</code> va <code>EXPIRE</code> bitta <code>multi()</code> da.
+--- starter
+@include rc
+async function allow(userId, limit = 5, windowSec = 60) {
+  const n = await redis.incr(`rl:${userId}`)
+  return n <= limit
+}
+
+const res = []
+for (let i = 0; i < 7; i++) res.push(await allow('demo'))
+console.log(res)
+--- tests
+test('oynada 5 ta ruxsat, 6-si rad', async () => {
+  await redis.flushAll()
+  const r = []
+  for (let i = 0; i < 6; i++) r.push(await allow('u1'))
+  expect(r).toEqual([true, true, true, true, true, false])
+})
+test('foydalanuvchilar mustaqil', async () => {
+  await redis.flushAll()
+  for (let i = 0; i < 5; i++) await allow('u1')
+  expect(await allow('u2')).toBe(true)
+  expect(await allow('u1')).toBe(false)
+})
+test('yangi oynada yana ruxsat', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll()
+    for (let i = 0; i < 6; i++) await allow('u3')
+    expect(await allow('u3')).toBe(false)
+    vi.advanceTimersByTime(60_000)
+    expect(await allow('u3')).toBe(true)
+  } finally { vi.useRealTimers() }
+})
+test('hamma rl:* kalitlarda TTL bor (≤ 60 s)', async () => {
+  await redis.flushAll()
+  await allow('u4'); await allow('u5', 2, 10)
+  const keys = await redis.keys('rl:*')
+  expect(keys.length).toBe(2)
+  for (const k of keys) {
+    const t = await redis.ttl(k)
+    expect(t).toBeGreaterThan(0)
+    expect(t).toBeLessThanOrEqual(60)
+  }
+})
+--- solution
+@include rc
+async function allow(userId, limit = 5, windowSec = 60) {
+  const win = Math.floor(Date.now() / (windowSec * 1000))
+  const key = `rl:${userId}:${win}`
+  const [count] = await redis.multi().incr(key).expire(key, windowSec).exec()
+  return count <= limit
+}
+
+const res = []
+for (let i = 0; i < 7; i++) res.push(await allow('demo'))
+console.log(res)
+
+=== t3:7.4
+mode: code
+lang: js
+--- note
+<code>allowSliding(userId, limit = 3, windowMs = 10000)</code> — siljuvchi oyna: <code>ZSET</code> <code>rls:{userId}</code>, bal — vaqt; eskilar <code>zRemRangeByScore</code>, sanash <code>zCard</code>; rad etilgan so‘rov qo‘shilmaydi; kalitda TTL.
+--- starter
+@include rc
+async function allowSliding(userId, limit = 3, windowMs = 10000) {
+  const key = `rls:${userId}`
+  await redis.zAdd(key, { score: Date.now(), value: String(Date.now()) })
+  return (await redis.zCard(key)) <= limit
+}
+
+const res = []
+for (let i = 0; i < 5; i++) res.push(await allowSliding('demo'))
+console.log(res)
+--- tests
+test('3 ta ruxsat, 4-si rad (bir millisekundda ham)', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll()
+    const r = []
+    for (let i = 0; i < 4; i++) r.push(await allowSliding('a'))
+    expect(r).toEqual([true, true, true, false])
+  } finally { vi.useRealTimers() }
+})
+test('oyna siljiydi: eski so‘rov chiqib ketadi', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll()
+    expect(await allowSliding('b')).toBe(true)          // t = 0
+    vi.advanceTimersByTime(6000)
+    expect(await allowSliding('b')).toBe(true)          // t = 6 s
+    expect(await allowSliding('b')).toBe(true)
+    expect(await allowSliding('b')).toBe(false)
+    vi.advanceTimersByTime(4500)                        // t = 10,5 s: birinchisi chiqdi
+    expect(await allowSliding('b')).toBe(true)
+    expect(await allowSliding('b')).toBe(false)
+  } finally { vi.useRealTimers() }
+})
+test('rad etilganlar hisobga qo‘shilmaydi', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll()
+    for (let i = 0; i < 3; i++) await allowSliding('c')  // t = 0
+    vi.advanceTimersByTime(5000)
+    for (let i = 0; i < 5; i++) expect(await allowSliding('c')).toBe(false)
+    vi.advanceTimersByTime(5500)                         // t = 10,5 s
+    expect(await allowSliding('c')).toBe(true)
+  } finally { vi.useRealTimers() }
+})
+test('kalitda TTL bor', async () => {
+  await redis.flushAll()
+  await allowSliding('d')
+  const t = await redis.pTTL('rls:d')
+  expect(t).toBeGreaterThan(0)
+  expect(t).toBeLessThanOrEqual(10000)
+})
+--- solution
+@include rc
+async function allowSliding(userId, limit = 3, windowMs = 10000) {
+  const key = `rls:${userId}`
+  const now = Date.now()
+  const [, count] = await redis.multi()
+    .zRemRangeByScore(key, 0, now - windowMs)
+    .zCard(key)
+    .exec()
+  if (count >= limit) return false
+  await redis.multi()
+    .zAdd(key, { score: now, value: `${now}-${Math.random()}` })
+    .pExpire(key, windowMs)
+    .exec()
+  return true
+}
+
+const res = []
+for (let i = 0; i < 5; i++) res.push(await allowSliding('demo'))
+console.log(res)
+
+=== t3:7.5
+mode: code
+lang: js
+--- note
+<code>getOrLoad(key, ttlSec, loader)</code>: kesh yoki <code>loader()</code>; bir vaqtdagi so‘rovlar uchun <code>loader</code> <b>bir marta</b> (single-flight); xatodan keyin qayta urinish mumkin.
+--- starter
+@include rc
+async function getOrLoad(key, ttlSec, loader) {
+  const hit = await redis.get(key)
+  if (hit) return JSON.parse(hit)
+  const value = await loader()
+  await redis.set(key, JSON.stringify(value), { EX: ttlSec })
+  return value
+}
+
+let calls = 0
+const slowStats = async () => { calls++; await new Promise(r => setTimeout(r, 20)); return { open: 12, done: 30 } }
+const all = await Promise.all(Array.from({ length: 10 }, () => getOrLoad('stats:p1', 300, slowStats)))
+console.log('loader chaqiruvlari:', calls, all[0])
+--- tests
+test('10 ta parallel so‘rov — loader bir marta', async () => {
+  await redis.flushAll()
+  let n = 0
+  const loader = async () => { n++; await new Promise(r => setTimeout(r, 15)); return { v: 42 } }
+  const r = await Promise.all(Array.from({ length: 10 }, () => getOrLoad('k1', 60, loader)))
+  expect(n).toBe(1)
+  expect(r.every(x => x && x.v === 42)).toBe(true)
+})
+test('keyingi chaqiruv keshdan, TTL qo‘yilgan', async () => {
+  await redis.flushAll()
+  let n = 0
+  const loader = async () => { n++; return { v: n } }
+  await getOrLoad('k2', 60, loader)
+  expect(await getOrLoad('k2', 60, loader)).toEqual({ v: 1 })
+  expect(n).toBe(1)
+  expect(await redis.ttl('k2')).toBeGreaterThan(55)
+})
+test('xatodan keyin qayta urinadi', async () => {
+  await redis.flushAll()
+  let n = 0
+  const loader = async () => { n++; await new Promise(r => setTimeout(r, 5)); if (n === 1) throw new Error('baza band'); return { ok: true } }
+  const first = await Promise.allSettled([getOrLoad('k3', 60, loader), getOrLoad('k3', 60, loader)])
+  expect(first.every(x => x.status === 'rejected')).toBe(true)
+  expect(n).toBe(1)
+  expect(await getOrLoad('k3', 60, loader)).toEqual({ ok: true })
+  expect(n).toBe(2)
+})
+--- solution
+@include rc
+const inflight = new Map()
+async function getOrLoad(key, ttlSec, loader) {
+  const hit = await redis.get(key)
+  if (hit) return JSON.parse(hit)
+  if (inflight.has(key)) return inflight.get(key)
+  const p = (async () => {
+    try {
+      const value = await loader()
+      await redis.set(key, JSON.stringify(value), { EX: ttlSec })
+      return value
+    } finally {
+      inflight.delete(key)
+    }
+  })()
+  inflight.set(key, p)
+  return p
+}
+
+let calls = 0
+const slowStats = async () => { calls++; await new Promise(r => setTimeout(r, 20)); return { open: 12, done: 30 } }
+const all = await Promise.all(Array.from({ length: 10 }, () => getOrLoad('stats:p1', 300, slowStats)))
+console.log('loader chaqiruvlari:', calls, all[0])
+
+=== t3:7.6
+mode: code
+lang: js
+--- note
+<code>acquire(name, ttlMs)</code> → token yoki <code>null</code> (<code>SET lock:{name} token NX PX</code>); <code>release(name, token)</code> → faqat o‘z token’i bo‘lsa o‘chiradi (<code>DELEX … IFEQ</code>), <code>true/false</code>.
+--- starter
+@include rc
+async function acquire(name, ttlMs) {
+  await redis.set(`lock:${name}`, 'band', { PX: ttlMs })
+  return 'band'
+}
+
+async function release(name, token) {
+  await redis.del(`lock:${name}`)
+  return true
+}
+
+const t = await acquire('report', 30000)
+console.log('olindi:', t, '| ikkinchi urinish:', await acquire('report', 30000))
+console.log('bo‘shatildi:', await release('report', t))
+--- tests
+test('band qulfni ikkinchi marta olib bo‘lmaydi', async () => {
+  await redis.flushAll()
+  const a = await acquire('r1', 5000)
+  expect(typeof a).toBe('string')
+  expect(await acquire('r1', 5000)).toBe(null)
+  expect(await redis.get('lock:r1')).toBe(a)
+})
+test('har safar yangi token, TTL qo‘yilgan', async () => {
+  await redis.flushAll()
+  const a = await acquire('r2', 5000)
+  expect(await redis.pTTL('lock:r2')).toBeGreaterThan(0)
+  await release('r2', a)
+  const b = await acquire('r2', 5000)
+  expect(typeof b).toBe('string')
+  expect(b === a).toBe(false)
+})
+test('begona token bilan bo‘shatilmaydi', async () => {
+  await redis.flushAll()
+  const a = await acquire('r3', 5000)
+  expect(await release('r3', 'boshqa-token')).toBe(false)
+  expect(await redis.get('lock:r3')).toBe(a)
+  expect(await release('r3', a)).toBe(true)
+  expect(await redis.exists('lock:r3')).toBe(0)
+})
+test('TTL tugagan qulfning eski egasi yangisini o‘chirmaydi', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll()
+    const a = await acquire('r4', 1000)
+    vi.advanceTimersByTime(1500)                 // A “muzlab qoldi”, qulf tugadi
+    const b = await acquire('r4', 1000)
+    expect(typeof b).toBe('string')
+    expect(await release('r4', a)).toBe(false)   // A kech uyg‘ondi
+    expect(await redis.get('lock:r4')).toBe(b)
+  } finally { vi.useRealTimers() }
+})
+--- solution
+@include rc
+async function acquire(name, ttlMs) {
+  const token = crypto.randomUUID()
+  const ok = await redis.set(`lock:${name}`, token, { NX: true, PX: ttlMs })
+  return ok === 'OK' ? token : null
+}
+
+async function release(name, token) {
+  return (await redis.sendCommand(['DELEX', `lock:${name}`, 'IFEQ', token])) === 1
+}
+
+const t = await acquire('report', 30000)
+console.log('olindi:', t, '| ikkinchi urinish:', await acquire('report', 30000))
+console.log('bo‘shatildi:', await release('report', t))
+
+=== t3:7.7
+mode: code
+lang: js
+--- note
+<code>addXp(userId, xp)</code> (qo‘shib boradi), <code>top(n)</code> → <code>[{ userId, xp }]</code> kamayish tartibida, <code>rankOf(userId)</code> → 1 dan o‘rin yoki <code>null</code>. Kalit <code>lb:week</code>.
+--- starter
+@include rc
+async function addXp(userId, xp) {
+  await redis.zAdd('lb:week', { score: xp, value: userId })
+}
+async function top(n) {
+  return (await redis.zRange('lb:week', 0, n - 1)).map(userId => ({ userId }))
+}
+async function rankOf(userId) {
+  return redis.zRank('lb:week', userId)
+}
+
+await addXp('ali', 40); await addXp('malika', 120); await addXp('ali', 30)
+console.log(await top(3), await rankOf('ali'))
+--- tests
+test('XP qo‘shilib boradi', async () => {
+  await redis.flushAll()
+  await addXp('ali', 40); await addXp('ali', 30)
+  expect(await redis.zScore('lb:week', 'ali')).toBe(70)
+})
+test('top(n) — kamayish tartibida, ball bilan', async () => {
+  await redis.flushAll()
+  await addXp('ali', 70); await addXp('malika', 120); await addXp('bobur', 55); await addXp('dilnoza', 90)
+  expect(await top(3)).toEqual([
+    { userId: 'malika', xp: 120 },
+    { userId: 'dilnoza', xp: 90 },
+    { userId: 'ali', xp: 70 },
+  ])
+})
+test('rankOf — 1 dan, noma’lum — null', async () => {
+  await redis.flushAll()
+  await addXp('ali', 70); await addXp('malika', 120); await addXp('bobur', 55)
+  expect(await rankOf('malika')).toBe(1)
+  expect(await rankOf('bobur')).toBe(3)
+  expect(await rankOf('yoq')).toBe(null)
+})
+--- solution
+@include rc
+async function addXp(userId, xp) {
+  return redis.zIncrBy('lb:week', xp, userId)
+}
+async function top(n) {
+  const rows = await redis.zRangeWithScores('lb:week', 0, n - 1, { REV: true })
+  return rows.map(r => ({ userId: r.value, xp: r.score }))
+}
+async function rankOf(userId) {
+  const r = await redis.zRevRank('lb:week', userId)
+  return r === null ? null : r + 1
+}
+
+await addXp('ali', 40); await addXp('malika', 120); await addXp('ali', 30)
+console.log(await top(3), await rankOf('ali'))
+
+=== t3:7.8
+mode: code
+lang: js
+--- note
+<code>revoke(jti, expUnix)</code> — <code>revoked:{jti}</code> token tugash vaqtigacha (<code>EXAT</code>); <code>isRevoked(jti)</code> → <code>true/false</code>.
+--- starter
+@include rc
+async function revoke(jti, expUnix) {
+  await redis.set(`revoked:${jti}`, '1')
+}
+async function isRevoked(jti) {
+  return redis.get(`revoked:${jti}`)
+}
+
+const exp = Math.floor(Date.now() / 1000) + 900          // access token 15 daqiqa
+await revoke('jti-abc', exp)
+console.log(await isRevoked('jti-abc'), await isRevoked('jti-xyz'))
+--- tests
+test('bekor qilingan — true, boshqasi — false', async () => {
+  await redis.flushAll()
+  await revoke('j1', Math.floor(Date.now() / 1000) + 900)
+  expect(await isRevoked('j1')).toBe(true)
+  expect(await isRevoked('j2')).toBe(false)
+})
+test('TTL token umriga teng', async () => {
+  await redis.flushAll()
+  await revoke('j3', Math.floor(Date.now() / 1000) + 600)
+  const t = await redis.ttl('revoked:j3')
+  expect(t).toBeGreaterThan(595)
+  expect(t).toBeLessThanOrEqual(600)
+})
+test('token tugagach kalit o‘zi yo‘qoladi', async () => {
+  vi.useFakeTimers()
+  try {
+    await redis.flushAll()
+    await revoke('j4', Math.floor(Date.now() / 1000) + 900)
+    vi.advanceTimersByTime(901_000)
+    expect(await isRevoked('j4')).toBe(false)
+    expect(await redis.exists('revoked:j4')).toBe(0)
+  } finally { vi.useRealTimers() }
+})
+--- solution
+@include rc
+async function revoke(jti, expUnix) {
+  await redis.set(`revoked:${jti}`, '1', { EXAT: expUnix })
+}
+async function isRevoked(jti) {
+  return (await redis.exists(`revoked:${jti}`)) === 1
+}
+
+const exp = Math.floor(Date.now() / 1000) + 900
+await revoke('jti-abc', exp)
+console.log(await isRevoked('jti-abc'), await isRevoked('jti-xyz'))

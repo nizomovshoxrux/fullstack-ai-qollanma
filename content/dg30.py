@@ -256,3 +256,81 @@ def expand_contract():
     o.append(T(12, 245, "Har bosqich — alohida deploy. Istalgan vaqtda eski va yangi kod birga ishlaydi (rolling update) —", "d-t", 10.8, 600))
     o.append(T(12, 263, "shuning uchun har migratsiya ikkalasiga mos. Contract bir necha kundan keyin, orqaga qaytish ehtiyoji o‘tgach.", "d-t", 10.8, 600))
     return svg(680, 286, "".join(o), "Expand-contract: ustunni to‘xtovsiz qayta nomlash")
+
+
+@dg
+def cache_aside():
+    o = [T(0, 14, "O‘qish: cache-aside", "d-h", 12, 700), T(440, 14, "Yozish: invalidatsiya", "d-h", 12, 700)]
+    def head(cx, w, name, k):
+        o.append(B(cx - w / 2, 24, w, 28, k, name, [], ts=11.5, a="middle"))
+        o.append(L(cx, 52, cx, 214, "g", dash=True))
+    def msg(x1, x2, y, label, c, cls, dash=False):
+        o.append(A(x1, y, x2 + (-3 if x2 > x1 else 3), y, c, dash=dash))
+        lx = min(x1, x2) + (8 if x2 > x1 else 16)
+        o.append(T(lx, y - 5, label, cls, 10, 600, mono=True))
+    # o‘qish
+    I, Rd, Pg = 45, 205, 350
+    head(I, 90, "Ilova", "bw"); head(Rd, 90, "Redis", "bT"); head(Pg, 100, "PostgreSQL", "bB")
+    msg(I, Rd, 74, "1 GET key", "m", "d-t")
+    msg(Rd, I, 100, "hit: JSON → javob", "t", "d-tt", dash=True)
+    msg(Rd, I, 126, "miss: null", "c", "d-tc", dash=True)
+    msg(I, Pg, 152, "2 og‘ir SELECT", "b", "d-tb")
+    msg(Pg, I, 178, "natija", "b", "d-tb", dash=True)
+    msg(I, Rd, 204, "3 SET key … EX 300+jitter", "t", "d-tt")
+    # yozish
+    I2, Pg2, Rd2 = 478, 578, 652
+    head(I2, 76, "Ilova", "bw"); head(Pg2, 84, "PostgreSQL", "bB"); head(Rd2, 56, "Redis", "bT")
+    msg(I2, Pg2, 74, "1 UPDATE", "b", "d-tb")
+    msg(Pg2, I2, 100, "COMMIT", "b", "d-tb", dash=True)
+    msg(I2, Rd2, 126, "2 DEL key", "t", "d-tt")
+    o.append(T(440, 160, "Tartib: avval COMMIT, keyin DEL.", "d-tc", 10.4, 700))
+    o.append(T(440, 177, "Teskarisida orada kelgan o‘qish eski", "d-m", 10))
+    o.append(T(440, 192, "qatorni keshga qaytarib yozadi.", "d-m", 10))
+    o.append(R(0, 226, 680, 54, "z"))
+    o.append(T(12, 247, "Kalit so‘rovni to‘liq aniqlaydi: taskflow:org:{org}:project:{id}:stats:v1 — tenant, parametrlar, versiya.", "d-t", 10.6, 600))
+    o.append(T(12, 266, "TTL — xavfsizlik to‘ri: DEL unutilsa ham ma’lumot ko‘pi bilan TTL qadar eskiradi.", "d-m", 10.4))
+    return svg(680, 284, "".join(o), "Cache-aside: o‘qish va yozish ketma-ketligi")
+
+
+@dg
+def rate_limits():
+    o = []
+    W = 210
+    titles = [("Belgilangan oyna", "INCR rl:u:{oyna} + EXPIRE"), ("Siljuvchi oyna jurnali", "ZSET: bal = vaqt"), ("Token bucket", "tokens + oxirgi vaqt")]
+    for i, (t, s) in enumerate(titles):
+        x = i * (W + 25)
+        o.append(T(x, 14, t, "d-h", 12, 700))
+        o.append(T(x, 30, s, "d-m", 10, mono=True))
+    # fixed window: two windows, burst at boundary
+    x0, y0 = 0, 44
+    o.append(R(x0, y0, W, 96, "z"))
+    o.append(L(x0 + W / 2, y0 + 4, x0 + W / 2, y0 + 92, "g", dash=True))
+    o.append(T(x0 + 8, y0 + 16, "oyna 1 (limit 5)", "d-m", 9.6))
+    o.append(T(x0 + W / 2 + 8, y0 + 16, "oyna 2", "d-m", 9.6))
+    for j in range(5):
+        o.append(C(x0 + W / 2 - 12 - j * 11, y0 + 60, 4.5, "bB"))
+        o.append(C(x0 + W / 2 + 12 + j * 11, y0 + 60, 4.5, "bB"))
+    o.append(T(x0 + W / 2, y0 + 86, "chegarada 1 soniyada 10 ta", "d-tc", 9.6, 600, a="middle"))
+    # sliding log
+    x0 = W + 25
+    o.append(R(x0, y0, W, 96, "z"))
+    o.append(R(x0 + 70, y0 + 34, 132, 40, "bt"))
+    o.append(T(x0 + 136, y0 + 28, "oxirgi 10 s", "d-tt", 9.6, 600, a="middle"))
+    for j, (dx, k) in enumerate([(18, "bn"), (40, "bn"), (88, "bT"), (128, "bT"), (176, "bT")]):
+        o.append(C(x0 + dx, y0 + 54, 4.5, k))
+    o.append(T(x0 + 8, y0 + 86, "eskilar o‘chadi; ZCARD < limit", "d-m", 9.2))
+    # token bucket
+    x0 = 2 * (W + 25)
+    o.append(R(x0, y0, W, 96, "z"))
+    o.append(P(f"M{x0 + 70},{y0 + 20} L{x0 + 80},{y0 + 68} L{x0 + 130},{y0 + 68} L{x0 + 140},{y0 + 20}", "t", arrow=False))
+    for j in range(4):
+        o.append(C(x0 + 96 + (j % 2) * 18, y0 + 58 - (j // 2) * 13, 5, "bT"))
+    o.append(T(x0 + 150, y0 + 30, "+r token/s", "d-tt", 9.6, 600))
+    o.append(T(x0 + 150, y0 + 46, "sig‘im b", "d-m", 9.6))
+    o.append(T(x0 + 8, y0 + 86, "so‘rov = 1 token; yo‘q bo‘lsa 429", "d-m", 9.2))
+    pros = [("1 kalit, juda oddiy", "chegarada 2× portlash"), ("aniq", "har so‘rov — 1 a’zo"), ("portlash + o‘rtacha tezlik", "atomar skript kerak")]
+    for i, (p, c) in enumerate(pros):
+        x = i * (W + 25)
+        o.append(T(x, 160, "+ " + p, "d-tt", 10.4, 600))
+        o.append(T(x, 178, "− " + c, "d-tc", 10.4, 600))
+    return svg(680, 186, "".join(o), "Rate limit algoritmlari")
