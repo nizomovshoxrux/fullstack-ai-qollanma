@@ -13,7 +13,8 @@ import { pgWarm, pgState } from '../runner/pg.js'
 const props = defineProps({ id: String, spec: Object })
 const emit = defineEmits(['solved'])
 const spec = props.spec
-const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19' }
+const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf' }
+const CONF = ['dockerfile', 'yaml', 'nginx']
 const usesDb = spec.lang === 'sql' || spec.db === 'yes'
 
 const loadDraft = () => readDraft(props.id)
@@ -154,7 +155,7 @@ onBeforeUnmount(() => { if (current) current.dispose() })
     <template v-else>
       <div class="wk-bar">
         <span class="wk-lang">{{ LANG[spec.lang] }}</span>
-        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : 'Kodni yozing va ishga tushiring' }}</span>
+        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : CONF.includes(spec.lang) ? 'Faylni yozing — testlar uni tahlil qiladi' : 'Kodni yozing va ishga tushiring' }}</span>
         <span v-if="usesDb" class="wk-pg" :class="'pg-' + pgState.state" :title="pgState.version ? 'PostgreSQL ' + pgState.version + ' brauzerda (PGlite)' : 'PostgreSQL brauzerda (PGlite)'">
           <span class="dot" aria-hidden="true"></span>{{ pgState.state === 'ready' ? 'Baza tayyor' : pgState.state === 'loading' ? 'Baza yuklanmoqda…' : pgState.state === 'error' ? 'Baza xatosi' : 'Baza' }}</span>
         <button v-if="testsCode" class="lnk" type="button" :aria-expanded="showTests" @click="showTests = !showTests"><Icon name="flask" :size="14" /> {{ showTests ? 'Testlarni yashirish' : 'Testlarni ko‘rish' }}</button>

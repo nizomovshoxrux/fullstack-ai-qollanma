@@ -8,6 +8,8 @@ let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
 /* ---------- source transforms ---------- */
 
 // import { a as b, c } from 'vue'  ->  const { a: b, c } = Vue
+// bajarilmaydigan, tahlil qilinadigan fayllar (Dockerfile, nginx.conf, YAML) — conf-tools.js
+export const CONF_LANGS = ['dockerfile', 'nginx', 'yaml']
 export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq']
 export function rewriteModules(code, { files = [], used } = {}) {
   const errors = []
@@ -197,6 +199,8 @@ const libLoaders = {
   zod: () => import('./vendor/zod.iife.js?raw'),
   redis: () => import('./redis-mock.js?raw'),
   bullmq: () => import('./bullmq-mock.js?raw'),
+  conf: () => import('./conf-tools.js?raw'),
+  yaml: () => import('./vendor/yaml.iife.js?raw'),
 }
 const libCache = {}
 async function lib(name) {
@@ -339,7 +343,8 @@ export function run(opts) {
     if (used.has('zod') || /\bz\.(object|string|number|enum|array|coerce|boolean|infer)\b/.test(probe)) libs.add('zod')
     if (used.has('redis') || /\bcreateClient\(/.test(probe)) libs.add('redis')
     if (used.has('bullmq')) libs.add('bullmq')
-    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq']) {
+    if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml') libs.add('yaml') }
+    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))
@@ -353,7 +358,10 @@ export function run(opts) {
       : ''
     let user = o.code || ''
     let filesJs = ''
-    if (o.lang === 'sql') {
+    if (CONF_LANGS.includes(o.lang)) {
+      data.source = o.code || ''
+      user = `window.__confRun(${JSON.stringify(o.lang)})`
+    } else if (o.lang === 'sql') {
       user = ''
       list.push(`window.results = (window.__data && window.__data.results) || [];
 window.sqlError = window.__data && window.__data.sqlError;

@@ -396,3 +396,53 @@ def outbox():
     o.append(R(0, 226, 680, 40, "z"))
     o.append(T(12, 250, "pg-boss: vazifa o‘zi bazada → boss.send(..., { db: fromPrisma(tx) }) o‘sha tranzaksiyada — outbox kerak emas.", "d-t", 10.6, 600))
     return svg(680, 270, "".join(o), "Dual write va transactional outbox")
+
+
+@dg
+def docker_layers():
+    o = [T(0, 14, "Dockerfile", "d-h", 12, 700), T(300, 14, "1-build: hammasi quriladi", "d-h", 12, 700), T(500, 14, "2-build: faqat src o‘zgardi", "d-h", 12, 700)]
+    rows = [("FROM node:26-alpine", "asos"), ("COPY package*.json ./", "~1 KB"), ("RUN npm ci", "~250 MB"), ("COPY src ./src", "~2 MB"), ("RUN npm run build", "~5 MB")]
+    for i, (cmd, size) in enumerate(rows):
+        y = 26 + i * 36
+        o.append(B(0, y, 270, 30, "bw", cmd, [], ts=10.8, tw=600, mono=True))
+        o.append(T(262, y + 19, size, "d-m", 9.4, a="end"))
+        o.append(B(300, y, 170, 30, "bB", "quriladi", [], ts=10.4, a="middle"))
+        cached = i < 3
+        o.append(B(500, y, 180, 30, "bt" if cached else "bc", "keshdan ✓" if cached else "qayta quriladi", [], ts=10.4, a="middle", tw=700))
+    o.append(P("M690,140 C 700,140 700,166 690,170", "c", arrow=False))
+    o.append(R(0, 214, 680, 58, "z"))
+    o.append(T(12, 235, "Bir qatlam o‘zgarsa — undan keyingi hammasi qayta quriladi. Shuning uchun kamdan-kam o‘zgaradigan", "d-t", 10.6, 600))
+    o.append(T(12, 253, "bog‘liqliklar yuqorida, kod pastda; npm keshi --mount=type=cache bilan build’lar orasida saqlanadi.", "d-t", 10.6, 600))
+    return svg(680, 276, "".join(o), "Docker qatlamlari va build keshi")
+
+
+@dg
+def compose_stack():
+    o = []
+    o.append(R(0, 0, 680, 70, "z"))
+    o.append(T(12, 18, "frontend tarmog‘i", "d-m", 10, 700))
+    o.append(R(0, 86, 680, 126, "ba"))
+    o.append(T(12, 104, "backend tarmog‘i · internal: true — internetga chiqmaydi", "d-m", 10, 700))
+    o.append(B(20, 26, 130, 36, "bw", "Brauzer", ["127.0.0.1:8080"], ts=11.5, ss=9.4))
+    o.append(A(151, 44, 198, 44, "m"))
+    o.append(B(200, 26, 120, 36, "bw", "web", ["nginx · :80"], ts=11.5, ss=9.4, mono=True))
+    o.append(A(321, 44, 378, 44, "b"))
+    o.append(T(326, 38, "/api", "d-tb", 9.4, 600))
+    o.append(B(380, 26, 130, 92, "bB", "api", ["NestJS · :3000", "healthcheck", "init: true"], ts=12, ss=9.4, mono=True))
+    o.append(B(540, 120, 130, 40, "bT", "worker", ["BullMQ"], ts=11.5, ss=9.4, mono=True))
+    o.append(B(200, 120, 120, 40, "bc", "migrate", ["bir martalik"], ts=11.5, ss=9.4, mono=True))
+    o.append(B(200, 166, 150, 40, "bB", "db", ["postgres:18 · healthy"], ts=11.5, ss=9.4, mono=True))
+    o.append(B(400, 166, 130, 40, "bT", "redis", ["redis:8 · healthy"], ts=11.5, ss=9.4, mono=True))
+    o.append(A(445, 119, 445, 164, "t"))
+    o.append(A(400, 119, 330, 165, "b"))
+    o.append(A(560, 161, 532, 180, "t"))
+    o.append(P("M260,161 L260,164", "c", arrow=False))
+    o.append(P("M321,140 C 350,140 360,110 378,104", "c", dash=True))
+    o.append(T(326, 132, "completed ✓", "d-tc", 9.2, 600))
+    o.append(B(20, 228, 150, 34, "bw", "volume: pgdata", [], ts=10.4, mono=True, tw=600))
+    o.append(B(190, 228, 160, 34, "bw", "volume: redisdata", [], ts=10.4, mono=True, tw=600))
+    o.append(P("M95,227 C 95,212 200,214 230,207", "m", dash=True, arrow=False))
+    o.append(P("M270,227 C 300,214 420,214 450,207", "m", dash=True, arrow=False))
+    o.append(T(370, 242, "Ishga tushish: db, redis healthy → migrate", "d-t", 10.2, 600))
+    o.append(T(370, 258, "completed → api healthy → web", "d-t", 10.2, 600))
+    return svg(680, 268, "".join(o), "TaskFlow Compose: servislar, tarmoqlar, bog‘liqliklar")

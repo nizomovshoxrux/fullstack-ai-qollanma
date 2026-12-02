@@ -130,6 +130,35 @@ export function hlSql(src) {
   return out + esc(src.slice(last))
 }
 
+/* ---- konfiguratsiya fayllari: Dockerfile, YAML, nginx ---- */
+function tokenize(src, re, fn) {
+  let out = '', last = 0, m
+  re.lastIndex = 0
+  while ((m = re.exec(src))) {
+    if (m.index > last) out += esc(src.slice(last, m.index))
+    out += fn(m)
+    last = re.lastIndex
+    if (m[0] === '') re.lastIndex++
+  }
+  return out + esc(src.slice(last))
+}
+const DF_RE = /(^[ \t]*#[^\n]*)|(^[ \t]*(?:FROM|RUN|CMD|LABEL|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL|MAINTAINER)\b)|(\s(?:AS|as)\s)|(--[a-z-]+(?==)?)|("(?:\\.|[^"\\\n])*"?|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[A-Za-z_]\w*)|(\b\d+(?:\.\d+)*\b)/gm
+export function hlDockerfile(src) {
+  return tokenize(src, DF_RE, m => m[1] ? span('c1', m[1]) : m[2] ? span('k', m[2]) : m[3] ? span('k', m[3]) : m[4] ? span('nb', m[4])
+    : m[5] ? span('s1', m[5]) : m[6] ? span('vi', m[6]) : span('m', m[7]))
+}
+const YAML_RE = /(#[^\n]*)|(^[ \t]*(?:- +)?)([A-Za-z_$<][\w$.\-/<]*|"[^"\n]*"|'[^'\n]*')(?=[ \t]*:(?:\s|$))|(\$\{\{[^}\n]*\}\}|\$\{[^}\n]*\})|("(?:\\.|[^"\\\n])*"?|'(?:''|[^'\n])*'?)|([&*][\w-]+)|(\b(?:true|false|null|yes|no|on|off)\b|(?<![\w.-])-?\d+(?:\.\d+)?(?![\w.:-]))/gm
+export function hlYaml(src) {
+  return tokenize(src, YAML_RE, m => m[1] ? span('c1', m[1]) : m[3] ? esc(m[2] || '') + span('nt', m[3]) : m[4] ? span('vi', m[4])
+    : m[5] ? span('s1', m[5]) : m[6] ? span('na', m[6]) : span('m', m[7]))
+}
+const NGX_RE = /(#[^\n]*)|(?<=(?:^|[;{}]|#[^\n]*\n)\s*)([a-z_][a-z0-9_]*)(?=[\s;{])|("(?:\\.|[^"\\])*"?|'[^']*'?)|(\$\{?[A-Za-z_]\w*\}?)|(\b\d+[kmsdhKMG]?\b)|([{};])/g
+export function hlNginx(src) {
+  return tokenize(src, NGX_RE, m => m[1] ? span('c1', m[1]) : m[2] ? span('k', m[2]) : m[3] ? span('s1', m[3])
+    : m[4] ? span('vi', m[4]) : m[5] ? span('m', m[5]) : span('o', m[6]))
+}
+
 export function highlight(src, lang) {
-  return lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : hlJs(src)
+  return lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : lang === 'dockerfile' ? hlDockerfile(src)
+    : lang === 'yaml' ? hlYaml(src) : lang === 'nginx' ? hlNginx(src) : hlJs(src)
 }

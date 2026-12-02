@@ -3348,3 +3348,396 @@ async function scheduleCleanup(queue) {
 }
 
 console.log('3 ta API nusxasi ishga tushdi — testlar 2 soatni “o‘tkazib” tekshiradi')
+
+=== @dfhelp
+--- body
+const sources = c => c.value.split(/\s+/).filter(Boolean).slice(0, -1)
+const mounts = r => [].concat(r.flags.mount || [])
+
+=== t3:9.1
+mode: code
+lang: dockerfile
+--- note
+<code>node:26-alpine</code>; avval faqat <code>package.json</code> va <code>package-lock.json</code> → <code>npm ci</code> → kod → <code>npm run build</code>; <code>USER node</code>; <code>CMD ["node", "dist/main.js"]</code>.
+--- starter
+FROM node:latest
+WORKDIR /app
+COPY . .
+RUN npm install
+RUN npm run build
+EXPOSE 3000
+CMD npm start
+--- tests
+@include dfhelp
+test('asos image — node:26-alpine (latest emas)', () => {
+  const r = dockerfile.stages[0].ref
+  expect(r.name).toBe('node')
+  expect(r.tag).toBe('26-alpine')
+})
+test('npm ci (npm install emas)', () => {
+  const runs = dockerfile.get('RUN').map(r => r.value)
+  expect(runs.some(r => /\bnpm ci\b/.test(r))).toBe(true)
+  expect(runs.some(r => /\bnpm (install|i)\b/.test(r))).toBe(false)
+})
+test('avval faqat package fayllari → npm ci → kod → build', () => {
+  const ins = dockerfile.final.instructions
+  const ci = ins.findIndex(n => n.cmd === 'RUN' && /\bnpm ci\b/.test(n.value))
+  expect(ci).toBeGreaterThan(0)
+  const before = ins.slice(0, ci).filter(n => n.cmd === 'COPY')
+  expect(before.length).toBeGreaterThan(0)
+  expect(before.every(c => sources(c).every(s => /^package(-lock)?\.json$|^package\*\.json$/.test(s)))).toBe(true)
+  const code = ins.findIndex((n, i) => i > ci && n.cmd === 'COPY' && sources(n).some(s => s === '.' || /^\.?\/?src/.test(s)))
+  const build = ins.findIndex(n => n.cmd === 'RUN' && /npm run build/.test(n.value))
+  expect(code).toBeGreaterThan(ci)
+  expect(build).toBeGreaterThan(code)
+})
+test('root emas — USER node', () => {
+  expect(dockerfile.user()).toBe('node')
+})
+test('CMD exec shaklida: ["node", "dist/main.js"]', () => {
+  const c = dockerfile.last('CMD')
+  expect(c && c.json).toEqual(['node', 'dist/main.js'])
+})
+--- solution
+FROM node:26-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+USER node
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
+
+=== t3:9.2
+mode: code
+lang: dockerfile
+--- note
+Uch bosqich: <code>build</code> (<code>npm ci</code> kesh bilan, <code>npm run build</code>), <code>prod-deps</code> (<code>npm ci --omit=dev</code>), <code>runtime</code> — faqat <code>COPY --from</code>, <code>NODE_ENV=production</code>, <code>USER node</code>, <code>HEALTHCHECK</code>, exec <code>CMD</code>.
+--- starter
+FROM node:26-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+ENV NODE_ENV=production
+USER node
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
+--- tests
+@include dfhelp
+test('kamida uch bosqich; build bosqichi kodni quradi', () => {
+  expect(dockerfile.stages.length).toBeGreaterThanOrEqual(3)
+  const b = dockerfile.stage('build')
+  expect(!!b).toBe(true)
+  expect(dockerfile.get('RUN', b).some(r => /npm run build/.test(r.value))).toBe(true)
+})
+test('npm ci — kesh mount bilan', () => {
+  const ci = dockerfile.get('RUN').filter(r => /\bnpm ci\b/.test(r.value))
+  expect(ci.length).toBeGreaterThan(0)
+  expect(ci.every(r => mounts(r).some(m => /type=cache/.test(m)))).toBe(true)
+})
+test('yakuniy bosqich: faqat COPY --from, manba kod va build yo‘q', () => {
+  const fin = dockerfile.final
+  expect(dockerfile.get('RUN', fin).some(r => /npm (ci|install|run build)/.test(r.value) && !/--omit=dev/.test(r.value))).toBe(false)
+  const ctxCopies = dockerfile.get('COPY', fin).filter(c => !c.flags.from)
+  expect(ctxCopies.some(c => sources(c).some(s => s === '.' || /^\.?\/?src/.test(s)))).toBe(false)
+  const fromCopies = dockerfile.get('COPY', fin).filter(c => c.flags.from)
+  expect(fromCopies.some(c => /dist/.test(c.value))).toBe(true)
+  const nm = fromCopies.find(c => /node_modules/.test(c.value))
+  expect(!!nm).toBe(true)
+  const src = dockerfile.stage(nm.flags.from)
+  expect(!!src && dockerfile.get('RUN', src).some(r => /npm ci\b.*--omit=dev|npm ci\b.*--production/.test(r.value))).toBe(true)
+})
+test('runtime: NODE_ENV=production, USER node, HEALTHCHECK, exec CMD', () => {
+  expect(dockerfile.env().NODE_ENV).toBe('production')
+  expect(dockerfile.user()).toBe('node')
+  expect(dockerfile.get('HEALTHCHECK', dockerfile.final).length).toBe(1)
+  expect(Array.isArray((dockerfile.last('CMD') || {}).json)).toBe(true)
+})
+--- solution
+# syntax=docker/dockerfile:1
+FROM node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY . .
+RUN npm run build
+
+FROM node:26-alpine AS prod-deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts
+
+FROM node:26-alpine AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY package.json ./
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=3s CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+CMD ["node", "dist/main.js"]
+
+=== t3:9.3
+mode: code
+lang: dockerfile
+--- note
+Token — <code>RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci</code>; <code>DATABASE_URL</code> image’dan chiqsin; hech bir <code>ENV</code>/<code>ARG</code> da token, parol yoki parolli URL qolmasin.
+--- starter
+FROM node:26-alpine AS build
+ARG NPM_TOKEN
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc && npm ci && rm .npmrc
+COPY . .
+RUN npm run build
+
+FROM node:26-alpine
+ENV NODE_ENV=production
+ENV DATABASE_URL=postgresql://taskflow:S3cret-parol@db:5432/taskflow
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/main.js"]
+--- tests
+@include dfhelp
+test('ARG/ENV da sir yo‘q', () => {
+  const kv = dockerfile.instructions.filter(n => n.cmd === 'ARG' || n.cmd === 'ENV')
+  const bad = kv.filter(n => Object.keys(n.kv).some(k => /TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|DATABASE_URL/i.test(k))
+    || Object.values(n.kv).some(v => /:\/\/[^/\s:@]+:[^@\s]+@/.test(v)))
+  expect(bad.map(n => n.line)).toEqual([])
+})
+test('npm ci — secret mount (id=npmrc) bilan', () => {
+  const ci = dockerfile.get('RUN').filter(r => /\bnpm ci\b/.test(r.value))
+  expect(ci.length).toBeGreaterThan(0)
+  expect(ci.some(r => mounts(r).some(m => /type=secret/.test(m) && /id=npmrc/.test(m)))).toBe(true)
+})
+test('token fayl yoki qatlamga yozilmaydi', () => {
+  expect(dockerfile.instructions.some(n => /_authToken|NPM_TOKEN/.test(n.args))).toBe(false)
+  expect(dockerfile.get('COPY').some(c => sources(c).some(s => /\.npmrc$/.test(s)))).toBe(false)
+})
+test('ilova hali ham quriladi va ishga tushadi', () => {
+  expect(dockerfile.get('RUN').some(r => /npm run build/.test(r.value))).toBe(true)
+  expect((dockerfile.last('CMD') || {}).json).toEqual(['node', 'dist/main.js'])
+  expect(dockerfile.user()).toBe('node')
+})
+--- solution
+# syntax=docker/dockerfile:1
+FROM node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=cache,target=/root/.npm \
+    npm ci
+COPY . .
+RUN npm run build
+
+FROM node:26-alpine
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/main.js"]
+
+=== @cmphelp
+--- body
+const svc = n => (config && config.services && config.services[n]) || {}
+const env = s => Array.isArray(s.environment)
+  ? Object.fromEntries(s.environment.map(e => { const i = e.indexOf('='); return [e.slice(0, i), e.slice(i + 1)] }))
+  : (s.environment || {})
+const list = v => v == null ? [] : Array.isArray(v) ? v : typeof v === 'object' ? Object.keys(v) : [v]
+const cmd = s => Array.isArray(s.command) ? s.command.join(' ') : String(s.command || '')
+const vols = s => list(s.volumes).map(v => typeof v === 'string' ? v : `${v.source}:${v.target}`)
+const dep = (s, n) => (s.depends_on && !Array.isArray(s.depends_on) && s.depends_on[n]) || null
+const hc = s => { const t = (s.healthcheck || {}).test; return Array.isArray(t) ? t.join(' ') : String(t || '') }
+const buildCtx = s => typeof s.build === 'string' ? s.build : s.build && s.build.context
+
+=== t3:9.4
+mode: code
+lang: yaml
+--- note
+<code>db</code> (<code>postgres:18-alpine</code>, <code>${POSTGRES_PASSWORD:?…}</code>, <code>pgdata</code>, <code>pg_isready</code>, portsiz), <code>redis</code> (<code>redis:8-alpine</code>, <code>redis-cli ping</code>), <code>migrate</code> (<code>migrate deploy</code>, <code>restart: "no"</code>, db sog‘lom), <code>api</code> (host’lar <code>db</code>/<code>redis</code>, migrate tugagan + redis sog‘lom, <code>127.0.0.1:3000:3000</code>).
+--- starter
+services:
+  db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: taskflow123
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://postgres:taskflow123@localhost:5432/postgres
+      REDIS_URL: redis://localhost:6379
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+--- tests
+@include cmphelp
+test('db: postgres:18-alpine, parol .env dan (majburiy), port ochilmagan', () => {
+  const db = svc('db')
+  expect(db.image).toBe('postgres:18-alpine')
+  expect(/^\$\{POSTGRES_PASSWORD:\?/.test(env(db).POSTGRES_PASSWORD || '')).toBe(true)
+  expect(list(db.ports).length).toBe(0)
+})
+test('db: pgdata volume va pg_isready healthcheck', () => {
+  const db = svc('db')
+  expect(vols(db)).toContain('pgdata:/var/lib/postgresql')
+  expect(Object.keys(config.volumes || {})).toContain('pgdata')
+  expect(/pg_isready/.test(hc(db))).toBe(true)
+})
+test('redis: redis:8, ping healthcheck', () => {
+  const r = svc('redis')
+  expect(/^redis:8/.test(r.image || '')).toBe(true)
+  expect(/redis-cli/.test(hc(r)) && /ping/.test(hc(r))).toBe(true)
+})
+test('migrate: migrate deploy, restart "no", db sog‘lom bo‘lishini kutadi', () => {
+  const m = svc('migrate')
+  expect(!!buildCtx(m) || !!m.image).toBe(true)
+  expect(/prisma migrate deploy/.test(cmd(m))).toBe(true)
+  expect(String(m.restart)).toBe('no')
+  expect((dep(m, 'db') || {}).condition).toBe('service_healthy')
+})
+test('api: servis nomlari orqali ulanish', () => {
+  const e = env(svc('api'))
+  expect(/@db:5432\//.test(e.DATABASE_URL || '')).toBe(true)
+  expect(e.REDIS_URL).toBe('redis://redis:6379')
+})
+test('api: migrate tugashi va redis sog‘lomligini kutadi, faqat 127.0.0.1', () => {
+  const a = svc('api')
+  expect((dep(a, 'migrate') || {}).condition).toBe('service_completed_successfully')
+  expect((dep(a, 'redis') || {}).condition).toBe('service_healthy')
+  expect(list(a.ports)).toEqual(['127.0.0.1:3000:3000'])
+})
+--- solution
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: taskflow
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD kerak}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskflow -d taskflow"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  migrate:
+    build: ./api
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://taskflow:${POSTGRES_PASSWORD}@db:5432/taskflow
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://taskflow:${POSTGRES_PASSWORD}@db:5432/taskflow
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+
+=== t3:9.5
+mode: code
+lang: yaml
+--- note
+<code>api</code>: <code>read_only</code>, <code>tmpfs: /tmp</code>, <code>cap_drop: [ALL]</code>, <code>no-new-privileges:true</code>, <code>init</code>, <code>stop_grace_period</code> ≥ 20 s, xotira limiti, tarmoqlar <code>backend</code> + <code>frontend</code>; <code>db</code> — faqat <code>backend</code> (<code>internal: true</code>), portsiz.
+--- starter
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?kerak}
+    volumes: [pgdata:/var/lib/postgresql]
+    ports: ["5432:5432"]
+
+  api:
+    image: taskflow-api:local
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  pgdata:
+--- tests
+@include cmphelp
+const secs = d => { let t = 0; String(d || '').replace(/(\d+(?:\.\d+)?)(h|m|s|ms|us)/g, (_, n, u) => { t += n * { h: 3600, m: 60, s: 1, ms: 0.001, us: 0.000001 }[u] }); return t }
+test('api: faqat o‘qish uchun fayl tizimi, /tmp — tmpfs', () => {
+  const a = svc('api')
+  expect(a.read_only).toBe(true)
+  expect(list(a.tmpfs).some(t => /^\/tmp(:|$)/.test(t))).toBe(true)
+})
+test('api: imtiyozlar olib tashlangan, init', () => {
+  const a = svc('api')
+  expect(list(a.cap_drop)).toContain('ALL')
+  expect(list(a.security_opt).some(o => /^no-new-privileges(:true)?$/.test(o))).toBe(true)
+  expect(a.init).toBe(true)
+})
+test('api: stop_grace_period ≥ 20 s va xotira limiti', () => {
+  const a = svc('api')
+  expect(secs(a.stop_grace_period)).toBeGreaterThanOrEqual(20)
+  const lim = ((a.deploy || {}).resources || {}).limits || {}
+  expect(!!(lim.memory || a.mem_limit)).toBe(true)
+})
+test('tarmoqlar: db faqat internal backend’da, api ikkalasida', () => {
+  expect(((config.networks || {}).backend || {}).internal).toBe(true)
+  expect(list(svc('db').networks)).toEqual(['backend'])
+  const an = list(svc('api').networks)
+  expect(an.includes('backend') && an.includes('frontend')).toBe(true)
+  expect(list(svc('db').ports).length).toBe(0)
+})
+--- solution
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?kerak}
+    volumes: [pgdata:/var/lib/postgresql]
+    networks: [backend]
+
+  api:
+    image: taskflow-api:local
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "1.0" }
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [backend, frontend]
+
+volumes:
+  pgdata:
+
+networks:
+  backend: { internal: true }
+  frontend:

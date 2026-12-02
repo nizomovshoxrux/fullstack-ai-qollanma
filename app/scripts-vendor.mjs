@@ -5,3 +5,8 @@ await build({
   bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'src/runner/vendor/zod.iife.js', legalComments: 'none',
 })
 console.log('zod bundled')
+await build({
+  stdin: { contents: "import { load, dump, CORE_SCHEMA, mergeTag } from 'js-yaml'; const schema = CORE_SCHEMA.withTags(mergeTag); window.YAML = { parse: s => load(s, { schema }), dump: v => dump(v) }", resolveDir: '.', loader: 'js' },
+  bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'src/runner/vendor/yaml.iife.js', legalComments: 'none',
+})
+console.log('js-yaml bundled')

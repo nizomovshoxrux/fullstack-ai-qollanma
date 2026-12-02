@@ -23,6 +23,7 @@
     "@tailwindcss/browser": "^4.1.4",
     "@vitejs/plugin-vue": "^5.2.4",
     "dompurify": "^3.2.3",
+    "js-yaml": "^5.5.0",
     "marked": "^15.0.4",
     "vite": "^6.3.5",
     "zod": "^4.6.7"
