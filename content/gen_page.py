@@ -28,14 +28,21 @@ page = f'''<title>Frontend qo‘llanma</title>
 <script type="module" src="{js}"></script>
 '''
 (OUT / 'frontend-qollanma.html').write_text(page)
+# Artifact faqat ma’lum turlarni beradi (.data va .gz yo‘q). PGlite fayllarini (fsBundle, kengaytmalar)
+# ikkilik .wasm turi ostida nomlaymiz va JS’dagi havolalarni yangilaymiz — fetch() uchun MIME ahamiyatsiz.
+for f in sorted((DIST / 'assets').iterdir()):
+    if f.suffix in ('.data', '.gz'):
+        new = f.with_name(f.name + '.wasm')
+        f.rename(new)
+        for js in (DIST / 'assets').glob('*.js'):
+            s = js.read_text(encoding='utf-8')
+            if f.name in s:
+                js.write_text(re.sub(re.escape(f.name) + r'(?!\.wasm)', new.name, s), encoding='utf-8')
 files = {}
 for f in sorted((DIST / 'assets').glob('*.js')):
     files['assets/' + f.name] = str(f)
-# PostgreSQL (PGlite) — worker o‘zi yuklaydi; turini aniq beramiz
-MIME = {'.wasm': 'application/wasm', '.data': 'application/octet-stream', '.gz': 'application/gzip'}
-for f in sorted((DIST / 'assets').iterdir()):
-    if f.suffix in MIME:
-        files['assets/' + f.name] = {'from': str(f), 'contentType': MIME[f.suffix]}
+for f in sorted((DIST / 'assets').glob('*.wasm')):
+    files['assets/' + f.name] = str(f)
 for cj in sorted((ROOT.parent / 'app' / 'public').glob('content*.json')):
     files[cj.name] = str(cj)
 (OUT / 'files.json').write_text(json.dumps(files, indent=1))
@@ -43,6 +50,6 @@ for cj in sorted((ROOT.parent / 'app' / 'public').glob('content*.json')):
 T = OUT / 'test'
 if T.exists(): shutil.rmtree(T)
 (T / 'assets').mkdir(parents=True)
-for k, v in files.items(): shutil.copy(v['from'] if isinstance(v, dict) else v, T / k)
+for k, v in files.items(): shutil.copy(v, T / k)
 (T / 'index.html').write_text('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>')
-print('page', len(page) // 1024, 'KB; files', len(files), sum(pathlib.Path(v['from'] if isinstance(v, dict) else v).stat().st_size for v in files.values()) // 1024, 'KB')
+print('page', len(page) // 1024, 'KB; files', len(files), sum(pathlib.Path(v).stat().st_size for v in files.values()) // 1024, 'KB')
