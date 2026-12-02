@@ -283,7 +283,17 @@
       levels.forEach(function (b) { b.forEach(function (d) { if (d.name === name) res = d }) })
       return res
     }
-    var headers = arr('add_header').map(function (d) { return { name: d.args[0], value: d.args[1], always: d.args.indexOf('always') >= 2 } })
+    // add_header: standart meros — joriy darajada add_header bo‘lmasagina; nginx 1.29.3+ add_header_inherit on|off|merge
+    var hdr = [], mode = 'on'
+    levels.forEach(function (b) {
+      var m = b.filter(function (d) { return d.name === 'add_header_inherit' }).pop()
+      if (m) mode = m.args[0]
+      var here = b.filter(function (d) { return d.name === 'add_header' })
+      if (mode === 'merge') hdr = here.concat(hdr)
+      else if (mode === 'off') hdr = here
+      else if (here.length) hdr = here
+    })
+    var headers = hdr.map(function (d) { return { name: d.args[0], value: d.args[1], always: d.args.indexOf('always') >= 2 } })
     return {
       server: m.server, location: m.location, modifier: m.modifier, pattern: m.pattern,
       headers: headers,

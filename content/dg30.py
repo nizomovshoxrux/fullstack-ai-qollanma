@@ -446,3 +446,55 @@ def compose_stack():
     o.append(T(370, 242, "Ishga tushish: db, redis healthy → migrate", "d-t", 10.2, 600))
     o.append(T(370, 258, "completed → api healthy → web", "d-t", 10.2, 600))
     return svg(680, 268, "".join(o), "TaskFlow Compose: servislar, tarmoqlar, bog‘liqliklar")
+
+
+@dg
+def reverse_proxy():
+    o = []
+    o.append(B(0, 40, 110, 56, "bw", "Brauzer", ["https://taskflow.uz"], ts=12, ss=9.4))
+    o.append(A(111, 68, 168, 68, "m"))
+    o.append(T(116, 60, "TLS", "d-m", 9.6, 700))
+    o.append(R(170, 6, 230, 154, "ba"))
+    o.append(T(182, 26, "nginx (80/443)", "d-h", 12, 700))
+    for i, t in enumerate(["TLS’ni ochish, HTTP/2–3", "gzip, kesh header’lari", "rate limit, hajm chegarasi", "xavfsizlik header’lari", "location bo‘yicha tanlash"]):
+        o.append(T(184, 48 + i * 20, "• " + t, "d-t", 10.4, 600))
+    o.append(A(401, 46, 470, 30, "m"))
+    o.append(T(403, 16, "/ va /assets/", "d-m", 9, mono=True))
+    o.append(B(472, 6, 208, 46, "bw", "Statik fayllar", ["/usr/share/nginx/html (Vite dist)"], ts=11.5, ss=9.2))
+    o.append(A(401, 96, 470, 104, "b"))
+    o.append(T(410, 92, "/api/", "d-tb", 9.6, 700, mono=True))
+    o.append(B(472, 78, 208, 56, "bB", "upstream taskflow_api", ["api:3000 · api-2:3000", "keepalive"], ts=11, ss=9.2, mono=True))
+    o.append(A(401, 140, 470, 150, "t"))
+    o.append(T(410, 158, "/ws/", "d-tt", 9.6, 700, mono=True))
+    o.append(B(472, 140, 208, 34, "bT", "WebSocket: Upgrade", [], ts=10.8, mono=True))
+    o.append(R(0, 186, 680, 60, "z"))
+    o.append(T(12, 207, "Ilova faqat ichki tarmoqda, oddiy HTTP’da ishlaydi; mijoz IP’si X-Forwarded-For orqali keladi —", "d-t", 10.6, 600))
+    o.append(T(12, 225, "ilova trust proxy’ni faqat nginx manzili uchun yoqadi. Bitta origin: CORS kerak emas.", "d-t", 10.6, 600))
+    return svg(680, 250, "".join(o), "Reverse proxy: so‘rov yo‘li")
+
+
+@dg
+def nginx_location():
+    o = []
+    steps = [("1", "= aniq moslik?", "ha → shu location", "bB"), ("2", "eng uzun prefiks", "eslab qolinadi", "bw"),
+             ("3", "u ^~ bilanmi?", "ha → shu, regex’siz", "bB"), ("4", "regex’lar", "fayl tartibida; 1-mosi", "bT"),
+             ("5", "hech biri mos emas", "→ 2-qadamdagi prefiks", "bw")]
+    for i, (n, t, s, k) in enumerate(steps):
+        x = i * 137
+        o.append(B(x, 10, 127, 56, k, t, [s], ts=11, ss=9.4))
+        o.append(C(x + 10, 10, 9, "bn", n, size=10))
+        if i < 4:
+            o.append(A(x + 128, 38, x + 136, 38, "m"))
+    o.append(T(0, 96, "Misol:", "d-h", 11, 700))
+    cfg = ["location = /healthz", "location /api/", "location ^~ /assets/", "location ~* \\.(png|svg)$", "location /"]
+    for i, c in enumerate(cfg):
+        o.append(B(0, 104 + i * 26, 210, 22, "bw", c, [], ts=10, tw=600, mono=True))
+    reqs = [("/healthz", "= /healthz", "aniq"), ("/api/tasks", "/api/", "eng uzun prefiks"), ("/assets/logo.png", "^~ /assets/", "regex tekshirilmaydi"),
+            ("/img/a.png", "~* \\.(png|svg)$", "regex prefiks / dan ustun"), ("/projects/42", "/", "faqat / mos")]
+    o.append(T(240, 96, "So‘rov → tanlangan location", "d-h", 11, 700))
+    for i, (u, l, why) in enumerate(reqs):
+        y = 104 + i * 26
+        o.append(T(240, y + 15, u, "d-tb", 10.2, 600, mono=True))
+        o.append(T(370, y + 15, "→ " + l, "d-t", 10.2, 700, mono=True))
+        o.append(T(530, y + 15, why, "d-m", 9.6))
+    return svg(680, 238, "".join(o), "nginx location tanlash tartibi")

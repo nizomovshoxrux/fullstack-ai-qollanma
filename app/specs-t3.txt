@@ -3741,3 +3741,364 @@ volumes:
 networks:
   backend: { internal: true }
   frontend:
+
+=== @nghelp
+--- body
+const loc = (uri, o) => { const m = nginxMatch(nginx, uri, o); return m && m.location ? m.location.args.join(' ') : null }
+const eff = (uri, o) => nginxEffective(nginx, uri, o)
+const arg = (uri, name, o) => { const e = eff(uri, o); const a = e && e.args(name); return a ? a.join(' ') : null }
+const ph = (uri, name, o) => { const h = (eff(uri, o) || { proxyHeaders: [] }).proxyHeaders.find(x => x.name.toLowerCase() === name.toLowerCase()); return h ? h.value : null }
+
+=== t3:10.1
+mode: code
+lang: nginx
+--- note
+<code>listen 80</code>, <code>root /usr/share/nginx/html</code>, <code>gzip on</code>; <code>/assets/</code> — <code>try_files $uri =404</code> + <code>Cache-Control "public, max-age=31536000, immutable" always</code>; <code>/</code> — <code>try_files $uri $uri/ /index.html</code> + <code>Cache-Control "no-cache" always</code>.
+--- starter
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    location / {
+        try_files $uri =404;
+    }
+}
+--- tests
+@include nghelp
+test('SPA marshruti index.html ga tushadi', () => {
+  expect(loc('/projects/42')).toBe('/')
+  const tf = arg('/projects/42', 'try_files')
+  expect(/\/index\.html$/.test(tf || '')).toBe(true)
+  expect(/\$uri/.test(tf || '')).toBe(true)
+})
+test('hash’li fayllar — bir yil, immutable', () => {
+  expect(loc('/assets/index-3f2a9c.js')).toBe('/assets/')
+  const cc = eff('/assets/index-3f2a9c.js').header('Cache-Control') || ''
+  expect(/max-age=31536000/.test(cc) && /immutable/.test(cc)).toBe(true)
+  expect(arg('/assets/x.js', 'try_files')).toBe('$uri =404')
+})
+test('index.html — no-cache, header’lar always bilan', () => {
+  const e = eff('/')
+  expect(e.header('Cache-Control')).toBe('no-cache')
+  expect(e.headers.every(h => h.always)).toBe(true)
+  expect(eff('/assets/a.js').headers.every(h => h.always)).toBe(true)
+})
+test('root va gzip', () => {
+  expect(arg('/', 'root')).toBe('/usr/share/nginx/html')
+  expect(arg('/', 'gzip')).toBe('on')
+})
+--- solution
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+    gzip on;
+
+    location /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache" always;
+    }
+}
+
+=== t3:10.2
+mode: code
+lang: nginx
+--- note
+<code>upstream taskflow_api { server api:3000; }</code>; <code>location /api/</code> → <code>proxy_pass http://taskflow_api;</code> (URI o‘zgarmasin), <code>Host</code>, <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code>, <code>X-Request-Id</code>, <code>proxy_read_timeout 30s</code>; SPA saqlansin.
+--- starter
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    location /api {
+        proxy_pass http://localhost:3000/;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+--- tests
+@include nghelp
+test('upstream: api:3000 (servis nomi)', () => {
+  const up = nginx.all('upstream').find(u => u.args[0] === 'taskflow_api')
+  expect(!!up).toBe(true)
+  expect(up.block.get('server').map(s => s.args[0])).toContain('api:3000')
+})
+test('/api/… → API, /apiary → SPA', () => {
+  expect(loc('/api/tasks')).toBe('/api/')
+  expect(loc('/apiary')).toBe('/')
+  expect(loc('/projects/1')).toBe('/')
+})
+test('proxy_pass URI’ni o‘zgartirmaydi (yo‘l qismi yo‘q)', () => {
+  expect(arg('/api/tasks', 'proxy_pass')).toBe('http://taskflow_api')
+})
+test('proxy header’lari', () => {
+  expect(ph('/api/x', 'Host')).toBe('$host')
+  expect(ph('/api/x', 'X-Forwarded-For')).toBe('$proxy_add_x_forwarded_for')
+  expect(ph('/api/x', 'X-Forwarded-Proto')).toBe('$scheme')
+  expect(ph('/api/x', 'X-Request-Id')).toBe('$request_id')
+  expect(arg('/api/x', 'proxy_read_timeout')).toBe('30s')
+})
+--- solution
+upstream taskflow_api {
+    server api:3000;
+}
+
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    location /api/ {
+        proxy_pass http://taskflow_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-Id $request_id;
+        proxy_read_timeout 30s;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+=== t3:10.3
+mode: code
+lang: nginx
+--- note
+Hamma javoblarda (<code>/</code>, <code>/assets/…</code>, <code>/api/…</code>) uchala xavfsizlik header’i va location’ning <code>Cache-Control</code>’i bo‘lsin.
+--- starter
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'" always;
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location /api/ {
+        proxy_pass http://api:3000;
+    }
+}
+--- tests
+@include nghelp
+const SEC = ['X-Content-Type-Options', 'Referrer-Policy', 'Content-Security-Policy']
+const names = uri => eff(uri).headers.map(h => h.name)
+test('/assets/ — xavfsizlik header’lari + uzoq kesh', () => {
+  const n = names('/assets/app-1a2b.js')
+  SEC.forEach(h => expect(n).toContain(h))
+  expect(/immutable/.test(eff('/assets/app-1a2b.js').header('Cache-Control') || '')).toBe(true)
+})
+test('/ — xavfsizlik header’lari + no-cache', () => {
+  const n = names('/projects/7')
+  SEC.forEach(h => expect(n).toContain(h))
+  expect(eff('/projects/7').header('Cache-Control')).toBe('no-cache')
+})
+test('/api/ — xavfsizlik header’lari', () => {
+  const n = names('/api/tasks')
+  SEC.forEach(h => expect(n).toContain(h))
+})
+test('CSP o‘zgarmagan, hammasi always', () => {
+  expect(eff('/assets/x.js').header('Content-Security-Policy')).toBe("default-src 'self'; frame-ancestors 'none'")
+  ;['/', '/assets/x.js', '/api/x'].forEach(u => expect(eff(u).headers.every(h => h.always)).toBe(true))
+})
+--- solution
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    add_header_inherit merge;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'" always;
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location /api/ {
+        proxy_pass http://api:3000;
+    }
+}
+
+=== t3:10.4
+mode: code
+lang: nginx
+--- note
+80: <code>/.well-known/acme-challenge/</code> → <code>root /var/www/certbot</code>, qolgan hammasi <code>301 https://$host$request_uri</code>; 443: <code>listen 443 ssl</code>, <code>http2 on</code>, <code>taskflow.uz</code>, sertifikat/kalit, <code>TLSv1.2 TLSv1.3</code>, HSTS ≥ 1 yil, SPA.
+--- starter
+server {
+    listen 80;
+    server_name taskflow.uz;
+    root /usr/share/nginx/html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+--- tests
+@include nghelp
+const p80 = { port: 80, host: 'taskflow.uz' }, p443 = { port: 443, host: 'taskflow.uz' }
+test('80: hamma narsa HTTPS’ga 301', () => {
+  expect(arg('/projects/1?tab=2', 'return', p80)).toBe('301 https://$host$request_uri')
+  expect(arg('/', 'return', p80)).toBe('301 https://$host$request_uri')
+})
+test('80: ACME challenge yo‘naltirilmaydi', () => {
+  const u = '/.well-known/acme-challenge/abc123'
+  expect(arg(u, 'return', p80)).toBe(null)
+  expect(arg(u, 'root', p80)).toBe('/var/www/certbot')
+})
+test('443: ssl, http2, sertifikat', () => {
+  const m = nginxMatch(nginx, '/', p443)
+  expect(m.server.block.get('listen').some(l => l.args[0] === '443' && l.args.includes('ssl'))).toBe(true)
+  expect(arg('/', 'http2', p443)).toBe('on')
+  expect(/taskflow\.uz\/fullchain\.pem$/.test(arg('/', 'ssl_certificate', p443) || '')).toBe(true)
+  expect(/taskflow\.uz\/privkey\.pem$/.test(arg('/', 'ssl_certificate_key', p443) || '')).toBe(true)
+})
+test('443: faqat TLS 1.2/1.3, HSTS ≥ 1 yil, SPA', () => {
+  expect((arg('/', 'ssl_protocols', p443) || '').split(' ').sort()).toEqual(['TLSv1.2', 'TLSv1.3'])
+  const hsts = eff('/', p443).header('Strict-Transport-Security') || ''
+  const age = +((hsts.match(/max-age=(\d+)/) || [])[1] || 0)
+  expect(age).toBeGreaterThanOrEqual(31536000)
+  expect(/\/index\.html$/.test(arg('/projects/3', 'try_files', p443) || '')).toBe(true)
+})
+--- solution
+server {
+    listen 80;
+    server_name taskflow.uz;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name taskflow.uz;
+
+    ssl_certificate     /etc/letsencrypt/live/taskflow.uz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/taskflow.uz/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    root /usr/share/nginx/html;
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+=== t3:10.5
+mode: code
+lang: nginx
+--- note
+<code>limit_req_zone … zone=login:10m rate=5r/m</code>; <code>= /api/auth/login</code> — <code>limit_req zone=login burst=3 nodelay</code>, <code>limit_req_status 429</code>; <code>/api/uploads/</code> — <code>client_max_body_size 10m</code>; <code>/ws/</code> — WebSocket (<code>map</code>, <code>proxy_http_version 1.1</code>, <code>Upgrade</code>, <code>Connection</code>, <code>proxy_read_timeout 1h</code>); hammasi <code>taskflow_api</code> ga.
+--- starter
+upstream taskflow_api {
+    server api:3000;
+}
+
+server {
+    listen 80;
+
+    location /api/ {
+        proxy_pass http://taskflow_api;
+    }
+
+    location /ws/ {
+        proxy_pass http://taskflow_api;
+    }
+}
+--- tests
+@include nghelp
+test('limit zonasi: IP bo‘yicha, 5r/m', () => {
+  const z = nginx.all('limit_req_zone')[0]
+  expect(!!z).toBe(true)
+  expect(z.args[0]).toBe('$binary_remote_addr')
+  expect(z.args).toContain('zone=login:10m')
+  expect(z.args).toContain('rate=5r/m')
+})
+test('login: aniq location, burst=3 nodelay, 429', () => {
+  const m = nginxMatch(nginx, '/api/auth/login')
+  expect(m.modifier).toBe('=')
+  expect(arg('/api/auth/login', 'limit_req')).toBe('zone=login burst=3 nodelay')
+  expect(arg('/api/auth/login', 'limit_req_status')).toBe('429')
+  expect(arg('/api/auth/login', 'proxy_pass')).toBe('http://taskflow_api')
+  expect(arg('/api/auth/logout', 'limit_req')).toBe(null)
+})
+test('yuklash: 10m, boshqa API’da standart', () => {
+  expect(arg('/api/uploads/avatar', 'client_max_body_size')).toBe('10m')
+  expect(arg('/api/tasks', 'client_max_body_size')).toBe(null)
+  expect(arg('/api/uploads/avatar', 'proxy_pass')).toBe('http://taskflow_api')
+})
+test('WebSocket: map, Upgrade/Connection, 1.1, uzun timeout', () => {
+  const map = nginx.all('map').find(m => m.args[0] === '$http_upgrade')
+  expect(!!map).toBe(true)
+  const out = map.args[1]
+  expect(ph('/ws/chat', 'Upgrade')).toBe('$http_upgrade')
+  expect(ph('/ws/chat', 'Connection')).toBe(out)
+  expect(arg('/ws/chat', 'proxy_http_version')).toBe('1.1')
+  expect(arg('/ws/chat', 'proxy_read_timeout')).toBe('1h')
+})
+--- solution
+upstream taskflow_api {
+    server api:3000;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+
+server {
+    listen 80;
+
+    location = /api/auth/login {
+        limit_req zone=login burst=3 nodelay;
+        limit_req_status 429;
+        proxy_pass http://taskflow_api;
+    }
+
+    location /api/uploads/ {
+        client_max_body_size 10m;
+        proxy_pass http://taskflow_api;
+    }
+
+    location /api/ {
+        proxy_pass http://taskflow_api;
+    }
+
+    location /ws/ {
+        proxy_pass http://taskflow_api;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 1h;
+    }
+}
