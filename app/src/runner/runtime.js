@@ -489,6 +489,20 @@
     return err
   }
 
+  // testlar uchun: so‘rov rejasi tugunlari — [{ type: 'Index Scan', index: 'tasks_x_idx', relation: 'tasks' }, …]
+  window.planNodes = async function (sql, params) {
+    var r = await window.db.query('EXPLAIN (FORMAT JSON) ' + sql, params)
+    var raw = r.rows[0] && r.rows[0]['QUERY PLAN']
+    if (typeof raw === 'string') raw = JSON.parse(raw)
+    var out = []
+    ;(function walk(n) {
+      if (!n) return
+      out.push({ type: n['Node Type'], index: n['Index Name'] || null, relation: n['Relation Name'] || null })
+      ;(n.Plans || []).forEach(walk)
+    })(raw && raw[0] && raw[0].Plan)
+    return out
+  }
+
   window.__realST = realST
   window.__mod = function (name) { var m = (window.__mods || {})[name]; if (!m) throw new Error("Sandbox’da '" + name + "' moduli yo‘q"); return m }
   window.__post = post

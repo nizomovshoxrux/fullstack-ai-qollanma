@@ -861,3 +861,807 @@ async function createUser({ email, name }) {
 
 console.log(await createUser({ email: 'malika@taskflow.uz', name: 'Malika' }))
 console.log(await createUser({ email: 'ALI@taskflow.uz', name: 'Ali 2' }))
+
+=== @tf3
+--- body
+@include tf1
+CREATE TABLE comments (
+  id         int PRIMARY KEY,
+  task_id    int NOT NULL REFERENCES tasks (id),
+  author_id  int NOT NULL REFERENCES users (id),
+  parent_id  int REFERENCES comments (id),
+  body       text NOT NULL,
+  created_at timestamptz NOT NULL
+);
+INSERT INTO comments VALUES
+  (1, 2, 1, NULL, 'Push uchun Firebase ishlatamizmi?',      '2026-11-25 10:00+05'),
+  (2, 2, 2, 1,    'Ha, FCM — iOS uchun ham ishlaydi',        '2026-11-25 10:30+05'),
+  (3, 2, 1, 2,    'Kalitlarni sir saqlagichga qo‘yaman',     '2026-11-25 11:00+05'),
+  (4, 2, 4, 1,    'Bildirishnoma matnlarini men yozaman',    '2026-11-25 12:00+05'),
+  (5, 3, 2, NULL, 'Offline uchun IndexedDB kerak',           '2026-11-26 09:00+05'),
+  (6, 3, 1, 5,    'Sinxronlashni keyinga qoldiramiz',        '2026-11-26 09:40+05'),
+  (7, 6, 1, NULL, 'Forma validatsiyasi tayyor',              '2026-11-27 15:00+05'),
+  (8, 8, 2, NULL, 'Hisobot formati qanday bo‘ladi?',         '2026-11-28 16:20+05');
+CREATE TABLE labels (id int PRIMARY KEY, name text NOT NULL UNIQUE);
+INSERT INTO labels VALUES (1, 'mobil'), (2, 'backend'), (3, 'ui'), (4, 'shoshilinch');
+CREATE TABLE task_labels (
+  task_id  int NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
+  label_id int NOT NULL REFERENCES labels (id) ON DELETE CASCADE,
+  PRIMARY KEY (task_id, label_id)
+);
+INSERT INTO task_labels VALUES (1, 1), (1, 3), (2, 1), (2, 2), (3, 1), (3, 4), (4, 3), (6, 3), (7, 2), (8, 2), (8, 4);
+
+=== t3:3.1
+mode: code
+lang: sql
+--- note
+Hech qachon izoh yozmagan foydalanuvchilar: <code>name</code>, alifbo tartibida; <code>NOT EXISTS</code> bilan.
+--- schema
+@include tf3
+--- starter
+SELECT u.name
+FROM users u
+ORDER BY u.name;
+--- tests
+test('faqat Bobur', () => {
+  expect(result.rows).toEqual([{ name: 'Bobur Aliyev' }])
+})
+test('NOT EXISTS ishlatilgan', () => {
+  expect(/not\s+exists/i.test(results.map(r => r.sql).join(' '))).toBe(true)
+})
+--- solution
+SELECT u.name
+FROM users u
+WHERE NOT EXISTS (SELECT 1 FROM comments c WHERE c.author_id = u.id)
+ORDER BY u.name;
+
+=== t3:3.2
+mode: code
+lang: sql
+--- note
+Har loyihada muddati bor ochiq vazifalardan eng yaqini: <code>loyiha</code>, <code>title</code>, <code>due_date</code>; tenglikda kichik <code>id</code>; tartib — <code>loyiha</code>. <code>DISTINCT ON</code> bilan.
+--- schema
+@include tf3
+--- starter
+SELECT p.name AS loyiha, t.title, t.due_date
+FROM tasks t
+JOIN projects p ON p.id = t.project_id
+WHERE t.status <> 'done'
+ORDER BY loyiha;
+--- tests
+const day = d => d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10)
+test('har loyihadan bittadan, to‘g‘ri vazifa', () => {
+  expect(result.rows.map(r => [r.loyiha, r.title, day(r.due_date)])).toEqual([
+    ['Ichki CRM', 'Mijozlar ro‘yxati', '2026-12-05'],
+    ['Mobil ilova', 'Push xabarlar', '2026-11-30'],
+    ['Veb sayt', 'Kontakt formasi', '2026-11-29'],
+  ])
+})
+test('DISTINCT ON ishlatilgan', () => {
+  expect(/distinct\s+on/i.test(results.map(r => r.sql).join(' '))).toBe(true)
+})
+--- solution
+SELECT * FROM (
+  SELECT DISTINCT ON (p.id) p.name AS loyiha, t.title, t.due_date
+  FROM tasks t
+  JOIN projects p ON p.id = t.project_id
+  WHERE t.status <> 'done' AND t.due_date IS NOT NULL
+  ORDER BY p.id, t.due_date, t.id
+) s
+ORDER BY loyiha;
+
+=== t3:3.3
+mode: code
+lang: sql
+--- note
+Bajarilganlar soni bo‘yicha reyting: <code>orin</code> (<code>dense_rank</code>), <code>name</code>, <code>bajarilgan</code>; tartib — <code>orin</code>, <code>name</code>.
+--- schema
+@include tf3
+--- starter
+SELECT u.name, count(*) AS bajarilgan
+FROM tasks t
+JOIN users u ON u.id = t.assignee_id
+GROUP BY u.id, u.name
+ORDER BY bajarilgan DESC;
+--- tests
+test('reyting', () => {
+  expect(result.rows.map(r => [Number(r.orin), r.name, Number(r.bajarilgan)])).toEqual([[1, 'Dilnoza Rahimova', 2], [2, 'Ali Valiyev', 1]])
+})
+test('ustunlar: orin, name, bajarilgan', () => {
+  expect(result.fields).toEqual(['orin', 'name', 'bajarilgan'])
+})
+--- solution
+SELECT dense_rank() OVER (ORDER BY count(*) DESC) AS orin,
+       u.name,
+       count(*) AS bajarilgan
+FROM tasks t
+JOIN users u ON u.id = t.assignee_id
+WHERE t.status = 'done'
+GROUP BY u.id, u.name
+ORDER BY orin, u.name;
+
+=== t3:3.4
+mode: code
+lang: sql
+--- note
+2026-11-23…2026-11-29 har kuni: <code>kun</code>, <code>bajarildi</code> (<code>kind = 'done'</code> soni, yo‘q bo‘lsa 0), <code>jami</code> (yig‘ma). Kun — Toshkent vaqti bo‘yicha.
+--- schema
+CREATE TABLE task_events (task_id int NOT NULL, kind text NOT NULL, at timestamptz NOT NULL);
+INSERT INTO task_events VALUES
+  (1, 'done',    '2026-11-23 10:00+05'),
+  (2, 'created', '2026-11-23 11:00+05'),
+  (3, 'done',    '2026-11-24 23:30+05'),
+  (4, 'done',    '2026-11-24 20:30+00'),
+  (5, 'done',    '2026-11-25 09:00+05'),
+  (6, 'done',    '2026-11-27 12:00+05'),
+  (7, 'done',    '2026-11-29 18:00+05'),
+  (8, 'done',    '2026-11-30 01:00+05');
+--- starter
+SELECT (at AT TIME ZONE 'Asia/Tashkent')::date AS kun, count(*) AS bajarildi
+FROM task_events
+WHERE kind = 'done'
+GROUP BY 1
+ORDER BY 1;
+--- tests
+const rows = () => result.rows.map(r => [r.kun instanceof Date ? r.kun.toISOString().slice(0, 10) : String(r.kun), Number(r.bajarildi), Number(r.jami)])
+test('7 kun, bo‘shlari ham', () => {
+  expect(result.rows.length).toBe(7)
+})
+test('kunlik sonlar va yig‘ma jami', () => {
+  expect(rows()).toEqual([
+    ['2026-11-23', 1, 1], ['2026-11-24', 1, 2], ['2026-11-25', 2, 4], ['2026-11-26', 0, 4],
+    ['2026-11-27', 1, 5], ['2026-11-28', 0, 5], ['2026-11-29', 1, 6],
+  ])
+})
+--- solution
+WITH days AS (
+  SELECT d::date AS kun
+  FROM generate_series(date '2026-11-23', date '2026-11-29', interval '1 day') d
+), done AS (
+  SELECT (at AT TIME ZONE 'Asia/Tashkent')::date AS kun, count(*) AS n
+  FROM task_events
+  WHERE kind = 'done'
+  GROUP BY 1
+)
+SELECT d.kun,
+       COALESCE(x.n, 0) AS bajarildi,
+       sum(COALESCE(x.n, 0)) OVER (ORDER BY d.kun) AS jami
+FROM days d
+LEFT JOIN done x ON x.kun = d.kun
+ORDER BY d.kun;
+
+=== t3:3.5
+mode: code
+lang: sql
+--- note
+Uchta <code>INSERT … ON CONFLICT</code>: 1-foydalanuvchi <code>theme = 'dark'</code>, <code>lang = 'uz'</code>, keyin <code>theme = 'light'</code> — mavjud qator (va <code>updated_at</code>) yangilansin.
+--- schema
+CREATE TABLE user_settings (
+  user_id    int  NOT NULL,
+  key        text NOT NULL,
+  value      text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT '2026-01-01 00:00+05',   -- test uchun: yangilanmasa eski sana qoladi
+  PRIMARY KEY (user_id, key)
+);
+INSERT INTO user_settings (user_id, key, value) VALUES (2, 'theme', 'dark');
+--- starter
+INSERT INTO user_settings (user_id, key, value) VALUES (1, 'theme', 'dark');
+INSERT INTO user_settings (user_id, key, value) VALUES (1, 'lang', 'uz');
+INSERT INTO user_settings (user_id, key, value) VALUES (1, 'theme', 'light');
+--- tests
+test('xatosiz, uchala buyruq ON CONFLICT bilan', () => {
+  expect(sqlError).toBe(null)
+  expect(results.filter(r => /on\s+conflict/i.test(r.sql)).length).toBe(3)
+})
+test('yakuniy qiymatlar', async () => {
+  const r = await db.query('SELECT user_id, key, value FROM user_settings ORDER BY user_id, key')
+  expect(r.rows).toEqual([
+    { user_id: 1, key: 'lang', value: 'uz' }, { user_id: 1, key: 'theme', value: 'light' }, { user_id: 2, key: 'theme', value: 'dark' },
+  ])
+})
+test('theme’ning updated_at i ham yangilandi', async () => {
+  const r = await db.query("SELECT key, updated_at > '2026-06-01' AS fresh FROM user_settings WHERE user_id = 1 ORDER BY key")
+  expect(r.rows).toEqual([{ key: 'lang', fresh: false }, { key: 'theme', fresh: true }])
+})
+--- solution
+INSERT INTO user_settings (user_id, key, value) VALUES (1, 'theme', 'dark')
+ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+INSERT INTO user_settings (user_id, key, value) VALUES (1, 'lang', 'uz')
+ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+INSERT INTO user_settings (user_id, key, value) VALUES (1, 'theme', 'light')
+ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+
+=== t3:3.6
+mode: code
+lang: sql
+--- note
+Ikki <code>INSERT</code>: <code>backend</code> va <code>devops</code> teglari — har biri bor bo‘lsa mavjudining, yo‘q bo‘lsa yangisining <code>id, name</code> ini qaytarsin (PG 19: <code>ON CONFLICT … DO SELECT</code>).
+--- schema
+CREATE TABLE labels (id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text NOT NULL UNIQUE);
+INSERT INTO labels (name) VALUES ('frontend'), ('backend');
+--- starter
+INSERT INTO labels (name) VALUES ('backend')
+ON CONFLICT (name) DO NOTHING
+RETURNING id, name;
+
+INSERT INTO labels (name) VALUES ('devops')
+ON CONFLICT (name) DO NOTHING
+RETURNING id, name;
+--- tests
+test('backend — mavjud id (2)', () => {
+  expect(results[0] && results[0].rows).toEqual([{ id: 2, name: 'backend' }])
+})
+test('devops — yangi qator', async () => {
+  expect(results[1].rows.length).toBe(1)
+  expect(results[1].rows[0].name).toBe('devops')
+  const r = await db.query("SELECT count(*)::int AS n FROM labels")
+  expect(r.rows[0].n).toBe(3)
+})
+--- solution
+INSERT INTO labels (name) VALUES ('backend')
+ON CONFLICT (name) DO SELECT
+RETURNING id, name;
+
+INSERT INTO labels (name) VALUES ('devops')
+ON CONFLICT (name) DO SELECT
+RETURNING id, name;
+
+=== t3:3.7
+mode: code
+lang: sql
+--- note
+2-vazifa izohlari daraxt tartibida: <code>id</code>, <code>chuqurlik</code> (ildiz — 0), <code>body</code>; har izohdan keyin uning javoblari, bir darajadagilar <code>id</code> bo‘yicha.
+--- schema
+@include tf3
+--- starter
+SELECT id, 0 AS chuqurlik, body
+FROM comments
+WHERE task_id = 2
+ORDER BY id;
+--- tests
+test('daraxt tartibi va chuqurlik', () => {
+  expect(result.rows.map(r => [r.id, Number(r.chuqurlik)])).toEqual([[1, 0], [2, 1], [3, 2], [4, 1]])
+})
+test('ustunlar', () => {
+  expect(result.fields).toEqual(['id', 'chuqurlik', 'body'])
+})
+--- solution
+WITH RECURSIVE thread AS (
+  SELECT id, body, 0 AS chuqurlik, ARRAY[id] AS path
+  FROM comments
+  WHERE task_id = 2 AND parent_id IS NULL
+  UNION ALL
+  SELECT c.id, c.body, t.chuqurlik + 1, t.path || c.id
+  FROM comments c
+  JOIN thread t ON c.parent_id = t.id
+)
+SELECT id, chuqurlik, body
+FROM thread
+ORDER BY path;
+
+=== t3:3.8
+mode: code
+lang: sql
+--- note
+Har loyihadan eng shoshilinch 2 ta ochiq vazifa (<code>priority</code>, keyin <code>id</code>): <code>loyiha</code>, <code>title</code>, <code>priority</code>; tartib — <code>loyiha</code>, <code>priority</code>, <code>title</code>.
+--- schema
+@include tf3
+INSERT INTO tasks (id, project_id, title, status, priority) VALUES (10, 1, 'Tungi rejim', 'todo', 3);
+--- starter
+SELECT p.name AS loyiha, t.title, t.priority
+FROM projects p
+JOIN tasks t ON t.project_id = p.id
+WHERE t.status <> 'done'
+ORDER BY loyiha, t.priority, t.title;
+--- tests
+test('har loyihadan 2 tadan', () => {
+  expect(result.rows.map(r => [r.loyiha, r.title, r.priority])).toEqual([
+    ['Ichki CRM', 'Mijozlar ro‘yxati', 1], ['Ichki CRM', 'Hisobotlar', 2],
+    ['Mobil ilova', 'Offline rejim', 1], ['Mobil ilova', 'Push xabarlar', 2],
+    ['Veb sayt', 'Kontakt formasi', 2], ['Veb sayt', 'SEO sozlash', 3],
+  ])
+})
+--- solution
+SELECT p.name AS loyiha, t.title, t.priority
+FROM projects p
+CROSS JOIN LATERAL (
+  SELECT title, priority FROM tasks
+  WHERE project_id = p.id AND status <> 'done'
+  ORDER BY priority, id
+  LIMIT 2
+) t
+ORDER BY loyiha, t.priority, t.title;
+
+=== t3:3.9
+mode: code
+lang: sql
+--- note
+Bitta ustun <code>project</code>: <code>{"id", "name", "tasks": [{"id", "title", "status"}, …]}</code>, vazifalar <code>id</code> tartibida. Ikki so‘rov: 1-loyiha va 4-loyiha (vazifasiz — <code>"tasks": []</code>).
+--- schema
+@include tf3
+--- starter
+SELECT jsonb_build_object('id', p.id, 'name', p.name) AS project
+FROM projects p WHERE p.id = 1;
+
+SELECT jsonb_build_object('id', p.id, 'name', p.name) AS project
+FROM projects p WHERE p.id = 4;
+--- tests
+const obj = v => typeof v === 'string' ? JSON.parse(v) : v
+test('1-loyiha vazifalari bilan', () => {
+  expect(results.length).toBe(2)
+  expect(obj(results[0].rows[0].project)).toEqual({ id: 1, name: 'Mobil ilova', tasks: [
+    { id: 1, title: 'Login ekrani', status: 'done' }, { id: 2, title: 'Push xabarlar', status: 'in_progress' }, { id: 3, title: 'Offline rejim', status: 'todo' },
+  ] })
+})
+test('vazifasiz loyiha — bo‘sh massiv', () => {
+  expect(obj(results[1].rows[0].project)).toEqual({ id: 4, name: 'Arxiv', tasks: [] })
+})
+test('ustun nomi project', () => {
+  expect(results[0].fields).toEqual(['project'])
+})
+--- solution
+SELECT jsonb_build_object(
+  'id', p.id,
+  'name', p.name,
+  'tasks', COALESCE(
+    (SELECT json_agg(json_build_object('id', t.id, 'title', t.title, 'status', t.status) ORDER BY t.id)
+     FROM tasks t WHERE t.project_id = p.id),
+    '[]')
+) AS project
+FROM projects p
+WHERE p.id = 1;
+
+SELECT jsonb_build_object(
+  'id', p.id,
+  'name', p.name,
+  'tasks', COALESCE(
+    (SELECT json_agg(json_build_object('id', t.id, 'title', t.title, 'status', t.status) ORDER BY t.id)
+     FROM tasks t WHERE t.project_id = p.id),
+    '[]')
+) AS project
+FROM projects p
+WHERE p.id = 4;
+
+=== t3:3.10
+mode: code
+lang: sql
+--- note
+<code>search tsvector</code> generated (<code>simple</code>; <code>title</code> — A, <code>description</code> — B) + GIN indeks; keyin <code>hisobot eksport</code> bo‘yicha qidiruv: <code>id</code>, <code>title</code>, moslik kamayishi, keyin <code>id</code>.
+--- schema
+CREATE TABLE tasks (id int PRIMARY KEY, title text NOT NULL, description text);
+INSERT INTO tasks VALUES
+  (1, 'Oylik hisobot', 'PDF va CSV eksport'),
+  (2, 'Eksport CSV', 'Mijozlar ro‘yxatini eksport qilish'),
+  (3, 'Hisobot dizayni', 'Grafiklar va jadvallar'),
+  (4, 'Hisobot eksport tugmasi', 'Excel fayl'),
+  (5, 'Login ekrani', 'Parol tiklash, hisobot emas');
+--- starter
+SELECT id, title
+FROM tasks
+WHERE title ILIKE '%hisobot%'
+ORDER BY id;
+--- tests
+test('topilganlar va tartib', () => {
+  expect(result.rows.map(r => r.id)).toEqual([4, 1])
+})
+test('search — saqlanadigan generated ustun', async () => {
+  const r = await db.query("SELECT attgenerated FROM pg_attribute WHERE attrelid = 'tasks'::regclass AND attname = 'search'")
+  expect(r.rows[0] && r.rows[0].attgenerated).toBe('s')
+})
+test('GIN indeks', async () => {
+  const r = await db.query("SELECT indexdef FROM pg_indexes WHERE tablename = 'tasks'")
+  expect(r.rows.some(x => /USING gin \(search\)/.test(x.indexdef))).toBe(true)
+})
+--- solution
+ALTER TABLE tasks ADD COLUMN search tsvector GENERATED ALWAYS AS (
+  setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
+  setweight(to_tsvector('simple', coalesce(description, '')), 'B')
+) STORED;
+CREATE INDEX tasks_search_idx ON tasks USING gin (search);
+
+SELECT id, title
+FROM tasks, websearch_to_tsquery('simple', 'hisobot eksport') q
+WHERE search @@ q
+ORDER BY ts_rank(search, q) DESC, id;
+
+=== t3:3.11
+mode: code
+lang: js
+db: yes
+--- note
+<code>listTasks({ limit = 3, after })</code>: muddati borlar, <code>due_date</code>, keyin <code>id</code> bo‘yicha o‘sish; javob <code>{ items: [{ id, title, due }], nextCursor }</code> (<code>{ due, id }</code> yoki <code>null</code>); <code>OFFSET</code> siz.
+--- schema
+@include tf1
+--- starter
+async function listTasks({ limit = 3, after } = {}) {
+  const { rows } = await db.query(
+    "SELECT id, title, to_char(due_date, 'YYYY-MM-DD') AS due FROM tasks WHERE due_date IS NOT NULL ORDER BY due_date, id LIMIT $1",
+    [limit])
+  return { items: rows, nextCursor: null }
+}
+
+const p1 = await listTasks()
+console.log(p1)
+console.log(await listTasks({ after: p1.nextCursor }))
+--- tests
+test('1-sahifa va cursor', async () => {
+  const p = await listTasks()
+  expect(p.items.map(t => t.id)).toEqual([1, 4, 9])
+  expect(p.nextCursor).toEqual({ due: '2026-11-28', id: 9 })
+})
+test('keyingi sahifalar va oxiri', async () => {
+  const p2 = await listTasks({ after: { due: '2026-11-28', id: 9 } })
+  expect(p2.items.map(t => t.id)).toEqual([6, 2, 7])
+  const p3 = await listTasks({ after: p2.nextCursor })
+  expect(p3.items.map(t => t.id)).toEqual([3, 8])
+  expect(p3.nextCursor).toBe(null)
+})
+test('bir xil muddat — id bo‘yicha davom etadi', async () => {
+  await db.query("INSERT INTO tasks (id, project_id, title, due_date) VALUES (10, 1, 'Yangi', '2026-11-28')")
+  const p = await listTasks({ limit: 2, after: { due: '2026-11-28', id: 9 } })
+  expect(p.items.map(t => t.id)).toEqual([10, 6])
+  await db.query('DELETE FROM tasks WHERE id = 10')
+})
+test('OFFSET ishlatilmaydi', async () => {
+  const seen = []
+  const orig = db.query
+  db.query = (text, values) => { seen.push(text); return orig(text, values) }
+  try { await listTasks({ after: { due: '2026-11-25', id: 4 } }) } finally { db.query = orig }
+  expect(seen.some(t => /offset/i.test(t))).toBe(false)
+})
+--- solution
+async function listTasks({ limit = 3, after } = {}) {
+  const values = [limit + 1]
+  let where = 'due_date IS NOT NULL'
+  if (after) {
+    values.push(after.due, after.id)
+    where += ' AND (due_date, id) > ($2::date, $3)'
+  }
+  const { rows } = await db.query(
+    `SELECT id, title, to_char(due_date, 'YYYY-MM-DD') AS due
+     FROM tasks WHERE ${where}
+     ORDER BY due_date, id
+     LIMIT $1`, values)
+  const items = rows.slice(0, limit)
+  const last = items[items.length - 1]
+  return { items, nextCursor: rows.length > limit ? { due: last.due, id: last.id } : null }
+}
+
+const p1 = await listTasks()
+console.log(p1)
+console.log(await listTasks({ after: p1.nextCursor }))
+
+=== t3:3.12
+mode: code
+lang: sql
+--- note
+Har loyiha: <code>loyiha</code>, <code>soat</code> (baholar yig‘indisi), <code>izohlar</code> (vazifalaridagi izohlar soni); vazifasiz — 0 va 0; <code>loyiha</code> bo‘yicha. Ko‘payish xatosisiz.
+--- schema
+@include tf3
+--- starter
+SELECT p.name AS loyiha, COALESCE(sum(t.estimate), 0) AS soat, count(c.id) AS izohlar
+FROM projects p
+LEFT JOIN tasks t ON t.project_id = p.id
+LEFT JOIN comments c ON c.task_id = t.id
+GROUP BY p.id, p.name
+ORDER BY p.name;
+--- tests
+test('to‘g‘ri yig‘indilar', () => {
+  expect(result.rows.map(r => [r.loyiha, Number(r.soat), Number(r.izohlar)])).toEqual([
+    ['Arxiv', 0, 0], ['Ichki CRM', 7, 1], ['Mobil ilova', 16, 6], ['Veb sayt', 6, 1],
+  ])
+})
+--- solution
+SELECT p.name AS loyiha,
+       COALESCE((SELECT sum(estimate) FROM tasks t WHERE t.project_id = p.id), 0) AS soat,
+       (SELECT count(*) FROM comments c JOIN tasks t ON t.id = c.task_id WHERE t.project_id = p.id) AS izohlar
+FROM projects p
+ORDER BY p.name;
+
+=== t3:3.13
+mode: code
+lang: sql
+--- note
+Bitta buyruqda: bajarilgan va muddati 2026-11-26 dan oldingi vazifalarni <code>tasks</code> dan o‘chirib <code>tasks_archive</code> ga ko‘chirish, <code>id</code> larni qaytarish.
+--- schema
+@include tf1
+CREATE TABLE tasks_archive (
+  id int PRIMARY KEY, project_id int NOT NULL, title text NOT NULL, status text NOT NULL, priority int NOT NULL,
+  assignee_id int, due_date date, estimate numeric(4,1), created_at timestamptz NOT NULL,
+  archived_at timestamptz NOT NULL DEFAULT now()
+);
+--- starter
+INSERT INTO tasks_archive (id, project_id, title, status, priority, assignee_id, due_date, estimate, created_at)
+SELECT id, project_id, title, status, priority, assignee_id, due_date, estimate, created_at
+FROM tasks
+WHERE status = 'done' AND due_date < date '2026-11-26'
+RETURNING id;
+--- tests
+test('bitta buyruq', () => {
+  expect(results.length).toBe(1)
+})
+test('ko‘chirilganlar: 1 va 4', async () => {
+  expect(result.rows.map(r => r.id).sort((a, b) => a - b)).toEqual([1, 4])
+  const a = await db.query('SELECT id, title FROM tasks_archive ORDER BY id')
+  expect(a.rows).toEqual([{ id: 1, title: 'Login ekrani' }, { id: 4, title: 'Bosh sahifa dizayni' }])
+})
+test('tasks dan o‘chdi, boshqalari qoldi', async () => {
+  const r = await db.query('SELECT id FROM tasks ORDER BY id')
+  expect(r.rows.map(x => x.id)).toEqual([2, 3, 5, 6, 7, 8, 9])
+})
+--- solution
+WITH moved AS (
+  DELETE FROM tasks
+  WHERE status = 'done' AND due_date < date '2026-11-26'
+  RETURNING id, project_id, title, status, priority, assignee_id, due_date, estimate, created_at
+), ins AS (
+  INSERT INTO tasks_archive (id, project_id, title, status, priority, assignee_id, due_date, estimate, created_at)
+  SELECT * FROM moved
+  RETURNING id
+)
+SELECT id FROM ins ORDER BY id;
+
+=== @big4
+--- body
+CREATE TABLE users (id int PRIMARY KEY, email text NOT NULL, name text NOT NULL);
+INSERT INTO users SELECT g, 'user' || g || '@TaskFlow.uz', 'Foydalanuvchi ' || g FROM generate_series(1, 2000) g;
+CREATE TABLE projects (id int PRIMARY KEY, name text NOT NULL);
+INSERT INTO projects SELECT g, 'Loyiha ' || g FROM generate_series(1, 200) g;
+CREATE TABLE tasks (
+  id          int PRIMARY KEY,
+  project_id  int NOT NULL REFERENCES projects (id),
+  assignee_id int REFERENCES users (id),
+  title       text NOT NULL,
+  status      text NOT NULL,
+  priority    int  NOT NULL,
+  due_date    date,
+  created_at  timestamptz NOT NULL,
+  meta        jsonb NOT NULL DEFAULT '{}'
+);
+-- 50 000 vazifa: 70% done, 20% todo, 10% in_progress
+INSERT INTO tasks
+SELECT g, g % 200 + 1, CASE WHEN g % 7 = 0 THEN NULL ELSE g % 2000 + 1 END,
+       'Vazifa ' || g || CASE WHEN g % 97 = 0 THEN ' — hisobot' ELSE '' END,
+       CASE WHEN g % 10 < 7 THEN 'done' WHEN g % 10 < 9 THEN 'todo' ELSE 'in_progress' END,
+       g % 3 + 1, date '2026-01-01' + (g % 365),
+       timestamptz '2026-01-01 00:00+05' + g * interval '9 minutes',
+       CASE WHEN g % 50 = 0 THEN '{"source": "import"}' ELSE '{"source": "web"}' END::jsonb
+FROM generate_series(1, 50000) g;
+VACUUM ANALYZE;
+
+=== t3:4.1
+mode: code
+lang: sql
+--- note
+<code>WHERE assignee_id = 42</code> uchun indeks <code>tasks_assignee_idx</code>; so‘ng <code>EXPLAIN</code> bilan rejani ko‘ring.
+--- schema
+@include big4
+--- starter
+EXPLAIN SELECT * FROM tasks WHERE assignee_id = 42;
+--- tests
+const Q = 'SELECT * FROM tasks WHERE assignee_id = 42'
+test('indeks bor', async () => {
+  const r = await db.query("SELECT indexdef FROM pg_indexes WHERE indexname = 'tasks_assignee_idx'")
+  expect(r.rows.length).toBe(1)
+  expect(/\(assignee_id\)/.test(r.rows[0].indexdef)).toBe(true)
+})
+test('reja indeksni ishlatadi, Seq Scan yo‘q', async () => {
+  const n = await planNodes(Q)
+  expect(n.some(x => x.index === 'tasks_assignee_idx')).toBe(true)
+  expect(n.some(x => x.type === 'Seq Scan')).toBe(false)
+})
+--- solution
+CREATE INDEX tasks_assignee_idx ON tasks (assignee_id);
+EXPLAIN SELECT * FROM tasks WHERE assignee_id = 42;
+
+=== t3:4.2
+mode: code
+lang: sql
+--- note
+<code>WHERE project_id = 7 AND status = 'todo' ORDER BY due_date LIMIT 20</code> — rejada <code>Sort</code> ham, <code>Seq Scan</code> ham bo‘lmasin.
+--- schema
+@include big4
+--- starter
+CREATE INDEX tasks_project_idx ON tasks (project_id);
+EXPLAIN SELECT id, title, due_date FROM tasks WHERE project_id = 7 AND status = 'todo' ORDER BY due_date LIMIT 20;
+--- tests
+const Q = "SELECT id, title, due_date FROM tasks WHERE project_id = 7 AND status = 'todo' ORDER BY due_date LIMIT 20"
+test('Sort tuguni yo‘q', async () => {
+  const n = await planNodes(Q)
+  expect(n.some(x => x.type === 'Sort' || x.type === 'Incremental Sort')).toBe(false)
+})
+test('jadval to‘liq o‘qilmaydi, indeks ishlatiladi', async () => {
+  const n = await planNodes(Q)
+  expect(n.some(x => x.type === 'Seq Scan')).toBe(false)
+  expect(n.some(x => !!x.index)).toBe(true)
+})
+--- solution
+CREATE INDEX tasks_project_status_due_idx ON tasks (project_id, status, due_date);
+EXPLAIN SELECT id, title, due_date FROM tasks WHERE project_id = 7 AND status = 'todo' ORDER BY due_date LIMIT 20;
+
+=== t3:4.3
+mode: code
+lang: sql
+--- note
+Partial indeks <code>tasks_open_assignee</code>: bajarilgan vazifalar unga kirmasin; <code>WHERE assignee_id = $1 AND status &lt;&gt; 'done' ORDER BY due_date</code> uni ishlatsin.
+--- schema
+@include big4
+--- starter
+CREATE INDEX tasks_open_assignee ON tasks (assignee_id, due_date);
+--- tests
+test('indeks partial (WHERE bilan)', async () => {
+  const r = await db.query("SELECT pg_get_expr(indpred, indrelid) AS pred FROM pg_index WHERE indexrelid = 'tasks_open_assignee'::regclass")
+  expect(r.rows[0].pred).not.toBe(null)
+  expect(/done/.test(r.rows[0].pred)).toBe(true)
+})
+test('so‘rov uni ishlatadi', async () => {
+  const n = await planNodes("SELECT id, title FROM tasks WHERE assignee_id = 42 AND status <> 'done' ORDER BY due_date")
+  expect(n.some(x => x.index === 'tasks_open_assignee')).toBe(true)
+})
+test('bajarilganlar indeksda yo‘q — kichikroq', async () => {
+  const r = await db.query("SELECT pg_relation_size('tasks_open_assignee') < pg_relation_size('tasks_pkey') AS smaller")
+  expect(r.rows[0].smaller).toBe(true)
+})
+--- solution
+CREATE INDEX tasks_open_assignee ON tasks (assignee_id, due_date) WHERE status <> 'done';
+
+=== t3:4.4
+mode: code
+lang: sql
+--- note
+<code>WHERE lower(email) = lower($1)</code> — <code>users</code> to‘liq o‘qilmasin.
+--- schema
+@include big4
+--- starter
+CREATE INDEX users_email_idx ON users (email);
+--- tests
+test('login so‘rovi indeksdan', async () => {
+  const n = await planNodes("SELECT id FROM users WHERE lower(email) = lower('User42@taskflow.uz')")
+  expect(n.some(x => x.type === 'Seq Scan')).toBe(false)
+  expect(n.some(x => !!x.index)).toBe(true)
+})
+test('natija to‘g‘ri', async () => {
+  const r = await db.query("SELECT id FROM users WHERE lower(email) = lower('User42@taskflow.uz')")
+  expect(r.rows).toEqual([{ id: 42 }])
+})
+--- solution
+CREATE INDEX users_email_lower ON users (lower(email));
+
+=== t3:4.5
+mode: code
+lang: sql
+--- note
+<code>created_at::date = date '2026-03-01'</code> o‘rniga — natijasi bir xil, lekin <code>tasks_created_idx</code> ni ishlatadigan so‘rov: <code>id, title</code>, <code>id</code> bo‘yicha.
+--- schema
+@include big4
+CREATE INDEX tasks_created_idx ON tasks (created_at);
+--- starter
+SELECT id, title FROM tasks WHERE created_at::date = date '2026-03-01' ORDER BY id;
+--- tests
+test('natija o‘sha kun bilan bir xil', async () => {
+  const want = await db.query("SELECT id FROM tasks WHERE created_at::date = date '2026-03-01' ORDER BY id")
+  expect(want.rows.length > 100).toBe(true)
+  expect(result.rows.map(r => r.id)).toEqual(want.rows.map(r => r.id))
+})
+test('reja tasks_created_idx dan foydalanadi', async () => {
+  const n = await planNodes(result.sql)
+  expect(n.some(x => x.index === 'tasks_created_idx')).toBe(true)
+  expect(n.some(x => x.type === 'Seq Scan')).toBe(false)
+})
+--- solution
+SELECT id, title FROM tasks
+WHERE created_at >= timestamptz '2026-03-01 00:00+05'
+  AND created_at <  timestamptz '2026-03-02 00:00+05'
+ORDER BY id;
+
+=== t3:4.6
+mode: code
+lang: sql
+--- note
+<code>SELECT id, title FROM tasks WHERE project_id = 7</code> — reja <strong>Index Only Scan</strong> bo‘lsin.
+--- schema
+@include big4
+--- starter
+CREATE INDEX tasks_project_idx ON tasks (project_id);
+--- tests
+test('Index Only Scan', async () => {
+  const n = await planNodes('SELECT id, title FROM tasks WHERE project_id = 7')
+  expect(n.some(x => x.type === 'Index Only Scan')).toBe(true)
+})
+--- solution
+CREATE INDEX tasks_project_cover ON tasks (project_id) INCLUDE (id, title);
+
+=== t3:4.7
+mode: code
+lang: sql
+--- note
+<code>meta @&gt; '{"source": "import"}'</code> uchun GIN indeks — faqat <code>@&gt;</code> kerak, kichikroq operator klassi bilan.
+--- schema
+@include big4
+--- starter
+CREATE INDEX tasks_meta_idx ON tasks ((meta->>'source'));
+--- tests
+test('GIN, jsonb_path_ops', async () => {
+  const r = await db.query("SELECT indexdef FROM pg_indexes WHERE tablename = 'tasks' AND indexdef ILIKE '%using gin%'")
+  expect(r.rows.some(x => /jsonb_path_ops/.test(x.indexdef))).toBe(true)
+})
+test('@> so‘rovi indeksdan', async () => {
+  const n = await planNodes(`SELECT id FROM tasks WHERE meta @> '{"source": "import"}'`)
+  expect(n.some(x => x.type === 'Bitmap Index Scan')).toBe(true)
+  expect(n.some(x => x.type === 'Seq Scan')).toBe(false)
+})
+--- solution
+CREATE INDEX tasks_meta_gin ON tasks USING gin (meta jsonb_path_ops);
+
+=== t3:4.8
+mode: code
+lang: sql
+--- note
+<code>title ILIKE '%hisobot%'</code> uchun <code>pg_trgm</code> indeksi.
+--- schema
+@include big4
+--- starter
+CREATE INDEX tasks_title_idx ON tasks (title);
+--- tests
+test('trigram GIN indeksi', async () => {
+  const r = await db.query("SELECT indexdef FROM pg_indexes WHERE tablename = 'tasks'")
+  expect(r.rows.some(x => /gin_trgm_ops/.test(x.indexdef))).toBe(true)
+})
+test('ILIKE so‘rovi indeksdan, natija to‘g‘ri', async () => {
+  const n = await planNodes("SELECT id, title FROM tasks WHERE title ILIKE '%hisobot%'")
+  expect(n.some(x => x.type === 'Seq Scan')).toBe(false)
+  const r = await db.query("SELECT count(*)::int AS n FROM tasks WHERE title ILIKE '%hisobot%'")
+  expect(r.rows[0].n).toBe(515)
+})
+--- solution
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX tasks_title_trgm ON tasks USING gin (title gin_trgm_ops);
+
+=== t3:4.9
+mode: code
+lang: js
+db: yes
+--- note
+<code>loadProjects(ids)</code> → <code>[{ id, name, tasks: [{ id, title }] }]</code> (ikkalasi <code>id</code> tartibida); so‘rovlar soni loyihalar sonidan qat’i nazar <strong>≤ 2</strong>.
+--- schema
+@include tf1
+--- starter
+async function loadProjects(ids) {
+  const { rows: projects } = await db.query('SELECT id, name FROM projects WHERE id = ANY($1) ORDER BY id', [ids])
+  for (const p of projects) {
+    p.tasks = (await db.query('SELECT id, title FROM tasks WHERE project_id = $1 ORDER BY id', [p.id])).rows
+  }
+  return projects
+}
+
+console.log(JSON.stringify(await loadProjects([1, 4]), null, 2))
+--- tests
+async function counted(fn) {
+  let n = 0
+  const orig = db.query
+  db.query = (t, v) => { n++; return orig(t, v) }
+  try { return { value: await fn(), n } } finally { db.query = orig }
+}
+test('natija to‘g‘ri (vazifasiz loyiha — bo‘sh massiv)', async () => {
+  expect(await loadProjects([4, 2])).toEqual([
+    { id: 2, name: 'Veb sayt', tasks: [{ id: 4, title: 'Bosh sahifa dizayni' }, { id: 5, title: 'SEO sozlash' }, { id: 6, title: 'Kontakt formasi' }] },
+    { id: 4, name: 'Arxiv', tasks: [] },
+  ])
+})
+test('4 loyiha — ko‘pi bilan 2 so‘rov', async () => {
+  const r = await counted(() => loadProjects([1, 2, 3, 4]))
+  expect(r.value.length).toBe(4)
+  expect(r.n <= 2).toBe(true)
+})
+--- solution
+async function loadProjects(ids) {
+  const { rows: projects } = await db.query(
+    'SELECT id, name FROM projects WHERE id = ANY($1) ORDER BY id', [ids])
+  const { rows: tasks } = await db.query(
+    'SELECT id, title, project_id FROM tasks WHERE project_id = ANY($1) ORDER BY id', [ids])
+  const byProject = new Map(projects.map(p => [p.id, { ...p, tasks: [] }]))
+  for (const t of tasks) byProject.get(t.project_id).tasks.push({ id: t.id, title: t.title })
+  return [...byProject.values()]
+}
+
+console.log(JSON.stringify(await loadProjects([1, 4]), null, 2))

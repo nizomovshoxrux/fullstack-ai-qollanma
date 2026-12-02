@@ -28,6 +28,10 @@ for b in re.split(r'^=== ', s, flags=re.M)[1:]:
 
 # umumiy bo‘laklar: '=== @nom' bloki (--- body), ishlatilishi: alohida qatorda '@include nom'
 snips = {k[1:]: v.get('body', '') for k, v in specs.items() if k.startswith('@')}
+# bo‘laklar ichidagi @include’lar ham (masalan, tf3 → tf1)
+for _ in range(5):
+    for k, v in snips.items():
+        snips[k] = re.sub(r'^@include\s+([\w-]+)\s*$', lambda m: snips[m.group(1)].rstrip('\n'), v, flags=re.M)
 specs = {k: v for k, v in specs.items() if not k.startswith('@')}
 inc = re.compile(r'^@include\s+([\w-]+)\s*$', re.M)
 for sp in specs.values():
