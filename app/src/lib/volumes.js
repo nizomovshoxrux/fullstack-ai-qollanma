@@ -1,0 +1,49 @@
+// The four volumes of the guide. `plan` lists every chapter (written or not) so the
+// route map can show the whole line; written chapters come from the volume's JSON.
+export const VOLUMES = [
+  {
+    n: 1, key: 'frontend', title: 'Frontend', long: 'Frontend: Vue, Nuxt va TypeScript',
+    sub: 'JavaScript · TypeScript · Vue 3 · Nuxt 4', weeks: '1–3-haftalar', file: 'content.json', status: 'ready',
+    color: 'var(--v1)', bg: 'var(--v1-bg)',
+    text: 'Brauzer va HTTP, JavaScript va TypeScript, Vue 3 va ekotizimi, Nuxt, asboblar, arxitektura, xavfsizlik va testlash.',
+  },
+  {
+    n: 2, key: 'backend', title: 'Backend', long: 'Backend: Node.js, Express va NestJS',
+    sub: 'Node.js · REST · Express · NestJS · Auth', weeks: '4–8 va 12–14-haftalar', file: 'content-t2.json', status: 'ready',
+    color: 'var(--v2)', bg: 'var(--v2-bg)',
+    text: 'Node.js runtime va API’lari, HTTP va REST dizayni, Express, NestJS, API muhandisligi, autentifikatsiya va avtorizatsiya, OWASP API Top 10, arxitektura va testlash.',
+    plan: [
+      [0, 'Kirish'], [1, 'Node.js runtime'], [2, 'Node.js API’lari'], [3, 'HTTP va REST'], [4, 'Express'],
+      [5, 'NestJS asoslari'], [6, 'So‘rov sikli'], [7, 'API muhandisligi'], [8, 'Autentifikatsiya'],
+      [9, 'Avtorizatsiya'], [10, 'Xavfsizlik'], [11, 'Arxitektura'], [12, 'Testlash'], [13, 'Yangiliklar'], [14, 'Ilovalar'],
+    ],
+  },
+  {
+    n: 3, key: 'data', title: 'Ma’lumotlar va DevOps', long: 'Ma’lumotlar bazasi va infratuzilma',
+    sub: 'PostgreSQL · Prisma · Redis · Docker · CI/CD', weeks: '9–11-haftalar · capstone', status: 'planned',
+    color: 'var(--v3)', bg: 'var(--v3-bg)',
+    text: 'Relyatsion modellash va SQL, indekslar va EXPLAIN, tranzaksiyalar va MVCC, Prisma va migratsiyalar, Redis, navbatlar, Docker, Nginx, CI/CD va kuzatuv.',
+    plan: [
+      [0, 'Kirish'], [1, 'SQL asoslari'], [2, 'Sxema dizayni'], [3, 'Murakkab so‘rovlar'], [4, 'Indekslar'],
+      [5, 'Tranzaksiyalar'], [6, 'Prisma'], [7, 'Redis va kesh'], [8, 'Navbatlar'], [9, 'Docker'],
+      [10, 'Nginx'], [11, 'CI/CD'], [12, 'Kuzatuv'], [13, 'Ilovalar'],
+    ],
+  },
+  {
+    n: 4, key: 'ai', title: 'AI Engineering', long: 'AI Engineering: LLM’dan agentlargacha',
+    sub: 'LLM API · RAG · tool calling · agentlar · MCP', weeks: '15–25-haftalar', status: 'planned',
+    color: 'var(--v4)', bg: 'var(--v4-bg)',
+    text: 'LLM qanday ishlaydi, API integratsiyasi va structured output, prompt dizayni, embeddinglar va pgvector, RAG, tool calling, agentlar, MCP va AI’ni production’da baholash.',
+    plan: [
+      [0, 'Kirish'], [1, 'LLM asoslari'], [2, 'LLM API'], [3, 'Prompt dizayni'], [4, 'Embeddinglar'],
+      [5, 'RAG'], [6, 'Tool calling'], [7, 'Agentlar'], [8, 'MCP'], [9, 'Baholash'], [10, 'AI xavfsizligi'], [11, 'Ilovalar'],
+    ],
+  },
+]
+export const volByN = n => VOLUMES.find(v => v.n === n)
+export const STATUS = { ready: 'Tayyor', writing: 'Yozilmoqda', planned: 'Rejada' }
+
+// ids: volume 1 keeps the short form ('2.5'); later volumes are prefixed ('t2:3.4')
+export const exVol = id => (id && id[0] === 't' ? Number(id.slice(1, id.indexOf(':'))) : 1)
+export const exShort = id => (id && id[0] === 't' ? id.slice(id.indexOf(':') + 1) : id)
+export const readKey = (vol, num) => (vol === 1 ? String(num) : `t${vol}:${num}`)
