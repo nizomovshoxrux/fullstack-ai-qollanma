@@ -329,6 +329,32 @@
       fake.now = end
     },
     runAllTimers: function () { var n = 0; while (fake.timers.length && n++ < 1000) window.vi.advanceTimersByTime(fake.timers[0].at - fake.now) },
+    advanceTimersByTimeAsync: async function (ms) {
+      var end = fake.now + ms
+      for (;;) {
+        await new Promise(function (r) { realST(r, 0) })
+        fake.timers.sort(function (a, b) { return a.at - b.at })
+        var t = fake.timers[0]
+        if (!t || t.at > end) break
+        fake.now = t.at
+        if (t.every) t.at += t.every; else fake.timers.shift()
+        t.fn()
+      }
+      fake.now = end
+      await new Promise(function (r) { realST(r, 0) })
+    },
+    waitFor: function (cb, opts) {
+      opts = typeof opts === 'number' ? { timeout: opts } : (opts || {})
+      var timeout = opts.timeout || 1000, interval = opts.interval || 20, t0 = realNow()
+      return new Promise(function (res, rej) {
+        (function attempt() {
+          Promise.resolve().then(cb).then(res, function (e) {
+            if (realNow() - t0 >= timeout) rej(e)
+            else realST(attempt, interval)
+          })
+        })()
+      })
+    },
     setSystemTime: function (d) { if (fake) fake.now = new Date(d).getTime() },
     useRealTimers: function () {
       window.setTimeout = realST; window.clearTimeout = realCT; window.setInterval = realSI; window.clearInterval = realCI; Date.now = realNow; fake = null

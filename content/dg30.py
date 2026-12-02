@@ -334,3 +334,65 @@ def rate_limits():
         o.append(T(x, 160, "+ " + p, "d-tt", 10.4, 600))
         o.append(T(x, 178, "− " + c, "d-tc", 10.4, 600))
     return svg(680, 186, "".join(o), "Rate limit algoritmlari")
+
+
+@dg
+def job_lifecycle():
+    o = []
+    o.append(B(0, 50, 104, 46, "bw", "Producer", ["queue.add()"], ts=11.5, ss=9.8))
+    o.append(A(105, 73, 138, 73, "m"))
+    o.append(B(140, 50, 110, 46, "bB", "waiting", ["prioritized"], ts=12, ss=9.8, mono=True))
+    o.append(A(251, 73, 296, 73, "b"))
+    o.append(T(274, 66, "oldi", "d-m", 9.4, a="middle"))
+    o.append(B(298, 50, 110, 46, "bT", "active", ["processor(job)"], ts=12, ss=9.8, mono=True))
+    o.append(A(409, 62, 520, 34, "t"))
+    o.append(T(436, 38, "qaytardi", "d-tt", 9.8, 600))
+    o.append(B(522, 12, 158, 42, "bt", "completed", ["returnvalue"], ts=12, ss=9.8, mono=True))
+    o.append(A(409, 86, 520, 112, "c"))
+    o.append(T(522, 152, "xato: urinishlar tugadi", "d-tc", 9.8, 600))
+    o.append(T(522, 166, "yoki UnrecoverableError", "d-tc", 9.8, 600))
+    o.append(B(522, 92, 158, 42, "bc", "failed", ["failedReason · DLQ"], ts=12, ss=9.8, mono=True))
+    # retry loop
+    o.append(P("M353,97 C 353,150 300,168 252,168", "c", dash=True))
+    o.append(B(140, 150, 110, 40, "ba", "delayed", ["backoff kutadi"], ts=12, ss=9.6, mono=True))
+    o.append(P("M195,149 L195,99", "m", dash=True))
+    o.append(T(262, 186, "xato, urinish qoldi", "d-tc", 9.6, 600))
+    o.append(T(202, 128, "vaqti keldi", "d-m", 9.4))
+    o.append(P("M52,97 C 52,170 90,170 138,170", "m", dash=True))
+    o.append(T(0, 140, "opts.delay", "d-m", 9.4, mono=True))
+    # stalled
+    o.append(P("M330,49 C 330,20 230,20 220,49", "m", dash=True))
+    o.append(T(232, 22, "stalled → qayta", "d-m", 9.4))
+    o.append(R(0, 206, 680, 58, "z"))
+    o.append(T(12, 227, "Har o‘tish atomar (Redis’da Lua, PostgreSQL’da tranzaksiya). Worker yiqilsa, qulf muddati tugagach vazifa", "d-t", 10.6, 600))
+    o.append(T(12, 245, "boshqa worker’ga qayta beriladi — bitta vazifa ikki marta bajarilishi mumkin (at-least-once).", "d-t", 10.6, 600))
+    return svg(680, 268, "".join(o), "BullMQ vazifasining hayot sikli")
+
+
+@dg
+def outbox():
+    o = [T(0, 14, "Dual write — ikki tizim, ikki xil natija", "d-h", 12, 700), T(360, 14, "Outbox — bitta tranzaksiya", "d-h", 12, 700)]
+    o.append(B(0, 28, 90, 40, "bw", "API", [], ts=12, a="middle"))
+    o.append(B(170, 24, 140, 40, "bB", "PostgreSQL", ["COMMIT ✓"], ts=11.5, ss=9.6))
+    o.append(B(170, 92, 140, 40, "bT", "Redis navbat", ["add ✗ (uzildi)"], ts=11.5, ss=9.6))
+    o.append(A(91, 44, 168, 44, "b"))
+    o.append(A(91, 56, 168, 110, "c", dash=True))
+    o.append(T(0, 150, "Vazifa saqlandi, hodisa yo‘q — email hech qachon", "d-tc", 10.2, 600))
+    o.append(T(0, 166, "ketmaydi. Teskari tartibda — yo‘q vazifa haqida hodisa.", "d-tc", 10.2, 600))
+    # outbox side
+    o.append(B(360, 28, 60, 40, "bw", "API", [], ts=12, a="middle"))
+    o.append(R(440, 22, 240, 82, "z"))
+    o.append(T(450, 38, "BEGIN … COMMIT", "d-tb", 10, 700, mono=True))
+    o.append(B(450, 46, 104, 50, "bB", "tasks", ["INSERT"], ts=11.5, ss=9.6, mono=True))
+    o.append(B(566, 46, 104, 50, "bB", "outbox", ["INSERT hodisa"], ts=11.5, ss=9.6, mono=True))
+    o.append(A(421, 50, 448, 60, "b"))
+    o.append(B(450, 132, 104, 40, "ba", "Relay", ["SKIP LOCKED"], ts=11.5, ss=9.4))
+    o.append(B(576, 132, 104, 40, "bT", "Navbat", ["jobId outbox-{id}"], ts=11.5, ss=9.2))
+    o.append(P("M600,97 C 600,116 520,112 510,130", "m"))
+    o.append(T(608, 120, "o‘qish", "d-m", 9.4))
+    o.append(A(555, 152, 574, 152, "t"))
+    o.append(T(360, 196, "Relay yiqilsa — qayta yuboradi (at-least-once):", "d-t", 10.2, 600))
+    o.append(T(360, 212, "iste’molchi idempotent bo‘lishi shart.", "d-t", 10.2, 600))
+    o.append(R(0, 226, 680, 40, "z"))
+    o.append(T(12, 250, "pg-boss: vazifa o‘zi bazada → boss.send(..., { db: fromPrisma(tx) }) o‘sha tranzaksiyada — outbox kerak emas.", "d-t", 10.6, 600))
+    return svg(680, 270, "".join(o), "Dual write va transactional outbox")
