@@ -44,6 +44,7 @@ BEGIN
   END LOOP;
 END $$;
 CREATE SCHEMA public;
+GRANT USAGE ON SCHEMA public TO PUBLIC;      -- initdb’dagi standart holat (rollar jadvallarni ko‘rsin)
 SET TIME ZONE 'Asia/Tashkent';
 `
 
@@ -119,7 +120,8 @@ export async function handle(msg) {
       const bad = s.find(x => x.error)
       if (bad) return { schemaError: bad.error, results: [] }
     }
-    const results = msg.sql ? await runScript(d, msg.sql) : []
+    // psql kabi: xatodan keyin ham keyingi buyruqlar bajariladi (ON_ERROR_STOP o‘chiq)
+    const results = msg.sql ? await runScript(d, msg.sql, { stopOnError: false }) : []
     // COMMIT unutilgan bo‘lsa — psql’dan chiqqandagi kabi bekor qilinadi (foydalanuvchiga aytamiz)
     let rolledBack = false
     if (d.isInTransaction()) { rolledBack = true; try { await d.exec('ROLLBACK') } catch { /* */ } }

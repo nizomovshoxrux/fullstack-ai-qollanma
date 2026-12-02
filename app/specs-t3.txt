@@ -1665,3 +1665,589 @@ async function loadProjects(ids) {
 }
 
 console.log(JSON.stringify(await loadProjects([1, 4]), null, 2))
+
+=== @acc5
+--- body
+CREATE TABLE accounts (
+  id      int PRIMARY KEY,
+  owner   text NOT NULL,
+  balance numeric(12,2) NOT NULL CHECK (balance >= 0)
+);
+CREATE TABLE transfers (
+  id         int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  from_id    int NOT NULL REFERENCES accounts (id),
+  to_id      int NOT NULL REFERENCES accounts (id),
+  amount     numeric(12,2) NOT NULL CHECK (amount > 0),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO accounts VALUES (1, 'Ali', 1000), (2, 'Malika', 200);
+
+=== t3:5.1
+mode: code
+lang: sql
+--- note
+1-hisobdan 2-ga 300: ikki <code>UPDATE</code> va <code>transfers</code> yozuvi — bitta tranzaksiyada (<code>BEGIN … COMMIT</code>).
+--- schema
+@include acc5
+--- starter
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+--- tests
+test('balanslar: 700 va 500', async () => {
+  const r = await db.query('SELECT id, balance FROM accounts ORDER BY id')
+  expect(r.rows.map(x => Number(x.balance))).toEqual([700, 500])
+})
+test('transfers da bitta yozuv', async () => {
+  const r = await db.query('SELECT from_id, to_id, amount FROM transfers')
+  expect(r.rows.map(x => [x.from_id, x.to_id, Number(x.amount)])).toEqual([[1, 2, 300]])
+})
+test('BEGIN … COMMIT ichida', () => {
+  const cmds = results.map(r => r.command)
+  expect(cmds[0]).toBe('BEGIN')
+  expect(cmds[cmds.length - 1]).toBe('COMMIT')
+})
+--- solution
+BEGIN;
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+INSERT INTO transfers (from_id, to_id, amount) VALUES (1, 2, 300);
+COMMIT;
+
+=== t3:5.2
+mode: code
+lang: sql
+--- note
+Bitta tranzaksiya: 10-buyurtma (mijoz 1) → sovg‘a qatori (mahsulot 99 — yo‘q, xato <strong>kutiladi</strong>) bekor → asosiy qator (mahsulot 1, 2 dona) → saqlash.
+--- schema
+CREATE TABLE customers (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE products (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE orders (id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customers (id));
+CREATE TABLE order_items (
+  order_id   int NOT NULL REFERENCES orders (id),
+  product_id int NOT NULL REFERENCES products (id),
+  qty        int NOT NULL CHECK (qty > 0)
+);
+INSERT INTO customers VALUES (1, 'Ali');
+INSERT INTO products VALUES (1, 'Klaviatura'), (2, 'Sichqoncha');
+--- starter
+BEGIN;
+INSERT INTO orders (id, customer_id) VALUES (10, 1);
+INSERT INTO order_items (order_id, product_id, qty) VALUES (10, 99, 1);
+INSERT INTO order_items (order_id, product_id, qty) VALUES (10, 1, 2);
+COMMIT;
+--- tests
+test('buyurtma saqlandi', async () => {
+  expect((await db.query('SELECT id FROM orders')).rows).toEqual([{ id: 10 }])
+})
+test('faqat asosiy qator', async () => {
+  expect((await db.query('SELECT order_id, product_id, qty FROM order_items')).rows).toEqual([{ order_id: 10, product_id: 1, qty: 2 }])
+})
+test('SAVEPOINT ishlatilgan', () => {
+  expect(/savepoint/i.test(results.map(r => r.sql).join(' '))).toBe(true)
+})
+--- solution
+BEGIN;
+INSERT INTO orders (id, customer_id) VALUES (10, 1);
+SAVEPOINT gift;
+INSERT INTO order_items (order_id, product_id, qty) VALUES (10, 99, 1);
+ROLLBACK TO SAVEPOINT gift;
+INSERT INTO order_items (order_id, product_id, qty) VALUES (10, 1, 2);
+COMMIT;
+
+=== t3:5.3
+mode: code
+lang: js
+db: yes
+--- note
+<code>transfer(fromId, toId, amount)</code>: <code>db.transaction(async tx => …)</code> ichida; yetmasa — <code>Error('Mablag‘ yetarli emas')</code>, hisob yo‘q — <code>Error('Hisob topilmadi')</code>, hech narsa o‘zgarmasin; muvaffaqiyatda <code>{ from, to }</code> (yangi balanslar, son).
+--- schema
+@include acc5
+--- starter
+async function transfer(fromId, toId, amount) {
+  const from = await db.query('UPDATE accounts SET balance = balance - $2 WHERE id = $1 RETURNING balance', [fromId, amount])
+  const to = await db.query('UPDATE accounts SET balance = balance + $2 WHERE id = $1 RETURNING balance', [toId, amount])
+  await db.query('INSERT INTO transfers (from_id, to_id, amount) VALUES ($1, $2, $3)', [fromId, toId, amount])
+  return { from: Number(from.rows[0].balance), to: Number(to.rows[0].balance) }
+}
+
+console.log(await transfer(1, 2, 300))
+--- tests
+const balances = async () => (await db.query('SELECT balance FROM accounts ORDER BY id')).rows.map(r => Number(r.balance))
+const errOf = async p => { try { await p; return null } catch (e) { return e.message } }
+test('muvaffaqiyatli o‘tkazma', async () => {
+  expect(await transfer(1, 2, 100)).toEqual({ from: 600, to: 600 })
+  expect(await balances()).toEqual([600, 600])
+})
+test('mablag‘ yetmasa — xato va hech narsa o‘zgarmaydi', async () => {
+  expect(await errOf(transfer(2, 1, 10000))).toBe('Mablag‘ yetarli emas')
+  expect(await balances()).toEqual([600, 600])
+})
+test('hisob yo‘q — xato va jo‘natuvchi balansi joyida', async () => {
+  expect(await errOf(transfer(1, 99, 50))).toBe('Hisob topilmadi')
+  expect(await balances()).toEqual([600, 600])
+})
+test('faqat muvaffaqiyatlilar transfers da', async () => {
+  const r = await db.query('SELECT count(*)::int AS n FROM transfers')
+  expect(r.rows[0].n).toBe(2)
+})
+--- solution
+async function transfer(fromId, toId, amount) {
+  return db.transaction(async tx => {
+    let from
+    try {
+      from = await tx.query('UPDATE accounts SET balance = balance - $2 WHERE id = $1 RETURNING balance', [fromId, amount])
+    } catch (e) {
+      if (e.code === '23514') throw new Error('Mablag‘ yetarli emas')
+      throw e
+    }
+    const to = await tx.query('UPDATE accounts SET balance = balance + $2 WHERE id = $1 RETURNING balance', [toId, amount])
+    if (!from.rowCount || !to.rowCount) throw new Error('Hisob topilmadi')
+    await tx.query('INSERT INTO transfers (from_id, to_id, amount) VALUES ($1, $2, $3)', [fromId, toId, amount])
+    return { from: Number(from.rows[0].balance), to: Number(to.rows[0].balance) }
+  })
+}
+
+console.log(await transfer(1, 2, 300))
+
+=== t3:5.4
+mode: code
+lang: sql
+--- note
+1-mahsulotni uch marta “bitta sotish”: har biri bitta atomar <code>UPDATE … RETURNING stock</code>; qoldiq manfiy bo‘lmasin, uchinchisi 0 qator.
+--- schema
+CREATE TABLE products (id int PRIMARY KEY, name text NOT NULL, stock int NOT NULL CHECK (stock >= 0));
+INSERT INTO products VALUES (1, 'Klaviatura', 2), (2, 'Sichqoncha', 5);
+--- starter
+UPDATE products SET stock = stock - 1 WHERE id = 1 RETURNING stock;
+UPDATE products SET stock = stock - 1 WHERE id = 1 RETURNING stock;
+UPDATE products SET stock = stock - 1 WHERE id = 1 RETURNING stock;
+--- tests
+test('xatosiz uchta buyruq', () => {
+  expect(sqlError).toBe(null)
+  expect(results.length).toBe(3)
+})
+test('qaytgan qoldiqlar: 1, 0, (bo‘sh)', () => {
+  expect(results.map(r => r.rows.map(x => x.stock))).toEqual([[1], [0], []])
+})
+test('yakuniy qoldiq 0, boshqa mahsulot o‘zgarmadi', async () => {
+  expect((await db.query('SELECT stock FROM products ORDER BY id')).rows.map(r => r.stock)).toEqual([0, 5])
+})
+--- solution
+UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock > 0 RETURNING stock;
+UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock > 0 RETURNING stock;
+UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock > 0 RETURNING stock;
+
+=== t3:5.5
+mode: code
+lang: js
+db: yes
+--- note
+<code>updateTask(id, version, title)</code>: mos versiyada — <code>{ status: 200, task: { id, title, version } }</code> (versiya +1); eskirgan — <code>{ status: 409 }</code>; yo‘q — <code>{ status: 404 }</code>. Tekshirish va yozish — bitta <code>UPDATE</code>.
+--- schema
+CREATE TABLE tasks (id int PRIMARY KEY, title text NOT NULL, version int NOT NULL DEFAULT 1);
+INSERT INTO tasks VALUES (1, 'Login ekrani', 3), (2, 'Push xabarlar', 1);
+--- starter
+async function updateTask(id, version, title) {
+  const { rows } = await db.query('UPDATE tasks SET title = $2 WHERE id = $1 RETURNING id, title, version', [id, title])
+  return { status: 200, task: rows[0] }
+}
+
+console.log(await updateTask(2, 1, 'Push bildirishnomalar'))
+--- tests
+test('mos versiya — 200 va versiya oshadi', async () => {
+  expect(await updateTask(1, 3, 'Login v2')).toEqual({ status: 200, task: { id: 1, title: 'Login v2', version: 4 } })
+})
+test('eskirgan versiya — 409, o‘zgarish yo‘q', async () => {
+  expect(await updateTask(1, 3, 'Eski nusxa')).toEqual({ status: 409 })
+  expect((await db.query('SELECT title, version FROM tasks WHERE id = 1')).rows[0]).toEqual({ title: 'Login v2', version: 4 })
+})
+test('yo‘q vazifa — 404', async () => {
+  expect(await updateTask(99, 1, 'X')).toEqual({ status: 404 })
+})
+--- solution
+async function updateTask(id, version, title) {
+  const { rows } = await db.query(
+    `UPDATE tasks SET title = $3, version = version + 1
+     WHERE id = $1 AND version = $2
+     RETURNING id, title, version`, [id, version, title])
+  if (rows.length) return { status: 200, task: rows[0] }
+  const exists = await db.query('SELECT 1 FROM tasks WHERE id = $1', [id])
+  return { status: exists.rowCount ? 409 : 404 }
+}
+
+console.log(await updateTask(2, 1, 'Push bildirishnomalar'))
+
+=== t3:5.6
+mode: code
+lang: js
+db: yes
+--- note
+<code>claimJob(worker)</code>: vaqti kelgan <code>queued</code> vazifalardan eng ustuvori (<code>priority</code>, keyin <code>id</code>) bitta so‘rovda <code>running</code> + <code>locked_by</code>; qaytaradi <code>{ id, kind }</code> yoki <code>null</code>; <code>FOR UPDATE SKIP LOCKED</code>.
+--- schema
+CREATE TABLE jobs (
+  id        int PRIMARY KEY,
+  kind      text NOT NULL,
+  status    text NOT NULL DEFAULT 'queued',
+  priority  int  NOT NULL DEFAULT 2,
+  run_at    timestamptz NOT NULL DEFAULT now(),
+  locked_by text
+);
+INSERT INTO jobs (id, kind, status, priority, run_at) VALUES
+  (1, 'email',   'queued', 2, now() - interval '1 hour'),
+  (2, 'report',  'queued', 1, now() + interval '1 hour'),
+  (3, 'export',  'queued', 1, now() - interval '1 minute'),
+  (4, 'email',   'done',   1, now() - interval '2 hours'),
+  (5, 'webhook', 'queued', 2, now() - interval '30 minutes');
+--- starter
+async function claimJob(worker) {
+  const { rows } = await db.query("SELECT id, kind FROM jobs WHERE status = 'queued' ORDER BY priority, id LIMIT 1")
+  return rows[0] ?? null
+}
+
+console.log(await claimJob('worker-1'))
+--- tests
+test('tartib: 3, 1, 5, keyin null (2 — hali vaqti emas)', async () => {
+  await db.query("UPDATE jobs SET status = 'queued', locked_by = NULL WHERE id IN (1, 3, 5)")
+  const got = []
+  for (let i = 0; i < 4; i++) got.push(await claimJob('w1'))
+  expect(got).toEqual([{ id: 3, kind: 'export' }, { id: 1, kind: 'email' }, { id: 5, kind: 'webhook' }, null])
+})
+test('olinganlar running va locked_by bilan', async () => {
+  const r = await db.query("SELECT id, status, locked_by FROM jobs WHERE id IN (1, 3, 5) ORDER BY id")
+  expect(r.rows).toEqual([{ id: 1, status: 'running', locked_by: 'w1' }, { id: 3, status: 'running', locked_by: 'w1' }, { id: 5, status: 'running', locked_by: 'w1' }])
+})
+test('SKIP LOCKED ishlatilgan', async () => {
+  const seen = []
+  const orig = db.query
+  db.query = (t, v) => { seen.push(t); return orig(t, v) }
+  try { await claimJob('w2') } finally { db.query = orig }
+  expect(seen.some(t => /for\s+update\s+skip\s+locked/i.test(t))).toBe(true)
+})
+--- solution
+async function claimJob(worker) {
+  const { rows } = await db.query(
+    `UPDATE jobs SET status = 'running', locked_by = $1
+     WHERE id = (
+       SELECT id FROM jobs
+       WHERE status = 'queued' AND run_at <= now()
+       ORDER BY priority, id
+       FOR UPDATE SKIP LOCKED
+       LIMIT 1
+     )
+     RETURNING id, kind`, [worker])
+  return rows[0] ?? null
+}
+
+console.log(await claimJob('worker-1'))
+
+=== t3:5.7
+mode: code
+lang: sql
+--- note
+<code>taskflow_app</code> roli (<code>tasks</code> da SELECT/INSERT/UPDATE/DELETE), RLS va siyosat: faqat <code>org_id = current_setting('app.org_id')::int</code> qatorlar ko‘rinadi va yoziladi.
+--- schema
+CREATE TABLE tasks (id int PRIMARY KEY, org_id int NOT NULL, title text NOT NULL);
+INSERT INTO tasks VALUES (1, 1, 'Login ekrani'), (2, 1, 'Push xabarlar'), (3, 2, 'Kontakt formasi');
+--- starter
+CREATE ROLE taskflow_app;
+GRANT SELECT ON tasks TO taskflow_app;
+--- tests
+async function as(org, fn) {
+  await db.query('SET ROLE taskflow_app')
+  try {
+    await db.query("SELECT set_config('app.org_id', $1, false)", [String(org)])
+    return await fn()
+  } finally { await db.query('RESET ROLE') }
+}
+test('1-tashkilot faqat o‘zinikini ko‘radi', async () => {
+  const ids = await as(1, async () => (await db.query('SELECT id FROM tasks ORDER BY id')).rows.map(r => r.id))
+  expect(ids).toEqual([1, 2])
+})
+test('2-tashkilot — faqat 3', async () => {
+  const ids = await as(2, async () => (await db.query('SELECT id FROM tasks ORDER BY id')).rows.map(r => r.id))
+  expect(ids).toEqual([3])
+})
+test('begona tashkilotga yozib bo‘lmaydi — 42501', async () => {
+  await as(2, async () => {
+    await expectSqlError("INSERT INTO tasks VALUES (4, 1, 'Begona')", '42501')
+    await db.query("INSERT INTO tasks VALUES (5, 2, 'O‘ziniki')")
+  })
+})
+test('qatorni boshqa tashkilotga ko‘chirib bo‘lmaydi', async () => {
+  await as(2, async () => { await expectSqlError('UPDATE tasks SET org_id = 1 WHERE id = 3', '42501') })
+})
+test('RLS yoqilgan', async () => {
+  const r = await db.query("SELECT relrowsecurity FROM pg_class WHERE relname = 'tasks'")
+  expect(r.rows[0].relrowsecurity).toBe(true)
+})
+--- solution
+CREATE ROLE taskflow_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tasks TO taskflow_app;
+
+ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON tasks
+  USING (org_id = current_setting('app.org_id')::int)
+  WITH CHECK (org_id = current_setting('app.org_id')::int);
+
+=== t3:5.8
+mode: code
+lang: sql
+--- note
+Bitta tranzaksiyada: <code>tasks</code> ga <code>(100, 1, 'Hisobot')</code> va <code>outbox</code> ga <code>('task', 100, 'task.created', {"id": 100, "title": "Hisobot"})</code>; <code>payload</code> — <code>jsonb_build_object</code> bilan.
+--- schema
+CREATE TABLE projects (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE tasks (id int PRIMARY KEY, project_id int NOT NULL REFERENCES projects (id), title text NOT NULL);
+CREATE TABLE outbox (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  aggregate    text NOT NULL,
+  aggregate_id int  NOT NULL,
+  type         text NOT NULL,
+  payload      jsonb NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  published_at timestamptz
+);
+INSERT INTO projects VALUES (1, 'Mobil ilova');
+--- starter
+INSERT INTO tasks (id, project_id, title) VALUES (100, 1, 'Hisobot');
+--- tests
+test('vazifa yozildi', async () => {
+  expect((await db.query('SELECT id, title FROM tasks')).rows).toEqual([{ id: 100, title: 'Hisobot' }])
+})
+test('outbox hodisasi', async () => {
+  const r = await db.query('SELECT aggregate, aggregate_id, type, payload, published_at FROM outbox')
+  expect(r.rows.length).toBe(1)
+  const e = r.rows[0]
+  expect([e.aggregate, e.aggregate_id, e.type, e.published_at]).toEqual(['task', 100, 'task.created', null])
+  expect(typeof e.payload === 'string' ? JSON.parse(e.payload) : e.payload).toEqual({ id: 100, title: 'Hisobot' })
+})
+test('bitta tranzaksiyada', () => {
+  const cmds = results.map(r => r.command)
+  expect(cmds[0]).toBe('BEGIN')
+  expect(cmds[cmds.length - 1]).toBe('COMMIT')
+})
+--- solution
+BEGIN;
+INSERT INTO tasks (id, project_id, title) VALUES (100, 1, 'Hisobot');
+INSERT INTO outbox (aggregate, aggregate_id, type, payload)
+VALUES ('task', 100, 'task.created', jsonb_build_object('id', 100, 'title', 'Hisobot'));
+COMMIT;
+
+=== t3:6.3
+mode: code
+lang: js
+--- note
+<code>mapPrismaError(e)</code> → <code>{ status, title }</code> yoki <code>null</code>: P2002 → 409 (<code>target</code> da <code>email</code> bo‘lsa 'Bu email band', aks holda 'Bunday qiymat allaqachon bor'), P2003 → 422, P2025 → 404, P2034 → 409, P1001/P1017 → 503.
+--- starter
+function mapPrismaError(e) {
+  if (e.code === 'P2025') return { status: 404, title: 'Topilmadi' }
+  return { status: 500, title: 'Xato' }
+}
+
+console.log(mapPrismaError({ code: 'P2002', meta: { target: ['email'] } }))
+--- tests
+test('P2002 — email va boshqa maydon', () => {
+  expect(mapPrismaError({ code: 'P2002', meta: { target: ['email'] } })).toEqual({ status: 409, title: 'Bu email band' })
+  expect(mapPrismaError({ code: 'P2002', meta: { target: ['org_id', 'slug'] } })).toEqual({ status: 409, title: 'Bunday qiymat allaqachon bor' })
+  expect(mapPrismaError({ code: 'P2002' })).toEqual({ status: 409, title: 'Bunday qiymat allaqachon bor' })
+})
+test('P2003, P2025, P2034', () => {
+  expect(mapPrismaError({ code: 'P2003', meta: {} })).toEqual({ status: 422, title: 'Bog‘langan yozuv topilmadi' })
+  expect(mapPrismaError({ code: 'P2025' })).toEqual({ status: 404, title: 'Topilmadi' })
+  expect(mapPrismaError({ code: 'P2034' })).toEqual({ status: 409, title: 'Konflikt, qayta urinib ko‘ring' })
+})
+test('ulanish xatolari — 503', () => {
+  expect(mapPrismaError({ code: 'P1001' })).toEqual({ status: 503, title: 'Baza vaqtincha ishlamayapti' })
+  expect(mapPrismaError({ code: 'P1017' })).toEqual({ status: 503, title: 'Baza vaqtincha ishlamayapti' })
+})
+test('noma’lum — null', () => {
+  expect(mapPrismaError({ code: 'P9999' })).toBe(null)
+  expect(mapPrismaError(new Error('boshqa'))).toBe(null)
+})
+--- solution
+function mapPrismaError(e) {
+  switch (e && e.code) {
+    case 'P2002': {
+      const target = (e.meta && e.meta.target) || []
+      return { status: 409, title: target.includes('email') ? 'Bu email band' : 'Bunday qiymat allaqachon bor' }
+    }
+    case 'P2003': return { status: 422, title: 'Bog‘langan yozuv topilmadi' }
+    case 'P2025': return { status: 404, title: 'Topilmadi' }
+    case 'P2034': return { status: 409, title: 'Konflikt, qayta urinib ko‘ring' }
+    case 'P1001':
+    case 'P1017': return { status: 503, title: 'Baza vaqtincha ishlamayapti' }
+    default: return null
+  }
+}
+
+console.log(mapPrismaError({ code: 'P2002', meta: { target: ['email'] } }))
+
+=== t3:6.4
+mode: code
+lang: js
+--- note
+<code>buildListArgs({ projectId, status, assigneeId, cursor, limit })</code> → <code>findMany</code> argumentlari: <code>where</code> (faqat berilganlar, <code>projectId</code> doim), <code>orderBy: [{ createdAt: 'desc' }, { id: 'desc' }]</code>, <code>take: limit + 1</code> (1–100, standart 20), cursor bo‘lsa <code>cursor: { id }</code> va <code>skip: 1</code>, <code>select: { id, title, status }</code>.
+--- starter
+function buildListArgs({ projectId, status, assigneeId, cursor, limit = 20 }) {
+  return { where: { projectId, status, assigneeId }, take: limit }
+}
+
+console.log(buildListArgs({ projectId: 'p1', status: 'todo' }))
+--- tests
+const base = { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true, title: true, status: true } }
+test('faqat projectId', () => {
+  expect(buildListArgs({ projectId: 'p1' })).toEqual({ where: { projectId: 'p1' }, take: 21, ...base })
+})
+test('filtrlar va limit', () => {
+  expect(buildListArgs({ projectId: 'p1', status: 'todo', assigneeId: 'u2', limit: 5 })).toEqual({ where: { projectId: 'p1', status: 'todo', assigneeId: 'u2' }, take: 6, ...base })
+})
+test('cursor — skip: 1 bilan', () => {
+  expect(buildListArgs({ projectId: 'p1', cursor: 't9', limit: 10 })).toEqual({ where: { projectId: 'p1' }, take: 11, cursor: { id: 't9' }, skip: 1, ...base })
+})
+test('limit chegaralari', () => {
+  expect(buildListArgs({ projectId: 'p1', limit: 0 }).take).toBe(21)
+  expect(buildListArgs({ projectId: 'p1', limit: 1000 }).take).toBe(101)
+  expect(buildListArgs({ projectId: 'p1', limit: -5 }).take).toBe(2)
+})
+--- solution
+function buildListArgs({ projectId, status, assigneeId, cursor, limit = 20 }) {
+  const n = Math.min(100, Math.max(1, Number(limit) || 20))
+  const where = { projectId }
+  if (status !== undefined) where.status = status
+  if (assigneeId !== undefined) where.assigneeId = assigneeId
+  return {
+    where,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: n + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    select: { id: true, title: true, status: true },
+  }
+}
+
+console.log(buildListArgs({ projectId: 'p1', status: 'todo' }))
+
+=== t3:6.7
+mode: code
+lang: sql
+--- note
+Expand bosqichi: <code>estimate_hours numeric(4,1)</code> qo‘shing, qiymatlarni ko‘chiring, trigger: <code>estimate</code> ga yozilsa — <code>estimate_hours</code> ham, va aksincha (INSERT va UPDATE). Eski ustun qoladi.
+--- schema
+CREATE TABLE tasks (id int PRIMARY KEY, title text NOT NULL, estimate numeric(4,1));
+INSERT INTO tasks VALUES (1, 'Login ekrani', 3), (2, 'Push xabarlar', 5), (3, 'SEO', NULL);
+--- starter
+ALTER TABLE tasks ADD COLUMN estimate_hours numeric(4,1);
+--- tests
+const row = async id => (await db.query('SELECT estimate, estimate_hours FROM tasks WHERE id = $1', [id])).rows[0]
+const nums = r => [r.estimate === null ? null : Number(r.estimate), r.estimate_hours === null ? null : Number(r.estimate_hours)]
+test('mavjud qiymatlar ko‘chirildi', async () => {
+  expect(nums(await row(1))).toEqual([3, 3])
+  expect(nums(await row(3))).toEqual([null, null])
+})
+test('eski kod estimate ga yozadi → yangi ustun ham', async () => {
+  await db.query('UPDATE tasks SET estimate = 8 WHERE id = 2')
+  expect(nums(await row(2))).toEqual([8, 8])
+  await db.query("INSERT INTO tasks (id, title, estimate) VALUES (4, 'Eski kod', 2)")
+  expect(nums(await row(4))).toEqual([2, 2])
+})
+test('yangi kod estimate_hours ga yozadi → eski ustun ham', async () => {
+  await db.query('UPDATE tasks SET estimate_hours = 1.5 WHERE id = 1')
+  expect(nums(await row(1))).toEqual([1.5, 1.5])
+  await db.query("INSERT INTO tasks (id, title, estimate_hours) VALUES (5, 'Yangi kod', 4)")
+  expect(nums(await row(5))).toEqual([4, 4])
+})
+test('eski ustun hali joyida', async () => {
+  const r = await db.query("SELECT count(*)::int AS n FROM information_schema.columns WHERE table_name = 'tasks' AND column_name IN ('estimate', 'estimate_hours')")
+  expect(r.rows[0].n).toBe(2)
+})
+--- solution
+ALTER TABLE tasks ADD COLUMN estimate_hours numeric(4,1);
+UPDATE tasks SET estimate_hours = estimate;
+
+CREATE FUNCTION tasks_sync_estimate() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.estimate_hours := COALESCE(NEW.estimate_hours, NEW.estimate);
+    NEW.estimate       := COALESCE(NEW.estimate, NEW.estimate_hours);
+  ELSIF NEW.estimate IS DISTINCT FROM OLD.estimate THEN
+    NEW.estimate_hours := NEW.estimate;
+  ELSIF NEW.estimate_hours IS DISTINCT FROM OLD.estimate_hours THEN
+    NEW.estimate := NEW.estimate_hours;
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER tasks_sync_estimate
+BEFORE INSERT OR UPDATE ON tasks
+FOR EACH ROW EXECUTE FUNCTION tasks_sync_estimate();
+
+=== t3:6.8
+mode: code
+lang: sql
+--- note
+Migratsiya SQL: <code>tasks_priority_range</code> — <code>CHECK (priority BETWEEN 1 AND 3)</code> ikki bosqichda (<code>NOT VALID</code> → <code>VALIDATE</code>); partial indeks <code>tasks_open_due (due_date) WHERE status &lt;&gt; 'done'</code>.
+--- schema
+CREATE TABLE tasks (id int PRIMARY KEY, title text NOT NULL, status text NOT NULL DEFAULT 'todo', priority int NOT NULL DEFAULT 2, due_date date);
+INSERT INTO tasks SELECT g, 'Vazifa ' || g, CASE WHEN g % 3 = 0 THEN 'done' ELSE 'todo' END, g % 3 + 1, date '2026-12-01' + g FROM generate_series(1, 300) g;
+--- starter
+ALTER TABLE tasks ADD CONSTRAINT tasks_priority_range CHECK (priority BETWEEN 1 AND 3) NOT VALID;
+--- tests
+test('cheklov bor va tekshirilgan (validated)', async () => {
+  const r = await db.query("SELECT convalidated FROM pg_constraint WHERE conname = 'tasks_priority_range'")
+  expect(r.rows).toEqual([{ convalidated: true }])
+  await expectSqlError("INSERT INTO tasks (id, title, priority) VALUES (999, 'X', 7)", '23514')
+})
+test('partial indeks', async () => {
+  const r = await db.query("SELECT pg_get_expr(indpred, indrelid) AS pred, pg_get_indexdef(indexrelid) AS def FROM pg_index WHERE indexrelid = 'tasks_open_due'::regclass")
+  expect(/due_date/.test(r.rows[0].def)).toBe(true)
+  expect(/done/.test(r.rows[0].pred || '')).toBe(true)
+})
+test('ikki bosqichli (NOT VALID + VALIDATE)', () => {
+  const sql = results.map(r => r.sql).join('\n')
+  expect(/not\s+valid/i.test(sql) && /validate\s+constraint/i.test(sql)).toBe(true)
+})
+--- solution
+ALTER TABLE tasks ADD CONSTRAINT tasks_priority_range CHECK (priority BETWEEN 1 AND 3) NOT VALID;
+ALTER TABLE tasks VALIDATE CONSTRAINT tasks_priority_range;
+CREATE INDEX tasks_open_due ON tasks (due_date) WHERE status <> 'done';
+
+=== t3:6.9
+mode: code
+lang: sql
+--- note
+<code>backfill_org(batch int)</code> protsedurasi: har bo‘lakda <code>batch</code> ta qatorni loyihaning <code>org_id</code> si bilan to‘ldirib <code>COMMIT</code>; <code>NULL</code> qolmaguncha. So‘ng <code>CALL backfill_org(700)</code>.
+--- schema
+CREATE TABLE projects (id int PRIMARY KEY, org_id int NOT NULL);
+INSERT INTO projects SELECT g, g % 10 + 1 FROM generate_series(1, 100) g;
+CREATE TABLE tasks (id int PRIMARY KEY, project_id int NOT NULL REFERENCES projects (id), org_id int);
+INSERT INTO tasks SELECT g, g % 100 + 1, NULL FROM generate_series(1, 5000) g;
+--- starter
+UPDATE tasks t SET org_id = p.org_id FROM projects p WHERE p.id = t.project_id AND t.id <= 700;
+--- tests
+test('NULL qolmadi va qiymatlar to‘g‘ri', async () => {
+  const r = await db.query('SELECT count(*) FILTER (WHERE t.org_id IS NULL)::int AS bosh, count(*) FILTER (WHERE t.org_id <> p.org_id)::int AS xato FROM tasks t JOIN projects p ON p.id = t.project_id')
+  expect(r.rows[0]).toEqual({ bosh: 0, xato: 0 })
+})
+test('protsedura bor va bo‘laklar bilan COMMIT qiladi', async () => {
+  const r = await db.query("SELECT prokind, prosrc FROM pg_proc WHERE proname = 'backfill_org'")
+  expect(r.rows.length).toBe(1)
+  expect(r.rows[0].prokind).toBe('p')
+  expect(/commit/i.test(r.rows[0].prosrc)).toBe(true)
+})
+test('CALL bilan chaqirilgan', () => {
+  expect(results.some(r => /^\s*call\s+backfill_org/i.test(r.sql))).toBe(true)
+})
+--- solution
+CREATE PROCEDURE backfill_org(batch int DEFAULT 1000) LANGUAGE plpgsql AS $$
+DECLARE n int;
+BEGIN
+  LOOP
+    UPDATE tasks t SET org_id = p.org_id
+    FROM projects p
+    WHERE p.id = t.project_id
+      AND t.id IN (SELECT id FROM tasks WHERE org_id IS NULL LIMIT batch);
+    GET DIAGNOSTICS n = ROW_COUNT;
+    EXIT WHEN n = 0;
+    COMMIT;
+  END LOOP;
+END $$;
+
+CALL backfill_org(700);

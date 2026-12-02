@@ -180,3 +180,79 @@ def composite_index():
     o.append(T(0, 238, "keyin oraliq yoki saralash ustuni.", "d-m", 10.4))
     o.append(T(0, 254, "(a, b) indeksi (a) ni ortiqcha qiladi.", "d-m", 10.4))
     return svg(680, 282, "".join(o), "Tarkibiy indeks qaysi so‘rovlarga yordam beradi")
+
+
+@dg
+def mvcc_versions():
+    o = [T(0, 14, "tasks jadvali sahifasi — bitta qatorning versiyalari", "d-h", 12, 700)]
+    vers = [("v1", "xmin 100 · xmax 205", "title = 'Login'", "bw"), ("v2", "xmin 205 · xmax 310", "title = 'Login ekrani'", "bw"),
+            ("v3", "xmin 310 · xmax —", "title = 'Login va ro‘yxat'", "bt")]
+    for i, (v, x, t, k) in enumerate(vers):
+        y = 26 + i * 50
+        o.append(B(0, y, 250, 44, k, f"{v} · {t}", [x], ts=10.8, ss=9.8, mono=True, tw=600))
+    snaps = [("Snapshot: tx 150 boshlangan", "v1 ni ko‘radi (205 hali yo‘q edi)", "bb"),
+             ("Snapshot: tx 250", "v2 ni ko‘radi", "bb"),
+             ("Yangi so‘rov", "v3 ni ko‘radi", "bt")]
+    for i, (t, s, k) in enumerate(snaps):
+        o.append(B(430, 26 + i * 50, 250, 44, k, t, [s], ts=11, ss=10))
+    o.append(P("M428,48 C 400,48 280,40 252,44", "b", dash=True))
+    o.append(P("M428,98 C 400,98 280,90 252,94", "b", dash=True))
+    o.append(P("M428,148 C 400,148 280,140 252,144", "t", dash=True))
+    o.append(R(0, 186, 680, 74, "z"))
+    o.append(T(12, 207, "v1 va v2 — o‘lik versiyalar: ularni ko‘ra oladigan tranzaksiya qolmagach, VACUUM joyini bo‘shatadi.", "d-t", 10.8, 600))
+    o.append(T(12, 225, "Uzoq ochiq tranzaksiya (masalan, tx 150 “idle in transaction”) — v1 dan keyingi hamma narsa saqlanib qoladi.", "d-t", 10.8, 600))
+    o.append(T(12, 243, "O‘qish yozishni kutmaydi: har kim o‘z snapshot’idagi versiyani o‘qiydi; ikki yozuvchi esa bir-birini kutadi.", "d-m", 10.4))
+    return svg(680, 264, "".join(o), "MVCC: qator versiyalari va snapshot’lar")
+
+
+@dg
+def lost_update():
+    o = [T(0, 14, "So‘rov A (−1)", "d-tb", 12, 700), T(470, 14, "So‘rov B (−2)", "d-tc", 12, 700), T(300, 14, "baza: stock", "d-h", 12, 700)]
+    steps = [
+        (0, "SELECT stock → 5", None, "5"),
+        (1, None, "SELECT stock → 5", "5"),
+        (2, "UPDATE SET stock = 4", None, "4"),
+        (3, "COMMIT", None, "4"),
+        (4, None, "UPDATE SET stock = 3", "3  ✗"),
+        (5, None, "COMMIT", "3"),
+    ]
+    for i, a, b, v in steps:
+        y = 28 + i * 34
+        if a:
+            o.append(B(0, y, 210, 28, "bb", a, [], ts=10.6, tw=600, mono=True))
+            o.append(A(212, y + 14, 288, y + 14, "b"))
+        if b:
+            o.append(B(470, y, 210, 28, "bc", b, [], ts=10.6, tw=600, mono=True))
+            o.append(A(468, y + 14, 392, y + 14, "c"))
+        o.append(B(290, y, 100, 28, "bc" if "✗" in v else "bw", v, [], ts=11, a="middle", mono=True, tw=700))
+    o.append(R(0, 238, 680, 56, "z"))
+    o.append(T(12, 259, "Kutilgan 2, natija 3: B eski o‘qishdan hisoblangan doimiy qiymatni yozdi — A’ning ishi yo‘qoldi.", "d-t", 10.8, 600))
+    o.append(T(12, 277, "Yechim: SET stock = stock − 2 (atomar), SELECT … FOR UPDATE, version ustuni yoki REPEATABLE READ + qayta urinish.", "d-tt", 10.6, 600))
+    return svg(680, 298, "".join(o), "Yo‘qolgan yangilanish (lost update) vaqt chizig‘i")
+
+
+@dg
+def expand_contract():
+    o = []
+    phases = [("1. Expand", "ustun qo‘shish +", "sinxron trigger", "bb"), ("2. Backfill", "eski qatorlarni", "bo‘laklab to‘ldirish", "bb"),
+              ("3. Kod deploy", "yangi ustunni o‘qish,", "ikkalasiga yozish", "bt"), ("4. Contract", "trigger va eski", "ustunni o‘chirish", "bc")]
+    for i, (t, a, b, k) in enumerate(phases):
+        x = i * 172
+        o.append(B(x, 0, 160, 58, k, t, [a, b], ts=12, ss=10))
+        if i < 3:
+            o.append(A(x + 161, 29, x + 171, 29, "m"))
+    o.append(T(0, 86, "Baza holati", "d-h", 11, 700))
+    cols = [("estimate", True, True, True, False), ("estimate_hours", True, True, True, True)]
+    for r, (name, *alive) in enumerate(cols):
+        y = 96 + r * 30
+        for i, a in enumerate(alive):
+            x = i * 172
+            o.append(B(x, y, 160, 24, "bw" if a else "z", name if a else "—", [], ts=10.4, a="middle", mono=True, tw=600 if a else 400))
+    o.append(T(0, 176, "Kod", "d-h", 11, 700))
+    code = ["eski: estimate", "eski: estimate", "yangi: estimate_hours", "yangi: estimate_hours"]
+    for i, c in enumerate(code):
+        o.append(B(i * 172, 186, 160, 24, "bt" if "yangi" in c else "bw", c, [], ts=10, a="middle", mono=True, tw=600))
+    o.append(R(0, 224, 680, 58, "z"))
+    o.append(T(12, 245, "Har bosqich — alohida deploy. Istalgan vaqtda eski va yangi kod birga ishlaydi (rolling update) —", "d-t", 10.8, 600))
+    o.append(T(12, 263, "shuning uchun har migratsiya ikkalasiga mos. Contract bir necha kundan keyin, orqaga qaytish ehtiyoji o‘tgach.", "d-t", 10.8, 600))
+    return svg(680, 286, "".join(o), "Expand-contract: ustunni to‘xtovsiz qayta nomlash")
