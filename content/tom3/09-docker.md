@@ -5,7 +5,7 @@ short: Docker
 en: Containers, images, multi-stage builds and Compose
 zone: amber
 zonename: DevOps
-roadmap: 12-hafta
+roadmap: 11- va 29-haftalar
 time: 10–12 soat
 versions: Docker Engine 29.10 · Compose 5.8 · BuildKit 0.35 · Dockerfile 1.29
 lead: TaskFlow endi to‘rt qismdan iborat — API, worker, PostgreSQL, Redis — va frontend. Yangi dasturchi loyihani ishga tushirishi uchun Node’ning to‘g‘ri versiyasi, PostgreSQL 18, Redis 8, o‘nta muhit o‘zgaruvchisi va “mening kompyuterimda ishlaydi” degan sehr kerak. Server’da ham xuddi shunday. **Docker** ilovani va uning muhitini bitta **image**’ga qadoqlaydi — u noutbukda, CI’da va server’da bir xil ishlaydi; **Docker Compose** esa butun tizimni bitta faylda tasvirlaydi va `docker compose up` bilan ko‘taradi. Bob image qatlamlari va keshni, Dockerfile’ni to‘g‘ri yozishni (multi-stage, root’siz, sirlar build’ga tushmasin), Compose’ni (sog‘liq tekshiruvlari, migratsiya konteyneri, tarmoqlar, volume’lar, dev rejimi) va konteyner xavfsizligini beradi. Misol — shu qo‘llanmaning o‘z repozitoriyasi (`compose.yaml`, `api/Dockerfile`). Mashqlarda Dockerfile va `compose.yaml` yozasiz — testlar ularni tahlil qilib tekshiradi.

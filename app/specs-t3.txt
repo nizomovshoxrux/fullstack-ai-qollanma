@@ -5029,3 +5029,243 @@ groups:
           severity: ticket
         annotations:
           summary: "Eksport navbatida 10 daqiqadan eski vazifa bor"
+
+=== t3:13.1
+mode: code
+lang: sql
+--- note
+<code>invoices</code>: <code>id uuid</code> standarti <code>uuidv7()</code>, <code>net int NOT NULL</code>, <code>vat</code> — <b>virtual</b> <code>net * 12 / 100</code>, <code>gross</code> — <b>stored</b> <code>net + net * 12 / 100</code>; ikki qator: 1000 va 2500.
+--- starter
+CREATE TABLE invoices (
+  id    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  net   int  NOT NULL,
+  vat   int,
+  gross int
+);
+INSERT INTO invoices (net, vat, gross) VALUES (1000, 120, 1120);
+INSERT INTO invoices (net, vat, gross) VALUES (2500, 300, 2800);
+--- tests
+test('xatosiz', () => { expect(sqlError).toBe(null) })
+test('vat — virtual, gross — stored generated', async () => {
+  const r = await db.query("SELECT attname, attgenerated FROM pg_attribute WHERE attrelid = 'invoices'::regclass AND attname IN ('vat', 'gross') ORDER BY attname")
+  expect(r.rows).toEqual([{ attname: 'gross', attgenerated: 's' }, { attname: 'vat', attgenerated: 'v' }])
+})
+test('id standarti — uuidv7()', async () => {
+  const d = await db.query("SELECT pg_get_expr(adbin, adrelid) AS e FROM pg_attrdef WHERE adrelid = 'invoices'::regclass")
+  expect(d.rows.some(x => /uuidv7\(\)/.test(x.e))).toBe(true)
+  const v = await db.query('SELECT DISTINCT uuid_extract_version(id) AS v FROM invoices')
+  expect(v.rows).toEqual([{ v: 7 }])
+})
+test('qiymatlar va id tartibi', async () => {
+  const r = await db.query('SELECT net, vat, gross FROM invoices ORDER BY id')
+  expect(r.rows).toEqual([{ net: 1000, vat: 120, gross: 1120 }, { net: 2500, vat: 300, gross: 2800 }])
+})
+--- solution
+CREATE TABLE invoices (
+  id    uuid PRIMARY KEY DEFAULT uuidv7(),
+  net   int  NOT NULL,
+  vat   int  GENERATED ALWAYS AS (net * 12 / 100) VIRTUAL,
+  gross int  GENERATED ALWAYS AS (net + net * 12 / 100) STORED
+);
+INSERT INTO invoices (net) VALUES (1000);
+INSERT INTO invoices (net) VALUES (2500);
+
+=== t3:13.2
+mode: code
+lang: sql
+--- note
+<b>Bitta</b> so‘rov: 1-loyihadagi <code>done</code> bo‘lmagan vazifalar → <code>done</code>, har biri uchun <code>task_audit (task_id, old_status, new_status)</code> (<code>RETURNING old.status, new.status</code> + CTE).
+--- schema
+CREATE TABLE tasks (
+  id int PRIMARY KEY, project_id int NOT NULL, title text NOT NULL,
+  status text NOT NULL CHECK (status IN ('todo', 'in_progress', 'done'))
+);
+CREATE TABLE task_audit (
+  id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  task_id int NOT NULL, old_status text NOT NULL, new_status text NOT NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO tasks VALUES
+  (1, 1, 'Login ekrani', 'todo'), (2, 1, 'Push xabarlar', 'in_progress'),
+  (3, 1, 'Logo', 'done'), (4, 2, 'Hisobot', 'todo');
+--- starter
+UPDATE tasks SET status = 'done' WHERE project_id = 1;
+INSERT INTO task_audit (task_id, old_status, new_status)
+SELECT id, 'todo', 'done' FROM tasks WHERE project_id = 1;
+--- tests
+test('bitta so‘rov, xatosiz', () => {
+  expect(sqlError).toBe(null)
+  expect(results.length).toBe(1)
+})
+test('1-loyiha done, 2-loyiha o‘zgarmagan', async () => {
+  const r = await db.query('SELECT id, status FROM tasks ORDER BY id')
+  expect(r.rows).toEqual([{ id: 1, status: 'done' }, { id: 2, status: 'done' }, { id: 3, status: 'done' }, { id: 4, status: 'todo' }])
+})
+test('audit: faqat o‘zgarganlar, haqiqiy eski holat bilan', async () => {
+  const r = await db.query('SELECT task_id, old_status, new_status FROM task_audit ORDER BY task_id')
+  expect(r.rows).toEqual([
+    { task_id: 1, old_status: 'todo', new_status: 'done' },
+    { task_id: 2, old_status: 'in_progress', new_status: 'done' },
+  ])
+})
+--- solution
+WITH changed AS (
+  UPDATE tasks SET status = 'done'
+  WHERE project_id = 1 AND status <> 'done'
+  RETURNING id, old.status AS old_status, new.status AS new_status
+)
+INSERT INTO task_audit (task_id, old_status, new_status)
+SELECT id, old_status, new_status FROM changed;
+
+=== @eol
+--- body
+// rasmiy jadvallardan (postgresql.org/support/versioning, nodejs.org, Prisma), 2026-12 holati
+const EOL = {
+  postgresql: { 14: '2026-11-12', 15: '2027-11-11', 16: '2028-11-09', 17: '2029-11-08', 18: '2030-11-14', 19: '2031-11-19' },
+  node: { 22: '2027-04-30', 24: '2028-04-30', 26: '2029-04-30' },
+  prisma: { 6: '2026-11-19', 7: null },          // 7 — 8.0 chiqqandan keyin 18 oy
+}
+
+=== t3:13.3
+mode: code
+lang: js
+--- note
+<code>eolReport(stack, today, horizonDays = 180)</code> → <code>{ name, version, eol, daysLeft, status }</code>: <code>'eol'</code> | <code>'soon'</code> | <code>'ok'</code> | <code>'unknown'</code>; <code>eol</code> bo‘yicha tartib, noma’lumlar oxirida.
+--- starter
+@include eol
+
+function eolReport(stack, today, horizonDays = 180) {
+  return stack.map(({ name, version }) => {
+    const eol = EOL[name][version]
+    return { name, version, eol, status: eol < today ? 'eol' : 'ok' }
+  })
+}
+
+console.table(eolReport([
+  { name: 'postgresql', version: 14 }, { name: 'node', version: 22 }, { name: 'prisma', version: 6 },
+], '2026-12-03'))
+--- tests
+const STACK = [
+  { name: 'postgresql', version: 18 }, { name: 'prisma', version: 7 }, { name: 'node', version: 22 },
+  { name: 'postgresql', version: 14 }, { name: 'redis', version: 8 }, { name: 'prisma', version: 6 },
+]
+test('holatlar va qolgan kunlar', () => {
+  const r = eolReport(STACK, '2026-12-03')
+  const by = Object.fromEntries(r.map(x => [x.name + x.version, x]))
+  expect([by.postgresql14.status, by.postgresql14.daysLeft]).toEqual(['eol', -21])
+  expect([by.prisma6.status, by.prisma6.daysLeft]).toEqual(['eol', -14])
+  expect([by.node22.status, by.node22.daysLeft]).toEqual(['soon', 148])
+  expect(by.postgresql18.status).toBe('ok')
+  expect(by.prisma7).toEqual({ name: 'prisma', version: 7, eol: null, daysLeft: null, status: 'unknown' })
+  expect(by.redis8.status).toBe('unknown')
+})
+test('tartib: eol sanasi bo‘yicha, noma’lumlar oxirida', () => {
+  const r = eolReport(STACK, '2026-12-03')
+  expect(r.map(x => x.name + x.version)).toEqual(['postgresql14', 'prisma6', 'node22', 'postgresql18', 'prisma7', 'redis8'])
+})
+test('horizon parametri va chegara kuni', () => {
+  expect(eolReport([{ name: 'node', version: 22 }], '2026-12-03', 90)[0].status).toBe('ok')
+  const edge = eolReport([{ name: 'node', version: 22 }], '2027-04-30')[0]
+  expect([edge.status, edge.daysLeft]).toEqual(['soon', 0])
+})
+--- solution
+@include eol
+
+function eolReport(stack, today, horizonDays = 180) {
+  const DAY = 86_400_000
+  const t = Date.parse(today)
+  const rows = stack.map(({ name, version }) => {
+    const eol = (EOL[name] || {})[version] ?? null
+    if (!eol) return { name, version, eol: null, daysLeft: null, status: 'unknown' }
+    const daysLeft = Math.round((Date.parse(eol) - t) / DAY)
+    const status = daysLeft < 0 ? 'eol' : daysLeft <= horizonDays ? 'soon' : 'ok'
+    return { name, version, eol, daysLeft, status }
+  })
+  return rows.sort((a, b) => (a.eol === null) - (b.eol === null) || (a.eol || '').localeCompare(b.eol || ''))
+}
+
+console.table(eolReport([
+  { name: 'postgresql', version: 14 }, { name: 'node', version: 22 }, { name: 'prisma', version: 6 },
+], '2026-12-03'))
+
+=== t3:13.4
+mode: code
+lang: yaml
+--- note
+<code>version</code> yo‘q; <code>postgres:18-alpine</code> + <code>pgdata:/var/lib/postgresql</code> + <code>pg_isready</code>; <code>redis:8-alpine</code>; <code>links</code> yo‘q; <code>api</code> — <code>db: service_healthy</code>, <code>redis: service_started</code>.
+--- starter
+version: "3.8"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?kerak}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:latest
+
+  api:
+    build: ./api
+    links:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  pgdata:
+--- tests
+@include cmphelp
+test('version kaliti va links yo‘q', () => {
+  expect('version' in config).toBe(false)
+  expect(Object.values(config.services || {}).some(s => 'links' in s)).toBe(false)
+})
+test('PostgreSQL 18: image, volume yo‘li, healthcheck', () => {
+  const db = svc('db')
+  expect(db.image).toBe('postgres:18-alpine')
+  expect(vols(db)).toContain('pgdata:/var/lib/postgresql')
+  expect(vols(db).some(v => /\/data$/.test(v))).toBe(false)
+  expect(/pg_isready/.test(hc(db))).toBe(true)
+})
+test('Redis tag’i aniq (8, latest emas)', () => {
+  expect(/^redis:8([.-].*)?$/.test(svc('redis').image || '')).toBe(true)
+})
+test('api: shartli depends_on, servis nomlari', () => {
+  const a = svc('api')
+  expect((dep(a, 'db') || {}).condition).toBe('service_healthy')
+  expect((dep(a, 'redis') || {}).condition).toBe('service_started')
+  expect(/@db:5432\//.test(env(a).DATABASE_URL || '')).toBe(true)
+})
+--- solution
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?kerak}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+volumes:
+  pgdata:

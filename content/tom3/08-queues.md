@@ -5,7 +5,7 @@ short: Navbatlar
 en: Background jobs, retries, outbox and idempotent consumers
 zone: teal
 zonename: Kesh va navbat
-roadmap: 11–12-hafta
+roadmap: 11-hafta
 time: 10–12 soat
 versions: BullMQ 6.7 · pg-boss 12 · @nestjs/bullmq 12
 lead: Foydalanuvchi “Eksport” tugmasini bosdi — 40 soniyalik ishni HTTP so‘rov ichida bajarsangiz, so‘rov timeout bo‘ladi, server band bo‘ladi, xato bo‘lsa hammasi yo‘qoladi. Email, webhook, eksport, rasm qayta ishlash, AI chaqiruvlari, tunda hisobot — bularning hammasi **fon vazifalari**: so‘rov ularni navbatga qo‘yadi va darhol javob qaytaradi, alohida **worker** jarayon esa bajaradi, xato bo‘lsa qayta uriniladi. Bob navbatning asosiy tushunchalarini, BullMQ 6 (Redis va endi PostgreSQL ustida) va pg-boss 12 ni, qayta urinish va backoff’ni, “kamida bir marta” yetkazishning oqibati — idempotentlikni, baza va navbatga birga yozish muammosi va **transactional outbox**’ni, worker’larni production’da yuritishni beradi. Mashqlar o‘quv BullMQ va sandbox’dagi PostgreSQL bilan.

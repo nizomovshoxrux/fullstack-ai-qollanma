@@ -5,7 +5,7 @@ short: Nginx
 en: Reverse proxy, static hosting, TLS and edge security
 zone: amber
 zonename: DevOps
-roadmap: 12–13-hafta
+roadmap: 11- va 29-haftalar
 time: 8–10 soat
 versions: nginx 1.30 (stable) / 1.31 · Caddy 2.11 · Traefik 3.8
 lead: Foydalanuvchi `https://taskflow.uz` ni ochadi. Brauzerga Vue ilovasining fayllari kerak, `/api` so‘rovlari NestJS’ga ketishi kerak, ulanish shifrlangan bo‘lishi, eski HTTP manzil HTTPS’ga yo‘naltirilishi, fayllar siqilgan va keshlangan bo‘lishi, login’ni brute-force’dan himoya qilish kerak. Bularning hammasini ilova kodida qilish mumkin, lekin odatda ularni ilova oldida turgan **reverse proxy** — ko‘pincha **nginx** yoki **Caddy** — bajaradi. Bob nginx konfiguratsiyasining tuzilishini, `location` tanlash qoidalarini, SPA va statik fayllarni, `proxy_pass` va header’larni, WebSocket/SSE’ni, TLS va sertifikatlarni avtomatlashtirishni, xavfsizlik header’lari va chekkadagi rate limit’ni beradi. Misol — shu qo‘llanmaning `deploy/nginx/default.conf` va `deploy/Caddyfile` fayllari. Mashqlarda nginx konfiguratsiyasini yozasiz — testlar so‘rov qaysi `location` ga tushishini va qaysi header’lar qo‘yilishini hisoblab tekshiradi.

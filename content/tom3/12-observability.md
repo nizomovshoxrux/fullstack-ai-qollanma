@@ -5,7 +5,7 @@ short: Kuzatuv
 en: Observability: logs, metrics, traces, alerting and SLOs
 zone: amber
 zonename: DevOps
-roadmap: 13–14-hafta
+roadmap: 31-hafta · capstone
 time: 8–10 soat
 versions: OpenTelemetry JS 3 · Prometheus 3.16 · Grafana 13 · pino 10 · Sentry 11
 lead: TaskFlow production’da. Dushanba ertalab foydalanuvchi “sayt sekin” deb yozadi. Qaysi endpoint? Hammadami yoki bitta tashkilotdami? Bazami, Redis’mi, tashqi servismi? Qachondan beri? Kuzatuvsiz bu savollarga javob — taxmin. **Kuzatuv** (observability) — tizim ichida nima bo‘layotganini tashqaridan, kodni o‘zgartirmasdan bilish imkoniyati. Uchta asosiy signal: **loglar** (nima bo‘ldi), **metrikalar** (qancha va qanchalik tez) va **treyslar** (so‘rov qayerda vaqt sarfladi); ularga xatolarni kuzatish (Sentry) va sog‘liq tekshiruvlari qo‘shiladi. Bob strukturali loglarni (pino), Prometheus metrikalarini va gistogrammalarni, OpenTelemetry treyslarini, liveness/readiness’ni, alertlar va SLO’larni (xato byudjeti, burn rate) beradi. Mashqlarda maxfiy ma’lumotni logdan yashirish, gistogrammadan p95 hisoblash, RED metrikalari, readiness tekshiruvi, burn rate va Prometheus alert qoidalarini yozasiz.

@@ -20,9 +20,9 @@ export const VOLUMES = [
   },
   {
     n: 3, key: 'data', title: 'Ma’lumotlar va DevOps', long: 'Ma’lumotlar bazasi va infratuzilma',
-    sub: 'PostgreSQL 19 · Prisma 7 · Redis · Docker · CI/CD', weeks: '9–11-haftalar · capstone', file: 'content-t3.json', status: 'writing',
+    sub: 'PostgreSQL 19 · Prisma 7 · Redis · Docker · CI/CD', weeks: '9–11 va 29–31-haftalar · capstone', file: 'content-t3.json', status: 'ready',
     color: 'var(--v3)', bg: 'var(--v3-bg)',
-    text: 'Relyatsion modellash va SQL, indekslar va EXPLAIN, tranzaksiyalar va MVCC, Prisma va migratsiyalar, Redis, navbatlar, Docker, Nginx, CI/CD va kuzatuv. SQL mashqlari brauzerdagi haqiqiy PostgreSQL 19 da tekshiriladi.',
+    text: 'Relyatsion modellash va SQL, indekslar va EXPLAIN, tranzaksiyalar va MVCC, Prisma va migratsiyalar, Redis, navbatlar, Docker, Nginx, CI/CD va kuzatuv. SQL mashqlari brauzerdagi haqiqiy PostgreSQL 19 da, Redis va BullMQ — o‘quv nusxalarda, Dockerfile, Compose, nginx va GitHub Actions fayllari — tahlilchi bilan tekshiriladi.',
     plan: [
       [0, 'Kirish'], [1, 'SQL asoslari'], [2, 'Sxema dizayni'], [3, 'Murakkab so‘rovlar'], [4, 'Indekslar'],
       [5, 'Tranzaksiyalar'], [6, 'Prisma'], [7, 'Redis va kesh'], [8, 'Navbatlar'], [9, 'Docker'],

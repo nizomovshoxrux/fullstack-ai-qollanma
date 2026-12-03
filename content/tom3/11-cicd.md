@@ -5,7 +5,7 @@ short: CI/CD
 en: Continuous integration and delivery with GitHub Actions
 zone: amber
 zonename: DevOps
-roadmap: 13-hafta
+roadmap: 30-hafta
 time: 8–10 soat
 versions: GitHub Actions (2026) · checkout v7 · setup-node v7 · build-push-action v7
 lead: Hozir TaskFlow’ni chiqarish uchun kimdir noutbukida testlarni ishga tushirishni (unutmasa), image qurishni, server’ga SSH bilan kirib migratsiya va `docker compose up` ni to‘g‘ri tartibda bajarishni eslashi kerak. Har qo‘lda bajariladigan qadam — xato manbai. **CI** (continuous integration) har o‘zgarishni avtomatik tekshiradi: lint, tiplar, testlar haqiqiy PostgreSQL va Redis bilan, build. **CD** (continuous delivery/deployment) tekshirilgan commit’dan image quradi, registry’ga qo‘yadi va server’ga bir xil, takrorlanadigan usulda chiqaradi. Bob GitHub Actions tushunchalarini, TaskFlow uchun CI workflow’ini, Docker image’larni GHCR’ga qurishni, migratsiya va sog‘liq tekshiruvi bilan deploy’ni, orqaga qaytarishni va — eng muhimi — CI’ning o‘zini xavfsiz qilishni (ta’minot zanjiri, sirlar, `pull_request_target`) beradi. Misol — shu qo‘llanmaning `.github/workflows` papkasi. Mashqlarda workflow YAML’larini yozasiz — testlar ularni tahlil qiladi.

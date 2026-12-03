@@ -596,3 +596,48 @@ def slo_burn():
     o.append(T(12, 214, "SLO 99,9%: byudjet = 0,1% so‘rov. Burn rate = xato ulushi / 0,001. Alert: 1h va 5m > 14,4 → page;", "d-t", 10.4, 600))
     o.append(T(12, 230, "6h va 30m > 6 → ticket. Ikki oyna: tez o‘chadi va bir martalik sakrashga uyg‘otmaydi.", "d-t", 10.4, 600))
     return svg(680, 244, "".join(o), "Xato byudjeti va burn rate")
+
+
+DATA_ROWS = [
+    ("2025-09", ["PostgreSQL 18"], ["GHA: YAML anchor’lar"], ["Shai-Hulud (npm)"]),
+    ("2025-10", ["Valkey 9.0"], ["pino 10"], ["RediShell (Redis Lua RCE)"]),
+    ("2025-11", ["Prisma 7 (Rust’siz)", "Redis 8.4 · pg-boss 12"], ["Docker Engine 29"], ["Shai-Hulud 2.0"]),
+    ("2025-12", [], ["Compose v5", "nginx 1.29.4 (proxy HTTP/2)"], ["LE: 90 → 45 kun rejasi"]),
+    ("2026-01", [], ["GHA: narx −39%, case()"], []),
+    ("2026-02", ["Redis 8.6 (XADD IDMP)"], [], []),
+    ("2026-03", [], ["Docker action’lari (node24)", "GHA: cron timezone"], []),
+    ("2026-04", [], ["nginx 1.30 stable", "Grafana 13"], []),
+    ("2026-05", ["Redis 8.8 · Valkey 9.1"], ["nginx 1.31"], ["LE: 45 kun (ixtiyoriy)"]),
+    ("2026-06", [], ["checkout v7", "GHA: parallel qadamlar"], []),
+    ("2026-07", ["BullMQ 6 (PG backend)"], ["setup-node v7"], []),
+    ("2026-09", [], ["Sentry 11"], ["GHA execution protections"]),
+    ("2026-10", [], ["ubuntu-latest → 26.04", "OTel JS 3.0"], ["nginx CVE’lari"]),
+    ("2026-11", ["PostgreSQL 19", "Redis 8.12"], ["Docker 29.10"], ["PG 14 · Prisma 6 — EOL", "PG 18.7 (CVE’lar)"]),
+    ("2026-12", [], [], ["Accelerate yopildi", "pull_request_target o‘chiq"]),
+]
+
+
+@dg
+def data_news_timeline():
+    lanes = [(96, 196, "Ma’lumotlar", "bb", "d-tb", "b"), (300, 176, "DevOps va kuzatuv", "bt", "d-tt", "t"),
+             (484, 196, "Xavfsizlik va qo‘llab-quvvatlash", "bc", "d-tc", "c")]
+    o = []
+    for x, w, t, k, tc, _ in lanes:
+        o.append(B(x, 0, w, 26, k, None, []))
+        o.append(T(x + 10, 17, t, tc, 11, 700))
+    y = 36
+    body = []
+    for month, *cells in DATA_ROWS:
+        n = max(1, *(len(c) for c in cells))
+        h = 8 + 14 * n
+        body.append(L(0, y - 3, 680, y - 3, "g"))
+        body.append(T(0, y + 12, month, "d-h", 11, 700, mono=True))
+        for (x, w, _, _, tc, dot), items in zip(lanes, cells):
+            for i, s in enumerate(items):
+                yy = y + 12 + i * 14
+                body.append(C(x + 8, yy - 4, 3.2, {"b": "bB", "t": "bT", "c": "bC"}[dot]))
+                body.append(T(x + 18, yy, s, "d-t", 10.4))
+        y += h + 6
+    o.append(L(86, 30, 86, y - 4, "g"))
+    o.extend(body)
+    return svg(680, y, "".join(o), "Ma’lumotlar va DevOps: 2025–2026 xronologiyasi")

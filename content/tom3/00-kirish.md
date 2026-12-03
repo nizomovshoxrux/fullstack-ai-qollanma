@@ -87,7 +87,7 @@ Sandbox — g‘oyani tez sinash uchun. Shu bilan birga kompyuteringizda haqiqiy
 | PostgreSQL | 19 (2026-noyabr) yoki 18 | Asosiy baza; yangi loyiha — 19, mavjudlari 18/17 da ham to‘liq qo‘llab-quvvatlanadi |
 | `psql` | bazaga mos versiya | Terminal klienti: `\d`, `\x`, `\timing`, `EXPLAIN` |
 | GUI klient | DBeaver, pgAdmin 4, DataGrip yoki TablePlus | Sxemani ko‘rish, so‘rovlar, ma’lumot tahriri |
-| Docker Engine + Compose | 29 / Compose v2+ | Bazani, Redis’ni va butun stekni lokal ko‘tarish |
+| Docker Engine + Compose | 29.10 / Compose 5.8 | Bazani, Redis’ni va butun stekni lokal ko‘tarish |
 | Node.js | 26 LTS | 2-tomdagi kabi |
 | Prisma ORM | 7.x (8 — RC) | ORM va migratsiyalar (6-bob) |
 | Redis yoki Valkey | 8.x / 9.x | Kesh, rate limit, navbatlar (7–8-boblar) |
