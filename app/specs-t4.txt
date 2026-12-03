@@ -3698,3 +3698,504 @@ class Budget {
 const b = new Budget(1000)
 b.charge('u1', { input_tokens: 600, output_tokens: 300, cache_read_input_tokens: 5000 })
 console.log(b.remaining('u1'))
+
+=== t4:12.1
+mode: code
+lang: js
+--- note
+<code>POST /api/ai/chat</code> — SSE: <code>delta</code> hodisalari, oxirida <code>done</code> yoki <code>error</code>. <code>app</code>, <code>client</code> va <code>request(app)</code> tayyor; backend o‘quv nusxasida <code>res.write</code> bo‘laklari supertest javobida <code>r.text</code> bo‘lib keladi.
+--- prelude
+@include ai
+import express from 'express'
+const app = express()
+app.use(express.json())
+llm.respond('Vazifa yaratish uchun yuqoridagi “Yangi vazifa” tugmasini bosing va sarlavhani kiriting.')
+--- starter
+app.post('/api/ai/chat', async (req, res) => {
+  // TODO: SSE sarlavhalari, flushHeaders, messages.stream, delta / done / error, res.end()
+  const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, messages: req.body.messages })
+  res.json({ text: msg.content.filter(b => b.type === 'text').map(b => b.text).join('') })
+})
+
+const r = await request(app).post('/api/ai/chat').send({ messages: [{ role: 'user', content: 'Vazifa qanday yaratiladi?' }] })
+console.log(r.headers['content-type'])
+console.log(r.text)
+--- tests
+const evs = text => text.split('\n\n').filter(b => b.trim()).map(b => {
+  const f = {}
+  for (const line of b.split('\n')) { const i = line.indexOf(':'); if (i > 0) f[line.slice(0, i)] = line.slice(i + 1).trim() }
+  return { event: f.event, data: f.data === undefined ? undefined : JSON.parse(f.data) }
+})
+const post = messages => request(app).post('/api/ai/chat').send({ messages })
+test('SSE sarlavhalari', async () => {
+  llm.reset().respond('Salom!')
+  const r = await post([{ role: 'user', content: 'a' }])
+  expect(r.status).toBe(200)
+  expect(r.headers['content-type']).toContain('text/event-stream')
+  expect(r.headers['cache-control']).toBe('no-cache')
+})
+test('delta bo‘laklari matnni tashkil qiladi, oxirida done', async () => {
+  const T = 'Vazifa yaratish uchun yuqoridagi “Yangi vazifa” tugmasini bosing va sarlavhani kiriting.'
+  llm.reset().respond(T)
+  const e = evs((await post([{ role: 'user', content: 'Qanday?' }])).text)
+  const d = e.filter(x => x.event === 'delta')
+  expect(d.length).toBeGreaterThan(2)
+  expect(d.map(x => x.data.text).join('')).toBe(T)
+  expect(e.at(-1).event).toBe('done')
+  expect(e.at(-1).data.stop_reason).toBe('end_turn')
+  expect(e.at(-1).data.output_tokens).toBeGreaterThan(1)
+})
+test('so‘rov: oqim, model, butun tarix', async () => {
+  llm.reset().respond('ok')
+  const msgs = [{ role: 'user', content: 'Salom' }, { role: 'assistant', content: 'Va alaykum assalom' }, { role: 'user', content: 'Yordam kerak' }]
+  await post(msgs)
+  expect(llm.last.stream).toBe(true)
+  expect(llm.last.model).toBe('claude-sonnet-5-5')
+  expect(llm.last.max_tokens).toBe(1024)
+  expect(llm.last.messages).toEqual(msgs)
+})
+test('oqim o‘rtasida uzilsa — error hodisasi, done yo‘q', async () => {
+  llm.reset().respond({ text: 'Bu javob ancha uzun bo‘ladi va o‘rtasida uziladi, chunki server hozir juda band.', streamError: { after: 4, type: 'overloaded_error' } })
+  const e = evs((await post([{ role: 'user', content: 'x' }])).text)
+  expect(e.some(x => x.event === 'delta')).toBe(true)
+  expect(e.at(-1)).toEqual({ event: 'error', data: { message: 'Javob uzildi' } })
+  expect(e.some(x => x.event === 'done')).toBe(false)
+})
+--- solution
+app.post('/api/ai/chat', async (req, res) => {
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
+  res.flushHeaders()
+  const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+  const stream = client.messages.stream({ model: 'claude-sonnet-5-5', max_tokens: 1024, messages: req.body.messages })
+  res.on('close', () => { if (!res.writableEnded) stream.abort() })
+  stream.on('text', text => send('delta', { text }))
+  try {
+    const final = await stream.finalMessage()
+    send('done', { stop_reason: final.stop_reason, output_tokens: final.usage.output_tokens })
+  } catch {
+    send('error', { message: 'Javob uzildi' })
+  } finally {
+    res.end()
+  }
+})
+
+const r = await request(app).post('/api/ai/chat').send({ messages: [{ role: 'user', content: 'Vazifa qanday yaratiladi?' }] })
+console.log(r.headers['content-type'])
+console.log(r.text)
+
+=== t4:12.2
+mode: code
+lang: js
+--- note
+<code>createSseParser(onEvent)</code> → <code>{ push(chunk) }</code>: bo‘laklar ixtiyoriy joyda kesilgan; hodisa bo‘sh qator bilan tugaydi.
+--- starter
+function createSseParser(onEvent) {
+  return {
+    push(chunk) {
+      // TODO: buferlash — bo‘lak hodisa o‘rtasida tugashi mumkin
+      for (const block of chunk.split('\n\n')) {
+        const m = block.match(/event: (.*)\ndata: (.*)/)
+        if (m) onEvent({ event: m[1], data: m[2] })
+      }
+    },
+  }
+}
+
+const out = []
+const p = createSseParser(e => out.push(e))
+p.push('event: delta\ndata: {"text":"Sa')
+p.push('lom"}\n\nevent: done\ndata: {}\n\n')
+console.log(out)
+--- tests
+const collect = chunks => { const out = []; const p = createSseParser(e => out.push(e)); for (const c of chunks) p.push(c); return out }
+const FULL = 'event: delta\ndata: {"text":"Salom"}\n\nevent: delta\ndata: {"text":" dunyo"}\n\nevent: done\ndata: {"stop_reason":"end_turn"}\n\n'
+test('bir bo‘lakda bir nechta hodisa', () => {
+  expect(collect([FULL])).toEqual([
+    { event: 'delta', data: '{"text":"Salom"}' }, { event: 'delta', data: '{"text":" dunyo"}' }, { event: 'done', data: '{"stop_reason":"end_turn"}' },
+  ])
+})
+test('har qanday kesish nuqtasida natija bir xil', () => {
+  const want = collect([FULL])
+  for (let k = 1; k < FULL.length; k++) expect(collect([FULL.slice(0, k), FULL.slice(k)])).toEqual(want)
+  expect(collect(FULL.split(''))).toEqual(want)
+})
+test('nom yo‘q — message; ko‘p qatorli data', () => {
+  expect(collect(['data: birinchi\ndata: ikkinchi\n\n'])).toEqual([{ event: 'message', data: 'birinchi\nikkinchi' }])
+})
+test('izoh qatorlari va tugallanmagan hodisa', () => {
+  expect(collect([': ping\n\n', 'event: delta\ndata: a\n\n', 'event: delta\ndata: b'])).toEqual([{ event: 'delta', data: 'a' }])
+})
+test('CRLF; data: dan keyin faqat bitta bo‘shliq olinadi', () => {
+  expect(collect(['event: x\r\ndata:42\r\n\r\n', 'data:  ikki\n\n'])).toEqual([{ event: 'x', data: '42' }, { event: 'message', data: ' ikki' }])
+})
+--- solution
+function createSseParser(onEvent) {
+  let buf = ''
+  function dispatch(block) {
+    let event = 'message'
+    const data = []
+    for (const line of block.split('\n')) {
+      if (!line || line.startsWith(':')) continue
+      const i = line.indexOf(':')
+      const field = i < 0 ? line : line.slice(0, i)
+      let value = i < 0 ? '' : line.slice(i + 1)
+      if (value.startsWith(' ')) value = value.slice(1)
+      if (field === 'event') event = value
+      else if (field === 'data') data.push(value)
+    }
+    if (data.length) onEvent({ event, data: data.join('\n') })
+  }
+  return {
+    push(chunk) {
+      buf += chunk.replace(/\r\n?/g, '\n')
+      let k
+      while ((k = buf.indexOf('\n\n')) >= 0) {
+        dispatch(buf.slice(0, k))
+        buf = buf.slice(k + 2)
+      }
+    },
+  }
+}
+
+const out = []
+const p = createSseParser(e => out.push(e))
+p.push('event: delta\ndata: {"text":"Sa')
+p.push('lom"}\n\nevent: done\ndata: {}\n\n')
+console.log(out)
+
+=== t4:12.3
+mode: code
+lang: js
+--- note
+<code>ask(question)</code> → <code>usage</code>; o‘zgarmas <code>SYSTEM</code> keshlansin, joriy vaqt — <code>user</code> xabarida. <code>hitRate(usages)</code> — keshdan o‘qilgan kirish ulushi.
+--- prelude
+@include ai
+const SYSTEM = ['Sen TaskFlow yordam markazi yordamchisisan. Faqat quyidagi FAQ asosida, 3 gapgacha javob ber.',
+  ...Array.from({ length: 40 }, (_, i) => `<faq id="${i + 1}">Savol ${i + 1}: TaskFlow’da ${i + 1}-bo‘lim qanday ishlaydi? Javob: Sozlamalar → ${i + 1}-bo‘lim sahifasini oching.</faq>`)].join('\n')
+let __clock = Date.parse('2026-12-03T09:00:00Z')
+const nowIso = () => new Date(__clock += 1000).toISOString()
+llm.respond('Sozlamalar sahifasini oching.')
+--- starter
+async function ask(question) {
+  const msg = await client.messages.create({
+    model: 'claude-sonnet-5-5', max_tokens: 500,
+    system: `${SYSTEM}\nHozirgi vaqt: ${nowIso()}`,
+    messages: [{ role: 'user', content: question }],
+  })
+  return msg.usage
+}
+
+function hitRate(usages) {
+  // TODO
+  return 0
+}
+
+const us = []
+for (const q of ['Parolni qanday tiklayman?', 'Tarifni qanday o‘zgartiraman?', 'Vazifani qanday o‘chiraman?']) us.push(await ask(q))
+console.log(us.map(u => ({ write: u.cache_creation_input_tokens, read: u.cache_read_input_tokens, input: u.input_tokens })))
+console.log('hit rate:', hitRate(us).toFixed(2))
+--- tests
+test('system — o‘zgarmas va keshlanadi; vaqt user xabarida', async () => {
+  llm.reset().respond('ok')
+  await ask('Parol?')
+  const r = llm.last
+  expect(Array.isArray(r.system)).toBe(true)
+  expect(r.system.length).toBe(1)
+  expect(r.system[0].text).toBe(SYSTEM)
+  expect(r.system[0].cache_control).toEqual({ type: 'ephemeral' })
+  expect(r.messages.length).toBe(1)
+  expect(r.messages[0].content).toMatch(/^<now>2026-12-03T\d\d:\d\d:\d\d\.000Z<\/now>\nParol\?$/)
+})
+test('keyingi so‘rovlar keshdan o‘qiydi', async () => {
+  llm.reset().respond('ok')
+  const a = await ask('A'), b = await ask('B'), c = await ask('C')
+  expect(a.cache_creation_input_tokens).toBeGreaterThan(512)
+  expect(b.cache_read_input_tokens).toBe(a.cache_creation_input_tokens)
+  expect(c.cache_read_input_tokens).toBe(a.cache_creation_input_tokens)
+  expect(hitRate([a, b, c])).toBeGreaterThan(0.5)
+})
+test('hitRate formulasi', () => {
+  expect(hitRate([{ input_tokens: 100, cache_read_input_tokens: 900, cache_creation_input_tokens: 0 }])).toBeCloseTo(0.9, 10)
+  expect(hitRate([
+    { input_tokens: 50, cache_read_input_tokens: null, cache_creation_input_tokens: 950 },
+    { input_tokens: 50, cache_read_input_tokens: 950, cache_creation_input_tokens: 0 },
+  ])).toBeCloseTo(950 / 2000, 10)
+  expect(hitRate([])).toBe(0)
+})
+--- solution
+async function ask(question) {
+  const msg = await client.messages.create({
+    model: 'claude-sonnet-5-5', max_tokens: 500,
+    system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: `<now>${nowIso()}</now>\n${question}` }],
+  })
+  return msg.usage
+}
+
+function hitRate(usages) {
+  let read = 0, all = 0
+  for (const u of usages) {
+    const r = u.cache_read_input_tokens ?? 0, w = u.cache_creation_input_tokens ?? 0
+    read += r
+    all += r + w + u.input_tokens
+  }
+  return all ? read / all : 0
+}
+
+const us = []
+for (const q of ['Parolni qanday tiklayman?', 'Tarifni qanday o‘zgartiraman?', 'Vazifani qanday o‘chiraman?']) us.push(await ask(q))
+console.log(us.map(u => ({ write: u.cache_creation_input_tokens, read: u.cache_read_input_tokens, input: u.input_tokens })))
+console.log('hit rate:', hitRate(us).toFixed(2))
+
+=== t4:12.4
+mode: code
+lang: js
+--- note
+<code>answer(question)</code> → <code>{ model, text }</code>: avval Haiku (<code>parse</code>, <code>{ answer, confident }</code>), ishonchsiz yoki xato bo‘lsa — Sonnet.
+--- prelude
+@include draft4
+const Draft = z.object({ answer: z.string(), confident: z.boolean() })
+llm.respond(req => req.model === 'claude-haiku-5-5' ? { json: { answer: 'Sozlamalar → Xavfsizlik → Parolni almashtirish.', confident: true } } : 'Batafsil javob: …')
+--- starter
+async function answer(question) {
+  // TODO: 1) claude-haiku-5-5 + messages.parse(Draft); confident bo‘lsa — shu javob
+  //       2) aks holda yoki xato bo‘lsa — claude-sonnet-5-5
+  const m = await client.messages.create({
+    model: 'claude-sonnet-5-5', max_tokens: 1500,
+    messages: [{ role: 'user', content: question }],
+  })
+  return { model: 'claude-sonnet-5-5', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+}
+
+console.log(await answer('Parolni qanday almashtiraman?'))
+console.log(llm.calls, 'ta chaqiruv')
+--- tests
+const H = 'claude-haiku-5-5', S = 'claude-sonnet-5-5'
+test('ishonchli javob — Haiku’da yopiladi', async () => {
+  llm.reset().respond(req => req.model === H ? { json: { answer: 'Sozlamalar → Parol.', confident: true } } : 'S')
+  expect(await answer('Parol?')).toEqual({ model: H, text: 'Sozlamalar → Parol.' })
+  expect(llm.calls).toBe(1)
+  const r = llm.requests[0]
+  expect(r.max_tokens).toBe(800)
+  expect(r.output_config.effort).toBe('low')
+  expect(r.output_config.format.type).toBe('json_schema')
+  expect(r.messages).toEqual([{ role: 'user', content: 'Parol?' }])
+})
+test('ishonchsiz — Sonnet', async () => {
+  llm.reset().respond(req => req.model === H ? { json: { answer: '?', confident: false } } : 'Sonnet batafsil javobi.')
+  expect(await answer('Murakkab savol')).toEqual({ model: S, text: 'Sonnet batafsil javobi.' })
+  expect(llm.requests.map(q => q.model)).toEqual([H, S])
+  expect(llm.requests[1].messages).toEqual([{ role: 'user', content: 'Murakkab savol' }])
+  expect(llm.requests[1].max_tokens).toBe(1500)
+})
+test('Haiku JSON buzuq — Sonnet', async () => {
+  llm.reset().respond(req => req.model === H ? 'bu JSON emas' : 'Zaxira javob.')
+  expect(await answer('x')).toEqual({ model: S, text: 'Zaxira javob.' })
+})
+test('Haiku API xatosi (529, qayta urinishlardan keyin ham) — Sonnet', async () => {
+  llm.reset().fail(529, { times: 3 }).respond(req => req.model === H ? { json: { answer: 'h', confident: true } } : 'Sonnet ishladi.')
+  expect(await answer('y')).toEqual({ model: S, text: 'Sonnet ishladi.' })
+  expect(llm.requests.at(-1).model).toBe(S)
+})
+--- solution
+async function answer(question) {
+  try {
+    const r = await client.messages.parse({
+      model: 'claude-haiku-5-5', max_tokens: 800,
+      output_config: { format: zodOutputFormat(Draft), effort: 'low' },
+      messages: [{ role: 'user', content: question }],
+    })
+    if (r.parsed_output?.confident) return { model: 'claude-haiku-5-5', text: r.parsed_output.answer }
+  } catch {
+    // arzon model uddalay olmadi — kuchlisiga
+  }
+  const m = await client.messages.create({
+    model: 'claude-sonnet-5-5', max_tokens: 1500,
+    messages: [{ role: 'user', content: question }],
+  })
+  return { model: 'claude-sonnet-5-5', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+}
+
+console.log(await answer('Parolni qanday almashtiraman?'))
+console.log(llm.calls, 'ta chaqiruv')
+
+=== t4:12.5
+mode: code
+lang: js
+--- note
+<code>withUsageLog(client, log)</code> → <code>{ create(params) }</code>: har chaqiruv <code>log</code> ga — model, tokenlar, kesh, narx, <code>stop_reason</code>, vaqt, <code>request_id</code>; xato ham.
+--- prelude
+@include ai
+const PRICES = {
+  'claude-sonnet-5-5': { input: 2, output: 10, write5m: 2.5, write1h: 4, read: 0.1 },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, write5m: 0.125, write1h: 0.2, read: 0.01 },
+}
+llm.respond('Salom! Qanday yordam bera olaman?')
+--- starter
+function withUsageLog(client, log) {
+  return {
+    async create(params) {
+      // TODO: vaqt, usage, narx; xatoni ham yozib, qayta tashlash
+      return client.messages.create(params)
+    },
+  }
+}
+
+const log = []
+const ai = withUsageLog(client, log)
+await ai.create({ model: 'claude-haiku-5-5', max_tokens: 200, messages: [{ role: 'user', content: 'Salom' }] })
+console.log(log)
+--- tests
+test('muvaffaqiyatli chaqiruv yoziladi', async () => {
+  llm.reset().respond('Salom! Qanday yordam bera olaman?')
+  const log = [], ai = withUsageLog(client, log)
+  const msg = await ai.create({ model: 'claude-sonnet-5-5', max_tokens: 300, messages: [{ role: 'user', content: 'Salom' }] })
+  expect(msg.content.at(-1).text).toBe('Salom! Qanday yordam bera olaman?')
+  expect(log.length).toBe(1)
+  const e = log[0], u = msg.usage
+  expect(e).toMatchObject({ model: 'claude-sonnet-5-5', input: u.input_tokens, output: u.output_tokens, cacheRead: 0, cacheWrite: 0, stop: 'end_turn', requestId: msg._request_id })
+  expect(e.requestId).toMatch(/^req_/)
+  expect(e.cost).toBeCloseTo((u.input_tokens * 2 + u.output_tokens * 10) / 1e6, 12)
+  expect(Number.isInteger(e.ms)).toBe(true)
+})
+test('kesh yozish va o‘qish narxi', async () => {
+  llm.reset().respond('ok')
+  const log = [], ai = withUsageLog(client, log)
+  const p = { model: 'claude-haiku-5-5', max_tokens: 100, system: [{ type: 'text', text: 'Qoida. '.repeat(400), cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'a' }] }
+  const m1 = await ai.create(p), m2 = await ai.create(p)
+  expect(log[0].cacheWrite).toBeGreaterThan(512)
+  expect(log[1].cacheRead).toBe(log[0].cacheWrite)
+  const u1 = m1.usage, u2 = m2.usage
+  expect(log[0].cost).toBeCloseTo((u1.input_tokens * 0.1 + u1.output_tokens * 0.5 + u1.cache_creation_input_tokens * 0.125) / 1e6, 12)
+  expect(log[1].cost).toBeCloseTo((u2.input_tokens * 0.1 + u2.output_tokens * 0.5 + u2.cache_read_input_tokens * 0.01) / 1e6, 12)
+})
+test('xato: yoziladi va qayta tashlanadi', async () => {
+  llm.reset().fail(400, { message: 'messages: bad' })
+  const log = [], ai = withUsageLog(client, log)
+  let err
+  try { await ai.create({ model: 'claude-sonnet-5-5', max_tokens: 10, messages: [{ role: 'user', content: 'x' }] }) } catch (e) { err = e }
+  expect(err instanceof Anthropic.BadRequestError).toBe(true)
+  expect(log.length).toBe(1)
+  expect(log[0]).toEqual({ model: 'claude-sonnet-5-5', error: 'BadRequestError', ms: log[0].ms })
+  expect(Number.isInteger(log[0].ms)).toBe(true)
+})
+--- solution
+function withUsageLog(client, log) {
+  return {
+    async create(params) {
+      const t0 = performance.now()
+      try {
+        const msg = await client.messages.create(params)
+        const u = msg.usage, p = PRICES[msg.model]
+        const c = u.cache_creation || {}
+        const cost = (u.input_tokens * p.input + u.output_tokens * p.output
+          + (c.ephemeral_5m_input_tokens ?? 0) * p.write5m + (c.ephemeral_1h_input_tokens ?? 0) * p.write1h
+          + (u.cache_read_input_tokens ?? 0) * p.read) / 1e6
+        log.push({
+          model: msg.model, input: u.input_tokens, output: u.output_tokens,
+          cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0,
+          cost, stop: msg.stop_reason, ms: Math.round(performance.now() - t0), requestId: msg._request_id,
+        })
+        return msg
+      } catch (e) {
+        log.push({ model: params.model, error: e.name, ms: Math.round(performance.now() - t0) })
+        throw e
+      }
+    },
+  }
+}
+
+const log = []
+const ai = withUsageLog(client, log)
+await ai.create({ model: 'claude-haiku-5-5', max_tokens: 200, messages: [{ role: 'user', content: 'Salom' }] })
+console.log(log)
+
+=== t4:12.6
+mode: code
+lang: js
+--- note
+<code>new Breaker({ failures, coolDownMs, now })</code>, <code>await breaker.call(fn)</code>: ketma-ket xatolardan keyin ochiladi, muddat o‘tgach bitta sinov chaqiruvi.
+--- starter
+class Breaker {
+  constructor({ failures, coolDownMs, now = () => Date.now() }) {
+    Object.assign(this, { failures, coolDownMs, now, count: 0, openUntil: 0 })
+  }
+  async call(fn) {
+    // TODO: ochiq holat, hisoblagich, sinov chaqiruvi
+    return fn()
+  }
+}
+
+let t = 0
+const br = new Breaker({ failures: 2, coolDownMs: 30_000, now: () => t })
+const bad = async () => { throw new Error('529 Overloaded') }
+for (let i = 0; i < 4; i++) console.log(await br.call(bad).catch(e => e.message))
+--- tests
+const boom = () => { let n = 0; const f = async () => { n++; throw new Error('boom') }; f.calls = () => n; return f }
+const ok = v => { let n = 0; const f = async () => { n++; return v }; f.calls = () => n; return f }
+const msg = p => p.then(() => 'ok', e => e.message)
+test('ketma-ket N xatodan keyin ochiladi, fn chaqirilmaydi', async () => {
+  let t = 0
+  const b = new Breaker({ failures: 3, coolDownMs: 1000, now: () => t })
+  const f = boom()
+  for (let i = 0; i < 3; i++) expect(await msg(b.call(f))).toBe('boom')
+  expect(await msg(b.call(f))).toBe('AI vaqtincha o‘chirilgan')
+  t = 999
+  expect(await msg(b.call(f))).toBe('AI vaqtincha o‘chirilgan')
+  expect(f.calls()).toBe(3)
+})
+test('muvaffaqiyat hisoblagichni nollaydi', async () => {
+  const b = new Breaker({ failures: 2, coolDownMs: 1000, now: () => 0 })
+  const f = boom(), g = ok(1)
+  await msg(b.call(f)); await b.call(g); await msg(b.call(f))
+  expect(await msg(b.call(g))).toBe('ok')
+})
+test('muddat o‘tgach sinov: muvaffaqiyat — yopiladi', async () => {
+  let t = 0
+  const b = new Breaker({ failures: 1, coolDownMs: 500, now: () => t })
+  await msg(b.call(boom()))
+  t = 500
+  expect(await b.call(ok('tayyor'))).toBe('tayyor')
+  const f = boom()
+  expect(await msg(b.call(f))).toBe('boom')
+  expect(await msg(b.call(f))).toBe('AI vaqtincha o‘chirilgan')
+})
+test('sinov xato bo‘lsa — yana coolDownMs ga ochiladi (failures dan qat’i nazar)', async () => {
+  let t = 0
+  const b = new Breaker({ failures: 3, coolDownMs: 500, now: () => t })
+  const f = boom()
+  for (let i = 0; i < 3; i++) await msg(b.call(f))
+  t = 600
+  expect(await msg(b.call(f))).toBe('boom')
+  expect(await msg(b.call(f))).toBe('AI vaqtincha o‘chirilgan')
+  t = 1099
+  expect(await msg(b.call(f))).toBe('AI vaqtincha o‘chirilgan')
+  t = 1100
+  expect(await msg(b.call(ok(1)))).toBe('ok')
+  expect(f.calls()).toBe(4)
+})
+--- solution
+class Breaker {
+  constructor({ failures, coolDownMs, now = () => Date.now() }) {
+    Object.assign(this, { failures, coolDownMs, now, count: 0, openUntil: 0 })
+  }
+  async call(fn) {
+    if (this.openUntil && this.now() < this.openUntil) throw new Error('AI vaqtincha o‘chirilgan')
+    const trial = this.openUntil !== 0
+    try {
+      const r = await fn()
+      this.count = 0
+      this.openUntil = 0
+      return r
+    } catch (e) {
+      this.count++
+      if (trial || this.count >= this.failures) this.openUntil = this.now() + this.coolDownMs
+      throw e
+    }
+  }
+}
+
+let t = 0
+const br = new Breaker({ failures: 2, coolDownMs: 30_000, now: () => t })
+const bad = async () => { throw new Error('529 Overloaded') }
+for (let i = 0; i < 4; i++) console.log(await br.call(bad).catch(e => e.message))

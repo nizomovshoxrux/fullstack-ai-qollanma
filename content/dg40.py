@@ -404,3 +404,70 @@ def threat_model():
     o.append(R(0, 248, 680, 40, "z"))
     o.append(T(12, 272, "Asosiy faraz: model aldanishi mumkin. Xavfsizlik model atrofidagi kodda — ruxsatlar, tasdiq, limitlar, sanitizatsiya.", "d-t", 10.4, 600))
     return svg(680, 292, "".join(o), "LLM ilovasining tahdid modeli")
+
+
+@dg
+def ai_prod():
+    o = [T(0, 14, "Production’da AI qatlami", "d-h", 12, 700)]
+    o.append(B(0, 30, 120, 60, "bw", "Vue UI", ["SSE oqim", "To‘xtatish tugmasi"], ts=11, ss=9.2, a="middle"))
+    o.append(A(120, 52, 160, 52, "b")); o.append(A(160, 70, 120, 70, "t", dash=True))
+    o.append(R(162, 24, 340, 176, "zb", 10))
+    o.append(T(174, 44, "AiService (NestJS)", "d-h", 11.5, 700))
+    layers = [("1", "Auth · foydalanuvchi limiti · byudjet"), ("2", "Prompt registry (versiya) · kesh nuqtalari"), ("3", "Model marshruti: Haiku → Sonnet"),
+              ("4", "Mijoz tomoni rate limiter · parallellik"), ("5", "Qayta urinish · timeout · fallback · breaker"), ("6", "Telemetriya: usage, narx, TTFT, request_id")]
+    for i, (n, t) in enumerate(layers):
+        y = 64 + i * 22
+        o.append(C(184, y - 4, 8, "bB", n, size=9.5))
+        o.append(T(198, y, t, "d-t", 10, 600))
+    o.append(A(502, 70, 560, 70, "b"))
+    o.append(B(562, 40, 118, 60, "bT", "Claude API", ["create / stream", "+ prompt kesh"], ts=11, ss=9.2, a="middle"))
+    o.append(A(502, 160, 560, 160, "m"))
+    o.append(B(562, 130, 118, 60, "bw", "BullMQ", ["uzoq ishlar", "Batches API 50%"], ts=11, ss=9.2, a="middle"))
+    o.append(A(332, 200, 332, 222, "m"))
+    o.append(B(210, 224, 250, 40, "bw", "Kuzatuv", ["metrikalar · trace · alert (xarajat, xato, kechikish)"], ts=10.6, ss=9, a="middle"))
+    o.append(R(0, 276, 680, 40, "z"))
+    o.append(T(12, 300, "AI o‘chsa ham ilova ishlaydi: qo‘lda yaratish, oddiy qidiruv, operatorga yozish — “kill switch” va graceful degradation.", "d-t", 10.4, 600))
+    return svg(680, 320, "".join(o), "Production’da AI servisining qatlamlari")
+
+
+@dg
+def ai_timeline():
+    X0, MW = 92, 41.5
+    def x(m, d=1):  # m: 0 = 2025-noyabr
+        return X0 + (m + (d - 1) / 30) * MW
+    o = [T(0, 14, "2025-noyabr → 2026-dekabr: AI muhandisligidagi asosiy o‘zgarishlar", "d-h", 12, 700)]
+    months = ["noy", "dek", "yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"]
+    o.append(L(X0, 36, x(13, 30), 36, "g"))
+    for i, mo in enumerate(months):
+        o.append(T(x(i, 16), 32, mo, "d-m", 9, 600, a="middle"))
+        o.append(L(x(i), 38, x(i), 300, "g", dash=True))
+    o.append(T(x(0) + 2, 47, "2025", "d-m", 8.6))
+    o.append(T(x(2) + 2, 47, "2026", "d-m", 8.6))
+    lanes = [("Claude", "zb", 52, 68), ("API · SDK", "zt", 126, 54), ("MCP", "za", 186, 34), ("Qidiruv", "zc", 226, 34), ("Xavfsizlik", "z", 266, 34)]
+    for name, k, y, h in lanes:
+        o.append(R(0, y, 680, h, k, 6))
+        o.append(T(8, y + h / 2 + 4, name, "d-t", 10.4, 700))
+    def ev(m, d, y, k, label=None, pos=-1, size=9):
+        cx = x(m, d)
+        o.append(C(cx, y, 4.2, k))
+        if label:
+            o.append(T(cx, {-1: y - 8, 1: y + 15, 2: y + 27}[pos], label, "d-t", size, 600, a="middle"))
+    # eksport nazorati davri (12-iyun – 1-iyul)
+    o.append(B(x(7, 12), 58, x(8, 1) - x(7, 12), 5, "bC", r=2))
+    for m, d, lab, pos in [(0, 24, "Opus 4.5", -1), (3, 5, "Opus/Sonnet 4.6", 1), (5, 16, "Opus 4.7", -1), (6, 28, "Opus 4.8", 1),
+                           (7, 9, "Fable 5", -1), (7, 30, "Sonnet 5", 2), (8, 24, "Opus 5", -1), (10, 1, "Fable 5.1", 1),
+                           (10, 22, "Opus·Sonnet·Haiku 5.5", -1), (12, 9, "Fable 5.2", 1)]:
+        ev(m, d, 84, "bB", lab, pos)
+    ev(10, 28, 84, "bB"); ev(11, 7, 84, "bB")
+    for m, d, lab, pos in [(2, 29, "Structured out. GA", -1), (3, 5, "adaptive + effort", 1), (5, 8, "Managed Agents", -1),
+                           (6, 28, "mid-conv. system", 1), (8, 24, "effort: max", -1), (11, 21, "API 2026-10-21 · SDK 1.0", 1)]:
+        ev(m, d, 155, "bT", lab, pos, 8.8)
+    ev(0, 25, 199, "bn", "spec 2025-11-25", 1, 8.8)
+    ev(8, 28, 199, "bn", "spec 2026-07-28 · SDK v2", 1, 8.8)
+    for m, d, lab in [(2, 15, "Voyage 4"), (7, 15, "voyage-context-4"), (9, 15, "code-4"), (10, 20, "rerank-3")]:
+        ev(m, d, 239, "bC", lab, 1, 8.8)
+    ev(9, 15, 290, "bn", "OWASP LLM Top 10 2026", -1, 8.8)
+    ev(12, 3, 290, "bn", "matn watermark", -1, 8.8)
+    o.append(T(0, 318, "Qizil chiziq — 12-iyun – 1-iyul: eksport nazorati sababli Fable 5 va Mythos 5 ga kirish to‘xtatilgan davr.", "d-m", 9.4))
+    o.append(T(0, 332, "Sanalar: Anthropic release notes, MCP spetsifikatsiyasi, Voyage AI, OWASP GenAI.", "d-m", 9.4))
+    return svg(680, 338, "".join(o), "2025–2026 xronologiyasi")

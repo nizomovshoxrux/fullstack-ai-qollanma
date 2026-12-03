@@ -306,14 +306,15 @@
       is: function (t) { var ct = headers['content-type'] || ''; return ct.indexOf(t.replace(/^\*\//, '')) !== -1 ? t : false },
       accepts: function (t) { var a = headers.accept || '*/*'; return a.indexOf('*/*') !== -1 || a.indexOf(t) !== -1 ? t : false },
       signal: new AbortController().signal,
+      on: function () { return req }, once: function () { return req }, off: function () { return req },
     }
     Object.defineProperty(req, 'path', { get: function () { return req.url.split('?')[0] || '/' }, enumerable: true })
     return req
   }
   function makeRes(done) {
-    var h = {}, ended = false, fin = []
+    var h = {}, ended = false, fin = [], buf = '', streaming = false
     var res = {
-      statusCode: 200, locals: {}, get headersSent() { return ended },
+      statusCode: 200, locals: {}, get headersSent() { return ended || streaming }, get writableEnded() { return ended },
       status: function (c) { if (!Number.isInteger(c) || c < 100 || c > 999) throw new RangeError('Invalid status code: ' + c); res.statusCode = c; return res },
       set: function (k, v) { if (typeof k === 'object') { for (var x in k) res.set(x, k[x]); return res } guard(); h[String(k).toLowerCase()] = String(v); return res },
       header: function (k, v) { return res.set(k, v) },
@@ -344,17 +345,24 @@
         return res.end(String(body))
       },
       sendStatus: function (c) { res.status(c); if (!h['content-type']) res.set('content-type', 'text/plain; charset=utf-8'); return res.end(STATUS[c] || String(c)) },
+      // oqim (SSE): write() bo‘laklarni yig‘adi, supertest javobni end() dan keyin oladi
+      writeHead: function (code, hdrs) { res.status(code); if (hdrs) res.set(hdrs); streaming = true; return res },
+      flushHeaders: function () { streaming = true },
+      write: function (chunk) {
+        if (ended) { var e = new Error('write after end'); e.code = 'ERR_STREAM_WRITE_AFTER_END'; throw e }
+        streaming = true; buf += String(chunk); return true
+      },
       end: function (chunk) {
-        guard()
+        if (ended) { var e2 = new Error('Cannot set headers after they are sent to the client'); e2.code = 'ERR_HTTP_HEADERS_SENT'; throw e2 }
         ended = true
-        var text = chunk === undefined ? '' : String(chunk)
+        var text = buf + (chunk === undefined ? '' : String(chunk))
         realST(function () { fin.forEach(function (f) { try { f() } catch (e) { console.error(e) } }); done(res, text, h) }, 0)
         return res
       },
       on: function (ev, f) { if (ev === 'finish' || ev === 'close') fin.push(f); return res },
       once: function (ev, f) { return res.on(ev, f) },
     }
-    function guard() { if (ended) { var e = new Error('Cannot set headers after they are sent to the client'); e.code = 'ERR_HTTP_HEADERS_SENT'; throw e } }
+    function guard() { if (ended || streaming) { var e = new Error('Cannot set headers after they are sent to the client'); e.code = 'ERR_HTTP_HEADERS_SENT'; throw e } }
     return res
   }
 
