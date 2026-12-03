@@ -166,7 +166,7 @@ Bir nechta API nusxasida WebSocket xabarlari Redis Pub/Sub orqali tarqatiladi (7
 
 ## HTTPS va sertifikatlar
 
-**TLS** — trafikni shifrlaydi va server haqiqiyligini sertifikat orqali isbotlaydi. Sertifikat bepul — **Let’s Encrypt** (ACME protokoli), lekin qisqa muddatli: yangilash **albatta avtomatik** bo‘lishi kerak (CA/Browser Forum qarori bilan barcha ommaviy sertifikatlarning maksimal muddati bosqichma-bosqich kamayib, 2029-yilda 47 kunga tushadi; Let’s Encrypt ham 90 kundan 45 kunga o‘tmoqda).
+**TLS** — trafikni shifrlaydi va server haqiqiyligini sertifikat orqali isbotlaydi. Sertifikat bepul — **Let’s Encrypt** (ACME protokoli), lekin qisqa muddatli: yangilash **albatta avtomatik** bo‘lishi kerak (CA/Browser Forum qarori bilan barcha ommaviy sertifikatlarning maksimal muddati bosqichma-bosqich kamayib, 2029-yilda 47 kunga tushadi; Let’s Encrypt 2028-yilgacha 90 kundan 45 kunga o‘tadi).
 
 ```nginx
 server {                                            # 80: faqat ACME va yo‘naltirish
@@ -209,7 +209,7 @@ Sertifikat olish yo‘llari:
 }
 ```
 
-**HSTS** (`Strict-Transport-Security`) — brauzer domenga faqat HTTPS orqali kiradi. `includeSubDomains` va `preload` ni barcha subdomenlar HTTPS’ga tayyor bo‘lgandagina qo‘shing — orqaga qaytarish qiyin. **OCSP stapling:** Let’s Encrypt 2025-yilda OCSP’ni to‘xtatdi — uning sertifikatlari uchun `ssl_stapling` endi kerak emas.
+**HSTS** (`Strict-Transport-Security`) — brauzer domenga faqat HTTPS orqali kiradi. `includeSubDomains` va `preload` ni barcha subdomenlar HTTPS’ga tayyor bo‘lgandagina qo‘shing — orqaga qaytarish qiyin. **OCSP stapling:** Let’s Encrypt 2025-avgustda OCSP’ni to‘xtatdi — uning sertifikatlari uchun `ssl_stapling` endi kerak emas.
 
 ## Xavfsizlik header’lari va `add_header` tuzog‘i
 
@@ -295,7 +295,7 @@ location = /api/auth/login {
 - **nginx 1.30** (stable, 2026-aprel; hozir 1.30.8): backend’larga **HTTP/2** (`proxy_http_version 2`), upstream **keepalive va HTTP/1.1 standart** (1.29.7), `add_header_inherit` (1.29.3), Encrypted ClientHello (`ssl_ech_file`), ochiq versiyada **sticky** sessiyalar, `early_hints` (103), `max_headers`, OpenSSL 4.0 mosligi.
 - **nginx 1.31** (mainline): `ngx_http_tunnel_module`, upstream’da `least_time`, **control API**, **predicate location’lar**, `ngx_http_json_module`, HTTP/2 da RFC 9218 ustuvorligi, MMDB formatidagi GeoIP; noyabrdagi 1.31.9–1.31.10 — xavfsizlik yangilanishlari.
 - **nginx ACME moduli** (2025-avgust, `nginx-acme` 0.4): sertifikatlarni nginx o‘zi oladi va yangilaydi.
-- **TLS sertifikatlar:** CA/Browser Forum — maksimal muddat 2026-martdan 200 kun, 2027-martdan 100 kun, 2029-martdan 47 kun; Let’s Encrypt 2025-dekabrda 90 → 45 kunga o‘tish rejasini e’lon qildi, OCSP’ni to‘xtatdi va qisqa muddatli (6 kunlik) sertifikatlarni joriy qildi.
+- **TLS sertifikatlar:** CA/Browser Forum — maksimal muddat 2026-martdan 200 kun, 2027-martdan 100 kun, 2029-martdan 47 kun. Let’s Encrypt: OCSP 2025-avgustda to‘xtatildi (o‘rniga CRL); 45 kunlik sertifikatlar 2026-maydan `tlsserver` profilida ixtiyoriy, standart profil 2027-fevralda 64 kunga, 2028-fevralda 45 kunga o‘tadi; 6 kunlik `shortlived` profil ham bor — yangilashni ACME Renewal Information (ARI) bilan avtomatlashtiring.
 - **Caddy 2.11**, **Traefik 3.8** (2026).
 :::
 

@@ -459,7 +459,7 @@ def reverse_proxy():
     for i, t in enumerate(["TLS’ni ochish, HTTP/2–3", "gzip, kesh header’lari", "rate limit, hajm chegarasi", "xavfsizlik header’lari", "location bo‘yicha tanlash"]):
         o.append(T(184, 48 + i * 20, "• " + t, "d-t", 10.4, 600))
     o.append(A(401, 46, 470, 30, "m"))
-    o.append(T(403, 16, "/ va /assets/", "d-m", 9, mono=True))
+    o.append(T(404, 64, "/assets/, /", "d-m", 9, mono=True))
     o.append(B(472, 6, 208, 46, "bw", "Statik fayllar", ["/usr/share/nginx/html (Vite dist)"], ts=11.5, ss=9.2))
     o.append(A(401, 96, 470, 104, "b"))
     o.append(T(410, 92, "/api/", "d-tb", 9.6, 700, mono=True))
@@ -498,3 +498,48 @@ def nginx_location():
         o.append(T(370, y + 15, "→ " + l, "d-t", 10.2, 700, mono=True))
         o.append(T(530, y + 15, why, "d-m", 9.6))
     return svg(680, 238, "".join(o), "nginx location tanlash tartibi")
+
+
+@dg
+def cicd_pipeline():
+    o = []
+    o.append(B(0, 30, 92, 46, "bw", "PR / push", ["git push"], ts=11.5, ss=9.4))
+    o.append(A(93, 53, 112, 53, "m"))
+    o.append(R(114, 6, 190, 150, "z"))
+    o.append(T(124, 24, "CI — parallel job’lar", "d-h", 11, 700))
+    for i, (t, k) in enumerate([("lint · typecheck", "bw"), ("test + PostgreSQL, Redis", "bB"), ("web build", "bw"), ("e2e (Playwright)", "bw")]):
+        o.append(B(124, 32 + i * 30, 170, 24, k, t, [], ts=10.2, tw=600))
+    o.append(A(305, 80, 326, 80, "m"))
+    o.append(T(306, 72, "main", "d-m", 9.2, 700))
+    o.append(B(328, 54, 112, 52, "bT", "image’lar", ["GHCR · sha-3f2a…", "SBOM, provenance"], ts=11.5, ss=9.2))
+    o.append(A(441, 80, 462, 80, "m"))
+    o.append(B(464, 30, 96, 44, "ba", "staging", ["avtomatik"], ts=11.5, ss=9.4))
+    o.append(B(464, 88, 96, 44, "bc", "production", ["tasdiq bilan"], ts=11.5, ss=9.4))
+    o.append(A(512, 75, 512, 86, "m"))
+    o.append(B(578, 58, 102, 50, "bw", "health check", ["✗ → orqaga", "qaytish"], ts=11, ss=9.4))
+    o.append(A(561, 110, 576, 92, "m"))
+    o.append(R(0, 170, 680, 56, "z"))
+    o.append(T(12, 191, "Bitta commit → bitta image → hamma muhit. Muhitlar faqat env bilan farqlanadi; ✗ bo‘lgan PR merge qilinmaydi,", "d-t", 10.4, 600))
+    o.append(T(12, 209, "deploy navbatda (bekor qilinmaydi), orqaga qaytish — oldingi SHA bilan qayta deploy.", "d-t", 10.4, 600))
+    return svg(680, 230, "".join(o), "CI/CD pipeline")
+
+
+@dg
+def deploy_flow():
+    o = []
+    steps = [("1", "docker compose pull", "sha-NEW image’lar", "bw"), ("2", "run --rm migrate", "orqaga mos (expand)", "ba"),
+             ("3", "up -d", "yangi konteynerlar", "bB"), ("4", "/health/ready", "30 × 2 s", "bT")]
+    for i, (n, t, s, k) in enumerate(steps):
+        x = i * 150
+        o.append(B(x, 16, 136, 52, k, t, [s], ts=11, ss=9.4, mono=i != 1 or True))
+        o.append(C(x + 10, 16, 9, "bn", n, size=10))
+        if i < 3:
+            o.append(A(x + 137, 42, x + 148, 42, "m"))
+    o.append(B(600, 16, 80, 52, "bt", "✓ tayyor", [], ts=12, a="middle"))
+    o.append(A(587, 42, 598, 42, "t"))
+    o.append(P("M520,69 C 520,110 300,110 290,96", "c", dash=True))
+    o.append(B(170, 92, 220, 40, "bc", "✗ → deploy sha-OLD", ["workflow_dispatch · migratsiya qolmaydi"], ts=11, ss=9.2))
+    o.append(R(0, 150, 680, 58, "z"))
+    o.append(T(12, 171, "Migratsiya orqaga qaytmaydi: shuning uchun u eski kod bilan ham ishlay oladigan bo‘lishi kerak", "d-t", 10.4, 600))
+    o.append(T(12, 189, "(ustun qo‘shish — ha; qayta nomlash yoki o‘chirish — keyingi relizda, expand → contract).", "d-t", 10.4, 600))
+    return svg(680, 212, "".join(o), "Deploy ketma-ketligi va orqaga qaytish")

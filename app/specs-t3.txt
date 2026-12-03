@@ -4102,3 +4102,511 @@ server {
         proxy_read_timeout 1h;
     }
 }
+
+=== @ghhelp
+--- body
+const jobs = () => (config && config.jobs) || {}
+const job = n => jobs()[n] || {}
+const steps = j => (j && j.steps) || []
+const findUses = (j, name) => steps(j).find(s => typeof s.uses === 'string' && s.uses.split('@')[0] === name)
+const idx = (j, re) => steps(j).findIndex(s => re.test(s.run || '') || re.test(s.uses || ''))
+const on = () => (config && typeof config.on === 'object' && config.on) || {}
+const list = v => v == null ? [] : Array.isArray(v) ? v : [v]
+const SHA = /^[\w.-]+\/[\w.-]+(\/[\w./-]+)?@[0-9a-f]{40}$/
+
+=== t3:11.1
+mode: code
+lang: yaml
+--- note
+<code>main</code> ga push va PR; <code>permissions: contents: read</code>; <code>test</code> job’i: <code>ubuntu-latest</code>, <code>timeout-minutes: 10</code>, checkout, <code>setup-node</code> (Node <code>26</code>, <code>cache: npm</code>), <code>npm ci</code> → <code>npm run lint</code> → <code>npm test</code>.
+--- starter
+name: CI
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+      - run: npm install
+      - run: npm test
+--- tests
+@include ghhelp
+test('trigger’lar: main’ga push va pull_request', () => {
+  expect(list((on().push || {}).branches)).toContain('main')
+  expect('pull_request' in on()).toBe(true)
+})
+test('minimal huquq: contents: read', () => {
+  expect((config.permissions || {}).contents).toBe('read')
+})
+test('job: ubuntu-latest, timeout 1–10 daqiqa', () => {
+  const t = job('test')
+  expect(t['runs-on']).toBe('ubuntu-latest')
+  expect(t['timeout-minutes'] > 0 && t['timeout-minutes'] <= 10).toBe(true)
+})
+test('checkout va setup-node (26, npm kesh)', () => {
+  const t = job('test')
+  expect(idx(t, /^actions\/checkout@/)).toBe(0)
+  const sn = findUses(t, 'actions/setup-node')
+  expect(!!sn).toBe(true)
+  expect(String((sn.with || {})['node-version'])).toBe('26')
+  expect((sn.with || {}).cache).toBe('npm')
+})
+test('npm ci → lint → test (npm install yo‘q)', () => {
+  const t = job('test')
+  const ci = idx(t, /^npm ci\b/), lint = idx(t, /^npm run lint\b/), tst = idx(t, /^npm (run )?test\b/)
+  expect(ci >= 0 && ci < lint && lint < tst).toBe(true)
+  expect(idx(t, /npm (install|i)\b/)).toBe(-1)
+})
+--- solution
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+=== t3:11.2
+mode: code
+lang: yaml
+--- note
+<code>services</code>: <code>postgres</code> (<code>postgres:18-alpine</code>, <code>taskflow_test</code>, <code>5432:5432</code>, <code>pg_isready</code>) va <code>redis</code> (<code>redis:8-alpine</code>, <code>6379:6379</code>); <code>DATABASE_URL</code>, <code>REDIS_URL</code>; <code>npm ci</code> → <code>prisma migrate deploy</code> → <code>npm test</code>; PR’da eski tekshiruv bekor qilinsin.
+--- starter
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+--- tests
+@include ghhelp
+const envOf = () => Object.assign({}, config.env || {}, job('test').env || {})
+test('postgres servisi', () => {
+  const pg = ((job('test').services) || {}).postgres || {}
+  expect(pg.image).toBe('postgres:18-alpine')
+  expect((pg.env || {}).POSTGRES_DB).toBe('taskflow_test')
+  expect(list(pg.ports).map(String)).toContain('5432:5432')
+  expect(/pg_isready/.test(pg.options || '')).toBe(true)
+})
+test('redis servisi', () => {
+  const r = ((job('test').services) || {}).redis || {}
+  expect(/^redis:8/.test(r.image || '')).toBe(true)
+  expect(list(r.ports).map(String)).toContain('6379:6379')
+})
+test('ulanish satrlari localhost orqali', () => {
+  const e = envOf()
+  expect(/@localhost:5432\/taskflow_test$/.test(e.DATABASE_URL || '')).toBe(true)
+  expect(e.REDIS_URL).toBe('redis://localhost:6379')
+})
+test('npm ci → migrate deploy → test', () => {
+  const t = job('test')
+  const ci = idx(t, /^npm ci\b/), mig = idx(t, /prisma migrate deploy/), tst = idx(t, /^npm (run )?test\b/)
+  expect(ci >= 0 && ci < mig && mig < tst).toBe(true)
+})
+test('concurrency: ref bo‘yicha, faqat PR’da bekor qilinadi', () => {
+  const c = config.concurrency || job('test').concurrency || {}
+  expect(/github\.ref/.test(String(c.group || ''))).toBe(true)
+  const cip = c['cancel-in-progress']
+  expect(typeof cip === 'string' && /pull_request/.test(cip)).toBe(true)
+})
+--- solution
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: taskflow
+          POSTGRES_PASSWORD: taskflow
+          POSTGRES_DB: taskflow_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U taskflow -d taskflow_test"
+          --health-interval 5s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+    env:
+      DATABASE_URL: postgresql://taskflow:taskflow@localhost:5432/taskflow_test
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm test
+
+=== @ghtest
+--- body
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+=== t3:11.3
+mode: code
+lang: yaml
+--- note
+<code>image</code> job’i: <code>needs: test</code>, faqat <code>main</code> ga push’da; <code>contents: read</code> + <code>packages: write</code>; checkout → <code>setup-buildx</code> → <code>login</code> (<code>ghcr.io</code>, <code>github.actor</code>, <code>GITHUB_TOKEN</code>) → <code>metadata</code> (<code>taskflow-api</code>, <code>type=sha</code>) → <code>build-push</code> (<code>push: true</code>, meta tag’lari, <code>type=gha</code> kesh).
+--- starter
+@include ghtest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          docker build -t taskflow-api:latest .
+          docker push taskflow-api:latest
+--- tests
+@include ghhelp
+test('faqat testdan keyin va faqat main’ga push’da', () => {
+  const j = job('image')
+  expect(list(j.needs)).toContain('test')
+  expect(/github\.event_name == 'push'/.test(j.if || '') && /refs\/heads\/main/.test(j.if || '')).toBe(true)
+})
+test('huquqlar: contents read, packages write', () => {
+  const p = job('image').permissions || {}
+  expect(p.contents).toBe('read')
+  expect(p.packages).toBe('write')
+})
+test('buildx va GHCR’ga login', () => {
+  const j = job('image')
+  const bx = idx(j, /^docker\/setup-buildx-action@/), lg = idx(j, /^docker\/login-action@/)
+  expect(bx >= 0 && lg > bx).toBe(true)
+  const w = steps(j)[lg].with || {}
+  expect(w.registry).toBe('ghcr.io')
+  expect(w.username).toBe('${{ github.actor }}')
+  expect(w.password).toBe('${{ secrets.GITHUB_TOKEN }}')
+})
+test('metadata: taskflow-api, sha tag', () => {
+  const m = findUses(job('image'), 'docker/metadata-action') || {}
+  const w = m.with || {}
+  expect(/^ghcr\.io\/.+\/taskflow-api$/.test(String(w.images || '').trim())).toBe(true)
+  expect(/type=sha/.test(String(w.tags || ''))).toBe(true)
+  expect(!!m.id).toBe(true)
+})
+test('build-push: push, meta tag’lari, gha kesh', () => {
+  const j = job('image')
+  const m = findUses(j, 'docker/metadata-action') || {}
+  const b = (findUses(j, 'docker/build-push-action') || {}).with || {}
+  expect(b.push).toBe(true)
+  expect(b.tags).toBe('${{ steps.' + m.id + '.outputs.tags }}')
+  expect(/type=gha/.test(b['cache-from'] || '') && /type=gha/.test(b['cache-to'] || '')).toBe(true)
+  expect(idx(j, /docker (build|push)\b/)).toBe(-1)
+})
+--- solution
+@include ghtest
+
+  image:
+    needs: [test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/taskflow-api
+          tags: type=sha,format=long
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+=== t3:11.4
+mode: code
+lang: yaml
+--- note
+<code>pull_request</code>; yuqorida <code>contents: read</code>, job’da faqat <code>pull-requests: write</code>; barcha <code>uses</code> — 40 belgili SHA; sarlavha <code>env</code> orqali; checkout’da <code>persist-credentials: false</code>; <code>run:</code> ichida <code>secrets.</code> va <code>github.event.</code> yo‘q.
+--- starter
+name: PR izohi
+on:
+  pull_request_target:
+
+permissions: write-all
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm install
+      - name: Sarlavhani tekshirish
+        run: |
+          echo "PR: ${{ github.event.pull_request.title }}"
+      - name: Izoh
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: 'Rahmat!' })
+--- tests
+@include ghhelp
+const allSteps = () => Object.values(jobs()).flatMap(j => steps(j))
+test('pull_request (pull_request_target emas)', () => {
+  expect('pull_request_target' in on()).toBe(false)
+  expect('pull_request' in on()).toBe(true)
+})
+test('huquqlar: yuqorida contents read, job’da faqat pull-requests write', () => {
+  expect(typeof config.permissions === 'object' && config.permissions.contents === 'read').toBe(true)
+  Object.values(jobs()).forEach(j => {
+    const writes = Object.entries(j.permissions || {}).filter(([, v]) => v === 'write').map(([k]) => k)
+    expect(writes.every(k => k === 'pull-requests')).toBe(true)
+  })
+  expect(Object.values(jobs()).some(j => (j.permissions || {})['pull-requests'] === 'write')).toBe(true)
+})
+test('barcha action’lar SHA bilan mahkamlangan', () => {
+  const bad = allSteps().map(s => s.uses).filter(u => typeof u === 'string' && !u.startsWith('./') && !u.startsWith('docker://') && !SHA.test(u))
+  expect(bad).toEqual([])
+})
+test('run: ichida ${{ github.event.* }} va ${{ secrets.* }} yo‘q', () => {
+  const bad = allSteps().filter(s => /\$\{\{\s*(github\.event\.|secrets\.)/.test(s.run || ''))
+  expect(bad.map(s => s.name || s.run)).toEqual([])
+})
+test('checkout: persist-credentials false, PR head’ini majburlamaydi', () => {
+  const co = allSteps().filter(s => /^actions\/checkout@/.test(s.uses || ''))
+  expect(co.length).toBeGreaterThan(0)
+  co.forEach(s => {
+    expect(String((s.with || {})['persist-credentials'])).toBe('false')
+    expect(/head/.test(String((s.with || {}).ref || ''))).toBe(false)
+  })
+})
+--- solution
+name: PR izohi
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sarlavhani tekshirish
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          case "$TITLE" in
+            feat:*|fix:*|docs:*|chore:*) echo "Sarlavha conventional commit formatida" ;;
+            *) echo "::warning::Sarlavha 'feat: …' yoki 'fix: …' bilan boshlansin" ;;
+          esac
+      - name: Izoh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body "Rahmat! CI tekshiruvi boshlandi."
+
+=== t3:11.5
+mode: code
+lang: yaml
+--- note
+<code>workflow_run</code> (CI, <code>completed</code>, <code>main</code>) + <code>workflow_dispatch</code> (<code>sha</code>); <code>concurrency: deploy-production</code>, bekor qilinmaydi; <code>if</code>; <code>environment: production</code> + <code>url</code>; <code>timeout-minutes</code>; sirlar <code>env</code> orqali; <code>pull</code> → <code>run --rm migrate</code> → <code>up -d</code>, tag — <code>$SHA</code>; <code>curl</code> health check.
+--- starter
+name: Deploy
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        run: |
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > key && chmod 600 key
+          ssh -i key -o StrictHostKeyChecking=no deploy@taskflow.uz "cd /opt/taskflow && \
+            export API_IMAGE=ghcr.io/acme/taskflow-api:latest && \
+            docker compose pull && docker compose up -d"
+--- tests
+@include ghhelp
+const d = () => job('deploy')
+const allRun = () => steps(d()).map(s => s.run || '').join('\n')
+test('trigger’lar: CI tugagach (main) va qo‘lda sha bilan', () => {
+  const wr = on().workflow_run || {}
+  expect(list(wr.workflows)).toContain('CI')
+  expect(list(wr.types)).toContain('completed')
+  expect(list(wr.branches)).toContain('main')
+  expect(!!(((on().workflow_dispatch || {}).inputs) || {}).sha).toBe(true)
+  expect('push' in on()).toBe(false)
+})
+test('concurrency: deploy-production, bekor qilinmaydi', () => {
+  const c = config.concurrency || d().concurrency || {}
+  expect(c.group).toBe('deploy-production')
+  expect(c['cancel-in-progress']).toBe(false)
+})
+test('shart, environment, timeout', () => {
+  expect(/workflow_dispatch/.test(d().if || '') && /conclusion == 'success'/.test(d().if || '')).toBe(true)
+  const env = d().environment
+  expect((typeof env === 'string' ? env : (env || {}).name)).toBe('production')
+  expect(!!(env && env.url)).toBe(true)
+  expect(d()['timeout-minutes'] > 0).toBe(true)
+})
+test('sirlar faqat env orqali, SHA ham env’da', () => {
+  expect(/\$\{\{\s*secrets\./.test(allRun())).toBe(false)
+  const sha = String((Object.assign({}, config.env, d().env)).SHA || '')
+  expect(/inputs\.sha/.test(sha) && /workflow_run\.head_sha/.test(sha)).toBe(true)
+})
+test('tartib: pull → migrate → up -d, tag — SHA, latest emas', () => {
+  const r = allRun()
+  const p = r.indexOf('docker compose pull'), m = r.indexOf('docker compose run --rm migrate'), u = r.indexOf('docker compose up -d')
+  expect(p >= 0 && p < m && m < u).toBe(true)
+  expect(/sha-\$\{?SHA\}?/.test(r)).toBe(true)
+  expect(/:latest\b/.test(r)).toBe(false)
+})
+test('oxirida health check', () => {
+  const i = steps(d()).findIndex(s => /curl/.test(s.run || '') && /health/.test(s.run || ''))
+  const u = steps(d()).findIndex(s => /docker compose up -d/.test(s.run || ''))
+  expect(i > u && u >= 0).toBe(true)
+})
+--- solution
+name: Deploy
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Qaysi commit
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://taskflow.uz
+    env:
+      SHA: ${{ inputs.sha || github.event.workflow_run.head_sha }}
+    steps:
+      - name: SSH kaliti
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Migratsiya va yangi versiya
+        run: |
+          ssh -i ~/.ssh/deploy deploy@taskflow.uz "cd /opt/taskflow && \
+            export API_IMAGE=ghcr.io/acme/taskflow-api:sha-$SHA && \
+            docker compose pull && \
+            docker compose run --rm migrate && \
+            docker compose up -d --no-build"
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS https://taskflow.uz/api/health/ready && exit 0
+            sleep 2
+          done
+          exit 1

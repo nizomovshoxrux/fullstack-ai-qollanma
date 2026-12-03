@@ -36,6 +36,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: production
       url: ${{ vars.PUBLIC_URL }}
@@ -46,8 +47,9 @@ jobs:
       DIR: ${{ vars.DEPLOY_PATH || '/opt/qollanma' }}
       OWNER: ${{ github.repository_owner }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ env.SHA }}
 
       - name: SSH kaliti
