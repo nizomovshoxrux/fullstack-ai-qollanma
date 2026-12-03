@@ -4610,3 +4610,422 @@ jobs:
             sleep 2
           done
           exit 1
+
+=== t3:12.1
+mode: code
+lang: js
+--- note
+<code>redact(value, keys)</code> — chuqur nusxa; kalit nomida ro‘yxatdagi so‘z bo‘lsa (harf farqsiz) qiymat <code>'[REDACTED]'</code>; asl obyekt o‘zgarmaydi; <code>null</code>, <code>Date</code>, oddiy qiymatlar o‘z holicha.
+--- starter
+function redact(value, keys = ['password', 'token', 'authorization', 'cookie', 'secret']) {
+  const out = { ...value }
+  for (const k of keys) if (k in out) out[k] = '[REDACTED]'
+  return out
+}
+
+const req = {
+  method: 'POST', url: '/api/auth/login',
+  headers: { Authorization: 'Bearer eyJhbGciOi…', cookie: 'rt=abc', 'user-agent': 'Firefox' },
+  body: { email: 'ali@example.uz', password: 'Parol123!' },
+}
+console.log(redact(req))
+--- tests
+const R = '[REDACTED]'
+test('ichma-ich obyektlar va massivlar', () => {
+  const v = {
+    user: { email: 'a@b.uz', password: 'x' },
+    headers: { Authorization: 'Bearer t', cookie: 'c', accept: 'json' },
+    items: [{ id: 1, refreshToken: 'r' }, { id: 2 }],
+  }
+  expect(redact(v)).toEqual({
+    user: { email: 'a@b.uz', password: R },
+    headers: { Authorization: R, cookie: R, accept: 'json' },
+    items: [{ id: 1, refreshToken: R }, { id: 2 }],
+  })
+})
+test('kalit nomida qism sifatida, harf farqsiz', () => {
+  expect(redact({ 'X-Api-Secret': 's', clientSECRET: 's', name: 'n' })).toEqual({ 'X-Api-Secret': R, clientSECRET: R, name: 'n' })
+})
+test('asl obyekt o‘zgarmaydi', () => {
+  const v = { a: { password: 'p' }, list: [{ token: 't' }] }
+  const copy = JSON.parse(JSON.stringify(v))
+  redact(v)
+  expect(v).toEqual(copy)
+})
+test('o‘z kalitlar ro‘yxati; null, Date, sonlar', () => {
+  const d = new Date('2026-12-01T00:00:00Z')
+  const out = redact({ pin: '1234', n: 5, z: null, at: d, ok: true }, ['pin'])
+  expect(out.pin).toBe(R)
+  expect(out.n).toBe(5)
+  expect(out.z).toBe(null)
+  expect(out.at instanceof Date && out.at.getTime() === d.getTime()).toBe(true)
+  expect(redact([{ password: 1 }, 'x', 3])).toEqual([{ password: R }, 'x', 3])
+})
+--- solution
+function redact(value, keys = ['password', 'token', 'authorization', 'cookie', 'secret']) {
+  const lower = keys.map(k => k.toLowerCase())
+  const walk = v => {
+    if (Array.isArray(v)) return v.map(walk)
+    if (v === null || typeof v !== 'object' || v instanceof Date) return v
+    const out = {}
+    for (const [k, val] of Object.entries(v)) {
+      out[k] = lower.some(s => k.toLowerCase().includes(s)) ? '[REDACTED]' : walk(val)
+    }
+    return out
+  }
+  return walk(value)
+}
+
+const req = {
+  method: 'POST', url: '/api/auth/login',
+  headers: { Authorization: 'Bearer eyJhbGciOi…', cookie: 'rt=abc', 'user-agent': 'Firefox' },
+  body: { email: 'ali@example.uz', password: 'Parol123!' },
+}
+console.log(redact(req))
+
+=== t3:12.2
+mode: code
+lang: js
+--- note
+<code>histogramQuantile(q, buckets)</code>: kumulyativ <code>[{ le, count }]</code>, <code>rank = q × jami</code>, savat ichida chiziqli interpolyatsiya; <code>+Inf</code> savati — oxirgi chekli <code>le</code>; bo‘sh — <code>NaN</code>.
+--- starter
+function histogramQuantile(q, buckets) {
+  const total = buckets[buckets.length - 1].count
+  const rank = q * total
+  return buckets.find(b => b.count >= rank).le      // TODO: interpolyatsiya, +Inf, bo‘sh
+}
+
+// GET /api/tasks davomiyligi (soniya): 100 ta so‘rov
+const b = [
+  { le: 0.1, count: 50 }, { le: 0.25, count: 80 }, { le: 0.5, count: 95 },
+  { le: 1, count: 99 }, { le: Infinity, count: 100 },
+]
+console.log('p50', histogramQuantile(0.5, b), 'p90', histogramQuantile(0.9, b), 'p99', histogramQuantile(0.99, b))
+--- tests
+const B = [
+  { le: 0.1, count: 50 }, { le: 0.25, count: 80 }, { le: 0.5, count: 95 },
+  { le: 1, count: 99 }, { le: Infinity, count: 100 },
+]
+test('savat chegarasida', () => {
+  expect(histogramQuantile(0.5, B)).toBeCloseTo(0.1, 9)
+  expect(histogramQuantile(0.95, B)).toBeCloseTo(0.5, 9)
+})
+test('savat ichida chiziqli interpolyatsiya', () => {
+  expect(histogramQuantile(0.25, B)).toBeCloseTo(0.05, 9)
+  expect(histogramQuantile(0.9, B)).toBeCloseTo(0.25 + 0.25 * (10 / 15), 9)
+  expect(histogramQuantile(0.97, B)).toBeCloseTo(0.5 + 0.5 * (2 / 4), 9)
+})
+test('+Inf savati — oxirgi chekli chegara', () => {
+  expect(histogramQuantile(0.995, B)).toBe(1)
+})
+test('bo‘sh gistogramma — NaN', () => {
+  expect(histogramQuantile(0.95, [{ le: 0.1, count: 0 }, { le: Infinity, count: 0 }])).toBeNaN()
+})
+--- solution
+function histogramQuantile(q, buckets) {
+  const total = buckets[buckets.length - 1].count
+  if (!total) return NaN
+  const rank = q * total
+  let prevLe = 0, prevCount = 0
+  for (const b of buckets) {
+    if (b.count >= rank) {
+      if (b.le === Infinity) return prevLe
+      const inBucket = b.count - prevCount
+      if (inBucket === 0) return b.le
+      return prevLe + (b.le - prevLe) * ((rank - prevCount) / inBucket)
+    }
+    prevLe = b.le
+    prevCount = b.count
+  }
+  return prevLe
+}
+
+const b = [
+  { le: 0.1, count: 50 }, { le: 0.25, count: 80 }, { le: 0.5, count: 95 },
+  { le: 1, count: 99 }, { le: Infinity, count: 100 },
+]
+console.log('p50', histogramQuantile(0.5, b), 'p90', histogramQuantile(0.9, b), 'p99', histogramQuantile(0.99, b))
+
+=== @metrics
+--- body
+// o‘quv metrikalar (prom-client uslubida)
+const counts = new Map()
+const requests = { inc(labels) { const k = JSON.stringify(Object.entries(labels).sort()); counts.set(k, (counts.get(k) || 0) + 1) } }
+const observed = []
+const duration = { observe(labels, seconds) { observed.push({ labels, seconds }) } }
+const countOf = labels => counts.get(JSON.stringify(Object.entries(labels).sort())) || 0
+
+=== t3:12.3
+mode: code
+lang: js
+--- note
+<code>instrument(route, handler)</code>: <code>requests.inc({ route, status })</code> (status — satr; xato — <code>'500'</code> va qayta otiladi) va <code>duration.observe({ route }, soniya)</code>; label’da shablon, <code>req.url</code> emas.
+--- starter
+@include metrics
+
+function instrument(route, handler) {
+  return async req => {
+    const res = await handler(req)
+    requests.inc({ route: req.url, status: res.status })
+    return res
+  }
+}
+
+const getTask = instrument('/tasks/:id', async req => ({ status: 200, body: { id: req.params.id } }))
+await getTask({ url: '/tasks/42', params: { id: '42' } })
+await getTask({ url: '/tasks/43', params: { id: '43' } })
+console.log([...counts], observed)
+--- tests
+const reset = () => { counts.clear(); observed.length = 0 }
+test('route shabloni label’da, status — satr', async () => {
+  reset()
+  const h = instrument('/tasks/:id', async () => ({ status: 200, body: {} }))
+  await h({ url: '/tasks/1' }); await h({ url: '/tasks/2' })
+  expect(countOf({ route: '/tasks/:id', status: '200' })).toBe(2)
+  expect([...counts.keys()].some(k => k.includes('/tasks/1'))).toBe(false)
+})
+test('xato: 500 deb sanaladi va qayta otiladi', async () => {
+  reset()
+  const boom = new Error('baza uzildi')
+  const h = instrument('/projects/:id/stats', async () => { throw boom })
+  let caught = null
+  try { await h({ url: '/projects/7/stats' }) } catch (e) { caught = e }
+  expect(caught).toBe(boom)
+  expect(countOf({ route: '/projects/:id/stats', status: '500' })).toBe(1)
+})
+test('davomiylik soniyalarda, xatoda ham', async () => {
+  vi.useFakeTimers()
+  try {
+    reset()
+    const slow = instrument('/export', async () => { await new Promise(r => setTimeout(r, 250)); return { status: 202 } })
+    const p = slow({ url: '/export' })
+    await vi.advanceTimersByTimeAsync(250)
+    await p
+    const bad = instrument('/bad', async () => { await new Promise(r => setTimeout(r, 40)); throw new Error('x') })
+    const p2 = bad({ url: '/bad' }).catch(() => {})
+    await vi.advanceTimersByTimeAsync(40)
+    await p2
+    expect(observed).toEqual([{ labels: { route: '/export' }, seconds: 0.25 }, { labels: { route: '/bad' }, seconds: 0.04 }])
+  } finally { vi.useRealTimers() }
+})
+--- solution
+@include metrics
+
+function instrument(route, handler) {
+  return async req => {
+    const start = Date.now()
+    let status = 500
+    try {
+      const res = await handler(req)
+      status = res.status
+      return res
+    } finally {
+      requests.inc({ route, status: String(status) })
+      duration.observe({ route }, (Date.now() - start) / 1000)
+    }
+  }
+}
+
+const getTask = instrument('/tasks/:id', async req => ({ status: 200, body: { id: req.params.id } }))
+await getTask({ url: '/tasks/42', params: { id: '42' } })
+await getTask({ url: '/tasks/43', params: { id: '43' } })
+console.log([...counts], observed)
+
+=== t3:12.4
+mode: code
+lang: js
+--- note
+<code>readiness(checks, timeoutMs = 1000)</code> — parallel, har biri timeout bilan; <code>{ status, httpStatus: 200 | 503, checks: { nom: 'up' | 'down' } }</code>; <code>liveness()</code> — faqat <code>{ status: 'ok', httpStatus: 200 }</code>.
+--- starter
+async function readiness(checks, timeoutMs = 1000) {
+  const out = {}
+  for (const [name, fn] of Object.entries(checks)) {
+    try { await fn(); out[name] = 'up' } catch { out[name] = 'down' }
+  }
+  const ok = Object.values(out).every(s => s === 'up')
+  return { status: ok ? 'ok' : 'error', httpStatus: ok ? 200 : 503, checks: out }
+}
+
+function liveness() {
+  return { status: 'ok', httpStatus: 200 }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+console.log(await readiness({ db: () => sleep(30), redis: () => sleep(20) }))
+console.log(await readiness({ db: () => sleep(30), redis: async () => { throw new Error('ECONNREFUSED') } }))
+--- tests
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+test('hammasi sog‘lom — 200', async () => {
+  expect(await readiness({ db: async () => 1, redis: async () => 'PONG' })).toEqual({ status: 'ok', httpStatus: 200, checks: { db: 'up', redis: 'up' } })
+})
+test('bittasi xato — 503, qolganlari up', async () => {
+  const r = await readiness({ db: async () => 1, redis: async () => { throw new Error('down') } })
+  expect(r).toEqual({ status: 'error', httpStatus: 503, checks: { db: 'up', redis: 'down' } })
+})
+test('osilib qolgan tekshiruv — timeout bilan down', async () => {
+  const t0 = performance.now()
+  const r = await Promise.race([
+    readiness({ db: async () => 1, slow: () => new Promise(() => {}) }, 50),
+    sleep(1500).then(() => 'OSILDI'),
+  ])
+  expect(r).not.toBe('OSILDI')
+  expect(r.checks).toEqual({ db: 'up', slow: 'down' })
+  expect(r.httpStatus).toBe(503)
+  expect(performance.now() - t0).toBeLessThan(600)
+})
+test('parallel: ikki 120 ms tekshiruv ~120 ms da', async () => {
+  const t0 = performance.now()
+  await readiness({ a: () => sleep(120), b: () => sleep(120) }, 1000)
+  expect(performance.now() - t0).toBeLessThan(220)
+})
+test('liveness tashqi narsani tekshirmaydi', () => {
+  expect(liveness()).toEqual({ status: 'ok', httpStatus: 200 })
+})
+--- solution
+function withTimeout(promise, ms) {
+  let t
+  return Promise.race([
+    promise.finally(() => clearTimeout(t)),
+    new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms) }),
+  ])
+}
+
+async function readiness(checks, timeoutMs = 1000) {
+  const names = Object.keys(checks)
+  const results = await Promise.allSettled(names.map(n => withTimeout(Promise.resolve().then(checks[n]), timeoutMs)))
+  const out = {}
+  names.forEach((n, i) => { out[n] = results[i].status === 'fulfilled' ? 'up' : 'down' })
+  const ok = Object.values(out).every(s => s === 'up')
+  return { status: ok ? 'ok' : 'error', httpStatus: ok ? 200 : 503, checks: out }
+}
+
+function liveness() {
+  return { status: 'ok', httpStatus: 200 }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+console.log(await readiness({ db: () => sleep(30), redis: () => sleep(20) }))
+console.log(await readiness({ db: () => sleep(30), redis: async () => { throw new Error('ECONNREFUSED') } }))
+
+=== t3:12.5
+mode: code
+lang: js
+--- note
+<code>errorBudget(slo, total)</code> (<code>floor</code>), <code>burnRate(errors, total, slo)</code> = <code>(errors/total)/(1−slo)</code>, <code>shouldPage(windows, slo)</code>: 1h <b>va</b> 5m &gt; 14,4 → <code>'page'</code>; 6h <b>va</b> 30m &gt; 6 → <code>'ticket'</code>; aks holda <code>null</code>.
+--- starter
+function errorBudget(slo, totalRequests) {
+  return totalRequests * (1 - slo)
+}
+
+function burnRate(errors, total, slo) {
+  return errors / total
+}
+
+function shouldPage(w, slo) {
+  return burnRate(w['5m'].errors, w['5m'].total, slo) > 14.4 ? 'page' : null
+}
+
+// SLO 99,9%: oyiga 1 mln so‘rov
+console.log('byudjet:', errorBudget(0.999, 1_000_000), 'burn:', burnRate(30, 1000, 0.999))
+--- tests
+const W = (e5, t5, e30, t30, e1h, t1h, e6h, t6h) => ({ '5m': { errors: e5, total: t5 }, '30m': { errors: e30, total: t30 }, '1h': { errors: e1h, total: t1h }, '6h': { errors: e6h, total: t6h } })
+test('xato byudjeti', () => {
+  expect(errorBudget(0.999, 1_000_000)).toBe(1000)
+  expect(errorBudget(0.995, 2_000_000)).toBe(10000)
+  expect(errorBudget(0.99, 12345)).toBe(123)
+})
+test('burn rate', () => {
+  expect(burnRate(20, 1000, 0.999)).toBeCloseTo(20, 6)
+  expect(burnRate(5, 1000, 0.995)).toBeCloseTo(1, 6)
+  expect(burnRate(0, 0, 0.999)).toBe(0)
+})
+test('page: 1h va 5m ikkalasi > 14,4', () => {
+  expect(shouldPage(W(30, 1000, 100, 6000, 200, 10000, 300, 60000), 0.999)).toBe('page')
+})
+test('faqat qisqa oyna yuqori — page emas', () => {
+  expect(shouldPage(W(30, 1000, 10, 6000, 50, 10000, 50, 60000), 0.999)).toBe(null)
+})
+test('tiklangan (5m past, 1h yuqori) — page emas', () => {
+  expect(shouldPage(W(0, 1000, 10, 6000, 200, 10000, 50, 60000), 0.999)).toBe(null)
+})
+test('ticket: 6h va 30m > 6', () => {
+  expect(shouldPage(W(8, 1000, 48, 6000, 100, 10000, 420, 60000), 0.999)).toBe('ticket')
+})
+--- solution
+function errorBudget(slo, totalRequests) {
+  return Math.floor(totalRequests * (1 - slo) + 1e-9)
+}
+
+function burnRate(errors, total, slo) {
+  if (!total) return 0
+  return (errors / total) / (1 - slo)
+}
+
+function shouldPage(w, slo) {
+  const br = k => burnRate(w[k].errors, w[k].total, slo)
+  if (br('1h') > 14.4 && br('5m') > 14.4) return 'page'
+  if (br('6h') > 6 && br('30m') > 6) return 'ticket'
+  return null
+}
+
+console.log('byudjet:', errorBudget(0.999, 1_000_000), 'burn:', burnRate(30, 1000, 0.999))
+
+=== t3:12.6
+mode: code
+lang: yaml
+--- note
+<code>taskflow-api</code> guruhi: <code>ApiHighErrorRate</code> (5xx ulushi <code>rate(…[5m])</code> bilan &gt; 0.05, <code>for: 5m</code>, <code>severity: page</code>, <code>summary</code>, <code>runbook_url</code>) va <code>ExportQueueStuck</code> (<code>bullmq_queue_oldest_waiting_seconds{queue="exports"} &gt; 600</code>, <code>for: 10m</code>, <code>severity: ticket</code>, <code>summary</code>).
+--- starter
+groups:
+  - name: taskflow-api
+    rules:
+      - alert: ApiHighErrorRate
+        expr: http_requests_total{status_class="5xx"} > 0
+        labels:
+          severity: critical
+--- tests
+const rules = () => (((config && config.groups) || []).find(g => g.name === 'taskflow-api') || { rules: [] }).rules || []
+const rule = n => rules().find(r => r.alert === n) || {}
+test('ApiHighErrorRate: 5xx ulushi rate bilan, > 0.05', () => {
+  const e = String(rule('ApiHighErrorRate').expr || '')
+  expect(/rate\(/.test(e) && /\[5m\]/.test(e)).toBe(true)
+  expect(/5xx/.test(e) && /\//.test(e)).toBe(true)
+  expect(/>\s*0?\.05\b/.test(e)).toBe(true)
+})
+test('ApiHighErrorRate: for 5m, page, summary va runbook', () => {
+  const r = rule('ApiHighErrorRate')
+  expect(r.for).toBe('5m')
+  expect((r.labels || {}).severity).toBe('page')
+  const a = r.annotations || {}
+  expect(!!a.summary).toBe(true)
+  expect(/^https:\/\//.test(a.runbook_url || '')).toBe(true)
+})
+test('ExportQueueStuck', () => {
+  const r = rule('ExportQueueStuck')
+  const e = String(r.expr || '')
+  expect(/bullmq_queue_oldest_waiting_seconds\{queue="exports"\}\s*>\s*600/.test(e)).toBe(true)
+  expect(r.for).toBe('10m')
+  expect((r.labels || {}).severity).toBe('ticket')
+  expect(!!(r.annotations || {}).summary).toBe(true)
+})
+--- solution
+groups:
+  - name: taskflow-api
+    rules:
+      - alert: ApiHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status_class="5xx"}[5m]))
+            / sum(rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "API xatolari 5% dan yuqori"
+          runbook_url: https://wiki.taskflow.uz/runbooks/api-errors
+      - alert: ExportQueueStuck
+        expr: bullmq_queue_oldest_waiting_seconds{queue="exports"} > 600
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Eksport navbatida 10 daqiqadan eski vazifa bor"

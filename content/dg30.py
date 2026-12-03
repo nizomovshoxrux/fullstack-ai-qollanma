@@ -543,3 +543,56 @@ def deploy_flow():
     o.append(T(12, 171, "Migratsiya orqaga qaytmaydi: shuning uchun u eski kod bilan ham ishlay oladigan bo‘lishi kerak", "d-t", 10.4, 600))
     o.append(T(12, 189, "(ustun qo‘shish — ha; qayta nomlash yoki o‘chirish — keyingi relizda, expand → contract).", "d-t", 10.4, 600))
     return svg(680, 212, "".join(o), "Deploy ketma-ketligi va orqaga qaytish")
+
+
+@dg
+def observability_stack():
+    o = []
+    o.append(R(0, 0, 190, 168, "z"))
+    o.append(T(12, 20, "TaskFlow ilovasi", "d-h", 11.5, 700))
+    for i, (t, s) in enumerate([("pino", "JSON loglar → stdout"), ("prom-client / OTel", "/metrics"), ("OpenTelemetry SDK", "span’lar → OTLP"), ("Sentry SDK", "xatolar, release")]):
+        o.append(B(10, 30 + i * 34, 170, 28, "bw", t, [s], ts=10.4, ss=8.8))
+    o.append(A(191, 47, 236, 60, "m"))
+    o.append(A(191, 81, 236, 72, "m"))
+    o.append(A(191, 115, 236, 84, "m"))
+    o.append(B(238, 46, 130, 52, "ba", "OTel Collector", ["yoki Grafana Alloy", "filtr · namunalash"], ts=11, ss=9))
+    o.append(A(369, 56, 410, 22, "m"))
+    o.append(A(369, 72, 410, 72, "m"))
+    o.append(A(369, 88, 410, 122, "m"))
+    o.append(B(412, 4, 120, 38, "bB", "Loki", ["loglar"], ts=11, ss=9))
+    o.append(B(412, 53, 120, 38, "bB", "Prometheus", ["metrikalar"], ts=11, ss=9))
+    o.append(B(412, 102, 120, 38, "bB", "Tempo", ["treyslar"], ts=11, ss=9))
+    o.append(A(533, 23, 560, 60, "b"))
+    o.append(A(533, 72, 560, 72, "b"))
+    o.append(A(533, 121, 560, 84, "b"))
+    o.append(B(562, 46, 118, 52, "bT", "Grafana", ["dashboard’lar", "log ↔ treys"], ts=11.5, ss=9))
+    o.append(B(562, 150, 118, 34, "bc", "Alertmanager", ["page / ticket"], ts=10.6, ss=8.8))
+    o.append(P("M532,86 C 552,110 552,150 560,163", "c", dash=True))
+    o.append(A(180, 147, 236, 160, "m"))
+    o.append(B(238, 146, 130, 38, "bc", "Sentry", ["guruhlangan xatolar"], ts=11, ss=9))
+    o.append(R(0, 196, 680, 40, "z"))
+    o.append(T(12, 220, "Bog‘lovchi: reqId va trace_id har logda — metrikadan treysga, treysdan shu so‘rov loglariga bir bosishda.", "d-t", 10.4, 600))
+    return svg(680, 240, "".join(o), "Kuzatuv tizimi")
+
+
+@dg
+def slo_burn():
+    o = []
+    X0, Y0, W, H = 40, 16, 600, 150
+    o.append(L(X0, Y0 + H, X0 + W, Y0 + H, "g"))
+    o.append(L(X0, Y0, X0, Y0 + H, "g"))
+    o.append(T(X0 - 6, Y0 + 6, "100%", "d-m", 9, a="end"))
+    o.append(T(X0 - 6, Y0 + H, "0", "d-m", 9, a="end"))
+    o.append(T(X0 + W, Y0 + H + 16, "30 kun", "d-m", 9.4, a="end"))
+    o.append(T(X0, Y0 + H + 16, "oy boshi", "d-m", 9.4))
+    o.append(P(f"M{X0},{Y0} L{X0 + W},{Y0 + H}", "m", dash=True, arrow=False))
+    o.append(T(X0 + 430, Y0 + 84, "burn rate 1 — byudjet", "d-m", 9.6))
+    o.append(T(X0 + 430, Y0 + 98, "aynan 30 kunda tugaydi", "d-m", 9.6))
+    o.append(P(f"M{X0},{Y0} L{X0 + 200},{Y0 + 26} L{X0 + 232},{Y0 + 104} L{X0 + 420},{Y0 + 128}", "c", arrow=False))
+    o.append(T(X0 + 246, Y0 + 36, "hodisa: 1 soatda byudjetning 2%", "d-tc", 10, 700))
+    o.append(T(X0 + 246, Y0 + 50, "burn rate 14,4 → page", "d-tc", 10, 700))
+    o.append(T(X0 + 330, Y0 + 146, "qolgan byudjet", "d-tc", 9.6, 600))
+    o.append(R(0, 196, 680, 44, "z"))
+    o.append(T(12, 214, "SLO 99,9%: byudjet = 0,1% so‘rov. Burn rate = xato ulushi / 0,001. Alert: 1h va 5m > 14,4 → page;", "d-t", 10.4, 600))
+    o.append(T(12, 230, "6h va 30m > 6 → ticket. Ikki oyna: tez o‘chadi va bir martalik sakrashga uyg‘otmaydi.", "d-t", 10.4, 600))
+    return svg(680, 244, "".join(o), "Xato byudjeti va burn rate")
