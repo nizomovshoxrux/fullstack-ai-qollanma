@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist'
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
 import { citext } from '@electric-sql/pglite/contrib/citext'
+import { vector } from '@electric-sql/pglite-pgvector'
 import wasmUrl from '@lib/pglite-wasm?url'
 import initdbUrl from '@lib/pglite-initdb?url'
 import dataUrl from '@lib/pglite-data?url'
@@ -26,7 +27,7 @@ async function open() {
     wasm(initdbUrl),
     fetch(dataUrl).then(r => { if (!r.ok) throw new Error('PostgreSQL ma’lumot fayli yuklanmadi: ' + r.status); return r.blob() }),
   ])
-  db = await PGlite.create({ pgliteWasmModule: assets[0], initdbWasmModule: assets[1], fsBundle: assets[2], extensions: { btree_gist, pg_trgm, citext } })
+  db = await PGlite.create({ pgliteWasmModule: assets[0], initdbWasmModule: assets[1], fsBundle: assets[2], extensions: { btree_gist, pg_trgm, citext, vector } })
   return db
 }
 

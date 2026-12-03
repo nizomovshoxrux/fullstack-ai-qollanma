@@ -31,12 +31,13 @@ export const VOLUMES = [
   },
   {
     n: 4, key: 'ai', title: 'AI Engineering', long: 'AI Engineering: LLM’dan agentlargacha',
-    sub: 'LLM API · RAG · tool calling · agentlar · MCP', weeks: '15–25-haftalar', status: 'planned',
+    sub: 'Claude API · RAG · tool calling · agentlar · MCP', weeks: '15–25-haftalar', file: 'content-t4.json', status: 'writing',
     color: 'var(--v4)', bg: 'var(--v4-bg)',
-    text: 'LLM qanday ishlaydi, API integratsiyasi va structured output, prompt dizayni, embeddinglar va pgvector, RAG, tool calling, agentlar, MCP va AI’ni production’da baholash.',
+    text: 'LLM qanday ishlaydi, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, baholash, AI xavfsizligi va production. Mashqlar brauzerdagi o‘quv Claude API, o‘quv Voyage embeddinglari, haqiqiy MCP SDK va pgvector bilan.',
     plan: [
-      [0, 'Kirish'], [1, 'LLM asoslari'], [2, 'LLM API'], [3, 'Prompt dizayni'], [4, 'Embeddinglar'],
-      [5, 'RAG'], [6, 'Tool calling'], [7, 'Agentlar'], [8, 'MCP'], [9, 'Baholash'], [10, 'AI xavfsizligi'], [11, 'Ilovalar'],
+      [0, 'Kirish'], [1, 'LLM asoslari'], [2, 'Claude API'], [3, 'Prompt dizayni'], [4, 'Structured output'],
+      [5, 'Tool calling'], [6, 'Embeddinglar'], [7, 'RAG'], [8, 'Agentlar'], [9, 'MCP'],
+      [10, 'Baholash'], [11, 'AI xavfsizligi'], [12, 'Production'], [13, 'Yangiliklar'], [14, 'Ilovalar'],
     ],
   },
 ]

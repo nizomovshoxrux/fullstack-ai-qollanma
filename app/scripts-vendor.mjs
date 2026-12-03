@@ -10,3 +10,13 @@ await build({
   bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'src/runner/vendor/yaml.iife.js', legalComments: 'none',
 })
 console.log('js-yaml bundled')
+// MCP TypeScript SDK v2 (server + client), zod — sandbox’dagi window.__zod
+const zodGlobal = { name: 'zod-global', setup(b) {
+  b.onResolve({ filter: /^zod(\/.*)?$/ }, a => ({ path: a.path, namespace: 'zg' }))
+  b.onLoad({ filter: /.*/, namespace: 'zg' }, () => ({ contents: 'module.exports = window.__zod', loader: 'js' }))
+} }
+await build({
+  stdin: { contents: "import { McpServer, ResourceTemplate, InMemoryTransport } from '@modelcontextprotocol/server'; import { Client } from '@modelcontextprotocol/client'; window.__mcp = { McpServer, ResourceTemplate, Client, InMemoryTransport }", resolveDir: '.', loader: 'js' },
+  bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'src/runner/vendor/mcp.iife.js', legalComments: 'none', platform: 'browser', plugins: [zodGlobal],
+})
+console.log('mcp bundled')

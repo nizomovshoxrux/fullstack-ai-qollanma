@@ -10,7 +10,7 @@ let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
 // import { a as b, c } from 'vue'  ->  const { a: b, c } = Vue
 // bajarilmaydigan, tahlil qilinadigan fayllar (Dockerfile, nginx.conf, YAML) — conf-tools.js
 export const CONF_LANGS = ['dockerfile', 'nginx', 'yaml']
-export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq']
+export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq', '@anthropic-ai/sdk', '@anthropic-ai/sdk/helpers/zod', 'voyageai', '@modelcontextprotocol/server', '@modelcontextprotocol/client']
 export function rewriteModules(code, { files = [], used } = {}) {
   const errors = []
   code = code.replace(/^[ \t]*import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"];?[ \t]*$/gm, (all, what, from) => {
@@ -201,6 +201,9 @@ const libLoaders = {
   bullmq: () => import('./bullmq-mock.js?raw'),
   conf: () => import('./conf-tools.js?raw'),
   yaml: () => import('./vendor/yaml.iife.js?raw'),
+  mcp: () => import('./vendor/mcp.iife.js?raw'),
+  anthropic: () => import('./anthropic-mock.js?raw'),
+  voyage: () => import('./voyage-mock.js?raw'),
 }
 const libCache = {}
 async function lib(name) {
@@ -343,13 +346,18 @@ export function run(opts) {
     if (used.has('zod') || /\bz\.(object|string|number|enum|array|coerce|boolean|infer)\b/.test(probe)) libs.add('zod')
     if (used.has('redis') || /\bcreateClient\(/.test(probe)) libs.add('redis')
     if (used.has('bullmq')) libs.add('bullmq')
+    if (used.has('@anthropic-ai/sdk') || used.has('@anthropic-ai/sdk/helpers/zod') || /\bllm\.(respond|queue|fail|reset|requests|calls|last|tok)\b/.test(probe)) libs.add('anthropic')
+    if (used.has('@anthropic-ai/sdk/helpers/zod')) libs.add('zod')
+    if (used.has('voyageai') || /\btoyEmbed\(/.test(probe)) libs.add('voyage')
+    if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
     if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml') libs.add('yaml') }
-    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf']) {
+    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))
       if (name === 'tailwind') list.push('console.warn = window.__cw')
       if (name === 'zod') list.push("window.__mods = Object.assign(window.__mods || {}, { zod: Object.assign({ default: window.z, z: window.z }, window.z) })")
+      if (name === 'mcp') list.push("window.__mods = Object.assign(window.__mods || {}, { '@modelcontextprotocol/server': { McpServer: __mcp.McpServer, ResourceTemplate: __mcp.ResourceTemplate, InMemoryTransport: __mcp.InMemoryTransport }, '@modelcontextprotocol/client': { Client: __mcp.Client, InMemoryTransport: __mcp.InMemoryTransport } })")
     }
     if (libs.has('tailwind')) list.unshift(`(function(){var s=document.createElement('style');s.type='text/tailwindcss';s.textContent='@theme{--color-brand-50:#eef4ff;--color-brand-100:#dbe7fe;--color-brand-600:#1d4ed8;--color-brand-700:#1e40af}';document.head.appendChild(s)})()`)
 
