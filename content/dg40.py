@@ -215,3 +215,66 @@ def tool_loop():
     o.append(T(272, 294, "stop_reason = tool_use bo‘lsa — takrorlanadi (chegara bilan)", "d-tc", 10, 700))
     o.append(T(272, 311, "har tool_use → bitta tool_result, hammasi bitta user xabarida", "d-m", 9.8))
     return svg(680, 324, "".join(o), "Tool calling sikli")
+
+
+@dg
+def embedding_space():
+    o = [T(0, 14, "Embedding fazosi (1024 o‘lchamning 2D proyeksiyasi)", "d-h", 12, 700)]
+    o.append(R(0, 24, 430, 250, "z", 8))
+    groups = [
+        ("bB", "kirish / parol", [(70, 70, "parolni unutdim"), (120, 100, "password reset"), (60, 120, "kira olmayapman"), (140, 62, "2FA kodi kelmadi")]),
+        ("bT", "to‘lov / obuna", [(270, 70, "karta yechildi"), (296, 105, "obunani bekor qilish"), (258, 132, "pulni qaytarish")]),
+        ("bn", "eksport / hisobot", [(110, 210, "CSV eksport"), (180, 235, "oylik hisobot"), (60, 240, "Excel’ga yuklash")]),
+        ("bw", "jamoa", [(290, 212, "a’zo taklif qilish"), (318, 244, "rolni o‘zgartirish")]),
+    ]
+    for k, name, pts in groups:
+        for (x, y, label) in pts:
+            o.append(C(x, y, 5, k))
+            o.append(T(x + 9, y + 4, label, "d-t", 9.6))
+    # query
+    o.append(C(105, 88, 7, "bC"))
+    o.append(P("M105,88 m-46,0 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0", "c", dash=True, arrow=False))
+    o.append(T(170, 150, "so‘rov: “hisobimga kira olmayman”", "d-tc", 10, 700))
+    o.append(P("M168,146 C 150,130 128,108 112,94", "c", arrow=True))
+    # right: explanations
+    x0 = 450
+    o.append(T(x0, 40, "Yaqin = ma’nosi o‘xshash", "d-h", 11, 700))
+    lines = ["“kira olmayman” va “password reset”", "umumiy so‘zi yo‘q, lekin yaqin —", "kalit so‘z qidiruvi buni topmaydi."]
+    for i, l in enumerate(lines):
+        o.append(T(x0, 58 + i * 15, l, "d-t", 10))
+    o.append(T(x0, 124, "O‘lchov: kosinus", "d-h", 11, 700))
+    o.append(T(x0, 142, "cos(a, b) = a·b / (|a|·|b|)", "d-tb", 10, 700, mono=True))
+    o.append(T(x0, 158, "Voyage vektorlari normallangan:", "d-t", 10))
+    o.append(T(x0, 173, "|a| = 1 → cos = a·b (dot product)", "d-t", 10))
+    o.append(T(x0, 204, "pgvector:", "d-h", 11, 700))
+    o.append(T(x0, 222, "e <=> q   kosinus masofa (1 − cos)", "d-t", 10, mono=True))
+    o.append(T(x0, 238, "e <#> q   −(a·b)", "d-t", 10, mono=True))
+    o.append(T(x0, 254, "e <-> q   L2 (Evklid)", "d-t", 10, mono=True))
+    return svg(680, 280, "".join(o), "Embedding fazosida ma’nosi yaqin matnlar yaqin joylashadi")
+
+
+@dg
+def rag_pipeline():
+    o = [T(0, 14, "Indekslash (fon vazifasi)", "d-h", 12, 700)]
+    idx = [("Hujjatlar", ["markdown, PDF, wiki"], "bw"), ("Bo‘laklash", ["sarlavhalar, 300–400 so‘z", "+ kontekst"], "bw"),
+           ("Embedding", ["voyage-4, document"], "bT"), ("PostgreSQL", ["vector + tsvector", "org_id, doc_id"], "bB")]
+    for i, (t, sub, k) in enumerate(idx):
+        x = i * 172
+        o.append(B(x, 24, 150, 50, k, t, sub, ts=11, ss=9.2, a="middle"))
+        if i < 3:
+            o.append(A(x + 151, 49, x + 170, 49, "m"))
+    o.append(T(0, 104, "So‘rov (har savolda)", "d-h", 12, 700))
+    q = [("Savol", ["+ suhbat → mustaqil", "so‘rovga qayta yozish"], "bw"), ("Gibrid qidiruv", ["vektor top-50", "+ matn top-50 → RRF"], "bB"),
+         ("Rerank", ["rerank-3 → top-5", "chegara: topilmadi?"], "bT"), ("Prompt", ["<documents> + savol", "“faqat manbadan”"], "bw"),
+         ("Claude", ["javob + iqtiboslar", "→ UI, fikr tugmasi"], "bC")]
+    for i, (t, sub, k) in enumerate(q):
+        x = i * 137
+        o.append(B(x, 114, 125, 56, k, t, sub, ts=11, ss=9, a="middle"))
+        if i < 4:
+            o.append(A(x + 126, 142, x + 135, 142, "m"))
+    o.append(P("M590,74 C 590,92 300,90 270,112", "b", dash=True))
+    o.append(R(0, 186, 680, 62, "z"))
+    o.append(T(12, 206, "Topilmasa — modelni chaqirmang: “Bu haqda ma’lumot topilmadi” + operatorga yo‘l (gallyutsinatsiyaga qarshi).", "d-tc", 10.4, 700))
+    o.append(T(12, 224, "Har javob bilan qaysi bo‘laklar ishlatilgani loglanadi — eval to‘plami va “nega shunday javob berdi?” uchun.", "d-t", 10.2))
+    o.append(T(12, 241, "Ruxsat qidiruv paytida tekshiriladi: model ko‘rmagan hujjatni oshkor qila olmaydi.", "d-m", 10))
+    return svg(680, 252, "".join(o), "RAG: indekslash va so‘rov bosqichlari")

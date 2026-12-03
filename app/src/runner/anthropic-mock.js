@@ -230,6 +230,18 @@
       }
     })
     if (hasToolBlocks && !tools.length) throw bad('Requests which include `tool_use` or `tool_result` blocks must define tools.')
+    if (oc.format) {
+      var cites = false
+      p.messages.forEach(function (m) { blocksOf(m.content).forEach(function (b) {
+        if ((b.type === 'document' || b.type === 'search_result') && b.citations && b.citations.enabled) cites = true
+        if (b.type === 'tool_result' && Array.isArray(b.content)) b.content.forEach(function (x) { if (x.type === 'search_result' && x.citations && x.citations.enabled) cites = true })
+      }) })
+      if (cites) throw bad('Citations cannot be used together with structured outputs (output_config.format).')
+    }
+    p.messages.forEach(function (m, i) {
+      if (m.role === 'assistant') blocksOf(m.content).forEach(function (b) { if (b.type === 'document') throw bad('messages.' + i + ': `document` blocks are not allowed in assistant messages.') })
+      if (m.role === 'user') blocksOf(m.content).forEach(function (b) { if (b.type === 'text' && Array.isArray(b.citations) && b.citations.length) throw bad('messages.' + i + ': `text` blocks with `citations` are not allowed in user messages in API version 2026-10-21.') })
+    })
     var last = p.messages[p.messages.length - 1]
     if (last.role === 'assistant' && !M.prefill) throw bad('This model does not support assistant message prefill. The conversation must end with a user message.')
     return M

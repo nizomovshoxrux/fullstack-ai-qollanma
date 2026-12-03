@@ -101,7 +101,7 @@
       this.body = o && o.body
     }
   }
-  var stats = { calls: 0, tokens: 0, fails: [] }
+  var stats = { calls: 0, tokens: 0, fails: [], requests: [] }
   function err(status, detail) { return new VoyageAIError({ message: 'Status code: ' + status + '\nBody: ' + JSON.stringify({ detail: detail }), statusCode: status, body: { detail: detail } }) }
   function tick() { return Promise.resolve() }
 
@@ -114,6 +114,7 @@
     async embed(req) {
       await tick()
       stats.calls++
+      stats.requests.push(JSON.parse(JSON.stringify(Object.assign({ op: 'embed' }, req || {}))))
       if (stats.fails.length) { var f = stats.fails.shift(); throw err(f.status, f.detail || 'Rate limit exceeded') }
       if (!this.apiKey) throw err(401, 'No API key provided')
       req = req || {}
@@ -140,6 +141,7 @@
     async rerank(req) {
       await tick()
       stats.calls++
+      stats.requests.push(JSON.parse(JSON.stringify(Object.assign({ op: 'rerank' }, req || {}))))
       req = req || {}
       if (!RERANK[req.model]) throw err(400, 'Model ' + req.model + ' is not supported for reranking. Supported models: rerank-3, rerank-3-lite, rerank-2.5, rerank-2.5-lite')
       if (typeof req.query !== 'string' || !req.query) throw err(400, 'query: Field required')
@@ -166,5 +168,6 @@
   window.__mods = Object.assign(window.__mods || {}, { voyageai: mod })
   window.toyEmbed = function (text, dim) { return embedOne(text, dim || 1024) }
   window.voyageStats = stats
+  stats.reset = function () { stats.calls = 0; stats.tokens = 0; stats.fails.length = 0; stats.requests.length = 0 }
   window.voyageFail = function (status, detail) { stats.fails.push({ status: status || 429, detail: detail }) }
 })()
