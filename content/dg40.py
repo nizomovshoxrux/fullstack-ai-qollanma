@@ -356,3 +356,51 @@ def mcp_arch():
     o.append(T(12, 259, "server/discover — versiya va imkoniyatlarni oldindan bilish; Roots, Sampling, Logging, HTTP+SSE — eskirgan.", "d-t", 10.2))
     o.append(T(12, 276, "Server — xavfsizlik chegarasi: autentifikatsiya (OAuth 2.1), foydalanuvchi huquqlari, kirishni tekshirish.", "d-tc", 10.2, 600))
     return svg(680, 292, "".join(o), "MCP arxitekturasi: hostlar, klientlar, server va primitivlar")
+
+
+@dg
+def eval_loop():
+    o = [T(0, 14, "Eval sikli: o‘zgarish → o‘lchash → qaror", "d-h", 12, 700)]
+    steps = [("Eval to‘plami", ["300 ta belgilangan", "murojaat, v7"], "bw"), ("Tizim", ["prompt v4 + Haiku 5.5", "(o‘zgargan qism)"], "bB"),
+             ("Javoblar", ["300 ta chiqish", "+ usage, vaqt"], "bw"), ("Baholovchilar", ["kod · LLM-hakam", "· inson (namuna)"], "bT"),
+             ("Metrikalar", ["aniqlik 93% ±3", "high recall 99%"], "bw")]
+    for i, (t, sub, k) in enumerate(steps):
+        x = i * 137
+        o.append(B(x, 26, 125, 58, k, t, sub, ts=11, ss=9.2, a="middle"))
+        if i < 4:
+            o.append(A(x + 126, 55, x + 135, 55, "m"))
+    o.append(B(420, 110, 260, 52, "bC", "CI darvozasi", ["bazaviy natijadan 2 p.p. tushsa — merge yo‘q"], ts=11, ss=9.2, a="middle"))
+    o.append(A(616, 84, 600, 108, "m"))
+    o.append(B(120, 110, 240, 52, "bw", "Production", ["loglar, 👎, operatorga o‘tishlar"], ts=11, ss=9.2, a="middle"))
+    o.append(A(420, 136, 362, 136, "t"))
+    o.append(T(366, 128, "deploy", "d-tt", 9.6, 600))
+    o.append(P("M120,136 C 40,136 30,110 40,86", "c", dash=True))
+    o.append(T(0, 178, "yangi xato holatlari → to‘plamga (inson belgilaydi)", "d-tc", 9.8, 600))
+    o.append(R(0, 190, 680, 44, "z"))
+    o.append(T(12, 210, "Bir xil to‘plam, bir xil baholovchi, bir necha ishga tushirish — aks holda farq shovqindan iborat bo‘lishi mumkin.", "d-t", 10.4, 600))
+    o.append(T(12, 226, "To‘plamdagi misollar promptga misol sifatida tushmasin — eval o‘zini aldaydi.", "d-m", 10))
+    return svg(680, 238, "".join(o), "Eval sikli")
+
+
+@dg
+def threat_model():
+    o = [T(0, 14, "LLM ilovasining ishonch chegaralari", "d-h", 12, 700)]
+    ins = [("Foydalanuvchi matni", "to‘g‘ridan-to‘g‘ri injection"), ("Hujjatlar, xatlar, veb", "bilvosita injection"), ("Asbob natijalari", "begona ma’lumot"), ("MCP serverlar, modellar", "ta’minot zanjiri")]
+    for i, (t, s) in enumerate(ins):
+        y = 28 + i * 50
+        o.append(B(0, y, 170, 42, "bc", t, [s], ts=10.4, ss=9, a="middle"))
+        o.append(A(170, y + 21, 234, 112, "c"))
+    o.append(B(236, 76, 150, 72, "bB", "Model", ["kontekstdagi hamma narsa", "“ko‘rsatma” bo‘lishi mumkin"], ts=12, ss=9, a="middle"))
+    outs = [("Matn → UI", "XSS, rasm orqali sizish", "sanitizatsiya, CSP"), ("Asbob chaqiruvi", "ortiqcha vakolat", "huquq + tasdiq"), ("Tokenlar, vaqt", "cheksiz iste’mol", "limit, byudjet")]
+    for i, (t, r, c) in enumerate(outs):
+        y = 34 + i * 62
+        o.append(A(386, 112, 440, y + 22, "m"))
+        o.append(R(442, y, 238, 50, "z", 6))
+        o.append(T(452, y + 17, t, "d-h", 10.6, 700))
+        o.append(T(452, y + 32, "xavf: " + r, "d-tc", 9.4, 600))
+        o.append(T(452, y + 45, "himoya: " + c, "d-tt", 9.4, 600))
+    o.append(L(212, 22, 212, 226, "c", dash=True))
+    o.append(T(200, 238, "ishonchsiz ↔ nazorat ostida", "d-tc", 9.6, 600, a="middle"))
+    o.append(R(0, 248, 680, 40, "z"))
+    o.append(T(12, 272, "Asosiy faraz: model aldanishi mumkin. Xavfsizlik model atrofidagi kodda — ruxsatlar, tasdiq, limitlar, sanitizatsiya.", "d-t", 10.4, 600))
+    return svg(680, 292, "".join(o), "LLM ilovasining tahdid modeli")

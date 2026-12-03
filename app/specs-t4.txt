@@ -3139,3 +3139,562 @@ function createServer(user) {
 
 const viewer = await connect(createServer({ role: 'viewer' }))
 console.log((await viewer.listTools()).tools.map(t => t.name))
+
+=== t4:10.1
+mode: code
+lang: js
+--- note
+<code>evaluate(dataset)</code> → <code>{ accuracy, failures: [{ id, expected, got }] }</code>.
+--- prelude
+llm.respond((req, ctx) => /pul|karta/i.test(ctx.lastUser) ? 'billing' : /parol|kira/i.test(ctx.lastUser) ? 'account' : 'bug')
+--- starter
+@include ai
+async function classify(text) {
+  const m = await client.messages.create({ model: 'claude-haiku-5-5', max_tokens: 200, messages: [{ role: 'user', content: text }] })
+  return m.content.filter(b => b.type === 'text').map(b => b.text).join('').trim().toLowerCase()
+}
+const DATASET = [
+  { id: 'a1', text: 'Kartadan pul yechildi', label: 'billing' },
+  { id: 'a2', text: 'Parolni unutdim', label: 'account' },
+  { id: 'a3', text: 'Doska ochilmayapti', label: 'bug' },
+  { id: 'a4', text: 'Obuna uchun hisob-faktura kerak', label: 'billing' },
+]
+
+async function evaluate(dataset) {
+  // TODO
+  return { accuracy: 0, failures: [] }
+}
+
+console.log(await evaluate(DATASET))
+--- tests
+const R = (req, ctx) => /pul|karta/i.test(ctx.lastUser) ? 'Billing' : /parol|kira/i.test(ctx.lastUser) ? 'account' : 'bug'
+test('aniqlik va xatolar', async () => {
+  llm.reset().respond(R)
+  const r = await evaluate(DATASET)
+  expect(r.accuracy).toBeCloseTo(0.75, 10)
+  expect(r.failures).toEqual([{ id: 'a4', expected: 'billing', got: 'bug' }])
+})
+test('hammasi to‘g‘ri', async () => {
+  llm.reset().respond(R)
+  expect(await evaluate(DATASET.slice(0, 3))).toEqual({ accuracy: 1, failures: [] })
+})
+test('har holat uchun bitta so‘rov', async () => {
+  llm.reset().respond(R)
+  await evaluate(DATASET)
+  expect(llm.requests.length).toBe(4)
+})
+--- solution
+@include ai
+async function classify(text) {
+  const m = await client.messages.create({ model: 'claude-haiku-5-5', max_tokens: 200, messages: [{ role: 'user', content: text }] })
+  return m.content.filter(b => b.type === 'text').map(b => b.text).join('').trim().toLowerCase()
+}
+const DATASET = [
+  { id: 'a1', text: 'Kartadan pul yechildi', label: 'billing' },
+  { id: 'a2', text: 'Parolni unutdim', label: 'account' },
+  { id: 'a3', text: 'Doska ochilmayapti', label: 'bug' },
+  { id: 'a4', text: 'Obuna uchun hisob-faktura kerak', label: 'billing' },
+]
+
+async function evaluate(dataset) {
+  const failures = []
+  for (const c of dataset) {
+    const got = await classify(c.text)
+    if (got !== c.label) failures.push({ id: c.id, expected: c.label, got })
+  }
+  return { accuracy: (dataset.length - failures.length) / dataset.length, failures }
+}
+
+console.log(await evaluate(DATASET))
+
+=== t4:10.2
+mode: code
+lang: js
+--- note
+<code>classReport(pairs, labels)</code> → <code>{ perLabel: { l: { precision, recall, f1, support } }, macroF1, confusion }</code>.
+--- starter
+function classReport(pairs, labels) {
+  // TODO
+  return { perLabel: {}, macroF1: 0, confusion: {} }
+}
+
+const P = [
+  { expected: 'billing', got: 'billing' }, { expected: 'billing', got: 'bug' },
+  { expected: 'bug', got: 'bug' }, { expected: 'account', got: 'bug' },
+]
+console.log(JSON.stringify(classReport(P, ['billing', 'bug', 'account']).perLabel))
+--- tests
+const P = [
+  { expected: 'billing', got: 'billing' }, { expected: 'billing', got: 'bug' },
+  { expected: 'bug', got: 'bug' }, { expected: 'account', got: 'bug' },
+  { expected: 'billing', got: 'billing' },
+]
+const L = ['billing', 'bug', 'account']
+test('chalkashlik matritsasi', () => {
+  expect(classReport(P, L).confusion).toEqual({
+    billing: { billing: 2, bug: 1, account: 0 },
+    bug: { billing: 0, bug: 1, account: 0 },
+    account: { billing: 0, bug: 1, account: 0 },
+  })
+})
+test('precision, recall, f1, support', () => {
+  const r = classReport(P, L).perLabel
+  expect(r.billing).toEqual({ precision: 1, recall: 2 / 3, f1: 0.8, support: 3 })
+  expect(r.bug.precision).toBeCloseTo(1 / 3, 10)
+  expect(r.bug.recall).toBe(1)
+  expect(r.bug.f1).toBeCloseTo(0.5, 10)
+  expect(r.account).toEqual({ precision: 0, recall: 0, f1: 0, support: 1 })
+})
+test('macroF1', () => {
+  expect(classReport(P, L).macroF1).toBeCloseTo((0.8 + 0.5 + 0) / 3, 10)
+})
+--- solution
+function classReport(pairs, labels) {
+  const confusion = Object.fromEntries(labels.map(e => [e, Object.fromEntries(labels.map(g => [g, 0]))]))
+  for (const p of pairs) confusion[p.expected][p.got]++
+  const perLabel = {}
+  for (const l of labels) {
+    const tp = confusion[l][l]
+    const predicted = labels.reduce((s, e) => s + confusion[e][l], 0)
+    const support = labels.reduce((s, g) => s + confusion[l][g], 0)
+    const precision = predicted ? tp / predicted : 0
+    const recall = support ? tp / support : 0
+    const f1 = precision + recall ? (2 * precision * recall) / (precision + recall) : 0
+    perLabel[l] = { precision, recall, f1, support }
+  }
+  const macroF1 = labels.reduce((s, l) => s + perLabel[l].f1, 0) / labels.length
+  return { perLabel, macroF1, confusion }
+}
+
+const P = [
+  { expected: 'billing', got: 'billing' }, { expected: 'billing', got: 'bug' },
+  { expected: 'bug', got: 'bug' }, { expected: 'account', got: 'bug' },
+]
+console.log(JSON.stringify(classReport(P, ['billing', 'bug', 'account']).perLabel))
+
+=== t4:10.3
+mode: code
+lang: js
+--- note
+<code>wilson(successes, n, z = 1.96)</code> → <code>{ low, high }</code>, [0, 1] oralig‘ida.
+--- starter
+function wilson(successes, n, z = 1.96) {
+  // TODO: Wilson oralig‘i (oddiy “p ± 2σ” emas)
+  const p = successes / n
+  return { low: p, high: p }
+}
+
+console.log(wilson(93, 100))
+--- tests
+test('93/100', () => {
+  const r = wilson(93, 100)
+  expect(r.low).toBeCloseTo(0.862503, 5)
+  expect(r.high).toBeCloseTo(0.965681, 5)
+})
+test('45/50 va 279/300', () => {
+  expect(wilson(45, 50).low).toBeCloseTo(0.786395, 5)
+  expect(wilson(45, 50).high).toBeCloseTo(0.956525, 5)
+  expect(wilson(279, 300).low).toBeCloseTo(0.895363, 5)
+})
+test('chegaralar: 0/10 va 10/10', () => {
+  expect(wilson(0, 10).low).toBe(0)
+  expect(wilson(0, 10).high).toBeCloseTo(0.27754, 4)
+  expect(wilson(10, 10).high).toBe(1)
+  expect(wilson(10, 10).low).toBeCloseTo(0.72246, 4)
+})
+--- solution
+function wilson(successes, n, z = 1.96) {
+  const p = successes / n, d = 1 + z * z / n
+  const center = (p + z * z / (2 * n)) / d
+  const margin = (z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d
+  return { low: Math.max(0, center - margin), high: Math.min(1, center + margin) }
+}
+
+console.log(wilson(93, 100))
+
+=== @judge10
+--- body
+@include draft4
+const JUDGE = 'Javobni 1–5 ballda baholang (rubrika: 5 — to‘liq va to‘g‘ri; 1 — noto‘g‘ri yoki to‘qilgan).'
+const Verdict = z.object({ score: z.number().int().min(1).max(5), reason: z.string() })
+
+=== t4:10.4
+mode: code
+lang: js
+--- note
+<code>judgeAll(cases)</code> → <code>{ mean, low, errors }</code>; hakam xatosi holatni yiqitmaydi.
+--- prelude
+llm.respond((req, ctx) => ({ json: { score: ctx.lastUser.includes('noto‘g‘ri') ? 1 : 5, reason: 'rubrika bo‘yicha' } }))
+--- starter
+@include judge10
+
+async function judgeAll(cases) {
+  // TODO
+  return { mean: null, low: [], errors: [] }
+}
+
+console.log(await judgeAll([
+  { id: 'q1', question: 'Pul qachon qaytadi?', reference: '14 kun ichida', answer: '14 kun ichida qaytadi' },
+  { id: 'q2', question: 'Parol?', reference: 'Parolni unutdim tugmasi', answer: 'noto‘g‘ri: admin’ga yozing' },
+]))
+--- tests
+const CASES = [
+  { id: 'q1', question: 'Pul?', reference: '14 kun', answer: 'yaxshi javob' },
+  { id: 'q2', question: 'Parol?', reference: 'tugma', answer: 'noto‘g‘ri javob' },
+  { id: 'q3', question: 'Eksport?', reference: 'CSV', answer: 'xato beradigan' },
+  { id: 'q4', question: 'Jamoa?', reference: 'Taklif', answer: 'o‘rtacha <b>javob</b>' },
+]
+const R = (req, ctx) => {
+  if (ctx.lastUser.includes('xato beradigan')) return { json: { score: 9, reason: 'shkaladan tashqari' } }
+  return { json: { score: ctx.lastUser.includes('noto‘g‘ri') ? 2 : ctx.lastUser.includes('o‘rtacha') ? 3 : 5, reason: 'r' } }
+}
+test('o‘rtacha, past va xatolar', async () => {
+  llm.reset().respond(R)
+  expect(await judgeAll(CASES)).toEqual({ mean: (5 + 2 + 3) / 3, low: ['q2'], errors: ['q3'] })
+})
+test('so‘rov: hakam modeli, system, escape', async () => {
+  llm.reset().respond(R)
+  await judgeAll(CASES.slice(3))
+  const r = llm.last
+  expect(r.model).toBe('claude-sonnet-5-5')
+  expect(r.system).toBe(JUDGE)
+  expect(r.messages[0].content).toBe('<question>Jamoa?</question>\n<reference>Taklif</reference>\n<answer>o‘rtacha &lt;b&gt;javob&lt;/b&gt;</answer>')
+  expect(r.output_config.format.type).toBe('json_schema')
+})
+test('API xatosi ham yiqitmaydi', async () => {
+  llm.reset().respond(R).fail(400, { times: 1 })
+  const r = await judgeAll(CASES.slice(0, 2))
+  expect(r.errors).toEqual(['q1'])
+  expect(r.mean).toBe(2)
+})
+--- solution
+@include judge10
+
+async function judgeAll(cases) {
+  const scores = [], low = [], errors = []
+  for (const c of cases) {
+    try {
+      const v = await client.messages.parse({
+        model: 'claude-sonnet-5-5', max_tokens: 400, system: JUDGE,
+        output_config: { format: zodOutputFormat(Verdict) },
+        messages: [{ role: 'user', content: `<question>${esc(c.question)}</question>\n<reference>${esc(c.reference)}</reference>\n<answer>${esc(c.answer)}</answer>` }],
+      })
+      const s = v.parsed_output.score
+      scores.push(s)
+      if (s <= 2) low.push(c.id)
+    } catch {
+      errors.push(c.id)
+    }
+  }
+  const mean = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null
+  return { mean, low, errors }
+}
+
+console.log(await judgeAll([
+  { id: 'q1', question: 'Pul qachon qaytadi?', reference: '14 kun ichida', answer: '14 kun ichida qaytadi' },
+  { id: 'q2', question: 'Parol?', reference: 'Parolni unutdim tugmasi', answer: 'noto‘g‘ri: admin’ga yozing' },
+]))
+
+=== t4:10.5
+mode: code
+lang: js
+--- note
+<code>gate(current, baseline, { maxDrop, min })</code> → <code>{ pass, reasons }</code>.
+--- starter
+function gate(current, baseline, { maxDrop, min = {} }) {
+  // TODO
+  return { pass: true, reasons: [] }
+}
+
+console.log(gate({ accuracy: 0.9, highRecall: 0.97 }, { accuracy: 0.93, highRecall: 0.99 }, { maxDrop: 0.02, min: { highRecall: 0.98 } }))
+--- tests
+test('o‘tadi', () => {
+  expect(gate({ accuracy: 0.92, highRecall: 0.99 }, { accuracy: 0.93, highRecall: 0.99 }, { maxDrop: 0.02, min: { highRecall: 0.98 } })).toEqual({ pass: true, reasons: [] })
+})
+test('tushish va minimum', () => {
+  const r = gate({ accuracy: 0.9, highRecall: 0.96 }, { accuracy: 0.93, highRecall: 0.99 }, { maxDrop: 0.02, min: { highRecall: 0.98 } })
+  expect(r.pass).toBe(false)
+  expect(r.reasons).toEqual(['accuracy: 0.93 → 0.9', 'highRecall: 0.99 → 0.96', 'highRecall < 0.98'])
+})
+test('metrika yo‘q', () => {
+  expect(gate({}, { accuracy: 0.9 }, { maxDrop: 0.01 })).toEqual({ pass: false, reasons: ['accuracy: yo‘q'] })
+})
+test('aniq chegarada — o‘tadi', () => {
+  expect(gate({ a: 0.5 }, { a: 0.5 }, { maxDrop: 0 }).pass).toBe(true)
+})
+--- solution
+function gate(current, baseline, { maxDrop, min = {} }) {
+  const reasons = []
+  for (const [k, b] of Object.entries(baseline)) {
+    if (!(k in current)) { reasons.push(`${k}: yo‘q`); continue }
+    if (current[k] < b - maxDrop) reasons.push(`${k}: ${b} → ${current[k]}`)
+  }
+  for (const [k, m] of Object.entries(min)) {
+    if (k in current && current[k] < m) reasons.push(`${k} < ${m}`)
+  }
+  return { pass: reasons.length === 0, reasons }
+}
+
+console.log(gate({ accuracy: 0.9, highRecall: 0.97 }, { accuracy: 0.93, highRecall: 0.99 }, { maxDrop: 0.02, min: { highRecall: 0.98 } }))
+
+=== t4:11.1
+mode: code
+lang: js
+libs: marked, dompurify
+--- note
+<code>safeMarkdown(md, allowedHosts)</code>: sanitizatsiya + tashqi rasmlarni olib tashlash + havolalar allowlist va <code>rel</code>.
+--- starter
+function safeMarkdown(md, allowedHosts) {
+  // TODO: tashqi rasmlar va havolalar
+  return DOMPurify.sanitize(marked.parse(md))
+}
+
+console.log(safeMarkdown('Javob ![](https://evil.example/p.png?d=maxfiy) [yordam](https://help.taskflow.uz/x)', ['help.taskflow.uz']))
+--- tests
+const MD = '# Salom\n\n<script>alert(1)</script> <img src=x onerror=alert(1)>\n\n![x](https://evil.example/p.png?d=secret) ![y](https://cdn.taskflow.uz/a.png)\n\n[ok](https://help.taskflow.uz/x) [bad](javascript:alert(1)) [ext](https://evil.example/r) [http](http://help.taskflow.uz/y)'
+const H = ['cdn.taskflow.uz', 'help.taskflow.uz']
+const dom = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content }
+test('skript va onerror yo‘q', () => {
+  const out = safeMarkdown(MD, H)
+  expect(out.includes('<script')).toBe(false)
+  expect(out.includes('onerror')).toBe(false)
+})
+test('faqat ruxsat etilgan rasm qoladi', () => {
+  const imgs = [...dom(safeMarkdown(MD, H)).querySelectorAll('img')].map(i => i.getAttribute('src'))
+  expect(imgs).toEqual(['https://cdn.taskflow.uz/a.png'])
+})
+test('havolalar: allowlist, https va rel', () => {
+  const links = [...dom(safeMarkdown(MD, H)).querySelectorAll('a')]
+  const ok = links.find(a => a.textContent === 'ok')
+  expect(ok.getAttribute('href')).toBe('https://help.taskflow.uz/x')
+  expect(ok.getAttribute('rel')).toBe('noopener noreferrer')
+  for (const name of ['bad', 'ext', 'http']) {
+    const a = links.find(x => x.textContent === name)
+    expect(!!a).toBe(true)
+    expect(a.hasAttribute('href')).toBe(false)
+  }
+})
+test('sarlavha va matn saqlanadi', () => {
+  expect(dom(safeMarkdown(MD, H)).querySelector('h1').textContent).toBe('Salom')
+})
+--- solution
+function safeMarkdown(md, allowedHosts) {
+  const clean = DOMPurify.sanitize(marked.parse(md))
+  const t = document.createElement('template')
+  t.innerHTML = clean
+  const hostOk = url => {
+    try {
+      const u = new URL(url, 'https://invalid.invalid')
+      return u.protocol === 'https:' && allowedHosts.includes(u.hostname)
+    } catch { return false }
+  }
+  t.content.querySelectorAll('img').forEach(img => { if (!hostOk(img.getAttribute('src') || '')) img.remove() })
+  t.content.querySelectorAll('a').forEach(a => {
+    if (!hostOk(a.getAttribute('href') || '')) a.removeAttribute('href')
+    else a.setAttribute('rel', 'noopener noreferrer')
+  })
+  return t.innerHTML
+}
+
+console.log(safeMarkdown('Javob ![](https://evil.example/p.png?d=maxfiy) [yordam](https://help.taskflow.uz/x)', ['help.taskflow.uz']))
+
+=== t4:11.2
+mode: code
+lang: js
+--- note
+<code>redact(text)</code> → <code>{ text, map }</code> (email, +998 telefon, Luhn’dan o‘tgan karta), <code>restore(text, map)</code>.
+--- starter
+function redact(text) {
+  // TODO
+  return { text, map: {} }
+}
+function restore(text, map) {
+  return text
+}
+
+console.log(redact('Mening emailim ali@mail.uz, tel +998 90 123-45-67, karta 4242 4242 4242 4242'))
+--- tests
+test('email, telefon, karta', () => {
+  const r = redact('ali@mail.uz va +998 (90) 123-45-67, karta 4242 4242 4242 4242.')
+  expect(r.text).toBe('[EMAIL_1] va [PHONE_1], karta [CARD_1].')
+  expect(r.map).toEqual({ '[EMAIL_1]': 'ali@mail.uz', '[PHONE_1]': '+998 (90) 123-45-67', '[CARD_1]': '4242 4242 4242 4242' })
+})
+test('bir xil qiymat — bir xil belgi, har xil — yangi', () => {
+  const r = redact('a@x.uz, b@y.uz, a@x.uz')
+  expect(r.text).toBe('[EMAIL_1], [EMAIL_2], [EMAIL_1]')
+})
+test('Luhn’dan o‘tmagan raqam karta emas', () => {
+  const r = redact('buyurtma 1234 5678 9012 3456')
+  expect(r.text).toBe('buyurtma 1234 5678 9012 3456')
+  expect(r.map).toEqual({})
+})
+test('telefon formatlari', () => {
+  expect(redact('+998901234567').text).toBe('[PHONE_1]')
+  expect(redact('+998 93 111 22 33').text).toBe('[PHONE_1]')
+})
+test('restore', () => {
+  const r = redact('ali@mail.uz ga yozing')
+  expect(restore('Javob [EMAIL_1] manziliga yuborildi', r.map)).toBe('Javob ali@mail.uz manziliga yuborildi')
+  expect(restore('[EMAIL_9] noma’lum', r.map)).toBe('[EMAIL_9] noma’lum')
+})
+--- solution
+function luhn(d) {
+  let s = 0
+  for (let i = 0; i < d.length; i++) {
+    let x = +d[d.length - 1 - i]
+    if (i % 2) { x *= 2; if (x > 9) x -= 9 }
+    s += x
+  }
+  return s % 10 === 0
+}
+function redact(text) {
+  const map = {}, seen = new Map(), count = {}
+  const put = (kind, value) => {
+    const key = kind + ':' + value
+    if (!seen.has(key)) {
+      count[kind] = (count[kind] || 0) + 1
+      const tag = `[${kind}_${count[kind]}]`
+      seen.set(key, tag); map[tag] = value
+    }
+    return seen.get(key)
+  }
+  let out = text.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, m => put('EMAIL', m))
+  out = out.replace(/\+998[\s\-()]*\d{2}[\s\-()]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g, m => put('PHONE', m))
+  out = out.replace(/\b\d{4}([ -]?)\d{4}\1\d{4}\1\d{4}\b/g, m => luhn(m.replace(/\D/g, '')) ? put('CARD', m) : m)
+  return { text: out, map }
+}
+function restore(text, map) {
+  return text.replace(/\[(EMAIL|PHONE|CARD)_\d+\]/g, t => map[t] ?? t)
+}
+
+console.log(redact('Mening emailim ali@mail.uz, tel +998 90 123-45-67, karta 4242 4242 4242 4242'))
+
+=== t4:11.3
+mode: code
+lang: js
+--- note
+<code>decide(user, call, session)</code> → <code>{ allow, confirm, reason }</code> — siyosat qoidalari tartib bilan.
+--- starter
+const POLICY = {
+  search_tasks: { roles: ['member', 'admin'], risk: 'read' },
+  update_task: { roles: ['member', 'admin'], risk: 'write' },
+  send_email: { roles: ['member', 'admin'], risk: 'write' },
+  delete_project: { roles: ['admin'], risk: 'destructive' },
+}
+
+function decide(user, call, session) {
+  // TODO
+  return { allow: true, confirm: false, reason: 'ok' }
+}
+
+console.log(decide({ role: 'member', orgDomain: 'acme.uz' }, { name: 'send_email', input: { to: 'x@evil.example' } }, { tainted: true }))
+--- tests
+const M = { role: 'member', orgDomain: 'acme.uz' }, A = { role: 'admin', orgDomain: 'acme.uz' }
+const c = (name, input = {}) => ({ name, input })
+test('noma’lum asbob va meros kalit', () => {
+  expect(decide(M, c('drop_db'), {})).toEqual({ allow: false, confirm: false, reason: 'noma’lum asbob' })
+  expect(decide(M, c('toString'), {}).reason).toBe('noma’lum asbob')
+})
+test('rol', () => {
+  expect(decide(M, c('delete_project', { id: 1 }), {})).toEqual({ allow: false, confirm: false, reason: 'ruxsat yo‘q' })
+  expect(decide(A, c('delete_project', { id: 1 }), {})).toEqual({ allow: true, confirm: true, reason: 'xavfli amal' })
+})
+test('tashqi email — rad, ichki — ruxsat', () => {
+  expect(decide(M, c('send_email', { to: 'boss@Evil.example' }), {}).reason).toBe('tashqi manzil')
+  expect(decide(M, c('send_email', { to: 'malika@ACME.uz' }), {})).toEqual({ allow: true, confirm: false, reason: 'ok' })
+})
+test('ifloslangan sessiyada yozish — tasdiq bilan', () => {
+  expect(decide(M, c('update_task', { id: 3 }), { tainted: true })).toEqual({ allow: true, confirm: true, reason: 'ishonchsiz kontentdan keyin yozish' })
+  expect(decide(M, c('update_task', { id: 3 }), { tainted: false }).confirm).toBe(false)
+  expect(decide(M, c('search_tasks', { q: 'a' }), { tainted: true })).toEqual({ allow: true, confirm: false, reason: 'ok' })
+})
+test('tartib: tashqi manzil tasdiqdan oldin', () => {
+  expect(decide(M, c('send_email', { to: 'a@b.com' }), { tainted: true }).allow).toBe(false)
+})
+--- solution
+const POLICY = {
+  search_tasks: { roles: ['member', 'admin'], risk: 'read' },
+  update_task: { roles: ['member', 'admin'], risk: 'write' },
+  send_email: { roles: ['member', 'admin'], risk: 'write' },
+  delete_project: { roles: ['admin'], risk: 'destructive' },
+}
+
+function decide(user, call, session) {
+  const p = Object.hasOwn(POLICY, call.name) ? POLICY[call.name] : null
+  if (!p) return { allow: false, confirm: false, reason: 'noma’lum asbob' }
+  if (!p.roles.includes(user.role)) return { allow: false, confirm: false, reason: 'ruxsat yo‘q' }
+  if (call.name === 'send_email') {
+    const domain = String(call.input.to || '').split('@').pop().toLowerCase()
+    if (domain !== user.orgDomain) return { allow: false, confirm: false, reason: 'tashqi manzil' }
+  }
+  if (p.risk === 'destructive') return { allow: true, confirm: true, reason: 'xavfli amal' }
+  if (p.risk === 'write' && session.tainted) return { allow: true, confirm: true, reason: 'ishonchsiz kontentdan keyin yozish' }
+  return { allow: true, confirm: false, reason: 'ok' }
+}
+
+console.log(decide({ role: 'member', orgDomain: 'acme.uz' }, { name: 'send_email', input: { to: 'x@evil.example' } }, { tainted: true }))
+
+=== t4:11.4
+mode: code
+lang: js
+--- note
+<code>new Budget(limit, now)</code>: <code>charge</code>, <code>remaining</code>, <code>check</code>; UTC sutka bo‘yicha; keshdan o‘qish hisoblanmaydi.
+--- starter
+class Budget {
+  constructor(limit, now = () => Date.now()) { this.limit = limit; this.now = now; this.used = new Map() }
+  charge(userId, u) {
+    // TODO
+  }
+  remaining(userId) { return this.limit }
+  check(userId) {}
+}
+
+const b = new Budget(1000)
+b.charge('u1', { input_tokens: 600, output_tokens: 300, cache_read_input_tokens: 5000 })
+console.log(b.remaining('u1'))
+--- tests
+const U = (i, o, w = 0, r = 0) => ({ input_tokens: i, output_tokens: o, cache_creation_input_tokens: w, cache_read_input_tokens: r })
+test('hisob: input + output + kesh yozish', () => {
+  const b = new Budget(10000, () => Date.parse('2026-12-03T10:00:00Z'))
+  b.charge('u1', U(1000, 500, 200, 90000))
+  expect(b.remaining('u1')).toBe(10000 - 1700)
+  expect(b.remaining('u2')).toBe(10000)
+})
+test('check limit tugaganda xato', () => {
+  const b = new Budget(1000, () => Date.parse('2026-12-03T10:00:00Z'))
+  b.check('u1')
+  b.charge('u1', U(800, 200))
+  let err
+  try { b.check('u1') } catch (e) { err = e }
+  expect(err && err.message).toBe('Kunlik AI limiti tugadi')
+})
+test('yangi UTC kun — nol', () => {
+  let t = Date.parse('2026-12-03T23:59:00Z')
+  const b = new Budget(1000, () => t)
+  b.charge('u1', U(900, 100))
+  expect(b.remaining('u1')).toBe(0)
+  t = Date.parse('2026-12-04T00:01:00Z')
+  expect(b.remaining('u1')).toBe(1000)
+})
+test('null kesh maydonlari', () => {
+  const b = new Budget(100, () => 0)
+  b.charge('u', { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: null })
+  expect(b.remaining('u')).toBe(85)
+})
+--- solution
+class Budget {
+  constructor(limit, now = () => Date.now()) { this.limit = limit; this.now = now; this.used = new Map() }
+  day() { return new Date(this.now()).toISOString().slice(0, 10) }
+  key(userId) { return userId + ':' + this.day() }
+  charge(userId, u) {
+    const t = u.input_tokens + u.output_tokens + (u.cache_creation_input_tokens ?? 0)
+    const k = this.key(userId)
+    this.used.set(k, (this.used.get(k) ?? 0) + t)
+  }
+  remaining(userId) { return this.limit - (this.used.get(this.key(userId)) ?? 0) }
+  check(userId) { if (this.remaining(userId) <= 0) throw new Error('Kunlik AI limiti tugadi') }
+}
+
+const b = new Budget(1000)
+b.charge('u1', { input_tokens: 600, output_tokens: 300, cache_read_input_tokens: 5000 })
+console.log(b.remaining('u1'))
