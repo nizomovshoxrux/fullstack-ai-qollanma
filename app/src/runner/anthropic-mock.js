@@ -175,6 +175,23 @@
       var miss2 = []; strictObjects(oc.format.schema, '', miss2)
       if (miss2.length) throw bad('output_config.format.schema: For \'object\' type, \'additionalProperties\' must be explicitly set to false (' + miss2[0] + ')')
     }
+    // structured outputs limitlari: strict asboblar ≤ 20, ixtiyoriy parametrlar ≤ 24 (strict + format sxemalarida)
+    var strictTools = tools.filter(function (t) { return t.strict })
+    if (strictTools.length > 20) throw bad('tools: at most 20 tools may set "strict": true (got ' + strictTools.length + ')')
+    var optional = 0
+    function countOpt(sch) {
+      if (!sch || typeof sch !== 'object') return
+      if (sch.properties) {
+        var req = sch.required || []
+        Object.keys(sch.properties).forEach(function (k) { if (req.indexOf(k) < 0) optional++; countOpt(sch.properties[k]) })
+      }
+      if (sch.items) countOpt(sch.items);
+      ['anyOf', 'oneOf', 'allOf'].forEach(function (k) { (sch[k] || []).forEach(countOpt) })
+      if (sch.$defs) Object.keys(sch.$defs).forEach(function (k) { countOpt(sch.$defs[k]) })
+    }
+    strictTools.forEach(function (t) { countOpt(t.input_schema) })
+    if (oc.format) countOpt(oc.format.schema)
+    if (optional > 24) throw bad('Schema is too complex for compilation. (' + optional + ' optional parameters; the limit is 24)')
     var hasToolBlocks = false
     p.messages.forEach(function (m, i) {
       if (!m || ['user', 'assistant', 'system'].indexOf(m.role) < 0) throw bad('messages.' + i + '.role: Input should be \'user\', \'assistant\' or \'system\'')

@@ -156,3 +156,62 @@ def prompt_anatomy():
     o.append(R(0, y + 2, 680, 40, "z"))
     o.append(T(12, y + 26, "Model bajaradigan ishni hamkasbingizga shu matnning o‘zini berib tushuntirib ko‘ring: u adashsa, model ham adashadi.", "d-t", 10.6, 600))
     return svg(680, y + 46, "".join(o), "Prompt qismlari: system, tools, misollar, hujjatlar, vazifa")
+
+
+@dg
+def structured_flow():
+    o = [T(0, 14, "Structured output: sxemadan tipli obyektgacha", "d-h", 12, 700)]
+    boxes = [
+        (0, "Zod sxema", ["title: min(3)", "priority: enum", "due: date | null"], "bw"),
+        (139, "SDK transform", ["minLength → izohga", "additionalProperties:", "false qo‘shiladi"], "bB"),
+        (278, "API: grammatika", ["sxema → grammatika", "24 soat keshlanadi", "1-so‘rov sekinroq"], "bT"),
+        (417, "Javob: text bloki", ["{\"title\":\"Hisobot\",", " \"priority\":\"high\"…}"], "bt"),
+        (556, "parse()", ["JSON.parse + Zod", "→ parsed_output"], "bw"),
+    ]
+    for x, t, sub, k in boxes:
+        o.append(B(x, 28, 124, 70, k, t, sub, ts=11, ss=9.2, a="middle"))
+    for x in (124, 263, 402, 541):
+        o.append(A(x + 1, 63, x + 14, 63, "m"))
+    # branches
+    o.append(T(290, 124, "Kafolat istisnolari — stop_reason’ni avval tekshiring:", "d-h", 11, 700))
+    rows = [("refusal", "rad etish matni sxemadan ustun — JSON bo‘lmasligi mumkin", "c"),
+            ("max_tokens", "JSON uzilgan — parse qilmang, max_tokens’ni oshirib qayta", "c"),
+            ("enum harfi", "“Billing” ≠ “billing” — katta-kichik harfsiz solishtiring", "a"),
+            ("cheklovlar", "min/max/minLength API’da tekshirilmaydi — Zod tekshiradi", "a")]
+    for i, (a, b, k) in enumerate(rows):
+        y = 144 + i * 22
+        o.append(T(290, y, a, "d-tc" if k == "c" else "d-ta", 10.4, 700, mono=True))
+        o.append(T(372, y, b, "d-t", 10.2))
+    o.append(R(0, 124, 270, 104, "z"))
+    o.append(T(12, 146, "Nimani kafolatlaydi:", "d-h", 10.8, 700))
+    o.append(T(12, 166, "✓ JSON sintaksisi to‘g‘ri", "d-tt", 10.4, 600))
+    o.append(T(12, 184, "✓ faqat ro‘yxatdagi kalitlar, majburiylari bor", "d-tt", 10.4, 600))
+    o.append(T(12, 202, "✓ turlar va enum qiymatlari", "d-tt", 10.4, 600))
+    o.append(T(12, 220, "✗ qiymat to‘g‘riligi (sana haqiqatmi?)", "d-tc", 10.4, 600))
+    return svg(680, 234, "".join(o), "Structured output oqimi va kafolat chegaralari")
+
+
+@dg
+def tool_loop():
+    o = [T(0, 14, "Tool calling sikli: model so‘raydi, kod bajaradi", "d-h", 12, 700)]
+    cols = [(60, "Foydalanuvchi", "bw"), (250, "TaskFlow API", "bB"), (470, "Claude", "bT"), (630, "Asbob", "bw")]
+    for cx, name, k in cols:
+        o.append(B(cx - 50, 24, 100, 26, k, name, [], ts=11, a="middle"))
+        o.append(L(cx, 50, cx, 318, "g", dash=True))
+    def msg(x1, x2, y, label, c="m", cls="d-t", dash=False):
+        o.append(A(x1, y, x2 + (-3 if x2 > x1 else 3), y, c, dash=dash))
+        lx = min(x1, x2) + 8
+        o.append(T(lx, y - 5, label, cls, 9.8, 600, mono=label.startswith(("{", "tool", "stop", "search", "[", "end"))))
+    msg(60, 250, 72, "“Kechikkan vazifalarim?”")
+    msg(250, 470, 98, "tools + messages", "b", "d-tb")
+    msg(470, 250, 124, "stop_reason: tool_use", "t", "d-tt", dash=True)
+    o.append(T(258, 142, "search_tasks {status:'overdue'}", "d-m", 9.4, mono=True))
+    msg(250, 630, 162, "ruxsat bilan bajarish", "m", "d-t")
+    msg(630, 250, 186, "[3 ta vazifa]", "m", "d-t", dash=True)
+    msg(250, 470, 212, "assistant content + tool_result", "b", "d-tb")
+    msg(470, 250, 238, "end_turn: “3 ta vazifa…”", "t", "d-tt", dash=True)
+    msg(250, 60, 264, "javob (oqim)", "t", "d-tt", dash=True)
+    o.append(R(262, 276, 418, 44, "z", 6))
+    o.append(T(272, 294, "stop_reason = tool_use bo‘lsa — takrorlanadi (chegara bilan)", "d-tc", 10, 700))
+    o.append(T(272, 311, "har tool_use → bitta tool_result, hammasi bitta user xabarida", "d-m", 9.8))
+    return svg(680, 324, "".join(o), "Tool calling sikli")
