@@ -278,3 +278,81 @@ def rag_pipeline():
     o.append(T(12, 224, "Har javob bilan qaysi bo‘laklar ishlatilgani loglanadi — eval to‘plami va “nega shunday javob berdi?” uchun.", "d-t", 10.2))
     o.append(T(12, 241, "Ruxsat qidiruv paytida tekshiriladi: model ko‘rmagan hujjatni oshkor qila olmaydi.", "d-m", 10))
     return svg(680, 252, "".join(o), "RAG: indekslash va so‘rov bosqichlari")
+
+
+@dg
+def agent_patterns():
+    o = []
+    W, H = 216, 128
+    cells = [(0, 0, "Prompt zanjiri"), (232, 0, "Marshrutlash (routing)"), (464, 0, "Parallellashtirish"),
+             (0, 140, "Orkestrator → ishchilar"), (232, 140, "Baholovchi → tuzatuvchi"), (464, 140, "Agent (sikl)")]
+    for x, y, t in cells:
+        o.append(R(x, y, W, H, "z", 8))
+        o.append(T(x + 10, y + 18, t, "d-h", 11, 700))
+    def box(x, y, w, label, k="bw"):
+        o.append(B(x, y, w, 22, k, label, [], ts=9.6, a="middle", tw=600))
+    # chaining
+    box(10, 40, 56, "LLM 1", "bB"); box(80, 40, 40, "kod"); box(134, 40, 56, "LLM 2", "bB")
+    o.append(A(66, 51, 78, 51, "m")); o.append(A(120, 51, 132, 51, "m"))
+    o.append(T(10, 86, "qadamlar oldindan ma’lum;", "d-m", 9.4)); o.append(T(10, 100, "orada tekshiruv (gate)", "d-m", 9.4))
+    # routing
+    box(242, 54, 54, "tasnif", "bT")
+    for i, lab in enumerate(["billing", "bug", "boshqa"]):
+        box(330, 30 + i * 25, 70, lab, "bB")
+        o.append(A(296, 65, 328, 41 + i * 25, "m"))
+    o.append(T(242, 118, "har toifaga o‘z prompt/model", "d-m", 9.4))
+    # parallel
+    for i in range(3):
+        box(474 + i * 66, 40, 58, f"LLM {i + 1}", "bB")
+        o.append(A(503 + i * 66, 63, 572, 76, "m"))
+    box(536, 78, 70, "yig‘ish")
+    o.append(T(474, 118, "bo‘laklar yoki ovoz berish", "d-m", 9.4))
+    # orchestrator
+    box(10, 180, 80, "orkestrator", "bC")
+    for i in range(3):
+        box(120, 168 + i * 25, 60, f"ishchi {i + 1}", "bB")
+        o.append(A(90, 191, 118, 179 + i * 25, "m"))
+    o.append(T(10, 258, "vazifalarni model o‘zi bo‘ladi", "d-m", 9.4))
+    # evaluator
+    box(242, 172, 76, "yaratish", "bB"); box(354, 172, 76, "baholash", "bT")
+    o.append(A(318, 183, 352, 183, "m"))
+    o.append(P("M392,194 C 392,222 280,222 280,198", "c", dash=True))
+    o.append(T(300, 232, "izoh bilan qayta", "d-tc", 9.4, 600))
+    # agent loop
+    box(474, 170, 64, "LLM", "bC"); box(580, 170, 76, "asboblar", "bw"); box(530, 214, 80, "muhit", "bw")
+    o.append(A(538, 176, 578, 176, "m")); o.append(A(618, 192, 600, 212, "m")); o.append(P("M530,225 C 500,225 496,206 500,194", "m"))
+    o.append(T(474, 252, "to‘xtash: maqsad / limit", "d-tc", 9.4, 600))
+    o.append(T(0, 286, "Chapdan o‘ngga — erkinlik ortadi, nazorat va bashoratlilik kamayadi. Eng soddasidan boshlang.", "d-t", 10.6, 600))
+    return svg(680, 294, "".join(o), "Workflow naqshlari va agent sikli")
+
+
+@dg
+def mcp_arch():
+    o = [T(0, 14, "MCP: bitta server — ko‘p AI ilova", "d-h", 12, 700)]
+    hosts = [("Claude Code", "terminal agenti"), ("Claude ilovalari", "connector sifatida"), ("TaskFlow agenti", "o‘z siklingiz + Client")]
+    for i, (t, s) in enumerate(hosts):
+        y = 28 + i * 62
+        o.append(R(0, y, 190, 52, "z", 8))
+        o.append(T(10, y + 20, t, "d-h", 11, 700))
+        o.append(T(10, y + 37, s, "d-m", 9.6))
+        o.append(B(120, y + 26, 62, 20, "bB", "client", [], ts=9.4, a="middle", tw=600, mono=True))
+    # transports
+    o.append(A(184, 64, 300, 98, "b"))
+    o.append(A(184, 126, 300, 112, "b"))
+    o.append(A(184, 188, 300, 126, "b"))
+    o.append(T(206, 70, "Streamable HTTP", "d-tb", 9.6, 700))
+    o.append(T(212, 172, "yoki stdio", "d-tb", 9.6, 700))
+    o.append(R(302, 54, 190, 120, "zb", 10))
+    o.append(T(314, 76, "TaskFlow MCP server", "d-h", 11.5, 700))
+    prims = [("tools", "search_tasks, create_task"), ("resources", "task://{id}"), ("prompts", "weekly_summary")]
+    for i, (a, b) in enumerate(prims):
+        y = 96 + i * 24
+        o.append(T(314, y, a, "d-tb", 10, 700, mono=True))
+        o.append(T(392, y, b, "d-t", 9.6, mono=True))
+    o.append(A(492, 114, 540, 114, "m"))
+    o.append(B(542, 84, 138, 60, "bw", "TaskFlow servislari", ["ruxsat, tenant, audit"], ts=10.6, ss=9.4, a="middle"))
+    o.append(R(0, 222, 680, 66, "z"))
+    o.append(T(12, 242, "2026-07-28: holatsiz — initialize yo‘q, har so‘rov _meta da protokol versiyasi va klient imkoniyatlari bilan;", "d-t", 10.2, 600))
+    o.append(T(12, 259, "server/discover — versiya va imkoniyatlarni oldindan bilish; Roots, Sampling, Logging, HTTP+SSE — eskirgan.", "d-t", 10.2))
+    o.append(T(12, 276, "Server — xavfsizlik chegarasi: autentifikatsiya (OAuth 2.1), foydalanuvchi huquqlari, kirishni tekshirish.", "d-tc", 10.2, 600))
+    return svg(680, 292, "".join(o), "MCP arxitekturasi: hostlar, klientlar, server va primitivlar")

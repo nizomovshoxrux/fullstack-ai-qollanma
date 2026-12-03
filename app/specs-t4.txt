@@ -2408,3 +2408,734 @@ async function rerankTop(query, candidates, k) {
 console.log(await rerankTop('eksport qilish', [
   { id: 'a', content: 'Parolni tiklash' }, { id: 'b', content: 'CSV eksport qilish' }, { id: 'c', content: 'Jamoaga taklif' },
 ], 1))
+
+=== @route8
+--- body
+@include draft4
+const Route = z.object({ category: z.enum(['billing', 'bug', 'other']) })
+const HANDLERS = {
+  billing: { model: 'claude-sonnet-5-5', system: 'Sen to‘lov bo‘limi operatorisan.' },
+  bug: { model: 'claude-sonnet-5-5', system: 'Sen texnik yordam muhandisisan.' },
+  other: { model: 'claude-haiku-5-5', system: 'Sen umumiy yordam operatorisan.' },
+}
+
+=== t4:8.1
+mode: code
+lang: js
+--- note
+<code>route(ticket)</code>: Haiku + <code>Route</code> sxemasi → <code>HANDLERS[category]</code> bilan javob; natija <code>{ category, reply }</code>.
+--- prelude
+llm.respond((req, ctx) => req.output_config?.format
+  ? { json: { category: /pul|karta|obuna/i.test(ctx.lastUser) ? 'billing' : /xato|ishlamay/i.test(ctx.lastUser) ? 'bug' : 'other' } }
+  : 'Javob (' + req.system + ')')
+--- starter
+@include route8
+
+async function route(ticket) {
+  // TODO: 1) tasniflash, 2) toifaga mos handler
+  const msg = await client.messages.create({
+    model: 'claude-sonnet-5-5', max_tokens: 1000,
+    messages: [{ role: 'user', content: ticket }],
+  })
+  return { category: 'other', reply: msg.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+}
+
+console.log(await route('Kartadan pul yechildi, obuna yoqilmadi'))
+--- tests
+const R = (req, ctx) => req.output_config?.format
+  ? { json: { category: /pul|karta/i.test(ctx.lastUser) ? 'billing' : /xato/i.test(ctx.lastUser) ? 'bug' : 'other' } }
+  : 'J:' + req.model + ':' + req.system
+test('billing → Sonnet, billing prompti', async () => {
+  llm.reset().respond(R)
+  const r = await route('Kartadan pul yechildi')
+  expect(r).toEqual({ category: 'billing', reply: 'J:claude-sonnet-5-5:' + HANDLERS.billing.system })
+})
+test('other → Haiku', async () => {
+  llm.reset().respond(R)
+  expect((await route('Salom, savolim bor')).reply).toBe('J:claude-haiku-5-5:' + HANDLERS.other.system)
+})
+test('1-so‘rov: Haiku + structured output', async () => {
+  llm.reset().respond(R)
+  await route('Doskada xato chiqyapti')
+  const a = llm.requests[0]
+  expect(a.model).toBe('claude-haiku-5-5')
+  expect(a.output_config.format.schema.properties.category.enum).toEqual(['billing', 'bug', 'other'])
+  expect(llm.requests[1].messages).toEqual([{ role: 'user', content: 'Doskada xato chiqyapti' }])
+})
+--- solution
+@include route8
+
+async function route(ticket) {
+  const r = await client.messages.parse({
+    model: 'claude-haiku-5-5', max_tokens: 200,
+    output_config: { format: zodOutputFormat(Route) },
+    messages: [{ role: 'user', content: ticket }],
+  })
+  const category = r.parsed_output.category
+  const h = HANDLERS[category]
+  const msg = await client.messages.create({
+    model: h.model, max_tokens: 1000, system: h.system,
+    messages: [{ role: 'user', content: ticket }],
+  })
+  return { category, reply: msg.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+}
+
+console.log(await route('Kartadan pul yechildi, obuna yoqilmadi'))
+
+=== t4:8.2
+mode: code
+lang: js
+--- note
+<code>mapLimit(items, limit, fn)</code>: bir vaqtda ≤ limit, natija kirish tartibida, xato — rad etish.
+--- starter
+async function mapLimit(items, limit, fn) {
+  // TODO: cheklangan parallellik
+  return Promise.all(items.map((x, i) => fn(x, i)))
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+console.log(await mapLimit([30, 10, 20], 2, async (ms, i) => { await sleep(ms); return i * 10 }))
+--- tests
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+test('natija tartibda', async () => {
+  expect(await mapLimit([30, 5, 15, 1], 2, async (ms, i) => { await sleep(ms); return 'r' + i })).toEqual(['r0', 'r1', 'r2', 'r3'])
+})
+test('bir vaqtda ≤ limit', async () => {
+  let active = 0, max = 0
+  await mapLimit(Array.from({ length: 10 }, (_, i) => i), 3, async () => { active++; max = Math.max(max, active); await sleep(5); active-- })
+  expect(max).toBe(3)
+})
+test('limit elementlardan ko‘p', async () => {
+  expect(await mapLimit([1, 2], 10, async x => x * 2)).toEqual([2, 4])
+})
+test('xato — rad etiladi', async () => {
+  let err
+  try { await mapLimit([1, 2, 3], 2, async x => { if (x === 2) throw new Error('yiqildi'); return x }) } catch (e) { err = e }
+  expect(err && err.message).toBe('yiqildi')
+})
+test('bo‘sh ro‘yxat', async () => {
+  expect(await mapLimit([], 3, async x => x)).toEqual([])
+})
+--- solution
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length)
+  let next = 0
+  async function worker() {
+    while (next < items.length) {
+      const i = next++
+      out[i] = await fn(items[i], i)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  return out
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+console.log(await mapLimit([30, 10, 20], 2, async (ms, i) => { await sleep(ms); return i * 10 }))
+
+=== @agent8
+--- body
+@include ai
+const TOOLS = [{ name: 'search_tasks', strict: true, description: 'Vazifalarni qidiradi. Vazifalar haqida ma’lumot kerak bo‘lganda ishlat. Qisqa ro‘yxat qaytaradi.',
+  input_schema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } }]
+async function executeAll(msg) {
+  return msg.content.filter(b => b.type === 'tool_use').map(b => ({ type: 'tool_result', tool_use_id: b.id, content: '[{"id":1,"title":"Hisobot"}]' }))
+}
+
+=== t4:8.3
+mode: code
+lang: js
+--- note
+<code>runAgent(goal, { maxSteps, maxTokens })</code> → <code>{ status: 'done' | 'budget' | 'max_steps', steps, tokens, text }</code>.
+--- prelude
+llm.respond((req, ctx) => ctx.n < 3 ? { text: 'Qidiryapman…', tool: 'search_tasks', input: { query: 'q' + ctx.n } } : 'Tayyor: 1 ta vazifa topildi.')
+--- starter
+@include agent8
+
+async function runAgent(goal, { maxSteps, maxTokens }) {
+  const messages = [{ role: 'user', content: goal }]
+  // TODO: tokenlar, byudjet, maxSteps
+  for (let step = 1; step <= 50; step++) {
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, tools: TOOLS, messages })
+    messages.push({ role: 'assistant', content: msg.content })
+    if (msg.stop_reason !== 'tool_use') return { status: 'done', steps: 0, tokens: 0, text: '' }
+    messages.push({ role: 'user', content: await executeAll(msg) })
+  }
+  return { status: 'max_steps', steps: 50, tokens: 0, text: '' }
+}
+
+console.log(await runAgent('Hisobot vazifalarini top', { maxSteps: 10, maxTokens: 100000 }))
+--- tests
+test('done: qadamlar, matn, tokenlar', async () => {
+  llm.reset().respond((req, ctx) => ctx.n < 3 ? { tool: 'search_tasks', input: { query: 'a' } } : 'Tayyor.')
+  const r = await runAgent('x', { maxSteps: 10, maxTokens: 1e9 })
+  expect(r.status).toBe('done')
+  expect(r.steps).toBe(3)
+  expect(r.text).toBe('Tayyor.')
+  expect(r.tokens).toBeGreaterThan(1000)
+})
+test('max_steps', async () => {
+  llm.reset().respond({ tool: 'search_tasks', input: { query: 'a' } })
+  const r = await runAgent('x', { maxSteps: 4, maxTokens: 1e9 })
+  expect(r.status).toBe('max_steps')
+  expect(r.steps).toBe(4)
+  expect(llm.requests.length).toBe(4)
+})
+test('budget — asbob bajarilmasdan to‘xtaydi', async () => {
+  llm.reset().respond({ tool: 'search_tasks', input: { query: 'a' } })
+  const r = await runAgent('x', { maxSteps: 10, maxTokens: 1200 })
+  expect(r.status).toBe('budget')
+  expect(r.tokens).toBeGreaterThan(1200)
+  expect(llm.requests.length).toBe(r.steps)
+  expect(r.steps).toBeLessThan(10)
+})
+--- solution
+@include agent8
+
+async function runAgent(goal, { maxSteps, maxTokens }) {
+  const messages = [{ role: 'user', content: goal }]
+  let tokens = 0, text = ''
+  for (let step = 1; step <= maxSteps; step++) {
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, tools: TOOLS, messages })
+    tokens += msg.usage.input_tokens + msg.usage.output_tokens
+    text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
+    messages.push({ role: 'assistant', content: msg.content })
+    if (msg.stop_reason !== 'tool_use') return { status: 'done', steps: step, tokens, text }
+    if (tokens > maxTokens) return { status: 'budget', steps: step, tokens, text }
+    messages.push({ role: 'user', content: await executeAll(msg) })
+  }
+  return { status: 'max_steps', steps: maxSteps, tokens, text }
+}
+
+console.log(await runAgent('Hisobot vazifalarini top', { maxSteps: 10, maxTokens: 100000 }))
+
+=== @eval8
+--- body
+@include draft4
+const WRITER = 'Sen TaskFlow uchun e’lon matnlarini yozasan.'
+const RUBRIC = 'Qoralamani baholang: 1) 3 gapdan oshmaydi; 2) sana bor; 3) ohang muloyim. pass va feedback qaytar.'
+const Verdict = z.object({ pass: z.boolean(), feedback: z.string() })
+
+=== t4:8.4
+mode: code
+lang: js
+--- note
+<code>improve(task)</code>: Sonnet yozadi → Haiku baholaydi (<code>Verdict</code>) → o‘tmasa <code>Tuzat: …</code> bilan qayta; ≤ 3 qoralama. Natija <code>{ draft, rounds, passed }</code>.
+--- prelude
+llm.respond((req, ctx) => req.output_config?.format
+  ? { json: ctx.lastUser.includes('v2') ? { pass: true, feedback: '' } : { pass: false, feedback: 'Sana yo‘q' } }
+  : 'Qoralama v' + req.messages.filter(m => m.role === 'user').length)
+--- starter
+@include eval8
+
+async function improve(task) {
+  const messages = [{ role: 'user', content: task }]
+  const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1500, system: WRITER, messages })
+  const draft = w.content.filter(b => b.type === 'text').map(b => b.text).join('')
+  // TODO: baholash va qayta yozish
+  return { draft, rounds: 1, passed: true }
+}
+
+console.log(await improve('Server texnik ishlari haqida e’lon yoz'))
+--- tests
+const R = (pass) => (req, ctx) => req.output_config?.format
+  ? { json: pass(ctx.lastUser) ? { pass: true, feedback: '' } : { pass: false, feedback: 'Sana yo‘q' } }
+  : 'Qoralama v' + req.messages.filter(m => m.role === 'user').length
+test('2-qoralama o‘tadi', async () => {
+  llm.reset().respond(R(t => t.includes('v2')))
+  expect(await improve('E’lon yoz')).toEqual({ draft: 'Qoralama v2', rounds: 2, passed: true })
+})
+test('qayta yozish tarixi: assistant + Tuzat', async () => {
+  llm.reset().respond(R(t => t.includes('v2')))
+  await improve('E’lon yoz')
+  const w2 = llm.requests.filter(r => !r.output_config)[1]
+  expect(w2.system).toBe(WRITER)
+  expect(w2.messages.length).toBe(3)
+  expect(w2.messages[1].role).toBe('assistant')
+  expect(w2.messages[2]).toEqual({ role: 'user', content: 'Tuzat: Sana yo‘q' })
+})
+test('baholovchi: Haiku, rubrika va draft tegi', async () => {
+  llm.reset().respond(R(() => true))
+  await improve('x')
+  const e = llm.requests[1]
+  expect(e.model).toBe('claude-haiku-5-5')
+  expect(e.messages[0].content).toBe(RUBRIC + '\n\n<draft>Qoralama v1</draft>')
+})
+test('hech qachon o‘tmasa — 3 tur va passed: false', async () => {
+  llm.reset().respond(R(() => false))
+  const r = await improve('x')
+  expect(r).toEqual({ draft: 'Qoralama v3', rounds: 3, passed: false })
+  expect(llm.requests.length).toBe(6)
+})
+--- solution
+@include eval8
+
+async function improve(task) {
+  const messages = [{ role: 'user', content: task }]
+  let draft = ''
+  for (let round = 1; round <= 3; round++) {
+    const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1500, system: WRITER, messages })
+    draft = w.content.filter(b => b.type === 'text').map(b => b.text).join('')
+    const v = await client.messages.parse({
+      model: 'claude-haiku-5-5', max_tokens: 500,
+      output_config: { format: zodOutputFormat(Verdict) },
+      messages: [{ role: 'user', content: RUBRIC + '\n\n<draft>' + draft + '</draft>' }],
+    })
+    if (v.parsed_output.pass) return { draft, rounds: round, passed: true }
+    messages.push({ role: 'assistant', content: w.content })
+    messages.push({ role: 'user', content: 'Tuzat: ' + v.parsed_output.feedback })
+  }
+  return { draft, rounds: 3, passed: false }
+}
+
+console.log(await improve('Server texnik ishlari haqida e’lon yoz'))
+
+=== t4:8.5
+mode: code
+lang: js
+--- note
+<code>trimToolResults(messages, keepLast, maxChars)</code>: oxirgi <code>keepLast</code> user xabaridan oldingi uzun <code>tool_result</code> lar qisqartiriladi; kirish o‘zgarmaydi.
+--- starter
+function trimToolResults(messages, keepLast, maxChars) {
+  // TODO
+  return messages
+}
+
+const tr = (id, c) => ({ type: 'tool_result', tool_use_id: id, content: c })
+const H = [
+  { role: 'user', content: 'boshla' },
+  { role: 'assistant', content: [{ type: 'tool_use', id: 'a', name: 't', input: {} }] },
+  { role: 'user', content: [tr('a', 'x'.repeat(50))] },
+  { role: 'assistant', content: [{ type: 'tool_use', id: 'b', name: 't', input: {} }] },
+  { role: 'user', content: [tr('b', 'y'.repeat(50))] },
+]
+console.log(JSON.stringify(trimToolResults(H, 1, 10).map(m => m.content)))
+--- tests
+const tr = (id, c) => ({ type: 'tool_result', tool_use_id: id, content: c })
+const H = [
+  { role: 'user', content: 'boshla' },
+  { role: 'assistant', content: [{ type: 'tool_use', id: 'a', name: 't', input: {} }] },
+  { role: 'user', content: [tr('a', 'x'.repeat(50)), { type: 'text', text: 'z'.repeat(50) }] },
+  { role: 'assistant', content: [{ type: 'tool_use', id: 'b', name: 't', input: {} }] },
+  { role: 'user', content: [tr('b', 'y'.repeat(50))] },
+]
+test('eski uzun natija qisqartiriladi, oxirgisi qoladi', () => {
+  const r = trimToolResults(H, 1, 10)
+  expect(r[2].content[0].content).toBe('x'.repeat(10) + '… [qisqartirildi]')
+  expect(r[4].content[0].content).toBe('y'.repeat(50))
+})
+test('text bloklari va tool_use_id o‘zgarmaydi', () => {
+  const r = trimToolResults(H, 1, 10)
+  expect(r[2].content[1]).toEqual({ type: 'text', text: 'z'.repeat(50) })
+  expect(r[2].content[0].tool_use_id).toBe('a')
+  expect(r[0]).toEqual(H[0])
+})
+test('kirish o‘zgarmaydi', () => {
+  const before = JSON.stringify(H)
+  trimToolResults(H, 1, 10)
+  expect(JSON.stringify(H)).toBe(before)
+})
+test('keepLast katta — hech narsa o‘zgarmaydi', () => {
+  expect(trimToolResults(H, 5, 10)).toEqual(H)
+})
+test('qisqa natija tegilmaydi', () => {
+  expect(trimToolResults(H, 1, 100)[2].content[0].content).toBe('x'.repeat(50))
+})
+--- solution
+function trimToolResults(messages, keepLast, maxChars) {
+  const userIdx = messages.map((m, i) => (m.role === 'user' ? i : -1)).filter(i => i >= 0)
+  const protectedFrom = userIdx.length > keepLast ? userIdx[userIdx.length - keepLast] : 0
+  return messages.map((m, i) => {
+    if (m.role !== 'user' || i >= protectedFrom || !Array.isArray(m.content)) return m
+    return {
+      ...m,
+      content: m.content.map(b =>
+        b.type === 'tool_result' && typeof b.content === 'string' && b.content.length > maxChars
+          ? { ...b, content: b.content.slice(0, maxChars) + '… [qisqartirildi]' }
+          : b),
+    }
+  })
+}
+
+const tr = (id, c) => ({ type: 'tool_result', tool_use_id: id, content: c })
+const H = [
+  { role: 'user', content: 'boshla' },
+  { role: 'assistant', content: [{ type: 'tool_use', id: 'a', name: 't', input: {} }] },
+  { role: 'user', content: [tr('a', 'x'.repeat(50))] },
+  { role: 'assistant', content: [{ type: 'tool_use', id: 'b', name: 't', input: {} }] },
+  { role: 'user', content: [tr('b', 'y'.repeat(50))] },
+]
+console.log(JSON.stringify(trimToolResults(H, 1, 10).map(m => m.content)))
+
+=== t4:8.6
+mode: code
+lang: js
+--- note
+<code>isStuck(calls, n = 3)</code>: oxirgi <code>n</code> ta chaqiruv bir xil nom va kirish bilan bo‘lsa — <code>true</code>.
+--- starter
+function isStuck(calls, n = 3) {
+  // TODO
+  return false
+}
+
+const c = (name, input) => ({ name, input })
+console.log(isStuck([c('get', { id: 1 }), c('get', { id: 1 }), c('get', { id: 1 })]))
+--- tests
+const c = (name, input) => ({ name, input })
+test('uch marta bir xil — true', () => {
+  expect(isStuck([c('a', {}), c('get', { id: 1 }), c('get', { id: 1 }), c('get', { id: 1 })])).toBe(true)
+})
+test('kirish farq qiladi — false', () => {
+  expect(isStuck([c('get', { id: 1 }), c('get', { id: 2 }), c('get', { id: 1 })])).toBe(false)
+})
+test('nom farq qiladi — false', () => {
+  expect(isStuck([c('get', { id: 1 }), c('find', { id: 1 }), c('get', { id: 1 })])).toBe(false)
+})
+test('kam chaqiruv — false', () => {
+  expect(isStuck([c('get', {}), c('get', {})])).toBe(false)
+})
+test('n parametri', () => {
+  expect(isStuck([c('x', {}), c('x', {})], 2)).toBe(true)
+})
+--- solution
+function isStuck(calls, n = 3) {
+  if (calls.length < n) return false
+  const key = c => c.name + ':' + JSON.stringify(c.input)
+  const last = calls.slice(-n).map(key)
+  return last.every(k => k === last[0])
+}
+
+const c = (name, input) => ({ name, input })
+console.log(isStuck([c('get', { id: 1 }), c('get', { id: 1 }), c('get', { id: 1 })]))
+
+=== @mcp9
+--- body
+import { McpServer, ResourceTemplate, InMemoryTransport } from '@modelcontextprotocol/server'
+import { Client } from '@modelcontextprotocol/client'
+import { z } from 'zod'
+const TASKS = [
+  { id: 1, title: 'Oylik hisobot', status: 'todo' },
+  { id: 2, title: 'Login ekrani', status: 'done' },
+  { id: 3, title: 'CSV eksport', status: 'todo' },
+]
+async function connect(server) {
+  const [a, b] = InMemoryTransport.createLinkedPair()
+  await server.connect(b)
+  const c = new Client({ name: 'test-client', version: '1.0.0' })
+  await c.connect(a)
+  return c
+}
+
+=== t4:9.1
+mode: code
+lang: js
+--- note
+<code>list_tasks</code> asbobi: tavsif, <code>{ status: 'todo' | 'done' }</code>, natija — JSON matn.
+--- starter
+@include mcp9
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+
+// TODO: server.registerTool('list_tasks', …)
+
+const client = await connect(server)
+console.log((await client.listTools()).tools.map(t => t.name))
+--- tests
+const cli = async () => client   // foydalanuvchi kodidagi klient (server bir marta ulanadi)
+test('asbob ro‘yxatda, tavsif va sxema bilan', async () => {
+  const { tools } = await (await cli()).listTools()
+  const t = tools.find(x => x.name === 'list_tasks')
+  expect(!!t).toBe(true)
+  expect(t.description.length).toBeGreaterThan(15)
+  expect(t.inputSchema.properties.status.enum).toEqual(['todo', 'done'])
+})
+test('todo vazifalar', async () => {
+  const r = await (await cli()).callTool({ name: 'list_tasks', arguments: { status: 'todo' } })
+  expect(r.isError).toBeFalsy()
+  expect(r.content.length).toBe(1)
+  expect(JSON.parse(r.content[0].text).map(t => t.id)).toEqual([1, 3])
+})
+test('noto‘g‘ri holat — isError (SDK tekshiradi)', async () => {
+  const r = await (await cli()).callTool({ name: 'list_tasks', arguments: { status: 'archived' } })
+  expect(r.isError).toBe(true)
+})
+--- solution
+@include mcp9
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+
+server.registerTool('list_tasks', {
+  description: 'Berilgan holatdagi vazifalarni qaytaradi. Foydalanuvchi vazifalar ro‘yxatini so‘raganda ishlat.',
+  inputSchema: z.object({ status: z.enum(['todo', 'done']) }),
+}, async ({ status }) => ({
+  content: [{ type: 'text', text: JSON.stringify(TASKS.filter(t => t.status === status)) }],
+}))
+
+const client = await connect(server)
+console.log((await client.listTools()).tools.map(t => t.name))
+
+=== t4:9.2
+mode: code
+lang: js
+--- note
+<code>get_task</code>: <code>outputSchema</code> va <code>structuredContent</code>; topilmasa — xato tashlash (→ <code>isError</code>).
+--- starter
+@include mcp9
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+
+server.registerTool('get_task', {
+  description: 'Vazifani ID bo‘yicha qaytaradi: sarlavha va holat.',
+  inputSchema: z.object({ id: z.number().int() }),
+}, async ({ id }) => {
+  const t = TASKS.find(x => x.id === id)
+  // TODO: outputSchema, structuredContent, topilmasa — xato
+  return { content: [{ type: 'text', text: JSON.stringify(t ?? null) }] }
+})
+
+const client = await connect(server)
+console.log(await client.callTool({ name: 'get_task', arguments: { id: 1 } }))
+--- tests
+const cli = async () => client   // foydalanuvchi kodidagi klient (server bir marta ulanadi)
+test('structuredContent va matn', async () => {
+  const r = await (await cli()).callTool({ name: 'get_task', arguments: { id: 1 } })
+  expect(r.structuredContent).toEqual({ id: 1, title: 'Oylik hisobot', status: 'todo' })
+  expect(JSON.parse(r.content[0].text)).toEqual(r.structuredContent)
+})
+test('outputSchema e’lon qilingan', async () => {
+  const { tools } = await (await cli()).listTools()
+  const t = tools.find(x => x.name === 'get_task')
+  expect(Object.keys(t.outputSchema.properties).sort()).toEqual(['id', 'status', 'title'])
+})
+test('topilmasa — isError va o‘rgatuvchi xabar', async () => {
+  const r = await (await cli()).callTool({ name: 'get_task', arguments: { id: 99 } })
+  expect(r.isError).toBe(true)
+  expect(r.content[0].text).toContain('Vazifa topilmadi: 99. Avval list_tasks bilan qidiring.')
+})
+--- solution
+@include mcp9
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+
+server.registerTool('get_task', {
+  description: 'Vazifani ID bo‘yicha qaytaradi: sarlavha va holat.',
+  inputSchema: z.object({ id: z.number().int() }),
+  outputSchema: z.object({ id: z.number(), title: z.string(), status: z.string() }),
+}, async ({ id }) => {
+  const t = TASKS.find(x => x.id === id)
+  if (!t) throw new Error(`Vazifa topilmadi: ${id}. Avval list_tasks bilan qidiring.`)
+  return { content: [{ type: 'text', text: JSON.stringify(t) }], structuredContent: t }
+})
+
+const client = await connect(server)
+console.log(await client.callTool({ name: 'get_task', arguments: { id: 1 } }))
+
+=== t4:9.3
+mode: code
+lang: js
+--- note
+<code>task://{id}</code> resursi: <code>uri</code>, <code>mimeType: 'application/json'</code>, JSON matn; topilmasa — xato.
+--- starter
+@include mcp9
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+
+// TODO: server.registerResource('task', new ResourceTemplate('task://{id}', { list: undefined }), …)
+
+const client = await connect(server)
+console.log(await client.listResourceTemplates())
+--- tests
+const cli = async () => client   // foydalanuvchi kodidagi klient (server bir marta ulanadi)
+test('shablon ro‘yxatda', async () => {
+  const r = await (await cli()).listResourceTemplates()
+  const t = r.resourceTemplates.find(x => x.name === 'task')
+  expect(t.uriTemplate).toBe('task://{id}')
+  expect(t.mimeType).toBe('application/json')
+})
+test('o‘qish', async () => {
+  const r = await (await cli()).readResource({ uri: 'task://3' })
+  expect(r.contents.length).toBe(1)
+  expect(r.contents[0].uri).toBe('task://3')
+  expect(r.contents[0].mimeType).toBe('application/json')
+  expect(JSON.parse(r.contents[0].text)).toEqual({ id: 3, title: 'CSV eksport', status: 'todo' })
+})
+test('mavjud bo‘lmagan vazifa — xato', async () => {
+  let err
+  try { await (await cli()).readResource({ uri: 'task://99' }) } catch (e) { err = e }
+  expect(!!err).toBe(true)
+})
+--- solution
+@include mcp9
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+
+server.registerResource('task', new ResourceTemplate('task://{id}', { list: undefined }),
+  { mimeType: 'application/json', description: 'Vazifa JSON ko‘rinishida' },
+  async (uri, { id }) => {
+    const t = TASKS.find(x => x.id === Number(id))
+    if (!t) throw new Error(`Vazifa topilmadi: ${id}`)
+    return { contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(t) }] }
+  })
+
+const client = await connect(server)
+console.log(await client.listResourceTemplates())
+
+=== @bridge9
+--- body
+@include mcp9
+import Anthropic from '@anthropic-ai/sdk'
+const client = new Anthropic()
+const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+server.registerTool('list_tasks', {
+  description: 'Berilgan holatdagi vazifalarni qaytaradi.',
+  inputSchema: z.object({ status: z.enum(['todo', 'done']) }),
+}, async ({ status }) => ({ content: [{ type: 'text', text: JSON.stringify(TASKS.filter(t => t.status === status)) }] }))
+server.registerTool('get_task', {
+  description: 'Vazifani ID bo‘yicha qaytaradi.',
+  inputSchema: z.object({ id: z.number().int() }),
+}, async ({ id }) => {
+  const t = TASKS.find(x => x.id === id)
+  if (!t) throw new Error(`Vazifa topilmadi: ${id}`)
+  return { content: [{ type: 'text', text: JSON.stringify(t) }] }
+})
+const mcp = await connect(server)
+
+=== t4:9.4
+mode: code
+lang: js
+--- note
+<code>claudeTools(mcp)</code> — MCP asboblari Claude formatida (<code>$schema</code> siz); <code>ask(question)</code> — sikl, <code>tool_use</code> → <code>mcp.callTool</code>.
+--- prelude
+llm.respond((req, ctx) => ctx.toolResults.length ? 'Natija: ' + ctx.toolResults[0].content : { tool: 'list_tasks', input: { status: 'todo' } })
+--- starter
+@include bridge9
+
+async function claudeTools(mcp) {
+  // TODO: listTools → { name, description, input_schema }
+  return []
+}
+
+async function ask(question) {
+  // TODO: sikl
+  return ''
+}
+
+console.log(await claudeTools(mcp))
+console.log(await ask('Qaysi vazifalar bajarilmagan?'))
+--- tests
+test('claudeTools: format va $schema yo‘q', async () => {
+  const t = await claudeTools(mcp)
+  expect(t.map(x => x.name).sort()).toEqual(['get_task', 'list_tasks'])
+  const l = t.find(x => x.name === 'list_tasks')
+  expect(l.description).toBe('Berilgan holatdagi vazifalarni qaytaradi.')
+  expect(l.input_schema.type).toBe('object')
+  expect('$schema' in l.input_schema).toBe(false)
+  expect(l.input_schema.properties.status.enum).toEqual(['todo', 'done'])
+})
+test('sikl: MCP orqali bajariladi', async () => {
+  llm.reset().respond((req, ctx) => ctx.toolResults.length ? 'Natija: ' + JSON.parse(ctx.toolResults[0].content).length : { tool: 'list_tasks', input: { status: 'todo' } })
+  expect(await ask('x')).toBe('Natija: 2')
+  expect(llm.requests[0].tools.length).toBe(2)
+})
+test('MCP xatosi → is_error', async () => {
+  llm.reset().respond((req, ctx) => ctx.toolResults.length ? (ctx.toolResults[0].is_error ? 'xato: ' + ctx.toolResults[0].content : 'ok') : { tool: 'get_task', input: { id: 99 } })
+  expect(await ask('y')).toBe('xato: Vazifa topilmadi: 99')
+  const tr = llm.requests[1].messages[2].content[0]
+  expect(tr.is_error).toBe(true)
+})
+--- solution
+@include bridge9
+
+async function claudeTools(mcp) {
+  const { tools } = await mcp.listTools()
+  return tools.map(t => {
+    const { $schema, ...schema } = t.inputSchema
+    return { name: t.name, description: t.description ?? '', input_schema: schema }
+  })
+}
+
+async function ask(question) {
+  const tools = await claudeTools(mcp)
+  const messages = [{ role: 'user', content: question }]
+  for (let step = 0; step < 5; step++) {
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools, messages })
+    messages.push({ role: 'assistant', content: msg.content })
+    if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
+    const results = []
+    for (const b of msg.content.filter(x => x.type === 'tool_use')) {
+      const r = await mcp.callTool({ name: b.name, arguments: b.input })
+      const text = r.content.filter(c => c.type === 'text').map(c => c.text).join('\n')
+      results.push({ type: 'tool_result', tool_use_id: b.id, content: text, ...(r.isError ? { is_error: true } : {}) })
+    }
+    messages.push({ role: 'user', content: results })
+  }
+  throw new Error('Qadamlar limiti tugadi')
+}
+
+console.log(await claudeTools(mcp))
+console.log(await ask('Qaysi vazifalar bajarilmagan?'))
+
+=== t4:9.5
+mode: code
+lang: js
+--- note
+<code>createServer(user)</code>: hammaga <code>list_tasks</code>, faqat admin’ga <code>delete_task</code> (<code>destructiveHint</code>).
+--- starter
+@include mcp9
+
+function createServer(user) {
+  const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+  server.registerTool('list_tasks', {
+    description: 'Vazifalar ro‘yxatini qaytaradi.',
+    inputSchema: z.object({}),
+    annotations: { readOnlyHint: true },
+  }, async () => ({ content: [{ type: 'text', text: JSON.stringify(TASKS) }] }))
+  // TODO: delete_task — faqat admin uchun
+  return server
+}
+
+const viewer = await connect(createServer({ role: 'viewer' }))
+console.log((await viewer.listTools()).tools.map(t => t.name))
+--- tests
+test('viewer — faqat list_tasks', async () => {
+  const c = await connect(createServer({ role: 'viewer' }))
+  expect((await c.listTools()).tools.map(t => t.name)).toEqual(['list_tasks'])
+  const r = await c.callTool({ name: 'delete_task', arguments: { id: 1 } }).catch(e => ({ isError: true, thrown: e }))
+  expect(r.isError).toBe(true)
+  expect(TASKS.some(t => t.id === 1)).toBe(true)
+})
+test('admin — delete_task destructiveHint bilan', async () => {
+  const c = await connect(createServer({ role: 'admin' }))
+  const t = (await c.listTools()).tools.find(x => x.name === 'delete_task')
+  expect(!!t).toBe(true)
+  expect(t.annotations.destructiveHint).toBe(true)
+})
+test('admin o‘chiradi; yo‘q vazifa — isError', async () => {
+  const c = await connect(createServer({ role: 'admin' }))
+  const r = await c.callTool({ name: 'delete_task', arguments: { id: 2 } })
+  expect(r.isError).toBeFalsy()
+  expect(TASKS.some(t => t.id === 2)).toBe(false)
+  const r2 = await c.callTool({ name: 'delete_task', arguments: { id: 99 } })
+  expect(r2.isError).toBe(true)
+})
+--- solution
+@include mcp9
+
+function createServer(user) {
+  const server = new McpServer({ name: 'taskflow', version: '1.0.0' })
+  server.registerTool('list_tasks', {
+    description: 'Vazifalar ro‘yxatini qaytaradi.',
+    inputSchema: z.object({}),
+    annotations: { readOnlyHint: true },
+  }, async () => ({ content: [{ type: 'text', text: JSON.stringify(TASKS) }] }))
+  if (user.role === 'admin') {
+    server.registerTool('delete_task', {
+      description: 'Vazifani butunlay o‘chiradi. Qaytarib bo‘lmaydi.',
+      inputSchema: z.object({ id: z.number().int() }),
+      annotations: { destructiveHint: true },
+    }, async ({ id }) => {
+      const i = TASKS.findIndex(t => t.id === id)
+      if (i < 0) throw new Error(`Vazifa topilmadi: ${id}`)
+      TASKS.splice(i, 1)
+      return { content: [{ type: 'text', text: `O‘chirildi: ${id}` }] }
+    })
+  }
+  return server
+}
+
+const viewer = await connect(createServer({ role: 'viewer' }))
+console.log((await viewer.listTools()).tools.map(t => t.name))

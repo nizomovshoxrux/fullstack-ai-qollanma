@@ -37,6 +37,8 @@
   function nextId(p) { S.ids++; return p + 'mock' + pad(S.ids, 6) + hash(p + S.ids).slice(0, 6) }
   function realSleep(ms) { var st = window.__realST || setTimeout; return new Promise(function (r) { st(r, ms) }) }
   function tick() { return Promise.resolve() }
+  // har so‘rov makrotask navbatiga chiqadi — cheksiz async sikl taymerlarni (test timeout) to‘sib qo‘ymasin
+  function macro() { var st = window.__realST || setTimeout; return new Promise(function (r) { st(r, 0) }) }
 
   /* ---------- xatolar (SDK bilan bir xil sinflar) ---------- */
   class AnthropicError extends Error {
@@ -437,6 +439,7 @@
   }
   function attempt(client, p, opts) {
     S.calls++
+    if (S.calls > 300) throw new Error('llm (mock): 300 dan ortiq so‘rov — cheksiz sikl bo‘lishi mumkin (llm.reset() hisoblagichni nollaydi)')
     S.requests.push(clone(p))
     if (opts && opts.signal && opts.signal.aborted) throw new APIUserAbortError()
     var f = S.fails[0]
@@ -457,7 +460,7 @@
     var max = opts && opts.maxRetries != null ? opts.maxRetries : client.maxRetries
     var left = max
     for (;;) {
-      await tick()
+      await macro()
       try { return attempt(client, p, opts) } catch (e) {
         if (!(e instanceof APIError) || e instanceof APIUserAbortError || !left || !retryable(e)) throw e
         var ms = undefined
