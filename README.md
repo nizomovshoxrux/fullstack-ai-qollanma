@@ -7,7 +7,7 @@ O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar
 | 1 | Frontend: veb asoslari, JavaScript, TypeScript, Vue 3, Nuxt, asboblar, arxitektura, xavfsizlik, testlash | ✅ 14 bob · 147 mashq · 219 API kartochka |
 | 2 | Backend: Node.js, HTTP/REST, Express 5, NestJS 12, auth, avtorizatsiya, OWASP API, arxitektura, testlash | ✅ 15 bob · 139 mashq · 100 API kartochka |
 | 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv | ✅ 15 bob · 123 mashq (97 tasi avtomatik tekshiriladi) · 75 API kartochka |
-| 4 | AI: LLM API’lari, RAG, agentlar | rejada |
+| 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq (70 tasi avtomatik tekshiriladi) · 24 API kartochka |
 
 ## Arxitektura
 
@@ -38,15 +38,16 @@ Batafsil qarorlar: [docs/adr](docs/adr/).
 
 ```
 content/          Kitob manbasi (Markdown) va generatorlar (Python)
-  tom1/, tom2/, tom3/  boblar
+  tom1/ … tom4/    boblar
   dg*.py            SVG diagrammalar
   export_app.py     Markdown → app/public/content*.json + api katalogi
   build.py          statik HTML/PDF (ixtiyoriy)
 app/              Vue 3 ilova (Vite)
   specs.txt         mashqlar testlari va yechimlari → src/runner/specs.json
   specs-*.txt       tomlar bo‘yicha qo‘shimcha spetsifikatsiyalar (@include snippet’lar bilan)
-  src/runner/       sandbox: JS/TS/Vue, PGlite (PostgreSQL 19, Web Worker), o‘quv Redis va BullMQ,
-                    Dockerfile/YAML/nginx tahlilchisi (conf-tools.js)
+  src/runner/       sandbox: JS/TS/Vue, PGlite (PostgreSQL 19 + pgvector, Web Worker), o‘quv Redis va BullMQ,
+                    Dockerfile/YAML/nginx tahlilchisi (conf-tools.js), o‘quv Claude API (anthropic-mock.js),
+                    o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js)
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
 api/              NestJS 12 API (ESM, TypeScript 6)
   src/              auth, users, progress, drafts, leaderboard, health
@@ -212,7 +213,7 @@ docker compose exec -T db pg_restore -U qollanma -d qollanma --clean < backup-YY
 
 - **Reyting halollikka asoslangan**: mashqlar brauzerda tekshiriladi, shuning uchun server XP’ni faqat chegaralaydi, yechimni qayta tekshirmaydi ([ADR 0004](docs/adr/0004-progress-sinxroni.md)).
 - Parolni email orqali tiklash va email tasdiqlash hali yo‘q (SMTP provayder tanlanishi kerak).
-- Tom 4 (AI Engineering) yozilmagan.
+- 4-tomdagi Claude API va Voyage — o‘quv nusxalar: SDK bilan bir xil interfeys, validatsiya, xatolar, oqim va prompt kesh simulyatsiyasi, lekin tarmoq so‘rovi yo‘q va javoblarni mashq o‘zi belgilaydi (`llm.respond`). MCP — haqiqiy SDK, xotiradagi transport bilan.
 - 3-tomdagi Redis va BullMQ — o‘quv nusxalar (API mos, server yo‘q); Dockerfile, Compose, nginx va workflow mashqlari bajarilmaydi, tahlil qilinadi.
 
 ## Hujjatlar

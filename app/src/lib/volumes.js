@@ -31,9 +31,9 @@ export const VOLUMES = [
   },
   {
     n: 4, key: 'ai', title: 'AI Engineering', long: 'AI Engineering: LLM’dan agentlargacha',
-    sub: 'Claude API · RAG · tool calling · agentlar · MCP', weeks: '15–25-haftalar', file: 'content-t4.json', status: 'writing',
+    sub: 'Claude API · RAG · tool calling · agentlar · MCP', weeks: '15–25-haftalar · capstone', file: 'content-t4.json', status: 'ready',
     color: 'var(--v4)', bg: 'var(--v4-bg)',
-    text: 'LLM qanday ishlaydi, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, baholash, AI xavfsizligi va production. Mashqlar brauzerdagi o‘quv Claude API, o‘quv Voyage embeddinglari, haqiqiy MCP SDK va pgvector bilan.',
+    text: 'LLM qanday ishlaydi, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, baholash, AI xavfsizligi, production, 2025–2026 yangiliklari va TaskFlow AI capstone. Mashqlar brauzerdagi o‘quv Claude API, o‘quv Voyage embeddinglari, haqiqiy MCP SDK va pgvector bilan.',
     plan: [
       [0, 'Kirish'], [1, 'LLM asoslari'], [2, 'Claude API'], [3, 'Prompt dizayni'], [4, 'Structured output'],
       [5, 'Tool calling'], [6, 'Embeddinglar'], [7, 'RAG'], [8, 'Agentlar'], [9, 'MCP'],

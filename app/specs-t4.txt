@@ -4199,3 +4199,388 @@ let t = 0
 const br = new Breaker({ failures: 2, coolDownMs: 30_000, now: () => t })
 const bad = async () => { throw new Error('529 Overloaded') }
 for (let i = 0; i < 4; i++) console.log(await br.call(bad).catch(e => e.message))
+
+=== t4:13.1
+mode: code
+lang: js
+--- note
+<code>migrateRequest(old)</code> — eski so‘rovni API <code>2026-10-21</code> va Claude 5 oilasiga moslash; kirish o‘zgarmasin. Testlar eski va yangi so‘rovni o‘quv API’ga yuboradi.
+--- prelude
+@include ai
+const REPLACEMENT = {
+  'claude-sonnet-4-5-20250929': 'claude-sonnet-5-5',
+  'claude-sonnet-4-20250514': 'claude-sonnet-5-5',
+  'claude-opus-4-5-20251101': 'claude-opus-5-5',
+  'claude-opus-4-1-20250805': 'claude-opus-5-5',
+  'claude-3-5-haiku-20241022': 'claude-haiku-5-5',
+}
+llm.respond(req => req.output_config?.format ? { json: { title: 'Hisobot' } } : req.tools ? { tool: 'classify', input: { category: 'billing' } } : 'ok')
+--- starter
+function migrateRequest(old) {
+  // TODO: model, sampling parametrlari, output_format, thinking, prefill, tool_choice
+  return { ...old }
+}
+
+const old = {
+  model: 'claude-opus-4-5-20251101', max_tokens: 16000, temperature: 0.3,
+  thinking: { type: 'enabled', budget_tokens: 10000 },
+  messages: [{ role: 'user', content: 'Choraklik hisobotni tahlil qil' }],
+}
+console.log(migrateRequest(old))
+console.log(await client.messages.create(migrateRequest(old)).then(m => m.stop_reason, e => e.status + ' ' + e.message))
+--- tests
+const SCHEMA = { type: 'object', properties: { title: { type: 'string' } }, required: ['title'], additionalProperties: false }
+const TOOL = { name: 'classify', description: 'Murojaat toifasi', input_schema: { type: 'object', properties: { category: { type: 'string' } }, required: ['category'] } }
+const OLD = {
+  json: { model: 'claude-sonnet-4-5-20250929', max_tokens: 2000, temperature: 0.2, top_p: 0.9, system: 'Faqat JSON.',
+    messages: [{ role: 'user', content: 'Vazifa qoralamasi: hisobot' }, { role: 'assistant', content: '{' }],
+    output_format: { type: 'json_schema', schema: SCHEMA } },
+  think: { model: 'claude-opus-4-5-20251101', max_tokens: 16000, thinking: { type: 'enabled', budget_tokens: 10000 }, messages: [{ role: 'user', content: 'Tahlil qil' }] },
+  tool: { model: 'claude-sonnet-4-20250514', max_tokens: 500, top_k: 5, tools: [TOOL], tool_choice: { type: 'tool', name: 'classify' }, messages: [{ role: 'user', content: 'Kartadan pul yechildi' }] },
+  off: { model: 'claude-opus-4-1-20250805', max_tokens: 800, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: 'Qisqa javob' }] },
+}
+const send = p => client.messages.create(p, { maxRetries: 0 }).then(() => 'ok', e => e.status)
+test('eski so‘rovlar xato beradi, ko‘chirilganlari o‘tadi', async () => {
+  llm.reset().respond(req => req.output_config?.format ? { json: { title: 'Hisobot' } } : req.tools ? { tool: 'classify', input: { category: 'billing' } } : 'ok')
+  for (const k of Object.keys(OLD)) {
+    expect(await send(OLD[k])).not.toBe('ok')
+    expect(await send(migrateRequest(OLD[k]))).toBe('ok')
+  }
+})
+test('JSON: model, sampling, format, prefill', () => {
+  const p = migrateRequest(OLD.json)
+  expect(p).toEqual({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: 'Faqat JSON.',
+    messages: [{ role: 'user', content: 'Vazifa qoralamasi: hisobot' }],
+    output_config: { format: { type: 'json_schema', schema: SCHEMA } } })
+})
+test('thinking: budget → adaptive + effort', () => {
+  expect(migrateRequest(OLD.think).thinking).toEqual({ type: 'adaptive' })
+  expect(migrateRequest(OLD.think).output_config).toEqual({ effort: 'medium' })
+  const t = b => migrateRequest({ ...OLD.think, thinking: { type: 'enabled', budget_tokens: b } }).output_config.effort
+  expect([t(2000), t(3999), t(4000), t(15999), t(16000), t(32000)]).toEqual(['low', 'low', 'medium', 'medium', 'high', 'high'])
+  expect(migrateRequest({ ...OLD.think, output_config: { effort: 'max' } }).output_config).toEqual({ effort: 'max' })
+})
+test('disabled, tool_choice, noma’lum model', () => {
+  const off = migrateRequest(OLD.off)
+  expect('thinking' in off).toBe(false)
+  expect(off.output_config).toEqual({ effort: 'low' })
+  expect(migrateRequest(OLD.tool).tool_choice).toEqual({ type: 'auto' })
+  expect('top_k' in migrateRequest(OLD.tool)).toBe(false)
+  expect(migrateRequest({ model: 'claude-opus-5-5', max_tokens: 10, tool_choice: { type: 'none' }, messages: [] }))
+    .toEqual({ model: 'claude-opus-5-5', max_tokens: 10, tool_choice: { type: 'none' }, messages: [] })
+})
+test('kirish o‘zgarmaydi', () => {
+  const copy = structuredClone(OLD)
+  for (const k of Object.keys(OLD)) migrateRequest(OLD[k])
+  expect(OLD).toEqual(copy)
+})
+--- solution
+const effortFor = budget => budget < 4000 ? 'low' : budget < 16000 ? 'medium' : 'high'
+
+function migrateRequest(old) {
+  const p = structuredClone(old)
+  p.model = REPLACEMENT[p.model] ?? p.model
+  delete p.temperature; delete p.top_p; delete p.top_k
+  const oc = { ...(p.output_config ?? {}) }
+  if (p.output_format) { oc.format = p.output_format; delete p.output_format }
+  if (p.thinking?.type === 'enabled') {
+    oc.effort ??= effortFor(p.thinking.budget_tokens)
+    p.thinking = { type: 'adaptive' }
+  } else if (p.thinking?.type === 'disabled') {
+    oc.effort ??= 'low'
+    delete p.thinking
+  }
+  if (Object.keys(oc).length) p.output_config = oc
+  if (p.messages.at(-1)?.role === 'assistant') p.messages = p.messages.slice(0, -1)
+  if (p.tool_choice?.type === 'any' || p.tool_choice?.type === 'tool') p.tool_choice = { type: 'auto' }
+  return p
+}
+
+const old = {
+  model: 'claude-opus-4-5-20251101', max_tokens: 16000, temperature: 0.3,
+  thinking: { type: 'enabled', budget_tokens: 10000 },
+  messages: [{ role: 'user', content: 'Choraklik hisobotni tahlil qil' }],
+}
+console.log(migrateRequest(old))
+console.log(await client.messages.create(migrateRequest(old)).then(m => m.stop_reason, e => e.status + ' ' + e.message))
+
+=== t4:13.2
+mode: code
+lang: js
+--- note
+<code>reduceEvents(events)</code> → <code>{ text, stopReason, outputTokens }</code>; noma’lum hodisa va delta turlari — e’tiborsiz, <code>error</code> — istisno.
+--- starter
+function reduceEvents(events) {
+  let text = '', stopReason = null, outputTokens = 0
+  for (const ev of events) {
+    switch (ev.type) {
+      case 'message_start': case 'content_block_start': case 'content_block_stop': case 'message_stop': break
+      case 'content_block_delta': text += ev.delta.text; break
+      case 'message_delta': stopReason = ev.delta.stop_reason; outputTokens = ev.usage.output_tokens; break
+      default: throw new Error('Noma’lum hodisa: ' + ev.type)
+    }
+  }
+  return { text, stopReason, outputTokens }
+}
+
+console.log(reduceEvents([
+  { type: 'message_start', message: { usage: { input_tokens: 12, output_tokens: 1 } } },
+  { type: 'ping' },
+  { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Salom' } },
+  { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 3 } },
+]))
+--- tests
+const S = (...evs) => [{ type: 'message_start', message: { usage: { input_tokens: 10, output_tokens: 1 } } }, ...evs, { type: 'message_stop' }]
+const td = (text, index = 1) => ({ type: 'content_block_delta', index, delta: { type: 'text_delta', text } })
+test('oddiy oqim', () => {
+  expect(reduceEvents(S(
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, td('Sa', 0), td('lom', 0), { type: 'content_block_stop', index: 0 },
+    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 4 } },
+  ))).toEqual({ text: 'Salom', stopReason: 'end_turn', outputTokens: 4 })
+})
+test('thinking, signature, ping — matnga qo‘shilmaydi', () => {
+  expect(reduceEvents(S(
+    { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'o‘ylayapman' } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'abc' } },
+    { type: 'ping' }, td('Javob'),
+    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 9 } },
+  )).text).toBe('Javob')
+})
+test('kelajakdagi hodisa va delta turlari — yiqilmaydi', () => {
+  const r = reduceEvents(S(
+    { type: 'message_annotation', annotation: { kind: 'safety' } }, td('A'),
+    { type: 'content_block_delta', index: 1, delta: { type: 'citations_delta', citation: { cited_text: 'x' } } },
+    { type: 'content_block_delta', index: 1, delta: { type: 'future_delta', data: 1 } }, td('B'),
+    { type: 'message_delta', delta: { stop_reason: 'max_tokens' }, usage: { output_tokens: 2 } },
+  ))
+  expect(r).toEqual({ text: 'AB', stopReason: 'max_tokens', outputTokens: 2 })
+})
+test('error hodisasi — istisno', () => {
+  let err
+  try { reduceEvents(S(td('Yarim'), { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } })) } catch (e) { err = e }
+  expect(err && err.message).toBe('Overloaded')
+})
+--- solution
+function reduceEvents(events) {
+  let text = '', stopReason = null, outputTokens = 0
+  for (const ev of events) {
+    if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') text += ev.delta.text
+    else if (ev.type === 'message_delta') {
+      stopReason = ev.delta?.stop_reason ?? stopReason
+      outputTokens = ev.usage?.output_tokens ?? outputTokens
+    } else if (ev.type === 'error') throw new Error(ev.error?.message ?? 'Oqim xatosi')
+    // qolganlari (ping, thinking, yangi turlar) — e’tiborsiz
+  }
+  return { text, stopReason, outputTokens }
+}
+
+console.log(reduceEvents([
+  { type: 'message_start', message: { usage: { input_tokens: 12, output_tokens: 1 } } },
+  { type: 'ping' },
+  { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Salom' } },
+  { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 3 } },
+]))
+
+=== t4:13.3
+mode: code
+lang: js
+--- note
+<code>lifecycleReport(config, models, today)</code> — har funksiya modeli uchun <code>level</code>, <code>days</code>, <code>replacement</code>. <code>MODELS</code> — Anthropic deprecations sahifasidan (2026-12-03 holati).
+--- prelude
+const MODELS = [
+  { id: 'claude-fable-5-2', retiresOn: null, notBefore: '2027-11-09' },
+  { id: 'claude-opus-5-5', retiresOn: null, notBefore: '2027-09-22' },
+  { id: 'claude-sonnet-5-5', retiresOn: null, notBefore: '2027-09-28' },
+  { id: 'claude-haiku-5-5', retiresOn: null, notBefore: '2027-10-07' },
+  { id: 'claude-opus-4-7', retiresOn: null, notBefore: '2027-04-16' },
+  { id: 'claude-sonnet-4-6', retiresOn: null, notBefore: '2027-02-17' },
+  { id: 'claude-opus-4-6', retiresOn: null, notBefore: '2027-02-05' },
+  { id: 'claude-haiku-4-5-20251001', retiresOn: null, notBefore: '2026-10-15' },
+  { id: 'claude-opus-4-5-20251101', retiresOn: '2027-01-22', notBefore: null, replacement: 'claude-opus-5-5' },
+  { id: 'claude-sonnet-4-5-20250929', retiresOn: '2026-11-30', notBefore: null, replacement: 'claude-sonnet-5-5' },
+]
+const TASKFLOW = [
+  { feature: 'triage', model: 'claude-haiku-4-5-20251001' },
+  { feature: 'help-chat', model: 'claude-sonnet-4-5-20250929' },
+  { feature: 'weekly-report', model: 'claude-opus-4-5-20251101' },
+  { feature: 'agent', model: 'claude-opus-5-5' },
+  { feature: 'draft', model: 'claude-sonnet-4-6' },
+  { feature: 'legacy', model: 'claude-2.1' },
+]
+--- starter
+function lifecycleReport(config, models, today) {
+  // TODO: daraja, kunlar, almashtirish; tartiblash
+  return config.map(({ feature, model }) => ({ feature, model, level: 'ok', days: null, replacement: null }))
+}
+
+console.log(lifecycleReport(TASKFLOW, MODELS, '2026-12-03'))
+--- tests
+test('TaskFlow hisoboti, 2026-12-03', () => {
+  expect(lifecycleReport(TASKFLOW, MODELS, '2026-12-03')).toEqual([
+    { feature: 'help-chat', model: 'claude-sonnet-4-5-20250929', level: 'retired', days: -3, replacement: 'claude-sonnet-5-5' },
+    { feature: 'weekly-report', model: 'claude-opus-4-5-20251101', level: 'deprecated', days: 50, replacement: 'claude-opus-5-5' },
+    { feature: 'draft', model: 'claude-sonnet-4-6', level: 'watch', days: 76, replacement: null },
+    { feature: 'triage', model: 'claude-haiku-4-5-20251001', level: 'watch', days: -49, replacement: null },
+    { feature: 'legacy', model: 'claude-2.1', level: 'unknown', days: null, replacement: null },
+    { feature: 'agent', model: 'claude-opus-5-5', level: 'ok', days: 293, replacement: null },
+  ])
+})
+test('chegaralar: retiresOn kuni — retired; 90 kun — watch, 91 — ok', () => {
+  const M = [{ id: 'a', retiresOn: '2027-01-10', notBefore: null, replacement: 'b' }, { id: 'c', retiresOn: null, notBefore: '2027-04-10' }]
+  expect(lifecycleReport([{ feature: 'f', model: 'a' }], M, '2027-01-10')[0]).toMatchObject({ level: 'retired', days: 0 })
+  expect(lifecycleReport([{ feature: 'f', model: 'a' }], M, '2027-01-09')[0]).toMatchObject({ level: 'deprecated', days: 1 })
+  expect(lifecycleReport([{ feature: 'g', model: 'c' }], M, '2027-01-10')[0]).toMatchObject({ level: 'watch', days: 90 })
+  expect(lifecycleReport([{ feature: 'g', model: 'c' }], M, '2027-01-09')[0]).toMatchObject({ level: 'ok', days: 91 })
+})
+test('bir xil darajada — feature bo‘yicha', () => {
+  const cfg = [{ feature: 'z', model: 'claude-opus-5-5' }, { feature: 'a', model: 'claude-haiku-5-5' }, { feature: 'm', model: 'claude-fable-5-2' }]
+  expect(lifecycleReport(cfg, MODELS, '2026-12-03').map(r => r.feature)).toEqual(['a', 'm', 'z'])
+})
+--- solution
+const ORDER = ['retired', 'deprecated', 'watch', 'unknown', 'ok']
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000)
+
+function lifecycleReport(config, models, today) {
+  const byId = new Map(models.map(m => [m.id, m]))
+  return config.map(({ feature, model }) => {
+    const m = byId.get(model)
+    if (!m) return { feature, model, level: 'unknown', days: null, replacement: null }
+    const replacement = m.replacement ?? null
+    if (m.retiresOn) {
+      const days = daysBetween(today, m.retiresOn)
+      return { feature, model, level: days <= 0 ? 'retired' : 'deprecated', days, replacement }
+    }
+    const days = daysBetween(today, m.notBefore)
+    return { feature, model, level: days <= 90 ? 'watch' : 'ok', days, replacement }
+  }).sort((a, b) => ORDER.indexOf(a.level) - ORDER.indexOf(b.level) || a.feature.localeCompare(b.feature))
+}
+
+console.log(lifecycleReport(TASKFLOW, MODELS, '2026-12-03'))
+
+=== t4:14.1
+mode: code
+lang: js
+--- note
+<code>monthlyCost(f, prices)</code> — oylik dollar (30 kun), sentgacha yaxlitlangan; kesh: <code>hitRate</code> ulushi o‘qiladi, qolgani 5m keshga yoziladi; <code>batch</code> — 50%.
+--- prelude
+const PRICES = {
+  'claude-opus-5-5': { in: 4, out: 20, read: 0.2, w5: 5 },
+  'claude-sonnet-5-5': { in: 2, out: 10, read: 0.1, w5: 2.5 },
+  'claude-haiku-5-5': { in: 0.1, out: 0.5, read: 0.01, w5: 0.125 },
+}
+--- starter
+function monthlyCost(f, prices) {
+  // TODO: kesh, chiqish, batch, yaxlitlash
+  const p = prices[f.model]
+  return f.input * p.in / 1e6 * f.perDay * 30
+}
+
+console.log(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES))   // 193.2
+--- tests
+test('kesh bilan chat (Sonnet)', () => {
+  expect(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES)).toBe(193.2)
+})
+test('Batches bilan triage (Haiku)', () => {
+  expect(monthlyCost({ model: 'claude-haiku-5-5', perDay: 20000, input: 800, cached: 0, output: 50, batch: true }, PRICES)).toBe(31.5)
+})
+test('keshsiz (cached, hitRate yo‘q)', () => {
+  expect(monthlyCost({ model: 'claude-opus-5-5', perDay: 100, input: 3000, output: 1000 }, PRICES)).toBe(96)
+})
+test('hitRate 0 — har safar keshga yozish (keshsizdan qimmat)', () => {
+  const base = { model: 'claude-sonnet-5-5', perDay: 1000, input: 200, output: 400 }
+  const w = monthlyCost({ ...base, cached: 6000, hitRate: 0 }, PRICES)
+  const plain = monthlyCost({ ...base, input: 6200 }, PRICES)
+  expect(w).toBe(582)
+  expect(w).toBeGreaterThan(plain)
+})
+test('sentgacha yaxlitlash va noma’lum model', () => {
+  expect(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 7, input: 1234, output: 321 }, PRICES)).toBe(1.19)
+  let err
+  try { monthlyCost({ model: 'claude-sonnet-4-5-20250929', perDay: 1, input: 1, output: 1 }, PRICES) } catch (e) { err = e }
+  expect(err && err.message).toContain('Noma’lum model')
+})
+--- solution
+function monthlyCost(f, prices) {
+  const p = prices[f.model]
+  if (!p) throw new Error('Noma’lum model: ' + f.model)
+  const h = f.hitRate ?? 0
+  let one = (f.input * p.in + (f.cached ?? 0) * (h * p.read + (1 - h) * p.w5) + f.output * p.out) / 1e6
+  if (f.batch) one *= 0.5
+  return Math.round(one * f.perDay * 30 * 100) / 100
+}
+
+console.log(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES))   // 193.2
+
+=== t4:14.2
+mode: code
+lang: js
+--- note
+<code>lintRequest(params)</code> → muammo kodlari (alifbo tartibida, takrorsiz): <code>sampling</code>, <code>budget-thinking</code>, <code>prefill</code>, <code>dynamic-system</code>, <code>no-cache</code>, <code>forced-tool</code>, <code>dated-model</code>, <code>sync-max-tokens</code>.
+--- prelude
+const NO_FORCED = ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-5']
+--- starter
+function lintRequest(p) {
+  const out = []
+  // TODO: 8 ta qoida
+  if ('temperature' in p) out.push('sampling')
+  return out
+}
+
+console.log(lintRequest({
+  model: 'claude-sonnet-4-5-20250929', max_tokens: 1024, temperature: 0.7,
+  system: 'Sen yordamchisan. Hozir: ' + new Date().toISOString(),
+  messages: [{ role: 'user', content: 'JSON ber' }, { role: 'assistant', content: '{' }],
+}))
+--- tests
+const LONG = 'Qoidalar: … '.repeat(150)
+const ok = { model: 'claude-sonnet-5-5', max_tokens: 2048, system: [{ type: 'text', text: LONG, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'Salom' }] }
+test('toza so‘rov — bo‘sh', () => {
+  expect(lintRequest(ok)).toEqual([])
+  expect(lintRequest({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }] })).toEqual([])
+})
+test('eski uslubdagi so‘rov', () => {
+  expect(lintRequest({
+    model: 'claude-sonnet-4-5-20250929', max_tokens: 1024, temperature: 0.7, top_k: 3,
+    thinking: { type: 'enabled', budget_tokens: 2048 }, system: 'Sen yordamchisan. Hozir: 2026-12-03T10:15:00.000Z',
+    messages: [{ role: 'user', content: 'JSON ber' }, { role: 'assistant', content: '{' }],
+  })).toEqual(['budget-thinking', 'dated-model', 'dynamic-system', 'prefill', 'sampling'])
+})
+test('kesh: uzun system, cache_control yo‘q', () => {
+  expect(lintRequest({ ...ok, system: LONG })).toEqual(['no-cache'])
+  expect(lintRequest({ ...ok, system: LONG, cache_control: { type: 'ephemeral' } })).toEqual([])
+  expect(lintRequest({ ...ok, system: [{ type: 'text', text: LONG.slice(0, 1000) }, { type: 'text', text: LONG.slice(1000) }] })).toEqual(['no-cache'])
+  expect(lintRequest({ ...ok, system: 'qisqa' })).toEqual([])
+})
+test('dinamik system — bloklar ichida ham', () => {
+  expect(lintRequest({ ...ok, system: [ok.system[0], { type: 'text', text: 'Vaqt: 2026-12-03T09:00' }] })).toEqual(['dynamic-system'])
+  expect(lintRequest({ ...ok, system: 'Sana: 2026-12-03' })).toEqual([])
+})
+test('majburiy asbob va sinxron max_tokens', () => {
+  const tc = { tools: [{ name: 't', input_schema: { type: 'object' } }], tool_choice: { type: 'any' } }
+  expect(lintRequest({ ...ok, ...tc })).toEqual(['forced-tool'])
+  expect(lintRequest({ ...ok, ...tc, model: 'claude-haiku-5-5' })).toEqual([])
+  expect(lintRequest({ ...ok, tool_choice: { type: 'tool', name: 't' }, model: 'claude-opus-5-5', max_tokens: 32000 })).toEqual(['forced-tool', 'sync-max-tokens'])
+  expect(lintRequest({ ...ok, max_tokens: 32000, stream: true })).toEqual([])
+})
+--- solution
+function lintRequest(p) {
+  const out = new Set()
+  if (['temperature', 'top_p', 'top_k'].some(k => k in p)) out.add('sampling')
+  if (p.thinking?.type === 'enabled') out.add('budget-thinking')
+  if (p.messages?.at(-1)?.role === 'assistant') out.add('prefill')
+  const blocks = typeof p.system === 'string' ? [{ type: 'text', text: p.system }] : (p.system ?? [])
+  const sys = blocks.map(b => b.text ?? '').join('\n')
+  if (/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(sys)) out.add('dynamic-system')
+  if (sys.length > 1536 && !p.cache_control && !blocks.some(b => b.cache_control)) out.add('no-cache')
+  if (['any', 'tool'].includes(p.tool_choice?.type) && NO_FORCED.includes(p.model)) out.add('forced-tool')
+  if (/-\d{8}$/.test(p.model ?? '')) out.add('dated-model')
+  if (!p.stream && p.max_tokens > 21333) out.add('sync-max-tokens')
+  return [...out].sort()
+}
+
+console.log(lintRequest({
+  model: 'claude-sonnet-4-5-20250929', max_tokens: 1024, temperature: 0.7,
+  system: 'Sen yordamchisan. Hozir: ' + new Date().toISOString(),
+  messages: [{ role: 'user', content: 'JSON ber' }, { role: 'assistant', content: '{' }],
+}))

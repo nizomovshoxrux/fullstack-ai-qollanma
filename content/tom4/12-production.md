@@ -182,12 +182,12 @@ Keshni nima buzadi (hujjatga ko‘ra): asbob ta’riflari o‘zgarishi — **ham
 To‘liq mustaqillik qimmat: provayderlar imkoniyatlari (structured output, kesh, thinking, asboblar formati) farq qiladi. Amaliy murosa: biznes kod `AiService` interfeysi (`classifyTicket`, `draftTask`, `answerHelp`) bilan ishlaydi, provayderga xos kod — bitta modulda. Ikkinchi provayder kerak bo‘lsa (zaxira yoki narx), Vercel AI SDK kabi adapter qatlami yordam beradi, lekin har funksiya eval bilan qayta tekshiriladi.
 
 ::: rare
-- **Priority Tier** (`service_tier`) — kafolatlangan sig‘im (Opus 5.5 da yo‘q).
+- **Priority Tier** (`service_tier`) — oldindan kelishilgan, kafolatlangan sig‘im.
 - **`inference_geo`** — ma’lumot qayta ishlanadigan hudud.
 - **Message Batches** natijalari `custom_id` bo‘yicha; 300K chiqish (beta) — katta hujjatlar uchun.
 - **Files API** — bir faylni ko‘p so‘rovda `file_id` bilan.
 - **OpenTelemetry GenAI semantik konventsiyalari** — provayderdan mustaqil atribut nomlari.
-- **Response API kesh qatlamlari** (LiteLLM, Portkey kabi gateway’lar) — markazlashgan limit, kesh, kalitlar.
+- **Cache diagnostics** — `cache_miss_reason`: kesh nega ishlamaganini API o‘zi aytadi.
 :::
 
 ## Muqobillar
