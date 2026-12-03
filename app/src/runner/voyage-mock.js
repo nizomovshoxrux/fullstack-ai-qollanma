@@ -79,7 +79,7 @@
     return out
   }
   function cos(a, b) { var s = 0, na = 0, nb = 0; for (var i = 0; i < a.length; i++) { s += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i] } return s / (Math.sqrt(na * nb) || 1) }
-  function tok(s) { s = String(s || ''); return s ? Math.ceil(s.length / 4) : 0 }
+  function tok(s) { s = String(s || ''); return s ? Math.ceil(s.length / 3) : 0 }
 
   var EMBED = {
     'voyage-4-large': { dims: [256, 512, 1024, 2048], def: 1024, maxTok: 120000 },
@@ -88,9 +88,10 @@
     'voyage-3-large': { dims: [256, 512, 1024, 2048], def: 1024, maxTok: 120000 },
     'voyage-3.5': { dims: [256, 512, 1024, 2048], def: 1024, maxTok: 320000 },
     'voyage-3.5-lite': { dims: [256, 512, 1024, 2048], def: 1024, maxTok: 1000000 },
+    'voyage-code-4': { dims: [256, 512, 1024, 2048], def: 1024, maxTok: 120000 },
     'voyage-code-3': { dims: [256, 512, 1024, 2048], def: 1024, maxTok: 120000 },
   }
-  var RERANK = { 'rerank-2.5': 1, 'rerank-2.5-lite': 1 }
+  var RERANK = { 'rerank-3': 1, 'rerank-3-lite': 1, 'rerank-2.5': 1, 'rerank-2.5-lite': 1 }
 
   class VoyageAIError extends Error {
     constructor(o) {
@@ -140,7 +141,7 @@
       await tick()
       stats.calls++
       req = req || {}
-      if (!RERANK[req.model]) throw err(400, 'Model ' + req.model + ' is not supported for reranking. Supported models: rerank-2.5, rerank-2.5-lite')
+      if (!RERANK[req.model]) throw err(400, 'Model ' + req.model + ' is not supported for reranking. Supported models: rerank-3, rerank-3-lite, rerank-2.5, rerank-2.5-lite')
       if (typeof req.query !== 'string' || !req.query) throw err(400, 'query: Field required')
       if (!Array.isArray(req.documents) || !req.documents.length) throw err(400, 'documents: must be a non-empty list')
       if (req.documents.length > 1000) throw err(400, 'The number of documents cannot exceed 1000')

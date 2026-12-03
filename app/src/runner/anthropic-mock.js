@@ -4,17 +4,18 @@
      llm.queue(reply1, reply2, …)       — navbatdagi javoblar (handler’dan oldin)
      llm.fail(429, { times: 2, retryAfter: 1 })  — keyingi HTTP urinishlar xato bilan
      llm.requests, llm.calls, llm.last, llm.sleeps, llm.reset(), llm.tok(s)
-   Tokenlar: taxminan ceil(belgilar / 4). Prompt-kesh: prefiks xeshi, TTL Date.now() bo‘yicha.
+   Tokenlar: taxminan ceil(belgilar / 3). Prompt-kesh: prefiks xeshi, TTL Date.now() bo‘yicha.
    API versiyasi 2026-10-21: temperature/top_p/top_k → 400. */
 (function () {
+  // gen5 — Claude 5 oilasi: adaptive thinking standart yoqilgan, `enabled` (budget_tokens) → 400
   var MODELS = {
-    'claude-fable-5-2': { in: 8, out: 40, w5: 10, w1: 16, read: 0.2, effort: 'high', always: true, noForced: true },
-    'claude-opus-5-5': { in: 4, out: 20, w5: 5, w1: 8, read: 0.2, effort: 'medium', always: true, noForced: true, noPrefill: true },
-    'claude-sonnet-5-5': { in: 2, out: 10, w5: 2.5, w1: 4, read: 0.1, effort: 'high', adaptive: true, noDisable: true },
-    'claude-haiku-5-5': { in: 0.1, out: 0.5, w5: 0.125, w1: 0.2, read: 0.01, effort: 'medium', adaptive: true },
-    'claude-opus-5': { in: 5, out: 25, w5: 6.25, w1: 10, read: 0.5, effort: 'high' },
-    'claude-sonnet-5': { in: 2, out: 10, w5: 2.5, w1: 4, read: 0.2, effort: 'high', minCache: 1024 },
-    'claude-haiku-4-5': { in: 1, out: 5, w5: 1.25, w1: 2, read: 0.1, minCache: 4096 },
+    'claude-fable-5-2': { in: 8, out: 40, w5: 10, w1: 16, read: 0.2, effort: 'high', gen5: true, noDisable: true, noForced: true },
+    'claude-opus-5-5': { in: 4, out: 20, w5: 5, w1: 8, read: 0.2, effort: 'medium', gen5: true, noDisable: true, noForced: true },
+    'claude-sonnet-5-5': { in: 2, out: 10, w5: 2.5, w1: 4, read: 0.1, effort: 'high', gen5: true, noDisable: true, noForced: true, betweenTools: true },
+    'claude-haiku-5-5': { in: 0.1, out: 0.5, w5: 0.125, w1: 0.2, read: 0.01, effort: 'medium', gen5: true, disableHigh: true },
+    'claude-opus-5': { in: 5, out: 25, w5: 6.25, w1: 10, read: 0.5, effort: 'high', gen5: true, disableHigh: true },
+    'claude-sonnet-5': { in: 2, out: 10, w5: 2.5, w1: 4, read: 0.2, effort: 'high', gen5: true, minCache: 1024 },
+    'claude-haiku-4-5': { in: 1, out: 5, w5: 1.25, w1: 2, read: 0.1, minCache: 4096, noAdaptive: true, prefill: true },
   }
   var MAX_OUT = 128000
   var KNOWN = ['model', 'max_tokens', 'messages', 'system', 'tools', 'tool_choice', 'thinking', 'output_config', 'stop_sequences',
@@ -29,7 +30,7 @@
   }
   S = fresh()
 
-  function tok(s) { s = s == null ? '' : String(s); return s ? Math.ceil(s.length / 4) : 0 }
+  function tok(s) { s = s == null ? '' : String(s); return s ? Math.ceil(s.length / 3) : 0 }
   function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)) }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
   function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n }
@@ -50,6 +51,9 @@
       this.requestID = headers && headers.get ? headers.get('request-id') : undefined
       this.apiMessage = body.error ? body.error.message : null
       this.type = body.error ? body.error.type : null
+      var ec = body.error && body.error.details && body.error.details.error_code
+      this.errorCode = typeof ec === 'string' ? ec : null
+      this.details = (body.error && body.error.details) || null
     }
   }
   class APIUserAbortError extends APIError { constructor(o) { super(undefined, undefined, (o && o.message) || 'Request was aborted.', undefined) } }
@@ -91,6 +95,7 @@
     if (extra.shouldRetry != null) h['x-should-retry'] = String(extra.shouldRetry)
     var type = extra.type || TYPE_BY_STATUS[status] || (status >= 500 ? 'api_error' : 'invalid_request_error')
     var body = { type: 'error', error: { type: type, message: message || MSG_BY_STATUS[status] || 'Error' }, request_id: rid }
+    if (extra.errorCode) body.error.details = { error_code: extra.errorCode }
     return APIError.generate(status, body, undefined, new Headers(h))
   }
   function bad(msg) { return apiErr(400, msg) }
@@ -145,11 +150,19 @@
       if (tc.type === 'tool' && !names[tc.name]) throw bad('tool_choice.name: Tool \'' + tc.name + '\' not found in tools')
     }
     var th = p.thinking
+    var eff = (p.output_config || {}).effort
+    var hi = eff === 'xhigh' || eff === 'max'
+    var useCtl = ' Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.'
     if (th) {
       if (['adaptive', 'enabled', 'disabled', 'between_tools'].indexOf(th.type) < 0) throw bad('thinking.type: Input should be \'adaptive\', \'enabled\', \'disabled\' or \'between_tools\'')
-      if (M.always && (th.type === 'disabled' || th.type === 'enabled')) throw bad('"thinking.type.' + th.type + '" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.')
-      if (M.noDisable && th.type === 'disabled') throw bad('"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.')
-      if (th.type === 'between_tools' && ['xhigh', 'max'].indexOf((p.output_config || {}).effort) >= 0) throw bad('thinking.type "between_tools" works only with effort "high" or below.')
+      if (th.type === 'enabled' && M.gen5) throw bad('"thinking.type.enabled" is not supported for this model.' + useCtl)
+      if (th.type === 'adaptive' && M.noAdaptive) throw bad('"thinking.type.adaptive" is not supported for this model. Use "thinking.type.enabled" with "budget_tokens".')
+      if (th.type === 'disabled' && M.noDisable) throw bad('"thinking.type.disabled" is not supported for this model.' + useCtl)
+      if (th.type === 'disabled' && M.disableHigh && hi) throw bad('"thinking.type.disabled" is supported only with effort "high" or below.')
+      if (th.type === 'between_tools' && !M.betweenTools) throw bad('"thinking.type.between_tools" is not supported for this model.')
+      if (th.type === 'between_tools' && hi) throw bad('"thinking.type.between_tools" is supported only with effort "high" or below.')
+      if (th.display != null && (th.type === 'disabled' || th.type === 'between_tools')) throw bad('thinking.display: not allowed when thinking.type is "' + th.type + '"')
+      if (th.display != null && ['summarized', 'omitted'].indexOf(th.display) < 0) throw bad('thinking.display: Input should be \'summarized\' or \'omitted\'')
       if (th.type === 'enabled') {
         if (!(th.budget_tokens >= 1024)) throw bad('thinking.enabled.budget_tokens: Input should be greater than or equal to 1024')
         if (th.budget_tokens >= p.max_tokens) throw bad('`max_tokens` must be greater than `thinking.budget_tokens`.')
@@ -201,7 +214,7 @@
     })
     if (hasToolBlocks && !tools.length) throw bad('Requests which include `tool_use` or `tool_result` blocks must define tools.')
     var last = p.messages[p.messages.length - 1]
-    if (last.role === 'assistant' && M.noPrefill) throw bad('Prefilling assistant messages is not supported for this model. The conversation must end with a user message.')
+    if (last.role === 'assistant' && !M.prefill) throw bad('This model does not support assistant message prefill. The conversation must end with a user message.')
     return M
   }
 
@@ -317,7 +330,8 @@
     var th = p.thinking || {}
     var oc = p.output_config || {}
     var effort = oc.effort || M.effort || 'high'
-    var thinkingOn = r.thinking !== false && (M.always || th.type === 'adaptive' || th.type === 'enabled' || (M.adaptive && th.type !== 'disabled' && th.type !== 'between_tools'))
+    var forced = p.tool_choice && (p.tool_choice.type === 'any' || p.tool_choice.type === 'tool')
+    var thinkingOn = r.thinking !== false && !forced && (th.type ? th.type === 'adaptive' || th.type === 'enabled' : !!M.gen5)
     var display = th.display || 'omitted'
     var content = [], stop = 'end_turn', stopSeq = null, stopDetails = null
     var thinkTok = 0

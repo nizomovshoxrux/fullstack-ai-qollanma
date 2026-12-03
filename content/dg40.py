@@ -1,0 +1,158 @@
+"""4-tom diagrammalari: AI Engineering."""
+from diagrams import dg, svg, T, B, A, P, L, R, C
+
+
+@dg
+def llm_loop():
+    o = [T(0, 14, "Avtoregressiv generatsiya: har qadamda bitta token", "d-h", 12, 700)]
+    toks = ["Vazifa", "ni", " ertaga", " soat", " 10", " gacha"]
+    x = 0
+    for i, t in enumerate(toks):
+        w = 16 + len(t) * 7.2
+        o.append(B(x, 28, w, 26, "bw" if i < 5 else "bt", t.replace(" ", "·"), [], ts=11, a="middle", mono=True, tw=600))
+        x += w + 4
+    o.append(T(680, 14, "kontekst: prompt + shu paytgacha yozilgan tokenlar", "d-m", 10, a="end"))
+    o.append(A(150, 58, 150, 84, "m"))
+    o.append(B(60, 86, 180, 46, "bB", "Model (transformer)", ["butun kontekstga qaraydi"], ts=12, ss=9.8, a="middle"))
+    o.append(A(240, 109, 284, 109, "m"))
+    # distribution
+    o.append(T(290, 80, "Keyingi token ehtimollari", "d-h", 11, 700))
+    probs = [("·tugat", 0.46), ("·yubor", 0.21), ("·bajar", 0.14), ("·Malika", 0.06), ("…", 0.13)]
+    for i, (t, pr) in enumerate(probs):
+        y = 90 + i * 17
+        o.append(T(290, y + 11, t, "d-t", 10, 600, mono=True))
+        o.append(R(360, y + 2, 200 * pr, 11, "bT" if i == 0 else "bt", 2))
+        o.append(T(366 + 200 * pr, y + 11, f"{pr:.2f}", "d-m", 9.4))
+    o.append(A(560, 99, 600, 99, "t"))
+    o.append(B(604, 84, 76, 30, "bt", "tanlash", [], ts=11, a="middle"))
+    o.append(P(f"M642,84 C 642,44 560,41 {x + 4},41", "t", dash=True))
+    o.append(T(x + 12, 66, "kontekst oxiriga qo‘shiladi", "d-tt", 10, 600))
+    o.append(T(0, 192, "Sikl to‘xtaguncha takrorlanadi: model “tugadi” desa (end_turn), stop_sequence uchrasa yoki max_tokens ga yetsa.", "d-tt", 10.4, 600))
+    o.append(R(0, 204, 680, 58, "z"))
+    o.append(T(12, 225, "Model “bilmaydi” — ehtimoliy davom ettiradi: ishonchli ohangdagi noto‘g‘ri matn (gallyutsinatsiya) shu yerdan.", "d-t", 10.6, 600))
+    o.append(T(12, 244, "Chiqish tokenlari ketma-ket yaratiladi — shuning uchun ular kirishdan qimmat va sekin; oqim (streaming) shu sababli kerak.", "d-m", 10.2))
+    return svg(680, 266, "".join(o), "LLM keyingi tokenni ehtimollar asosida tanlab, matnni bittalab yaratadi")
+
+
+@dg
+def context_budget():
+    o = [T(0, 14, "Bitta so‘rovning kontekst oynasi (1M token)", "d-h", 12, 700)]
+    parts = [("tools", 52, "bn", "ta’riflar"), ("system", 64, "bB", "qoidalar"), ("hujjatlar", 120, "bT", "RAG, fayllar"),
+             ("tarix", 112, "bw", "oldingi xabarlar"), ("savol", 52, "bC", "user"), ("thinking", 70, "ba", "o‘ylash"), ("javob", 70, "bt", "matn")]
+    x = 0
+    for name, w, k, sub in parts:
+        o.append(B(x, 26, w - 2, 44, k, name, [sub], ts=11, ss=9, a="middle"))
+        x += w
+    o.append(L(0, 80, 398, 80, "b"))
+    o.append(L(400, 80, 538, 80, "c"))
+    o.append(T(0, 96, "kirish (input_tokens + kesh)", "d-tb", 10.4, 700))
+    o.append(T(404, 96, "chiqish (output_tokens)", "d-ta", 10.4, 700))
+    o.append(R(548, 26, 132, 44, "z", 6))
+    o.append(T(614, 44, "bo‘sh joy", "d-m", 10, 600, a="middle"))
+    o.append(T(614, 60, "(jami 1M gacha)", "d-m", 9.4, a="middle"))
+    rows = [
+        ("Tartib", "statik qism oldinda (tools → system → hujjatlar) — prompt kesh shuni qayta ishlatadi"),
+        ("Holatsizlik", "har so‘rovda butun tarix qayta yuboriladi: 20-xabarda 1–19 ham to‘lanadi"),
+        ("Chiqish", "thinking ham chiqish tokeni: max_tokens = thinking + javob uchun joy"),
+        ("Chegara", "oyna to‘lsa — stop_reason: model_context_window_exceeded"),
+    ]
+    for i, (a, b) in enumerate(rows):
+        y = 124 + i * 22
+        o.append(T(0, y, a, "d-h", 10.6, 700))
+        o.append(T(92, y, b, "d-t", 10.6))
+    return svg(680, 210, "".join(o), "Kontekst oynasi qanday to‘ladi")
+
+
+@dg
+def api_proxy():
+    o = [T(0, 14, "So‘rov yo‘li", "d-h", 12, 700)]
+    o.append(B(0, 40, 130, 70, "bw", "Brauzer (Vue)", ["kalit yo‘q", "fetch /api/ai/…"], ts=12, ss=9.6, a="middle"))
+    o.append(A(130, 64, 196, 64, "b"))
+    o.append(T(136, 58, "JWT", "d-tb", 9.6, 700, mono=True))
+    o.append(A(196, 88, 130, 88, "t", dash=True))
+    o.append(T(140, 104, "SSE oqim", "d-tt", 9.6, 600))
+    o.append(R(198, 22, 270, 132, "zb", 10))
+    o.append(T(210, 40, "TaskFlow API (NestJS)", "d-h", 12, 700))
+    steps = [("1", "auth, ruxsat, limit (foydalanuvchi)"), ("2", "prompt + kontekst yig‘ish"), ("3", "AiService → SDK"), ("4", "javobni tekshirish, log, xarajat")]
+    for i, (n, t) in enumerate(steps):
+        y = 58 + i * 23
+        o.append(C(220, y, 8, "bB", n, size=9.5))
+        o.append(T(234, y + 4, t, "d-t", 10.4, 600))
+    o.append(A(468, 64, 540, 64, "b"))
+    o.append(T(474, 58, "x-api-key", "d-tb", 9.6, 700, mono=True))
+    o.append(A(540, 88, 468, 88, "t", dash=True))
+    o.append(T(474, 104, "javob, SSE", "d-tt", 9.6, 600))
+    o.append(B(542, 40, 138, 70, "bT", "Claude API", ["api.anthropic.com", "/v1/messages"], ts=12, ss=9.6, a="middle"))
+    o.append(B(240, 170, 190, 40, "bw", "PostgreSQL", ["suhbatlar, usage, audit"], ts=11, ss=9.4, a="middle"))
+    o.append(A(335, 154, 335, 168, "m"))
+    o.append(B(452, 170, 150, 40, "bw", "Redis / navbat", ["limitlar, uzun ishlar"], ts=11, ss=9.4, a="middle"))
+    o.append(P("M440,154 C 460,160 500,160 520,168", "m"))
+    o.append(R(0, 224, 680, 54, "z"))
+    o.append(T(12, 245, "Kalit faqat serverda (muhit o‘zgaruvchisi). Brauzerga tushgan kalitni har kim DevTools’da ko‘radi va hisobingizdan ishlatadi.", "d-t", 10.6, 600))
+    o.append(T(12, 264, "Backend — nazorat nuqtasi: kim, qancha, qaysi model, qaysi prompt versiyasi; foydalanuvchi limitlari va audit shu yerda.", "d-m", 10.2))
+    return svg(680, 282, "".join(o), "Brauzer → TaskFlow API → Claude API: kalit va nazorat backend’da")
+
+
+@dg
+def stream_events():
+    o = [T(0, 14, "messages.stream(): SSE hodisalari ketma-ketligi", "d-h", 12, 700)]
+    ev = [("message_start", "id, model, usage.input_tokens", "bB"),
+          ("content_block_start [0]", "thinking", "ba"),
+          ("content_block_delta", "signature_delta", "ba"),
+          ("content_block_stop [0]", "", "ba"),
+          ("content_block_start [1]", "text", "bT"),
+          ("content_block_delta × N", "text_delta: “Ertaga”, “ soat 10”…", "bt"),
+          ("content_block_stop [1]", "", "bT"),
+          ("message_delta", "stop_reason, usage.output_tokens", "bB"),
+          ("message_stop", "", "bB")]
+    for i, (n, s, k) in enumerate(ev):
+        y = 26 + i * 25
+        o.append(B(0, y, 186, 21, k, n, [], ts=10, a="start", mono=True, tw=600))
+        if s:
+            o.append(T(194, y + 14.5, s, "d-m", 9.8, mono=s.startswith(("id", "thinking", "signature", "text", "stop"))))
+    x0 = 430
+    o.append(T(x0, 36, "SDK yordamchisi qo‘shimcha beradi:", "d-h", 11, 700))
+    helpers = [("on('text', (delta, snapshot))", "har matn bo‘lagi"), ("on('inputJson', …)", "tool kirishi bo‘lak-bo‘lak"),
+               ("on('contentBlock', b)", "blok tugadi"), ("await finalMessage()", "to‘liq Message"),
+               ("abort()", "foydalanuvchi to‘xtatdi")]
+    for i, (a, b) in enumerate(helpers):
+        y = 58 + i * 34
+        o.append(T(x0, y, a, "d-tb", 10, 700, mono=True))
+        o.append(T(x0, y + 15, b, "d-m", 9.8))
+    o.append(R(0, 256, 680, 40, "z"))
+    o.append(T(12, 280, "Oqim o‘rtasida xato bo‘lishi mumkin (error hodisasi, masalan overloaded_error) — SDK uni avtomatik qayta urinmaydi.", "d-tc", 10.4, 600))
+    return svg(680, 300, "".join(o), "Oqimli javobning hodisalari va SDK yordamchilari")
+
+
+@dg
+def prompt_anatomy():
+    o = [T(0, 14, "Prompt qismlari — statikdan dinamikka (oxirgi uchtasi messages ichida)", "d-h", 12, 700)]
+    # left column: request structure
+    rows = [
+        ("system", "bB", ["Rol: “Sen TaskFlow yordam xizmati operatorisan”", "Kontekst: mahsulot, foydalanuvchilar, til", "Qoidalar va sabablari", "Chiqish formati"]),
+        ("tools", "bn", ["asbob ta’riflari (5-bob)"]),
+        ("misollar", "bw", ["3–5 ta misol: <example> teglar yoki user/assistant juftlari"]),
+        ("hujjatlar", "bT", ["<documents><document index=\"1\">…", "uzun matnlar — yuqorida"]),
+        ("vazifa", "bC", ["<ticket>{{foydalanuvchi matni}}</ticket>", "savol va ko‘rsatma — eng oxirida"]),
+    ]
+    y = 26
+    for name, k, lines in rows:
+        h = 20 + 15 * len(lines)
+        o.append(R(0, y, 400, h, "z", 6))
+        o.append(B(0, y, 120, h, k, name, [], ts=10.4, a="middle", mono=True, tw=700))
+        for i, ln in enumerate(lines):
+            o.append(T(130, y + 17 + i * 15, ln, "d-t", 10.2, 500, mono=ln.startswith("<")))
+        y += h + 6
+    # right: arrows/labels
+    o.append(L(420, 30, 420, y - 6, "g"))
+    o.append(T(432, 44, "o‘zgarmaydi", "d-tb", 10.6, 700))
+    o.append(T(432, 60, "→ prompt keshga", "d-m", 10))
+    o.append(T(432, 74, "  (12-bob)", "d-m", 10))
+    o.append(T(432, y - 70, "har so‘rovda yangi", "d-tc", 10.6, 700))
+    o.append(T(432, y - 54, "→ escaping, chegaralar", "d-m", 10))
+    o.append(T(432, y - 40, "  (foydalanuvchi matni —", "d-m", 10))
+    o.append(T(432, y - 26, "  ma’lumot, buyruq emas)", "d-m", 10))
+    o.append(A(426, 96, 426, y - 92, "m"))
+    o.append(R(0, y + 2, 680, 40, "z"))
+    o.append(T(12, y + 26, "Model bajaradigan ishni hamkasbingizga shu matnning o‘zini berib tushuntirib ko‘ring: u adashsa, model ham adashadi.", "d-t", 10.6, 600))
+    return svg(680, y + 46, "".join(o), "Prompt qismlari: system, tools, misollar, hujjatlar, vazifa")
