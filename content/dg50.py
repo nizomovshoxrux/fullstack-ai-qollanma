@@ -544,3 +544,40 @@ def sdk_arch():
     o.append(T(12, 256, "Xabarlar: system/init → assistant (tool_use) → user (tool_result) → … → result (subtype, cost, turns).", "d-tt", 9.6, 700))
     o.append(T(12, 272, "canUseTool va hook’lar — siklning ichiga sizning kodingiz qo‘ng‘iroqlari (callback).", "d-m", 9.6))
     return svg(680, 286, "".join(o), "Agent SDK arxitekturasi")
+
+
+@dg
+def cc_timeline():
+    X0, MW = 96, 25.4
+    def x(m, d=15):  # m: 0 = 2025-fevral
+        return X0 + (m + (d - 1) / 30) * MW
+    o = [T(0, 14, "Claude Code: 2025-fevral → 2026-dekabr", "d-h", 12, 700)]
+    months = ["f", "m", "a", "m", "i", "i", "a", "s", "o", "n", "d", "y", "f", "m", "a", "m", "i", "i", "a", "s", "o", "n", "d"]
+    for i, mo in enumerate(months):
+        o.append(T(x(i), 32, mo, "d-m", 8.6, 600, a="middle"))
+        o.append(L(x(i, 1), 36, x(i, 1), 330, "g", dash=True))
+    o.append(T(x(0, 1) + 2, 46, "2025", "d-m", 8.6, 700))
+    o.append(T(x(11, 1) + 2, 46, "2026", "d-m", 8.6, 700))
+    lanes = [("Modellar", "zb", 52, 54), ("Claude Code", "zt", 112, 54), ("Kengaytmalar", "za", 172, 54), ("Xavfsizlik", "zc", 232, 46), ("CI · review", "z", 284, 46)]
+    for name, k, y, h in lanes:
+        o.append(R(0, y, 680, h, k, 6))
+        o.append(T(8, y + h / 2 + 4, name, "d-t", 10, 700))
+    def ev(m, y, k, label, pos, d=15):
+        cx = x(m, d)
+        o.append(C(cx, y, 4, k))
+        o.append(T(cx, {-1: y - 8, 1: y + 15, 2: y + 26}[pos], label, "d-t", 8.4, 600, a="middle"))
+    for m, lab, pos in [(0, "3.7 Sonnet", -1), (3, "Claude 4", 1), (7, "Sonnet 4.5", -1), (9, "Opus 4.5", 1),
+                        (12, "Opus 4.6", -1), (16, "Fable 5", 1), (17, "Opus 5", -1), (19, "5.5 oilasi", 1), (21, "Fable 5.2", -1)]:
+        ev(m, 80, "bB", lab, pos)
+    for m, lab, pos in [(0, "preview", -1), (3, "GA", 1), (7, "2.0", -1), (8, "bulut", 1), (10, "Slack", -1),
+                        (14, "routines", 1), (15, "agent view", -1), (21, "2.1.336", 1)]:
+        ev(m, 140, "bT", lab, pos)
+    for m, lab, pos in [(4, "hook’lar", -1), (5, "subagent", 1), (8, "plugin+skill", -1), (10, "standart", 1),
+                        (12, "xotira", -1), (19, "AGENTS.md", -1), (19, "plugin eval", 1)]:
+        ev(m, 200, "bn", lab, pos)
+    for m, lab, pos in [(8, "sandbox", -1), (13, "auto preview", 1), (17, "auto GA", -1), (19, "auto standart", 1), (20, "-p Manual", -1)]:
+        ev(m, 257, "bC", lab, pos)
+    for m, lab, pos in [(3, "GitHub Actions", 1), (7, "Agent SDK", -1), (20, "Code Review GA", 1)]:
+        ev(m, 309, "bT", lab, pos)
+    o.append(T(0, 350, "Manba: rasmiy changelog va hujjatlar; oylar taxminiy o‘rta nuqtada.", "d-m", 9.2))
+    return svg(680, 356, "".join(o), "Claude Code xronologiyasi")

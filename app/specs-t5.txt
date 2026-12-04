@@ -3567,3 +3567,198 @@ async function runBatch(items, runOne, { concurrency = 2, maxCostUsd = Infinity,
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 console.log(await runBatch(['a.ts', 'b.ts', 'c.ts'], async f => { await sleep(5); return { ok: f !== 'b.ts', cost: 0.12 } }))
+
+=== t5:14.1
+mode: code
+lang: js
+--- note
+<code>migrateSettings(settings, { scope, claudeignore })</code> — eski ruxsat sintaksisi, loyiha faylidagi <code>defaultMode</code> va <code>.claudeignore</code>.
+--- starter
+function migrateSettings(settings, { scope, claudeignore = '' } = {}) {
+  // TODO: Bash(x:*) → Bash(x *); defaultMode; .claudeignore → Read deny
+  return { settings, warnings: [] }
+}
+
+console.log(migrateSettings({ permissions: { allow: ['Bash(npm run:*)'], defaultMode: 'auto' } }, { scope: 'project', claudeignore: '.env\nsecrets/**' }))
+--- tests
+test('Bash(x:*) → Bash(x *), faqat oxirida', () => {
+  const r = migrateSettings({ permissions: { allow: ['Bash(npm run:*)', 'Bash(git:* push)', 'Read'], deny: ['Bash(rm:*)'] } }, { scope: 'user' })
+  expect(r.settings.permissions.allow).toEqual(['Bash(npm run *)', 'Bash(git:* push)', 'Read'])
+  expect(r.settings.permissions.deny).toEqual(['Bash(rm *)'])
+  expect(r.warnings).toEqual([])
+})
+test('defaultMode loyiha faylida', () => {
+  const r = migrateSettings({ permissions: { defaultMode: 'auto' } }, { scope: 'project' })
+  expect('defaultMode' in r.settings.permissions).toBe(false)
+  expect(r.warnings).toEqual(['defaultMode "auto" loyiha faylida ishlamaydi'])
+  expect(migrateSettings({ permissions: { defaultMode: 'auto' } }, { scope: 'user' }).settings.permissions.defaultMode).toBe('auto')
+  expect(migrateSettings({ permissions: { defaultMode: 'acceptEdits' } }, { scope: 'project' }).settings.permissions.defaultMode).toBe('acceptEdits')
+})
+test('.claudeignore', () => {
+  const r = migrateSettings({ permissions: { deny: ['Read(./.env)'] } }, { scope: 'project', claudeignore: '# sirlar\n.env\n\n./secrets/**\n*.pem\n' })
+  expect(r.settings.permissions.deny).toEqual(['Read(./.env)', 'Read(./secrets/**)', 'Read(./*.pem)'])
+  expect(r.warnings).toEqual(['.claudeignore → Read deny qoidalari'])
+  const r2 = migrateSettings({}, { scope: 'user', claudeignore: 'dist' })
+  expect(r2.settings.permissions.deny).toEqual(['Read(./dist)'])
+})
+test('kirish o‘zgarmaydi', () => {
+  const s = { permissions: { allow: ['Bash(ls:*)'], defaultMode: 'bypassPermissions' } }
+  const c = JSON.parse(JSON.stringify(s))
+  migrateSettings(s, { scope: 'project', claudeignore: '.env' })
+  expect(s).toEqual(c)
+})
+--- solution
+function migrateSettings(settings, { scope, claudeignore = '' } = {}) {
+  const s = JSON.parse(JSON.stringify(settings))
+  const warnings = []
+  const p = s.permissions || (s.permissions = {})
+  for (const k of ['allow', 'ask', 'deny']) if (p[k]) p[k] = p[k].map(r => r.replace(/^Bash\((.*):\*\)$/s, 'Bash($1 *)'))
+  if (scope === 'project' && ['auto', 'bypassPermissions'].includes(p.defaultMode)) {
+    warnings.push(`defaultMode "${p.defaultMode}" loyiha faylida ishlamaydi`)
+    delete p.defaultMode
+  }
+  const lines = claudeignore.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  if (lines.length) {
+    p.deny = p.deny || []
+    for (const l of lines) {
+      const r = `Read(${l.startsWith('./') ? l : './' + l})`
+      if (!p.deny.includes(r)) p.deny.push(r)
+    }
+    warnings.push('.claudeignore → Read deny qoidalari')
+  }
+  return { settings: s, warnings }
+}
+
+console.log(migrateSettings({ permissions: { allow: ['Bash(npm run:*)'], defaultMode: 'auto' } }, { scope: 'project', claudeignore: '.env\nsecrets/**' }))
+
+=== t5:14.2
+mode: code
+lang: js
+--- note
+<code>migrateWorkflow(wf)</code> — <code>claude-code-action@beta</code> qadamlarini <code>@v1</code> formatiga o‘tkazish.
+--- starter
+function migrateWorkflow(wf) {
+  // TODO: @beta → @v1, mode, direct_prompt → prompt, claude_args
+  return JSON.parse(JSON.stringify(wf).replaceAll('@beta', '@v1'))
+}
+
+const WF = { jobs: { claude: { steps: [{ uses: 'actions/checkout@v6' }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'Review', max_turns: 10, model: 'claude-sonnet-5-5' } }] } } }
+console.log(JSON.stringify(migrateWorkflow(WF), null, 1))
+--- tests
+const WF = {
+  name: 'Claude',
+  jobs: {
+    claude: { steps: [
+      { uses: 'actions/checkout@v6' },
+      { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'PR’ni review qil', max_turns: 10, model: 'claude-sonnet-5-5', allowed_tools: 'Read,Grep', custom_instructions: 'Qisqa yoz', anthropic_api_key: '${{ secrets.ANTHROPIC_API_KEY }}' } },
+    ] },
+    other: { steps: [{ uses: 'anthropics/claude-code-action@v1', with: { prompt: 'x', max_turns: 3 } }] },
+  },
+}
+test('to‘liq o‘tkazish', () => {
+  const r = migrateWorkflow(WF)
+  expect(r.jobs.claude.steps[1]).toEqual({
+    uses: 'anthropics/claude-code-action@v1',
+    with: { prompt: 'PR’ni review qil', anthropic_api_key: '${{ secrets.ANTHROPIC_API_KEY }}', claude_args: '--model claude-sonnet-5-5 --max-turns 10 --allowedTools "Read,Grep" --append-system-prompt "Qisqa yoz"' },
+  })
+  expect(r.jobs.claude.steps[0]).toEqual({ uses: 'actions/checkout@v6' })
+  expect(r.jobs.other).toEqual(WF.jobs.other)
+})
+test('mavjud claude_args, argumentsiz qadam', () => {
+  const r = migrateWorkflow({ jobs: { a: { steps: [{ uses: 'anthropics/claude-code-action@beta', with: { claude_args: '--debug', max_turns: 5 } }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'tag' } }, { uses: 'anthropics/claude-code-action@beta' }] } } })
+  expect(r.jobs.a.steps[0].with).toEqual({ claude_args: '--debug --max-turns 5' })
+  expect(r.jobs.a.steps[1].with).toEqual({})
+  expect(r.jobs.a.steps[2]).toEqual({ uses: 'anthropics/claude-code-action@v1', with: {} })
+})
+test('kirish o‘zgarmaydi', () => {
+  const c = JSON.parse(JSON.stringify(WF))
+  migrateWorkflow(WF)
+  expect(WF).toEqual(c)
+})
+--- solution
+function migrateWorkflow(wf) {
+  const out = JSON.parse(JSON.stringify(wf))
+  for (const job of Object.values(out.jobs || {})) for (const st of job.steps || []) {
+    if (st.uses !== 'anthropics/claude-code-action@beta') continue
+    st.uses = 'anthropics/claude-code-action@v1'
+    const w = st.with || (st.with = {})
+    delete w.mode
+    if ('direct_prompt' in w) { w.prompt = w.direct_prompt; delete w.direct_prompt }
+    const parts = []
+    if (w.model != null) parts.push(`--model ${w.model}`)
+    if (w.max_turns != null) parts.push(`--max-turns ${w.max_turns}`)
+    if (w.allowed_tools != null) parts.push(`--allowedTools "${w.allowed_tools}"`)
+    if (w.custom_instructions != null) parts.push(`--append-system-prompt "${w.custom_instructions}"`)
+    for (const k of ['model', 'max_turns', 'allowed_tools', 'custom_instructions']) delete w[k]
+    if (parts.length) w.claude_args = [w.claude_args, ...parts].filter(Boolean).join(' ')
+  }
+  return out
+}
+
+const WF = { jobs: { claude: { steps: [{ uses: 'actions/checkout@v6' }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'Review', max_turns: 10, model: 'claude-sonnet-5-5' } }] } } }
+console.log(JSON.stringify(migrateWorkflow(WF), null, 1))
+
+=== t5:14.3
+mode: code
+lang: js
+--- note
+<code>satisfies(version, range)</code> — plugin <code>engines.claude-code</code> kabi semver diapazonlari.
+--- starter
+function satisfies(version, range) {
+  // TODO: ||, bo‘sh joy (AND), >= > <= < =, ^, ~, *
+  return version >= range.replace(/^>=/, '')
+}
+
+console.log(satisfies('2.1.336', '>=2.1.40'), satisfies('2.1.336', '^2.1.300'))
+--- tests
+test('taqqoslash operatorlari va son sifatida', () => {
+  expect(satisfies('2.1.336', '>=2.1.40')).toBe(true)
+  expect(satisfies('2.1.336', '>=2.1.400')).toBe(false)
+  expect(satisfies('2.1.336', '<2.1.336')).toBe(false)
+  expect(satisfies('2.1.336', '<=2.1.336')).toBe(true)
+  expect(satisfies('2.1.336', '>2.1.335')).toBe(true)
+  expect(satisfies('2.1.336', '2.1.336')).toBe(true)
+  expect(satisfies('2.1.336', '=2.1.33')).toBe(false)
+  expect(satisfies('10.0.0', '>=9.0.0')).toBe(true)
+})
+test('AND va OR', () => {
+  expect(satisfies('2.1.336', '>=2.1.323 <2.2.0')).toBe(true)
+  expect(satisfies('2.2.0', '>=2.1.323 <2.2.0')).toBe(false)
+  expect(satisfies('1.9.0', '<1.0.0 || >=1.5.0 <2.0.0')).toBe(true)
+  expect(satisfies('1.2.0', '<1.0.0 || >=1.5.0 <2.0.0')).toBe(false)
+  expect(satisfies('3.0.0', '*')).toBe(true)
+})
+test('^ va ~', () => {
+  expect(satisfies('2.9.1', '^2.1.300')).toBe(true)
+  expect(satisfies('3.0.0', '^2.1.300')).toBe(false)
+  expect(satisfies('2.1.299', '^2.1.300')).toBe(false)
+  expect(satisfies('0.3.9', '^0.3.1')).toBe(true)
+  expect(satisfies('0.4.0', '^0.3.1')).toBe(false)
+  expect(satisfies('2.1.999', '~2.1.300')).toBe(true)
+  expect(satisfies('2.2.0', '~2.1.300')).toBe(false)
+  expect(satisfies('2.1.0', 'abc')).toBe(false)
+})
+--- solution
+const parse = v => v.split('.').map(Number)
+const cmp = (a, b) => { const x = parse(a), y = parse(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0 }
+
+function test1(v, c) {
+  if (c === '*' || c === '') return true
+  let m
+  if ((m = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(c))) {
+    const [M, mi] = [+m[1], +m[2]]
+    const hi = M > 0 ? `${M + 1}.0.0` : `0.${mi + 1}.0`
+    return cmp(v, c.slice(1)) >= 0 && cmp(v, hi) < 0
+  }
+  if ((m = /^~(\d+)\.(\d+)\.(\d+)$/.exec(c))) return cmp(v, c.slice(1)) >= 0 && cmp(v, `${m[1]}.${+m[2] + 1}.0`) < 0
+  m = /^(>=|<=|>|<|=)?(\d+\.\d+\.\d+)$/.exec(c)
+  if (!m) return false
+  const d = cmp(v, m[2])
+  return { '>=': d >= 0, '<=': d <= 0, '>': d > 0, '<': d < 0, '=': d === 0, undefined: d === 0 }[m[1]]
+}
+
+function satisfies(version, range) {
+  return range.split('||').some(alt => alt.trim().split(/\s+/).every(c => test1(version, c)))
+}
+
+console.log(satisfies('2.1.336', '>=2.1.40'), satisfies('2.1.336', '^2.1.300'))
