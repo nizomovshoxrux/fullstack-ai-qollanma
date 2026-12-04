@@ -22,6 +22,8 @@
   --v3-bg: light-dark(#fff5e6, #2d2210);
   --v4: light-dark(#6d28d9, #b69cff);
   --v4-bg: light-dark(#f4f0fe, #211a3a);
+  --v5: light-dark(#0e7490, #4fd1e6);
+  --v5-bg: light-dark(#e8f7fa, #0d2a31);
   --on-v: light-dark(#ffffff, #0c1424);
 }
 html { scroll-behavior: auto; }

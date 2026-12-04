@@ -32,7 +32,7 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
   <nav class="sb" :class="{ 'is-open': open }" aria-label="Asosiy menyu" @click="onNav">
     <a class="sb-brand" href="#">
       <Logo />
-      <span class="sb-bt"><b>Full-stack + AI</b><small>qo‘llanma · 4 tom</small></span>
+      <span class="sb-bt"><b>Full-stack + AI</b><small>qo‘llanma · 5 tom</small></span>
     </a>
     <div class="sb-nav">
       <a href="#" :class="{ on: route.name === 'home' && !route.sec }" :aria-current="route.name === 'home' ? 'page' : null" title="Bosh sahifa"><Icon name="home" /><span>Bosh sahifa</span></a>

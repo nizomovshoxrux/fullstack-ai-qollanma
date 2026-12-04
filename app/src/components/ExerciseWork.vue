@@ -14,7 +14,7 @@ const props = defineProps({ id: String, spec: Object })
 const emit = defineEmits(['solved'])
 const spec = props.spec
 const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf' }
-const CONF = ['dockerfile', 'yaml', 'nginx']
+const CONF = ['dockerfile', 'yaml', 'nginx', 'md', 'json']
 const usesDb = spec.lang === 'sql' || spec.db === 'yes'
 
 const loadDraft = () => readDraft(props.id)

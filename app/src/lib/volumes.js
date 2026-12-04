@@ -1,4 +1,4 @@
-// The four volumes of the guide. `plan` lists every chapter (written or not) so the
+// The five volumes of the guide. `plan` lists every chapter (written or not) so the
 // route map can show the whole line; written chapters come from the volume's JSON.
 export const VOLUMES = [
   {
@@ -38,6 +38,17 @@ export const VOLUMES = [
       [0, 'Kirish'], [1, 'LLM asoslari'], [2, 'Claude API'], [3, 'Prompt dizayni'], [4, 'Structured output'],
       [5, 'Tool calling'], [6, 'Embeddinglar'], [7, 'RAG'], [8, 'Agentlar'], [9, 'MCP'],
       [10, 'Baholash'], [11, 'AI xavfsizligi'], [12, 'Production'], [13, 'Yangiliklar'], [14, 'Ilovalar'],
+    ],
+  },
+  {
+    n: 5, key: 'aidev', title: 'AI bilan dasturlash', long: 'AI bilan dasturlash: Claude Code, Skills va agentlar',
+    sub: 'Claude Code · CLAUDE.md · Agent Skills · hook’lar · Agent SDK', weeks: '26–28-haftalar', file: 'content-t5.json', status: 'writing',
+    color: 'var(--v5)', bg: 'var(--v5-bg)',
+    text: 'Kod agentlari qanday ishlaydi, Claude Code, agentga to‘g‘ri vazifa berish, CLAUDE.md va kontekst muhandisligi, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI yozgan kodni review qilish, Agent SDK va CI’dagi agentlar. Mashqlarda SKILL.md, CLAUDE.md, sozlamalar va hook’lar avtomatik tekshiriladi.',
+    plan: [
+      [0, 'Kirish'], [1, 'Kod agentlari'], [2, 'Claude Code asoslari'], [3, 'Agentga vazifa berish'], [4, 'CLAUDE.md va kontekst'],
+      [5, 'Agent Skills'], [6, 'Skill yozish'], [7, 'Subagentlar'], [8, 'Hook’lar'], [9, 'MCP'],
+      [10, 'Ruxsatlar va xavfsizlik'], [11, 'Plugin’lar'], [12, 'AI kodini review'], [13, 'Agent SDK va CI'], [14, 'Yangiliklar'], [15, 'Ilovalar'],
     ],
   },
 ]

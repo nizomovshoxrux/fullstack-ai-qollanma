@@ -19,7 +19,7 @@ def text(s):
     return H.unescape(TAG.sub("", s)).strip()
 
 
-VOLS = [(1, 'tom1', 'content.json'), (2, 'tom2', 'content-t2.json'), (3, 'tom3', 'content-t3.json'), (4, 'tom4', 'content-t4.json')]
+VOLS = [(1, 'tom1', 'content.json'), (2, 'tom2', 'content-t2.json'), (3, 'tom3', 'content-t3.json'), (4, 'tom4', 'content-t4.json'), (5, 'tom5', 'content-t5.json')]
 
 
 def export(vol, src, out_name):

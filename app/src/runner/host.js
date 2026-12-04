@@ -9,7 +9,7 @@ let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
 
 // import { a as b, c } from 'vue'  ->  const { a: b, c } = Vue
 // bajarilmaydigan, tahlil qilinadigan fayllar (Dockerfile, nginx.conf, YAML) — conf-tools.js
-export const CONF_LANGS = ['dockerfile', 'nginx', 'yaml']
+export const CONF_LANGS = ['dockerfile', 'nginx', 'yaml', 'md', 'json']
 export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq', '@anthropic-ai/sdk', '@anthropic-ai/sdk/helpers/zod', 'voyageai', '@modelcontextprotocol/server', '@modelcontextprotocol/client']
 export function rewriteModules(code, { files = [], used } = {}) {
   const errors = []
@@ -350,7 +350,7 @@ export function run(opts) {
     if (used.has('@anthropic-ai/sdk/helpers/zod')) libs.add('zod')
     if (used.has('voyageai') || /\btoyEmbed\(/.test(probe)) libs.add('voyage')
     if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
-    if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml') libs.add('yaml') }
+    if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml' || o.lang === 'md') libs.add('yaml') }
     for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')

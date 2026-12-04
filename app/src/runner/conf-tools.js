@@ -313,6 +313,64 @@
     }
   }
 
+  /* ================= Markdown (+ YAML frontmatter) ================= */
+  // SKILL.md, CLAUDE.md, subagent va output style fayllari: frontmatter, sarlavhalar, kod bloklari, havolalar
+  function parseMd(src) {
+    src = String(src).replace(/\r\n?/g, '\n')
+    var lines = src.split('\n'), fm = null, fmRaw = null, start = 0
+    if (lines[0] === '---') {
+      var end = lines.indexOf('---', 1)
+      if (end < 0) throw confError('Frontmatter', 1, 'yopuvchi `---` qatori topilmadi')
+      fmRaw = lines.slice(1, end).join('\n')
+      if (!window.YAML) throw new Error('YAML kutubxonasi yuklanmagan')
+      try { fm = window.YAML.parse(fmRaw) || {} } catch (e) {
+        var ln = e.mark && e.mark.line != null ? e.mark.line + 2 : null
+        throw confError('Frontmatter YAML', ln, e.reason || e.message)
+      }
+      if (fm === null || typeof fm !== 'object' || Array.isArray(fm)) throw confError('Frontmatter', 2, 'kalit: qiymat juftliklari bo‘lishi kerak')
+      start = end + 1
+    }
+    var body = lines.slice(start).join('\n'), headings = [], blocks = [], links = [], imports = [], inCode = null, buf = []
+    for (var i = start; i < lines.length; i++) {
+      var l = lines[i], f = l.match(/^\s*(```+|~~~+)\s*([\w+-]*)/)
+      if (inCode) {
+        if (f && f[1][0] === inCode.fence[0] && f[1].length >= inCode.fence.length && !f[2]) { inCode.code = buf.join('\n'); blocks.push(inCode); inCode = null; buf = [] } else buf.push(l)
+        continue
+      }
+      if (f) { inCode = { lang: f[2] || '', line: i + 1, fence: f[1] }; continue }
+      var h = l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/)
+      if (h) headings.push({ level: h[1].length, text: h[2], line: i + 1 })
+      var re = /\[([^\]]*)\]\(([^)\s]+)\)/g, m
+      while ((m = re.exec(l))) links.push({ text: m[1], href: m[2], line: i + 1 })
+      var im = /(^|\s)@([\w~.\/-]+[\w\/-])/g
+      while ((m = im.exec(l))) if (!/^[\w.-]+@/.test(l.slice(Math.max(0, m.index - 20), m.index + 1))) imports.push({ path: m[2], line: i + 1 })
+    }
+    if (inCode) { inCode.code = buf.join('\n'); blocks.push(inCode) }
+    var section = function (title) {
+      var i = headings.findIndex(function (x) { return typeof title === 'string' ? x.text.toLowerCase() === title.toLowerCase() : title.test(x.text) })
+      if (i < 0) return null
+      var hd = headings[i], next = headings.slice(i + 1).find(function (x) { return x.level <= hd.level })
+      return lines.slice(hd.line, next ? next.line - 1 : lines.length).join('\n').trim()
+    }
+    return {
+      frontmatter: fm, fmRaw: fmRaw, body: body, bodyStart: start + 1,
+      lines: lines, lineCount: lines.length, bodyLines: lines.length - start,
+      headings: headings, codeBlocks: blocks, links: links, imports: imports, section: section,
+      words: (body.match(/[\p{L}\p{N}_'’‘-]+/gu) || []).length,
+    }
+  }
+
+  /* ================= JSON (qator raqami bilan xato) ================= */
+  function parseJson(src) {
+    src = String(src)
+    try { return JSON.parse(src) } catch (e) {
+      var m = /position (\d+)/.exec(e.message), line = null
+      if (m) line = src.slice(0, Number(m[1])).split('\n').length
+      else if ((m = /line (\d+)/.exec(e.message))) line = Number(m[1])
+      throw confError('JSON', line, e.message.replace(/^JSON\.parse: /, ''))
+    }
+  }
+
   /* ================= ishga tushirish ================= */
   window.__confRun = function (lang) {
     var src = window.source = (window.__data && window.__data.source) || ''
@@ -335,6 +393,13 @@
     } else if (lang === 'yaml') {
       window.config = parseYaml(src)
       console.log(window.config)
+    } else if (lang === 'md') {
+      var d = window.md = window.doc = window.config = parseMd(src)
+      if (d.frontmatter) console.log('Frontmatter:', d.frontmatter)
+      console.log(d.lineCount + ' qator · ' + d.headings.length + ' sarlavha · ' + d.codeBlocks.length + ' kod bloki' + (d.headings.length ? ' · ' + d.headings.map(function (h) { return '#'.repeat(h.level) + ' ' + h.text }).slice(0, 8).join(' | ') : ''))
+    } else if (lang === 'json') {
+      window.json = window.config = parseJson(src)
+      console.log(window.json)
     }
   }
 
@@ -345,4 +410,6 @@
   window.nginxMatch = nginxMatch
   window.nginxEffective = nginxEffective
   window.parseYaml = parseYaml
+  window.parseMd = parseMd
+  window.parseJson = parseJson
 })()

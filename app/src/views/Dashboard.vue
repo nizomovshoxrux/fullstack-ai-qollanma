@@ -47,7 +47,7 @@ onMounted(() => {
   <div class="page dash">
     <section class="dh">
       <div class="dh-l">
-        <p class="eyebrow">Full-stack + AI qo‘llanma · 4 tom · 32 hafta</p>
+        <p class="eyebrow">Full-stack + AI qo‘llanma · 5 tom · 32 hafta</p>
         <h1 class="dh-t">{{ started ? `${hello}${profile.name ? ', ' + profile.name : ''}!` : 'Frontend’dan AI’gacha — bekatma‑bekat' }}</h1>
         <p v-if="started && cur" class="dh-lead">
           Siz <b>{{ curVol.title }} · {{ cur.num }}-bob · {{ cur.short }}</b> bekatidasiz: {{ curPr.done }}/{{ curPr.total }} mashq bajarilgan.

@@ -158,7 +158,17 @@ export function hlNginx(src) {
     : m[4] ? span('vi', m[4]) : m[5] ? span('m', m[5]) : span('o', m[6]))
 }
 
+// Markdown: frontmatter — YAML sifatida; sarlavhalar, kod bloklari, `inline`, **qalin**, havolalar, @import, $ARGUMENTS
+const MD_RE = /^(```[^\n]*\n[\s\S]*?(?:\n```[ \t]*(?=\n|$)|$))|(^#{1,6}[ \t][^\n]*)|(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\[[^\]\n]*\]\([^)\s]*\))|((?<![\w@])@[\w~.\/-]*[\w\/-]|\$(?:ARGUMENTS(?:\[\d+\])?|\d+|\{[A-Z_]+\})|!`[^`\n]*`)|(^[ \t]*(?:[-*+]|\d+\.)(?=[ \t]))|(<!--[\s\S]*?-->)/gm
+export function hlMd(src) {
+  let fm = ''
+  const m = /^---\n[\s\S]*?\n---(?=\n|$)/.exec(src)
+  if (m) { fm = span('o', '---') + '\n' + hlYaml(m[0].slice(4, -4)) + '\n' + span('o', '---'); src = src.slice(m[0].length) }
+  return fm + tokenize(src, MD_RE, x => x[1] ? span('s1', x[1]) : x[2] ? span('k', x[2]) : x[3] ? span('s2', x[3]) : x[4] ? span('nt', x[4])
+    : x[5] ? span('na', x[5]) : x[6] ? span('vi', x[6]) : x[7] ? span('o', x[7]) : span('c1', x[8]))
+}
+
 export function highlight(src, lang) {
   return lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : lang === 'dockerfile' ? hlDockerfile(src)
-    : lang === 'yaml' ? hlYaml(src) : lang === 'nginx' ? hlNginx(src) : hlJs(src)
+    : lang === 'yaml' ? hlYaml(src) : lang === 'nginx' ? hlNginx(src) : lang === 'md' ? hlMd(src) : hlJs(src)
 }
