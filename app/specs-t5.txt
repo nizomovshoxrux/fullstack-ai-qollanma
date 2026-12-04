@@ -2087,3 +2087,733 @@ function mcpResult(text, { isError = false, maxTokens = 25000, maxChars } = {}) 
 }
 
 console.log(mcpResult('x'.repeat(60000)).kind)
+
+=== t5:10.1
+mode: code
+lang: json
+--- note
+TaskFlow loyiha <code>.claude/settings.json</code>: aniq <code>allow</code>, sirlar va tarmoq uchun <code>deny</code>, <code>git push</code> uchun <code>ask</code>, qat’iy sandbox.
+--- starter
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": ["Bash", "Bash(git *)", "Bash(npx *)"],
+    "deny": []
+  }
+}
+--- tests
+const P = () => json.permissions || {}
+const has = (list, re) => (list || []).some(r => re.test(r))
+test('allow: aniq pnpm qoidalari, keng qoidalar yo‘q', () => {
+  const a = P().allow || []
+  expect(a).toContain('Bash(pnpm test *)')
+  expect(a).toContain('Bash(pnpm lint *)')
+  for (const r of a) {
+    expect(['Bash', 'Bash(*)']).not.toContain(r)
+    expect(r).not.toMatch(/^Bash\((git|npx) \*\)$/)
+  }
+})
+test('deny: .env, .env.*, curl, wget', () => {
+  const d = P().deny || []
+  expect(has(d, /^Read\((\.\/)?\.env\)$/)).toBe(true)
+  expect(has(d, /^Read\((\.\/)?\.env\.\*\)$/)).toBe(true)
+  expect(d).toContain('Bash(curl *)')
+  expect(d).toContain('Bash(wget *)')
+})
+test('ask: git push', () => {
+  expect(P().ask || []).toContain('Bash(git push *)')
+})
+test('defaultMode — auto ham, bypass ham emas', () => {
+  expect(['auto', 'bypassPermissions']).not.toContain(P().defaultMode)
+})
+test('sandbox: yoqilgan, qat’iy, tor tarmoq', () => {
+  const s = json.sandbox || {}
+  expect(s.enabled).toBe(true)
+  expect(s.allowUnsandboxedCommands).toBe(false)
+  const d = (s.network || {}).allowedDomains || []
+  expect(d).toContain('registry.npmjs.org')
+  expect(d).not.toContain('*')
+})
+--- solution
+{
+  "permissions": {
+    "allow": ["Bash(pnpm test *)", "Bash(pnpm lint *)", "Bash(pnpm build)", "Bash(git commit *)", "Bash(git add *)"],
+    "ask": ["Bash(git push *)", "mcp__taskflow__delete_task"],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)", "Bash(curl *)", "Bash(wget *)"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": { "denyRead": ["~/.ssh", "~/.aws"] },
+    "network": { "allowedDomains": ["registry.npmjs.org"] }
+  }
+}
+
+=== @matchbash
+--- body
+function matchBash(rule, command) {
+  const m = /^Bash(?:\((.*)\))?$/s.exec(rule)
+  if (!m) return false
+  const cmd = command.trim()
+  let spec = m[1]
+  if (spec === undefined || spec === '*') return true
+  if (spec.endsWith(':*')) spec = spec.slice(0, -2) + ' *'
+  if (!spec.includes('*')) return cmd === spec
+  const re = new RegExp('^' + spec.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 's')
+  if (re.test(cmd)) return true
+  const single = spec.indexOf('*') === spec.length - 1
+  return single && spec.endsWith(' *') && cmd === spec.slice(0, -2)
+}
+
+=== t5:10.2
+mode: code
+lang: js
+--- note
+<code>matchBash(rule, command)</code> — Claude Code’ning <code>Bash(...)</code> qoidasi qaysi buyruqlarga mos keladi.
+--- starter
+function matchBash(rule, command) {
+  // TODO: Bash / Bash(*), :* , aniq tenglik, * — istalgan matn, "ls *" → "ls"
+  return rule === `Bash(${command})`
+}
+
+console.log(matchBash('Bash(npm run *)', 'npm run build'), matchBash('Bash(ls *)', 'lsof'))
+--- tests
+const M = (r, c) => matchBash(r, c)
+test('hammasi va aniq tenglik', () => {
+  expect(M('Bash', 'rm -rf /')).toBe(true)
+  expect(M('Bash(*)', 'anything')).toBe(true)
+  expect(M('Bash(npm run build)', 'npm run build')).toBe(true)
+  expect(M('Bash(npm run build)', '  npm run build ')).toBe(true)
+  expect(M('Bash(npm run build)', 'npm run build --watch')).toBe(false)
+  expect(M('Read(./.env)', 'cat .env')).toBe(false)
+})
+test('wildcard o‘rni', () => {
+  expect(M('Bash(npm run *)', 'npm run test --watch')).toBe(true)
+  expect(M('Bash(npm run *)', 'npm install')).toBe(false)
+  expect(M('Bash(git log * main)', 'git log --oneline main')).toBe(true)
+  expect(M('Bash(git log * main)', 'git log main')).toBe(false)
+  expect(M('Bash(git * main)', 'git push origin main')).toBe(true)
+  expect(M('Bash(git * main)', 'git log')).toBe(false)
+  expect(M('Bash(* --version)', 'node --version')).toBe(true)
+  expect(M('Bash(* --version)', 'node -v')).toBe(false)
+})
+test('oxirgi " *" bare buyruqqa ham, bo‘sh joy muhim', () => {
+  expect(M('Bash(npm run *)', 'npm run')).toBe(true)
+  expect(M('Bash(ls *)', 'ls')).toBe(true)
+  expect(M('Bash(ls *)', 'lsof')).toBe(false)
+  expect(M('Bash(ls*)', 'lsof')).toBe(true)
+  expect(M('Bash(* --help *)', 'npm --help x')).toBe(true)
+  expect(M('Bash(* --help *)', 'npm --help')).toBe(false)
+})
+test(':* va maxsus belgilar', () => {
+  expect(M('Bash(ls:*)', 'ls')).toBe(true)
+  expect(M('Bash(ls:*)', 'ls -la')).toBe(true)
+  expect(M('Bash(ls:*)', 'lsof')).toBe(false)
+  expect(M('Bash(git:* push)', 'git push')).toBe(false)
+  expect(M('Bash(npm run test:unit)', 'npm run test:unit')).toBe(true)
+  expect(M('Bash(echo a.b *)', 'echo aXb c')).toBe(false)
+  expect(M('Bash(grep -E "a|b" *)', 'grep -E "a|b" src')).toBe(true)
+})
+--- solution
+function matchBash(rule, command) {
+  const m = /^Bash(?:\((.*)\))?$/s.exec(rule)
+  if (!m) return false
+  const cmd = command.trim()
+  let spec = m[1]
+  if (spec === undefined || spec === '*') return true
+  if (spec.endsWith(':*')) spec = spec.slice(0, -2) + ' *'
+  if (!spec.includes('*')) return cmd === spec
+  const re = new RegExp('^' + spec.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 's')
+  if (re.test(cmd)) return true
+  const single = spec.indexOf('*') === spec.length - 1
+  return single && spec.endsWith(' *') && cmd === spec.slice(0, -2)
+}
+
+console.log(matchBash('Bash(npm run *)', 'npm run build'), matchBash('Bash(ls *)', 'lsof'))
+
+=== t5:10.3
+mode: code
+lang: js
+--- note
+<code>splitCommand</code>, <code>stripWrappers</code>, <code>decide</code> — murakkab buyruq uchun ruxsat qarori. <code>matchBash</code>, <code>isReadOnly</code>, <code>SAFE_ENV</code> — “Yordamchi kod”da.
+--- prelude
+@include matchbash
+const SAFE_ENV = ['NODE_ENV', 'CI', 'TZ', 'LANG']
+const RO = ['ls', 'cat', 'echo', 'pwd', 'head', 'tail', 'grep', 'wc', 'which', 'diff', 'stat', 'du', 'cd']
+function isReadOnly(cmd) {
+  const w = cmd.trim().split(/\s+/)
+  if (RO.includes(w[0])) return true
+  if (w[0] === 'find') return !/\s-(exec|execdir|ok|delete|fprint)\b/.test(cmd)
+  return w[0] === 'git' && ['status', 'log', 'diff', 'show'].includes(w[1])
+}
+--- starter
+function splitCommand(cmd) {
+  // TODO: &&, ||, ;, |&, |, &, yangi qator — tirnoqlar ichida emas
+  return cmd.split('&&').map(s => s.trim()).filter(Boolean)
+}
+
+function stripWrappers(sub, { anyEnv = false } = {}) {
+  // TODO: X=y, timeout, time, nice, nohup, stdbuf, command, builtin, noglob, xargs
+  return sub.trim()
+}
+
+function decide(rules, cmd) {
+  // TODO: deny → ask → allow (har qism) → 'ask'
+  return rules.allow.some(r => matchBash(r, cmd)) ? 'allow' : 'ask'
+}
+
+const RULES = { allow: ['Bash(npm test *)', 'Bash(npm run *)'], ask: ['Bash(git push *)'], deny: ['Bash(rm *)', 'Bash(curl *)'] }
+console.log(decide(RULES, 'npm test && rm -rf build'))
+--- tests
+const RULES = { allow: ['Bash(npm test *)', 'Bash(npm run *)'], ask: ['Bash(git push *)'], deny: ['Bash(rm *)', 'Bash(curl *)'] }
+const D = c => decide(RULES, c)
+test('splitCommand: operatorlar va tirnoqlar', () => {
+  expect(splitCommand('a && b || c; d | e |& f & g\nh')).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+  expect(splitCommand(`echo "x; y" && grep 'a|b' f`)).toEqual(['echo "x; y"', "grep 'a|b' f"])
+  expect(splitCommand('npm run build &')).toEqual(['npm run build'])
+})
+test('stripWrappers', () => {
+  expect(stripWrappers('timeout 30 nice -n 5 npm test')).toBe('npm test')
+  expect(stripWrappers('nohup stdbuf -oL -eL make')).toBe('make')
+  expect(stripWrappers('NODE_ENV=test npm test')).toBe('npm test')
+  expect(stripWrappers('FOO=1 npm test')).toBe('FOO=1 npm test')
+  expect(stripWrappers('FOO=1 npm test', { anyEnv: true })).toBe('npm test')
+  expect(stripWrappers('command -v node')).toBe('command -v node')
+  expect(stripWrappers('command npm test')).toBe('npm test')
+  expect(stripWrappers('xargs grep x')).toBe('grep x')
+  expect(stripWrappers('xargs -n1 grep x')).toBe('xargs -n1 grep x')
+})
+test('allow: har qism ruxsatli yoki faqat o‘qish', () => {
+  expect(D('npm test')).toBe('allow')
+  expect(D('timeout 30 npm test -- --ci')).toBe('allow')
+  expect(D('NODE_ENV=test npm test')).toBe('allow')
+  expect(D('git status && npm run lint')).toBe('allow')
+  expect(D('nohup nice -n 5 npm run build &')).toBe('allow')
+  expect(D('echo "a && rm -rf /"')).toBe('allow')
+})
+test('deny va ask biror qismda', () => {
+  expect(D('npm test && rm -rf build')).toBe('deny')
+  expect(D('FOO=bar rm -rf tmp/')).toBe('deny')
+  expect(D('xargs rm')).toBe('deny')
+  expect(D('ls -la; git push origin main')).toBe('ask')
+  expect(D('git push origin main && curl https://x.uz')).toBe('deny')
+})
+test('qamralmagan qism, flag’li xargs va osilgan operator', () => {
+  expect(D('FOO=1 npm test')).toBe('ask')
+  expect(D('npm test | tee out.txt')).toBe('ask')
+  expect(D('xargs -n1 rm')).toBe('ask')
+  expect(D('npm test &&')).toBe('ask')
+  expect(D('rm -rf x &&')).toBe('deny')
+})
+--- solution
+function splitCommand(cmd) {
+  const parts = []
+  let cur = '', q = null
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i]
+    if (q) { cur += c; if (c === q) q = null; continue }
+    if (c === '"' || c === "'") { q = c; cur += c; continue }
+    const two = cmd.slice(i, i + 2)
+    if (['&&', '||', '|&'].includes(two)) { parts.push(cur); cur = ''; i++; continue }
+    if (c === ';' || c === '|' || c === '&' || c === '\n') { parts.push(cur); cur = ''; continue }
+    cur += c
+  }
+  parts.push(cur)
+  return parts.map(s => s.trim()).filter(Boolean)
+}
+
+function stripWrappers(sub, { anyEnv = false } = {}) {
+  let s = sub.trim(), prev
+  do {
+    prev = s
+    const env = /^([A-Za-z_][A-Za-z0-9_]*)=\S*\s+/.exec(s)
+    if (env && (anyEnv || SAFE_ENV.includes(env[1]))) s = s.slice(env[0].length)
+    s = s.replace(/^timeout\s+\S+\s+/, '')
+      .replace(/^nice(\s+-n\s+-?\d+)?\s+/, '')
+      .replace(/^stdbuf(\s+-\S+)*\s+/, '')
+      .replace(/^(time|nohup|builtin|noglob)\s+/, '')
+      .replace(/^xargs\s+(?!-)/, '')
+    if (/^command\s+(?!-v\b)/.test(s)) s = s.replace(/^command\s+/, '')
+  } while (s !== prev)
+  return s
+}
+
+function decide(rules, cmd) {
+  const hit = (list, c) => (list || []).some(r => matchBash(r, c))
+  if (/(&&|\|\|)\s*$/.test(cmd)) {
+    const whole = stripWrappers(cmd.replace(/(&&|\|\|)\s*$/, ''), { anyEnv: true })
+    return hit(rules.deny, whole) ? 'deny' : 'ask'
+  }
+  const subs = splitCommand(cmd)
+  const any = subs.map(s => stripWrappers(s, { anyEnv: true }))
+  if (any.some(c => hit(rules.deny, c))) return 'deny'
+  if (any.some(c => hit(rules.ask, c))) return 'ask'
+  const safe = subs.map(s => stripWrappers(s))
+  return safe.every(c => hit(rules.allow, c) || isReadOnly(c)) ? 'allow' : 'ask'
+}
+
+const RULES = { allow: ['Bash(npm test *)', 'Bash(npm run *)'], ask: ['Bash(git push *)'], deny: ['Bash(rm *)', 'Bash(curl *)'] }
+console.log(decide(RULES, 'npm test && rm -rf build'))
+
+=== t5:10.4
+mode: code
+lang: js
+--- note
+<code>matchPath(pattern, file, ctx)</code> — <code>Read</code>/<code>Edit</code> naqshi: to‘rtta langar, gitignore glob’i, deny/allow chuqurlik farqi.
+--- starter
+function matchPath(pattern, file, { cwd, home, root, kind = 'allow' }) {
+  // TODO: //, ~/, /, nisbiy; bare nom — istalgan chuqurlik; glob
+  return file === cwd + '/' + pattern.replace(/^\.\//, '')
+}
+
+const ctx = { cwd: '/p', home: '/home/u', root: '/p' }
+console.log(matchPath('.env', '/p/api/.env', ctx), matchPath('src/**', '/p/vendor/src/a.js', { ...ctx, kind: 'deny' }))
+--- tests
+const C = { cwd: '/p', home: '/home/u', root: '/p' }
+const M = (p, f, extra = {}) => matchPath(p, f, { ...C, ...extra })
+test('bare nom — istalgan chuqurlik, faqat cwd ostida', () => {
+  expect(M('.env', '/p/.env')).toBe(true)
+  expect(M('.env', '/p/api/.env')).toBe(true)
+  expect(M('.env', '/q/.env')).toBe(false)
+  expect(M('.env', '/p/.env.local')).toBe(false)
+  expect(M('./.env', '/p/.env')).toBe(true)
+  expect(M('*.env', '/p/x/prod.env')).toBe(true)
+  expect(M('*.env', '/p/x/env')).toBe(false)
+  expect(M('v?.txt', '/p/a/v1.txt')).toBe(true)
+  expect(M('v?.txt', '/p/v10.txt')).toBe(false)
+})
+test('langarlar: //, ~/, /', () => {
+  expect(M('//etc/**', '/etc/hosts')).toBe(true)
+  expect(M('//etc/**', '/p/etc/hosts')).toBe(false)
+  expect(M('~/.ssh/**', '/home/u/.ssh/id_rsa')).toBe(true)
+  expect(M('~/.ssh/**', '/p/.ssh/id_rsa')).toBe(false)
+  expect(M('/src/**', '/p/src/a.ts')).toBe(true)
+  expect(M('/src/**', '/p/vendor/pkg/src/lib.js')).toBe(false)
+  expect(M('/secrets/**', '/p/secrets/x', { root: '/home/u/.claude' })).toBe(false)
+  expect(M('/secrets/**', '/home/u/.claude/secrets/x', { root: '/home/u/.claude' })).toBe(true)
+})
+test('src/** — allow va deny farqi', () => {
+  expect(M('src/**', '/p/src/app.ts')).toBe(true)
+  expect(M('src/**', '/p/vendor/pkg/src/lib.js')).toBe(false)
+  expect(M('src/**', '/p/vendor/pkg/src/lib.js', { kind: 'deny' })).toBe(true)
+  expect(M('**/src/**', '/p/vendor/pkg/src/lib.js')).toBe(true)
+  expect(M('src/components/**', '/p/x/src/components/a.ts', { kind: 'deny' })).toBe(false)
+  expect(M('src/components/**', '/p/src/components/a.ts', { kind: 'deny' })).toBe(true)
+})
+test('* bitta segment ichida', () => {
+  expect(M('docs/*.md', '/p/docs/a.md')).toBe(true)
+  expect(M('docs/*.md', '/p/docs/a/b.md')).toBe(false)
+})
+--- solution
+function globRe(g) {
+  let re = ''
+  for (let i = 0; i < g.length; i++) {
+    if (g.startsWith('/**/', i)) { re += '/(?:.*/)?'; i += 3 }
+    else if (g.startsWith('**', i)) { re += '.*'; i += 1 }
+    else if (g[i] === '*') re += '[^/]*'
+    else if (g[i] === '?') re += '[^/]'
+    else re += g[i].replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  }
+  return new RegExp('^' + re + '$')
+}
+
+function matchPath(pattern, file, { cwd, home, root, kind = 'allow' }) {
+  let g
+  if (pattern.startsWith('//')) g = pattern.slice(1)
+  else if (pattern.startsWith('~/')) g = home + pattern.slice(1)
+  else if (pattern.startsWith('/')) g = root + pattern
+  else {
+    const p = pattern.replace(/^\.\//, '')
+    if (!p.includes('/')) g = cwd + '/**/' + p
+    else if (kind === 'deny' && /^[^/*?]+\/\*\*$/.test(p)) g = cwd + '/**/' + p
+    else g = cwd + '/' + p
+  }
+  return globRe(g).test(file)
+}
+
+const ctx = { cwd: '/p', home: '/home/u', root: '/p' }
+console.log(matchPath('.env', '/p/api/.env', ctx), matchPath('src/**', '/p/vendor/src/a.js', { ...ctx, kind: 'deny' }))
+
+=== t5:10.5
+mode: code
+lang: js
+--- note
+<code>hostDecision(url, { allow, deny })</code> — <code>WebFetch(domain:…)</code> qoidalari bo‘yicha qaror.
+--- starter
+function hostDecision(url, { allow = [], deny = [] } = {}) {
+  // TODO: host, *.x, bitta yorliqli *, deny → allow → ask
+  const host = new URL(url).hostname
+  return allow.includes(`WebFetch(domain:${host})`) ? 'allow' : 'ask'
+}
+
+console.log(hostDecision('https://a.b.example.com/x', { allow: ['WebFetch(domain:*.example.com)'] }))
+--- tests
+const H = hostDecision
+test('aniq domen va subdomenlar', () => {
+  expect(H('https://github.com/x', { allow: ['WebFetch(domain:github.com)'] })).toBe('allow')
+  expect(H('https://api.github.com/x', { allow: ['WebFetch(domain:github.com)'] })).toBe('ask')
+  expect(H('https://a.b.example.com/x', { allow: ['WebFetch(domain:*.example.com)'] })).toBe('allow')
+  expect(H('https://example.com/', { allow: ['WebFetch(domain:*.example.com)'] })).toBe('ask')
+})
+test('bitta yorliqli * va normallashtirish', () => {
+  expect(H('https://example.org', { allow: ['WebFetch(domain:example.*)'] })).toBe('allow')
+  expect(H('https://example.evil.com', { allow: ['WebFetch(domain:example.*)'] })).toBe('ask')
+  expect(H('https://EXAMPLE.com./a', { allow: ['WebFetch(domain:Example.COM.)'] })).toBe('allow')
+  expect(H('http://localhost:3000/x', { allow: ['WebFetch(domain:localhost)'] })).toBe('allow')
+})
+test('hammasi, deny ustunligi va boshqa qoidalar', () => {
+  expect(H('https://evil.example/x', { allow: ['WebFetch'], deny: ['WebFetch(domain:evil.example)'] })).toBe('deny')
+  expect(H('https://ok.example/x', { allow: ['WebFetch'], deny: ['WebFetch(domain:evil.example)'] })).toBe('allow')
+  expect(H('https://any.where', { allow: ['WebFetch(domain:*)'] })).toBe('allow')
+  expect(H('https://x.uz', { deny: ['WebFetch(domain:*)'], allow: ['WebFetch(domain:x.uz)'] })).toBe('deny')
+  expect(H('https://x.uz', { allow: ['Bash(curl *)'] })).toBe('ask')
+  expect(H('https://x.uz')).toBe('ask')
+})
+--- solution
+function hostMatch(rule, host) {
+  if (rule === 'WebFetch') return true
+  const m = /^WebFetch\(domain:(.+)\)$/.exec(rule)
+  if (!m) return false
+  const d = m[1].toLowerCase().replace(/\.$/, '')
+  if (d === '*') return true
+  if (d.startsWith('*.')) return host.endsWith(d.slice(1))
+  const re = new RegExp('^' + d.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^.]+') + '$')
+  return re.test(host)
+}
+
+function hostDecision(url, { allow = [], deny = [] } = {}) {
+  const host = new URL(url).hostname.toLowerCase().replace(/\.$/, '')
+  if (deny.some(r => hostMatch(r, host))) return 'deny'
+  if (allow.some(r => hostMatch(r, host))) return 'allow'
+  return 'ask'
+}
+
+console.log(hostDecision('https://a.b.example.com/x', { allow: ['WebFetch(domain:*.example.com)'] }))
+
+=== t5:11.1
+mode: code
+lang: json
+--- note
+<code>taskflow-dev/.claude-plugin/plugin.json</code>: metadata, <code>userConfig</code> (maxfiy token), MCP server, hook va to‘g‘ri yo‘llar.
+--- starter
+{
+  "name": "Claude TaskFlow",
+  "version": "1",
+  "agents": ["agents/reviewer.md"],
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/protect-files.sh" }] }
+    ]
+  },
+  "mcpServers": {
+    "taskflow": { "type": "http", "url": "http://mcp.taskflow.uz/mcp", "headers": { "Authorization": "Bearer tf_live_8d2f1c0a9b" } }
+  },
+  "userConfig": {
+    "taskflow_token": { "type": "string", "title": "Token" }
+  }
+}
+--- tests
+test('name, version, description, author', () => {
+  expect(json.name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  expect(json.name).not.toMatch(/^(claude|anthropic|anthropics|cc-plugin)-/)
+  expect(json.version).toMatch(/^\d+\.\d+\.\d+$/)
+  expect(String(json.description || '').length).toBeGreaterThan(0)
+  expect(String((json.author || {}).name || '').length).toBeGreaterThan(0)
+})
+test('userConfig.taskflow_token — maxfiy', () => {
+  const t = (json.userConfig || {}).taskflow_token || {}
+  expect(t.type).toBe('string')
+  expect(!!t.title && !!t.description).toBe(true)
+  expect(t.sensitive).toBe(true)
+})
+test('MCP: https va token user_config orqali', () => {
+  const m = (json.mcpServers || {}).taskflow || {}
+  expect(m.type).toBe('http')
+  expect(m.url).toMatch(/^https:\/\//)
+  expect((m.headers || {}).Authorization).toBe('Bearer ${user_config.taskflow_token}')
+  expect(JSON.stringify(json)).not.toMatch(/Bearer (?!\$\{)/)
+})
+test('hook: Edit|Write, qo‘shtirnoqli ${CLAUDE_PLUGIN_ROOT}', () => {
+  const g = ((json.hooks || {}).PreToolUse || []).find(x => x.matcher === 'Edit|Write')
+  expect(!!g).toBe(true)
+  expect((g.hooks || []).map(h => h.command).join(' ')).toMatch(/"\$\{CLAUDE_PLUGIN_ROOT\}"\//)
+})
+test('agents yo‘llari ./ bilan, .. siz', () => {
+  const a = [].concat(json.agents || [])
+  expect(a.length).toBeGreaterThan(0)
+  for (const p of a) { expect(p.startsWith('./')).toBe(true); expect(p).not.toContain('..') }
+})
+--- solution
+{
+  "name": "taskflow-dev",
+  "version": "1.2.0",
+  "description": "TaskFlow: skill’lar, reviewer, himoya hook’lari va MCP",
+  "author": { "name": "TaskFlow jamoasi" },
+  "agents": ["./agents/reviewer.md"],
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/protect-files.sh" }] }
+    ]
+  },
+  "mcpServers": {
+    "taskflow": {
+      "type": "http",
+      "url": "https://mcp.taskflow.uz/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.taskflow_token}" }
+    }
+  },
+  "userConfig": {
+    "taskflow_token": { "type": "string", "title": "TaskFlow token", "description": "Faqat o‘qish huquqli API token", "sensitive": true }
+  }
+}
+
+=== t5:11.2
+mode: code
+lang: js
+--- note
+<code>validateManifest(m)</code> — <code>claude plugin validate</code> qoidalarining bir qismi: nom, band nomlar, yo‘llar, noma’lum maydonlar, qat’iy <code>userConfig</code>.
+--- prelude
+const KNOWN = ['$schema', 'name', 'displayName', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'metadata', 'icon', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl', 'defaultEnabled', 'engines', 'dependencies', 'network', 'userConfig', 'types', 'channels', 'skills', 'commands', 'agents', 'hooks', 'mcpServers', 'lspServers', 'outputStyles', 'workflows', 'experimental']
+const PATH_KEYS = ['skills', 'commands', 'agents', 'hooks', 'mcpServers', 'lspServers', 'outputStyles']
+const UC_KEYS = ['type', 'title', 'description', 'required', 'default', 'options', 'multiple', 'sensitive', 'min', 'max']
+const UC_TYPES = ['string', 'number', 'boolean', 'directory', 'file']
+--- starter
+function validateManifest(m) {
+  const errors = [], warnings = []
+  // TODO: name, band nomlar, version/description/author, noma’lum maydonlar, yo‘llar, userConfig
+  if (!m.name) errors.push('name: majburiy')
+  return { errors, warnings }
+}
+
+console.log(validateManifest({ name: 'claude-helper', agents: ['agents/a.md'] }))
+--- tests
+const BASE = { name: 'taskflow-dev', version: '1.0.0', description: 'd', author: { name: 'a' } }
+test('to‘g‘ri manifest va bo‘sh manifest', () => {
+  expect(validateManifest({ ...BASE, skills: '.', agents: ['./agents/r.md'], hooks: ['./h.json', { PostToolUse: [] }], userConfig: { tok: { type: 'string', title: 'T', description: 'D', sensitive: true } } })).toEqual({ errors: [], warnings: [] })
+  expect(validateManifest({})).toEqual({ errors: ['name: majburiy'], warnings: ['version: yo‘q', 'description: yo‘q', 'author: yo‘q'] })
+})
+test('nom: belgilar, band nomlar, kebab-case', () => {
+  const r = validateManifest({ ...BASE, name: 'Claude Tools' })
+  expect(r.errors).toEqual(['name: noto‘g‘ri belgi'])
+  expect(r.warnings).toEqual(['name: kebab-case emas'])
+  expect(validateManifest({ ...BASE, name: 'claude-helper' }).errors).toEqual(['name: band nom'])
+  expect(validateManifest({ ...BASE, name: 'Anthropic' }).errors).toEqual(['name: band nom'])
+  expect(validateManifest({ ...BASE, name: 'cc-plugin-x' }).errors).toEqual(['name: band nom'])
+  expect(validateManifest({ ...BASE, name: 'my-claude-tool' }).errors).toEqual([])
+  expect(validateManifest({ ...BASE, name: 'a@b' }).errors).toEqual(['name: noto‘g‘ri belgi'])
+})
+test('yo‘llar', () => {
+  const r = validateManifest({ ...BASE, agents: ['agents/a.md', './b.md', '../c.md'], skills: '.', commands: './commands/', mcpServers: 'https://e.com/s.mcpb', outputStyles: 'styles/' })
+  expect(r.errors.length).toBe(3)
+  expect(r.errors).toContain('agents: ./ kerak (agents/a.md)')
+  expect(r.errors).toContain('agents: .. taqiqlangan (../c.md)')
+  expect(r.errors).toContain('outputStyles: ./ kerak (styles/)')
+  expect(validateManifest({ ...BASE, skills: './../x' }).errors).toEqual(['skills: .. taqiqlangan (./../x)'])
+})
+test('noma’lum maydonlar — ogohlantirish', () => {
+  const r = validateManifest({ ...BASE, monitors: 'x', foo: 1 })
+  expect(r.errors).toEqual([])
+  expect(r.warnings).toEqual(['monitors: noma’lum maydon', 'foo: noma’lum maydon'])
+})
+test('userConfig — qat’iy', () => {
+  const r = validateManifest({ ...BASE, userConfig: { tok: { type: 'secret', title: 'T', sensitive: true, hidden: true } } })
+  expect(r.errors.length).toBe(3)
+  expect(r.errors).toContain('userConfig.tok.hidden: noma’lum kalit')
+  expect(r.errors).toContain('userConfig.tok.description: majburiy')
+  expect(r.errors).toContain('userConfig.tok.type: noto‘g‘ri')
+})
+--- solution
+const RESERVED_PREFIX = ['claude-', 'anthropic-', 'anthropics-', 'cc-plugin-']
+const RESERVED = ['claude', 'anthropic', 'anthropics', 'claude-code', 'claude-mods']
+
+function validateManifest(m) {
+  const errors = [], warnings = []
+  const n = m.name
+  if (!n) errors.push('name: majburiy')
+  else {
+    if (/[\s@:/\\]/.test(n)) errors.push('name: noto‘g‘ri belgi')
+    const l = n.toLowerCase()
+    if (RESERVED.includes(l) || RESERVED_PREFIX.some(p => l.startsWith(p))) errors.push('name: band nom')
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)) warnings.push('name: kebab-case emas')
+  }
+  for (const k of ['version', 'description', 'author']) if (m[k] == null) warnings.push(`${k}: yo‘q`)
+  for (const k of Object.keys(m)) if (!KNOWN.includes(k)) warnings.push(`${k}: noma’lum maydon`)
+  for (const key of PATH_KEYS) {
+    const v = m[key]
+    const list = typeof v === 'string' ? [v] : Array.isArray(v) ? v.filter(x => typeof x === 'string') : []
+    for (const p of list) {
+      if (p.includes('..')) errors.push(`${key}: .. taqiqlangan (${p})`)
+      else if (!p.startsWith('./') && !(key === 'skills' && p === '.') && !(key === 'mcpServers' && p.startsWith('https://'))) errors.push(`${key}: ./ kerak (${p})`)
+    }
+  }
+  for (const [o, opt] of Object.entries(m.userConfig || {})) {
+    for (const k of Object.keys(opt)) if (!UC_KEYS.includes(k)) errors.push(`userConfig.${o}.${k}: noma’lum kalit`)
+    for (const k of ['type', 'title', 'description']) if (opt[k] == null) errors.push(`userConfig.${o}.${k}: majburiy`)
+    if (opt.type != null && !UC_TYPES.includes(opt.type)) errors.push(`userConfig.${o}.type: noto‘g‘ri`)
+  }
+  return { errors, warnings }
+}
+
+console.log(validateManifest({ name: 'claude-helper', agents: ['agents/a.md'] }))
+
+=== t5:11.3
+mode: code
+lang: json
+--- note
+<code>.claude-plugin/marketplace.json</code>: to‘g‘ri nom, egasi, nisbiy va <code>github</code> manbali (SHA bilan mahkamlangan) plugin’lar.
+--- starter
+{
+  "name": "claude-plugins-official",
+  "plugins": [
+    { "name": "taskflow-dev", "source": "plugins/taskflow-dev" },
+    { "name": "formatter", "source": { "source": "github", "repo": "taskflow-uz/formatter-plugin" } }
+  ]
+}
+--- tests
+const PL = () => json.plugins || []
+test('nom va egasi', () => {
+  expect(json.name).toMatch(/^[A-Za-z0-9][A-Za-z0-9._-]*$/)
+  expect(['claude-plugins-official', 'claude-code-plugins', 'anthropic-plugins', 'agent-skills']).not.toContain(json.name)
+  expect(json.name.startsWith('claudeai-')).toBe(false)
+  expect(String((json.owner || {}).name || '').length).toBeGreaterThan(0)
+})
+test('plugin’lar: nom va tavsif', () => {
+  expect(PL().length).toBeGreaterThan(1)
+  for (const p of PL()) { expect(!!p.name).toBe(true); expect(String(p.description || '').length).toBeGreaterThan(0) }
+})
+test('nisbiy manba', () => {
+  expect(PL().some(p => p.source === './plugins/taskflow-dev')).toBe(true)
+  for (const p of PL()) if (typeof p.source === 'string') { expect(p.source.startsWith('./')).toBe(true); expect(p.source).not.toContain('..') }
+})
+test('github manba — repo va sha', () => {
+  const g = PL().find(p => p.source && p.source.source === 'github')
+  expect(!!g).toBe(true)
+  expect(g.source.repo).toMatch(/^[\w.-]+\/[\w.-]+$/)
+  expect(g.source.sha).toMatch(/^[0-9a-f]{40}$/)
+})
+--- solution
+{
+  "name": "taskflow-plugins",
+  "owner": { "name": "TaskFlow jamoasi" },
+  "description": "TaskFlow ishlab chiqish plugin’lari",
+  "plugins": [
+    { "name": "taskflow-dev", "source": "./plugins/taskflow-dev", "description": "Skill’lar, reviewer, hook’lar, MCP" },
+    { "name": "formatter", "description": "Prettier va ESLint hook’lari",
+      "source": { "source": "github", "repo": "taskflow-uz/formatter-plugin", "sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0" } }
+  ]
+}
+
+=== t5:11.4
+mode: code
+lang: js
+--- note
+<code>resolveEnabled(state)</code> — ko‘lamlar ustuvorligi, <code>defaultEnabled</code>, bog‘liqliklar va “yoqilgan, lekin o‘rnatilmagan”.
+--- starter
+function resolveEnabled({ installed, user = {}, project = {}, local = {}, managed = {} }) {
+  // TODO: managed > local > project > user > defaultEnabled; dependencies; missing
+  const all = { ...user, ...project, ...local, ...managed }
+  return { enabled: installed.filter(p => all[p.id] !== false).map(p => p.id).sort(), missing: [] }
+}
+
+console.log(resolveEnabled({ installed: [{ id: 'a@m' }, { id: 'b@m', defaultEnabled: false }], user: { 'a@m': false } }))
+--- tests
+const INST = [{ id: 'a@m' }, { id: 'b@m', defaultEnabled: false }, { id: 'c@m', dependencies: ['d@m'] }, { id: 'd@m', defaultEnabled: false }, { id: 'e@m' }]
+const R = s => resolveEnabled({ installed: INST, ...s })
+test('standart va bog‘liqlik', () => {
+  expect(R({})).toEqual({ enabled: ['a@m', 'c@m', 'd@m', 'e@m'], missing: [] })
+  expect(R({ user: { 'b@m': true } }).enabled).toContain('b@m')
+})
+test('ko‘lamlar ustuvorligi', () => {
+  expect(R({ user: { 'a@m': false }, project: { 'a@m': true } }).enabled).toContain('a@m')
+  expect(R({ user: { 'a@m': false }, project: { 'a@m': true }, local: { 'a@m': false } }).enabled).not.toContain('a@m')
+  expect(R({ managed: { 'e@m': false }, local: { 'e@m': true } }).enabled).not.toContain('e@m')
+  expect(R({ managed: { 'b@m': true }, local: { 'b@m': false } }).enabled).toContain('b@m')
+})
+test('aniq o‘chirilgan bog‘liqlik yoqilmaydi; o‘rnatilmagan bog‘liqlik — yo‘q', () => {
+  expect(R({ user: { 'd@m': false } }).enabled).not.toContain('d@m')
+  expect(R({ user: { 'c@m': false } }).enabled).not.toContain('d@m')
+  expect(resolveEnabled({ installed: [{ id: 'c@m', dependencies: ['z@m'] }] }).enabled).toEqual(['c@m'])
+})
+test('missing', () => {
+  expect(R({ project: { 'x@m': true }, local: { 'y@m': false }, user: { 'y@m': true, 'w@m': true } }).missing).toEqual(['w@m', 'x@m'])
+})
+--- solution
+function resolveEnabled({ installed, user = {}, project = {}, local = {}, managed = {} }) {
+  const order = [managed, local, project, user]
+  const explicit = id => { for (const s of order) if (id in s) return s[id]; return undefined }
+  const on = new Set()
+  for (const p of installed) {
+    const v = explicit(p.id)
+    if (v === undefined ? p.defaultEnabled !== false : v) on.add(p.id)
+  }
+  for (const p of installed) if (on.has(p.id)) for (const d of p.dependencies || []) {
+    if (explicit(d) === undefined && installed.some(x => x.id === d)) on.add(d)
+  }
+  const ids = new Set(order.flatMap(s => Object.keys(s)))
+  const missing = [...ids].filter(id => explicit(id) === true && !installed.some(p => p.id === id))
+  return { enabled: [...on].sort(), missing: missing.sort() }
+}
+
+console.log(resolveEnabled({ installed: [{ id: 'a@m' }, { id: 'b@m', defaultEnabled: false }], user: { 'a@m': false } }))
+
+=== t5:11.5
+mode: code
+lang: js
+--- note
+<code>scoreCase(runs, { threshold })</code> — <code>claude plugin eval</code> holat bahosi: og‘irliklar, hisobdan chiqarilgan grader’lar, baseline va Δ.
+--- starter
+function scoreCase({ with: runsW = [], without: runsWo } = {}, { threshold = 1 } = {}) {
+  // TODO: run bahosi (weight, scored), o‘rtacha, without, delta, pass
+  const passed = runsW.flat().filter(g => g.passed).length
+  const w = passed / Math.max(1, runsW.flat().length)
+  return { with: w, without: null, delta: null, pass: w >= threshold }
+}
+
+console.log(scoreCase({ with: [[{ passed: true }, { passed: false }], [{ passed: true }, { passed: true }]], without: [[{ passed: false }, { passed: true }]] }))
+--- tests
+const p = (passed, extra = {}) => ({ passed, ...extra })
+test('o‘rtacha va yaxlitlash', () => {
+  expect(scoreCase({ with: [[p(true), p(false)], [p(true), p(true)], [p(true), p(false)]] })).toEqual({ with: 0.667, without: null, delta: null, pass: false })
+})
+test('og‘irlik va scored: false', () => {
+  expect(scoreCase({ with: [[p(true, { weight: 3 }), p(false)]] }).with).toBe(0.75)
+  expect(scoreCase({ with: [[p(true, { scored: false }), p(false)]] }).with).toBe(0)
+  expect(scoreCase({ with: [[p(true, { scored: false }), p(false, { scored: false })]] }).with).toBe(0.5)
+  expect(scoreCase({ with: [[], [p(true)]] }).with).toBe(0.5)
+})
+test('baseline va delta', () => {
+  expect(scoreCase({ with: [[p(true), p(true)]], without: [[p(true), p(false)]] })).toEqual({ with: 1, without: 0.5, delta: 0.5, pass: true })
+  const r = scoreCase({ with: [[p(true), p(true), p(false)]], without: [[p(true), p(false), p(false)]] })
+  expect(r.with).toBe(0.667)
+  expect(r.without).toBe(0.333)
+  expect(r.delta).toBe(0.334)
+  expect(scoreCase({ with: [[p(true)]], without: [] }).without).toBe(null)
+})
+test('threshold', () => {
+  const runs = { with: [[p(true), p(true), p(false)]] }
+  expect(scoreCase(runs, { threshold: 0.8 }).pass).toBe(false)
+  expect(scoreCase(runs, { threshold: 0.6 }).pass).toBe(true)
+  expect(scoreCase({}).with).toBe(0)
+})
+--- solution
+const r3 = x => Math.round(x * 1000) / 1000
+
+function runScore(graders) {
+  if (!graders.length) return 0
+  const scored = graders.filter(g => g.scored !== false)
+  const use = scored.length ? scored : graders
+  const total = use.reduce((s, g) => s + (g.weight ?? 1), 0)
+  const got = use.filter(g => g.passed).reduce((s, g) => s + (g.weight ?? 1), 0)
+  return total ? got / total : 0
+}
+
+function scoreCase({ with: runsW = [], without: runsWo } = {}, { threshold = 1 } = {}) {
+  const mean = runs => runs.length ? runs.reduce((s, r) => s + runScore(r), 0) / runs.length : 0
+  const w = r3(mean(runsW))
+  const wo = runsWo && runsWo.length ? r3(mean(runsWo)) : null
+  return { with: w, without: wo, delta: wo === null ? null : r3(w - wo), pass: w >= threshold }
+}
+
+console.log(scoreCase({ with: [[{ passed: true }, { passed: false }], [{ passed: true }, { passed: true }]], without: [[{ passed: false }, { passed: true }]] }))

@@ -52,7 +52,7 @@ def agent_harness():
     # tool call
     o.append(A(410, 82, 468, 82, "t"))
     o.append(T(416, 74, "tool_use", "d-tt", 9.4, 600, mono=True))
-    o.append(B(470, 56, 196, 60, "bc", "Ruxsat tekshiruvi", ["deny → allow → rejim", "PreToolUse hook"], ts=11, ss=9.6))
+    o.append(B(470, 56, 196, 60, "bc", "Ruxsat tekshiruvi", ["deny → ask → allow → rejim", "PreToolUse hook"], ts=11, ss=9.6))
     o.append(A(568, 116, 568, 142, "m"))
     o.append(B(470, 144, 196, 70, "bw", "Asbob bajariladi", ["Read · Edit · Bash", "WebFetch · MCP · Agent", "checkpoint saqlanadi"], ts=11, ss=9.6))
     o.append(P("M 470 196 L 340 196 L 340 112", "t"))
@@ -306,3 +306,137 @@ def mcp_cc():
     o.append(T(12, 271, "Server matni — ishonchsiz kontent: minimal huquq, xavfli asboblar — ask/deny.", "d-m", 9.6))
     o.append(T(12, 286, "Asbob nomi: mcp__<server>__<asbob> — qoidalar, matcher’lar va subagent tools’da.", "d-m", 9.6, mono=False))
     return svg(680, 298, "".join(o), "MCP klienti")
+
+
+@dg
+def sec_layers():
+    o = [T(0, 14, "Himoya qatlamlari va “halokatli uchlik”", "d-h", 12, 700)]
+    layers = [
+        ("CLAUDE.md, ko‘rsatma", "agent nimaga intiladi — majburiy emas", "bw"),
+        ("Ruxsat qoidalari", "deny → ask → allow; buyruq matni bo‘yicha", "bc"),
+        ("PreToolUse hook", "o‘z tekshiruvingiz; exit 2 — blok", "ba"),
+        ("Auto klassifikatori", "kontekstli baho; model — kafolat emas", "bt"),
+        ("Sandbox (OS)", "fayl va tarmoq: Seatbelt / bubblewrap", "bT"),
+        ("Konteyner / VM", "butun jarayon izolyatsiyasi", "bn"),
+        ("Odam review + CI", "PR, branch protection, testlar", "bB"),
+    ]
+    y = 30
+    for i, (t, s, k) in enumerate(layers):
+        o.append(B(0, y, 400, 31, k, t, [], ts=10.6, a="start"))
+        dark = k in ("bn", "bB", "bT")
+        o.append(T(392, y + 20, s, "d-wm" if dark else "d-m", 9.4, 400, a="end"))
+        y += 35
+    o.append(T(0, y + 12, "Yuqoridan pastga: kuchliroq, lekin qimmatroq. Bitta qatlamga ishonmang.", "d-m", 9.6))
+    # trifecta
+    cx, cy = 548, 136
+    o.append(R(430, 28, 250, 262, "zc", 8))
+    o.append(T(555, 48, "Halokatli uchlik", "d-tc", 11, 700, a="middle"))
+    o.append(L(cx, cy - 46, cx - 62, cy + 52, "c", w=1.6))
+    o.append(L(cx, cy - 46, cx + 62, cy + 52, "c", w=1.6))
+    o.append(L(cx - 62, cy + 52, cx + 62, cy + 52, "c", dash=True, w=1.6))
+    o.append(C(cx, cy - 46, 26, "bC", "1"))
+    o.append(C(cx - 62, cy + 52, 26, "bC", "2"))
+    o.append(C(cx + 62, cy + 52, 26, "bC", "3"))
+    o.append(T(cx + 32, cy - 42, "maxfiy ma’lumot", "d-h", 9.4, 700))
+    o.append(T(cx - 62, cy + 94, "ishonchsiz kontent", "d-h", 9.4, 700, a="middle"))
+    o.append(T(cx + 62, cy + 94, "tashqariga aloqa", "d-h", 9.4, 700, a="middle"))
+    o.append(T(555, 254, "Uchtasi birga — ma’lumot sizishi.", "d-m", 9.4, a="middle"))
+    o.append(T(555, 270, "Bitta oyoqni kesing: tarmoqni yoping", "d-tc", 9.4, 700, a="middle"))
+    o.append(T(555, 284, "yoki sirlarni ko‘rinmas qiling.", "d-tc", 9.4, 700, a="middle"))
+    return svg(680, 300, "".join(o), "Himoya qatlamlari")
+
+
+@dg
+def perm_eval():
+    o = [T(0, 14, "Asbob chaqiruvi qanday hal qilinadi", "d-h", 12, 700)]
+    steps = [
+        ("Chaqiruv", ["tool_use:", "Bash, Edit, MCP"], "bw"),
+        ("PreToolUse", ["hook: exit 2", "yoki deny"], "ba"),
+        ("deny?", ["biror qism", "mos kelsa"], "bc"),
+        ("ask?", ["biror qism", "mos kelsa"], "bc"),
+        ("allow?", ["har qism allow", "yoki faqat o‘qish"], "b"),
+        ("Rejim", ["Manual — so‘rash", "auto — klassifikator", "dontAsk — rad"], "bt"),
+    ]
+    w, gap = 100, 16
+    for i, (t, sub, k) in enumerate(steps):
+        x = i * (w + gap)
+        o.append(B(x, 34, w, 70, k, t, sub, ts=11, ss=9, a="middle"))
+        if i < len(steps) - 1:
+            o.append(A(x + w, 69, x + w + gap - 2, 69, "m"))
+    # outcomes
+    o.append(B(116, 150, 216, 40, "bC", "Blok", ["sabab agentga qaytadi"], ts=11, ss=9, a="middle"))
+    o.append(B(348, 150, 100, 40, "ba", "So‘rash", ["siz hal qilasiz"], ts=11, ss=9, a="middle"))
+    o.append(B(464, 150, 216, 40, "bT", "Bajarish", ["Bash — sandbox ichida"], ts=11, ss=9, a="middle"))
+    o.append(P("M 166 104 L 166 148", "c"))
+    o.append(P("M 282 104 L 282 148", "c"))
+    o.append(P("M 398 104 L 398 148", "m"))
+    o.append(P("M 514 104 L 514 148", "t"))
+    o.append(P("M 630 104 L 630 148", "t"))
+    o.append(T(172, 124, "ha", "d-tc", 9, 600))
+    o.append(T(288, 124, "ha", "d-tc", 9, 600))
+    o.append(T(404, 124, "ha", "d-m", 9, 600))
+    o.append(T(520, 124, "ha", "d-tt", 9, 600))
+    o.append(R(0, 206, 680, 58, "zb", 6))
+    o.append(T(12, 224, "Hook’ning “allow”i deny/ask qoidalarini chetlab o‘tmaydi; hook bloki esa allow’dan ustun.", "d-tb", 9.8, 700))
+    o.append(T(12, 241, "Murakkab buyruq: cheklov — biror qismga, ruxsat — har qismga. Himoyalangan yo‘llar va xavfli rm —", "d-m", 9.6))
+    o.append(T(12, 256, "hech qaysi allow bilan avtomatik o‘tmaydi. Sandbox buyruq matniga emas, OS chaqiruvlariga qaraydi.", "d-m", 9.6))
+    return svg(680, 270, "".join(o), "Ruxsat qarori")
+
+
+@dg
+def plugin_anatomy():
+    o = [T(0, 14, "Plugin: bitta papka — nomlar fazosidagi komponentlar", "d-h", 12, 700)]
+    o.append(R(0, 32, 190, 196, "bw", 6))
+    o.append(T(12, 52, "taskflow-dev/", "d-h", 11.5, 700, mono=True))
+    files = [".claude-plugin/plugin.json", "skills/<nom>/SKILL.md", "agents/reviewer.md", "hooks/hooks.json", "scripts/protect-files.sh", ".mcp.json · .lsp.json", "bin/ · evals/"]
+    for i, f in enumerate(files):
+        o.append(T(12, 76 + i * 21, f, "d-m", 9.4, 400, mono=True))
+    comps = [
+        ("Skill’lar", "/taskflow-dev:prisma-migrate", "b"),
+        ("Subagentlar", "taskflow-dev:reviewer", "bt"),
+        ("Hook’lar", "settings hook’lari bilan birlashadi", "ba"),
+        ("MCP / LSP", "mcp__plugin_taskflow-dev_taskflow__*", "bB"),
+        ("userConfig", "token → OS xavfsiz ombori", "bc"),
+    ]
+    y = 32
+    for t, s, k in comps:
+        o.append(B(214, y, 314, 34, k, t, [], ts=10.6))
+        dark = k in ("bB",)
+        o.append(T(520, y + 21, s, "d-wm" if dark else "d-m", 8.8, 400, a="end", mono=True))
+        y += 40
+    o.append(A(190, 130, 210, 130, "m"))
+    o.append(A(528, 130, 548, 130, "t"))
+    o.append(B(550, 32, 130, 196, "bT", "Claude Code", ["o‘rnatilgan nusxa:", "~/.claude/plugins/", "", "PLUGIN_ROOT —", "skriptlar", "PLUGIN_DATA —", "kesh, holat"], ts=11.5, ss=9, a="middle"))
+    o.append(R(0, 244, 680, 40, "za", 6))
+    o.append(T(12, 262, "Faqat plugin.json .claude-plugin/ ichida; qolgani ildizda. Yo‘llar ./ bilan, .. taqiqlangan.", "d-ta", 9.8, 700))
+    o.append(T(12, 277, "Ildizdagi CLAUDE.md yuklanmaydi — ko‘rsatmalar skill’da.", "d-m", 9.6))
+    return svg(680, 290, "".join(o), "Plugin anatomiyasi")
+
+
+@dg
+def plugin_flow():
+    o = [T(0, 14, "Muallifdan foydalanuvchigacha", "d-h", 12, 700)]
+    steps = [
+        ("Plugin repo", ["plugin.json, skill’lar,", "validate --strict, eval"], "bw"),
+        ("Marketplace", ["marketplace.json:", "nom, manba, sha"], "b"),
+        ("Qo‘shish", ["/plugin marketplace", "add egasi/repo"], "bt"),
+        ("O‘rnatish", ["/plugin install", "nom@marketplace"], "bT"),
+        ("Sessiya", ["/reload-plugins,", "/nom:skill"], "bB"),
+    ]
+    w, gap = 120, 20
+    for i, (t, sub, k) in enumerate(steps):
+        x = i * (w + gap)
+        o.append(B(x, 32, w, 60, k, t, sub, ts=11.5, ss=9.2, a="middle"))
+        if i < len(steps) - 1:
+            o.append(A(x + w, 62, x + w + gap - 2, 62, "m"))
+    o.append(T(0, 118, "Ko‘lam (enabledPlugins qayerga yoziladi):", "d-t", 10.2, 700))
+    scopes = [("user", "~/.claude/settings.json", "bw"), ("project", ".claude/settings.json (git)", "bT"),
+              ("local", ".claude/settings.local.json", "bw"), ("managed", "tashkilot — o‘chirib bo‘lmaydi", "bn")]
+    for i, (t, s, k) in enumerate(scopes):
+        x = i * 172
+        o.append(B(x, 128, 164, 44, k, t, [s], ts=10.6, ss=8.8))
+    o.append(T(0, 192, "Ustuvorlik: managed > local > project > user.  Commit qilingan enabledPlugins yoqadi, lekin yuklamaydi.", "d-m", 9.6))
+    o.append(R(0, 204, 680, 44, "zt", 6))
+    o.append(T(12, 222, "Yangilanish: rasmiy marketplace’lar — avtomatik; jamoa va uchinchi tomon — standart o‘chiq.", "d-tt", 9.8, 700))
+    o.append(T(12, 238, "version o‘zgarmasa, foydalanuvchi eski versiyada qoladi; sha — ko‘rib chiqilgan commit’ga mahkamlash.", "d-m", 9.6))
+    return svg(680, 254, "".join(o), "Plugin tarqatish")
