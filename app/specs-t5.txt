@@ -2817,3 +2817,348 @@ function scoreCase({ with: runsW = [], without: runsWo } = {}, { threshold = 1 }
 }
 
 console.log(scoreCase({ with: [[{ passed: true }, { passed: false }], [{ passed: true }, { passed: true }]], without: [[{ passed: false }, { passed: true }]] }))
+
+=== t5:12.1
+mode: code
+lang: js
+--- note
+<code>reviewDiff(diff)</code> — unified diff’dan xavfli naqshlar: qator raqamlari, fayl filtri, o‘chirilgan assertion’lar.
+--- prelude
+const RULES = [
+  { id: 'skip-only', re: /\b(it|test|describe)\.(skip|only)\(|\bx(it|describe)\(/, files: /\.(test|spec)\.[jt]sx?$/ },
+  { id: 'empty-catch', re: /catch\s*(\(\s*\w*\s*\))?\s*\{\s*\}/ },
+  { id: 'ts-ignore', re: /@ts-(ignore|nocheck)|eslint-disable/ },
+  { id: 'console-log', re: /\bconsole\.log\(/, files: /^src\// },
+  { id: 'secret', re: /(api[_-]?key|secret|password|token)\s*[:=]\s*['"][^'"]{8,}['"]/i },
+]
+--- starter
+function reviewDiff(diff) {
+  // TODO: +++ fayl, @@ qator raqami, + / ' ' / - qatorlar, RULES, assertion-removed
+  const out = []
+  for (const l of diff.split('\n')) if (l.startsWith('+') && l.includes('console.log')) out.push({ file: '?', line: 0, rule: 'console-log' })
+  return out
+}
+
+const DIFF = [
+  '--- a/src/auth.ts',
+  '+++ b/src/auth.ts',
+  '@@ -10,2 +10,3 @@',
+  '   const user = await db.user.find(u)',
+  '+  try { check(user, p) } catch {}',
+  '   return sign(user)',
+].join('\n')
+console.log(reviewDiff(DIFF))
+--- tests
+const T = s => s.replace(/^\|/gm, '')
+const D1 = T(`|diff --git a/src/auth.ts b/src/auth.ts
+|index 1a2b3c4..5d6e7f8 100644
+|--- a/src/auth.ts
+|+++ b/src/auth.ts
+|@@ -10,4 +10,6 @@ export async function login(u, p) {
+|   const user = await db.user.find(u)
+|-  if (!user) throw new Unauthorized()
+|+  try { check(user, p) } catch {}
+|+  console.log('login', u)
+|   return sign(user)
+|+  // @ts-ignore
+| }
+|diff --git a/tests/auth.test.ts b/tests/auth.test.ts
+|--- a/tests/auth.test.ts
+|+++ b/tests/auth.test.ts
+|@@ -1,5 +1,5 @@
+| import { login } from '../src/auth'
+|-it('rejects unknown user', async () => {
+|-  await expect(login('x', 'y')).rejects.toThrow()
+|+it.skip('rejects unknown user', async () => {
+|+  await login('x', 'y')
+| })
+|--- a/old.ts
+|+++ /dev/null
+|@@ -1,1 +0,0 @@
+|-console.log(1)`)
+test('qator raqamlari va qoidalar', () => {
+  expect(reviewDiff(D1)).toEqual([
+    { file: 'src/auth.ts', line: 11, rule: 'empty-catch' },
+    { file: 'src/auth.ts', line: 12, rule: 'console-log' },
+    { file: 'src/auth.ts', line: 14, rule: 'ts-ignore' },
+    { file: 'tests/auth.test.ts', line: null, rule: 'assertion-removed' },
+    { file: 'tests/auth.test.ts', line: 2, rule: 'skip-only' },
+  ])
+})
+test('fayl filtri, bir nechta hunk, sir', () => {
+  const D2 = T(`|--- a/scripts/seed.js
+|+++ b/scripts/seed.js
+|@@ -1 +1,2 @@
+| const db = require('./db')
+|+console.log('seeding')
+|--- a/src/config.ts
+|+++ b/src/config.ts
+|@@ -3,1 +3,2 @@
+| export const port = 3000
+|+export const API_KEY = 'sk-live-1234567890'
+|@@ -40 +41,2 @@
+| // end
+|+it.only('x', () => {})`)
+  expect(reviewDiff(D2)).toEqual([{ file: 'src/config.ts', line: 4, rule: 'secret' }])
+})
+test('assertion-removed — har fayl uchun bir marta, faqat test faylida', () => {
+  const D3 = T(`|--- a/src/a.spec.js
+|+++ b/src/a.spec.js
+|@@ -1,3 +1,1 @@
+|-expect(a).toBe(1)
+|-expect(b).toBe(2)
+| done()
+|--- a/src/util.ts
+|+++ b/src/util.ts
+|@@ -1,1 +1,1 @@
+|-expect(x)
+|+const y = 1`)
+  expect(reviewDiff(D3)).toEqual([{ file: 'src/a.spec.js', line: null, rule: 'assertion-removed' }])
+})
+--- solution
+function reviewDiff(diff) {
+  const out = []
+  let file = null, line = 0, removedFlag = new Set()
+  for (const raw of diff.split('\n')) {
+    if (raw.startsWith('+++ ')) {
+      const p = raw.slice(4).trim()
+      file = p === '/dev/null' ? null : p.replace(/^b\//, '')
+      continue
+    }
+    if (raw.startsWith('--- ') || raw.startsWith('diff ') || raw.startsWith('index ')) continue
+    const h = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw)
+    if (h) { line = +h[1]; continue }
+    if (!file) continue
+    if (raw.startsWith('+')) {
+      const text = raw.slice(1)
+      for (const r of RULES) {
+        if (r.files && !r.files.test(file)) continue
+        if (r.re.test(text)) out.push({ file, line, rule: r.id })
+      }
+      line++
+    } else if (raw.startsWith('-')) {
+      if (/\.(test|spec)\.[jt]sx?$/.test(file) && raw.includes('expect(') && !removedFlag.has(file)) {
+        removedFlag.add(file)
+        out.push({ file, line: null, rule: 'assertion-removed' })
+      }
+    } else if (raw.startsWith(' ')) line++
+  }
+  return out
+}
+
+const DIFF = [
+  '--- a/src/auth.ts',
+  '+++ b/src/auth.ts',
+  '@@ -10,2 +10,3 @@',
+  '   const user = await db.user.find(u)',
+  '+  try { check(user, p) } catch {}',
+  '   return sign(user)',
+].join('\n')
+console.log(reviewDiff(DIFF))
+
+=== t5:12.2
+mode: code
+lang: js
+--- note
+<code>checkDeps(before, after, registry, opts)</code> — yangi bog‘liqliklarni slopsquatting va typosquatting uchun tekshirish.
+--- starter
+function checkDeps(before, after, registry, { now, popular = [] }) {
+  // TODO: yangi paketlar; mavjud emas / yangi paket / kam yuklab olinadi / o‘xshash
+  return Object.keys(after.dependencies || {}).filter(n => !registry[n]).map(name => ({ name, issues: ['mavjud emas'] }))
+}
+
+console.log(checkDeps({ dependencies: {} }, { dependencies: { expres: '^1' } }, { expres: { created: '2026-11-20', weeklyDownloads: 40 } }, { now: '2026-12-04', popular: ['express'] }))
+--- tests
+const REG = {
+  express: { created: '2010-01-01', weeklyDownloads: 30e6 }, zod: { created: '2020-03-01', weeklyDownloads: 20e6 },
+  expres: { created: '2026-11-20', weeklyDownloads: 40 }, vitest: { created: '2021-12-01', weeklyDownloads: 9e6 },
+  'left-pad-ng': { created: '2025-01-01', weeklyDownloads: 500 }, reakt: { created: '2019-01-01', weeklyDownloads: 5000 },
+}
+const OPT = { now: '2026-12-04', popular: ['express', 'react', 'lodash', 'zod', 'vitest', 'axios'] }
+test('asosiy holatlar', () => {
+  const before = { dependencies: { express: '^5' } }
+  const after = { dependencies: { express: '^5', 'axios-retry-plus': '^1', zod: '^4' }, devDependencies: { expres: '^1', vitest: '^3', 'left-pad-ng': '1.0.0' } }
+  expect(checkDeps(before, after, REG, OPT)).toEqual([
+    { name: 'axios-retry-plus', issues: ['mavjud emas'] },
+    { name: 'expres', issues: ['yangi paket', 'kam yuklab olinadi', 'o‘xshash: express'] },
+    { name: 'left-pad-ng', issues: ['kam yuklab olinadi'] },
+  ])
+})
+test('faqat yangi qo‘shilganlar', () => {
+  expect(checkDeps({ dependencies: { 'old-pkg': '1' } }, { dependencies: { 'old-pkg': '2' } }, {}, OPT)).toEqual([])
+  expect(checkDeps({ devDependencies: { zod: '^3' } }, { dependencies: { zod: '^4' } }, REG, OPT)).toEqual([])
+})
+test('o‘xshashlik va mavjud emas', () => {
+  expect(checkDeps({}, { dependencies: { reakt: '1' } }, REG, OPT)).toEqual([{ name: 'reakt', issues: ['o‘xshash: react'] }])
+  expect(checkDeps({}, { dependencies: { lodahs: '1' } }, REG, OPT)).toEqual([{ name: 'lodahs', issues: ['mavjud emas', 'o‘xshash: lodash'] }])
+  expect(checkDeps({}, { dependencies: { 'my-own-lib': '1' } }, { 'my-own-lib': { created: '2026-11-04', weeklyDownloads: 1000 } }, OPT)).toEqual([])
+})
+--- solution
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return d[a.length][b.length]
+}
+
+function checkDeps(before, after, registry, { now, popular = [] }) {
+  const deps = p => ({ ...(p.dependencies || {}), ...(p.devDependencies || {}) })
+  const old = deps(before)
+  const added = Object.keys(deps(after)).filter(n => !(n in old)).sort()
+  const out = []
+  for (const name of added) {
+    const issues = []
+    const info = registry[name]
+    if (!info) issues.push('mavjud emas')
+    else {
+      if (new Date(now) - new Date(info.created) < 30 * 864e5) issues.push('yangi paket')
+      if (info.weeklyDownloads < 1000) issues.push('kam yuklab olinadi')
+    }
+    const twin = popular.find(p => p !== name && lev(p, name) <= 2)
+    if (twin) issues.push(`o‘xshash: ${twin}`)
+    if (issues.length) out.push({ name, issues })
+  }
+  return out
+}
+
+console.log(checkDeps({ dependencies: {} }, { dependencies: { expres: '^1' } }, { expres: { created: '2026-11-20', weeklyDownloads: 40 } }, { now: '2026-12-04', popular: ['express'] }))
+
+=== t5:12.3
+mode: code
+lang: js
+--- note
+<code>tddGuard(input, phase)</code> — TDD bosqichiga qarab test yoki kod fayllarini qulflaydigan <code>PreToolUse</code> hook.
+--- starter
+function tddGuard(input, phase) {
+  // TODO: Edit/Write/MultiEdit/NotebookEdit; test fayli; red/green
+  return { exitCode: 0 }
+}
+
+console.log(tddGuard({ tool_name: 'Edit', tool_input: { file_path: '/repo/tests/rate-limit.test.ts' } }, 'green'))
+--- tests
+const ev = (tool, file) => ({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { file_path: file } })
+test('green: testlar qulflangan', () => {
+  expect(tddGuard(ev('Edit', '/repo/tests/rate-limit.test.ts'), 'green')).toEqual({ exitCode: 2, stderr: 'TDD: yashil bosqichda testlar qulflangan — /repo/tests/rate-limit.test.ts' })
+  expect(tddGuard(ev('Write', '/repo/src/__tests__/a.ts'), 'green').exitCode).toBe(2)
+  expect(tddGuard(ev('MultiEdit', '/repo/src/a.spec.jsx'), 'green').exitCode).toBe(2)
+  expect(tddGuard(ev('Edit', 'C:\\repo\\tests\\a.test.ts'), 'green')).toEqual({ exitCode: 2, stderr: 'TDD: yashil bosqichda testlar qulflangan — C:/repo/tests/a.test.ts' })
+  expect(tddGuard(ev('Edit', '/repo/src/rate-limit.ts'), 'green')).toEqual({ exitCode: 0 })
+})
+test('red: faqat testlar', () => {
+  expect(tddGuard(ev('Edit', '/repo/src/rate-limit.ts'), 'red')).toEqual({ exitCode: 2, stderr: 'TDD: qizil bosqichda faqat testlar — /repo/src/rate-limit.ts' })
+  expect(tddGuard(ev('Write', 'src/x.ts'), 'red').exitCode).toBe(2)
+  expect(tddGuard(ev('Edit', '/repo/tests/x.spec.js'), 'red')).toEqual({ exitCode: 0 })
+  expect(tddGuard(ev('Edit', '/repo/README.md'), 'red')).toEqual({ exitCode: 0 })
+})
+test('boshqa asboblar', () => {
+  expect(tddGuard({ tool_name: 'Bash', tool_input: { command: 'sed -i s/a/b/ tests/a.test.ts' } }, 'green')).toEqual({ exitCode: 0 })
+  expect(tddGuard(ev('Read', '/repo/tests/a.test.ts'), 'green')).toEqual({ exitCode: 0 })
+})
+--- solution
+const EDIT_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']
+const isTest = f => /\.(test|spec)\.[jt]sx?$/.test(f) || /\/(tests|__tests__)\//.test(f)
+
+function tddGuard(input, phase) {
+  if (!EDIT_TOOLS.includes(input.tool_name)) return { exitCode: 0 }
+  const f = String(input.tool_input?.file_path ?? '').replace(/\\/g, '/')
+  if (phase === 'green' && isTest(f)) return { exitCode: 2, stderr: `TDD: yashil bosqichda testlar qulflangan — ${f}` }
+  if (phase === 'red' && !isTest(f) && /(^|\/)src\//.test(f)) return { exitCode: 2, stderr: `TDD: qizil bosqichda faqat testlar — ${f}` }
+  return { exitCode: 0 }
+}
+
+console.log(tddGuard({ tool_name: 'Edit', tool_input: { file_path: '/repo/tests/rate-limit.test.ts' } }, 'green'))
+
+=== t5:12.4
+mode: code
+lang: md
+--- note
+Agent PR’i uchun <code>PULL_REQUEST.md</code>: nima, nega, qanday tekshirildi (dalil bilan), xavf, AI ishtiroki.
+--- starter
+## O‘zgarishlar
+Rate limiter qo‘shildi. Hammasi ishlaydi, testlar o‘tdi.
+--- tests
+@include mdh
+test('beshta bo‘lim', () => {
+  for (const re of [/^Nima o.zgardi$/i, /^Nega$/i, /^Qanday tekshirildi$/i, /^Xavf va orqaga qaytarish$/i, /^AI ishtiroki$/i])
+    expect(sec(re) !== null).toBe(true)
+})
+test('tekshiruv — kod bloki bilan', () => {
+  expect(sec(/^Qanday tekshirildi$/i) || '').toMatch(/```/)
+})
+test('issue havolasi', () => {
+  expect(md.body).toMatch(/\b(Closes|Fixes|Resolves) #\d+/)
+})
+test('AI ishtiroki — kim review qilgani', () => {
+  expect(sec(/^AI ishtiroki$/i) || '').toMatch(/review/i)
+})
+--- solution
+## Nima o‘zgardi
+Rate limiter middleware: IP bo‘yicha minutiga 100 so‘rov, oshsa 429 va `Retry-After`.
+
+Closes #142
+
+## Nega
+Ochiq `/auth/login` endpoint’iga parol tanlash hujumlari (issue #142).
+
+## Qanday tekshirildi
+```bash
+$ pnpm test tests/rate-limit.test.ts
+✓ 100 so‘rovgacha o‘tkazadi
+✓ 101-so‘rovda 429 va Retry-After
+✓ oyna tugagach hisoblagich tiklanadi
+Tests: 3 passed
+```
+
+## Xavf va orqaga qaytarish
+Redis yo‘q bo‘lsa middleware so‘rovlarni o‘tkazadi (fail-open) va ogohlantirish yozadi. Orqaga qaytarish: `RATE_LIMIT_ENABLED=false`.
+
+## AI ishtiroki
+Kodni Claude Code yozdi (TDD: testlar avval, qulflangan). `/code-review high` va men review qildim; 2 topilma tuzatildi.
+
+=== t5:12.5
+mode: code
+lang: js
+--- note
+<code>mutationScore(tests, original, mutants)</code> — testlar haqiqatan nimani ushlashini o‘lchash.
+--- starter
+function mutationScore(tests, original, mutants) {
+  // TODO: asl kod tekshiruvi, o‘ldirilgan / tirik, score
+  return { score: 1, killed: Object.keys(mutants), survived: [] }
+}
+
+const isAdult = a => a >= 18
+const weak = [{ name: '30', run: f => f(30) === true }, { name: '10', run: f => f(10) === false }]
+console.log(mutationScore(weak, isAdult, { 'ge→gt': a => a > 18, 'const-true': () => true }))
+--- tests
+const isAdult = a => a >= 18
+const MUT = { 'ge→gt': a => a > 18, 'ge→le': a => a <= 18, 'const-true': () => true, '18→17': a => a >= 17 }
+const weak = [{ name: '30', run: f => f(30) === true }, { name: '10', run: f => f(10) === false }]
+const strong = [...weak, { name: '18', run: f => f(18) === true }, { name: '17', run: f => f(17) === false }]
+test('zaif testlar', () => {
+  expect(mutationScore(weak, isAdult, MUT)).toEqual({ score: 0.5, killed: ['ge→le', 'const-true'], survived: ['ge→gt', '18→17'] })
+})
+test('chegaraviy testlar bilan', () => {
+  expect(mutationScore(strong, isAdult, MUT)).toEqual({ score: 1, killed: ['ge→gt', 'ge→le', 'const-true', '18→17'], survived: [] })
+})
+test('tashlash — yiqilish; yaxlitlash; bo‘sh', () => {
+  const t = [{ name: 'x', run: f => { if (f(5) !== false) throw new Error('!'); return true } }]
+  expect(mutationScore(t, isAdult, { a: () => true, b: () => false, c: () => { throw new Error() } })).toEqual({ score: 0.667, killed: ['a', 'c'], survived: ['b'] })
+  expect(mutationScore(weak, isAdult, {})).toEqual({ score: 1, killed: [], survived: [] })
+})
+test('asl kod testlardan o‘tmasa — xato', () => {
+  expect(() => mutationScore([{ name: 'bad', run: f => f(18) === false }], isAdult, MUT)).toThrow('asl kod testlardan o‘tmaydi')
+})
+--- solution
+function mutationScore(tests, original, mutants) {
+  const passes = fn => tests.every(t => { try { return t.run(fn) === true } catch { return false } })
+  if (!passes(original)) throw new Error('asl kod testlardan o‘tmaydi')
+  const killed = [], survived = []
+  for (const [name, fn] of Object.entries(mutants)) (passes(fn) ? survived : killed).push(name)
+  const total = killed.length + survived.length
+  return { score: total ? Math.round(killed.length / total * 1000) / 1000 : 1, killed, survived }
+}
+
+const isAdult = a => a >= 18
+const weak = [{ name: '30', run: f => f(30) === true }, { name: '10', run: f => f(10) === false }]
+console.log(mutationScore(weak, isAdult, { 'ge→gt': a => a > 18, 'const-true': () => true }))

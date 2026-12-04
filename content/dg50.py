@@ -440,3 +440,58 @@ def plugin_flow():
     o.append(T(12, 222, "Yangilanish: rasmiy marketplace’lar — avtomatik; jamoa va uchinchi tomon — standart o‘chiq.", "d-tt", 9.8, 700))
     o.append(T(12, 238, "version o‘zgarmasa, foydalanuvchi eski versiyada qoladi; sha — ko‘rib chiqilgan commit’ga mahkamlash.", "d-m", 9.6))
     return svg(680, 254, "".join(o), "Plugin tarqatish")
+
+
+@dg
+def review_layers():
+    o = [T(0, 14, "AI kodini tekshirish qatlamlari", "d-h", 12, 700)]
+    st = [
+        ("Agent o‘zi", ["test, tsc, lint", "Stop hook, /verify", "dalil: buyruq + chiqish"], "bw"),
+        ("Mustaqil review", ["/code-review", "reviewer subagent", "yangi kontekst"], "bt"),
+        ("Xavfsizlik", ["/security-review", "SAST, bog‘liqliklar", "sirlar skaneri"], "bc"),
+        ("CI va Code Review", ["majburiy testlar", "Claude Code Review", "check run"], "bT"),
+        ("Odam", ["diff’ni tushunish", "merge qarori", "javobgarlik"], "bB"),
+    ]
+    w, gap = 120, 20
+    for i, (t, sub, k) in enumerate(st):
+        x = i * (w + gap)
+        o.append(B(x, 32, w, 86, k, t, sub, ts=11.4, ss=9.2, a="middle"))
+        if i < len(st) - 1:
+            o.append(A(x + w, 75, x + w + gap - 2, 75, "m"))
+    o.append(A(0, 138, 676, 138, "m"))
+    o.append(T(0, 156, "arzon, tez, har o‘zgarishda", "d-m", 9.6))
+    o.append(T(680, 156, "qimmat, sekin, har PR’da", "d-m", 9.6, a="end"))
+    o.append(R(0, 168, 680, 56, "zb", 6))
+    o.append(T(12, 186, "Har qatlam boshqasi o‘tkazib yuborganini ushlaydi; topilmasiz review — “xatosiz” degani emas.", "d-tb", 9.8, 700))
+    o.append(T(12, 203, "Reviewer har doim nimadir topadi: to‘g‘rilik va xavfsizlikni tuzating, uslubni linter’ga qoldiring.", "d-m", 9.6))
+    o.append(T(12, 218, "Merge — odamning qarori: tushunmagan kodni qabul qilmang.", "d-m", 9.6))
+    return svg(680, 230, "".join(o), "Tekshirish qatlamlari")
+
+
+@dg
+def tdd_cycle():
+    o = [T(0, 14, "Agent bilan TDD: nishon qotiriladi, kod unga yetadi", "d-h", 12, 700)]
+    st = [
+        ("1 · Qizil", ["spec → testlar,", "yiqilishi shart"], "bc"),
+        ("2 · Commit", ["testlar alohida", "commit’da"], "bw"),
+        ("3 · Yashil", ["agent faqat kod;", "testlar qulflangan"], "bT"),
+        ("4 · Refaktor", ["/simplify,", "testlar yashil"], "bt"),
+        ("5 · Review", ["spec bo‘yicha,", "/code-review"], "bB"),
+    ]
+    w, gap = 120, 20
+    for i, (t, sub, k) in enumerate(st):
+        x = i * (w + gap)
+        o.append(B(x, 32, w, 62, k, t, sub, ts=11.4, ss=9.4, a="middle"))
+        if i < len(st) - 1:
+            o.append(A(x + w, 63, x + w + gap - 2, 63, "m"))
+    o.append(P("M 620 94 L 620 116 L 60 116 L 60 98", "m", dash=True))
+    o.append(T(340, 132, "keyingi talab", "d-m", 9.4, 600, a="middle"))
+    o.append(R(280, 144, 400, 62, "za", 6))
+    o.append(T(292, 162, "PreToolUse hook (3-bosqich):", "d-ta", 9.8, 700))
+    o.append(T(292, 178, "*.test.ts, tests/ ga Edit/Write → exit 2", "d-m", 9.6, mono=True))
+    o.append(T(292, 196, "Agent nishonga qarab takrorlaydi, siljita olmaydi.", "d-m", 9.6))
+    o.append(R(0, 144, 268, 62, "zc", 6))
+    o.append(T(12, 162, "Testsiz “tuzat” topshirig‘ida", "d-tc", 9.8, 700))
+    o.append(T(12, 178, "eng oson yo‘l — testni o‘zgartirish:", "d-m", 9.6))
+    o.append(T(12, 196, ".skip, yumshoq expect, snapshot -u", "d-m", 9.6, mono=True))
+    return svg(680, 214, "".join(o), "TDD sikli")
