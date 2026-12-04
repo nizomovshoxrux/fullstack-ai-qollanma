@@ -38,6 +38,17 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run build:pages
+      # Shu manzilda avval PWA (service worker) bo‘lgan bo‘lsa, eski SW o‘zini o‘chirib, keshni tozalasin.
+      - name: Eski service worker uchun kill-switch
+        run: |
+          cat > dist-pages/sw.js <<'EOF'
+          self.addEventListener('install', () => self.skipWaiting())
+          self.addEventListener('activate', e => e.waitUntil((async () => {
+            for (const k of await caches.keys()) await caches.delete(k)
+            await self.registration.unregister()
+            for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url)
+          })()))
+          EOF
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
