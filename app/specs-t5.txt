@@ -1398,3 +1398,692 @@ allowed-tools: Bash(gh issue view *) Bash(pnpm vitest run *)
 2. Avval xatoni takrorlaydigan yiqiladigan test yoz.
 3. Tuzat va `pnpm vitest run <papka>` chiqishini ko‘rsat.
 4. Commit: `fix: <qisqa tavsif> (#$0)`.
+
+=== t5:7.1
+mode: code
+lang: md
+--- note
+<code>.claude/agents/reviewer.md</code>: faqat o‘qiydigan reviewer subagent — tavsif (qachon), <code>tools</code>, <code>model</code>, system prompt.
+--- starter
+---
+name: reviewer
+description: Review
+---
+Kodni ko‘rib chiq va hamma kamchiliklarni tuzat.
+--- tests
+@include fmh
+const toolList = () => { const t = fm().tools; return (Array.isArray(t) ? t : String(t ?? '').split(',')).map(s => s.trim()).filter(Boolean) }
+test('name va tavsif', () => {
+  expect(fm().name).toBe('reviewer')
+  const d = String(fm().description || '')
+  expect(d.length).toBeGreaterThan(39)
+  expect(d).toMatch(/ishlat|keyin|oldin/i)
+})
+test('faqat o‘qish asboblari', () => {
+  const t = toolList()
+  expect(t.length).toBeGreaterThan(0)
+  for (const x of t) expect(['Read', 'Grep', 'Glob']).toContain(x)
+})
+test('model: haiku yoki sonnet', () => {
+  expect(['haiku', 'sonnet']).toContain(fm().model)
+})
+test('system prompt: spetsifikatsiya, to‘g‘rilik, uslub, qator', () => {
+  const b = md.body
+  expect(b).toMatch(/spetsifikatsiya|SPEC/i)
+  expect(b).toMatch(/to[‘'’]g[‘'’]ri/i)
+  expect(b).toMatch(/uslub/i)
+  expect(b).toMatch(/qator/i)
+})
+--- solution
+---
+name: reviewer
+description: O‘zgargan fayllarni ular qurilgan spetsifikatsiyaga solishtiradi. Funksiya yozilgandan keyin, PR ochishdan oldin ishlat.
+tools: Read, Grep, Glob
+model: sonnet
+---
+Siz yozmagan kodni review qilyapsiz. O‘zgargan fayllarni berilgan spetsifikatsiya (SPEC.md) bilan solishtiring:
+har talab bajarilganmi, ko‘rsatilgan chegaraviy holatlar testlanganmi.
+Faqat to‘g‘rilikka ta’sir qiladigan kamchiliklarni yozing — har biri fayl va qator bilan.
+Uslub, nomlash va formatlashni tashlang. Kamchilik yo‘q bo‘lsa — “Kamchilik topilmadi” deb yozing.
+
+=== t5:7.2
+mode: code
+lang: js
+--- note
+<code>resolveTools(parent, def, depth)</code> — subagentning amaldagi asboblari: <code>tools</code>, <code>disallowedTools</code>, Glob/Grep istisnosi, chuqurlik.
+--- starter
+function resolveTools(parent, def = {}, depth = 1) {
+  // TODO: tools (satr yoki massiv), disallowedTools, Glob/Grep, depth >= 3 → Agent yo‘q
+  return def.tools ? def.tools.split(',') : parent
+}
+
+const P = ['Agent', 'Bash', 'Edit', 'Read', 'Write', 'WebFetch', 'mcp__github__create_issue']
+console.log(resolveTools(P, { tools: 'Read, Grep, Glob' }))
+console.log(resolveTools(P, { disallowedTools: ['Write', 'Edit'] }, 3))
+--- tests
+const P = ['Agent', 'Bash', 'Edit', 'Read', 'Write', 'WebFetch', 'mcp__github__create_issue']
+test('tools yo‘q — hammasi meros', () => {
+  expect(resolveTools(P, {})).toEqual(P)
+  expect(resolveTools(P)).toEqual(P)
+})
+test('tools — faqat parent’da borlari, parent tartibida', () => {
+  expect(resolveTools(P, { tools: 'WebFetch, Read, Teleport' })).toEqual(['Read', 'WebFetch'])
+  expect(resolveTools(P, { tools: ['Edit', 'Bash'] })).toEqual(['Bash', 'Edit'])
+})
+test('Glob/Grep — Bash bo‘lmasa qo‘shiladi', () => {
+  expect(resolveTools(P, { tools: 'Read, Grep, Glob' })).toEqual(['Read', 'Glob', 'Grep'])
+  expect(resolveTools(P, { tools: 'Read, Bash, Grep' })).toEqual(['Bash', 'Read'])
+  expect(resolveTools([...P, 'Grep'], { tools: 'Grep' })).toEqual(['Grep'])
+})
+test('disallowedTools va chuqurlik', () => {
+  expect(resolveTools(P, { disallowedTools: 'Write, Edit' })).toEqual(['Agent', 'Bash', 'Read', 'WebFetch', 'mcp__github__create_issue'])
+  expect(resolveTools(P, { tools: 'Read, Glob', disallowedTools: ['Glob'] })).toEqual(['Read'])
+  expect(resolveTools(P, {}, 3)).not.toContain('Agent')
+  expect(resolveTools(P, {}, 2)).toContain('Agent')
+})
+--- solution
+const list = v => (Array.isArray(v) ? v : String(v ?? '').split(',')).map(s => s.trim()).filter(Boolean)
+
+function resolveTools(parent, def = {}, depth = 1) {
+  const deny = new Set(list(def.disallowedTools))
+  let out
+  if (def.tools == null) out = [...parent]
+  else {
+    const want = list(def.tools)
+    out = parent.filter(t => want.includes(t))
+    if (!want.includes('Bash')) for (const t of ['Glob', 'Grep']) if (want.includes(t) && !out.includes(t)) out.push(t)
+  }
+  out = out.filter(t => !deny.has(t))
+  if (depth >= 3) out = out.filter(t => t !== 'Agent')
+  return out
+}
+
+const P = ['Agent', 'Bash', 'Edit', 'Read', 'Write', 'WebFetch', 'mcp__github__create_issue']
+console.log(resolveTools(P, { tools: 'Read, Grep, Glob' }))
+console.log(resolveTools(P, { disallowedTools: ['Write', 'Edit'] }, 3))
+
+=== t5:7.3
+mode: code
+lang: js
+--- note
+<code>resolveAgents(defs)</code> — bir xil nomli subagentlardan qaysi biri yutadi: managed > cli > project > user > plugin.
+--- starter
+function resolveAgents(defs) {
+  // TODO: ustuvorlik
+  return Object.fromEntries(defs.map(d => [d.name, d.file]))
+}
+
+console.log(resolveAgents([
+  { name: 'reviewer', scope: 'project', file: '.claude/agents/reviewer.md' },
+  { name: 'reviewer', scope: 'user', file: '~/.claude/agents/reviewer.md' },
+]))
+--- tests
+test('ustuvorlik', () => {
+  expect(resolveAgents([
+    { name: 'reviewer', scope: 'project', file: 'p' },
+    { name: 'reviewer', scope: 'user', file: 'u' },
+    { name: 'reviewer', scope: 'plugin', file: 'pl' },
+  ])).toEqual({ reviewer: 'p' })
+  expect(resolveAgents([
+    { name: 'x', scope: 'plugin', file: 'pl' }, { name: 'x', scope: 'cli', file: 'c' }, { name: 'x', scope: 'managed', file: 'm' },
+  ])).toEqual({ x: 'm' })
+})
+test('teng ustuvorlik — birinchisi', () => {
+  expect(resolveAgents([{ name: 'a', scope: 'user', file: '1' }, { name: 'a', scope: 'user', file: '2' }])).toEqual({ a: '1' })
+})
+test('kalitlar alifbo tartibida', () => {
+  expect(Object.keys(resolveAgents([{ name: 'z', scope: 'user', file: 'z' }, { name: 'b', scope: 'cli', file: 'b' }, { name: 'm', scope: 'project', file: 'm' }]))).toEqual(['b', 'm', 'z'])
+})
+--- solution
+const ORDER = ['managed', 'cli', 'project', 'user', 'plugin']
+
+function resolveAgents(defs) {
+  const win = {}
+  for (const d of defs) {
+    const cur = win[d.name]
+    if (!cur || ORDER.indexOf(d.scope) < ORDER.indexOf(cur.scope)) win[d.name] = d
+  }
+  return Object.fromEntries(Object.keys(win).sort().map(k => [k, win[k].file]))
+}
+
+console.log(resolveAgents([
+  { name: 'reviewer', scope: 'project', file: '.claude/agents/reviewer.md' },
+  { name: 'reviewer', scope: 'user', file: '~/.claude/agents/reviewer.md' },
+]))
+
+=== t5:7.4
+mode: code
+lang: js
+--- note
+<code>writeAndReview(task, { maxRounds })</code> — yozuvchi (o‘z suhbati) va har safar yangi kontekstli reviewer. “Modellar” xatti-harakati — “Yordamchi kod”da.
+--- prelude
+@include ai
+const SPEC = 'Limitdan oshgan so‘rov 429 qaytaradi va Retry-After sarlavhasida kutish soniyalarini beradi.'
+const WRITER_SYSTEM = 'Sen backend dasturchisan. Faqat kod qaytar.'
+const REVIEWER_SYSTEM = 'Sen reviewer’san. Kodni SPEC bilan solishtir. Faqat JSON massiv qaytar: kamchiliklar matnlari.'
+const HANDLER = (req, ctx) => {
+  if (req.system === REVIEWER_SYSTEM) return (ctx.lastUser.split('KOD:')[1] || '').includes('Retry-After') ? '[]' : '["429 javobida Retry-After sarlavhasi yo‘q"]'
+  const fixed = ctx.messages.some(m => m.role === 'user' && typeof m.content === 'string' && m.content.startsWith('Kamchiliklar:'))
+  return fixed ? "res.status(429).set('Retry-After', String(wait)).json(problem)" : 'res.status(429).json(problem)'
+}
+llm.respond(HANDLER)
+--- starter
+const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).join('')
+
+async function writeAndReview(task, { maxRounds = 2 } = {}) {
+  // TODO: yozuvchi sikli; reviewer — har safar yangi kontekst, JSON kamchiliklar
+  const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: WRITER_SYSTEM, messages: [{ role: 'user', content: task }] })
+  return { code: textOf(w), rounds: 1, findings: [] }
+}
+
+console.log(await writeAndReview('Rate limiter middleware’ini yoz'))
+--- tests
+test('ikki aylanish: kamchilik → tuzatildi', async () => {
+  llm.reset().respond(HANDLER)
+  const r = await writeAndReview('Rate limiter middleware’ini yoz')
+  expect(r.rounds).toBe(2)
+  expect(r.findings).toEqual([])
+  expect(r.code).toContain('Retry-After')
+  expect(llm.calls).toBe(4)
+})
+test('reviewer — har safar yangi kontekst, arzon model', async () => {
+  llm.reset().respond(HANDLER)
+  await writeAndReview('Rate limiter middleware’ini yoz')
+  const rv = llm.requests.filter(q => q.system === REVIEWER_SYSTEM)
+  expect(rv.length).toBe(2)
+  for (const q of rv) {
+    expect(q.model).toBe('claude-haiku-5-5')
+    expect(q.messages.length).toBe(1)
+    expect(q.messages[0].content.startsWith('SPEC:\n' + SPEC + '\n\nKOD:\n')).toBe(true)
+  }
+})
+test('yozuvchi tarixi va kamchiliklar formati', async () => {
+  llm.reset().respond(HANDLER)
+  await writeAndReview('Rate limiter middleware’ini yoz')
+  const wr = llm.requests.filter(q => q.system === WRITER_SYSTEM)
+  expect(wr.length).toBe(2)
+  expect(wr[0].model).toBe('claude-sonnet-5-5')
+  expect(wr[1].messages.length).toBe(3)
+  expect(wr[1].messages[1].role).toBe('assistant')
+  expect(wr[1].messages[2]).toEqual({ role: 'user', content: 'Kamchiliklar:\n- 429 javobida Retry-After sarlavhasi yo‘q' })
+})
+test('maxRounds: 1 — kamchiliklar bilan qaytadi', async () => {
+  llm.reset().respond(HANDLER)
+  const r = await writeAndReview('x', { maxRounds: 1 })
+  expect(r).toEqual({ code: 'res.status(429).json(problem)', rounds: 1, findings: ['429 javobida Retry-After sarlavhasi yo‘q'] })
+  expect(llm.calls).toBe(2)
+})
+--- solution
+const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).join('')
+
+async function writeAndReview(task, { maxRounds = 2 } = {}) {
+  const writer = [{ role: 'user', content: task }]
+  for (let rounds = 1; ; rounds++) {
+    const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: WRITER_SYSTEM, messages: writer })
+    const code = textOf(w)
+    writer.push({ role: 'assistant', content: w.content })
+    const r = await client.messages.create({
+      model: 'claude-haiku-5-5', max_tokens: 2000, system: REVIEWER_SYSTEM,
+      messages: [{ role: 'user', content: `SPEC:\n${SPEC}\n\nKOD:\n${code}` }],
+    })
+    const findings = JSON.parse(textOf(r))
+    if (!findings.length || rounds >= maxRounds) return { code, rounds, findings }
+    writer.push({ role: 'user', content: 'Kamchiliklar:\n- ' + findings.join('\n- ') })
+  }
+}
+
+console.log(await writeAndReview('Rate limiter middleware’ini yoz'))
+
+=== t5:8.1
+mode: code
+lang: js
+--- note
+<code>protectFiles(input)</code> — <code>PreToolUse</code> hook’i JS funksiya sifatida: <code>{ exitCode, stderr }</code>.
+--- prelude
+const PROTECTED = ['.env', 'package-lock.json', '.git/', 'prisma/migrations/']
+--- starter
+function protectFiles(input) {
+  // TODO: faqat Edit/Write; \ → /; qism-satr; birinchi mos naqsh
+  return { exitCode: 0 }
+}
+
+console.log(protectFiles({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: '/repo/.env' } }))
+--- tests
+const ev = (tool, file) => ({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { file_path: file } })
+test('himoyalangan — 2-kod va sabab', () => {
+  expect(protectFiles(ev('Edit', '/repo/.env'))).toEqual({ exitCode: 2, stderr: 'Bloklandi: /repo/.env himoyalangan (.env)' })
+  expect(protectFiles(ev('Write', '/repo/prisma/migrations/2026_init/migration.sql'))).toEqual({ exitCode: 2, stderr: 'Bloklandi: /repo/prisma/migrations/2026_init/migration.sql himoyalangan (prisma/migrations/)' })
+})
+test('Windows yo‘li normallashtiriladi', () => {
+  expect(protectFiles(ev('Edit', 'C:\\repo\\.git\\config'))).toEqual({ exitCode: 2, stderr: 'Bloklandi: C:/repo/.git/config himoyalangan (.git/)' })
+})
+test('boshqa fayllar va boshqa asboblar — 0', () => {
+  expect(protectFiles(ev('Edit', '/repo/src/app.ts'))).toEqual({ exitCode: 0 })
+  expect(protectFiles(ev('Read', '/repo/.env'))).toEqual({ exitCode: 0 })
+  expect(protectFiles({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'cat .env' } })).toEqual({ exitCode: 0 })
+  expect(protectFiles({ tool_name: 'Edit', tool_input: {} })).toEqual({ exitCode: 0 })
+})
+--- solution
+function protectFiles(input) {
+  if (!['Edit', 'Write'].includes(input.tool_name)) return { exitCode: 0 }
+  const file = String(input.tool_input?.file_path ?? '').replace(/\\/g, '/')
+  const hit = PROTECTED.find(p => file.includes(p))
+  return hit ? { exitCode: 2, stderr: `Bloklandi: ${file} himoyalangan (${hit})` } : { exitCode: 0 }
+}
+
+console.log(protectFiles({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: '/repo/.env' } }))
+
+=== t5:8.2
+mode: code
+lang: js
+--- note
+<code>matches(matcher, name)</code> — hook matcher qoidalari: hammasi, aniq nomlar ro‘yxati yoki regex.
+--- starter
+function matches(matcher, name) {
+  // TODO: '*', '' va undefined; aniq nomlar; regex
+  return matcher === name
+}
+
+console.log(matches('Edit|Write', 'Write'), matches('mcp__github__.*', 'mcp__github__create_issue'))
+--- tests
+test('hammasi', () => {
+  expect(matches(undefined, 'Bash')).toBe(true)
+  expect(matches('', 'Bash')).toBe(true)
+  expect(matches('*', 'mcp__x__y')).toBe(true)
+})
+test('aniq nomlar ro‘yxati', () => {
+  expect(matches('Edit|Write', 'Write')).toBe(true)
+  expect(matches('Edit|Write', 'WriteFile')).toBe(false)
+  expect(matches('Edit, Write', 'Write')).toBe(true)
+  expect(matches('Bash', 'Bash')).toBe(true)
+  expect(matches('mcp__github', 'mcp__github__create_issue')).toBe(false)
+  expect(matches('startup', 'startup')).toBe(true)
+})
+test('regex — langarsiz', () => {
+  expect(matches('mcp__github__.*', 'mcp__github__create_issue')).toBe(true)
+  expect(matches('^Notebook', 'NotebookEdit')).toBe(true)
+  expect(matches('^Notebook', 'MyNotebook')).toBe(false)
+  expect(matches('Edit.*', 'NotebookEdit')).toBe(true)
+  expect(matches('(Edit', 'Edit')).toBe(false)
+})
+--- solution
+function matches(matcher, name) {
+  if (matcher === undefined || matcher === '' || matcher === '*') return true
+  if (/^[A-Za-z0-9_\- ,|]+$/.test(matcher)) return matcher.split(/[|,]/).map(s => s.trim()).filter(Boolean).includes(name)
+  try { return new RegExp(matcher).test(name) } catch { return false }
+}
+
+console.log(matches('Edit|Write', 'Write'), matches('mcp__github__.*', 'mcp__github__create_issue'))
+
+=== t5:8.3
+mode: code
+lang: js
+--- note
+<code>combine(results)</code> — bir nechta <code>PreToolUse</code> hook natijasini birlashtirish: eng qat’iy qaror, sabablar, <code>additionalContext</code>.
+--- starter
+function combine(results) {
+  // TODO: 2-kod, JSON stdout, eng qat’iy qaror
+  const deny = results.find(r => r.exitCode === 2)
+  return deny ? { decision: 'deny', reasons: [deny.stderr], context: [] } : { decision: null, reasons: [], context: [] }
+}
+
+console.log(combine([
+  { exitCode: 0, stdout: '' },
+  { exitCode: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'push — tasdiq kerak' } }) },
+]))
+--- tests
+const J = (d, reason, ctx) => ({ exitCode: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', ...(d ? { permissionDecision: d } : {}), ...(reason ? { permissionDecisionReason: reason } : {}), ...(ctx ? { additionalContext: ctx } : {}) } }) })
+test('hech qaror yo‘q — null', () => {
+  expect(combine([{ exitCode: 0, stdout: '' }, { exitCode: 1, stdout: '', stderr: 'xato' }])).toEqual({ decision: null, reasons: [], context: [] })
+})
+test('eng qat’iysi: deny > defer > ask > allow', () => {
+  expect(combine([J('allow'), J('ask', 'tasdiq'), J('allow')]).decision).toBe('ask')
+  expect(combine([J('ask'), J('defer', 'keyin')]).decision).toBe('defer')
+  expect(combine([J('allow', 'ok'), { exitCode: 2, stderr: 'rm -rf taqiqlangan' }, J('ask', 'x')])).toEqual({ decision: 'deny', reasons: ['rm -rf taqiqlangan'], context: [] })
+  expect(combine([J('deny', 'a'), J('deny', 'b')]).reasons).toEqual(['a', 'b'])
+})
+test('stdout faqat butunlay JSON bo‘lsa', () => {
+  expect(combine([{ exitCode: 0, stdout: 'Profil yuklandi\n' + JSON.stringify({ hookSpecificOutput: { permissionDecision: 'deny' } }) }]).decision).toBe(null)
+  expect(combine([{ exitCode: 0, stdout: '  \n' + JSON.stringify({ hookSpecificOutput: { permissionDecision: 'deny', permissionDecisionReason: 'r' } }) + '\n ' }]).decision).toBe('deny')
+  expect(combine([{ exitCode: 0, stdout: '[1,2]' }]).decision).toBe(null)
+  expect(combine([{ exitCode: 1, stdout: JSON.stringify({ hookSpecificOutput: { permissionDecision: 'deny' } }) }]).decision).toBe(null)
+})
+test('additionalContext hammasidan yig‘iladi', () => {
+  expect(combine([J(null, null, 'branch: release-42'), J('allow', null, 'deploy freeze'), { exitCode: 2, stderr: 'x' }]))
+    .toEqual({ decision: 'deny', reasons: ['x'], context: ['branch: release-42', 'deploy freeze'] })
+})
+--- solution
+const RANK = ['deny', 'defer', 'ask', 'allow']
+
+function combine(results) {
+  const votes = [], context = []
+  for (const r of results) {
+    if (r.exitCode === 2) { votes.push({ d: 'deny', reason: r.stderr || '' }); continue }
+    if (r.exitCode !== 0) continue
+    let j
+    try { j = JSON.parse((r.stdout || '').trim()) } catch { continue }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) continue
+    const h = j.hookSpecificOutput || {}
+    if (h.additionalContext) context.push(h.additionalContext)
+    if (RANK.includes(h.permissionDecision)) votes.push({ d: h.permissionDecision, reason: h.permissionDecisionReason || '' })
+  }
+  if (!votes.length) return { decision: null, reasons: [], context }
+  const decision = RANK.find(d => votes.some(v => v.d === d))
+  return { decision, reasons: votes.filter(v => v.d === decision).map(v => v.reason).filter(Boolean), context }
+}
+
+console.log(combine([
+  { exitCode: 0, stdout: '' },
+  { exitCode: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'push — tasdiq kerak' } }) },
+]))
+
+=== @hooksh
+--- body
+const H = ev => (json.hooks || {})[ev] || []
+const handlers = ev => H(ev).flatMap(g => g.hooks || [])
+const cmdOf = ev => handlers(ev).map(h => h.command || '').join('\n')
+
+=== t5:8.4
+mode: code
+lang: json
+--- note
+TaskFlow <code>.claude/settings.json</code>: <code>PostToolUse</code> (prettier), <code>PreToolUse</code> (protect-files.sh), <code>Stop</code> (typecheck), <code>SessionStart</code> (<code>compact</code> eslatma).
+--- starter
+{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "npx prettier --write ." }] }
+    ]
+  }
+}
+--- tests
+@include hooksh
+test('hamma handler’lar command turida', () => {
+  for (const ev of Object.keys(json.hooks || {})) for (const h of handlers(ev)) expect(h.type).toBe('command')
+})
+test('PostToolUse: Edit|Write, prettier --write, faqat tahrirlangan fayl', () => {
+  expect(H('PostToolUse')[0].matcher).toBe('Edit|Write')
+  expect(cmdOf('PostToolUse')).toMatch(/prettier --write/)
+  expect(cmdOf('PostToolUse')).toMatch(/tool_input\.file_path/)
+})
+test('PreToolUse: Edit|Write, $CLAUDE_PROJECT_DIR orqali skript', () => {
+  expect(H('PreToolUse').some(g => g.matcher === 'Edit|Write')).toBe(true)
+  expect(cmdOf('PreToolUse')).toMatch(/\$\{?CLAUDE_PROJECT_DIR\}?"?\/\.claude\/hooks\/protect-files\.sh/)
+})
+test('Stop: tsc --noEmit va exit 2', () => {
+  expect(cmdOf('Stop')).toMatch(/tsc --noEmit/)
+  expect(cmdOf('Stop')).toMatch(/exit 2/)
+})
+test('SessionStart: compact matcher va echo', () => {
+  const g = H('SessionStart').find(x => x.matcher === 'compact')
+  expect(!!g).toBe(true)
+  expect((g.hooks || []).map(h => h.command).join(' ')).toMatch(/\becho\b/)
+})
+--- solution
+{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\"" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-files.sh" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "pnpm tsc --noEmit 1>&2 || exit 2" }] }
+    ],
+    "SessionStart": [
+      { "matcher": "compact",
+        "hooks": [{ "type": "command", "command": "echo 'Eslatma: pnpm ishlat; prisma/migrations ga tegma.'" }] }
+    ]
+  }
+}
+
+=== t5:8.5
+mode: code
+lang: js
+--- note
+<code>stopHook(input, typecheck)</code> — typecheck o‘tmaguncha tugatishga yo‘l qo‘ymaydigan <code>Stop</code> hook’i, <code>stop_hook_active</code> himoyasi bilan.
+--- starter
+function stopHook(input, typecheck) {
+  // TODO: stop_hook_active; typecheck natijasi
+  return { exitCode: 0 }
+}
+
+console.log(stopHook({ hook_event_name: 'Stop', stop_hook_active: false }, () => ({ ok: false, output: "src/a.ts(3,5): error TS2322" })))
+--- tests
+test('typecheck yiqilsa — 2 va chiqish stderr’da', () => {
+  expect(stopHook({ stop_hook_active: false }, () => ({ ok: false, output: 'TS2322' }))).toEqual({ exitCode: 2, stderr: 'Typecheck xatolari — tuzatmasdan tugatma:\nTS2322' })
+})
+test('typecheck o‘tsa — 0', () => {
+  expect(stopHook({ stop_hook_active: false }, () => ({ ok: true, output: '' }))).toEqual({ exitCode: 0 })
+})
+test('stop_hook_active — typecheck chaqirilmaydi', () => {
+  let n = 0
+  expect(stopHook({ stop_hook_active: true }, () => { n++; return { ok: false, output: 'x' } })).toEqual({ exitCode: 0 })
+  expect(n).toBe(0)
+  expect(stopHook({}, () => { n++; return { ok: true } })).toEqual({ exitCode: 0 })
+  expect(n).toBe(1)
+})
+--- solution
+function stopHook(input, typecheck) {
+  if (input.stop_hook_active === true) return { exitCode: 0 }
+  const r = typecheck()
+  return r.ok ? { exitCode: 0 } : { exitCode: 2, stderr: 'Typecheck xatolari — tuzatmasdan tugatma:\n' + r.output }
+}
+
+console.log(stopHook({ hook_event_name: 'Stop', stop_hook_active: false }, () => ({ ok: false, output: "src/a.ts(3,5): error TS2322" })))
+
+=== t5:9.1
+mode: code
+lang: json
+--- note
+TaskFlow <code>.mcp.json</code>: <code>taskflow</code> (http, token <code>${…}</code> orqali) va <code>db</code> (stdio, <code>--read-only</code>, <code>DATABASE_URL</code> <code>${…}</code> orqali); ochiq sirlar yo‘q.
+--- starter
+{
+  "mcpServers": {
+    "taskflow": {
+      "type": "http",
+      "url": "http://mcp.taskflow.uz/mcp",
+      "headers": { "Authorization": "Bearer tf_live_8d2f1c0a9b" }
+    },
+    "db": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/mcp-db.js"],
+      "env": { "DATABASE_URL": "postgres://admin:Qwerty123@db:5432/taskflow" }
+    }
+  }
+}
+--- tests
+const S = () => json.mcpServers || {}
+test('taskflow: http, https URL', () => {
+  const t = S().taskflow
+  expect(t.type).toBe('http')
+  expect(t.url).toMatch(/^(https:\/\/|\$\{[A-Z_]+:-https:\/\/)/)
+})
+test('taskflow: token faqat ${…} orqali', () => {
+  const a = (S().taskflow.headers || {}).Authorization || ''
+  expect(a).toMatch(/^Bearer \$\{[A-Z_][A-Z0-9_]*\}$/)
+})
+test('db: stdio, command, --read-only, DATABASE_URL ${…}', () => {
+  const d = S().db
+  expect(d.type).toBe('stdio')
+  expect(typeof d.command).toBe('string')
+  expect(d.args).toContain('--read-only')
+  expect(d.env.DATABASE_URL).toMatch(/^\$\{[A-Z_][A-Z0-9_]*(:-[^}]*)?\}$/)
+})
+test('faylda ochiq sir yo‘q', () => {
+  const s = JSON.stringify(json)
+  expect(s).not.toMatch(/:\/\/[^\s:@\/"]+:[^\s@\/"]+@/)
+  expect(s).not.toMatch(/Bearer (?!\$\{)/)
+})
+--- solution
+{
+  "mcpServers": {
+    "taskflow": {
+      "type": "http",
+      "url": "${TASKFLOW_MCP_URL:-https://mcp.taskflow.uz}/mcp",
+      "headers": { "Authorization": "Bearer ${TASKFLOW_TOKEN}" }
+    },
+    "db": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/mcp-db.js", "--read-only"],
+      "env": { "DATABASE_URL": "${RO_DATABASE_URL}" }
+    }
+  }
+}
+
+=== t5:9.2
+mode: code
+lang: js
+--- note
+<code>expandEnv(value, env)</code> — <code>${VAR}</code> va <code>${VAR:-standart}</code>: rekursiv, bo‘sh satr — “berilgan”, yo‘q o‘zgaruvchi — ogohlantirish.
+--- starter
+function expandEnv(value, env) {
+  // TODO: rekursiv, :-standart, ogohlantirishlar
+  return { value: JSON.parse(JSON.stringify(value).replace(/\$\{(\w+)\}/g, (_, k) => env[k] ?? '')), warnings: [] }
+}
+
+console.log(expandEnv({ url: '${BASE:-https://x.uz}/mcp', headers: { Authorization: 'Bearer ${TOKEN}' } }, { TOKEN: 'abc' }))
+--- tests
+test('oddiy va standart', () => {
+  expect(expandEnv('Bearer ${TOKEN}', { TOKEN: 'abc' })).toEqual({ value: 'Bearer abc', warnings: [] })
+  expect(expandEnv('${BASE:-https://x.uz}/mcp', {})).toEqual({ value: 'https://x.uz/mcp', warnings: [] })
+  expect(expandEnv('${BASE:-https://x.uz}/mcp', { BASE: 'https://y.uz' })).toEqual({ value: 'https://y.uz/mcp', warnings: [] })
+})
+test('bo‘sh satr — berilgan', () => {
+  expect(expandEnv('[${X:-a}]', { X: '' })).toEqual({ value: '[]', warnings: [] })
+})
+test('yo‘q va standartsiz — o‘zgarmaydi, ogohlantirish takrorsiz', () => {
+  expect(expandEnv({ a: '${K}', b: ['${K}', '${M}'] }, {})).toEqual({ value: { a: '${K}', b: ['${K}', '${M}'] }, warnings: ['K', 'M'] })
+})
+test('rekursiv, satr bo‘lmagan qiymatlar va kirish o‘zgarmaydi', () => {
+  const v = { type: 'stdio', args: ['--db', '${DB}'], env: { N: 3, F: true, NIL: null }, timeout: 5000 }
+  const copy = JSON.parse(JSON.stringify(v))
+  expect(expandEnv(v, { DB: 'tf' }).value).toEqual({ type: 'stdio', args: ['--db', 'tf'], env: { N: 3, F: true, NIL: null }, timeout: 5000 })
+  expect(v).toEqual(copy)
+})
+--- solution
+function expandEnv(value, env) {
+  const warnings = []
+  const str = s => s.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (m, name, def) => {
+    if (Object.prototype.hasOwnProperty.call(env, name)) return env[name]
+    if (def !== undefined) return def
+    if (!warnings.includes(name)) warnings.push(name)
+    return m
+  })
+  const walk = v => typeof v === 'string' ? str(v)
+    : Array.isArray(v) ? v.map(walk)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))
+    : v
+  return { value: walk(value), warnings }
+}
+
+console.log(expandEnv({ url: '${BASE:-https://x.uz}/mcp', headers: { Authorization: 'Bearer ${TOKEN}' } }, { TOKEN: 'abc' }))
+
+=== t5:9.3
+mode: code
+lang: js
+--- note
+<code>resolveServers(entries)</code> — bir xil nomli MCP serverlar: managed > local > project > user > plugin > claudeai; yozuv butunligicha.
+--- starter
+function resolveServers(entries) {
+  // TODO: ustuvorlik, birlashtirmasdan
+  const out = {}
+  for (const e of entries) out[e.name] = { scope: e.scope, config: { ...(out[e.name]?.config || {}), ...e.config } }
+  return out
+}
+
+console.log(resolveServers([
+  { name: 'github', scope: 'user', config: { type: 'http', url: 'https://a/mcp', headers: { X: '1' } } },
+  { name: 'github', scope: 'project', config: { type: 'http', url: 'https://b/mcp' } },
+]))
+--- tests
+test('project > user, birlashtirmasdan', () => {
+  expect(resolveServers([
+    { name: 'github', scope: 'user', config: { type: 'http', url: 'https://a/mcp', headers: { X: '1' } } },
+    { name: 'github', scope: 'project', config: { type: 'http', url: 'https://b/mcp' } },
+  ])).toEqual({ github: { scope: 'project', config: { type: 'http', url: 'https://b/mcp' } } })
+})
+test('to‘liq tartib', () => {
+  const sc = ['claudeai', 'plugin', 'user', 'project', 'local', 'managed']
+  for (let i = 0; i < sc.length; i++) {
+    const r = resolveServers(sc.slice(0, i + 1).map(s => ({ name: 'x', scope: s, config: { s } })))
+    expect(r.x.scope).toBe(sc[i])
+  }
+  expect(resolveServers([{ name: 'x', scope: 'local', config: {} }, { name: 'x', scope: 'plugin', config: {} }]).x.scope).toBe('local')
+})
+test('turli nomlar', () => {
+  expect(Object.keys(resolveServers([{ name: 'a', scope: 'user', config: {} }, { name: 'b', scope: 'plugin', config: {} }])).sort()).toEqual(['a', 'b'])
+})
+--- solution
+const ORDER = ['managed', 'local', 'project', 'user', 'plugin', 'claudeai']
+
+function resolveServers(entries) {
+  const out = {}
+  for (const e of entries) {
+    const cur = out[e.name]
+    if (!cur || ORDER.indexOf(e.scope) < ORDER.indexOf(cur.scope)) out[e.name] = { scope: e.scope, config: e.config }
+  }
+  return out
+}
+
+console.log(resolveServers([
+  { name: 'github', scope: 'user', config: { type: 'http', url: 'https://a/mcp', headers: { X: '1' } } },
+  { name: 'github', scope: 'project', config: { type: 'http', url: 'https://b/mcp' } },
+]))
+
+=== t5:9.4
+mode: code
+lang: js
+--- note
+<code>mcpResult(text, opts)</code> — MCP natijasi agentga qanday yetadi: xato matni kesiladi, katta natija — faylga, 10 000 tokendan katta — ogohlantirish.
+--- starter
+const tok = s => Math.ceil(s.length / 4)
+
+function mcpResult(text, { isError = false, maxTokens = 25000, maxChars } = {}) {
+  // TODO
+  return { kind: 'inline', text, warn: false }
+}
+
+console.log(mcpResult('x'.repeat(60000)).kind)
+--- tests
+test('oddiy natija va ogohlantirish', () => {
+  expect(mcpResult('salom')).toEqual({ kind: 'inline', text: 'salom', warn: false })
+  const t = 'x'.repeat(40004)
+  expect(mcpResult(t)).toEqual({ kind: 'inline', text: t, warn: true })
+  expect(mcpResult('x'.repeat(40000)).warn).toBe(false)
+})
+test('faylga: 50 000 belgi yoki token chegarasi', () => {
+  expect(mcpResult('x'.repeat(50001))).toEqual({ kind: 'file' })
+  expect(mcpResult('x'.repeat(50000)).kind).toBe('inline')
+  expect(mcpResult('x'.repeat(8004), { maxTokens: 2000 })).toEqual({ kind: 'file' })
+})
+test('maxChars — faqat belgi chegarasi', () => {
+  expect(mcpResult('x'.repeat(200000), { maxChars: 300000 }).kind).toBe('inline')
+  expect(mcpResult('x'.repeat(301), { maxChars: 300 })).toEqual({ kind: 'file' })
+})
+test('xato matni', () => {
+  expect(mcpResult('topilmadi', { isError: true })).toEqual({ kind: 'error', text: 'topilmadi' })
+  const big = 'A'.repeat(5000) + 'm'.repeat(7000) + 'Z'.repeat(5000)
+  expect(mcpResult(big, { isError: true })).toEqual({ kind: 'error', text: 'A'.repeat(5000) + '\n[…7000 belgi olib tashlandi…]\n' + 'Z'.repeat(5000) })
+  expect(mcpResult('e'.repeat(11000), { isError: true }).text.length).toBe(11000)
+})
+--- solution
+const tok = s => Math.ceil(s.length / 4)
+
+function mcpResult(text, { isError = false, maxTokens = 25000, maxChars } = {}) {
+  if (isError) {
+    if (text.length <= 11000) return { kind: 'error', text }
+    const cut = text.length - 10000
+    return { kind: 'error', text: text.slice(0, 5000) + `\n[…${cut} belgi olib tashlandi…]\n` + text.slice(-5000) }
+  }
+  const tooBig = maxChars != null ? text.length > maxChars : tok(text) > maxTokens || text.length > 50000
+  if (tooBig) return { kind: 'file' }
+  return { kind: 'inline', text, warn: tok(text) > 10000 }
+}
+
+console.log(mcpResult('x'.repeat(60000)).kind)

@@ -217,3 +217,92 @@ def skill_eval():
     o.append(T(362, 208, "/skill-doctor: narx va ishlatilish", "d-m", 9.6))
     o.append(T(362, 222, "skillOverrides: \"off\" — skill’siz bazaviy", "d-m", 9.6))
     return svg(680, 236, "".join(o), "Skill baholash sikli")
+
+
+@dg
+def subagent_ctx():
+    o = [T(0, 14, "Subagent: alohida kontekst, asosiy suhbatga faqat xulosa", "d-h", 12, 700)]
+    o.append(R(0, 28, 300, 230, "zb", 8))
+    o.append(T(12, 46, "Asosiy suhbat", "d-tb", 11, 700))
+    rows = [("system prompt + CLAUDE.md", "b"), ("suhbat tarixi", "b"), ("o‘qilgan fayllar, chiqishlar", "b"), ("← xulosa (qisqa)", "bT")]
+    y = 56
+    for t, k in rows:
+        o.append(B(12, y, 276, 30, k, t, [], ts=10.4))
+        y += 36
+    o.append(T(12, 218, "Asosiy kontekst faqat xulosani ko‘radi:", "d-m", 9.6))
+    o.append(T(12, 233, "qidiruv va loglar bu yerga tushmaydi.", "d-m", 9.6))
+    # subagent
+    o.append(R(380, 28, 300, 140, "zt", 8))
+    o.append(T(392, 46, "Subagent (toza kontekst)", "d-tt", 11, 700))
+    o.append(B(392, 56, 276, 30, "bw", "o‘z system prompt’i + topshiriq", [], ts=10.4))
+    o.append(B(392, 92, 276, 30, "bw", "CLAUDE.md, git holati, skill’lar", [], ts=10.4))
+    o.append(B(392, 128, 276, 30, "bw", "o‘z asboblari: Read, Grep, Glob …", [], ts=10.4))
+    o.append(A(300, 80, 376, 80, "b"))
+    o.append(T(306, 74, "topshiriq", "d-tb", 9.4, 600))
+    o.append(A(380, 150, 300, 176, "t"))
+    o.append(T(346, 150, "xulosa", "d-tt", 9.4, 600))
+    # fork
+    o.append(R(380, 180, 300, 78, "za", 8))
+    o.append(T(392, 198, "Fork (/subtask)", "d-ta", 11, 700))
+    o.append(T(392, 216, "asosiy suhbat nusxasi + o‘sha asboblar;", "d-m", 9.6))
+    o.append(T(392, 232, "kontekst kerak bo‘lgan yon vazifa uchun.", "d-m", 9.6))
+    o.append(T(392, 248, "Natija baribir xulosa bo‘lib qaytadi.", "d-m", 9.6))
+    o.append(R(0, 268, 680, 40, "zc", 6))
+    o.append(T(12, 286, "Narx: har subagent o‘z so‘rovlarini yuboradi. Foyda — parallellik va mustaqil ko‘z,", "d-tc", 9.8, 700))
+    o.append(T(12, 301, "“aqlliroq javob” emas. Oddiy ish — model: haiku; reviewer — faqat o‘qish asboblari.", "d-m", 9.6))
+    return svg(680, 312, "".join(o), "Subagent konteksti")
+
+
+@dg
+def hook_events():
+    o = [T(0, 14, "Hook hodisalari agent siklida: qizil — bloklay oladi", "d-h", 12, 700)]
+    steps = [
+        (0, "SessionStart", "kontekst qo‘shadi", "bw"),
+        (112, "UserPromptSubmit", "bloklash, kontekst", "bc"),
+        (224, "PreToolUse", "deny / ask / allow", "bc"),
+        (336, "asbob", "Read · Edit · Bash · MCP", "bT"),
+        (448, "PostToolUse", "formatlash, fikr", "bw"),
+        (560, "Stop", "“hali tugatma”", "bc"),
+    ]
+    for x, t, s, k in steps:
+        o.append(B(x, 34, 104, 58, k, t, [s], ts=9.8, ss=8.8, a="middle"))
+    for x in (104, 216, 328, 440, 552):
+        o.append(A(x, 63, x + 7, 63, "m"))
+    o.append(P("M 500 92 L 500 112 L 276 112 L 276 94", "t", dash=True))
+    o.append(T(292, 106, "keyingi asbob chaqiruvi", "d-tt", 9, 600))
+    o.append(P("M 612 92 L 612 126 L 430 126 L 430 94", "c", dash=True))
+    o.append(T(560, 140, "exit 2 → agent davom etadi", "d-tc", 9, 600, a="middle"))
+    o.append(R(0, 152, 330, 108, "z", 6))
+    o.append(T(12, 170, "Kirish (stdin JSON)", "d-t", 10.6, 700))
+    for i, line in enumerate(["hook_event_name, session_id, cwd", "tool_name, tool_input", "tool_response (Post…), prompt (UserPrompt…)", "stop_hook_active (Stop)"]):
+        o.append(T(12, 188 + i * 16, line, "d-m", 9.6, mono=True))
+    o.append(R(350, 152, 330, 108, "zc", 6))
+    o.append(T(362, 170, "Chiqish", "d-tc", 10.6, 700))
+    for i, line in enumerate(["0 — e’tiroz yo‘q (ruxsat emas!)", "2 — bloklash, sabab stderr’da", "JSON: permissionDecision,", "additionalContext, decision: block"]):
+        o.append(T(362, 188 + i * 16, line, "d-m", 9.6))
+    return svg(680, 266, "".join(o), "Hook hodisalari")
+
+
+@dg
+def mcp_cc():
+    o = [T(0, 14, "Claude Code — MCP klienti: qayerdan ulanadi, qanday yuklanadi, qancha qaytadi", "d-h", 12, 700)]
+    scopes = [("managed", "tashkilot", "bn"), ("local", "~/.claude.json", "bB"), ("project", ".mcp.json (git)", "bT"),
+              ("user", "~/.claude.json", "b"), ("plugin / claude.ai", "konnektorlar", "bw")]
+    o.append(T(0, 38, "Ko‘lamlar (yuqoridagi yutadi)", "d-t", 10.4, 700))
+    y = 46
+    for t, s, k in scopes:
+        o.append(B(0, y, 200, 32, k, t, [s], ts=10.4, ss=9))
+        y += 37
+    o.append(A(200, 140, 246, 140, "m"))
+    o.append(B(248, 60, 190, 160, "bT", "Claude Code", ["asbob nomlari doim;", "sxemalar — tool search", "bilan kerak bo‘lganda;", "ruxsat qoidalari,", "hook’lar, /mcp"], ts=12, ss=9.6, a="middle"))
+    o.append(A(438, 104, 486, 80, "b"))
+    o.append(A(438, 140, 486, 140, "b"))
+    o.append(A(438, 176, 486, 200, "b"))
+    o.append(B(488, 54, 192, 46, "bw", "taskflow · http", ["OAuth, 4-tom serveri"], ts=10.4, ss=9))
+    o.append(B(488, 116, 192, 46, "bw", "db · stdio", ["faqat o‘qish ulanishi"], ts=10.4, ss=9))
+    o.append(B(488, 178, 192, 46, "bw", "sentry · http", ["xatolar, stack trace"], ts=10.4, ss=9))
+    o.append(R(0, 236, 680, 56, "zc", 6))
+    o.append(T(12, 254, "Natija: >10 000 token — ogohlantirish; >25 000 token yoki >50 000 belgi — faylga.", "d-tc", 9.8, 700))
+    o.append(T(12, 271, "Server matni — ishonchsiz kontent: minimal huquq, xavfli asboblar — ask/deny.", "d-m", 9.6))
+    o.append(T(12, 286, "Asbob nomi: mcp__<server>__<asbob> — qoidalar, matcher’lar va subagent tools’da.", "d-m", 9.6, mono=False))
+    return svg(680, 298, "".join(o), "MCP klienti")
