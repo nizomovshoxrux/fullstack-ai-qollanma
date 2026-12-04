@@ -125,3 +125,95 @@ def task_flow():
     o.append(T(12, 194, "Kichik o‘zgarish (diff’ni bir gap bilan ayta olsangiz) — reja bosqichini o‘tkazib yuboring.", "d-tb", 10, 700))
     o.append(T(12, 211, "Noaniq vazifa — avval intervyu va SPEC.md, keyin yangi sessiyada shu tartib.", "d-m", 9.8))
     return svg(680, 226, "".join(o), "Vazifa tartibi")
+
+
+@dg
+def memory_layers():
+    o = [T(0, 14, "CLAUDE.md qatlamlari: ildizdan joriy papkagacha qo‘shiladi, almashtirmaydi", "d-h", 12, 700)]
+    # chap ustun: ishga tushganda
+    o.append(T(0, 38, "Ishga tushganda (har so‘rovda kontekstda)", "d-tb", 10.4, 700))
+    layers = [
+        ("Tashkilot", "/etc/claude-code/CLAUDE.md", "bn"),
+        ("Foydalanuvchi", "~/.claude/CLAUDE.md · ~/.claude/rules/", "bB"),
+        ("Ota papkalar", "…/CLAUDE.md (ildizdan pastga)", "b"),
+        ("Loyiha", "./CLAUDE.md · .claude/rules/ (paths siz)", "bT"),
+        ("Lokal", "./CLAUDE.local.md (gitignore)", "bw"),
+        ("Avtomatik xotira", "MEMORY.md: 200 qator / 25 KB", "ba"),
+    ]
+    y = 46
+    for t, s, k in layers:
+        o.append(B(0, y, 330, 34, k, t, [s], ts=11, ss=9.4))
+        y += 39
+    o.append(A(345, 52, 345, y - 10, "m"))
+    o.append(T(352, 120, "kontekstda", "d-m", 9.4, 600))
+    o.append(T(352, 134, "keyinroq =", "d-m", 9.4, 600))
+    o.append(T(352, 148, "yaqinroq", "d-m", 9.4, 600))
+    # o‘ng ustun: kerak bo‘lganda
+    o.append(T(430, 38, "Kerak bo‘lganda", "d-tt", 10.4, 700))
+    o.append(B(430, 46, 250, 52, "bt", "Ichki papka CLAUDE.md", ["agent o‘sha papkadagi faylni", "o‘qiganda yoki tahrirlaganda"], ts=11, ss=9.4))
+    o.append(B(430, 106, 250, 52, "bt", "Qoida + paths", ["src/api/**/*.ts mos fayl", "ochilganda"], ts=11, ss=9.4))
+    o.append(B(430, 166, 250, 52, "bw", "Skill (5-bob)", ["tavsifi doim, matni —", "ishlatilganda"], ts=11, ss=9.4))
+    o.append(B(430, 226, 250, 46, "bc", "Hook, deny (8, 10)", ["kontekstga kirmaydi — majburlaydi"], ts=11, ss=9.4))
+    o.append(R(0, 290, 680, 40, "zb", 6))
+    o.append(T(12, 308, "Ixchamlashdan keyin ildizdagi CLAUDE.md diskdan qayta o‘qiladi; faqat suhbatda aytilgan qoida yo‘qolishi mumkin.", "d-tb", 9.8, 700))
+    o.append(T(12, 323, "Import (@fayl) ham ishga tushganda yuklanadi — tejamaydi, faqat tartiblaydi.", "d-m", 9.6))
+    return svg(680, 336, "".join(o), "CLAUDE.md qatlamlari")
+
+
+@dg
+def skill_disclosure():
+    o = [T(0, 14, "Skill bosqichma-bosqich yuklanadi: kontekstga faqat kerakli qism", "d-h", 12, 700)]
+    # chap: papka
+    o.append(R(0, 28, 220, 196, "z", 8))
+    o.append(T(12, 46, ".claude/skills/db-migration/", "d-t", 10, 700, mono=True))
+    tree = [("SKILL.md", "frontmatter + tana", 70, "b"), ("references/naming.md", "ma’lumotnoma", 112, "bw"),
+            ("scripts/check.sh", "bajariladi", 154, "bw"), ("assets/template.sql", "shablon", 196, "bw")]
+    for name, sub, y, k in tree:
+        o.append(B(14, y - 16, 192, 34, k, name, [sub], ts=10, ss=9, mono=False))
+    # o‘ng: bosqichlar
+    lv = [
+        ("1 · Metama’lumot", "name + description — har sessiya boshida", "~100 token, doim", "bT", 30),
+        ("2 · Ko‘rsatmalar", "SKILL.md tanasi — skill chaqirilganda", "< 5 000 token, ≤ 500 qator", "bB", 104),
+        ("3 · Resurslar", "references/ o‘qiladi, scripts/ bajariladi", "kerak bo‘lganda; skript matni — nol", "bn", 178),
+    ]
+    for t, s1, s2, k, y in lv:
+        o.append(B(300, y, 380, 62, k, t, [s1, s2], ts=12, ss=9.8))
+    o.append(A(206, 70, 296, 61, "t"))
+    o.append(A(206, 70, 296, 135, "b"))
+    o.append(A(206, 112, 296, 200, "m", dash=True))
+    o.append(A(206, 154, 296, 212, "m", dash=True))
+    o.append(R(0, 252, 680, 44, "zt", 6))
+    o.append(T(12, 270, "O‘nlab skill o‘rnatilsa ham, doim faqat tavsiflar ro‘yxati turadi (~1% kontekst byudjeti).", "d-tc", 10, 700))
+    o.append(T(12, 287, "Ixchamlashdan keyin har skill’ning boshi qaytadi: 5 000 token / jami 25 000 — muhim qoidalar tepada.", "d-m", 9.8))
+    return svg(680, 300, "".join(o), "Skill yuklanishi")
+
+
+@dg
+def skill_eval():
+    o = [T(0, 14, "Skill’ni baholash: avval holatlar, keyin matn — har o‘zgarishdan so‘ng solishtirish", "d-h", 12, 700)]
+    st = [
+        (0, "Holatlar", ["3+ realistik vazifa;", "“ishga tushsin/tushmasin”"], "bw"),
+        (140, "Bazaviy", ["skill’siz, yangi", "sessiyada"], "bw"),
+        (280, "Skill bilan", ["minimal SKILL.md,", "yangi sessiya"], "bT"),
+        (420, "Baholash", ["o‘tish ulushi, tokenlar,", "vaqt, regressiyalar"], "bB"),
+        (560, "Tuzatish", ["tavsif yoki tana;", "faqat kerakligi"], "bt"),
+    ]
+    for x, t, s, k in st:
+        o.append(B(x, 32, 120, 66, k, t, s, ts=12, ss=9.4, a="middle"))
+    for x in (120, 260, 400, 540):
+        o.append(A(x, 65, x + 18, 65, "m"))
+    o.append(P("M 620 98 L 620 122 L 340 122 L 340 100", "t", dash=True))
+    o.append(T(480, 117, "keyingi versiya — yana o‘lchash", "d-tt", 9.4, 600, a="middle"))
+    o.append(R(0, 138, 330, 92, "z", 6))
+    o.append(T(12, 156, "Ikki o‘lchov", "d-t", 10.6, 700))
+    o.append(T(12, 174, "1) to‘g‘ri so‘rovda yuklanadimi, noto‘g‘risida jimmi?", "d-m", 9.6))
+    o.append(T(12, 190, "2) yuklanganda natija to‘g‘rimi?", "d-m", 9.6))
+    o.append(T(12, 208, "Turli modellarda: Haiku, Sonnet, Opus.", "d-m", 9.6))
+    o.append(T(12, 222, "“Ikki Claude”: A loyihalaydi, B sinaydi.", "d-m", 9.6))
+    o.append(R(350, 138, 330, 92, "zt", 6))
+    o.append(T(362, 156, "Vositalar", "d-tc", 10.6, 700))
+    o.append(T(362, 174, "skill-creator: evals.json, benchmark.json", "d-m", 9.6))
+    o.append(T(362, 190, "claude plugin eval: CI’da darvoza", "d-m", 9.6))
+    o.append(T(362, 208, "/skill-doctor: narx va ishlatilish", "d-m", 9.6))
+    o.append(T(362, 222, "skillOverrides: \"off\" — skill’siz bazaviy", "d-m", 9.6))
+    return svg(680, 236, "".join(o), "Skill baholash sikli")
