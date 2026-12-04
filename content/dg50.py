@@ -495,3 +495,52 @@ def tdd_cycle():
     o.append(T(12, 178, "eng oson yo‘l — testni o‘zgartirish:", "d-m", 9.6))
     o.append(T(12, 196, ".skip, yumshoq expect, snapshot -u", "d-m", 9.6, mono=True))
     return svg(680, 214, "".join(o), "TDD sikli")
+
+
+@dg
+def ci_flow():
+    o = [T(0, 14, "GitHub hodisasidan PR’gacha", "d-h", 12, 700)]
+    st = [
+        ("Hodisa", ["@claude izohi,", "PR ochildi, cron"], "bw"),
+        ("Workflow", ["runner, permissions,", "secrets / OIDC"], "b"),
+        ("claude-code-action", ["yozish huquqi, bot", "tekshiruvi; rejim"], "bt"),
+        ("Claude Code", ["checkout, asboblar,", "--max-turns"], "bT"),
+        ("Natija", ["izoh, commit, PR;", "merge — odam"], "bB"),
+    ]
+    w, gap = 120, 20
+    for i, (t, sub, k) in enumerate(st):
+        x = i * (w + gap)
+        o.append(B(x, 32, w, 62, k, t, sub, ts=11, ss=9.2, a="middle"))
+        if i < len(st) - 1:
+            o.append(A(x + w, 63, x + w + gap - 2, 63, "m"))
+    o.append(T(0, 120, "Interaktiv: prompt yo‘q → @claude kutiladi, javob izohda.", "d-m", 9.8))
+    o.append(T(0, 137, "Avtomatlashtirish: prompt bor → hodisada darhol, natija log’da yoki PR’da.", "d-m", 9.8))
+    o.append(R(0, 150, 680, 58, "zc", 6))
+    o.append(T(12, 168, "Issue va PR matni — ishonchsiz kontent:", "d-tc", 9.8, 700))
+    o.append(T(12, 185, "minimal permissions, aniq --allowedTools, --max-turns va timeout-minutes, sirlar faqat secrets’da,", "d-m", 9.6))
+    o.append(T(12, 200, "fork PR’lariga sir berilmaydi, agent o‘z PR’ini merge qilmaydi.", "d-m", 9.6))
+    return svg(680, 214, "".join(o), "GitHub Actions oqimi")
+
+
+@dg
+def sdk_arch():
+    o = [T(0, 14, "Agent SDK: sizning kodingiz siklni boshqaradi", "d-h", 12, 700)]
+    o.append(R(0, 30, 226, 196, "zb", 8))
+    o.append(T(12, 50, "Sizning ilovangiz", "d-tb", 11, 700))
+    lines = ["query({ prompt, options })", "allowedTools / disallowed", "canUseTool(name, input)", "hooks: PreToolUse …", "tool() + createSdkMcpServer", "for await (msg of q)"]
+    for i, l in enumerate(lines):
+        o.append(B(12, 62 + i * 26, 202, 22, "bw", None, [l], ss=9.2, mono=True))
+    o.append(B(272, 42, 196, 172, "bT", "Claude Code sikli", ["kontekst va ixchamlash", "Read · Edit · Bash", "Grep · Glob · MCP", "subagentlar, skill’lar", "ruxsatlar, hook’lar", "sessiya, checkpoint"], ts=11.5, ss=9.6, a="middle"))
+    o.append(B(514, 92, 166, 70, "bB", "Claude API", ["model: Opus / Sonnet /", "Haiku 5.5"], ts=11.5, ss=9.4, a="middle"))
+    o.append(A(226, 80, 268, 80, "b"))
+    o.append(T(232, 72, "prompt", "d-tb", 9, 600))
+    o.append(P("M 272 186 L 230 186", "t"))
+    o.append(T(232, 202, "xabar", "d-tt", 9, 600))
+    o.append(P("M 272 128 L 230 128", "c", dash=True))
+    o.append(T(232, 120, "so‘rov", "d-tc", 9, 600))
+    o.append(A(468, 118, 510, 118, "m"))
+    o.append(A(512, 138, 470, 138, "m"))
+    o.append(R(0, 238, 680, 42, "zt", 6))
+    o.append(T(12, 256, "Xabarlar: system/init → assistant (tool_use) → user (tool_result) → … → result (subtype, cost, turns).", "d-tt", 9.6, 700))
+    o.append(T(12, 272, "canUseTool va hook’lar — siklning ichiga sizning kodingiz qo‘ng‘iroqlari (callback).", "d-m", 9.6))
+    return svg(680, 286, "".join(o), "Agent SDK arxitekturasi")
