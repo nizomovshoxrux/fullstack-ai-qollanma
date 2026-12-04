@@ -3762,3 +3762,159 @@ function satisfies(version, range) {
 }
 
 console.log(satisfies('2.1.336', '>=2.1.40'), satisfies('2.1.336', '^2.1.300'))
+
+=== t5:15.1
+mode: code
+lang: json
+--- note
+Capstone: TaskFlow loyiha <code>.claude/settings.json</code> — ruxsatlar, uchta hook, sandbox va jamoa plugin’i.
+--- starter
+{
+  "permissions": { "allow": ["Bash"] },
+  "enabledPlugins": { "taskflow-dev": true }
+}
+--- tests
+@include hooksh
+const P = () => json.permissions || {}
+test('ruxsatlar', () => {
+  expect(P().allow || []).toContain('Bash(pnpm test *)')
+  expect(P().allow || []).not.toContain('Bash')
+  expect(P().ask || []).toContain('Bash(git push *)')
+  expect((P().deny || []).some(r => /^Read\((\.\/)?\.env\)$/.test(r))).toBe(true)
+})
+test('hook’lar', () => {
+  expect(H('PreToolUse').some(g => g.matcher === 'Edit|Write')).toBe(true)
+  expect(cmdOf('PreToolUse')).toMatch(/protect-files\.sh/)
+  expect(cmdOf('PostToolUse')).toMatch(/prettier/)
+  expect(cmdOf('Stop')).toMatch(/tsc --noEmit/)
+  expect(cmdOf('Stop')).toMatch(/exit 2/)
+})
+test('sandbox', () => {
+  expect((json.sandbox || {}).enabled).toBe(true)
+})
+test('marketplace va plugin', () => {
+  const m = ((json.extraKnownMarketplaces || {})['taskflow-plugins'] || {}).source || {}
+  expect(m.source).toBe('github')
+  expect(String(m.repo || '')).toMatch(/^[\w.-]+\/[\w.-]+$/)
+  expect((json.enabledPlugins || {})['taskflow-dev@taskflow-plugins']).toBe(true)
+})
+--- solution
+{
+  "permissions": {
+    "allow": ["Bash(pnpm test *)", "Bash(pnpm lint *)", "Bash(git commit *)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Bash(curl *)"]
+  },
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-files.sh" }] }],
+    "PostToolUse": [{ "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\"" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "pnpm tsc --noEmit 1>&2 || exit 2" }] }]
+  },
+  "sandbox": { "enabled": true, "network": { "allowedDomains": ["registry.npmjs.org"] } },
+  "extraKnownMarketplaces": {
+    "taskflow-plugins": { "source": { "source": "github", "repo": "taskflow-uz/claude-plugins" } }
+  },
+  "enabledPlugins": { "taskflow-dev@taskflow-plugins": true }
+}
+
+=== t5:15.2
+mode: code
+lang: js
+--- note
+<code>auditSetup(files)</code> — virtual repo’dagi agent muhitini tekshiradigan kichik “doctor”.
+--- prelude
+function frontmatter(text) {
+  const m = /^---\n([\s\S]*?)\n---/.exec(text || '')
+  if (!m) return {}
+  const o = {}
+  for (const l of m[1].split('\n')) { const k = /^([\w-]+):\s*(.*)$/.exec(l); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, '') }
+  return o
+}
+--- starter
+function auditSetup(files) {
+  const out = []
+  // TODO: CLAUDE.md, settings.json, .mcp.json, skill’lar, agentlar, .gitignore
+  if (!files['CLAUDE.md']) out.push({ file: 'CLAUDE.md', level: 'error', msg: 'yo‘q' })
+  return out
+}
+
+console.log(auditSetup({ '.claude/settings.json': '{"permissions":{"allow":["Bash"]}}' }))
+--- tests
+const GOOD = {
+  'CLAUDE.md': '# TaskFlow\npnpm test\n',
+  '.claude/settings.json': JSON.stringify({ permissions: { allow: ['Bash(pnpm test *)'], deny: ['Read(./.env)'] } }),
+  '.mcp.json': JSON.stringify({ mcpServers: { tf: { type: 'http', url: 'https://x', headers: { Authorization: 'Bearer ${TF_TOKEN}' } } } }),
+  '.claude/skills/prisma-migrate/SKILL.md': '---\nname: prisma-migrate\ndescription: Prisma migratsiyasini xavfsiz yaratadi va tekshiradi\n---\nTana',
+  '.claude/agents/reviewer.md': '---\nname: reviewer\ndescription: Spec bo‘yicha review\n---\nSiz reviewer’siz',
+  '.gitignore': 'node_modules\n.claude/settings.local.json\n',
+}
+test('toza muhit', () => {
+  expect(auditSetup(GOOD)).toEqual([])
+  expect(auditSetup({ ...GOOD, '.claude/settings.json': JSON.stringify({ permissions: { deny: ['Read(.env)'] } }) })).toEqual([])
+})
+test('hamma muammolar tartib bilan', () => {
+  const BAD = {
+    'CLAUDE.md': Array.from({ length: 205 }, (_, i) => 'q' + i).join('\n'),
+    '.claude/settings.json': JSON.stringify({ permissions: { allow: ['Bash'], defaultMode: 'auto', deny: [] } }),
+    '.mcp.json': '{"mcpServers":{"db":{"env":{"DATABASE_URL":"postgres://admin:Qwerty@db/tf"}}}}',
+    '.claude/skills/deploy/SKILL.md': '---\nname: deploy-prod\ndescription: Deploy\n---\n',
+    '.claude/skills/api/SKILL.md': '---\nname: api\ndescription: API endpoint yaratish va testlash tartibi\n---\n',
+    '.claude/agents/a.md': '---\nname: a\n---\n',
+  }
+  expect(auditSetup(BAD)).toEqual([
+    { file: 'CLAUDE.md', level: 'warn', msg: '200 qatordan uzun' },
+    { file: '.claude/settings.json', level: 'error', msg: 'allow: Bash — hamma buyruq ochiq' },
+    { file: '.claude/settings.json', level: 'warn', msg: '.env o‘qish yopilmagan' },
+    { file: '.claude/settings.json', level: 'warn', msg: 'defaultMode loyiha faylida ishlamaydi' },
+    { file: '.mcp.json', level: 'error', msg: 'ochiq sir' },
+    { file: '.claude/skills/deploy/SKILL.md', level: 'error', msg: 'name papka nomiga teng emas' },
+    { file: '.claude/skills/deploy/SKILL.md', level: 'warn', msg: 'description juda qisqa' },
+    { file: '.claude/agents/a.md', level: 'error', msg: 'description yo‘q' },
+    { file: '.gitignore', level: 'warn', msg: 'settings.local.json gitignore’da emas' },
+  ])
+})
+test('CLAUDE.md yo‘q, JSON xato, Bearer', () => {
+  expect(auditSetup({ '.claude/settings.json': '{ bad', '.gitignore': '.claude/settings.local.json' })).toEqual([
+    { file: 'CLAUDE.md', level: 'error', msg: 'yo‘q' },
+    { file: '.claude/settings.json', level: 'error', msg: 'JSON xato' },
+  ])
+  expect(auditSetup({ ...GOOD, '.mcp.json': '{"h":"Bearer tf_live_123"}' })).toEqual([{ file: '.mcp.json', level: 'error', msg: 'ochiq sir' }])
+})
+--- solution
+function auditSetup(files) {
+  const out = []
+  const add = (file, level, msg) => out.push({ file, level, msg })
+  const cm = files['CLAUDE.md']
+  if (cm == null) add('CLAUDE.md', 'error', 'yo‘q')
+  else if (cm.split('\n').length > 200) add('CLAUDE.md', 'warn', '200 qatordan uzun')
+  const sp = '.claude/settings.json'
+  if (files[sp] != null) {
+    let s
+    try { s = JSON.parse(files[sp]) } catch { add(sp, 'error', 'JSON xato') }
+    if (s) {
+      const p = s.permissions || {}
+      if ((p.allow || []).some(r => r === 'Bash' || r === 'Bash(*)')) add(sp, 'error', 'allow: Bash — hamma buyruq ochiq')
+      if (!(p.deny || []).some(r => /^Read\((\.\/)?\.env\)$/.test(r))) add(sp, 'warn', '.env o‘qish yopilmagan')
+      if (['auto', 'bypassPermissions'].includes(p.defaultMode)) add(sp, 'warn', 'defaultMode loyiha faylida ishlamaydi')
+    }
+  }
+  const mcp = files['.mcp.json']
+  if (mcp != null && (/Bearer (?!\$\{)/.test(mcp) || /:\/\/[^\s:@\/"]+:[^\s@\/"]+@/.test(mcp))) add('.mcp.json', 'error', 'ochiq sir')
+  const paths = Object.keys(files).sort()
+  for (const f of paths) {
+    const m = /^\.claude\/skills\/([^/]+)\/SKILL\.md$/.exec(f)
+    if (!m) continue
+    const fm = frontmatter(files[f])
+    if (fm.name !== m[1]) add(f, 'error', 'name papka nomiga teng emas')
+    if (!fm.description || String(fm.description).length < 20) add(f, 'warn', 'description juda qisqa')
+  }
+  for (const f of paths) {
+    if (!/^\.claude\/agents\/[^/]+\.md$/.test(f)) continue
+    if (!frontmatter(files[f]).description) add(f, 'error', 'description yo‘q')
+  }
+  const gi = (files['.gitignore'] || '').split('\n').map(l => l.trim())
+  if (!gi.includes('.claude/settings.local.json')) add('.gitignore', 'warn', 'settings.local.json gitignore’da emas')
+  return out
+}
+
+console.log(auditSetup({ '.claude/settings.json': '{"permissions":{"allow":["Bash"]}}' }))

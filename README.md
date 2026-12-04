@@ -8,6 +8,7 @@ O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar
 | 2 | Backend: Node.js, HTTP/REST, Express 5, NestJS 12, auth, avtorizatsiya, OWASP API, arxitektura, testlash | ✅ 15 bob · 139 mashq · 100 API kartochka |
 | 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv | ✅ 15 bob · 123 mashq (97 tasi avtomatik tekshiriladi) · 75 API kartochka |
 | 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq (70 tasi avtomatik tekshiriladi) · 24 API kartochka |
+| 5 | AI bilan dasturlash: kod agentlari, Claude Code, vazifa berish, CLAUDE.md va kontekst, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI kodini review, Agent SDK va CI | ✅ 16 bob · 63 mashq (60 tasi avtomatik tekshiriladi) · 22 API kartochka |
 
 ## Arxitektura
 
@@ -38,7 +39,7 @@ Batafsil qarorlar: [docs/adr](docs/adr/).
 
 ```
 content/          Kitob manbasi (Markdown) va generatorlar (Python)
-  tom1/ … tom4/    boblar
+  tom1/ … tom5/    boblar
   dg*.py            SVG diagrammalar
   export_app.py     Markdown → app/public/content*.json + api katalogi
   build.py          statik HTML/PDF (ixtiyoriy)
@@ -46,7 +47,7 @@ app/              Vue 3 ilova (Vite)
   specs.txt         mashqlar testlari va yechimlari → src/runner/specs.json
   specs-*.txt       tomlar bo‘yicha qo‘shimcha spetsifikatsiyalar (@include snippet’lar bilan)
   src/runner/       sandbox: JS/TS/Vue, PGlite (PostgreSQL 19 + pgvector, Web Worker), o‘quv Redis va BullMQ,
-                    Dockerfile/YAML/nginx tahlilchisi (conf-tools.js), o‘quv Claude API (anthropic-mock.js),
+                    Dockerfile/YAML/nginx/Markdown/JSON tahlilchisi (conf-tools.js), o‘quv Claude API (anthropic-mock.js),
                     o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js)
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
 api/              NestJS 12 API (ESM, TypeScript 6)

@@ -42,7 +42,7 @@ export const VOLUMES = [
   },
   {
     n: 5, key: 'aidev', title: 'AI bilan dasturlash', long: 'AI bilan dasturlash: Claude Code, Skills va agentlar',
-    sub: 'Claude Code · CLAUDE.md · Agent Skills · hook’lar · Agent SDK', weeks: '26–28-haftalar', file: 'content-t5.json', status: 'writing',
+    sub: 'Claude Code · CLAUDE.md · Agent Skills · hook’lar · Agent SDK', weeks: '26–28-haftalar', file: 'content-t5.json', status: 'ready',
     color: 'var(--v5)', bg: 'var(--v5-bg)',
     text: 'Kod agentlari qanday ishlaydi, Claude Code, agentga to‘g‘ri vazifa berish, CLAUDE.md va kontekst muhandisligi, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI yozgan kodni review qilish, Agent SDK va CI’dagi agentlar. Mashqlarda SKILL.md, CLAUDE.md, sozlamalar va hook’lar avtomatik tekshiriladi.',
     plan: [
