@@ -48,11 +48,18 @@ export const zoneOf = ch => ZONES[ch && ch.zone] || ZONES.blue
 
 /* ---------------- progress ---------------- */
 const KEY = 'fq-progress-v1'
-const blank = () => ({ v: 1, ex: {}, read: {}, days: {}, runs: 0, ach: {} })
+const blank = () => ({ v: 2, ex: {}, read: {}, days: {}, runs: 0, ach: {} })
+// v2: 3-tomga 13-bob (Fayl saqlash) qo‘shildi — eski 13- va 14-boblar 14 va 15 ga siljidi
+export function migrateProgress(d) {
+  if (!d || typeof d !== 'object' || (d.v || 1) >= 2) return d
+  const shift = k => k.replace(/^t3:(1[34])(?=\.|$)/, (_, n) => 't3:' + (Number(n) + 1))
+  const ren = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [shift(k), v]))
+  return { ...d, ex: ren(d.ex), read: ren(d.read), v: 2 }
+}
 function readLocal() {
   try {
     const s = localStorage.getItem(KEY)
-    if (s) { const d = JSON.parse(s); delete d.updatedAt; return { ...blank(), ...d } }
+    if (s) { const d = migrateProgress(JSON.parse(s)); delete d.updatedAt; return { ...blank(), ...d } }
   } catch { /* storage unavailable */ }
   return blank()
 }
@@ -316,7 +323,7 @@ export async function startSync() {
     const snap = await withTimeout(ref.get(), 10000)
     if (snap.exists) {
       const d = snap.data()
-      if (d && typeof d.json === 'string') mergeProgress(JSON.parse(d.json))
+      if (d && typeof d.json === 'string') mergeProgress(migrateProgress(JSON.parse(d.json)))
     }
   } catch { /* offline: keep local */ }
   profile.synced = true

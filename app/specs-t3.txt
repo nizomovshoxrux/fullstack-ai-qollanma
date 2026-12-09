@@ -5032,6 +5032,554 @@ groups:
 
 === t3:13.1
 mode: code
+lang: js
+--- note
+<code>objectKey({ orgId, taskId, id, name })</code> → <code>org/&lt;orgId&gt;/task/&lt;taskId&gt;/&lt;id&gt;/&lt;tozalangan nom&gt;</code>: yo‘l qismlari va boshqaruv belgilari olib tashlanadi, bo‘sh joylar → <code>-</code>, boshqa belgilar → <code>_</code>, boshidagi nuqtalar yo‘q, kengaytma kichik harfda, nom ≤ 60 belgi, bo‘sh bo‘lsa <code>file</code>; noto‘g‘ri id → <code>Error('noto‘g‘ri id')</code>.
+--- starter
+function objectKey({ orgId, taskId, id, name }) {
+  // TODO: id’larni tekshiring, nomni tozalang
+  return `org/${orgId}/task/${taskId}/${id}/${name}`
+}
+
+console.log(objectKey({ orgId: 'o42', taskId: 't917', id: '01JF8Z', name: 'Hisobot 2026 (yakuniy).PDF' }))
+console.log(objectKey({ orgId: 'o42', taskId: 't917', id: '01JF90', name: '../../etc/passwd' }))
+--- tests
+const K = name => objectKey({ orgId: 'o42', taskId: 't917', id: '01JF8Z', name })
+test('oddiy nom: bo‘sh joy, qavslar, kengaytma', () => {
+  expect(K('Hisobot 2026 (yakuniy).PDF')).toBe('org/o42/task/t917/01JF8Z/Hisobot-2026-_yakuniy_.pdf')
+  expect(K('rasm.png')).toBe('org/o42/task/t917/01JF8Z/rasm.png')
+})
+test('yo‘l qismlari olib tashlanadi', () => {
+  expect(K('../../etc/passwd')).toBe('org/o42/task/t917/01JF8Z/passwd')
+  expect(K('C:\\Users\\ali\\a  b.txt')).toBe('org/o42/task/t917/01JF8Z/a-b.txt')
+  expect(K('org/o1/task/t1/x/boshqa.pdf')).toBe('org/o42/task/t917/01JF8Z/boshqa.pdf')
+})
+test('boshqaruv va noodatiy belgilar', () => {
+  expect(K('hisob\u0000ot\u001f.txt')).toBe('org/o42/task/t917/01JF8Z/hisobot.txt')
+  expect(K('Qo‘llanma №1.pdf')).toBe('org/o42/task/t917/01JF8Z/Qo_llanma-_1.pdf')
+})
+test('boshidagi nuqtalar va bo‘sh nom', () => {
+  expect(K('.env')).toBe('org/o42/task/t917/01JF8Z/env')
+  expect(K('...')).toBe('org/o42/task/t917/01JF8Z/file')
+  expect(K('')).toBe('org/o42/task/t917/01JF8Z/file')
+  expect(K(undefined)).toBe('org/o42/task/t917/01JF8Z/file')
+})
+test('uzun nom: 60 belgi + kengaytma', () => {
+  expect(K('a'.repeat(100) + '.TXT')).toBe('org/o42/task/t917/01JF8Z/' + 'a'.repeat(60) + '.txt')
+})
+test('noto‘g‘ri id’lar rad etiladi', () => {
+  expect(() => objectKey({ orgId: '../o1', taskId: 't1', id: 'x', name: 'a.txt' })).toThrow('noto‘g‘ri id')
+  expect(() => objectKey({ orgId: 'o1', taskId: 't 1', id: 'x', name: 'a.txt' })).toThrow('noto‘g‘ri id')
+  expect(() => objectKey({ orgId: 'o1', taskId: 't1', id: '', name: 'a.txt' })).toThrow('noto‘g‘ri id')
+  expect(() => objectKey({ orgId: 'o1', taskId: 't1', name: 'a.txt' })).toThrow('noto‘g‘ri id')
+})
+--- solution
+const ID = /^[A-Za-z0-9_-]+$/
+
+function cleanName(name) {
+  let n = String(name ?? '').split(/[\\/]/).pop()
+  n = n.replace(/[\u0000-\u001f\u007f]/g, '').trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '')
+  const dot = n.lastIndexOf('.')
+  let base = dot > 0 ? n.slice(0, dot) : n
+  const ext = dot > 0 ? n.slice(dot).toLowerCase() : ''
+  base = base.slice(0, 60)
+  return base ? base + ext : 'file'
+}
+
+function objectKey({ orgId, taskId, id, name }) {
+  for (const v of [orgId, taskId, id]) if (!ID.test(String(v ?? ''))) throw new Error('noto‘g‘ri id')
+  return `org/${orgId}/task/${taskId}/${id}/${cleanName(name)}`
+}
+
+console.log(objectKey({ orgId: 'o42', taskId: 't917', id: '01JF8Z', name: 'Hisobot 2026 (yakuniy).PDF' }))
+console.log(objectKey({ orgId: 'o42', taskId: 't917', id: '01JF90', name: '../../etc/passwd' }))
+
+=== t3:13.2
+mode: code
+lang: js
+--- note
+<code>presignGet(o)</code> — SigV4 query imzosi (Web Crypto). AWS hujjatidagi namuna: <code>examplebucket</code>, <code>/test.txt</code>, <code>20130524T000000Z</code>, 86 400 s → imzo <code>aeeed9bb…f604d404</code>.
+--- starter
+const enc = new TextEncoder()
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
+const sha256 = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)))
+async function hmac(key, s) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? enc.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  return crypto.subtle.sign('HMAC', k, enc.encode(s))
+}
+
+async function presignGet({ host, path, region, accessKey, secretKey, amzDate, expires }) {
+  // TODO: kanonik so‘rov → imzolanadigan satr → kalit hosilasi → imzo
+  return `https://${host}${path}?X-Amz-Expires=${expires}`
+}
+
+console.log(await presignGet({
+  host: 'examplebucket.s3.amazonaws.com', path: '/test.txt', region: 'us-east-1',
+  accessKey: 'AKIAIOSFODNN7EXAMPLE', secretKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+  amzDate: '20130524T000000Z', expires: 86400,
+}))
+--- tests
+const AWS = { host: 'examplebucket.s3.amazonaws.com', path: '/test.txt', region: 'us-east-1', accessKey: 'AKIAIOSFODNN7EXAMPLE', secretKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', amzDate: '20130524T000000Z', expires: 86400 }
+const TF = { host: 'files.taskflow.uz', path: '/taskflow-files/org/o1/task/t9/01JF/Hisobot (2026).pdf', region: 'us-east-1', accessKey: 'tfapp', secretKey: 's3cr3t-key', amzDate: '20261209T101500Z', expires: 300 }
+const sig = u => (String(u).match(/[?&]X-Amz-Signature=([0-9a-f]+)$/) || [])[1]
+test('AWS hujjatidagi namuna: aynan shu URL', async () => {
+  expect(await presignGet(AWS)).toBe('https://examplebucket.s3.amazonaws.com/test.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20130524%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20130524T000000Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404')
+})
+test('yo‘l kodlanadi: bo‘sh joy va qavslar, / saqlanadi', async () => {
+  const u = await presignGet(TF)
+  expect(u.startsWith('https://files.taskflow.uz/taskflow-files/org/o1/task/t9/01JF/Hisobot%20%282026%29.pdf?')).toBe(true)
+  expect(sig(u)).toBe('bd17cf1bfeea9aa67aa90bc2e376e164b96209eeadcdcc26b93876aaef009389')
+})
+test('har bir parametr imzoga ta’sir qiladi', async () => {
+  const base = sig(await presignGet(AWS))
+  expect(sig(await presignGet({ ...AWS, expires: 60 }))).not.toBe(base)
+  expect(sig(await presignGet({ ...AWS, host: 'localhost:9000' }))).not.toBe(base)
+  expect(sig(await presignGet({ ...AWS, secretKey: AWS.secretKey + 'x' }))).not.toBe(base)
+  expect(sig(await presignGet({ ...AWS, path: '/test2.txt' }))).not.toBe(base)
+})
+--- solution
+const enc = new TextEncoder()
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
+const sha256 = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)))
+async function hmac(key, s) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? enc.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  return crypto.subtle.sign('HMAC', k, enc.encode(s))
+}
+const rfc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+const encPath = p => p.split('/').map(rfc).join('/')
+
+async function presignGet({ host, path, region, accessKey, secretKey, amzDate, expires }) {
+  const date = amzDate.slice(0, 8)
+  const scope = `${date}/${region}/s3/aws4_request`
+  const q = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Credential': `${accessKey}/${scope}`, 'X-Amz-Date': amzDate, 'X-Amz-Expires': String(expires), 'X-Amz-SignedHeaders': 'host' }
+  const qs = Object.keys(q).sort().map(k => `${rfc(k)}=${rfc(q[k])}`).join('&')
+  const canonical = ['GET', encPath(path), qs, `host:${host}`, '', 'host', 'UNSIGNED-PAYLOAD'].join('\n')
+  const sts = ['AWS4-HMAC-SHA256', amzDate, scope, await sha256(canonical)].join('\n')
+  let k = await hmac('AWS4' + secretKey, date)
+  for (const p of [region, 's3', 'aws4_request']) k = await hmac(k, p)
+  return `https://${host}${encPath(path)}?${qs}&X-Amz-Signature=${hex(await hmac(k, sts))}`
+}
+
+console.log(await presignGet({
+  host: 'examplebucket.s3.amazonaws.com', path: '/test.txt', region: 'us-east-1',
+  accessKey: 'AKIAIOSFODNN7EXAMPLE', secretKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+  amzDate: '20130524T000000Z', expires: 86400,
+}))
+
+=== t3:13.3
+mode: code
+lang: yaml
+--- note
+<code>minio</code>: mahkamlangan image, <code>server /data --console-address ":9001"</code>, root kalitlar <code>${…}</code> orqali, named volume, healthcheck, faqat <code>127.0.0.1:9001</code>. <code>api</code>: <code>S3_ENDPOINT=http://minio:9000</code>, <code>S3_BUCKET</code>, <code>S3_PATH_STYLE</code>, kalitlar <code>${…}</code>, minio sog‘lom bo‘lgach.
+--- starter
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  api:
+    build: ./api
+    environment:
+      S3_ENDPOINT: http://localhost:9000
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+    depends_on:
+      - minio
+--- tests
+@include cmphelp
+const isRef = v => /^\$\{[A-Z0-9_]+(:?\?[^}]*)?\}$/.test(String(v || ''))
+test('minio: mahkamlangan image (latest emas)', () => {
+  const img = String(svc('minio').image || '')
+  expect(/:[^/]+$/.test(img)).toBe(true)
+  expect(/:latest$/.test(img)).toBe(false)
+})
+test('minio: server /data va konsol 9001 da', () => {
+  const c = cmd(svc('minio'))
+  expect(/\bserver\s+\/data\b/.test(c)).toBe(true)
+  expect(/--console-address[ =]+"?:9001"?/.test(c)).toBe(true)
+})
+test('minio: root kalitlar ${…} orqali', () => {
+  const e = env(svc('minio'))
+  expect(isRef(e.MINIO_ROOT_USER) && isRef(e.MINIO_ROOT_PASSWORD)).toBe(true)
+})
+test('minio: /data named volume’da', () => {
+  const v = vols(svc('minio')).find(x => /:\/data$/.test(x)) || ''
+  const src = v.split(':')[0]
+  expect(!!src && !src.startsWith('.') && !src.startsWith('/')).toBe(true)
+  expect(Object.keys(config.volumes || {})).toContain(src)
+})
+test('minio: healthcheck va portlar faqat 127.0.0.1, 9000 ochilmagan', () => {
+  const m = svc('minio')
+  expect(/mc\s+ready|minio\/health\/live/.test(hc(m))).toBe(true)
+  const ports = list(m.ports).map(String)
+  expect(ports).toEqual(['127.0.0.1:9001:9001'])
+})
+test('api: servis nomi orqali, kalitlar ${…}, minio sog‘lom bo‘lgach', () => {
+  const a = svc('api'), e = env(a)
+  expect(e.S3_ENDPOINT).toBe('http://minio:9000')
+  expect(e.S3_BUCKET).toBe('taskflow-files')
+  expect(String(e.S3_PATH_STYLE)).toBe('1')
+  expect(isRef(e.S3_ACCESS_KEY) && isRef(e.S3_SECRET_KEY)).toBe(true)
+  expect((dep(a, 'minio') || {}).condition).toBe('service_healthy')
+})
+--- solution
+services:
+  minio:
+    image: pgsty/silo:RELEASE.2026-08-06T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+    volumes:
+      - miniodata:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: ./api
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: taskflow-files
+      S3_PATH_STYLE: "1"
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+    depends_on:
+      minio: { condition: service_healthy }
+
+volumes:
+  miniodata:
+
+=== t3:13.4
+mode: code
+lang: json
+--- note
+<code>policy</code>: bitta <code>Allow</code>, hamma uchun, faqat <code>s3:GetObject</code>, faqat <code>taskflow-files/public/*</code>. <code>cors</code>: bitta qoida, faqat <code>https://app.taskflow.uz</code>, <code>PUT</code>+<code>GET</code>, <code>Content-Type</code>, <code>ETag</code>, <code>MaxAgeSeconds ≤ 3000</code>.
+--- starter
+{
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": ["s3:*"],
+        "Resource": ["arn:aws:s3:::taskflow-files/*"]
+      }
+    ]
+  },
+  "cors": {
+    "CORSRules": [
+      {
+        "AllowedOrigins": ["*"],
+        "AllowedMethods": ["GET", "PUT", "POST", "DELETE"],
+        "AllowedHeaders": ["*"]
+      }
+    ]
+  }
+}
+--- tests
+const arr = v => v == null ? [] : Array.isArray(v) ? v : [v]
+const ST = () => arr((json.policy || {}).Statement)
+const R = () => arr((json.cors || {}).CORSRules)
+test('siyosat: versiya va bitta Allow', () => {
+  expect((json.policy || {}).Version).toBe('2012-10-17')
+  expect(ST().length).toBe(1)
+  expect(ST()[0].Effect).toBe('Allow')
+})
+test('siyosat: hamma uchun, faqat GetObject', () => {
+  const s = ST()[0] || {}
+  const p = s.Principal
+  expect(p === '*' || (p && arr(p.AWS).length === 1 && arr(p.AWS)[0] === '*')).toBe(true)
+  expect(arr(s.Action)).toEqual(['s3:GetObject'])
+})
+test('siyosat: faqat public/ prefiksi', () => {
+  expect(arr((ST()[0] || {}).Resource)).toEqual(['arn:aws:s3:::taskflow-files/public/*'])
+})
+test('CORS: faqat frontend domeni, PUT va GET', () => {
+  expect(R().length).toBe(1)
+  const r = R()[0] || {}
+  expect(arr(r.AllowedOrigins)).toEqual(['https://app.taskflow.uz'])
+  expect([...arr(r.AllowedMethods)].sort()).toEqual(['GET', 'PUT'])
+})
+test('CORS: Content-Type, ETag, MaxAgeSeconds', () => {
+  const r = R()[0] || {}
+  expect(arr(r.AllowedHeaders).map(h => String(h).toLowerCase())).toContain('content-type')
+  expect(arr(r.AllowedHeaders)).not.toContain('*')
+  expect(arr(r.ExposeHeaders)).toContain('ETag')
+  expect(typeof r.MaxAgeSeconds === 'number' && r.MaxAgeSeconds > 0 && r.MaxAgeSeconds <= 3000).toBe(true)
+})
+--- solution
+{
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": { "AWS": ["*"] },
+        "Action": ["s3:GetObject"],
+        "Resource": ["arn:aws:s3:::taskflow-files/public/*"]
+      }
+    ]
+  },
+  "cors": {
+    "CORSRules": [
+      {
+        "AllowedOrigins": ["https://app.taskflow.uz"],
+        "AllowedMethods": ["PUT", "GET"],
+        "AllowedHeaders": ["Content-Type"],
+        "ExposeHeaders": ["ETag"],
+        "MaxAgeSeconds": 3000
+      }
+    ]
+  }
+}
+
+=== t3:13.5
+mode: code
+lang: js
+--- note
+<code>requestUpload</code>: 403 / 413 / 415, server kaliti, <code>PENDING</code> yozuv, presigned PUT (300 s). <code>completeUpload</code>: 404 (yo‘q yoki boshqa tashkilot), <code>READY</code> — qayta chaqiruv xavfsiz, 409 (obyekt yo‘q), 422 (hajm/tur mos emas → obyekt va yozuv o‘chiriladi).
+--- prelude
+const MAX_SIZE = 25 * 1024 * 1024
+const ALLOWED = ['image/png', 'image/jpeg', 'application/pdf', 'text/plain']
+const safeName = n => String(n || 'file').split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, '_') || 'file'
+function makeDb() {
+  const rows = new Map()
+  return {
+    rows,
+    insert(r) { rows.set(r.id, { ...r }); return { ...r } },
+    get(id) { const r = rows.get(id); return r ? { ...r } : null },
+    update(id, patch) { const r = { ...rows.get(id), ...patch }; rows.set(id, r); return { ...r } },
+    remove(id) { rows.delete(id) },
+  }
+}
+function makeS3() {
+  const objects = new Map(), signed = []
+  return {
+    objects, signed,
+    presignPut(key, type, expires) { signed.push({ key, type, expires }); return `https://files.taskflow.uz/taskflow-files/${key}?X-Amz-Expires=${expires}&X-Amz-Signature=demo` },
+    put(key, size, type) { objects.set(key, { size, type }) },
+    head(key) { return objects.get(key) || null },
+    delete(key) { objects.delete(key) },
+  }
+}
+--- starter
+function requestUpload(ctx, { taskId, name, size, type }) {
+  const { user, db, s3, now, newId } = ctx
+  // TODO: ruxsat, hajm, tur tekshiruvlari
+  const id = newId()
+  const key = `${taskId}/${name}`
+  db.insert({ id, taskId, orgId: user.orgId, key, name, size, type, status: 'READY', createdAt: now })
+  return { id, uploadUrl: s3.presignPut(key, type, 7 * 24 * 3600) }
+}
+
+function completeUpload(ctx, attachmentId) {
+  // TODO: HeadObject bilan tekshirish
+  return ctx.db.update(attachmentId, { status: 'READY' })
+}
+
+const db = makeDb(), s3 = makeS3()
+let n = 0
+const ctx = { user: { id: 'u1', orgId: 'o1' }, db, s3, now: '2026-12-09T10:00:00Z', newId: () => 'a' + (++n), canAccess: () => true }
+const r = requestUpload(ctx, { taskId: 't9', name: 'hisobot.pdf', size: 1200, type: 'application/pdf' })
+console.log(r)
+s3.put(db.get(r.id).key, 1200, 'application/pdf')
+console.log(completeUpload(ctx, r.id))
+--- tests
+const mk = (over = {}) => {
+  const db = makeDb(), s3 = makeS3()
+  let n = 0
+  return { user: { id: 'u1', orgId: 'o1' }, db, s3, now: '2026-12-09T10:00:00Z', newId: () => 'att' + (++n), canAccess: (u, t) => t !== 'tX', ...over }
+}
+const PDF = { taskId: 't9', name: 'Hisobot (1).pdf', size: 1200, type: 'application/pdf' }
+const code = fn => { try { fn(); return 'ok' } catch (e) { return e.message } }
+test('so‘rov: PENDING yozuv, server kaliti, 300 soniyalik URL', () => {
+  const c = mk()
+  const r = requestUpload(c, PDF)
+  expect(r.id).toBe('att1')
+  const row = c.db.get('att1')
+  expect(row.status).toBe('PENDING')
+  expect(row.key).toBe('org/o1/task/t9/att1/Hisobot__1_.pdf')
+  expect(row.orgId).toBe('o1')
+  expect(row.size).toBe(1200)
+  expect(row.createdAt).toBe('2026-12-09T10:00:00Z')
+  expect(c.s3.signed).toEqual([{ key: 'org/o1/task/t9/att1/Hisobot__1_.pdf', type: 'application/pdf', expires: 300 }])
+  expect(r.uploadUrl).toContain('X-Amz-Expires=300')
+})
+test('so‘rov: 403 / 413 / 415 va bunda hech narsa yozilmaydi', () => {
+  const c = mk()
+  expect(code(() => requestUpload(c, { ...PDF, taskId: 'tX' }))).toBe('403')
+  expect(code(() => requestUpload(c, { ...PDF, size: MAX_SIZE + 1 }))).toBe('413')
+  expect(code(() => requestUpload(c, { ...PDF, size: 0 }))).toBe('413')
+  expect(code(() => requestUpload(c, { ...PDF, size: 12.5 }))).toBe('413')
+  expect(code(() => requestUpload(c, { ...PDF, type: 'text/html' }))).toBe('415')
+  expect(c.db.rows.size).toBe(0)
+  expect(c.s3.signed.length).toBe(0)
+})
+test('tasdiq: mos obyekt → READY, qayta chaqiruv xavfsiz', () => {
+  const c = mk()
+  const { id } = requestUpload(c, PDF)
+  c.s3.put(c.db.get(id).key, 1200, 'application/pdf')
+  expect(completeUpload(c, id).status).toBe('READY')
+  expect(c.db.get(id).status).toBe('READY')
+  expect(completeUpload(c, id).status).toBe('READY')
+})
+test('tasdiq: obyekt hali yo‘q → 409, yozuv qoladi', () => {
+  const c = mk()
+  const { id } = requestUpload(c, PDF)
+  expect(code(() => completeUpload(c, id))).toBe('409')
+  expect(c.db.get(id).status).toBe('PENDING')
+})
+test('tasdiq: hajm yoki tur mos emas → 422, obyekt va yozuv o‘chadi', () => {
+  const c = mk()
+  const a = requestUpload(c, PDF), ka = c.db.get(a.id).key
+  c.s3.put(ka, 999999, 'application/pdf')
+  expect(code(() => completeUpload(c, a.id))).toBe('422')
+  expect(c.s3.head(ka)).toBe(null)
+  expect(c.db.get(a.id)).toBe(null)
+  const b = requestUpload(c, PDF), kb = c.db.get(b.id).key
+  c.s3.put(kb, 1200, 'text/html')
+  expect(code(() => completeUpload(c, b.id))).toBe('422')
+  expect(c.s3.head(kb)).toBe(null)
+})
+test('tasdiq: boshqa tashkilot yoki yo‘q id → 404', () => {
+  const c = mk()
+  const { id } = requestUpload(c, PDF)
+  c.s3.put(c.db.get(id).key, 1200, 'application/pdf')
+  const other = { ...c, user: { id: 'u9', orgId: 'o2' } }
+  expect(code(() => completeUpload(other, id))).toBe('404')
+  expect(code(() => completeUpload(c, 'nope'))).toBe('404')
+  expect(c.db.get(id).status).toBe('PENDING')
+})
+--- solution
+function requestUpload(ctx, { taskId, name, size, type }) {
+  const { user, db, s3, now, newId, canAccess } = ctx
+  if (!canAccess(user, taskId)) throw new Error('403')
+  if (!Number.isInteger(size) || size < 1 || size > MAX_SIZE) throw new Error('413')
+  if (!ALLOWED.includes(type)) throw new Error('415')
+  const id = newId()
+  const key = `org/${user.orgId}/task/${taskId}/${id}/${safeName(name)}`
+  db.insert({ id, taskId, orgId: user.orgId, key, name, size, type, status: 'PENDING', createdAt: now })
+  return { id, uploadUrl: s3.presignPut(key, type, 300) }
+}
+
+function completeUpload(ctx, attachmentId) {
+  const { user, db, s3 } = ctx
+  const a = db.get(attachmentId)
+  if (!a || a.orgId !== user.orgId) throw new Error('404')
+  if (a.status === 'READY') return a
+  const head = s3.head(a.key)
+  if (!head) throw new Error('409')
+  if (head.size !== a.size || head.size > MAX_SIZE || head.type !== a.type) {
+    s3.delete(a.key)
+    db.remove(a.id)
+    throw new Error('422')
+  }
+  return db.update(a.id, { status: 'READY' })
+}
+
+const db = makeDb(), s3 = makeS3()
+let n = 0
+const ctx = { user: { id: 'u1', orgId: 'o1' }, db, s3, now: '2026-12-09T10:00:00Z', newId: () => 'a' + (++n), canAccess: () => true }
+const r = requestUpload(ctx, { taskId: 't9', name: 'hisobot.pdf', size: 1200, type: 'application/pdf' })
+console.log(r)
+s3.put(db.get(r.id).key, 1200, 'application/pdf')
+console.log(completeUpload(ctx, r.id))
+
+=== t3:13.6
+mode: code
+lang: js
+--- note
+<code>cleanupPlan(o)</code> → <code>{ deleteObjects, deleteRows, abortUploads }</code>: eski <code>PENDING</code> yozuvlar (va mavjud obyektlari), yozuvsiz eski obyektlar, eski multipart’lar; takrorsiz, saralangan, chegara qat’iy (<code>&gt;</code>).
+--- starter
+function cleanupPlan({ objects, attachments, uploads = [], now, graceHours = 24 }) {
+  // TODO: grace davri, yetim obyektlar, multipart’lar
+  const known = new Set(attachments.map(a => a.key))
+  return {
+    deleteObjects: objects.filter(o => !known.has(o.key)).map(o => o.key),
+    deleteRows: attachments.filter(a => a.status === 'PENDING').map(a => a.id),
+    abortUploads: [],
+  }
+}
+
+console.log(cleanupPlan({
+  now: '2026-12-09T03:00:00Z',
+  objects: [{ key: 'org/o1/task/t1/a1/x.pdf', lastModified: '2026-12-01T10:00:00Z' }, { key: 'org/o1/task/t1/zz/yetim.png', lastModified: '2026-12-05T10:00:00Z' }],
+  attachments: [{ id: 'a1', key: 'org/o1/task/t1/a1/x.pdf', status: 'READY', createdAt: '2026-12-01T10:00:00Z' }, { id: 'a2', key: 'org/o1/task/t1/a2/y.pdf', status: 'PENDING', createdAt: '2026-12-07T10:00:00Z' }],
+  uploads: [{ key: 'exports/big.zip', uploadId: 'u-1', initiated: '2026-12-06T00:00:00Z' }],
+}))
+--- tests
+const NOW = '2026-12-09T03:00:00Z'
+const H = h => new Date(Date.parse(NOW) - h * 3600e3).toISOString()
+const obj = (key, h) => ({ key, lastModified: H(h) })
+const att = (id, key, status, h) => ({ id, key, status, createdAt: H(h) })
+test('eski PENDING: yozuv va mavjud obyekt o‘chiriladi', () => {
+  const r = cleanupPlan({ now: NOW, objects: [obj('k/a2', 30)], attachments: [att('a2', 'k/a2', 'PENDING', 30), att('a3', 'k/a3', 'PENDING', 40)] })
+  expect(r.deleteRows).toEqual(['a2', 'a3'])
+  expect(r.deleteObjects).toEqual(['k/a2'])
+  expect(r.abortUploads).toEqual([])
+})
+test('yangi PENDING va READY tegilmaydi', () => {
+  const r = cleanupPlan({ now: NOW, objects: [obj('k/a1', 500), obj('k/a4', 2)], attachments: [att('a1', 'k/a1', 'READY', 500), att('a4', 'k/a4', 'PENDING', 2)] })
+  expect(r).toEqual({ deleteObjects: [], deleteRows: [], abortUploads: [] })
+})
+test('yetim obyektlar: faqat grace davridan eskilari', () => {
+  const r = cleanupPlan({ now: NOW, objects: [obj('z/old', 25), obj('z/new', 1), obj('a/old', 100)], attachments: [] })
+  expect(r.deleteObjects).toEqual(['a/old', 'z/old'])
+})
+test('chegara qat’iy va graceHours sozlanadi', () => {
+  const o = { now: NOW, objects: [obj('z/exact', 24)], attachments: [att('p', 'k/p', 'PENDING', 24)] }
+  expect(cleanupPlan(o)).toEqual({ deleteObjects: [], deleteRows: [], abortUploads: [] })
+  const r = cleanupPlan({ ...o, graceHours: 12 })
+  expect(r.deleteObjects).toEqual(['z/exact'])
+  expect(r.deleteRows).toEqual(['p'])
+})
+test('takrorsiz va saralangan', () => {
+  const r = cleanupPlan({ now: NOW, objects: [obj('k/b', 50), obj('k/a', 50)], attachments: [att('x2', 'k/b', 'PENDING', 50), att('x1', 'k/a', 'PENDING', 50)] })
+  expect(r.deleteObjects).toEqual(['k/a', 'k/b'])
+  expect(r.deleteRows).toEqual(['x1', 'x2'])
+})
+test('tugallanmagan multipart’lar', () => {
+  const r = cleanupPlan({ now: NOW, objects: [], attachments: [], uploads: [
+    { key: 'z.zip', uploadId: 'u2', initiated: H(48) }, { key: 'a.zip', uploadId: 'u1', initiated: H(30) }, { key: 'n.zip', uploadId: 'u3', initiated: H(3) },
+  ] })
+  expect(r.abortUploads).toEqual([{ key: 'a.zip', uploadId: 'u1' }, { key: 'z.zip', uploadId: 'u2' }])
+})
+--- solution
+function cleanupPlan({ objects, attachments, uploads = [], now, graceHours = 24 }) {
+  const t = Date.parse(now), old = iso => t - Date.parse(iso) > graceHours * 3600e3
+  const stale = attachments.filter(a => a.status === 'PENDING' && old(a.createdAt))
+  const known = new Set(attachments.map(a => a.key))
+  const exists = new Set(objects.map(o => o.key))
+  const del = new Set(stale.map(a => a.key).filter(k => exists.has(k)))
+  for (const o of objects) if (!known.has(o.key) && old(o.lastModified)) del.add(o.key)
+  return {
+    deleteObjects: [...del].sort(),
+    deleteRows: stale.map(a => a.id).sort(),
+    abortUploads: uploads.filter(u => old(u.initiated)).map(u => ({ key: u.key, uploadId: u.uploadId }))
+      .sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
+  }
+}
+
+console.log(cleanupPlan({
+  now: '2026-12-09T03:00:00Z',
+  objects: [{ key: 'org/o1/task/t1/a1/x.pdf', lastModified: '2026-12-01T10:00:00Z' }, { key: 'org/o1/task/t1/zz/yetim.png', lastModified: '2026-12-05T10:00:00Z' }],
+  attachments: [{ id: 'a1', key: 'org/o1/task/t1/a1/x.pdf', status: 'READY', createdAt: '2026-12-01T10:00:00Z' }, { id: 'a2', key: 'org/o1/task/t1/a2/y.pdf', status: 'PENDING', createdAt: '2026-12-07T10:00:00Z' }],
+  uploads: [{ key: 'exports/big.zip', uploadId: 'u-1', initiated: '2026-12-06T00:00:00Z' }],
+}))
+
+=== t3:14.1
+mode: code
 lang: sql
 --- note
 <code>invoices</code>: <code>id uuid</code> standarti <code>uuidv7()</code>, <code>net int NOT NULL</code>, <code>vat</code> — <b>virtual</b> <code>net * 12 / 100</code>, <code>gross</code> — <b>stored</b> <code>net + net * 12 / 100</code>; ikki qator: 1000 va 2500.
@@ -5070,7 +5618,7 @@ CREATE TABLE invoices (
 INSERT INTO invoices (net) VALUES (1000);
 INSERT INTO invoices (net) VALUES (2500);
 
-=== t3:13.2
+=== t3:14.2
 mode: code
 lang: sql
 --- note
@@ -5126,7 +5674,7 @@ const EOL = {
   prisma: { 6: '2026-11-19', 7: null },          // 7 — 8.0 chiqqandan keyin 18 oy
 }
 
-=== t3:13.3
+=== t3:14.3
 mode: code
 lang: js
 --- note
@@ -5188,7 +5736,7 @@ console.table(eolReport([
   { name: 'postgresql', version: 14 }, { name: 'node', version: 22 }, { name: 'prisma', version: 6 },
 ], '2026-12-03'))
 
-=== t3:13.4
+=== t3:14.4
 mode: code
 lang: yaml
 --- note

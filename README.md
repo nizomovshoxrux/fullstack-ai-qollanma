@@ -6,7 +6,7 @@ O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar
 |---|---|---|
 | 1 | Frontend: veb asoslari, JavaScript, TypeScript, Vue 3, Nuxt, asboblar, arxitektura, xavfsizlik, testlash | ✅ 14 bob · 147 mashq · 219 API kartochka |
 | 2 | Backend: Node.js, HTTP/REST, Express 5, NestJS 12, auth, avtorizatsiya, OWASP API, arxitektura, testlash | ✅ 15 bob · 139 mashq · 100 API kartochka |
-| 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv | ✅ 15 bob · 123 mashq (97 tasi avtomatik tekshiriladi) · 75 API kartochka |
+| 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv, fayl saqlash (S3 API, MinIO va muqobillari) | ✅ 16 bob · 130 mashq (103 tasi avtomatik tekshiriladi) · 78 API kartochka |
 | 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq (70 tasi avtomatik tekshiriladi) · 24 API kartochka |
 | 5 | AI bilan dasturlash: kod agentlari, Claude Code, vazifa berish, CLAUDE.md va kontekst, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI kodini review, Agent SDK va CI | ✅ 16 bob · 63 mashq (60 tasi avtomatik tekshiriladi) · 22 API kartochka |
 

@@ -111,6 +111,7 @@ Sandbox — g‘oyani tez sinash uchun. Shu bilan birga kompyuteringizda haqiqiy
 | 9–10 · Docker va Nginx | 11- va 29-haftalar | konteyner, reverse proxy, TLS |
 | 11 · CI/CD | 30-hafta | test → image → deploy |
 | 12 · Kuzatuv | 31-hafta | log, metrika, trace, alert |
+| 13 · Fayl saqlash: S3 va MinIO | 31-hafta | fayl biriktirish, presigned URL, tozalash |
 
 ::: note Eslatma
 Bu tom yozilish jarayonida: tayyor boblar sidebar’da ochiq, qolganlari “yozilmoqda” belgisi bilan ko‘rinadi. Har bob tayyor bo‘lishi bilan shu yerga qo‘shiladi.

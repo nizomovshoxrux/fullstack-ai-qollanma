@@ -641,3 +641,58 @@ def data_news_timeline():
     o.append(L(86, 30, 86, y - 4, "g"))
     o.extend(body)
     return svg(680, y, "".join(o), "Ma’lumotlar va DevOps: 2025–2026 xronologiyasi")
+
+
+@dg
+def storage_upload_flow():
+    o = []
+    cols = [(70, "Brauzer", "bw"), (250, "TaskFlow API", "bT"), (420, "PostgreSQL", "bB"), (600, "Obyekt ombori", "ba")]
+    for x, t, k in cols:
+        o.append(B(x - 62, 4, 124, 30, k, t, (), ts=11, a="middle"))
+        o.append(L(x, 34, x, 262, "g", dash=True))
+    X = {n: x for n, (x, _, _) in zip("bapo", cols)}
+
+    def msg(y, a, b, label, c="m", dash=False, lx=None, anchor="start"):
+        x1, x2 = X[a], X[b]
+        d = 1 if x2 > x1 else -1
+        o.append(A(x1 + 3 * d, y, x2 - 5 * d, y, c, dash))
+        tx = lx if lx is not None else (min(x1, x2) + 8)
+        o.append(T(tx, y - 5, label, "d-m", 9.2, 400, anchor))
+
+    o.append(T(8, 56, "1", "d-tb", 11, 700))
+    msg(62, "b", "a", "POST /attachments")
+    msg(80, "a", "p", "INSERT … PENDING")
+    msg(98, "a", "b", "{ id, uploadUrl } · 5 daqiqa", dash=True)
+    o.append(T(8, 122, "2", "d-tb", 11, 700))
+    msg(128, "b", "o", "PUT uploadUrl — baytlar API’ni chetlab o‘tadi", "b", lx=268)
+    o.append(T(8, 154, "3", "d-tb", 11, 700))
+    msg(160, "b", "a", "POST /attachments/:id/complete")
+    msg(178, "a", "o", "HeadObject: hajm, tur", lx=438)
+    msg(196, "a", "p", "UPDATE … READY")
+    o.append(T(8, 222, "4", "d-tb", 11, 700))
+    msg(228, "b", "a", "GET /attachments/:id → 302")
+    msg(250, "b", "o", "presigned GET · Content-Disposition: attachment", "b", lx=268)
+    o.append(R(0, 270, 680, 36, "z"))
+    o.append(T(12, 292, "5  Kunlik tozalash (navbat): eski PENDING yozuvlar, yetim obyektlar, tugallanmagan multipart’lar.", "d-t", 10.2, 600))
+    return svg(680, 310, "".join(o), "Presigned URL bilan fayl yuklash oqimi")
+
+
+@dg
+def sigv4_steps():
+    o = []
+    steps = [
+        ("1 · Kanonik so‘rov", "bw", ["GET", "/bucket/kalit", "X-Amz-* (saralangan)", "host:files.taskflow.uz", "UNSIGNED-PAYLOAD"]),
+        ("2 · Imzolanadigan satr", "bw", ["AWS4-HMAC-SHA256", "20261209T100000Z", "sana/region/s3/…", "SHA-256(kanonik)"]),
+        ("3 · Imzo kaliti", "bB", ["HMAC(\"AWS4\"+secret, sana)", "→ region", "→ s3", "→ aws4_request"]),
+        ("4 · Imzo", "bT", ["HMAC(kalit, satr)", "→ hex", "X-Amz-Signature=…"]),
+    ]
+    w, g = 154, 21
+    for i, (t, k, sub) in enumerate(steps):
+        x = i * (w + g)
+        o.append(B(x, 6, w, 112, k, t, sub, ts=10.8, ss=9, mono=False))
+        if i < 3:
+            o.append(A(x + w + 2, 62, x + w + g - 3, 62, "m"))
+    o.append(R(0, 132, 680, 46, "z"))
+    o.append(T(12, 151, "Ombor xuddi shu hisobni o‘zidagi maxfiy kalit bilan takrorlaydi va imzolarni solishtiradi.", "d-t", 10.2, 600))
+    o.append(T(12, 168, "URL’da bitta belgi o‘zgarsa, host boshqa bo‘lsa yoki X-Amz-Expires o‘tgan bo‘lsa — 403.", "d-m", 9.8))
+    return svg(680, 182, "".join(o), "SigV4 imzo bosqichlari")

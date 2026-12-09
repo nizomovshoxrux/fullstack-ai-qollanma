@@ -1,5 +1,5 @@
 ---
-num: 13
+num: 14
 title: Yangiliklar: ma’lumotlar va DevOps ekotizimi 2026-yil dekabr holatida
 short: Yangiliklar
 en: What changed in data and DevOps, 2025–2026
@@ -35,6 +35,7 @@ lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi,
 | OpenTelemetry JS | **3.x** (API 1.10) | Node 22.15+, `@opentelemetry/sdk-trace` | 12 |
 | Prometheus / Grafana | 3.16 / 13.3 | Native histogram’lar, OTLP qabul | 12 |
 | pino / Sentry JS | 10 / 11 | | 12 |
+| MinIO (community) | maintenance mode, repo arxivlangan | Rasmiy image’lar yo‘q; fork — **Silo** (`pgsty/silo`, RELEASE.2026-08-06) | 13 |
 
 ## PostgreSQL 18 va 19
 
@@ -75,6 +76,12 @@ lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi,
 - **OpenTelemetry JS 3.0** (2026-11): Node 22.15+, trace SDK paketlari birlashtirildi, `api-logs` API ichida, to‘liq ESM; `startNodeSdk()` va declarative config.
 - **Grafana 13** (2026-04), **Loki** — Kafka asosida qabul, **Alloy** — Collector YAML’ini qabul qiladi; **Prometheus 3.x** — OTLP qabul, native histogram’lar.
 - **Sentry JS 11** (2026-09), **pino 10** (2025-10).
+
+## Obyekt ombori
+
+- **MinIO community** — 2025-may konsoldan boshqaruv funksiyalari olib tashlandi, 2025-oktyabr image va binarlar to‘xtadi, 2025-dekabr maintenance mode, 2026-yilda repo arxivlandi. Tijoriy mahsulot — AIStor.
+- **Silo** — Pigsty loyihasining `pgsty/minio` fork’i (2026-fevral) 2026-avgustda Silo deb qayta nomlandi: S3 API, `MINIO_*` o‘zgaruvchilari va disk formati saqlangan.
+- **Muqobillar**: SeaweedFS, Garage, RustFS (self-hosted); Cloudflare R2 — egress bepul. Batafsil — 13-bob.
 
 ## Xavfsizlik voqealari
 

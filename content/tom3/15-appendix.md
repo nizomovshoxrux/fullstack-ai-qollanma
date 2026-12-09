@@ -1,5 +1,5 @@
 ---
-num: 14
+num: 15
 title: Ilovalar: lug‘at, cheat sheet’lar va capstone ro‘yxati
 short: Ilovalar
 en: Appendix
@@ -22,6 +22,7 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps a
 | Backoff | Backoff | Qayta urinishlar orasidagi kutish (exponential + jitter) | 8 |
 | B-tree | B-tree | PostgreSQL’ning standart indeksi: tenglik, oraliq, tartib | 4 |
 | Build context | Build context | `docker build` ga yuboriladigan papka (`.dockerignore` bilan) | 9 |
+| Bucket | Bucket | Obyekt omborida obyektlar konteyneri: siyosat, CORS, versiyalash, lifecycle | 13 |
 | Burn rate | Burn rate | Xato byudjetining sarflanish tezligi | 12 |
 | Cache-aside | Cache-aside | Avval kesh, yo‘q bo‘lsa baza va keshga yozish; yozishda `DEL` | 7 |
 | Cardinality | Cardinality | Ustundagi noyob qiymatlar soni; metrikada — vaqt qatorlari soni | 4, 12 |
@@ -34,6 +35,8 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps a
 | Error budget | Error budget | `1 − SLO`: ruxsat etilgan “yomon” so‘rovlar ulushi | 12 |
 | Eviction | Eviction | Xotira to‘lganda Redis kalitlarni o‘chirish siyosati | 7 |
 | Expand–contract | Expand–contract | Orqaga mos migratsiya: qo‘shish → ko‘chirish → o‘chirish | 6, 11 |
+| Egress | Egress | Ombordan tashqariga chiqqan trafik — bulutda ko‘pincha pullik (R2’da bepul) | 13 |
+| Erasure coding | Erasure coding | Ma’lumot bo‘laklari + paritet: bir nechta disk ishdan chiqsa ham tiklanadi (MinIO) | 13 |
 | GIN | Generalized Inverted Index | `jsonb`, massiv, to‘liq matn, trigram uchun indeks | 4 |
 | Healthcheck | Healthcheck | Konteyner/servis sog‘lomligini tekshirish buyrug‘i yoki endpoint’i | 9, 12 |
 | Histogram | Histogram | Qiymatlarni savatlarga bo‘lib sanash — persentillar uchun | 12 |
@@ -57,10 +60,15 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps a
 | Shadow database | Shadow database | Migratsiyalarni solishtirish uchun vaqtinchalik baza (Prisma) | 6, 11 |
 | SKIP LOCKED | SKIP LOCKED | Band qatorlarni o‘tkazib olish — navbat ishchilari uchun | 5, 8 |
 | SLI / SLO | Service Level Indicator / Objective | O‘lchov va uning maqsadi (99,5% so‘rov < 500 ms) | 12 |
+| S3 API | Amazon S3 API | Obyekt omborlarining amaldagi standarti: AWS S3, MinIO, R2, SeaweedFS, Garage | 13 |
+| SigV4 | Signature Version 4 | S3 so‘rovlarini maxfiy kalit bilan HMAC-SHA256 orqali imzolash | 13 |
 | Span / trace | Span / trace | Treys — so‘rov yo‘li; span — uning bitta qadami | 12 |
 | Stampede | Cache stampede | Kesh tugaganda ko‘p so‘rov bir vaqtda bazaga | 7 |
 | Stalled job | Stalled job | Worker qulfni yangilamagan vazifa — qayta beriladi | 8 |
+| Presigned URL | Presigned URL | Bitta obyekt uchun qisqa muddatli imzolangan havola (yuklash/yuklab olish) | 13 |
 | TTL | Time to live | Kalitning yashash vaqti | 7 |
+| Multipart upload | Multipart upload | Katta obyektni bo‘laklab yuklash (5 MiB–5 GiB, ≤ 10 000 bo‘lak) | 13 |
+| Obyekt ombori | Object storage | Fayllar uchun HTTP API’li ombor: bucket + kalit + obyekt, papkalarsiz | 13 |
 | Upsert | Upsert | `INSERT … ON CONFLICT DO UPDATE/NOTHING/SELECT` | 3 |
 | VACUUM | VACUUM | O‘lik qator versiyalarini tozalash; `ANALYZE` — statistika | 4, 5 |
 | Volume | Volume | Konteynerdan tashqarida yashaydigan ma’lumot | 9 |
@@ -208,6 +216,7 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps a
 | 5 | Tashqi uptime tekshiruvi va kamida bitta “page” alert telefonga keladi |
 | 6 | Runbook’lar: “baza to‘ldi”, “navbat tiqildi”, “sertifikat muddati”, “orqaga qaytish” |
 | 7 | Image’lar, PostgreSQL minor, nginx — yangilash jadvali (Dependabot + chorak) |
+| 8 | Fayllar: bucket private, presigned URL’lar qisqa muddatli, tozalash ishi va lifecycle qoidalari yoqilgan, ombor zaxirasi bor |
 
 ## E. Keyingi tom
 
