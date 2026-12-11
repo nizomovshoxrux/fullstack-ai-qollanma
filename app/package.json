@@ -24,7 +24,7 @@
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "@tailwindcss/browser": "^4.3.5",
-    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue": "^6.1.1",
     "dompurify": "^3.5.0",
     "js-yaml": "^5.5.0",
     "marked": "^18.3.0",
