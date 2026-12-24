@@ -3,11 +3,17 @@ import { ref, watch, onMounted } from 'vue'
 import Icon from '../components/Icon.vue'
 import RunPad from '../components/RunPad.vue'
 import { SAMPLES, pg } from '../lib/playground.js'
+import { fmt } from '../sim/player.js'
 
-const LANGS = [['js', 'JavaScript'], ['ts', 'TypeScript'], ['vue', 'Vue SFC']]
+const LANGS = [['js', 'JavaScript'], ['ts', 'TypeScript'], ['vue', 'Vue SFC'], ['html', 'HTML + CSS'], ['sh', 'Terminal']]
+const LEAD = {
+  html: 'Sahifa yozing: HTML, `<style>` ichida CSS, xohlasangiz `<script>` ham. “Ko‘rinish” oynasida chiziladi.',
+  sh: 'Buyruqlarni ketma-ket yozing — virtual Linux’da bajariladi: fayllar, `grep`, `awk`, `git`, skriptlar. Har ishga tushirishda toza holatdan boshlanadi.',
+}
 const read = k => { try { return localStorage.getItem('fq-pg:' + k) } catch { return null } }
 const lang = ref(read('lang') || 'js')
-const codes = ref({ js: read('js') ?? SAMPLES.js[0].code, ts: read('ts') ?? SAMPLES.ts[0].code, vue: read('vue') ?? SAMPLES.vue[0].code })
+const codes = ref(Object.fromEntries(LANGS.map(([k]) => [k, read(k) ?? SAMPLES[k][0].code])))
+if (!codes.value[lang.value]) lang.value = 'js'
 const pad = ref(null)
 let t
 watch([codes, lang], () => {
@@ -35,7 +41,8 @@ function sample(e) {
     <header class="pgv-h">
       <div>
         <h1 class="pg-t">Konsol</h1>
-        <p class="pg-lead">Erkin maydon: JavaScript, TypeScript yoki Vue komponent yozing va natijani darhol ko‘ring. Sandbox’da <code>tasks</code>, <code>users</code>, <code>sleep(ms)</code>, soxta <code>fetch('/api/tasks')</code> hamda <code>test</code>/<code>expect</code>/<code>vi</code> tayyor.</p>
+        <p v-if="LEAD[lang]" class="pg-lead"><span v-html="fmt(LEAD[lang])"></span> <a v-if="lang === 'sh'" href="#lab-terminal-asos">Jonli terminal va topshiriqlar</a></p>
+        <p v-else class="pg-lead">Erkin maydon: JavaScript, TypeScript yoki Vue komponent yozing va natijani darhol ko‘ring. Sandbox’da <code>tasks</code>, <code>users</code>, <code>sleep(ms)</code>, soxta <code>fetch('/api/tasks')</code> hamda <code>test</code>/<code>expect</code>/<code>vi</code> tayyor.</p>
       </div>
     </header>
     <div class="pgv-bar">

@@ -8,15 +8,15 @@ import Ring from './Ring.vue'
 import Logo from './Logo.vue'
 import { route, chHash, volHash } from '../lib/router.js'
 import { VOLUMES, STATUS } from '../lib/volumes.js'
-import { vdata, loadVolume, stationsOf, chapterProgress, zoneOf, doneCount, allExerciseIds, level, xpTotal, volProgress } from '../lib/store.js'
+import { vdata, loadVolume, stationsOf, chapterProgress, zoneOf, doneCount, allExerciseIds, level, xpTotal, volProgress, lastVisit } from '../lib/store.js'
 defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
 
-const openVol = ref(route.vol || 1)
-watch(() => route.vol, v => { if (v) openVol.value = v })
+const openVol = ref(route.vol ?? lastVisit.vol ?? 0)
+watch(() => route.vol, v => { if (v != null) openVol.value = v })
 function toggle(n) {
   openVol.value = openVol.value === n ? null : n
-  if (openVol.value) loadVolume(n)
+  if (openVol.value != null) loadVolume(n)
 }
 const vols = computed(() => VOLUMES.map(v => {
   const pr = vdata[v.n] ? volProgress(v.n) : null
@@ -34,7 +34,7 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
   <nav class="sb" :class="{ 'is-open': open }" aria-label="Asosiy menyu" @click="onNav">
     <a class="sb-brand" href="#">
       <Logo />
-      <span class="sb-bt"><b>Full-stack + AI</b><small>qo‘llanma · 5 tom</small></span>
+      <span class="sb-bt"><b>Full-stack + AI</b><small>qo‘llanma · {{ VOLUMES.length }} tom</small></span>
     </a>
     <div class="sb-nav">
       <a href="#" :class="{ on: route.name === 'home' && !route.sec }" :aria-current="route.name === 'home' ? 'page' : null" title="Bosh sahifa"><Icon name="home" /><span>Bosh sahifa</span></a>

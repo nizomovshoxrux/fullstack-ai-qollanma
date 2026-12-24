@@ -70,10 +70,11 @@ if (typeof window !== 'undefined') {
 
 const PREF = 'fq-srs-pref'
 function readPref() { try { return JSON.parse(localStorage.getItem(PREF)) || {} } catch { return {} } }
-export const pref = reactive({ perDay: 10, vol: 0, ...readPref() })
+export const pref = reactive({ perDay: 10, vol: null, ...readPref() })
 export function setPref(k, v) { pref[k] = v; try { localStorage.setItem(PREF, JSON.stringify(pref)) } catch { /* ignore */ } }
 
-const inVol = c => !pref.vol || c.vol === pref.vol
+if (pref.pv !== 2) { if (!pref.vol) pref.vol = null; pref.pv = 2 } // ilgari 0 “hammasi” degani edi, endi 0-tom bor
+const inVol = c => pref.vol == null || c.vol === pref.vol
 export const due = computed(() => [...cards.value.values()].filter(c => inVol(c) && P.srs[c.id] && P.srs[c.id][1] <= now.value).sort((a, b) => P.srs[a.id][1] - P.srs[b.id][1]))
 // bugun birinchi marta baholangan kartalar soni: yangi savollarning kunlik chegarasi uchun
 const newToday = computed(() => (pref.newDay === dayKey(new Date(now.value)) ? pref.newN || 0 : 0))

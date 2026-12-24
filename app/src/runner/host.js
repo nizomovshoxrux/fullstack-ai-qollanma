@@ -204,6 +204,8 @@ const libLoaders = {
   mcp: () => import('./vendor/mcp.iife.js?raw'),
   anthropic: () => import('./anthropic-mock.js?raw'),
   voyage: () => import('./voyage-mock.js?raw'),
+  shell: () => import('./shell.js?raw'),
+  gitemu: () => import('./git-emu.js?raw'),
 }
 const libCache = {}
 async function lib(name) {
@@ -253,11 +255,13 @@ export function run(opts) {
     if (!d || d.rid !== rid) return
     if (d.type === 'ready') { ready(); return }
     if (d.type === 'db') { dbBridge(d); return }
+    // testlar sahifani boshqa kenglikda tekshirishi uchun (responsiv mashqlar)
+    if (d.type === 'viewport') { iframe.style.width = d.w ? d.w + 'px' : ''; requestAnimationFrame(() => setTimeout(() => iframe && iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'vpres', rid, id: d.id }, '*'), 40)); return }
     if (d.type === 'error' && d.line && userOffset) {
       const l = d.line - userOffset
       if (l > 0 && l <= userLines) d.message += ` (${l}-qator)`
     }
-    if (d.type === 'done') { finish({ status: d.status, summary: d.summary }); return }
+    if (d.type === 'done') { iframe.style.width = ''; finish({ status: d.status, summary: d.summary }); return }
     emit(d)
   }
 
@@ -286,7 +290,7 @@ export function run(opts) {
     if (iframe) iframe.remove()
     iframe = document.createElement('iframe')
     iframe.title = 'Kod natijasi'
-    if (strategy === 'sandbox') iframe.setAttribute('sandbox', 'allow-scripts')
+    if (strategy === 'sandbox') iframe.setAttribute('sandbox', 'allow-scripts allow-forms')
     iframe.className = 'run-frame' + (opts.visible ? ' is-visible' : '')
     iframe.srcdoc = pageHtml(rid, !!opts.dark)
     ;(opts.container || document.body).appendChild(iframe)
@@ -350,8 +354,9 @@ export function run(opts) {
     if (used.has('@anthropic-ai/sdk/helpers/zod')) libs.add('zod')
     if (used.has('voyageai') || /\btoyEmbed\(/.test(probe)) libs.add('voyage')
     if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
+    if (o.lang === 'sh') { libs.add('shell'); libs.add('gitemu') }
     if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml' || o.lang === 'md') libs.add('yaml') }
-    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage']) {
+    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))
@@ -369,6 +374,10 @@ export function run(opts) {
     if (CONF_LANGS.includes(o.lang)) {
       data.source = o.code || ''
       user = `window.__confRun(${JSON.stringify(o.lang)})`
+    } else if (o.lang === 'sh' || o.lang === 'html') {
+      // sh — o‘quv terminalida, html — shu iframe’ning o‘zida bajariladi (runtime.js)
+      Object.assign(data, { source: o.code || '', setup: o.setup || '', cwd: o.cwd || '', world: o.world || '' })
+      user = o.lang === 'sh' ? 'window.__shRun()' : 'window.__htmlRun()'
     } else if (o.lang === 'sql') {
       user = ''
       list.push(`window.results = (window.__data && window.__data.results) || [];
@@ -398,7 +407,9 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
     if (o.globals) list.push(o.globals)
     const testsJs = o.tests ? `;(() => {\n${vueHead}${rewriteModules(o.tests).code}\n})();\n` : ''
     const preludeJs = o.prelude ? rewriteModules(o.prelude).code + '\n' : ''
-    const head = `window.__main = async function () {\n'use strict';\n${preludeJs}${testsJs}${filesJs}`
+    // sh va html: avval muhit tayyorlanadi, testlar yuqori darajada ham `sh`, `doc` ni ko‘radi
+    if (o.lang === 'sh' || o.lang === 'html') { user += '\n' + testsJs }
+    const head = `window.__main = async function () {\n'use strict';\n${preludeJs}${o.lang === 'sh' || o.lang === 'html' ? '' : testsJs}${filesJs}`
     userOffset = head.split('\n').length - 1
     userLines = user.split('\n').length
     const tail = o.lang === 'vue' && o.preview !== false

@@ -43,7 +43,7 @@ const geo = computed(() => {
 
 const here = computed(() => {
   const cur = currentChapter.value
-  if (!cur || (cur.vol || 1) !== props.vol) return -1
+  if (!cur || (cur.vol ?? 1) !== props.vol) return -1
   return list.value.findIndex(s => s.num === cur.num)
 })
 
@@ -77,6 +77,12 @@ function words(t, max) {
   return out.slice(0, 2)
 }
 const maxChars = computed(() => Math.max(9, Math.floor((geo.value.step - 6) / 7.4)))
+// izoh: shu tomdagi zonalar o‘z nomi bilan
+const legend = computed(() => {
+  const m = new Map()
+  for (const { ch } of stationsOf(props.vol)) if (ch) { if (!m.has(ch.zone)) m.set(ch.zone, new Set()); m.get(ch.zone).add(ch.zonename || 'Kirish') }
+  return [...m].map(([k, names]) => ({ css: (ZONES[k] || ZONES.blue).css, name: [...names].join(', ') }))
+})
 </script>
 
 <template>
@@ -106,7 +112,7 @@ const maxChars = computed(() => Math.max(9, Math.floor((geo.value.step - 6) / 7.
       </svg>
     </div>
     <ul class="rmap-legend">
-      <li v-for="(z, k) in ZONES" :key="k"><span :style="{ background: z.css }"></span>{{ z.name }}</li>
+      <li v-for="z in legend" :key="z.css"><span :style="{ background: z.css }"></span>{{ z.name }}</li>
     </ul>
   </div>
 </template>

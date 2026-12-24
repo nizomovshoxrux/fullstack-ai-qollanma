@@ -12,6 +12,9 @@ function base(spec, extra) {
     prelude: spec.prelude,
     globals: spec.globals,
     schema: spec.schema,
+    setup: spec.setup,
+    cwd: spec.cwd,
+    world: spec.world,
     db: spec.db === 'yes' || spec.db === true,
     ...extra,
   }

@@ -13,7 +13,7 @@ import { pgWarm, pgState } from '../runner/pg.js'
 const props = defineProps({ id: String, spec: Object })
 const emit = defineEmits(['solved'])
 const spec = props.spec
-const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf' }
+const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf', sh: 'Terminal · bash', html: 'HTML + CSS' }
 const CONF = ['dockerfile', 'yaml', 'nginx', 'md', 'json']
 const usesDb = spec.lang === 'sql' || spec.db === 'yes'
 
@@ -51,9 +51,11 @@ let current = null
 
 const rec = computed(() => P.ex[props.id] || {})
 const done = computed(() => rec.value.s === 'done')
-const hasPreview = computed(() => !!spec.preview)
+const hasPreview = computed(() => !!spec.preview || spec.lang === 'html')
 const helperCode = computed(() => spec.prelude || spec.globals || '')
 const schemaCode = computed(() => spec.schema || '')
+const setupHtml = computed(() => highlight(spec.setup || '', 'sh'))
+const isHtml = spec.lang === 'html'
 const testsCode = computed(() => spec.mode === 'code' ? spec.tests : '')
 
 async function run() {
@@ -124,6 +126,10 @@ onBeforeUnmount(() => { if (current) current.dispose() })
       <summary><Icon name="database" :size="15" /> Tayyor jadvallar va ma’lumotlar (har ishga tushirishda qaytadan yaratiladi)</summary>
       <pre class="code wk-pre"><code v-html="schemaHtml"></code></pre>
     </details>
+    <details v-if="spec.setup" class="wk-help">
+      <summary><Icon name="folder" :size="15" /> <span>Boshlang‘ich holat: <code>{{ spec.cwd || '~/loyiha' }}</code> shu buyruqlar bilan tayyorlangan</span></summary>
+      <pre class="code wk-pre"><code v-html="setupHtml"></code></pre>
+    </details>
     <details v-if="helperCode" class="wk-help">
       <summary><Icon name="code" :size="15" /> Tayyor kod (sandbox’da e’lon qilingan)</summary>
       <pre class="code wk-pre"><code v-html="helperHtml"></code></pre>
@@ -155,7 +161,7 @@ onBeforeUnmount(() => { if (current) current.dispose() })
     <template v-else>
       <div class="wk-bar">
         <span class="wk-lang">{{ LANG[spec.lang] }}</span>
-        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : CONF.includes(spec.lang) ? 'Faylni yozing — testlar uni tahlil qiladi' : 'Kodni yozing va ishga tushiring' }}</span>
+        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : spec.lang === 'sh' ? 'Buyruqlarni yozing — virtual kompyuterda bajariladi' : isHtml ? 'Sahifani yozing — natija pastda ko‘rinadi' : CONF.includes(spec.lang) ? 'Faylni yozing — testlar uni tahlil qiladi' : 'Kodni yozing va ishga tushiring' }}</span>
         <span v-if="usesDb" class="wk-pg" :class="'pg-' + pgState.state" :title="pgState.version ? 'PostgreSQL ' + pgState.version + ' brauzerda (PGlite)' : 'PostgreSQL brauzerda (PGlite)'">
           <span class="dot" aria-hidden="true"></span>{{ pgState.state === 'ready' ? 'Baza tayyor' : pgState.state === 'loading' ? 'Baza yuklanmoqda…' : pgState.state === 'error' ? 'Baza xatosi' : 'Baza' }}</span>
         <button v-if="testsCode" class="lnk" type="button" :aria-expanded="showTests" @click="showTests = !showTests"><Icon name="flask" :size="14" /> {{ showTests ? 'Testlarni yashirish' : 'Testlarni ko‘rish' }}</button>
@@ -200,12 +206,16 @@ onBeforeUnmount(() => { if (current) current.dispose() })
       </div>
 
       <div class="wk-out" :class="{ 'has-prev': hasPreview }">
-        <div v-if="hasPreview" class="tabs" role="tablist">
+        <div v-if="isHtml" class="prev prev-html">
+          <p v-if="!result && !running" class="prev-empty">Ishga tushiring — sahifa shu yerda chiziladi.</p>
+          <div ref="host" class="run-host is-prev"></div>
+        </div>
+        <div v-if="hasPreview && !isHtml" class="tabs" role="tablist">
           <button role="tab" :aria-selected="tab === 'console'" type="button" @click="tab = 'console'"><Icon name="terminal" :size="14" /> Konsol</button>
           <button role="tab" :aria-selected="tab === 'preview'" type="button" @click="tab = 'preview'"><Icon name="eye" :size="14" /> Ko‘rinish</button>
         </div>
-        <ConsoleView v-show="!hasPreview || tab === 'console'" :events="events" :running="running" />
-        <div v-if="hasPreview" v-show="tab === 'preview'" class="prev">
+        <ConsoleView v-show="!hasPreview || isHtml || tab === 'console'" :events="events" :running="running" />
+        <div v-if="hasPreview && !isHtml" v-show="tab === 'preview'" class="prev">
           <p v-if="!result && !running" class="prev-empty">Ishga tushiring — natija shu yerda ko‘rinadi. Bosish va yozish mumkin.</p>
           <div ref="host" class="run-host is-prev"></div>
         </div>

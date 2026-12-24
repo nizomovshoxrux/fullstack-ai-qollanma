@@ -10,10 +10,10 @@ import { chapterOf } from '../lib/store.js'
 
 const cur = computed(() => (route.sim ? simById(route.sim) : null))
 const q = ref('')
-const vol = ref(0)
+const vol = ref(null)
 const kind = ref('')
 const norm = s => s.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'")
-const list = computed(() => SIMS.filter(s => (!vol.value || s.vol === vol.value) && (!kind.value || s.kind === kind.value) && (!q.value || norm(s.t + ' ' + s.d).includes(norm(q.value.trim())))))
+const list = computed(() => SIMS.filter(s => (vol.value == null || s.vol === vol.value) && (!kind.value || s.kind === kind.value) && (!q.value || norm(s.t + ' ' + s.d).includes(norm(q.value.trim())))))
 const groups = computed(() => VOLUMES.map(v => ({ v, items: list.value.filter(s => s.vol === v.n) })).filter(g => g.items.length))
 const seenN = computed(() => SIMS.filter(s => seen[s.id]).length)
 const i = computed(() => SIMS.indexOf(cur.value))
@@ -46,7 +46,7 @@ const chName = s => { const c = chapterOf(s.vol, s.ch); return c ? `${s.vol}-tom
     <div class="lab-f">
       <label class="lab-q"><Icon name="search" :size="16" /><input v-model="q" type="search" placeholder="Mavzu bo‘yicha qidirish: CORS, indeks, RAG…" aria-label="Simulyatsiya qidirish" /></label>
       <div class="seg" role="group" aria-label="Tom">
-        <button type="button" :aria-selected="!vol" @click="vol = 0">Hammasi</button>
+        <button type="button" :aria-selected="vol == null" @click="vol = null">Hammasi</button>
         <button v-for="v in VOLUMES" :key="v.n" type="button" :aria-selected="vol === v.n" :title="v.title" @click="vol = v.n">{{ v.n }}-tom</button>
       </div>
       <div class="seg" role="group" aria-label="Turi">

@@ -59,7 +59,7 @@ onMounted(async () => {
   const authReady = BACKEND ? initAuth() : null
   window.addEventListener('keydown', onKey)
   document.addEventListener('click', onDocClick)
-  if (route.vol && route.vol !== 1) loadVolume(route.vol)
+  if (route.vol != null && route.vol !== 1) loadVolume(route.vol)
   await loadVolume(1)
   // the other written volumes load in the background so search, totals and the network map see them
   await Promise.all(VOLUMES.filter(v => v.file && v.n !== 1).map(v => loadVolume(v.n)))
@@ -89,7 +89,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
         </Transition>
       </main>
       <footer v-if="content" class="foot">
-        <span>Full-stack + AI qo‘llanma · 5 tom · holat: 2026-yil dekabr</span>
+        <span>Full-stack + AI qo‘llanma · {{ VOLUMES.length }} tom · holat: 2026-yil dekabr</span>
         <span class="foot-s"><Icon :name="profile.synced ? 'check' : 'server'" :size="13" /> {{ profile.synced ? 'Progress hisobingizda saqlanadi' : 'Progress shu brauzerda saqlanadi' }}<template v-if="BACKEND && !auth.user"> · <button class="btn btn-ghost btn-sm" type="button" @click="auth.modal = true">Hisobga kirish</button></template></span>
       </footer>
     </div>

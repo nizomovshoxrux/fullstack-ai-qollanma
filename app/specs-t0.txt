@@ -1,0 +1,2071 @@
+=== t0:1.1
+mode: code
+lang: sh
+--- note
+Siz <code>~/loyiha</code> ichidasiz. Papka hozir bo‘sh.
+--- setup
+true
+--- starter
+# buyruqlarni shu yerga yozing
+ls
+--- tests
+test('papkalar yaratildi', () => {
+  expect(sh.exists('~/loyiha/src/components')).toBe(true)
+  expect(sh.exists('~/loyiha/src/pages')).toBe(true)
+})
+test('index.vue bor va bo‘sh', () => { expect(sh.text('~/loyiha/src/pages/index.vue')).toBe('') })
+test('.gitignore da ikki qator', () => {
+  const l = (sh.file('~/loyiha/.gitignore') || '').split('\n').map(x => x.trim()).filter(Boolean)
+  expect(l).toContain('node_modules/')
+  expect(l).toContain('.env')
+})
+test('README.md sarlavhasi', () => { expect((sh.file('~/loyiha/README.md') || '').trim()).toMatch(/^# Do[‘'’ʻ`]kon$/) })
+--- solution
+mkdir -p src/components src/pages
+touch src/pages/index.vue
+printf 'node_modules/\n.env\n' > .gitignore
+echo '# Do‘kon' > README.md
+
+=== t0:1.2
+mode: code
+lang: sh
+--- note
+Avval <code>ls</code> bilan nima borligini ko‘ring.
+--- setup
+touch logo.png banner.png foto.jpg index.js eski.tmp kesh.tmp
+echo "reja" > reja.md
+echo "izoh" > izoh.md
+--- starter
+ls
+--- tests
+test('rasmlar ko‘chdi', () => {
+  for (const f of ['logo.png', 'banner.png', 'foto.jpg']) { expect(sh.exists('~/loyiha/rasmlar/' + f)).toBe(true); expect(sh.exists('~/loyiha/' + f)).toBe(false) }
+})
+test('hujjatlar ko‘chdi, mazmuni saqlandi', () => {
+  expect(sh.text('~/loyiha/hujjatlar/reja.md')).toBe('reja\n')
+  expect(sh.text('~/loyiha/hujjatlar/izoh.md')).toBe('izoh\n')
+})
+test('.tmp fayllar yo‘q', () => { expect(sh.exists('~/loyiha/eski.tmp') || sh.exists('~/loyiha/kesh.tmp')).toBe(false) })
+test('index.js joyida', () => { expect(sh.exists('~/loyiha/index.js')).toBe(true) })
+--- solution
+mkdir -p rasmlar hujjatlar
+mv *.png *.jpg rasmlar/
+mv *.md hujjatlar/
+rm *.tmp
+ls -R
+
+=== t0:1.3
+mode: code
+lang: sh
+--- note
+Birinchi ustun — IP. Test boshqa log bilan ham tekshiradi, shuning uchun javobni qo‘lda yozib qo‘yish o‘tmaydi.
+--- setup
+for i in 1 2 3 4 5 6 7 8 9; do echo "10.0.0.7 GET /api/tasks 200" >> access.log; done
+for i in 1 2 3 4 5; do echo "185.2.9.41 GET /login 401" >> access.log; done
+for i in 1 2 3; do echo "91.4.18.3 GET / 200" >> access.log; done
+echo "10.0.0.12 GET / 200" >> access.log
+echo "10.0.0.7 GET /style.css 200" >> access.log
+echo "10.0.0.12 GET /app.js 200" >> access.log
+--- starter
+head -3 access.log
+awk '{print $1}' access.log
+--- tests
+test('top.txt da uchta IP, tartib to‘g‘ri', () => {
+  expect((sh.file('~/loyiha/top.txt') || '').trim().split('\n').map(x => x.trim())).toEqual(['10.0.0.7', '185.2.9.41', '91.4.18.3'])
+})
+test('boshqa log bilan ham ishlaydi', () => {
+  sh.writeFile('access.log', 'b x\na x\nb x\nc x\nb x\nc x\nd x\nc x\nd x\nc x\n')
+  sh.run(sh.src, { tty: false })
+  expect(sh.text('~/loyiha/top.txt').trim().split('\n').map(x => x.trim())).toEqual(['c', 'b', 'd'])
+})
+--- solution
+awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -3 | awk '{print $2}' > top.txt
+cat top.txt
+
+=== t0:1.4
+mode: code
+lang: sh
+--- note
+Papkalar ichma-ich: <code>src/api/client.js</code> ni ham unutmang.
+--- setup
+mkdir -p src/api docs
+echo "fetch('http://api.app.uz/tasks')" > src/index.js
+echo "const A = 'http://api.app.uz', B = 'http://cdn.app.uz'" > src/api/client.js
+echo "export const x = 1" > src/util.js
+echo "body { background: url(http://cdn.app.uz/a.png) }" > src/style.css
+echo "Eski manzil: http://eski.uz" > docs/eski.md
+--- starter
+grep -rn "http://" .
+--- tests
+test('hamma .js faylda https', () => {
+  expect(sh.text('~/loyiha/src/index.js')).toBe("fetch('https://api.app.uz/tasks')\n")
+  expect(sh.text('~/loyiha/src/api/client.js')).toBe("const A = 'https://api.app.uz', B = 'https://cdn.app.uz'\n")
+})
+test('boshqa fayllarga tegilmagan', () => {
+  expect(sh.text('~/loyiha/docs/eski.md')).toBe('Eski manzil: http://eski.uz\n')
+  expect(sh.text('~/loyiha/src/style.css')).toContain('http://cdn')
+  expect(sh.text('~/loyiha/src/util.js')).toBe('export const x = 1\n')
+})
+--- solution
+find src -name '*.js' | xargs sed -i 's#http://#https://#g'
+grep -rn 'http' src
+
+=== t0:1.5
+mode: code
+lang: sh
+--- note
+Yig‘indini <code>awk</code> massivida hisoblang: <code>s[$2] += $3</code>.
+--- setup
+cat > sotuv.csv <<'EOF'
+sana,shahar,summa
+2026-12-01,Toshkent,200
+2026-12-01,Samarqand,150
+2026-12-02,Toshkent,250
+2026-12-02,Buxoro,90
+2026-12-03,Samarqand,60
+EOF
+--- starter
+cat sotuv.csv
+--- tests
+const L = () => (sh.file('~/loyiha/hisobot.txt') || '').trim().split('\n').map(x => x.trim())
+test('jami va tartib to‘g‘ri', () => { expect(L()).toEqual(['Toshkent 450', 'Samarqand 210', 'Buxoro 90']) })
+test('sarlavha qatori hisobga kirmagan', () => { expect(L().some(x => /shahar/.test(x))).toBe(false) })
+test('yangi ma’lumotda ham ishlaydi', () => {
+  sh.writeFile('sotuv.csv', 'sana,shahar,summa\nx,A,9\nx,B,100\nx,A,8\n')
+  sh.run(sh.src, { tty: false })
+  expect(L()).toEqual(['B 100', 'A 17'])
+})
+--- solution
+awk -F, 'NR > 1 { s[$2] += $3 } END { for (k in s) print k, s[k] }' sotuv.csv | sort -k2 -rn > hisobot.txt
+cat hisobot.txt
+
+=== t0:1.6
+mode: code
+lang: sh
+--- note
+Tekshirish uchun: <code>ls -l</code> va <code>stat -c '%a %n' fayl</code>.
+--- setup
+mkdir -p scripts kalitlar
+echo '#!/bin/bash' > scripts/build.sh
+echo '#!/bin/bash' > scripts/test.sh
+echo 'izoh' > scripts/README.md
+echo 'JWT_SECRET=x' > .env
+echo 'k' > kalitlar/server.pem
+echo 'k' > kalitlar/jwt.key
+--- starter
+ls -l scripts kalitlar
+--- tests
+test('skriptlar 755', () => { expect([sh.mode('~/loyiha/scripts/build.sh'), sh.mode('~/loyiha/scripts/test.sh')]).toEqual(['755', '755']) })
+test('README bajariladigan bo‘lib qolmagan', () => { expect(sh.mode('~/loyiha/scripts/README.md')).toBe('644') })
+test('maxfiy fayllar 600', () => { expect([sh.mode('~/loyiha/.env'), sh.mode('~/loyiha/kalitlar/server.pem'), sh.mode('~/loyiha/kalitlar/jwt.key')]).toEqual(['600', '600', '600']) })
+test('kalitlar papkasi 700', () => { expect(sh.mode('~/loyiha/kalitlar')).toBe('700') })
+--- solution
+chmod 755 scripts/*.sh
+chmod 600 .env kalitlar/*
+chmod 700 kalitlar
+
+=== t0:1.7
+mode: code
+lang: sh
+--- note
+Skriptni <code>cat &gt; zaxira.sh &lt;&lt;'EOF' … EOF</code> bilan yozing. Test uni argumentsiz, yo‘q papka bilan va ikki marta ketma-ket chaqiradi.
+--- setup
+mkdir -p src docs
+echo "kod" > src/app.js
+echo "hujjat" > docs/a.md
+--- starter
+cat > zaxira.sh <<'EOF'
+#!/usr/bin/env bash
+echo "Tayyor: $1"
+EOF
+chmod +x zaxira.sh
+./zaxira.sh src
+--- tests
+const R = c => { sh.run('cd ~/loyiha'); return sh.run(c, { tty: false }) }
+test('skript bajariladigan', () => { expect(R('./zaxira.sh src').code).toBe(0) })
+test('argumentsiz — 2-kod va stderr’ga xabar', () => { const r = R('./zaxira.sh'); expect(r.code).toBe(2); expect(r.err.trim().length).toBeGreaterThan(0); expect(r.out).toBe('') })
+test('yo‘q papka — 1-kod', () => { const r = R('./zaxira.sh yoq'); expect(r.code).toBe(1); expect(sh.exists('~/loyiha/zaxira/yoq')).toBe(false) })
+test('nusxa olinadi', () => { R('rm -rf zaxira'); const r = R('./zaxira.sh docs'); expect(r.out).toContain('Tayyor: docs'); expect(sh.text('~/loyiha/zaxira/docs/a.md')).toBe('hujjat\n'); expect(sh.exists('~/loyiha/docs/a.md')).toBe(true) })
+test('ikkinchi marta ham to‘g‘ri nusxa', () => { R('./zaxira.sh src'); R('echo yangi > src/app.js'); R('./zaxira.sh src'); expect(sh.text('~/loyiha/zaxira/src/app.js')).toBe('yangi\n'); expect(sh.exists('~/loyiha/zaxira/src/src')).toBe(false) })
+--- solution
+cat > zaxira.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ $# -lt 1 ]; then
+  echo "Foydalanish: ./zaxira.sh <papka>" >&2
+  exit 2
+fi
+if [ ! -d "$1" ]; then
+  echo "Papka yo‘q: $1" >&2
+  exit 1
+fi
+mkdir -p zaxira
+rm -rf "zaxira/$(basename "$1")"
+cp -r "$1" "zaxira/$(basename "$1")"
+echo "Tayyor: $1"
+EOF
+chmod +x zaxira.sh
+./zaxira.sh src
+
+=== t0:1.8
+mode: code
+lang: sh
+--- note
+<code>test.sh</code> hozir o‘tadi. Test uni yiqiladigan qilib ham sinab ko‘radi.
+--- setup
+printf '#!/bin/bash\necho "testlar o‘tdi"\n' > test.sh
+printf '#!/bin/bash\necho "yuborildi: $1" | tee -a yuborildi.txt\n' > yubor.sh
+printf '#!/usr/bin/env bash\n./test.sh\n./yubor.sh "$API_URL"\necho "Deploy tugadi"\n' > deploy.sh
+chmod +x test.sh yubor.sh deploy.sh
+--- starter
+cat deploy.sh
+./deploy.sh
+--- tests
+const R = c => { sh.run('cd ~/loyiha; rm -f yuborildi.txt; unset API_URL'); return sh.run(c, { tty: false }) }
+test('hammasi joyida bo‘lsa deploy bo‘ladi', () => { const r = R('API_URL=https://api.app.uz ./deploy.sh'); expect(r.code).toBe(0); expect(sh.text('~/loyiha/yuborildi.txt')).toContain('https://api.app.uz') })
+test('API_URL bo‘lmasa yiqiladi va sababini aytadi', () => { const r = R('./deploy.sh'); expect(r.code === 0).toBe(false); expect(r.err).toContain('API_URL'); expect(sh.exists('~/loyiha/yuborildi.txt')).toBe(false) })
+test('test yiqilsa — yubor.sh chaqirilmaydi', () => { R('printf "#!/bin/bash\\nexit 1\\n" > test.sh'); const r = R('API_URL=x ./deploy.sh'); expect(r.code === 0).toBe(false); expect(sh.exists('~/loyiha/yuborildi.txt')).toBe(false); expect(r.out).not.toContain('Deploy tugadi') })
+--- solution
+cat > deploy.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+: "${API_URL:?API_URL berilmagan}"
+./test.sh
+./yubor.sh "$API_URL"
+echo "Deploy tugadi"
+EOF
+chmod +x deploy.sh
+API_URL=https://api.app.uz ./deploy.sh
+
+=== t0:2.1
+mode: code
+lang: sh
+--- note
+Repo tayyor, ikkala fayl o‘zgartirilgan, hali hech narsa index’da emas.
+--- setup
+git init -q
+printf 'function login(u, p) {\n  return check(u, p)\n}\n' > login.js
+printf '# TaskFlow\n' > README.md
+git add . && git commit -qm "Boshlanish"
+printf 'function login(u, p) {\n  if (!p) return false\n  return check(u, p)\n}\n' > login.js
+printf '# TaskFlow\n\n## O‘rnatish\n\nnpm install\n' > README.md
+--- starter
+git status -s
+git diff --stat
+--- tests
+const S = sh.snap(), files = id => sh.sh(`git show --name-only --format= ${id}`).out.trim().split('\n').filter(Boolean)
+test('aynan ikkita yangi commit', () => { expect(S.commits.filter(c => !c.lost).length).toBe(3) })
+test('oxirgisida faqat README.md, undan oldingisida faqat login.js', () => { expect([files('HEAD~1'), files('HEAD')]).toEqual([['login.js'], ['README.md']]) })
+test('xabarlar mazmunli', () => { S.commits.filter(c => c.p.length).forEach(c => expect(c.msg.length).toBeGreaterThan(9)) })
+test('ish papkasi toza', () => { expect([S.staged.length, S.unstaged.length, S.untracked.length]).toEqual([0, 0, 0]) })
+--- solution
+git add login.js
+git commit -m "Bo‘sh parol bilan kirish yopildi"
+git add README.md
+git commit -m "README: o‘rnatish bo‘limi qo‘shildi"
+git log --oneline
+
+=== t0:2.2
+mode: code
+lang: sh
+--- note
+Tekshirish: <code>git ls-files</code> — kuzatilayotgan fayllar.
+--- setup
+git init -q
+echo 'node_modules/' > .gitignore
+echo 'JWT_SECRET=maxfiy' > .env
+echo 'console.log(1)' > app.js
+git add -f . && git commit -qm "Boshlanish"
+--- starter
+git ls-files
+git status
+--- tests
+const S = sh.snap()
+test('.env kuzatilmaydi', () => { expect(S.tracked).not.toContain('.env'); expect(Object.keys(sh.at('HEAD'))).not.toContain('.env') })
+test('.env diskda qoldi', () => { expect(sh.text('~/loyiha/.env')).toBe('JWT_SECRET=maxfiy\n') })
+test('.gitignore da .env ham, node_modules/ ham bor', () => { const l = sh.at('HEAD')['.gitignore'].split('\n').map(x => x.trim()); expect(l).toContain('.env'); expect(l).toContain('node_modules/') })
+test('git endi .env ni ko‘rmaydi', () => { expect([S.untracked, S.unstaged, S.staged].flat().length).toBe(0) })
+--- solution
+echo '.env' >> .gitignore
+git rm --cached .env
+git add .gitignore
+git commit -m ".env kuzatuvdan chiqarildi"
+git ls-files
+
+=== t0:2.3
+mode: code
+lang: sh
+--- note
+Hozir siz <code>feature/search</code> dasiz.
+--- setup
+git init -q
+echo 'const tasks = []' > app.js
+git add . && git commit -qm "Boshlanish"
+git switch -qc feature/search
+echo 'function search(q) {}' > search.js
+git add . && git commit -qm "Qidiruv funksiyasi"
+echo '// indeks' >> search.js
+git commit -qam "Qidiruv indeksi"
+--- starter
+git log --oneline --graph --all
+git branch
+--- tests
+const S = sh.snap()
+test('siz main dasiz va search.js qo‘shilgan', () => { expect(S.branch).toBe('main'); expect(sh.at('main')['search.js']).toContain('indeks') })
+test('merge commit: ikki ota', () => { expect(S.commits.find(c => c.id === S.branches.main).p.length).toBe(2) })
+test('feature/search o‘chirilgan', () => { expect(Object.keys(S.branches)).toEqual(['main']) })
+--- solution
+git switch main
+git merge --no-ff feature/search -m "Qidiruv qo‘shildi"
+git branch -d feature/search
+git log --oneline --graph
+
+=== t0:2.4
+mode: code
+lang: sh
+--- note
+Skriptda muharrir yo‘q, shuning uchun faylni <code>cat &gt; config.js &lt;&lt;'EOF'</code> yoki <code>sed</code> bilan yozing.
+--- setup
+git init -q
+printf 'export const LIMIT = 20\nexport const TIMEOUT = 1000\n' > config.js
+echo '# TaskFlow' > README.md
+git add . && git commit -qm "Boshlanish"
+git switch -qc feature/limit
+printf 'export const LIMIT = 100\nexport const TIMEOUT = 3000\n' > config.js
+echo '// eksport' > export.js
+git add . && git commit -qm "Limit va timeout oshirildi"
+git switch -q main
+printf 'export const LIMIT = 50\nexport const TIMEOUT = 1000\n' > config.js
+git commit -qam "Limit 50 ga ko‘tarildi"
+--- starter
+git merge feature/limit
+cat config.js
+git status
+--- tests
+const S = sh.snap()
+test('konflikt hal qilingan, merge tugallangan', () => { expect(S.op).toBe(null); expect(S.conflicts.length).toBe(0); expect(S.commits.find(c => c.id === S.branches.main).p.length).toBe(2) })
+test('LIMIT 50, TIMEOUT 3000', () => { const t = sh.at('main')['config.js']; expect(t).toContain('LIMIT = 50'); expect(t).toContain('TIMEOUT = 3000'); expect(t).not.toContain('100') })
+test('belgilar qolmagan', () => { expect(/[<=>]{7}/.test(sh.at('main')['config.js'])).toBe(false) })
+test('branch’dagi boshqa fayl ham keldi', () => { expect(sh.at('main')['export.js']).toContain('eksport') })
+--- solution
+git merge feature/limit
+cat > config.js <<'EOF'
+export const LIMIT = 50
+export const TIMEOUT = 3000
+EOF
+git add config.js
+git commit -m "feature/limit qo‘shildi"
+git log --oneline --graph
+
+=== t0:2.5
+mode: code
+lang: sh
+--- setup
+git init -q
+echo 'const tasks = []' > app.js
+git add . && git commit -qm "Boshlanish"
+git switch -qc feature/export
+echo 'function toCsv() {}' > csv.js
+git add . && git commit -qm "CSV eksport"
+echo 'function toPdf() {}' > pdf.js
+git add . && git commit -qm "PDF eksport"
+git switch -q main
+echo '# TaskFlow' > README.md
+git add . && git commit -qm "README"
+git switch -q feature/export
+--- starter
+git log --oneline --graph --all
+--- tests
+const S = sh.snap(), line = () => { const r = []; let c = S.commits.find(x => x.id === S.branches.main); while (c) { r.push(c.msg); c = S.commits.find(x => x.id === c.p[0]) } return r.reverse() }
+test('main tarixida to‘rt commit, tartib to‘g‘ri', () => { expect(line()).toEqual(['Boshlanish', 'README', 'CSV eksport', 'PDF eksport']) })
+test('merge commit yo‘q', () => { expect(S.commits.filter(c => !c.lost && c.p.length > 1).length).toBe(0) })
+test('hamma fayl joyida', () => { expect(Object.keys(sh.at('main')).sort()).toEqual(['README.md', 'app.js', 'csv.js', 'pdf.js']) })
+test('siz main dasiz', () => { expect(S.branch).toBe('main') })
+--- solution
+git switch feature/export
+git rebase main
+git switch main
+git merge --ff-only feature/export
+git log --oneline --graph
+
+=== t0:2.6
+mode: code
+lang: sh
+--- note
+Commit xeshini <code>git log --oneline</code> dan olasiz. Skriptda uni qo‘lda yozish o‘rniga <code>HEAD~2</code> ham ishlaydi.
+--- setup
+cd ~ && git init -q --bare server.git && git clone -q server.git loyiha 2>/dev/null; cd ~/loyiha
+printf 'export const narx = s => s * 1.12\n' > narx.js
+git add . && git commit -qm "Boshlanish"
+printf 'export const narx = s => s * 1.02\n' > narx.js
+git commit -qam "Narx hisobi o‘zgartirildi"
+echo 'savat' > savat.js && git add . && git commit -qm "Savat"
+echo 'chek' > chek.js && git add . && git commit -qm "Chek"
+git push -q -u origin main
+--- starter
+git log --oneline
+--- tests
+const S = sh.snap()
+test('narx eski holatga qaytdi', () => { expect(sh.at('main')['narx.js']).toContain('1.12') })
+test('keyingi ishlar saqlandi', () => { expect(sh.at('main')['savat.js']).toBe('savat\n'); expect(sh.at('main')['chek.js']).toBe('chek\n') })
+test('tarix qayta yozilmagan: to‘rt eski commit joyida', () => { const m = S.commits.filter(c => !c.lost).map(c => c.msg); for (const x of ['Boshlanish', 'Narx hisobi o‘zgartirildi', 'Savat', 'Chek']) expect(m).toContain(x); expect(m.length).toBe(5) })
+test('serverga yuborilgan', () => { expect(S.remotes['origin/main']).toBe(S.branches.main); expect(sh.sh('git -C ~/server.git log --format=%s main').out.split('\n').length).toBe(6) })
+--- solution
+git log --oneline
+git revert --no-edit $(git log --format=%h --grep="Narx hisobi")
+git push
+
+=== t0:2.7
+mode: code
+lang: sh
+--- setup
+git init -q
+echo 'bir' > a.js && git add . && git commit -qm "Birinchi"
+echo 'ikki' > b.js && git add . && git commit -qm "To‘lov moduli"
+echo 'uch' > c.js && git add . && git commit -qm "To‘lov testlari"
+git reset -q --hard HEAD~2
+--- starter
+git log --oneline
+git reflog
+--- tests
+const S = sh.snap()
+test('qutqar branch’i ikkala commit’ni qaytardi', () => { const f = sh.at('qutqar') || {}; expect(f['b.js']).toBe('ikki\n'); expect(f['c.js']).toBe('uch\n') })
+test('commit’lar asl holida (qayta yozilmagan)', () => { const c = S.commits.find(x => x.id === S.branches.qutqar); expect(c.msg).toBe('To‘lov testlari'); expect(S.commits.find(x => x.id === c.p[0]).msg).toBe('To‘lov moduli') })
+test('main o‘z joyida', () => { expect(S.commits.find(x => x.id === S.branches.main).msg).toBe('Birinchi') })
+--- solution
+git reflog
+git branch qutqar HEAD@{1}
+git log --oneline --all --graph
+
+=== t0:2.8
+mode: code
+lang: sh
+--- setup
+git init -q
+echo 'const tasks = []' > app.js
+git add . && git commit -qm "Boshlanish"
+git switch -qc feature/chat
+for i in 1 2 3 4 5; do echo "qism $i" >> chat.js; [ $i = 3 ] && echo 'ws' > ws.js; git add .; git commit -qm "wip $i"; done
+git switch -q main
+--- starter
+git log --oneline --graph --all
+--- tests
+const S = sh.snap(), tip = S.commits.find(c => c.id === S.branches.main)
+test('main da bitta yangi commit', () => { expect(tip.p.length).toBe(1); expect(S.commits.find(c => c.id === tip.p[0]).msg).toBe('Boshlanish') })
+test('xabar to‘g‘ri', () => { expect(tip.msg.replace(/[ʻ`'’]/g, '‘')).toBe('Chat moduli qo‘shildi') })
+test('hamma o‘zgarish kirgan', () => { const f = sh.at('main'); expect(f['chat.js'].trim().split('\n').length).toBe(5); expect(f['ws.js']).toBe('ws\n') })
+test('ish papkasi toza', () => { expect([S.staged.length, S.unstaged.length]).toEqual([0, 0]) })
+--- solution
+git switch main
+git merge --squash feature/chat
+git commit -m "Chat moduli qo‘shildi"
+git log --oneline
+
+=== t0:2.9
+mode: code
+lang: sh
+--- note
+Avval push qilib, xato matnini diqqat bilan o‘qing: Git nima qilish kerakligini o‘zi aytadi.
+--- setup
+cd ~ && git init -q --bare server.git && git clone -q server.git loyiha 2>/dev/null; cd ~/loyiha
+echo 'const tasks = []' > app.js && git add . && git commit -qm "Boshlanish" && git push -q -u origin main
+git clone -q ~/server.git ~/malika
+cd ~/malika && git config user.name "Malika Yusupova" && echo 'malika' > malika.js && git add . && git commit -qm "Malikaning ishi" && git push -q
+cd ~/loyiha && echo 'aziz' > aziz.js && git add . && git commit -qm "Mening ishim"
+--- starter
+git push
+--- tests
+const S = sh.snap(), srv = sh.sh('git -C ~/server.git log --format=%s main').out.trim().split('\n')
+test('serverda ikkala ish ham bor', () => { expect(srv).toEqual(['Mening ishim', 'Malikaning ishi', 'Boshlanish']) })
+test('merge commit yo‘q', () => { expect(S.commits.filter(c => !c.lost && c.p.length > 1).length).toBe(0) })
+test('--force ishlatilmagan', () => { expect(sh.calls.some(c => /^git push .*(--force|-f\b|\+main)/.test(c))).toBe(false) })
+test('mahalliy va masofaviy bir xil', () => { expect(S.remotes['origin/main']).toBe(S.branches.main) })
+--- solution
+git push
+git pull --rebase
+git push
+git log --oneline --graph --all
+
+=== t0:3.1
+mode: code
+lang: js
+--- starter
+function parseIp(s) {
+  // TODO: 32 bitli son yoki null
+}
+function formatIp(n) {
+  // TODO
+}
+
+console.log(parseIp('192.168.1.23'), formatIp(3232235799))
+--- tests
+test('manzil → son', () => { expect(parseIp('0.0.0.0')).toBe(0); expect(parseIp('192.168.1.23')).toBe(3232235799); expect(parseIp('255.255.255.255')).toBe(4294967295) })
+test('noto‘g‘ri manzil → null', () => { for (const x of ['256.1.1.1', '1.2.3', '1.2.3.4.5', '01.2.3.4', 'a.b.c.d', '', '1..2.3', ' 1.2.3.4', '1.2.3.-4']) expect([x, parseIp(x)]).toEqual([x, null]) })
+test('son → manzil', () => { expect(formatIp(3232235799)).toBe('192.168.1.23'); expect(formatIp(4294967295)).toBe('255.255.255.255'); expect(formatIp(0)).toBe('0.0.0.0') })
+test('borib-qaytish', () => { for (const x of ['10.0.0.1', '172.31.255.254', '8.8.8.8']) expect(formatIp(parseIp(x))).toBe(x) })
+--- solution
+function parseIp(s) {
+  const p = s.split('.')
+  if (p.length !== 4) return null
+  let n = 0
+  for (const x of p) {
+    if (!/^(0|[1-9]\d{0,2})$/.test(x) || Number(x) > 255) return null
+    n = n * 256 + Number(x)
+  }
+  return n
+}
+function formatIp(n) {
+  return [24, 16, 8, 0].map(k => Math.floor(n / 2 ** k) % 256).join('.')
+}
+
+console.log(parseIp('192.168.1.23'), formatIp(3232235799))
+
+=== @ip-asos
+--- body
+function parseIp(s) {
+  const p = s.split('.')
+  if (p.length !== 4) return null
+  let n = 0
+  for (const x of p) {
+    if (!/^(0|[1-9]\d{0,2})$/.test(x) || Number(x) > 255) return null
+    n = n * 256 + Number(x)
+  }
+  return n
+}
+function formatIp(n) {
+  return [24, 16, 8, 0].map(k => Math.floor(n / 2 ** k) % 256).join('.')
+}
+
+=== t0:3.2
+mode: code
+lang: js
+--- note
+<code>parseIp</code> va <code>formatIp</code> tayyor.
+--- prelude
+@include ip-asos
+--- starter
+function inCidr(ip, cidr) {
+  // TODO
+}
+function cidrInfo(cidr) {
+  // TODO: { first, last, count }
+}
+
+console.log(inCidr('10.0.3.7', '10.0.0.0/16'))
+--- tests
+test('/16 va /24', () => { expect([inCidr('10.0.3.7', '10.0.0.0/16'), inCidr('10.1.3.7', '10.0.0.0/16'), inCidr('192.168.1.200', '192.168.1.0/24'), inCidr('192.168.2.1', '192.168.1.0/24')]).toEqual([true, false, true, false]) })
+test('/0 hammasi, /32 faqat bitta', () => { expect([inCidr('8.8.8.8', '0.0.0.0/0'), inCidr('1.2.3.4', '1.2.3.4/32'), inCidr('1.2.3.5', '1.2.3.4/32')]).toEqual([true, true, false]) })
+test('oktet o‘rtasidagi chegara: /12, /22', () => { expect([inCidr('172.31.255.255', '172.16.0.0/12'), inCidr('172.32.0.0', '172.16.0.0/12'), inCidr('10.0.7.1', '10.0.4.0/22'), inCidr('10.0.8.0', '10.0.4.0/22')]).toEqual([true, false, true, false]) })
+test('cidrInfo', () => { expect(cidrInfo('192.168.1.77/24')).toEqual({ first: '192.168.1.0', last: '192.168.1.255', count: 256 }); expect(cidrInfo('203.0.113.10/29')).toEqual({ first: '203.0.113.8', last: '203.0.113.15', count: 8 }); expect(cidrInfo('0.0.0.0/0').count).toBe(4294967296) })
+--- solution
+function inCidr(ip, cidr) {
+  const [base, p] = cidr.split('/')
+  const size = 2 ** (32 - Number(p))
+  return Math.floor(parseIp(ip) / size) === Math.floor(parseIp(base) / size)
+}
+function cidrInfo(cidr) {
+  const [base, p] = cidr.split('/')
+  const size = 2 ** (32 - Number(p))
+  const first = Math.floor(parseIp(base) / size) * size
+  return { first: formatIp(first), last: formatIp(first + size - 1), count: size }
+}
+
+console.log(inCidr('10.0.3.7', '10.0.0.0/16'))
+
+=== t0:3.3
+mode: code
+lang: js
+--- note
+<code>parseIp</code>, <code>formatIp</code>, <code>inCidr</code> tayyor. Faqat IPv4 yetadi.
+--- prelude
+@include ip-asos
+function inCidr(ip, cidr) {
+  const [base, p] = cidr.split('/')
+  const size = 2 ** (32 - Number(p))
+  return Math.floor(parseIp(ip) / size) === Math.floor(parseIp(base) / size)
+}
+--- starter
+async function safeUrl(url, resolve) {
+  // TODO
+  return { ok: true, ip: (await resolve(new URL(url).hostname))[0] }
+}
+
+const dns = { 'cdn.uz': ['203.0.113.7'], 'yomon.uz': ['10.0.0.5'] }
+console.log(await safeUrl('https://cdn.uz/a.png', async h => dns[h] || []))
+console.log(await safeUrl('https://yomon.uz/a.png', async h => dns[h] || []))
+--- tests
+const Z = { 'cdn.uz': ['203.0.113.7'], 'yomon.uz': ['10.0.0.5'], 'aralash.uz': ['203.0.113.7', '127.0.0.1'], 'meta.uz': ['169.254.169.254'], 'cgnat.uz': ['100.64.3.1'], 'nol.uz': ['0.0.0.0'], 'uy.uz': ['192.168.1.1'], 'chekka.uz': ['172.32.0.1'] }
+const R = async h => Z[h] || []
+const ok = async u => (await safeUrl(u, R)).ok
+test('ochiq manzil o‘tadi va ip qaytadi', async () => { expect(await safeUrl('https://cdn.uz/a.png', R)).toEqual({ ok: true, ip: '203.0.113.7' }); expect(await ok('https://chekka.uz/')).toBe(true) })
+test('faqat https va 443', async () => { expect([await ok('http://cdn.uz/'), await ok('https://cdn.uz:8443/'), await ok('ftp://cdn.uz/'), await ok('https://cdn.uz:443/x')]).toEqual([false, false, false, true]) })
+test('login/parol va buzuq URL rad etiladi', async () => { expect([await ok('https://a:b@cdn.uz/'), await ok('salom')]).toEqual([false, false]) })
+test('ichki manzillar rad etiladi', async () => { for (const h of ['yomon.uz', 'meta.uz', 'cgnat.uz', 'nol.uz', 'uy.uz']) expect([h, await ok(`https://${h}/`)]).toEqual([h, false]) })
+test('bitta ichki IP ham yetarli', async () => { expect(await ok('https://aralash.uz/')).toBe(false) })
+test('URL’dagi IP ham tekshiriladi', async () => { expect([await ok('https://127.0.0.1/'), await ok('https://0x7f000001/'), await ok('https://169.254.169.254/latest'), await ok('https://203.0.113.9/')]).toEqual([false, false, false, true]) })
+test('nom topilmasa rad etiladi, sabab bor', async () => { const r = await safeUrl('https://yoq.uz/', R); expect(r.ok).toBe(false); expect(typeof r.reason).toBe('string') })
+--- solution
+const BLOCKED = ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16', '224.0.0.0/3']
+
+async function safeUrl(url, resolve) {
+  let u
+  try { u = new URL(url) } catch { return { ok: false, reason: 'URL noto‘g‘ri' } }
+  if (u.protocol !== 'https:') return { ok: false, reason: 'faqat https' }
+  if (u.port) return { ok: false, reason: 'faqat 443-port' }
+  if (u.username || u.password) return { ok: false, reason: 'login/parol mumkin emas' }
+  const ips = parseIp(u.hostname) !== null ? [u.hostname] : await resolve(u.hostname)
+  if (!ips.length) return { ok: false, reason: 'nom topilmadi' }
+  const bad = ips.find(ip => parseIp(ip) === null || BLOCKED.some(c => inCidr(ip, c)))
+  if (bad) return { ok: false, reason: `ichki manzil: ${bad}` }
+  return { ok: true, ip: ips[0] }
+}
+
+const dns = { 'cdn.uz': ['203.0.113.7'], 'yomon.uz': ['10.0.0.5'] }
+console.log(await safeUrl('https://cdn.uz/a.png', async h => dns[h] || []))
+console.log(await safeUrl('https://yomon.uz/a.png', async h => dns[h] || []))
+
+=== t0:3.4
+mode: code
+lang: js
+--- starter
+function phases(t) {
+  // TODO: har bosqichning o‘z vaqti (ms) va slowest
+}
+
+console.log(phases({ dns: 0.012, tcp: 0.051, tls: 0.093, ttfb: 0.310, total: 0.342 }))
+--- tests
+test('HTTPS so‘rov', () => { expect(phases({ dns: 0.012, tcp: 0.051, tls: 0.093, ttfb: 0.310, total: 0.342 })).toEqual({ dns: 12, tcp: 39, tls: 42, server: 217, download: 32, slowest: 'server' }) })
+test('HTTP: tls = 0', () => { expect(phases({ dns: 0.004, tcp: 0.020, tls: 0, ttfb: 0.060, total: 0.560 })).toEqual({ dns: 4, tcp: 16, tls: 0, server: 40, download: 500, slowest: 'download' }) })
+test('sekin DNS', () => { expect(phases({ dns: 2.1, tcp: 2.12, tls: 2.15, ttfb: 2.2, total: 2.21 }).slowest).toBe('dns') })
+--- solution
+function phases(t) {
+  const ms = x => Math.round(x * 1000)
+  const ready = t.tls || t.tcp
+  const r = {
+    dns: ms(t.dns),
+    tcp: ms(t.tcp - t.dns),
+    tls: t.tls ? ms(t.tls - t.tcp) : 0,
+    server: ms(t.ttfb - ready),
+    download: ms(t.total - t.ttfb),
+  }
+  const slowest = Object.keys(r).reduce((a, b) => (r[b] > r[a] ? b : a))
+  return { ...r, slowest }
+}
+
+console.log(phases({ dns: 0.012, tcp: 0.051, tls: 0.093, ttfb: 0.310, total: 0.342 }))
+
+=== t0:3.5
+mode: code
+lang: js
+--- starter
+function diagnose(err) {
+  // TODO: { layer, hint }
+}
+
+const e = new TypeError('fetch failed', { cause: Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:5432'), { code: 'ECONNREFUSED' }) })
+console.log(diagnose(e))
+--- tests
+const E = (code, wrap) => { const e = Object.assign(new Error(code), { code }); return wrap ? new TypeError('fetch failed', { cause: e }) : e }
+test('kod to‘g‘ridan-to‘g‘ri', () => { expect(['ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT', 'CERT_HAS_EXPIRED'].map(c => diagnose(E(c)).layer)).toEqual(['dns', 'port', 'firewall', 'tls']) })
+test('kod err.cause ichida', () => { expect(['UND_ERR_CONNECT_TIMEOUT', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'ECONNREFUSED'].map(c => diagnose(E(c, true)).layer)).toEqual(['firewall', 'tls', 'port']) })
+test('ikki qavat chuqurda ham topiladi', () => { expect(diagnose(new Error('tashqi', { cause: E('ENOTFOUND', true) })).layer).toBe('dns') })
+test('noma’lum xato', () => { expect(diagnose(new Error('boshqa')).layer).toBe('unknown'); expect(diagnose(E('EPIPE', true)).layer).toBe('unknown') })
+test('maslahat bo‘sh emas', () => { for (const c of ['ENOTFOUND', 'ETIMEDOUT', 'XYZ']) expect(diagnose(E(c)).hint.length).toBeGreaterThan(9) })
+--- solution
+const MAP = {
+  ENOTFOUND: ['dns', 'Nomni tekshiring: dig <nom> +short'],
+  ECONNREFUSED: ['port', 'Dastur ishlayaptimi va qaysi manzilni tinglayapti: ss -tlnp'],
+  ETIMEDOUT: ['firewall', 'Security group yoki ufw qoidalarini ko‘ring'],
+  UND_ERR_CONNECT_TIMEOUT: ['firewall', 'Security group yoki ufw qoidalarini ko‘ring'],
+  CERT_HAS_EXPIRED: ['tls', 'Sertifikatni yangilang'],
+  DEPTH_ZERO_SELF_SIGNED_CERT: ['tls', 'Ishonchli CA sertifikati kerak'],
+}
+function diagnose(err) {
+  let e = err
+  while (e) {
+    if (MAP[e.code]) return { layer: MAP[e.code][0], hint: MAP[e.code][1] }
+    e = e.cause
+  }
+  return { layer: 'unknown', hint: 'Loglarni to‘liq o‘qing: ' + (err?.message ?? '') }
+}
+
+const e = new TypeError('fetch failed', { cause: Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:5432'), { code: 'ECONNREFUSED' }) })
+console.log(diagnose(e))
+
+=== t0:3.6
+mode: code
+lang: sh
+--- note
+Kerakli buyruqlar: <code>dig</code>, <code>lsof</code> yoki <code>ss</code>, <code>curl</code>. Avval har birini alohida ishlatib, natijasini ko‘ring.
+--- world
+{ "dns": { "api.app.uz": ["A", "198.51.100.77"] }, "procs": [ { "pid": 1, "u": "root", "cmd": "/sbin/init" }, { "pid": 988, "u": "postgres", "cmd": "/usr/lib/postgresql/19/bin/postgres", "port": 5432 }, { "pid": 6421, "u": "aziz", "cmd": "node /home/aziz/api/server.js", "port": 3000 }, { "pid": 4210, "u": "aziz", "cmd": "-bash" } ] }
+--- starter
+dig api.app.uz
+lsof -i :3000
+curl -i http://localhost:3000/health
+--- tests
+const L = () => (sh.file('~/loyiha/javob.txt') || '').trim().split('\n').map(x => x.trim())
+test('1-qator — IP manzil', () => { expect(L()[0]).toBe('198.51.100.77') })
+test('2-qator — PID', () => { expect(L()[1]).toBe('6421') })
+test('3-qator — status', () => { expect(L()[2]).toBe('200') })
+--- solution
+{
+  dig api.app.uz +short
+  lsof -t -i :3000
+  curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/health
+} > javob.txt
+cat javob.txt
+
+=== t0:4.1
+mode: predict
+lang: js
+--- code
+console.log(0.1 + 0.2 === 0.3)
+console.log(2 ** 53 + 1)
+console.log(Math.round(19.99 * 100))
+console.log(Number('12 500'))
+console.log(Number.isNaN(NaN) && NaN !== NaN)
+
+=== t0:4.2
+mode: code
+lang: js
+--- note
+Uzilmas bo‘shliq — <code>\u00a0</code>. Uni ko‘pincha <code>Intl.NumberFormat</code> qo‘yadi.
+--- starter
+function parseSum(s) {
+  return Math.round(parseFloat(s) * 100)
+}
+function formatSum(t) {
+  return t / 100 + ' so‘m'
+}
+function split(total, n) {
+  return Array(n).fill(Math.round(total / n))
+}
+
+console.log(parseSum('12 500,50'), formatSum(1250050), split(10000, 3))
+--- tests
+const S = s => (s === null || s === undefined ? s : String(s).replace(/\u00a0/g, ' '))
+test('parseSum: to‘g‘ri yozuvlar', () => { expect(['12 500,50', '300', '0,5', '1 000 000', '12\u00a0500.05', ' 45,00 '].map(parseSum)).toEqual([1250050, 30000, 50, 100000000, 1250005, 4500]) })
+test('parseSum: noto‘g‘ri matn → null', () => { for (const x of ['', 'abc', '12,505', '1,2,3', '-5', '12 50', '5 so‘m']) expect([x, parseSum(x)]).toEqual([x, null]) })
+test('formatSum', () => { expect([1250050, 30000, 5, 100000000, 0].map(x => S(formatSum(x)))).toEqual(['12 500,50 so‘m', '300 so‘m', '0,05 so‘m', '1 000 000 so‘m', '0 so‘m']) })
+test('split: yig‘indi aynan total', () => { for (const [t, n] of [[10000, 3], [1, 3], [9999, 7], [0, 4], [1250050, 11]]) { const r = split(t, n); expect([r.length, r.reduce((a, b) => a + b, 0)]).toEqual([n, t]); expect(Math.max(...r) - Math.min(...r)).toBeLessThanOrEqual(1) } })
+test('split: katta bo‘laklar oldinda', () => { expect(split(10000, 3)).toEqual([3334, 3333, 3333]) })
+--- solution
+function parseSum(s) {
+  const m = /^(\d{1,3}(?:[ \u00a0]?\d{3})*|\d+)(?:[.,](\d{1,2}))?$/.exec(s.trim())
+  if (!m) return null
+  return Number(m[1].replace(/[ \u00a0]/g, '')) * 100 + Number((m[2] || '0').padEnd(2, '0'))
+}
+function formatSum(t) {
+  const som = String(Math.trunc(t / 100)).replace(/\B(?=(\d{3})+$)/g, ' ')
+  const tiyin = t % 100
+  return som + (tiyin ? ',' + String(tiyin).padStart(2, '0') : '') + ' so‘m'
+}
+function split(total, n) {
+  const asos = Math.floor(total / n), qoldiq = total % n
+  return Array.from({ length: n }, (_, i) => asos + (i < qoldiq ? 1 : 0))
+}
+
+console.log(parseSum('12 500,50'), formatSum(1250050), split(10000, 3))
+
+=== t0:4.3
+mode: code
+lang: js
+--- note
+<code>TextEncoder</code> bu mashqda o‘chirilgan.
+--- globals
+window.__TE = window.TextEncoder; window.TextEncoder = function () { throw new Error('TextEncoder bu mashqda ishlatilmaydi') }; window.Buffer = undefined
+--- starter
+function utf8Bytes(str) {
+  // TODO: [0x4f, 0xca, 0xbb, …]
+  return [...str].map(c => c.codePointAt(0))
+}
+
+console.log(utf8Bytes('Oʻz').map(b => b.toString(16)))
+--- tests
+const T = s => Array.from(new window.__TE().encode(s))
+test('ASCII', () => { expect(utf8Bytes('Salom!\n')).toEqual(T('Salom!\n')) })
+test('2 baytli: o‘zbek belgisi, kirill', () => { expect(utf8Bytes('Oʻz тил é')).toEqual(T('Oʻz тил é')) })
+test('3 baytli: €, tirnoq, tire', () => { expect(utf8Bytes('€ ‘ — 中')).toEqual(T('€ ‘ — 中')) })
+test('4 baytli: emoji', () => { expect(utf8Bytes('👋🏽 👨‍👩‍👧')).toEqual(T('👋🏽 👨‍👩‍👧')) })
+test('chegaralar', () => { const s = String.fromCodePoint(0x7f, 0x80, 0x7ff, 0x800, 0xffff, 0x10000, 0x10ffff); expect(utf8Bytes(s)).toEqual(T(s)) })
+test('bo‘sh matn', () => { expect(utf8Bytes('')).toEqual([]) })
+--- solution
+function utf8Bytes(str) {
+  const out = []
+  for (const ch of str) {
+    const c = ch.codePointAt(0)
+    if (c < 0x80) out.push(c)
+    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63))
+    else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63))
+    else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63))
+  }
+  return out
+}
+
+console.log(utf8Bytes('Oʻz').map(b => b.toString(16)))
+
+=== t0:4.4
+mode: code
+lang: js
+--- note
+Regexda harfni bildirish: <code>/\p{L}/u</code>. Oldindagi harfni tekshirish: <code>(?&lt;=…)</code>.
+--- starter
+function normalizeUz(s) {
+  return s.trim()
+}
+function searchKey(s) {
+  return normalizeUz(s).toLowerCase()
+}
+
+console.log(normalizeUz("  O'zbek   tili, ma’no "), searchKey('Gʻijjak'))
+--- tests
+test('o‘ va g‘ dagi hamma variant → U+02BB', () => { for (const a of ["'", '`', '‘', '’', 'ʼ', 'ʻ']) expect(normalizeUz(`O${a}zbek g${a}alaba bo${a}ldi`)).toBe('Oʻzbek gʻalaba boʻldi') })
+test('tutuq belgisi → U+02BC', () => { expect(normalizeUz("ma'no san’at ma‘lumot")).toBe('maʼno sanʼat maʼlumot') })
+test('bo‘shliq va NFC', () => { expect(normalizeUz('  Cafe\u0301   latte \n')).toBe('Café latte') })
+test('tirnoq ichidagi matn buzilmaydi', () => { expect(normalizeUz('‘salom’ dedi')).toBe('‘salom’ dedi') })
+test('searchKey: hamma yozuv bir xil kalit', () => { const k = ["O'QUVCHI", 'o‘quvchi', 'Oʻquvchi ', 'o`quvchi'].map(searchKey); expect(new Set(k).size).toBe(1); expect(k[0]).toBe('oquvchi') })
+test('ikki marta qo‘llansa o‘zgarmaydi', () => { const s = normalizeUz("O'zbek ma'no g`oya"); expect(normalizeUz(s)).toBe(s) })
+--- solution
+const APO = "['`‘’ʼʻ]"
+function normalizeUz(s) {
+  return s
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(new RegExp(`([OoGg])${APO}`, 'g'), '$1\u02bb')
+    .replace(new RegExp(`(\\p{L})${APO}(?=\\p{L})`, 'gu'), (m, l) => (/[OoGg]/.test(l) ? m : l + '\u02bc'))
+}
+function searchKey(s) {
+  return normalizeUz(s).toLowerCase().replace(/[\u02bb\u02bc]/g, '')
+}
+
+console.log(normalizeUz("  O'zbek   tili, ma’no "), searchKey('Gʻijjak'))
+
+=== t0:4.5
+mode: code
+lang: js
+--- starter
+function truncate(str, max) {
+  return str.length <= max ? str : str.slice(0, max - 1) + '…'
+}
+function fitBytes(str, maxBytes) {
+  return str.slice(0, maxBytes)
+}
+
+console.log(truncate('Salom 👨‍👩‍👧 oila', 8), fitBytes('Oʻzbek', 3))
+--- tests
+const B = s => new TextEncoder().encode(s).length
+test('qisqa matn o‘zgarmaydi', () => { expect(truncate('Salom', 5)).toBe('Salom'); expect(truncate('👨‍👩‍👧👨‍👩‍👧', 2)).toBe('👨‍👩‍👧👨‍👩‍👧') })
+test('ko‘pi bilan max ta ko‘rinadigan belgi', () => { expect(truncate('Assalomu alaykum', 9)).toBe('Assalomu…'); expect(truncate('👋🏽👋🏽👋🏽👋🏽', 3)).toBe('👋🏽👋🏽…') })
+test('oila emoji’si bo‘linmaydi', () => { expect(truncate('ab👨‍👩‍👧cd', 4)).toBe('ab👨‍👩‍👧…') })
+test('fitBytes: chegaradan oshmaydi', () => { for (const n of [0, 1, 2, 3, 4, 5, 9, 12, 25]) expect(B(fitBytes('Oʻzbek 👋🏽 tili', n))).toBeLessThanOrEqual(n) })
+test('fitBytes: eng uzun boshlanish', () => { expect([fitBytes('Oʻzbek', 2), fitBytes('Oʻzbek', 3), fitBytes('Oʻzbek', 7), fitBytes('a👋🏽', 8), fitBytes('a👋🏽', 9)]).toEqual(['O', 'Oʻ', 'Oʻzbek', 'a', 'a👋🏽']) })
+test('buzuq belgi chiqmaydi', () => { for (let n = 0; n < 30; n++) expect(fitBytes('é👋🏽é👨‍👩‍👧', n).includes('\ufffd')).toBe(false) })
+--- solution
+const seg = new Intl.Segmenter('uz', { granularity: 'grapheme' })
+const chars = s => Array.from(seg.segment(s), x => x.segment)
+const bytes = s => new TextEncoder().encode(s).length
+
+function truncate(str, max) {
+  const c = chars(str)
+  return c.length <= max ? str : c.slice(0, max - 1).join('') + '…'
+}
+function fitBytes(str, maxBytes) {
+  let out = '', n = 0
+  for (const c of chars(str)) {
+    n += bytes(c)
+    if (n > maxBytes) break
+    out += c
+  }
+  return out
+}
+
+console.log(truncate('Salom 👨‍👩‍👧 oila', 8), fitBytes('Oʻzbek', 3))
+
+=== t0:4.6
+mode: code
+lang: js
+--- prelude
+const __b64u = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const makeToken = (payload, header = { alg: 'HS256', typ: 'JWT' }) => [__b64u(JSON.stringify(header)), __b64u(JSON.stringify(payload)), 'c2lnbmF0dXJl'].join('.')
+--- note
+<code>makeToken(payload)</code> tayyor: sinash uchun token yasaydi (imzosi soxta).
+--- starter
+function readJwt(token) {
+  const p = token.split('.')
+  return { header: JSON.parse(atob(p[0])), payload: JSON.parse(atob(p[1])) }
+}
+function isExpired(token, now = Date.now()) {
+  // TODO
+}
+
+console.log(readJwt(makeToken({ sub: '7', name: 'Aziz' })))
+--- tests
+test('sarlavha va tana', () => { expect(readJwt(makeToken({ sub: '7', role: 'admin' }))).toEqual({ header: { alg: 'HS256', typ: 'JWT' }, payload: { sub: '7', role: 'admin' } }) })
+test('o‘zbekcha ism va emoji buzilmaydi', () => { expect(readJwt(makeToken({ name: 'Gʻayrat Oʻrolov 👋' })).payload.name).toBe('Gʻayrat Oʻrolov 👋') })
+test('- va _ belgilari (base64url)', () => { const p = { x: '???>>>~~~ÿÿÿ' }; expect(readJwt(makeToken(p)).payload).toEqual(p) })
+test('buzuq token → null', () => { for (const t of ['', 'a.b', 'a.b.c', 'eyJhIjoxfQ.@@@.x', null]) expect(readJwt(t)).toBe(null) })
+test('exp — sekundda', () => { const t = makeToken({ exp: 1798084800 }); expect([isExpired(t, 1798084799999), isExpired(t, 1798084800000), isExpired(t, 1798084800001)]).toEqual([false, true, true]) })
+test('exp yo‘q — muddatsiz, buzuq — o‘tgan', () => { expect(isExpired(makeToken({ sub: 1 }), 9e15)).toBe(false); expect(isExpired('buzuq', 0)).toBe(true) })
+--- solution
+function b64urlText(s) {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'))
+  return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, c => c.charCodeAt(0)))
+}
+function readJwt(token) {
+  const p = String(token).split('.')
+  if (p.length !== 3) return null
+  try {
+    return { header: JSON.parse(b64urlText(p[0])), payload: JSON.parse(b64urlText(p[1])) }
+  } catch {
+    return null
+  }
+}
+function isExpired(token, now = Date.now()) {
+  const t = readJwt(token)
+  return !t || (t.payload.exp !== undefined && t.payload.exp * 1000 <= now)
+}
+
+console.log(readJwt(makeToken({ sub: '7', name: 'Aziz' })))
+
+=== t0:4.7
+mode: code
+lang: js
+--- note
+<code>crypto.subtle.importKey('raw', kalit, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])</code>, keyin <code>crypto.subtle.sign('HMAC', key, matn)</code>.
+--- prelude
+async function sign(body, secret, t) {
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const m = new Uint8Array(await crypto.subtle.sign('HMAC', k, e.encode(`${t}.${body}`)))
+  return `t=${t},v1=${Array.from(m, b => b.toString(16).padStart(2, '0')).join('')}`
+}
+--- starter
+async function verify(body, header, secret, nowSec) {
+  // TODO
+  return true
+}
+
+const h = await sign('{"order":42}', 'whsec_1', 1000)
+console.log(h.slice(0, 30) + '…', await verify('{"order":42}', h, 'whsec_1', 1010))
+--- tests
+const B = '{"order":42,"izoh":"to‘landi"}', S = 'whsec_1'
+test('to‘g‘ri imzo o‘tadi', async () => { expect(await verify(B, await sign(B, S, 1000), S, 1100)).toBe(true) })
+test('o‘zgartirilgan tana', async () => { expect(await verify(B.replace('42', '43'), await sign(B, S, 1000), S, 1100)).toBe(false) })
+test('boshqa kalit', async () => { expect(await verify(B, await sign(B, 'taxmin', 1000), S, 1100)).toBe(false) })
+test('eski xabar (300 s) va kelajakdagi', async () => { const h = await sign(B, S, 1000); expect([await verify(B, h, S, 1300), await verify(B, h, S, 1301), await verify(B, h, S, 699), await verify(B, h, S, 700)]).toEqual([true, false, false, true]) })
+test('vaqti almashtirilgan sarlavha', async () => { const h = await sign(B, S, 1000); expect(await verify(B, h.replace('t=1000', 't=5000'), S, 5000)).toBe(false) })
+test('buzuq sarlavha xato tashlamaydi', async () => { for (const h of ['', undefined, 't=1000', 'v1=ab', 't=abc,v1=00', 't=1000,v1=']) expect(await verify(B, h, S, 1000)).toBe(false) })
+test('=== bilan solishtirilmagan', () => { expect(/v1\s*={2,3}|={2,3}\s*(p\.|parts\.|h\.)?v1/.test(verify.toString())).toBe(false) })
+--- solution
+const enc = new TextEncoder()
+
+async function hmacHex(secret, text) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text)))
+  return Array.from(mac, b => b.toString(16).padStart(2, '0')).join('')
+}
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false
+  let d = 0
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return d === 0
+}
+async function verify(body, header, secret, nowSec) {
+  const p = Object.fromEntries(String(header || '').split(',').map(x => x.split('=')))
+  if (!/^\d+$/.test(p.t || '') || !p.v1) return false
+  if (Math.abs(nowSec - Number(p.t)) > 300) return false
+  return safeEqual(await hmacHex(secret, `${p.t}.${body}`), p.v1)
+}
+
+const h = await sign('{"order":42}', 'whsec_1', 1000)
+console.log(h.slice(0, 30) + '…', await verify('{"order":42}', h, 'whsec_1', 1010))
+
+=== t0:4.8
+mode: code
+lang: js
+--- starter
+function next9am(nowIso, timeZone) {
+  // TODO
+  const d = new Date(nowIso)
+  d.setUTCHours(9, 0, 0, 0)
+  return d.toISOString()
+}
+
+console.log(next9am('2026-12-24T16:30:00Z', 'Asia/Tashkent'))
+--- tests
+test('Toshkent: ertasiga', () => { expect(next9am('2026-12-24T16:30:00Z', 'Asia/Tashkent')).toBe('2026-12-25T04:00:00.000Z') })
+test('Toshkent: o‘sha kuni', () => { expect(next9am('2026-12-24T01:00:00Z', 'Asia/Tashkent')).toBe('2026-12-24T04:00:00.000Z') })
+test('sana mahalliy bo‘yicha: UTC’da hali kecha', () => { expect(next9am('2026-12-24T20:00:00Z', 'Asia/Tashkent')).toBe('2026-12-25T04:00:00.000Z') })
+test('aynan 09:00 — keyingi kun', () => { expect(next9am('2026-12-24T04:00:00Z', 'Asia/Tashkent')).toBe('2026-12-25T04:00:00.000Z') })
+test('manfiy siljish: Nyu-York', () => { expect(next9am('2026-12-24T03:00:00Z', 'America/New_York')).toBe('2026-12-24T14:00:00.000Z') })
+test('yozgi vaqtga o‘tish: London, 29-mart', () => { expect(next9am('2026-03-28T12:00:00Z', 'Europe/London')).toBe('2026-03-29T08:00:00.000Z') })
+test('qishki vaqtga qaytish: Nyu-York, 1-noyabr', () => { expect(next9am('2026-10-31T20:00:00Z', 'America/New_York')).toBe('2026-11-01T14:00:00.000Z') })
+--- solution
+function offsetMin(date, timeZone) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+      .formatToParts(date).map(x => [x.type, Number(x.value)]))
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(date / 1000) * 1000) / 60000)
+}
+function next9am(nowIso, timeZone) {
+  const now = new Date(nowIso)
+  const local = new Date(now.getTime() + offsetMin(now, timeZone) * 60000)
+  for (let d = 0; d < 2; d++) {
+    const wall = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + d, 9)
+    let t = wall - offsetMin(new Date(wall), timeZone) * 60000
+    t = wall - offsetMin(new Date(t), timeZone) * 60000
+    if (t > now.getTime()) return new Date(t).toISOString()
+  }
+}
+
+console.log(next9am('2026-12-24T16:30:00Z', 'Asia/Tashkent'))
+
+=== t0:5.1
+mode: code
+lang: html
+--- starter
+<html>
+<head>
+  <title>Sahifa</title>
+</head>
+<body>
+  <h1>Uy uchun idishlar</h1>
+</body>
+</html>
+--- tests
+test('doctype va lang', () => { expect(/^\s*<!doctype html>/i.test(source)).toBe(true); expect(doc.documentElement.lang).toMatch(/^uz/) })
+test('charset va viewport', () => { expect((doc.querySelector('meta[charset]')?.getAttribute('charset') || '').toLowerCase()).toBe('utf-8'); const v = doc.querySelector('meta[name=viewport]')?.content || ''; expect(v).toContain('width=device-width'); expect(/user-scalable\s*=\s*no|maximum-scale/.test(v)).toBe(false) })
+test('title va description', () => { expect(doc.title).toMatch(/Do[‘'’ʻ`]kon/); const d = doc.querySelector('meta[name=description]')?.content || ''; expect(d.length).toBeGreaterThanOrEqual(50); expect(d.length).toBeLessThanOrEqual(160) })
+test('header ichida nav va havolalar', () => { expect(doc.querySelectorAll('header nav a[href]').length).toBeGreaterThanOrEqual(2) })
+test('bitta main, ichida yagona h1', () => { expect(doc.querySelectorAll('main').length).toBe(1); expect(doc.querySelectorAll('h1').length).toBe(1); expect(!!doc.querySelector('main h1')).toBe(true) })
+test('footer main’dan tashqarida', () => { expect(!!doc.querySelector('body footer') && !doc.querySelector('main footer')).toBe(true) })
+--- solution
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do‘kon — uy uchun idishlar</title>
+  <meta name="description" content="Rishton kulolchiligi: choynak, piyola va laganlar. Toshkent bo‘ylab bir kunda yetkazib beramiz.">
+  <style>body { font: 16px/1.5 system-ui; max-width: 720px; margin: 0 auto; padding: 16px } nav a { margin-right: 12px }</style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Asosiy">
+      <a href="/">Bosh sahifa</a>
+      <a href="/katalog">Katalog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Uy uchun idishlar</h1>
+  </main>
+  <footer>© 2026 Do‘kon</footer>
+</body>
+</html>
+
+=== t0:5.2
+mode: code
+lang: html
+--- starter
+<div class="post">
+  <div class="big">Palov sirlari</div>
+  <div class="date">24-dekabr, 2026</div>
+  <div>
+    <img src="palov.jpg" width="800" height="450" alt="Qozondagi to‘y oshi">
+    <div>Farg‘ona usuli</div>
+  </div>
+  <div class="mid">Masalliqlar</div>
+  <div>
+    <div>Guruch — 1 kg</div>
+    <div>Sabzi — 1 kg</div>
+    <div>Go‘sht — 800 g</div>
+  </div>
+  <div class="mid">Tayyorlash</div>
+  <div>Avval zirvakni qovuramiz.</div>
+</div>
+--- tests
+const tx = s => (doc.querySelector(s)?.textContent || '').trim(), all = s => [...doc.querySelectorAll(s)].map(e => e.textContent.trim())
+test('article va sarlavhalar', () => { expect(tx('article h1')).toBe('Palov sirlari'); expect(all('article h2')).toEqual(['Masalliqlar', 'Tayyorlash']) })
+test('sana: time + datetime', () => { expect(tx('time')).toBe('24-dekabr, 2026'); expect(doc.querySelector('time').getAttribute('datetime')).toMatch(/^2026-12-24/) })
+test('figure va figcaption', () => { expect(!!doc.querySelector('figure img[alt]')).toBe(true); expect(tx('figure figcaption')).toBe('Farg‘ona usuli') })
+test('masalliqlar — ro‘yxat', () => { expect(all('ul > li')).toEqual(['Guruch — 1 kg', 'Sabzi — 1 kg', 'Go‘sht — 800 g']) })
+test('oddiy matn — paragraf', () => { expect(all('p')).toContain('Avval zirvakni qovuramiz.') })
+test('div qolmadi', () => { expect(doc.querySelectorAll('div').length).toBe(0) })
+--- solution
+<article>
+  <h1>Palov sirlari</h1>
+  <time datetime="2026-12-24">24-dekabr, 2026</time>
+  <figure>
+    <img src="palov.jpg" width="800" height="450" alt="Qozondagi to‘y oshi">
+    <figcaption>Farg‘ona usuli</figcaption>
+  </figure>
+  <h2>Masalliqlar</h2>
+  <ul>
+    <li>Guruch — 1 kg</li>
+    <li>Sabzi — 1 kg</li>
+    <li>Go‘sht — 800 g</li>
+  </ul>
+  <h2>Tayyorlash</h2>
+  <p>Avval zirvakni qovuramiz.</p>
+</article>
+<style>article { font: 16px/1.5 system-ui; max-width: 640px } img { max-width: 100%; height: auto }</style>
+
+=== t0:5.3
+mode: code
+lang: html
+--- starter
+<form>
+  <input placeholder="Ism">
+  <input placeholder="Telefon">
+  <div class="btn">Buyurtma berish</div>
+</form>
+--- tests
+const F = () => doc.querySelector('form'), el = n => doc.querySelector(`[name="${n}"]`)
+const labelOf = e => (e.id && doc.querySelector(`label[for="${e.id}"]`)) || e.closest('label')
+test('forma POST va hamma nomlar bor', () => { expect((F().getAttribute('method') || '').toLowerCase()).toBe('post'); for (const n of ['name', 'phone', 'email', 'code', 'delivery']) expect([n, !!el(n)]).toEqual([n, true]) })
+test('har maydonning yorlig‘i bor', () => { doc.querySelectorAll('input:not([type=hidden])').forEach(e => { const l = labelOf(e); expect([e.name, !!l && l.textContent.trim().length > 0]).toEqual([e.name, true]) }) })
+test('turlar', () => { expect([el('phone').type, el('email').type]).toEqual(['tel', 'email']); expect(el('code').type).not.toBe('number') })
+test('autocomplete', () => { expect(['name', 'phone', 'email', 'code'].map(n => el(n).getAttribute('autocomplete'))).toEqual(['name', 'tel', 'email', 'one-time-code']) })
+test('majburiylik: email ixtiyoriy, qolgani shart', () => { expect(['name', 'phone', 'code', 'email'].map(n => el(n).required)).toEqual([true, true, true, false]) })
+test('SMS-kod: raqamli klaviatura, aynan 6 raqam', () => { const c = $('[name=code]'); expect(c.getAttribute('inputmode')).toBe('numeric'); const ok = v => { c.value = v; return c.checkValidity() }; expect([ok('012345'), ok('12345'), ok('abcdef'), ok('')]).toEqual([true, false, false, false]); c.value = '' })
+test('yetkazish: fieldset, legend, ikki radio', () => { const r = [...doc.querySelectorAll('fieldset input[type=radio][name=delivery]')].map(x => x.value).sort(); expect(r).toEqual(['courier', 'pickup']); expect((doc.querySelector('fieldset legend')?.textContent || '').trim().length).toBeGreaterThan(0) })
+test('yuborish tugmasi', () => { const b = $('form button, form input[type=submit]'); expect(!!b && b.type).toBe('submit') })
+--- solution
+<form method="post" action="/buyurtma">
+  <label for="name">Ism</label>
+  <input id="name" name="name" autocomplete="name" required>
+
+  <label for="phone">Telefon</label>
+  <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+
+  <label for="email">Email (ixtiyoriy)</label>
+  <input id="email" name="email" type="email" autocomplete="email">
+
+  <label for="code">SMS-kod</label>
+  <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+
+  <fieldset>
+    <legend>Yetkazish usuli</legend>
+    <label><input type="radio" name="delivery" value="courier" checked> Kuryer</label>
+    <label><input type="radio" name="delivery" value="pickup"> Punktdan olish</label>
+  </fieldset>
+
+  <button>Buyurtma berish</button>
+</form>
+<style>form { display: grid; gap: 6px; max-width: 320px; font: 16px system-ui } input:not([type=radio]) { padding: 8px }</style>
+
+=== t0:5.4
+mode: code
+lang: html
+--- starter
+<table>
+  <tr><td><b>Shahar</b></td><td><b>Kuryer</b></td><td><b>Punkt</b></td></tr>
+  <tr><td>Toshkent</td><td>20 000</td><td>0</td></tr>
+</table>
+<style>table { border-collapse: collapse; font: 16px system-ui } td, th { border: 1px solid #ccd; padding: 6px 12px }</style>
+--- tests
+const N = s => s.replace(/[\s\u00a0]+/g, ' ').trim(), row = r => [...r.cells].map(c => N(c.textContent))
+test('caption bor', () => { expect(N(doc.querySelector('table > caption')?.textContent || '').length).toBeGreaterThan(4) })
+test('ustun sarlavhalari: thead + th scope="col"', () => { const h = [...doc.querySelectorAll('thead th')]; expect(h.map(x => N(x.textContent))).toEqual(['Shahar', 'Kuryer', 'Punkt']); expect(h.every(x => x.getAttribute('scope') === 'col')).toBe(true) })
+test('qator sarlavhalari: th scope="row"', () => { const h = [...doc.querySelectorAll('tbody tr')].map(r => r.cells[0]); expect(h.map(x => [x.tagName, x.getAttribute('scope')])).toEqual([['TH', 'row'], ['TH', 'row'], ['TH', 'row']]) })
+test('ma’lumotlar', () => { expect([...doc.querySelectorAll('tbody tr')].map(row)).toEqual([['Toshkent', '20 000', '0'], ['Samarqand', '45 000', '25 000'], ['Nukus', '60 000', '35 000']]) })
+--- solution
+<table>
+  <caption>Yetkazib berish narxi, so‘m</caption>
+  <thead>
+    <tr><th scope="col">Shahar</th><th scope="col">Kuryer</th><th scope="col">Punkt</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Toshkent</th><td>20 000</td><td>0</td></tr>
+    <tr><th scope="row">Samarqand</th><td>45 000</td><td>25 000</td></tr>
+    <tr><th scope="row">Nukus</th><td>60 000</td><td>35 000</td></tr>
+  </tbody>
+</table>
+<style>table { border-collapse: collapse; font: 16px system-ui } td, th { border: 1px solid #ccd; padding: 6px 12px } td { text-align: right }</style>
+
+=== t0:5.5
+mode: code
+lang: html
+--- note
+Sandbox’da rasm fayllari yo‘q: o‘rniga xuddi shu o‘lchamdagi naqsh chiziladi. Testlar atributlarni tekshiradi.
+--- starter
+<img src="banner.jpg">
+<img src="choynak.jpg">
+<img src="naqsh.svg">
+--- tests
+const im = n => [...doc.querySelectorAll('img')].find(x => (x.getAttribute('src') || '').includes(n)) || (() => { throw new Error(n + ' topilmadi') })()
+const sz = n => [im(n).getAttribute('width'), im(n).getAttribute('height')]
+test('hamma rasmda o‘lcham', () => { expect([sz('banner'), sz('choynak'), sz('naqsh')]).toEqual([['1200', '500'], ['600', '600'], ['600', '20']]) })
+test('banner birinchi navbatda', () => { expect(im('banner').getAttribute('fetchpriority')).toBe('high'); expect(im('banner').getAttribute('loading')).not.toBe('lazy') })
+test('banner: srcset (kamida 2 kenglik) va sizes', () => { const s = (im('banner').getAttribute('srcset') || '').split(',').map(x => x.trim()).filter(x => /\s\d+w$/.test(x)); expect(s.length).toBeGreaterThanOrEqual(2); expect((im('banner').getAttribute('sizes') || '').length).toBeGreaterThan(3) })
+test('mahsulot — lazy, fetchpriority’siz', () => { expect(im('choynak').getAttribute('loading')).toBe('lazy'); expect(im('choynak').getAttribute('fetchpriority')).not.toBe('high') })
+test('alt: ma’noli rasmlarda matn, bezakda bo‘sh', () => { expect(im('banner').getAttribute('alt')?.trim().length).toBeGreaterThan(5); expect(im('choynak').getAttribute('alt')?.trim().length).toBeGreaterThan(3); expect(im('naqsh').getAttribute('alt')).toBe(''); expect(/rasm|image|jpg/i.test(im('choynak').alt)).toBe(false) })
+--- solution
+<img src="banner.jpg"
+     srcset="banner-600.jpg 600w, banner.jpg 1200w, banner-2400.jpg 2400w"
+     sizes="100vw"
+     width="1200" height="500" fetchpriority="high"
+     alt="Yangi yil chegirmasi: hamma idishlar 20 % arzon">
+<img src="choynak.jpg" width="600" height="600" loading="lazy" alt="Ko‘k gulli choynak">
+<img src="naqsh.svg" width="600" height="20" alt="">
+<style>img { max-width: 100%; height: auto; display: block }</style>
+
+=== t0:5.6
+mode: code
+lang: html
+--- note
+<code>&lt;script&gt;</code> va <code>onclick</code> ishlatmang. Pastdagi oynada tugmani bosib ko‘ring.
+--- starter
+<button type="button">O‘chirish</button>
+<dialog>
+  <p>Vazifa o‘chirilsinmi?</p>
+</dialog>
+
+<details><summary>Qaytarib bo‘ladimi?</summary><p>30 kun ichida — ha.</p></details>
+<details><summary>Hamkasblar ko‘radimi?</summary><p>Yo‘q.</p></details>
+--- tests
+const D = () => $('dialog'), opener = () => $$('button').find(b => !b.closest('dialog') && /O[‘'’ʻ`]chirish/.test(b.textContent))
+test('skriptsiz', () => { expect(/<script|\son\w+=/i.test(source)).toBe(false) })
+test('tugma oynani modal ochadi', async () => { D().close(); opener().click(); await new Promise(r => setTimeout(r, 30)); expect(D().open).toBe(true); expect(D().matches(':modal')).toBe(true); D().close() })
+test('oynaning nomi bor', () => { const id = D().getAttribute('aria-labelledby'), t = id && D().querySelector('#' + id); expect(!!t && t.textContent.trim().length > 3).toBe(true) })
+test('forma oynani yopadi va qiymat qaytaradi', async () => { const b = v => D().querySelector(`form[method=dialog] button[value=${v}]`); for (const v of ['cancel', 'ok']) { D().showModal(); b(v).click(); await new Promise(r => setTimeout(r, 30)); expect([D().open, D().returnValue]).toEqual([false, v]) } })
+test('FAQ: bittasi ochilsa ikkinchisi yopiladi', async () => { const [a, b] = $$('details'); expect(!!a.name && a.name === b.name).toBe(true); a.open = true; await new Promise(r => setTimeout(r, 20)); b.open = true; await new Promise(r => setTimeout(r, 20)); expect([a.open, b.open]).toEqual([false, true]); b.open = false })
+--- solution
+<button type="button" commandfor="del" command="show-modal">O‘chirish</button>
+<dialog id="del" aria-labelledby="del-t">
+  <h2 id="del-t">Vazifa o‘chirilsinmi?</h2>
+  <form method="dialog">
+    <button value="cancel" autofocus>Bekor qilish</button>
+    <button value="ok">Ha, o‘chirish</button>
+  </form>
+</dialog>
+
+<details name="faq"><summary>Qaytarib bo‘ladimi?</summary><p>30 kun ichida — ha.</p></details>
+<details name="faq"><summary>Hamkasblar ko‘radimi?</summary><p>Yo‘q.</p></details>
+
+=== t0:5.7
+mode: code
+lang: html
+--- note
+Matnlar: “Profil”, “Sozlamalar”, “Taxallus”, “Taxallus band. Boshqasini tanlang.”, “Saqlash”, “✕”. Havola matni o‘zgarishi kerak.
+--- starter
+<main>
+  <h1>Profil</h1>
+  <img src="aziz.jpg" width="80" height="80">
+  <h4>Sozlamalar</h4>
+  <input name="nick" placeholder="Taxallus">
+  <p style="color: red">Taxallus band. Boshqasini tanlang.</p>
+  <div class="btn" onclick="save()">Saqlash</div>
+  <button type="button">✕</button>
+  <a href="/yordam">bu yerga</a> bosing
+</main>
+--- tests
+const inp = () => doc.querySelector('input[name=nick]')
+test('1. rasm: alt', () => { expect((doc.querySelector('img').getAttribute('alt') || '').trim().length).toBeGreaterThan(2) })
+test('2. sarlavha darajasi sakramaydi', () => { expect([...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => h.tagName)).toEqual(['H1', 'H2']) })
+test('3. maydonning yorlig‘i', () => { const i = inp(), l = (i.id && doc.querySelector(`label[for="${i.id}"]`)) || i.closest('label'); expect((l?.textContent || '').trim()).toMatch(/^Taxallus/) })
+test('4. xato matni maydonga bog‘langan', () => { const id = inp().getAttribute('aria-describedby') || inp().getAttribute('aria-errormessage'); expect((id && doc.getElementById(id)?.textContent) || '').toContain('Taxallus band'); expect(inp().getAttribute('aria-invalid')).toBe('true') })
+test('5. “Saqlash” — haqiqiy tugma', () => { expect([...doc.querySelectorAll('button')].some(b => b.textContent.trim() === 'Saqlash')).toBe(true); expect(doc.querySelectorAll('div').length).toBe(0) })
+test('6. ✕ tugmasining nomi', () => { const b = [...doc.querySelectorAll('button')].find(x => x.textContent.includes('✕')); expect(((b.getAttribute('aria-label') || '') + (b.querySelector('.sr-only,.visually-hidden')?.textContent || '')).trim().length).toBeGreaterThan(3) })
+test('7. havola matni o‘zi tushunarli', () => { const a = doc.querySelector('a[href="/yordam"]').textContent.trim().toLowerCase(); expect(['bu yerga', 'shu yerga', 'bosing', 'bu yerga bosing', 'batafsil'].includes(a)).toBe(false); expect(a.length).toBeGreaterThan(4) })
+--- solution
+<main>
+  <h1>Profil</h1>
+  <img src="aziz.jpg" width="80" height="80" alt="Aziz Karimov">
+  <h2>Sozlamalar</h2>
+  <label for="nick">Taxallus</label>
+  <input id="nick" name="nick" aria-describedby="nick-xato" aria-invalid="true">
+  <p id="nick-xato" style="color: #b3261e">Taxallus band. Boshqasini tanlang.</p>
+  <button type="button">Saqlash</button>
+  <button type="button" aria-label="Yopish">✕</button>
+  <a href="/yordam">Yordam sahifasi</a>
+</main>
+
+=== t0:6.1
+mode: code
+lang: html
+--- starter
+<article class="card">
+  <img src="choynak.jpg" width="800" height="500" alt="Ko‘k choynak">
+  <h2>Rishton choynagi</h2>
+  <p>Qo‘lda bo‘yalgan, 1,2 litr.</p>
+</article>
+
+<style>
+.card {
+  width: 320px;
+}
+</style>
+--- tests
+test('umumiy kenglik aynan 320px', () => { expect(Math.round(box('.card').width)).toBe(320) })
+test('padding 20px, chegara 1px, radius 12px', () => { expect([css('.card', 'padding-left'), css('.card', 'padding-top'), css('.card', 'border-left-width'), css('.card', 'border-top-left-radius')]).toEqual(['20px', '20px', '1px', '12px']); expect(css('.card', 'border-left-style')).not.toBe('none') })
+test('h2 ning ustki margini 0', () => { expect(css('.card h2', 'margin-top')).toBe('0px') })
+test('rasm ichkarida va nisbati saqlangan', () => { const i = box('.card img'), c = box('.card'); expect(i.right).toBeLessThanOrEqual(c.right); expect(i.width).toBeGreaterThan(200); expect(i.width / i.height).toBeCloseTo(1.6, 1) })
+--- solution
+<article class="card">
+  <img src="choynak.jpg" width="800" height="500" alt="Ko‘k choynak">
+  <h2>Rishton choynagi</h2>
+  <p>Qo‘lda bo‘yalgan, 1,2 litr.</p>
+</article>
+
+<style>
+.card {
+  box-sizing: border-box;
+  width: 320px;
+  padding: 20px;
+  border: 1px solid #d8e0ea;
+  border-radius: 12px;
+}
+.card h2 { margin-top: 0 }
+.card img { max-width: 100%; height: auto; display: block }
+</style>
+
+=== t0:6.2
+mode: code
+lang: html
+--- starter
+<header>
+  <a class="logo" href="/">Do‘kon.uz</a>
+  <nav>
+    <a href="/katalog">Katalog</a>
+    <a href="/aksiya">Aksiya</a>
+    <a href="/aloqa">Aloqa</a>
+  </nav>
+  <button type="button">Savat</button>
+</header>
+
+<style>
+header { padding: 12px 16px; background: #eef2f8 }
+.logo { font-size: 24px; font-weight: 800 }
+button { padding: 12px 18px }
+</style>
+--- tests
+const mid = s => { const r = box(s); return r.top + r.height / 2 }
+test('hammasi bitta qatorda, o‘rtada', () => { expect(Math.abs(mid('.logo') - mid('button'))).toBeLessThan(1.5); expect(Math.abs(mid('nav') - mid('button'))).toBeLessThan(1.5) })
+test('logo chapda, tugma o‘ng chetda', () => { const h = box('header'); expect(Math.round(box('.logo').left - h.left)).toBe(16); expect(Math.round(h.right - box('button').right)).toBe(16) })
+test('nav tugma yonida, orasi 16px', () => { expect(Math.round(box('button').left - box('nav').right)).toBe(16) })
+test('havolalar bir qatorda, orasi 20px', () => { const a = $$('nav a').map(x => x.getBoundingClientRect()); expect(Math.round(a[1].left - a[0].right)).toBe(20); expect(Math.round(a[2].left - a[1].right)).toBe(20); expect(a[0].top).toBe(a[2].top) })
+--- solution
+<header>
+  <a class="logo" href="/">Do‘kon.uz</a>
+  <nav>
+    <a href="/katalog">Katalog</a>
+    <a href="/aksiya">Aksiya</a>
+    <a href="/aloqa">Aloqa</a>
+  </nav>
+  <button type="button">Savat</button>
+</header>
+
+<style>
+header { padding: 12px 16px; background: #eef2f8 }
+.logo { font-size: 24px; font-weight: 800 }
+button { padding: 12px 18px }
+
+header { display: flex; align-items: center; gap: 16px }
+nav { display: flex; gap: 20px; margin-left: auto }
+</style>
+
+=== t0:6.3
+mode: code
+lang: html
+--- starter
+<div class="list">
+  <div class="row"><i class="icon">📄</i><div class="name"><span>hisobot-2026-dekabr-yakuniy-tuzatilgan-versiya-aniq-oxirgisi-(2).pdf</span></div><button type="button">Yuklash</button></div>
+  <div class="row"><i class="icon">🖼</i><div class="name"><span>logo.svg</span></div><button type="button">Yuklash</button></div>
+</div>
+
+<style>
+.list { border: 1px solid #ccd6e4; border-radius: 10px }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 12px }
+.icon { width: 28px; font-style: normal }
+button { padding: 8px 12px }
+</style>
+--- tests
+const inside = () => { const l = box('.list'); return $$('.row, .row *').every(e => e.getBoundingClientRect().right <= l.right + 0.5) }
+test('keng oynada nom … bilan kesiladi yoki sig‘adi', async () => { await viewport(420); expect(inside()).toBe(true); const s = $('.name span'); expect(s.scrollWidth).toBeGreaterThan(s.clientWidth); expect([css(s, 'text-overflow'), css(s, 'white-space').startsWith('nowrap')]).toEqual(['ellipsis', true]) })
+test('300px da ham tashqariga chiqmaydi', async () => { await viewport(300); expect(inside()).toBe(true); expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(300) })
+test('ikonka va tugma siqilmaydi', async () => { await viewport(300); const a = $$('.icon').map(x => Math.round(x.getBoundingClientRect().width)), b = $$('button').map(x => Math.round(x.getBoundingClientRect().width)); expect(a).toEqual([28, 28]); expect(b[0]).toBe(b[1]); expect($('button').scrollWidth).toBeLessThanOrEqual($('button').offsetWidth); expect($('button').getBoundingClientRect().height).toBeLessThan(48) })
+test('qisqa nomda tugma o‘ng chetda', async () => { await viewport(420); const [r1, r2] = $$('button').map(x => Math.round(x.getBoundingClientRect().right)); expect(r1).toBe(r2) })
+--- solution
+<div class="list">
+  <div class="row"><i class="icon">📄</i><div class="name"><span>hisobot-2026-dekabr-yakuniy-tuzatilgan-versiya-aniq-oxirgisi-(2).pdf</span></div><button type="button">Yuklash</button></div>
+  <div class="row"><i class="icon">🖼</i><div class="name"><span>logo.svg</span></div><button type="button">Yuklash</button></div>
+</div>
+
+<style>
+.list { border: 1px solid #ccd6e4; border-radius: 10px }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 12px }
+.icon { width: 28px; font-style: normal }
+button { padding: 8px 12px }
+
+.icon, button { flex: none }
+.name { flex: 1; min-width: 0 }
+.name span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+</style>
+
+=== t0:6.4
+mode: code
+lang: html
+--- starter
+<div class="grid">
+  <a class="card" href="#1">Choynak</a><a class="card" href="#2">Piyola</a><a class="card" href="#3">Lagan</a><a class="card" href="#4">Kosa</a>
+  <a class="card" href="#5">Taqsimcha</a><a class="card" href="#6">Ko‘za</a><a class="card" href="#7">Qandil</a><a class="card" href="#8">Vaza</a>
+</div>
+
+<style>
+.card { background: #dbe7fe; border-radius: 12px; padding: 24px; box-sizing: border-box }
+.grid { display: grid }
+</style>
+--- tests
+const cols = () => new Set($$('.card').map(c => Math.round(c.getBoundingClientRect().left))).size
+const noX = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
+test('1000px — 4 ustun', async () => { await viewport(1000); expect(cols()).toBe(4); expect(noX()).toBe(true) })
+test('700px — 2 yoki 3 ustun', async () => { await viewport(700); expect([2, 3].includes(cols())).toBe(true); expect(noX()).toBe(true) })
+test('340px — bitta ustun', async () => { await viewport(340); expect(cols()).toBe(1); expect(noX()).toBe(true) })
+test('200px da ham surish chiqmaydi', async () => { await viewport(200); expect(noX()).toBe(true) })
+test('oraliq 16px, @media ishlatilmagan', async () => { await viewport(1000); const [a, b] = $$('.card').map(c => c.getBoundingClientRect()); expect(Math.round(b.left - a.right)).toBe(16); expect(/@media/.test(source)).toBe(false) })
+test('kartochka 220px dan tor emas', async () => { await viewport(700); expect(Math.min(...$$('.card').map(c => c.getBoundingClientRect().width))).toBeGreaterThanOrEqual(219.5) })
+--- solution
+<div class="grid">
+  <a class="card" href="#1">Choynak</a><a class="card" href="#2">Piyola</a><a class="card" href="#3">Lagan</a><a class="card" href="#4">Kosa</a>
+  <a class="card" href="#5">Taqsimcha</a><a class="card" href="#6">Ko‘za</a><a class="card" href="#7">Qandil</a><a class="card" href="#8">Vaza</a>
+</div>
+
+<style>
+.card { background: #dbe7fe; border-radius: 12px; padding: 24px; box-sizing: border-box }
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+</style>
+
+=== t0:6.5
+mode: code
+lang: html
+--- note
+Oyna balandligi — <code>100dvh</code>. Mazmun qisqa, lekin <code>footer</code> pastda bo‘lsin.
+--- starter
+<div class="page">
+  <header>Sarlavha</header>
+  <aside>Menyu</aside>
+  <main>Asosiy mazmun</main>
+  <footer>© 2026</footer>
+</div>
+
+<style>
+body { margin: 0 }
+header, footer { background: #0b1f3a; color: #fff; padding: 12px }
+aside { background: #e9eef4; padding: 12px }
+main { padding: 12px }
+</style>
+--- tests
+const R = s => { const r = box(s); return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), b: Math.round(r.bottom), r: Math.round(r.right) } }
+const W = () => document.documentElement.clientWidth, H = () => window.innerHeight
+const pad = () => { const r = $('.page').getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), b: Math.round(r.bottom) } }
+test('keng: yon panel 240px chapda, main yonida', async () => { await viewport(900); const a = R('aside'), m = R('main'), p = pad(); expect([a.l, a.w]).toEqual([p.l, 240]); expect([m.l, m.r]).toEqual([a.r, p.r]); expect(m.t).toBe(a.t) })
+test('keng: header va footer butun kenglikda', async () => { await viewport(900); const p = pad(); for (const s of ['header', 'footer']) expect([R(s).l, R(s).r]).toEqual([p.l, p.r]); expect(R('header').b).toBeLessThanOrEqual(R('main').t) })
+test('tor: header, main, aside, footer ustma-ust', async () => { await viewport(400); const t = ['header', 'main', 'aside', 'footer'].map(s => R(s).t); expect(t.every((x, i) => i === 0 || x > t[i - 1])).toBe(true); expect(R('main').w).toBe(R('aside').w) })
+test('footer eng pastda, ikkala kenglikda', async () => { for (const w of [900, 400]) { await viewport(w); const p = $('.page').getBoundingClientRect(); expect(p.height).toBeGreaterThanOrEqual(H() - 1); expect(Math.abs(R('footer').b - Math.round(p.bottom))).toBeLessThanOrEqual(1) } })
+test('HTML o‘zgarmagan', () => { expect([...doc.querySelector('.page').children].map(e => e.tagName)).toEqual(['HEADER', 'ASIDE', 'MAIN', 'FOOTER']) })
+--- solution
+<div class="page">
+  <header>Sarlavha</header>
+  <aside>Menyu</aside>
+  <main>Asosiy mazmun</main>
+  <footer>© 2026</footer>
+</div>
+
+<style>
+body { margin: 0 }
+header, footer { background: #0b1f3a; color: #fff; padding: 12px }
+aside { background: #e9eef4; padding: 12px }
+main { padding: 12px }
+
+.page {
+  display: grid;
+  min-height: 100dvh;
+  grid-template: "header" auto "main" 1fr "aside" auto "footer" auto / minmax(0, 1fr);
+}
+header { grid-area: header }
+main { grid-area: main }
+aside { grid-area: aside }
+footer { grid-area: footer }
+
+@media (width >= 768px) {
+  .page { grid-template: "header header" auto "aside main" 1fr "footer footer" auto / 240px minmax(0, 1fr) }
+}
+</style>
+
+=== t0:6.6
+mode: code
+lang: html
+--- starter
+<button class="btn" type="button">Saqlash</button>
+<button class="btn danger" type="button">O‘chirish</button>
+<button class="btn" type="button" disabled>Band</button>
+
+<style>
+.btn { background: #1d4ed8; color: #fff; border: 0; outline: none }
+</style>
+--- tests
+const css0 = () => [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n')
+const rules = () => { const s = new CSSStyleSheet(); s.replaceSync(css0()); const o = []; const go = (l, m) => { for (const r of l) { if (r.selectorText) o.push({ s: r.selectorText, r, m }); if (r.cssRules && r.cssRules.length) go(r.cssRules, m + (r.conditionText || '')) } }; go(s.cssRules, ''); return o }
+const find = re => rules().filter(x => re.test(x.s))
+test('balandlik kamida 44px', () => { expect(box('.btn').height).toBeGreaterThanOrEqual(44) })
+test('rang --brand dan, .danger faqat uni almashtiradi', () => { const [a, b] = $$('.btn'); expect(css(a, 'background-color')).not.toBe(css(b, 'background-color')); const d = find(/\.danger/).filter(x => !/:/.test(x.s) && !x.m); expect(d.length).toBeGreaterThan(0); expect(d.every(x => x.r.style.getPropertyValue('--brand') && !x.r.style.background && !x.r.style.backgroundColor)).toBe(true); const old = css(a, 'background-color'); a.style.setProperty('--brand', 'rgb(1, 2, 3)'); a.style.transition = 'none'; expect(css(a, 'background-color')).toBe('rgb(1, 2, 3)'); a.style.removeProperty('--brand'); a.style.transition = ''; void old })
+test('hover’da fon o‘zgaradi', () => { expect(find(/:hover/).some(x => /background/.test(x.r.cssText))).toBe(true) })
+test('klaviatura fokusi ko‘rinadi', () => { const f = find(/:focus-visible|:focus(?!-)/); expect(f.some(x => { const w = parseFloat(x.r.style.outlineWidth || (/outline:[^;]*?(\d+(\.\d+)?)px/.exec(x.r.cssText) || [])[1]); return w >= 2 })).toBe(true) })
+test('disabled', () => { const d = $('.btn[disabled]'); expect(css(d, 'cursor')).toBe('not-allowed'); expect(Number(css(d, 'opacity'))).toBeLessThan(1) })
+test('prefers-reduced-motion hisobga olingan', () => { const r = rules().filter(x => /prefers-reduced-motion/.test(x.m)); expect(r.some(x => /transition(-duration|-property)?:\s*(none|0s|0ms|\.01ms|0\.01ms|1e-05s)/.test(x.r.cssText)) || rules().some(x => /no-preference/.test(x.m) && /transition/.test(x.r.cssText))).toBe(true) })
+--- solution
+<button class="btn" type="button">Saqlash</button>
+<button class="btn danger" type="button">O‘chirish</button>
+<button class="btn" type="button" disabled>Band</button>
+
+<style>
+.btn {
+  --brand: #1d4ed8;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn.danger { --brand: #b3261e }
+.btn:hover { background: color-mix(in oklab, var(--brand), black 15%) }
+.btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+.btn:disabled { opacity: .5; cursor: not-allowed }
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none }
+}
+</style>
+
+=== t0:6.7
+mode: code
+lang: html
+--- starter
+<div class="slot wide"><article class="product"><img src="a.jpg" width="320" height="240" alt="Choynak"><div class="txt"><h3>Choynak</h3><p>Qo‘lda bo‘yalgan.</p></div></article></div>
+<div class="slot narrow"><article class="product"><img src="a.jpg" width="320" height="240" alt="Choynak"><div class="txt"><h3>Choynak</h3><p>Qo‘lda bo‘yalgan.</p></div></article></div>
+
+<style>
+.slot { border: 1px dashed #9ab; margin-bottom: 16px }
+.wide { width: 480px }
+.narrow { width: 260px }
+img { display: block; height: auto }
+</style>
+--- tests
+const at = s => { const i = $(s + ' img').getBoundingClientRect(), t = $(s + ' .txt').getBoundingClientRect(); return { side: t.left >= i.right - 1 && Math.abs(t.top - i.top) < 30, below: t.top >= i.bottom - 1, iw: Math.round(i.width) } }
+const setW = async w => { $('.wide').style.width = w + 'px'; await new Promise(r => setTimeout(r, 30)) }
+test('keng joyda yonma-yon, rasm 160px', async () => { await viewport(700); await setW(480); const a = at('.wide'); expect([a.side, a.iw]).toEqual([true, 160]) })
+test('tor joyda ustma-ust', () => { expect(at('.narrow').below).toBe(true) })
+test('chegara konteynerniki: 430 → yonma-yon, 400 → ustma-ust', async () => { await setW(432); expect(at('.wide').side).toBe(true); await setW(400); expect(at('.wide').below).toBe(true); await setW(480) })
+test('ekran kengligiga bog‘liq emas, @media yo‘q', async () => { await viewport(1200); expect(at('.narrow').below).toBe(true); expect(/@media/.test(source)).toBe(false); expect(/@container/.test(source)).toBe(true) })
+test('rasm toshib chiqmaydi', () => { const n = $('.narrow').getBoundingClientRect(); expect($('.narrow img').getBoundingClientRect().right).toBeLessThanOrEqual(n.right + 0.5) })
+--- solution
+<div class="slot wide"><article class="product"><img src="a.jpg" width="320" height="240" alt="Choynak"><div class="txt"><h3>Choynak</h3><p>Qo‘lda bo‘yalgan.</p></div></article></div>
+<div class="slot narrow"><article class="product"><img src="a.jpg" width="320" height="240" alt="Choynak"><div class="txt"><h3>Choynak</h3><p>Qo‘lda bo‘yalgan.</p></div></article></div>
+
+<style>
+.slot { border: 1px dashed #9ab; margin-bottom: 16px }
+.wide { width: 480px }
+.narrow { width: 260px }
+img { display: block; height: auto }
+
+.slot { container-type: inline-size }
+.product { display: grid; gap: 12px }
+.product img { width: 100% }
+@container (width >= 420px) {
+  .product { grid-template-columns: 160px minmax(0, 1fr) }
+}
+</style>
+
+=== t0:6.8
+mode: code
+lang: html
+--- starter
+<div id="app">
+  <button class="btn lib-btn lib-btn--md" type="button">Yuborish</button>
+</div>
+
+<style>
+/* kutubxona */
+#app .lib-btn.lib-btn--md { background: gray; padding: 4px }
+
+/* bizniki */
+.btn { background: rgb(29, 78, 216); padding: 12px 20px; color: #fff }
+</style>
+--- tests
+test('fon bizniki', () => { expect(css('.btn', 'background-color')).toBe('rgb(29, 78, 216)') })
+test('padding bizniki', () => { expect([css('.btn', 'padding-top'), css('.btn', 'padding-left')]).toEqual(['12px', '20px']) })
+test('kutubxona qoidasi o‘z holida, qatlam ichida', () => { expect(/#app\s+\.lib-btn\.lib-btn--md\s*\{\s*background:\s*gray;?\s*padding:\s*4px;?\s*\}/.test(source)).toBe(true); expect(/@layer/.test(source)).toBe(true) })
+test('!important, yangi #id va inline uslub yo‘q', () => { const s = source.replace('#app .lib-btn.lib-btn--md', ''); expect([/!important/.test(s), /#app\s*[.{>]|#[a-z][\w-]*\s*\{/.test(s), /style=/.test(s)]).toEqual([false, false, false]) })
+test('HTML o‘zgarmagan', () => { expect(doc.querySelector('#app > button').className).toBe('btn lib-btn lib-btn--md') })
+--- solution
+<div id="app">
+  <button class="btn lib-btn lib-btn--md" type="button">Yuborish</button>
+</div>
+
+<style>
+/* kutubxona */
+@layer vendor {
+  #app .lib-btn.lib-btn--md { background: gray; padding: 4px }
+}
+
+/* bizniki */
+.btn { background: rgb(29, 78, 216); padding: 12px 20px; color: #fff }
+</style>
+
+=== t0:7.1
+mode: code
+lang: js
+--- starter
+function topWords(text, k) {
+  // TODO: [[so‘z, son], …]
+}
+
+console.log(topWords('Olma anor olma. Anor olma behi', 2))
+--- tests
+test('chastota va tartib', () => { expect(topWords('Olma anor olma. Anor olma behi', 2)).toEqual([['olma', 3], ['anor', 2]]) })
+test('teng bo‘lsa — alifbo bo‘yicha', () => { expect(topWords('nok behi anor nok behi anor', 3)).toEqual([['anor', 2], ['behi', 2], ['nok', 2]]) })
+test('o‘zbekcha apostroflar so‘z ichida qoladi', () => { expect(topWords('Oʻzbek oʻzbek, ma’no! ma’no? ma’no', 2)).toEqual([['ma’no', 3], ['oʻzbek', 2]]) })
+test('bo‘sh matn va katta k', () => { expect(topWords('', 5)).toEqual([]); expect(topWords('... 123 !', 5)).toEqual([]); expect(topWords('bir ikki', 10).length).toBe(2) })
+test('200 000 so‘z — tez', () => { const w = Array.from({ length: 200000 }, (_, i) => 'soz' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + (i * 7 % 26)) + String.fromCharCode(97 + ((i * 31) % 26))).join(' '); const t = performance.now(); const r = topWords(w, 3); expect(r.length).toBe(3); expect(performance.now() - t).toBeLessThan(900) })
+--- solution
+function topWords(text, k) {
+  const count = new Map()
+  for (const w of text.toLowerCase().match(/[\p{L}‘’ʻʼ']+/gu) ?? []) count.set(w, (count.get(w) ?? 0) + 1)
+  return [...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, k)
+}
+
+console.log(topWords('Olma anor olma. Anor olma behi', 2))
+
+=== t0:7.2
+mode: code
+lang: js
+--- note
+Oxirgi test 40 000 × 40 000 yozuvda vaqtni o‘lchaydi: boshlang‘ich kod unga sig‘maydi.
+--- starter
+function attachUsers(orders, users) {
+  return orders.map(o => ({ ...o, user: users.find(u => u.id === o.userId) || null }))
+}
+
+console.log(attachUsers([{ id: 1, userId: 7 }], [{ id: 7, name: 'Aziz' }]))
+--- tests
+test('biriktiradi, topilmasa null', () => { expect(attachUsers([{ id: 1, userId: 7 }, { id: 2, userId: 9 }], [{ id: 7, name: 'Aziz' }])).toEqual([{ id: 1, userId: 7, user: { id: 7, name: 'Aziz' } }, { id: 2, userId: 9, user: null }]) })
+test('kirish o‘zgarmaydi', () => { const o = [{ id: 1, userId: 7 }]; attachUsers(o, [{ id: 7 }]); expect(o).toEqual([{ id: 1, userId: 7 }]) })
+test('id 0 va matnli id', () => { expect(attachUsers([{ userId: 0 }, { userId: 'a' }], [{ id: 0, n: 1 }, { id: 'a', n: 2 }]).map(x => x.user && x.user.n)).toEqual([1, 2]) })
+test('40 000 × 40 000 — 500 ms dan tez', () => { const u = Array.from({ length: 40000 }, (_, i) => ({ id: i })), o = Array.from({ length: 40000 }, (_, i) => ({ id: i, userId: 39999 - i })); const t = performance.now(); const r = attachUsers(o, u); expect(r[0].user.id).toBe(39999); expect(performance.now() - t).toBeLessThan(500) })
+--- solution
+function attachUsers(orders, users) {
+  const byId = new Map(users.map(u => [u.id, u]))
+  return orders.map(o => ({ ...o, user: byId.get(o.userId) ?? null }))
+}
+
+console.log(attachUsers([{ id: 1, userId: 7 }], [{ id: 7, name: 'Aziz' }]))
+
+=== t0:7.3
+mode: code
+lang: js
+--- starter
+function lowerBound(a, x) {
+  // TODO: O(log n)
+}
+function countInRange(a, from, to) {
+  // TODO
+}
+
+console.log(lowerBound([10, 20, 20, 30], 20), countInRange([10, 20, 20, 30], 15, 30))
+--- tests
+const A = [10, 20, 20, 30, 40]
+test('lowerBound: bor va yo‘q qiymatlar', () => { expect([5, 10, 15, 20, 25, 40, 41].map(x => lowerBound(A, x))).toEqual([0, 0, 1, 1, 3, 4, 5]) })
+test('bo‘sh va bitta elementli', () => { expect([lowerBound([], 1), lowerBound([5], 5), lowerBound([5], 6)]).toEqual([0, 0, 1]) })
+test('countInRange', () => { expect([countInRange(A, 15, 30), countInRange(A, 20, 20), countInRange(A, 31, 39), countInRange(A, 0, 100), countInRange(A, 30, 10)]).toEqual([3, 2, 0, 5, 0]) })
+test('tasodifiy ma’lumotda sodda usul bilan bir xil', () => { let s = 7; const r = () => (s = (s * 48271) % 2147483647) % 50; const a = Array.from({ length: 200 }, r).sort((x, y) => x - y); for (let i = 0; i < 200; i++) { const f = r(), t = r(); expect(countInRange(a, f, t)).toBe(a.filter(v => v >= f && v <= t).length) } })
+test('O(log n): 1 mln elementda ko‘pi bilan 60 ta o‘qish', () => { let reads = 0; const n = 1000000; const a = new Proxy([], { get: (_, k) => (k === 'length' ? n : typeof k === 'string' && /^\d+$/.test(k) ? (reads++, Number(k) * 2) : undefined) }); expect(lowerBound(a, 777777)).toBe(388889); expect(reads).toBeLessThanOrEqual(30); reads = 0; expect(countInRange(a, 100, 200)).toBe(51); expect(reads).toBeLessThanOrEqual(60) })
+--- solution
+function lowerBound(a, x) {
+  let lo = 0, hi = a.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (a[mid] < x) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+function countInRange(a, from, to) {
+  let lo = 0, hi = a.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (a[mid] <= to) lo = mid + 1
+    else hi = mid
+  }
+  return Math.max(0, lo - lowerBound(a, from))
+}
+
+console.log(lowerBound([10, 20, 20, 30], 20), countInRange([10, 20, 20, 30], 15, 30))
+
+=== t0:7.4
+mode: code
+lang: js
+--- starter
+function checkBrackets(code) {
+  // TODO: -1 yoki birinchi xato o‘rni
+}
+
+console.log(checkBrackets('f(a[0], { b: 1 })'), checkBrackets('f(a[0)'))
+--- tests
+test('to‘g‘ri kod', () => { expect(['', 'f(a[0], { b: 1 })', '([]{})', 'abc'].map(checkBrackets)).toEqual([-1, -1, -1, -1]) })
+test('noto‘g‘ri yopuvchi', () => { expect([checkBrackets('f(a[0)'), checkBrackets(')('), checkBrackets('{]}')]).toEqual([5, 0, 1]) })
+test('yopilmay qolgan: eng birinchi ochuvchi', () => { expect([checkBrackets('a(b[c]'), checkBrackets('{{(')]).toEqual([1, 0]) })
+test('tirnoq ichidagilar hisobga olinmaydi', () => { expect([checkBrackets('log("(")'), checkBrackets("x = ')' + `[`"), checkBrackets('a("]", [1])')]).toEqual([-1, -1, -1]) })
+test('ekranlangan tirnoq', () => { expect([checkBrackets('f("a\\")(")'), checkBrackets("g('\\\\')")]).toEqual([-1, -1]) })
+--- solution
+function checkBrackets(code) {
+  const pair = { ')': '(', ']': '[', '}': '{' }
+  const stack = []
+  let quote = null
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i]
+    if (c === '\\') { i++; continue }
+    if (quote) { if (c === quote) quote = null; continue }
+    if (c === '"' || c === "'" || c === '`') quote = c
+    else if (c === '(' || c === '[' || c === '{') stack.push([c, i])
+    else if (pair[c]) {
+      const top = stack.pop()
+      if (!top || top[0] !== pair[c]) return i
+    }
+  }
+  return stack.length ? stack[0][1] : -1
+}
+
+console.log(checkBrackets('f(a[0], { b: 1 })'), checkBrackets('f(a[0)'))
+
+=== t0:7.5
+mode: code
+lang: js
+--- starter
+function peak(times, windowMs) {
+  let best = 0
+  for (const t of times) best = Math.max(best, times.filter(x => x >= t && x < t + windowMs).length)
+  return best
+}
+
+console.log(peak([0, 10, 20, 1000, 1010], 100))
+--- tests
+test('oddiy holat', () => { expect(peak([0, 10, 20, 1000, 1010], 100)).toBe(3) })
+test('chegara: [t, t + w)', () => { expect([peak([0, 100], 100), peak([0, 99], 100), peak([5, 5, 5], 1)]).toEqual([1, 2, 3]) })
+test('bo‘sh va bitta', () => { expect([peak([], 60000), peak([7], 60000)]).toEqual([0, 1]) })
+test('200 000 yozuv — tez', () => { let t = 0, s = 11; const a = Array.from({ length: 200000 }, () => (s = (s * 48271) % 2147483647, t += s % 40)); a.splice(1000, 0, ...Array(50).fill(a[1000])); const q = performance.now(); expect(peak(a, 60000)).toBeGreaterThan(2500); expect(performance.now() - q).toBeLessThan(300) })
+--- solution
+function peak(times, windowMs) {
+  let best = 0, left = 0
+  for (let right = 0; right < times.length; right++) {
+    while (times[right] - times[left] >= windowMs) left++
+    best = Math.max(best, right - left + 1)
+  }
+  return best
+}
+
+console.log(peak([0, 10, 20, 1000, 1010], 100))
+
+=== t0:7.6
+mode: code
+lang: js
+--- starter
+function buildTree(rows) {
+  // TODO
+}
+function flatten(tree, depth = 0) {
+  // TODO
+}
+
+const rows = [{ id: 3, parentId: 1, text: 'javob' }, { id: 1, parentId: null, text: 'savol' }, { id: 2, parentId: null, text: 'boshqa' }]
+console.log(JSON.stringify(buildTree(rows)))
+--- tests
+const R = [{ id: 5, parentId: 3 }, { id: 3, parentId: 1 }, { id: 1, parentId: null }, { id: 2, parentId: null }, { id: 4, parentId: 1 }, { id: 9, parentId: 77 }]
+test('daraxt va tartib', () => { expect(buildTree([{ id: 3, parentId: 1, text: 'j' }, { id: 1, parentId: null, text: 's' }])).toEqual([{ id: 1, parentId: null, text: 's', children: [{ id: 3, parentId: 1, text: 'j', children: [] }] }]) })
+test('flatten: chuqurlikka yurish', () => { expect(flatten(buildTree(R))).toEqual([{ id: 1, depth: 0 }, { id: 3, depth: 1 }, { id: 5, depth: 2 }, { id: 4, depth: 1 }, { id: 2, depth: 0 }, { id: 9, depth: 0 }]) })
+test('kirish o‘zgarmaydi', () => { const r = R.map(x => ({ ...x })), c = JSON.stringify(r); buildTree(r); expect(JSON.stringify(r)).toBe(c) })
+test('bo‘sh', () => { expect(flatten(buildTree([]))).toEqual([]) })
+test('50 000 izoh — tez', () => { const r = Array.from({ length: 50000 }, (_, i) => ({ id: i + 1, parentId: i ? Math.floor(i / 3) + 1 === i + 1 ? null : Math.floor(i / 3) + 1 : null })); const t = performance.now(); const x = buildTree(r); expect(flatten(x).length).toBe(50000); expect(performance.now() - t).toBeLessThan(900) })
+--- solution
+function buildTree(rows) {
+  const sorted = rows.toSorted((a, b) => a.id - b.id)
+  const byId = new Map(sorted.map(r => [r.id, { ...r, children: [] }]))
+  const roots = []
+  for (const n of byId.values()) (byId.get(n.parentId)?.children ?? roots).push(n)
+  return roots
+}
+function flatten(tree, depth = 0) {
+  return tree.flatMap(n => [{ id: n.id, depth }, ...flatten(n.children, depth + 1)])
+}
+
+const rows = [{ id: 3, parentId: 1, text: 'javob' }, { id: 1, parentId: null, text: 'savol' }, { id: 2, parentId: null, text: 'boshqa' }]
+console.log(JSON.stringify(buildTree(rows)))
+
+=== t0:7.7
+mode: code
+lang: js
+--- starter
+function order(jobs) {
+  // TODO
+  return Object.keys(jobs)
+}
+
+console.log(order({ deploy: ['test', 'lint'], test: ['build'], build: [], lint: [] }))
+--- tests
+test('CI bosqichlari', () => { expect(order({ deploy: ['test', 'lint'], test: ['build'], build: [], lint: [] })).toEqual(['build', 'lint', 'test', 'deploy']) })
+test('bir vaqtda tayyorlar — alifbo bo‘yicha', () => { expect(order({ c: [], a: [], b: [], d: ['a'] })).toEqual(['a', 'b', 'c', 'd']) })
+test('zanjir', () => { expect(order({ a: ['b'], b: ['c'], c: ['d'], d: [] })).toEqual(['d', 'c', 'b', 'a']) })
+test('aylana → Error', () => { expect(() => order({ a: ['b'], b: ['a'], c: [] })).toThrow(/aylana/i); expect(() => order({ a: ['a'] })).toThrow(/aylana/i) })
+test('noma’lum bosqich → Error', () => { expect(() => order({ a: ['yoq'] })).toThrow() })
+test('kirish o‘zgarmaydi, bo‘sh ham ishlaydi', () => { const j = { b: ['a'], a: [] }; order(j); expect(j).toEqual({ b: ['a'], a: [] }); expect(order({})).toEqual([]) })
+--- solution
+function order(jobs) {
+  const need = new Map(), next = new Map()
+  for (const j of Object.keys(jobs)) { need.set(j, jobs[j].length); next.set(j, []) }
+  for (const [j, deps] of Object.entries(jobs)) for (const d of deps) {
+    if (!next.has(d)) throw new Error(`Noma’lum bosqich: ${d}`)
+    next.get(d).push(j)
+  }
+  const ready = [...need].filter(([, n]) => n === 0).map(([j]) => j).sort()
+  const out = []
+  while (ready.length) {
+    const j = ready.shift()
+    out.push(j)
+    for (const k of next.get(j)) {
+      need.set(k, need.get(k) - 1)
+      if (need.get(k) === 0) { ready.push(k); ready.sort() }
+    }
+  }
+  if (out.length < need.size) throw new Error('Bog‘liqlikda aylana bor')
+  return out
+}
+
+console.log(order({ deploy: ['test', 'lint'], test: ['build'], build: [], lint: [] }))
+
+=== t0:7.8
+mode: code
+lang: js
+--- note
+Maslahat: <code>Map</code> kalitlarni qo‘shilish tartibida saqlaydi.
+--- starter
+class LRU {
+  constructor(cap) { this.cap = cap }
+  get size() { return 0 }
+  get(k) {}
+  set(k, v) {}
+}
+
+const c = new LRU(2)
+c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3)
+console.log(c.get('a'), c.get('b'), c.get('c'), c.size)
+--- tests
+test('eng uzoq ishlatilmagani chiqadi', () => { const c = new LRU(2); c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3); expect([c.get('a'), c.get('b'), c.get('c'), c.size]).toEqual([1, undefined, 3, 2]) })
+test('set ham yangilaydi, hajm oshmaydi', () => { const c = new LRU(2); c.set('a', 1); c.set('b', 2); c.set('a', 9); c.set('c', 3); expect([c.get('a'), c.get('b'), c.size]).toEqual([9, undefined, 2]) })
+test('undefined, null, 0 qiymatlar ham ishlatilgan hisoblanadi', () => { const c = new LRU(2); c.set('x', undefined); c.set('y', 0); c.get('x'); c.set('z', null); expect([c.get('y'), c.get('z'), c.size]).toEqual([undefined, null, 2]) })
+test('yo‘q kalitni so‘rash tartibni buzmaydi', () => { const c = new LRU(1); c.set('a', 1); expect(c.get('q')).toBe(undefined); expect([c.get('a'), c.size]).toEqual([1, 1]) })
+test('60 000 amal, katta sig‘im — tez', () => { const c = new LRU(20000), t = performance.now(); for (let i = 0; i < 60000; i++) { c.set((i * 17) % 30011, i); c.get((i * 7) % 30011) } expect(c.size).toBe(20000); expect(performance.now() - t).toBeLessThan(1200) })
+--- solution
+class LRU {
+  #m = new Map()
+  constructor(cap) { this.cap = cap }
+  get size() { return this.#m.size }
+  get(k) {
+    if (!this.#m.has(k)) return undefined
+    const v = this.#m.get(k)
+    this.#m.delete(k)
+    this.#m.set(k, v)
+    return v
+  }
+  set(k, v) {
+    this.#m.delete(k)
+    this.#m.set(k, v)
+    if (this.#m.size > this.cap) this.#m.delete(this.#m.keys().next().value)
+  }
+}
+
+const c = new LRU(2)
+c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3)
+console.log(c.get('a'), c.get('b'), c.get('c'), c.size)
+
+=== t0:7.9
+mode: code
+lang: js
+--- starter
+function distance(a, b) {
+  // TODO
+}
+function suggest(word, dict) {
+  // TODO
+}
+
+console.log(distance('stauts', 'status'), suggest('comit', ['clone', 'commit', 'config']))
+--- tests
+test('masofa', () => { expect([distance('', ''), distance('abc', ''), distance('', 'ab'), distance('kitob', 'kitob'), distance('olma', 'olmos'), distance('stauts', 'status'), distance('sunday', 'saturday')]).toEqual([0, 3, 2, 0, 2, 2, 3]) })
+test('simmetrik', () => { for (const [a, b] of [['push', 'pull'], ['merge', 'rebase'], ['a', 'xyz']]) expect(distance(a, b)).toBe(distance(b, a)) })
+test('eng yaqin so‘z', () => { expect(suggest('comit', ['clone', 'commit', 'config'])).toBe('commit'); expect(suggest('stauts', ['stash', 'status', 'start'])).toBe('status') })
+test('juda uzoq bo‘lsa null', () => { expect([suggest('xyzw', ['commit', 'push']), suggest('ab', ['xy']), suggest('salom', [])]).toEqual([null, null, null]) })
+test('teng bo‘lsa — birinchi kelgani', () => { expect(suggest('bat', ['cat', 'hat', 'rat'])).toBe('cat') })
+test('uzun matnlar — tez', () => { const a = 'abcdefghij'.repeat(120), b = 'abzdefghxj'.repeat(120); const t = performance.now(); expect(distance(a, b)).toBe(240); expect(performance.now() - t).toBeLessThan(1500) })
+--- solution
+function distance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      )
+    }
+    prev = cur
+  }
+  return prev[b.length]
+}
+function suggest(word, dict) {
+  let best = null, min = Math.min(3, Math.floor(word.length / 2)) + 1
+  for (const w of dict) {
+    const d = distance(word, w)
+    if (d < min) { min = d; best = w }
+  }
+  return best
+}
+
+console.log(distance('stauts', 'status'), suggest('comit', ['clone', 'commit', 'config']))
+
+=== t0:8.1
+mode: code
+lang: sh
+--- note
+Test skriptni boshqa fayllar bilan ham chaqiradi: toza sayt, faqat havola xatosi, ichki papkadagi xato.
+--- setup
+mkdir -p blog
+printf '<h1>Salom</h1>\n<img src="a.png" alt="A">\n<img src="b.png">\n<a href="#">Bosing</a>\n' > index.html
+printf '<p>Matn</p>\n<img src="c.png" alt="">\n' > blog/post.html
+echo '<img src="x.png">' > eslatma.txt
+--- starter
+grep -rn '<img' --include='*.html' .
+--- tests
+const R = c => { sh.run('cd ~/loyiha'); return sh.run(c, { tty: false }) }
+const all = r => r.out + r.err
+test('xatolar topiladi, kod 1', () => { const r = R('./tekshir.sh'); expect(r.code).toBe(1); expect(all(r)).toMatch(/index\.html:3/); expect(all(r)).toMatch(/index\.html:4/) })
+test('to‘g‘ri rasm va .txt fayl hisobga olinmaydi', () => { const t = all(R('./tekshir.sh')); expect(/index\.html:2|post\.html|eslatma/.test(t)).toBe(false); expect(t.length).toBeGreaterThan(10) })
+test('toza sayt: OK va 0', () => { R(`printf '<img src="a.png" alt="A">\\n<a href="/b">B</a>\\n' > index.html`); const r = R('./tekshir.sh'); expect([r.code, r.out.trim()]).toEqual([0, 'OK']) })
+test('ichki papkadagi xato ham topiladi', () => { R(`printf '<p>1</p>\\n<p>2</p>\\n<a href="#">x</a>\\n' > blog/post.html`); const r = R('./tekshir.sh'); expect(r.code).toBe(1); expect(all(r)).toMatch(/blog\/post\.html:3/); expect(/OK/.test(r.out)).toBe(false) })
+--- solution
+cat > tekshir.sh <<'EOF'
+#!/usr/bin/env bash
+set -uo pipefail
+xato=0
+while IFS= read -r f; do
+  while IFS=: read -r n _; do echo "$f:$n rasmda alt yo‘q"; xato=1; done < <(grep -n '<img' "$f" | grep -v 'alt=')
+  while IFS=: read -r n _; do echo "$f:$n bo‘sh havola"; xato=1; done < <(grep -n 'href="#"' "$f")
+done < <(find . -name '*.html')
+[ "$xato" -eq 0 ] && echo "OK"
+exit "$xato"
+EOF
+chmod +x tekshir.sh
+./tekshir.sh
+
+=== t0:8.2
+mode: code
+lang: sh
+cwd: ~
+--- setup
+git init -q --bare server.git; git clone -q server.git tmp 2>/dev/null; cd tmp
+printf '<h1>Sayt</h1>\n<img src="logo.svg">\n' > index.html
+echo '# Sayt' > README.md
+git add . && git commit -qm "Boshlanish" && git push -q -u origin main; cd ~; rm -rf tmp
+--- starter
+git clone ~/server.git sayt
+cd sayt
+cat index.html
+--- tests
+const srv = c => sh.sh('git -C ~/server.git ' + c).out.trim()
+test('~/sayt klonlangan, siz main dasiz', () => { sh.run('cd ~/sayt'); expect(sh.snap().branch).toBe('main') })
+test('main da alt qo‘shilgan va serverga yuborilgan', () => { expect(sh.at('main')['index.html']).toMatch(/<img[^>]*alt="Logo"[^>]*>/); expect(srv('show main:index.html')).toMatch(/alt="Logo"/) })
+test('feature/alt serverda ham bor', () => { expect(srv('branch')).toContain('feature/alt') })
+test('fast-forward: to‘g‘ri chiziq, bitta yangi commit', () => { const s = sh.snap(); expect(s.commits.filter(c => !c.lost && c.p.length > 1).length).toBe(0); expect(srv('log --format=%s main').split('\n').length).toBe(2) })
+test('xabar mazmunli, mahalliy branch o‘chirilgan', () => { const s = sh.snap(); expect(s.commits.find(c => c.id === s.branches.main).msg.length).toBeGreaterThan(9); expect(Object.keys(s.branches)).toEqual(['main']) })
+--- solution
+cd ~
+git clone ~/server.git sayt
+cd sayt
+git switch -c feature/alt
+sed -i 's|<img src="logo.svg">|<img src="logo.svg" alt="Logo">|' index.html
+git diff
+git commit -am "Logo rasmiga alt qo‘shildi"
+git push -u origin feature/alt
+git switch main
+git merge --ff-only feature/alt
+git push
+git branch -d feature/alt
+git log --oneline --graph --all
+
+=== t0:8.3
+mode: code
+lang: html
+--- starter
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ismingiz</title>
+  <style>
+  </style>
+</head>
+<body>
+  <header><h1>Ismingiz</h1></header>
+</body>
+</html>
+--- tests
+const noX = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
+const cols = () => new Set($$('main article').map(a => Math.round(a.getBoundingClientRect().left))).size
+const styles = () => [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n')
+test('tuzilma', () => { expect([doc.querySelectorAll('header h1').length, doc.querySelectorAll('h1').length, doc.querySelectorAll('main').length, doc.querySelectorAll('footer').length]).toEqual([1, 1, 1, 1]); expect([...doc.querySelectorAll('main h2')].some(h => /loyihalar/i.test(h.textContent))).toBe(true); expect(doc.querySelectorAll('main article').length).toBeGreaterThanOrEqual(3) })
+test('900px — kamida 3 ustun, 340px — bitta', async () => { await viewport(900); expect(cols()).toBeGreaterThanOrEqual(3); expect(noX()).toBe(true); await viewport(340); expect(cols()).toBe(1); expect(noX()).toBe(true) })
+test('keng ekranda mazmun 1100px dan oshmaydi va o‘rtada', async () => { await viewport(1500); const r = $$('main article').map(a => a.getBoundingClientRect()), l = Math.min(...r.map(x => x.left)), rr = Math.max(...r.map(x => x.right)), W = document.documentElement.clientWidth; expect(rr - l).toBeLessThanOrEqual(1100); const m = $('main').getBoundingClientRect(); expect(Math.abs(m.left - (W - m.right))).toBeLessThan(4); expect(m.width).toBeLessThanOrEqual(1100) })
+test('qorong‘i mavzu va fokus', () => { expect(/color-scheme:[^;}]*dark/.test(styles())).toBe(true); expect(/:focus(-visible)?[^{]*\{[^}]*outline/.test(styles())).toBe(true); expect(/outline:\s*(none|0)\b/.test(styles())).toBe(false) })
+test('havolalar bor va manzili bo‘sh emas', () => { const a = [...doc.querySelectorAll('a')]; expect(a.length).toBeGreaterThan(0); expect(a.every(x => (x.getAttribute('href') || '#') !== '#')).toBe(true) })
+--- solution
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aziz Karimov — frontend dasturchi</title>
+  <style>
+    :root { color-scheme: light dark; --ink: light-dark(#0f1b2d, #e8eef7); --bg: light-dark(#fff, #0c1424); --card: light-dark(#f1f5fb, #16233b) }
+    *, *::before, *::after { box-sizing: border-box }
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: var(--ink); background: var(--bg) }
+    .wrap { width: min(100% - 32px, 1080px); margin-inline: auto }
+    .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) }
+    article { background: var(--card); border-radius: 14px; padding: 18px }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><h1>Aziz Karimov</h1><p>Vue va Node.js bilan mahsulot quraman.</p></header>
+    <main>
+      <h2>Loyihalar</h2>
+      <div class="cards">
+        <article><h3>TaskFlow</h3><p>Jamoa uchun vazifalar.</p><a href="/taskflow">Ko‘rish</a></article>
+        <article><h3>Do‘kon</h3><p>Kulolchilik mahsulotlari.</p><a href="/dokon">Ko‘rish</a></article>
+        <article><h3>Ob-havo</h3><p>Kichik dashboard.</p><a href="/ob-havo">Ko‘rish</a></article>
+      </div>
+    </main>
+    <footer><p>© 2026 Aziz Karimov</p></footer>
+  </div>
+</body>
+</html>
+

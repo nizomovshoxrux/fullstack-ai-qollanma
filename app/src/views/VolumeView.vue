@@ -16,7 +16,7 @@ const pr = computed(() => (loaded.value ? volProgress(n) : null))
 const exIds = computed(() => volExerciseIds(n))
 const runnable = computed(() => exIds.value.filter(id => SPECS[id]).length)
 const firstCh = computed(() => st.value.find(s => s.ch))
-const cur = computed(() => (currentChapter.value && (currentChapter.value.vol || 1) === n ? currentChapter.value : null))
+const cur = computed(() => (currentChapter.value && (currentChapter.value.vol ?? 1) === n ? currentChapter.value : null))
 const cta = computed(() => cur.value ? { href: chHash(n, cur.value.num), label: 'Davom ettirish', sub: cur.value.num + '-bob' }
   : firstCh.value ? { href: chHash(n, firstCh.value.num), label: 'Boshlash', sub: firstCh.value.num + '-bob' } : null)
 const written = computed(() => st.value.filter(s => s.ch).length)

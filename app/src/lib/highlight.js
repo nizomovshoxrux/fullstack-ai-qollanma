@@ -168,7 +168,15 @@ export function hlMd(src) {
     : x[5] ? span('na', x[5]) : x[6] ? span('vi', x[6]) : x[7] ? span('o', x[7]) : span('c1', x[8]))
 }
 
+// Terminal: izoh, tirnoq, o‘zgaruvchi, bayroq, operator va qator boshidagi buyruq
+const SH_RE = /((?:^|\s)#[^\n]*)|("(?:\\[\s\S]|[^"\\])*"?|'[^']*'?)|(\$\{[^}\n]*\}|\$\(|\$[\w?#@*!]+)|((?:^|(?<=[|;&(]\s*|\bdo\s+|\bthen\s+|\belse\s+|\bsudo\s+|\bxargs\s+))[ \t]*)([\w.\/~-]+)|((?<=\s)--?[\w-]+)|(\|\||&&|>>|2>&1|[|;<>&])/gm
+const SH_KW = new Set('if then else elif fi for while until do done case esac in function return exit export local set source'.split(' '))
+export function hlSh(src) {
+  return tokenize(src, SH_RE, m => m[1] ? span('c1', m[1]) : m[2] ? span('s1', m[2]) : m[3] ? span('vi', m[3])
+    : m[5] ? esc(m[4] || '') + span(SH_KW.has(m[5]) ? 'k' : 'nf', m[5]) : m[6] ? span('na', m[6]) : span('o', m[7]))
+}
+
 export function highlight(src, lang) {
-  return lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : lang === 'dockerfile' ? hlDockerfile(src)
+  return lang === 'sh' ? hlSh(src) : lang === 'html' ? hlVue(src) : lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : lang === 'dockerfile' ? hlDockerfile(src)
     : lang === 'yaml' ? hlYaml(src) : lang === 'nginx' ? hlNginx(src) : lang === 'md' ? hlMd(src) : hlJs(src)
 }

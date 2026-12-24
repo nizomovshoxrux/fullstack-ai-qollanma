@@ -35,6 +35,7 @@ watch(() => props.events.length, () => nextTick(() => { if (box.value) box.value
         <span class="con-t"><b>{{ e.name }}</b><span v-if="!e.ok" class="con-err">{{ e.error }}</span></span>
         <span v-if="e.ok && e.ms != null" class="con-ms">{{ e.ms }} ms</span>
       </div>
+      <div v-else-if="e.type === 'sh'" class="con-row con-sh"><span class="con-t"><b v-if="e.cmd"><i>$</i> {{ e.cmd }}</b><span v-for="(c, j) in e.chunks" :key="j" :class="{ 'k-e': c[0] === 2 }">{{ c[1] }}</span></span></div>
       <div v-else-if="e.type === 'note'" class="con-row con-note"><span class="con-t"><span v-if="e.line" class="con-ln">{{ e.line }}-qator</span>{{ e.text }}</span></div>
     </template>
     <div v-if="running" class="con-row con-run"><span class="spin" aria-hidden="true"></span><span class="con-t">Bajarilmoqda…</span></div>

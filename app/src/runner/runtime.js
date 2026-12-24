@@ -163,6 +163,50 @@
     }
   }
 
+  /* ---------- terminal mashqlari: skriptni virtual kompyuterda bajarish ---------- */
+  window.__shRun = function () {
+    var d = window.__data || {}, sh = window.__shell.create(Object.assign({ cwd: d.cwd || '~/loyiha', setup: d.setup || '', strict: true }, d.world ? JSON.parse(d.world) : {}))
+    window.sh = sh
+    var marks = [], home = function (p) { return p.replace(/^~/, sh.vars.HOME) }
+    var r = sh.run(d.source || '', { tty: true, each: function (src, ch) { marks.push({ cmd: src, at: ch.length, ch: ch }) } })
+    if (!marks.length && r.err) post({ type: 'sh', cmd: '', chunks: r.chunks })
+    marks.forEach(function (m, i) { post({ type: 'sh', cmd: m.cmd, chunks: m.ch.slice(m.at, i + 1 < marks.length ? marks[i + 1].at : undefined) }) })
+    sh.out = r.out; sh.err = r.err; sh.code = r.code; sh.src = d.source || ''
+    sh.calls = sh.seen.map(function (a) { return a.join(' ') })
+    sh.used = function (x) { return sh.calls.some(function (c) { return x instanceof RegExp ? x.test(c) : c === x || c.indexOf(x + ' ') === 0 }) }
+    sh.file = function (p) { var n = sh.get(home(p)); return n && n.t === 'f' ? n.s : null }
+    sh.text = function (p) { var t = sh.file(p); if (t === null) throw new Error(p.replace(/^~\/loyiha\//, '') + ' fayli topilmadi'); return t }
+    sh.exists = function (p) { return !!sh.get(home(p)) }
+    sh.mode = function (p) { var n = sh.get(home(p)); return n ? (n.m & 511).toString(8) : null }
+    sh.sh = function (cmd) { return sh.run(cmd, { tty: false }) }
+    sh.snap = function () { return sh.git.find() ? sh.git.snap() : null }
+    sh.at = function (rev) { return sh.git.files(rev) }
+  }
+
+  /* ---------- HTML/CSS mashqlari ---------- */
+  window.__htmlRun = function () {
+    var src = (window.__data && window.__data.source) || '', app = document.getElementById('app')
+    var doc = window.doc = new DOMParser().parseFromString(src, 'text/html')
+    window.source = src
+    Array.from(doc.querySelectorAll('style')).forEach(function (s) { var e = document.createElement('style'); e.textContent = s.textContent; document.head.appendChild(e) })
+    app.innerHTML = doc.body.innerHTML
+    Array.from(app.querySelectorAll('style,script,link,meta')).forEach(function (e) { e.remove() })
+    if (doc.documentElement.lang) document.documentElement.lang = doc.documentElement.lang
+    if (doc.body.className) document.body.className = doc.body.className
+    if (doc.body.getAttribute('style')) document.body.setAttribute('style', doc.body.getAttribute('style'))
+    // rasmlar yuklanmaydi: o‘rniga bir xil o‘lchamdagi naqsh (asl atributlar — doc ichida)
+    Array.from(app.querySelectorAll('img')).forEach(function (im) { var s = im.getAttribute('src') || ''; if (/^data:/.test(s)) return; var w = +im.getAttribute('width') || 320, h = +im.getAttribute('height') || 180; im.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="#9db4d8"/><path d="M0 ' + h + 'L' + w * .35 + ' ' + h * .45 + 'L' + w * .55 + ' ' + h * .7 + 'L' + w * .75 + ' ' + h * .5 + 'L' + w + ' ' + h + 'z" fill="#5f7fb5"/><circle cx="' + w * .75 + '" cy="' + h * .25 + '" r="' + h * .1 + '" fill="#fff3c4"/></svg>') })
+    app.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) { e.preventDefault(); var h = a.getAttribute('href'); if (h[0] === '#' && h.length > 1) { var t = document.getElementById(h.slice(1)); t && t.scrollIntoView() } else console.log('havola: ' + h) } })
+    app.addEventListener('submit', function (e) { if ((e.submitter && e.submitter.getAttribute('formmethod')) === 'dialog' || e.target.getAttribute('method') === 'dialog') return; e.preventDefault(); console.log('forma yuborildi: ' + new URLSearchParams(new FormData(e.target)).toString()) })
+    Array.from(doc.querySelectorAll('script:not([src])')).forEach(function (s) { (0, eval)(s.textContent) })
+  }
+  window.$ = function (s) { return document.getElementById('app').querySelector(s) }
+  window.$$ = function (s) { return Array.from(document.getElementById('app').querySelectorAll(s)) }
+  window.css = function (el, p) { return getComputedStyle(typeof el === 'string' ? window.$(el) : el).getPropertyValue(p).trim() }
+  window.box = function (el) { return (typeof el === 'string' ? window.$(el) : el).getBoundingClientRect() }
+  var vp = 0
+  window.viewport = function (w) { return new Promise(function (res) { var id = ++vp; var f = function (e) { if (e.data && e.data.type === 'vpres' && e.data.id === id) { removeEventListener('message', f); res() } }; addEventListener('message', f); post({ type: 'viewport', w: w, id: id }) }) }
+
   /* ---------- expect / test / vi ---------- */
   function eq(a, b, strict) {
     if (Object.is(a, b)) return true

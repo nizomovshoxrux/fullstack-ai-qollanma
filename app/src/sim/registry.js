@@ -1,9 +1,35 @@
 // Barcha simulyatsiyalar ro‘yxati. `vol`/`ch` — qaysi bobga tegishli, `load` — kod bo‘linishi (lazy chunk).
 import { reactive } from 'vue'
 
-export const KINDS = { flow: ['Oqim', 'scene'], trace: ['Kod ijrosi', 'code'], widget: ['Sozlanadigan', 'sliders'] }
+export const KINDS = { flow: ['Oqim', 'scene'], trace: ['Kod ijrosi', 'code'], widget: ['Sozlanadigan', 'sliders'], term: ['Terminal', 'terminal'] }
 
 export const SIMS = [
+  { id: 'terminal-asos', kind: 'term', vol: 0, ch: 1, t: 'Terminal: birinchi qadamlar', d: 'Papkalar, fayllar, nusxa olish, o‘chirish va ruxsat — 8 ta topshiriq, fayllar daraxti ko‘z oldingizda o‘zgaradi.', load: () => import('./terminal/packs/terminal-asos.js') },
+  { id: 'terminal-matn', kind: 'term', vol: 0, ch: 1, t: 'Quvurlar: log ichidan javob topish', d: '`grep`, `awk`, `sort`, `uniq`, `sed`: sayt nega yiqilganini faqat terminal bilan aniqlang.', load: () => import('./terminal/packs/terminal-matn.js') },
+  { id: 'terminal-jarayon', kind: 'term', vol: 0, ch: 1, t: 'Jarayonlar, portlar va muhit', d: 'Band port, `export`, `&&`, fon jarayoni, `curl`, `chmod 600` va SSH kaliti.', load: () => import('./terminal/packs/terminal-jarayon.js') },
+  { id: 'git-asos', kind: 'term', vol: 0, ch: 2, t: 'Git: birinchi commitlar', d: 'Ish papkasi → index → commit: fayllar qayerdan qayerga o‘tishini jonli kuzating.', load: () => import('./terminal/packs/git-asos.js') },
+  { id: 'git-branch', kind: 'term', vol: 0, ch: 2, t: 'Branch, merge va rebase', d: 'Fast-forward, haqiqiy merge, konflikt, rebase, squash va cherry-pick — grafik har buyruqda o‘zgaradi.', load: () => import('./terminal/packs/git-branch.js') },
+  { id: 'git-qaytarish', kind: 'term', vol: 0, ch: 2, t: 'Xatoni qaytarish: restore, revert, reset, reflog', d: 'Buzilgan fayldan `reset --hard` falokatigacha: sakkiz vaziyat va har birining yechimi.', load: () => import('./terminal/packs/git-qaytarish.js') },
+  { id: 'git-jamoa', kind: 'term', vol: 0, ch: 2, t: 'GitHub bilan jamoada: push, pull, PR', d: 'Rad etilgan push, `pull --rebase`, PR’dan keyingi tozalash va `--force-with-lease`.', load: () => import('./terminal/packs/git-jamoa.js') },
+  { id: 'tcp', kind: 'flow', vol: 0, ch: 3, t: 'TCP: ulanish, yo‘qolgan paket, yopiq port', d: 'SYN → SYN-ACK → ACK, qayta yuborish, “refused” va “timeout” farqi, UDP bilan solishtirish.', load: () => import('./scenes/tcp.js') },
+  { id: 'tls', kind: 'flow', vol: 0, ch: 3, t: 'TLS 1.3: HTTPS’dagi “S”', d: 'Kalit almashinuvi, sertifikat tekshiruvi, muddati o‘tgan sertifikat va soxta Wi-Fi.', load: () => import('./scenes/tls.js') },
+  { id: 'cidr', kind: 'widget', vol: 0, ch: 3, t: 'CIDR: manzilning qaysi qismi — tarmoq', d: 'Prefiksni suring: 32 bit ikkiga bo‘linadi, ikki manzil bir tarmoqdami — darhol ko‘rinadi.', load: () => import('./widgets/Cidr.vue') },
+  { id: 'http-versiya', kind: 'widget', vol: 0, ch: 3, t: 'HTTP/1.1, 2 va 3 poygasi', d: 'Masofa, yo‘qotish va fayllar sonini o‘zgartiring: bitta yo‘qolgan paket kimni to‘xtatadi?', load: () => import('./widgets/HttpVersiya.vue') },
+  { id: 'baytlar', kind: 'widget', vol: 0, ch: 4, t: 'Belgi, kod nuqta, bayt', d: 'Matn yozing: UTF-8 baytlari, emoji ichi, `.length` nega “noto‘g‘ri” va buzilgan matn qanday paydo bo‘ladi.', load: () => import('./widgets/Baytlar.vue') },
+  { id: 'float', kind: 'widget', vol: 0, ch: 4, t: 'Son kompyuterda: nega 0.1 + 0.2 ≠ 0.3', d: '64 ta bitni bosib o‘zgartiring va aslida qaysi son saqlanganini ko‘ring.', load: () => import('./widgets/Float.vue') },
+  { id: 'xesh', kind: 'widget', vol: 0, ch: 4, t: 'Xesh, HMAC imzo va parol', d: 'Ko‘chki effekti, webhook imzosi va parolni topishga ketadigan vaqt.', load: () => import('./widgets/Xesh.vue') },
+  { id: 'vaqt', kind: 'widget', vol: 0, ch: 4, t: 'Bitta lahza, besh xil soat', d: 'UTC, vaqt zonalari va yozgi vaqt: sana qayerda almashadi, qaysi soat “yo‘q”.', load: () => import('./widgets/Vaqt.vue') },
+  { id: 'semantika', kind: 'widget', vol: 0, ch: 5, t: 'Bir xil ko‘rinish, ikki xil HTML', d: '`<div>` larni to‘g‘ri teglarga almashtiring: klaviatura va ekran o‘quvchi nimani ko‘rishini kuzating.', load: () => import('./widgets/Semantika.vue') },
+  { id: 'kaskad', kind: 'widget', vol: 0, ch: 6, t: 'Kaskad: qaysi qoida yutadi', d: 'Beshta qoida bitta tugma uchun kurashadi: `!important`, `@layer`, aniqlik va tartib qaysi bosqichda hal qiladi.', load: () => import('./widgets/Kaskad.vue') },
+  { id: 'quti', kind: 'widget', vol: 0, ch: 6, t: 'Quti modeli', d: '`width: 100%` nega ekrandan chiqib ketadi, `border-box` nimani tuzatadi, marginlar nega “yo‘qoladi”.', load: () => import('./widgets/Quti.vue') },
+  { id: 'flexbox', kind: 'widget', vol: 0, ch: 6, t: 'Flexbox: sakkiz topshiriq', d: 'Kodni tanlang, qutilarni punktir nishonga tushiring: markaz, cho‘zilish, o‘ram va uzun matn tuzog‘i.', load: () => import('./widgets/Flexbox.vue') },
+  { id: 'grid', kind: 'widget', vol: 0, ch: 6, t: 'Grid: yetti topshiriq', d: 'Ustunlar, `fr`, `auto-fit`, nomlangan joylar va ustma-ust qo‘yish — hammasini o‘zingiz tering.', load: () => import('./widgets/Grid.vue') },
+  { id: 'bigo', kind: 'widget', vol: 0, ch: 7, t: 'Big-O: ma’lumot o‘ssa, ish qancha ko‘payadi', d: 'Slayder bilan 10 dan 10 milliongacha, keyin `includes` va `Set` ni o‘z qurilmangizda o‘lchang.', load: () => import('./widgets/BigO.vue') },
+  { id: 'hash-jadval', kind: 'widget', vol: 0, ch: 7, t: 'Hash jadval ichida', d: 'Kalit → xesh → katak: to‘qnashuv, kengayish va yomon xesh O(1) ni qanday O(n) ga aylantiradi.', load: () => import('./widgets/HashJadval.vue') },
+  { id: 'ikkilik', kind: 'widget', vol: 0, ch: 7, t: 'Ikkilik qidiruv', d: 'Har qadamda yarmi tashlanadi: 1000 tadan 10 urinishda. O‘yin ham bor.', load: () => import('./widgets/Ikkilik.vue') },
+  { id: 'saralash', kind: 'widget', vol: 0, ch: 7, t: 'Saralash poygasi', d: 'Uch algoritm bitta ma’lumotda: tasodifiy, deyarli saralangan, teskari — kim qachon yutadi.', load: () => import('./widgets/Saralash.vue') },
+  { id: 'rekursiya', kind: 'trace', vol: 0, ch: 7, t: 'Rekursiya va chaqiruvlar steki', d: 'Papka hajmi, unutilgan baza (`Maximum call stack`) va memo bilan tejash — qatorma-qator.', load: () => import('./scenes/rekursiya.js') },
+  { id: 'graf', kind: 'widget', vol: 0, ch: 7, t: 'Yo‘l topish: BFS, DFS, Dijkstra, A*', d: 'Devor chizing va to‘rt algoritm qanday tarqalishini, qaysi biri eng arzon yo‘lni topishini ko‘ring.', load: () => import('./widgets/Graf.vue') },
   { id: 'url-sahifa', kind: 'flow', vol: 1, ch: 1, t: 'URL’dan sahifagacha: DNS, TCP, TLS, HTTP', d: 'Manzil satridan birinchi baytgacha: har bosqich necha marta “borib-keladi” va qayerda tejash mumkin.', load: () => import('./scenes/url-sahifa.js') },
   { id: 'dns', kind: 'flow', vol: 1, ch: 1, t: 'DNS: nom qanday manzilga aylanadi', d: 'Ildiz → `.uz` → `app.uz`: resolver daraxt bo‘ylab yuradi, keyin TTL va server ko‘chirish tuzog‘i.', load: () => import('./scenes/dns.js') },
   { id: 'cors', kind: 'flow', vol: 1, ch: 1, t: 'CORS: brauzer nega so‘rovni bloklaydi', d: 'Oddiy so‘rov, preflight, rad etilgan preflight va cookie bilan so‘rov — to‘rt ssenariy.', load: () => import('./scenes/cors.js') },

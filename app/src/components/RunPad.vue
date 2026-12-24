@@ -15,7 +15,7 @@ const running = ref(false)
 const ms = ref(null)
 const host = ref(null)
 const tab = ref('console')
-const isVue = computed(() => props.lang === 'vue')
+const isVue = computed(() => props.lang === 'vue' || props.lang === 'html') // ko‘rinishi bor tillar
 let cur = null
 
 async function go() {
@@ -28,7 +28,7 @@ async function go() {
   const libs = []
   if (/\bmarked\b/.test(code.value)) libs.push('marked')
   if (/\bDOMPurify\b/.test(code.value)) libs.push('dompurify')
-  if (props.lang !== 'vue' && /\bVue\b|from ['"]vue['"]/.test(code.value)) libs.push('vue')
+  if (['js', 'ts'].includes(props.lang) && /\bVue\b|from ['"]vue['"]/.test(code.value)) libs.push('vue')
   const t0 = performance.now()
   cur = run({ lang: props.lang, code: code.value, libs, container: host.value, visible: isVue.value, keep: true, dark: isDark(), collectTests: /\b(test|it)(\.each)?\s*\(/.test(code.value), onEvent: e => events.value.push(e) })
   const res = await cur.done
@@ -63,7 +63,7 @@ defineExpose({ run: go })
       </div>
       <ConsoleView v-show="!isVue || tab === 'console'" :events="events" :running="running" />
       <div v-if="isVue" v-show="tab === 'preview'" class="prev">
-        <p v-if="!running && !ms" class="prev-empty">Ishga tushiring — komponent shu yerda chiziladi.</p>
+        <p v-if="!running && !ms" class="prev-empty">Ishga tushiring — natija shu yerda chiziladi.</p>
         <div ref="host" class="run-host is-prev"></div>
       </div>
       <div v-else ref="host" class="run-host"></div>

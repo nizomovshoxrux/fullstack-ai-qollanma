@@ -1,0 +1,101 @@
+---
+num: 0
+title: 0-tom haqida: poydevor
+short: Kirish
+en: Foundations — how this volume works
+zone: blue
+zonename: Kirish
+roadmap: Boshlashdan oldin
+time: 30 daqiqa
+versions: Git 2.98 · Node.js 26 LTS · Ubuntu 26.04 · HTTP/3 · Baseline 2026
+lead: Qolgan tomlar ba’zi narsalarni “bilasiz” deb hisoblaydi — terminalda papkadan papkaga o‘tishni, commit nimaligini, port nima ekanini, `flex` va `grid` ni. Aynan shu joyda ko‘pchilik qoqiladi va javobni boshqa saytlardan qidirib ketadi. Bu tom o‘sha bo‘shliqni to‘ldiradi. Terminal ham, Git ham shu sahifaning o‘zida ishlaydi — hech narsa o‘rnatmasdan boshlaysiz.
+---
+
+## Bu tom kimga kerak
+
+Uch xil o‘quvchi bor, har biri uchun yo‘l boshqa:
+
+| Siz | Tavsiya |
+|---|---|
+| Dasturlashni endi boshlayapsiz | Hamma bobni ketma-ket o‘qing, topshiriqlarni bajaring. 3–4 hafta, kuniga bir-ikki soat |
+| JavaScript yozasiz, lekin terminal, Git yoki tarmoq “ko‘p savolli” | Pastdagi tekshiruvdan o‘ting, faqat yiqilgan boblarni o‘qing |
+| Tajribali dasturchi | Boblarning oxiridagi nazorat savollariga javob bering. Hammasini bilsangiz — [1-tomga](#tom-1) |
+
+### Besh daqiqalik tekshiruv
+
+Har savolga ovoz chiqarib javob bering. Ikkilansangiz — o‘sha bob sizga kerak.
+
+| Savol | Bob |
+|---|---|
+| Log faylidan eng ko‘p uchragan 3 ta IP’ni bitta qatorli buyruq bilan qanday topasiz? | [1 · Terminal](#t0-bob-1) |
+| `git reset --hard` dan keyin yo‘qolgan commit’ni qanday qaytarasiz? | [2 · Git](#t0-bob-2) |
+| `ECONNREFUSED` va `ETIMEDOUT` nimasi bilan farq qiladi? | [3 · Tarmoq](#t0-bob-3) |
+| Nega `0.1 + 0.2 !== 0.3` va pulni qanday saqlaysiz? | [4 · Baytlar](#t0-bob-4) |
+| `<div onclick>` o‘rniga `<button>` ishlatish nimani beradi? | [5 · HTML](#t0-bob-5) |
+| Uzun matn flex elementini nega “yorib” yuboradi? | [6 · CSS](#t0-bob-6) |
+| `array.includes` ni sikl ichida chaqirish qachon muammo bo‘ladi? | [7 · Algoritmlar](#t0-bob-7) |
+
+::: fig Poydevor boblari va ular keyin qayerda kerak bo‘lishi
+<!--dg:poydevor_map-->
+:::
+
+## Qanday o‘rganamiz: ko‘r, qil, eslab qol
+
+Butun qo‘llanma bitta aylanaga qurilgan. Undan tashqariga chiqish shart emas:
+
+1. **Ko‘r.** Bob matni va interaktiv simulyatsiya. Simulyatsiyada tugmalarni bosing, sozlamani o‘zgartiring, **buzib ko‘ring**: tushunish aynan shu yerda paydo bo‘ladi.
+2. **Qil.** Mashqlar. Terminal va Git buyruqlari virtual kompyuterda, HTML va CSS haqiqiy brauzer oynasida, JavaScript sandbox’da bajariladi. Testlar javobni darhol tekshiradi.
+3. **Eslab qol.** Bob oxiridagi nazorat savollari [Takrorlash](#takror) bo‘limiga tushadi va 1, 3, 7, 16 kundan keyin qaytadi.
+
+::: tip Maslahat
+Yechimni ochishdan oldin kamida 10 daqiqa urinib ko‘ring. Xato qilib topilgan javob o‘qib chiqilganidan ancha uzoq esda qoladi.
+:::
+
+## O‘z kompyuteringizni tayyorlash
+
+0-tomni o‘tish uchun brauzer yetadi. Lekin 1-tomdan boshlab haqiqiy loyiha qilasiz, shuning uchun muhitni hozir o‘rnatib qo‘ying.
+
+| Tizim | Terminal | O‘rnatish |
+|---|---|---|
+| **Windows** | WSL 2 ichidagi Ubuntu — haqiqiy Linux | PowerShell: `wsl --install Ubuntu-26.04`, kompyuterni qayta yoqing, keyin Start menyusidan Ubuntu |
+| **macOS** | Terminal ilovasi (zsh) | Avval [Homebrew](https://brew.sh), keyin `brew install git node` |
+| **Linux** | Tayyor | `sudo apt update && sudo apt install git curl` |
+
+Windows’da oddiy `cmd` yoki PowerShell ham bor, lekin qo‘llanmadagi hamma buyruqlar, serverlar va Docker — Linux dunyosi. WSL shu farqni yo‘qotadi. Loyihalarni WSL ichidagi `~/` papkada saqlang: `/mnt/c/...` dagi fayllar bilan ishlash bir necha baravar sekin.
+
+Ubuntu yoki WSL ichida Node.js’ni versiya menejeri orqali o‘rnating — loyihalar har xil versiya talab qiladi:
+
+```bash
+curl -fsSL https://fnm.vercel.app/install | bash     # fnm — Node versiya menejeri
+exec bash                                             # terminal sozlamalarini qayta o‘qish
+fnm install 26 && fnm default 26
+node -v && npm -v && git --version                    # uchalasi ham versiya chiqarishi kerak
+```
+
+Muharrir — [VS Code](https://code.visualstudio.com). Windows’da unga “WSL” kengaytmasini qo‘shing, keyin Ubuntu terminalida `code .` deb yozing: muharrir Linux papkasini ochadi.
+
+::: note Eslatma
+`curl … | bash` ko‘rinishidagi buyruqlar internetdan kelgan skriptni darhol bajaradi. Bunday buyruqni faqat rasmiy sahifadan oling. Bu haqda — 1-bobning xavfsizlik bo‘limida.
+:::
+
+## Bo‘limlar va vaqt
+
+| Bob | Nimani o‘rganasiz | Vaqt |
+|---|---|---|
+| 1 · Terminal | Fayl tizimi, buyruqlar, quvurlar, ruxsatlar, jarayonlar, skriptlar | 6–8 soat |
+| 2 · Git va GitHub | Commit, branch, merge, rebase, xatoni qaytarish, PR | 8–10 soat |
+| 3 · Tarmoq | IP, port, DNS, TCP, TLS, HTTP versiyalari, diagnostika | 5–6 soat |
+| 4 · Baytlar va kodlash | Sonlar, UTF-8, Base64, xesh, imzo, vaqt | 5–6 soat |
+| 5 · HTML | Semantika, formalar, qulaylik (accessibility) | 5–6 soat |
+| 6 · CSS | Kaskad, quti modeli, Flexbox, Grid, responsiv | 8–10 soat |
+| 7 · Algoritmlar | Big-O, hash jadval, saralash, daraxt, graf | 8–10 soat |
+| 8 · Ilovalar | Lug‘at, shpargalkalar, yakuniy loyiha | 3–4 soat |
+
+Boblar deyarli mustaqil. Terminal va Git’ni birinchi o‘ting — ular qolgan hammasida ishlatiladi.
+
+::: src
+- [Microsoft: WSL’ni o‘rnatish](https://learn.microsoft.com/windows/wsl/install)
+- [Ubuntu: Install Ubuntu on WSL 2](https://ubuntu.com/wsl/docs/stable/howto/install-ubuntu-wsl2/)
+- [fnm — Fast Node Manager](https://github.com/Schniz/fnm)
+- [Node.js: relizlar jadvali](https://nodejs.org/en/about/previous-releases)
+:::

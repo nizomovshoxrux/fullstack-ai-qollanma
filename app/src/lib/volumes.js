@@ -1,6 +1,16 @@
-// The five volumes of the guide. `plan` lists every chapter (written or not) so the
+// The volumes of the guide, in reading order. `plan` lists every chapter (written or not) so the
 // route map can show the whole line; written chapters come from the volume's JSON.
 export const VOLUMES = [
+  {
+    n: 0, key: 'foundation', title: 'Poydevor', long: 'Poydevor: terminal, Git, tarmoq, HTML/CSS va algoritmlar',
+    sub: 'Terminal · Git · Tarmoq · HTML · CSS · Algoritmlar', weeks: 'Boshlashdan oldin', file: 'content-t0.json', status: 'ready',
+    color: 'var(--v0)', bg: 'var(--v0-bg)',
+    text: 'Qolgan tomlar “bilasiz” deb hisoblaydigan narsalar: terminal va shell, Git va GitHub, internet qanday ishlashi, baytlar va kodlash, HTML, CSS, algoritmlar va ma’lumot tuzilmalari. Terminal va Git shu sahifaning o‘zida: buyruq yozasiz, fayllar daraxti va commitlar grafigi ko‘z oldingizda o‘zgaradi.',
+    plan: [
+      [0, 'Kirish'], [1, 'Terminal'], [2, 'Git va GitHub'], [3, 'Tarmoq'], [4, 'Baytlar va kodlash'],
+      [5, 'HTML'], [6, 'CSS'], [7, 'Algoritmlar'], [8, 'Ilovalar'],
+    ],
+  },
   {
     n: 1, key: 'frontend', title: 'Frontend', long: 'Frontend: Vue, Nuxt va TypeScript',
     sub: 'JavaScript · TypeScript · Vue 3 · Nuxt 4', weeks: '1–3-haftalar', file: 'content.json', status: 'ready',

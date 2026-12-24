@@ -11,9 +11,9 @@ const kind = ref('all')    // all | run | theory
 const state = ref('all')   // all | todo | done
 const lvl = ref('all')
 const detail = ref(null)
-const vol = ref(route.ex ? exVol(route.ex) : route.vol || 1)
+const vol = ref(route.ex ? exVol(route.ex) : route.vol ?? 1)
 watch(() => route.ex, id => { if (id) vol.value = exVol(id) })
-watch(() => route.vol, v => { if (v && !route.ex) vol.value = v })
+watch(() => route.vol, v => { if (v != null && !route.ex) vol.value = v })
 watch(vol, v => loadVolume(v), { immediate: true })
 const VOLTABS = VOLUMES.filter(v => v.file)
 const volIds = computed(() => volExerciseIds(vol.value))

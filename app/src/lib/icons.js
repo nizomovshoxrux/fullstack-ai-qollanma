@@ -51,6 +51,7 @@ export const ICONS = {
   queue: 'M3 6h4v12H3zM10 6h4v12h-4zM17 6h4v12h-4z',
   key: 'M15 3a6 6 0 0 0-5.7 7.9L3 17v4h4v-2h2v-2h2l2.1-2.3A6 6 0 1 0 15 3zM16.5 7.5h.01',
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
+  folder: 'M3 6h6l2 2.5h10V20H3z',
   file: 'M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h5',
   box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
   bot: 'M5 9h14v11H5zM12 5.5V9M12 3.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM9 13.5v2M15 13.5v2M2.5 13v3M21.5 13v3',

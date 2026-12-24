@@ -25,7 +25,7 @@ const rows = computed(() => VOLUMES.map(v => {
       ...s, x: pad + i * step, pr,
       color: s.ch ? zoneOf(s.ch).css : v.color,
       state: !s.ch ? 'na' : pr.complete ? 'done' : pr.pct > 0 ? 'part' : 'none',
-      here: !!(cur && s.ch && (cur.vol || 1) === v.n && cur.num === s.num),
+      here: !!(cur && s.ch && (cur.vol ?? 1) === v.n && cur.num === s.num),
     }
   })
   const pr = vdata[v.n] ? volProgress(v.n) : null

@@ -1,0 +1,50 @@
+<script setup>
+// Big-O: n o‘sganda ish qancha ko‘payadi + brauzerning o‘zida haqiqiy o‘lchov
+import { ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const p = ref(3) // n = 10^p
+const n = computed(() => Math.round(10 ** p.value))
+const L = [
+  ['O(1)', 'hash jadvaldan olish', () => 1, 'var(--teal)'],
+  ['O(log n)', 'ikkilik qidiruv, B-daraxt', x => Math.log2(x), 'var(--teal)'],
+  ['O(n)', 'ro‘yxatni bir marta aylanish', x => x, 'var(--blue)'],
+  ['O(n log n)', 'saralash', x => x * Math.log2(x), 'var(--blue)'],
+  ['O(n²)', 'sikl ichida sikl', x => x * x, 'var(--amber)'],
+  ['O(2ⁿ)', 'hamma kombinatsiyani sinash', x => (x > 1000 ? Infinity : 2 ** x), 'var(--coral)'],
+]
+const OPS = 1e8 // sekundiga sodda amal
+const num = x => (x === Infinity || x > 1e30 ? '∞' : x < 1000 ? String(Math.round(x * 10) / 10).replace('.', ',') : x < 1e15 ? Math.round(x).toString().replace(/\B(?=(\d{3})+$)/g, ' ') : x.toExponential(0).replace('e+', '·10^'))
+const time = x => { const s = x / OPS; if (s === Infinity || s > 3e17) return 'koinot umridan uzun'; const U = [[31557600 * 1000, 'ming yil'], [31557600, 'yil'], [86400, 'kun'], [3600, 'soat'], [60, 'daqiqa'], [1, 's']]; for (const [k, u] of U) if (s >= k) return `${num(s / k)} ${u}`; return s >= 1e-3 ? `${num(s * 1e3)} ms` : s >= 1e-6 ? `${num(s * 1e6)} µs` : 'bir zumda' }
+const rows = computed(() => L.map(([o, d, f, c]) => { const v = f(n.value); return { o, d, c, v, w: Math.max(1.5, Math.min(100, (Math.log10(Math.max(v, 1)) + .25) / 13 * 100)), t: time(v), bad: v / OPS > 1 } }))
+const say = computed(() => (n.value <= 100 ? 'Kichik ma’lumotda hammasi tez. Shuning uchun kompyuteringizdagi 50 ta test yozuvi hech narsani ko‘rsatmaydi.' : n.value < 1e5 ? `${num(n.value)} ta element — oddiy ish jadvali. \`O(n²)\` da bu allaqachon **${num(n.value ** 2)}** amal: ${time(n.value ** 2)}.` : `Shu hajmda \`O(n²)\` — ${time(n.value ** 2)}, \`O(n log n)\` esa ${time(n.value * Math.log2(n.value))}. Server tezroq bo‘lishi yordam bermaydi: 10 baravar tez protsessor 10 yilni 1 yil qiladi, xolos.`))
+// haqiqiy o‘lchov: bir xil vazifa, ikki usul
+const res = ref([]), busy = ref(false)
+async function bench() {
+  busy.value = true; res.value = []; emit('finish')
+  for (const N of [1000, 4000, 16000]) {
+    await new Promise(r => setTimeout(r, 40))
+    const a = Array.from({ length: N }, (_, i) => 'user-' + ((i * 7919) % 1000003)), b = a.map((x, i) => (i % 2 ? x : x + 'x'))
+    let c1 = 0, c2 = 0, t = performance.now(); for (const x of b) if (a.includes(x)) c1++
+    const t1 = performance.now() - t; await new Promise(r => setTimeout(r, 20))
+    t = performance.now(); const s = new Set(a); for (const x of b) if (s.has(x)) c2++
+    const t2 = performance.now() - t; res.value = [...res.value, { N, t1, t2, ok: c1 === c2 }]
+  }
+  busy.value = false
+}
+const maxT = computed(() => Math.max(1, ...res.value.map(r => r.t1)))
+const ms = x => (x < 10 ? x.toFixed(1).replace('.', ',') : Math.round(x)) + ' ms'
+watch(p, () => emit('finish'))
+</script>
+<template>
+  <WidgetFrame title="Big-O: ma’lumot o‘ssa, ish qancha ko‘payadi" intro="Slayderni suring. Chiziq uzunligi logarifmik: har bo‘linma — 10 baravar ko‘p ish." note="Vaqt taxminiy: sekundiga 100 million sodda amal. Big-O aniq vaqtni emas, **o‘sish sur’atini** aytadi.">
+    <div class="wd-c"><label>Elementlar soni: <b>n = {{ num(n) }}</b><input v-model.number="p" type="range" min="1" max="7" step="0.5" /></label></div>
+    <ul class="bo"><li v-for="r in rows" :key="r.o" :class="{ bad: r.bad }"><code>{{ r.o }}</code><span class="bo-b"><i :style="{ width: r.w + '%', background: r.c }"></i></span><b>{{ r.t }}</b><small>{{ r.d }}</small></li></ul>
+    <p class="wd-say" v-html="fmt(say)"></p>
+    <div class="bo-t"><div><b>Haqiqiy o‘lchov — shu qurilmada</b><p v-html="fmt('Vazifa: ikkinchi ro‘yxatdagi har nom birinchisida bormi? `array.includes` va `Set.has`.')"></p></div><button type="button" class="btn btn-pri btn-sm" :disabled="busy" @click="bench"><Icon name="play" :size="14" /> {{ busy ? 'O‘lchanyapti…' : 'O‘lchash' }}</button></div>
+    <table v-if="res.length" class="bo-r"><thead><tr><th>n</th><th>includes — O(n²)</th><th>Set — O(n)</th></tr></thead><tbody><tr v-for="r in res" :key="r.N"><td>{{ num(r.N) }}</td><td><i :style="{ width: r.t1 / maxT * 70 + '%' }" class="bad"></i>{{ ms(r.t1) }}</td><td><i :style="{ width: r.t2 / maxT * 70 + '%' }"></i>{{ ms(r.t2) }}</td></tr></tbody></table>
+    <p v-if="res.length === 3" class="wd-hint" v-html="fmt(`n **4 baravar** oshganda \`includes\` vaqti ~${Math.max(2, Math.round(res[2].t1 / Math.max(.1, res[1].t1)))} baravar o‘sdi, \`Set\` — ~${Math.max(1, Math.round(res[2].t2 / Math.max(.1, res[1].t2)))} baravar. Natija bir xil, farq — faqat usulda.`)"></p>
+  </WidgetFrame>
+</template>

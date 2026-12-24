@@ -1,0 +1,55 @@
+<script setup>
+// IEEE 754 double: 64 bit, aslida saqlangan qiymat, 0.1 + 0.2
+import { ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const raw = ref('0.1')
+const PRE = ['0.1', '0.5', '3', '0.3', '9007199254740993', '1e21', '-0']
+const dv = new DataView(new ArrayBuffer(8))
+const val = computed(() => { const s = raw.value.replace(/\s/g, '').replace(',', '.'); return s === '' || !/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? NaN : Number(s) })
+const toBits = x => { dv.setFloat64(0, x); return dv.getBigUint64(0).toString(2).padStart(64, '0') }
+const bits = computed(() => toBits(val.value))
+// aniq o‘nlik qiymat: BigInt bilan, yaxlitlashsiz
+function exact(x) {
+  if (!Number.isFinite(x)) return String(x)
+  dv.setFloat64(0, x); const b = dv.getBigUint64(0), neg = b >> 63n, e = Number((b >> 52n) & 0x7ffn), f = b & 0xfffffffffffffn
+  let m = e ? f | (1n << 52n) : f, p = (e || 1) - 1075
+  if (m === 0n) return neg ? '-0' : '0'
+  while (m % 2n === 0n && p < 0) { m /= 2n; p++ }
+  let s
+  if (p >= 0) s = (m << BigInt(p)).toString()
+  else { const d = m * 5n ** BigInt(-p), t = d.toString().padStart(-p + 1, '0'); s = t.slice(0, p) + '.' + t.slice(p) }
+  return (neg ? '-' : '') + s
+}
+function flip(i) { const b = bits.value.split(''); b[i] = b[i] === '1' ? '0' : '1'; dv.setBigUint64(0, BigInt('0b' + b.join(''))); const x = dv.getFloat64(0); raw.value = Object.is(x, -0) ? '-0' : Number.isFinite(x) ? String(x) : raw.value; emit('finish') }
+const E = computed(() => parseInt(bits.value.slice(1, 12), 2))
+const ulp = computed(() => { const x = Math.abs(val.value); if (!Number.isFinite(x)) return null; dv.setFloat64(0, x); dv.setBigUint64(0, dv.getBigUint64(0) + 1n); return dv.getFloat64(0) - x })
+const same = computed(() => { const s = raw.value.trim().replace(',', '.').replace(/^\+/, ''); if (/e/i.test(s)) return exact(val.value) === exact(Number(s)) && Number.isInteger(val.value); const norm = t => t.replace(/^(-?)0+(?=\d)/, '$1').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace(/^(-?)\./, '$10.'); return norm(s) === norm(exact(val.value)) })
+const say = computed(() => {
+  if (Number.isNaN(val.value)) return 'Son yozing: `0.1`, `19.99`, `1e21`.'
+  if (Object.is(val.value, -0)) return 'Manfiy nol ham bor: `-0 === 0` — `true`, lekin `Object.is(-0, 0)` — `false`.'
+  if (Math.abs(val.value) > Number.MAX_SAFE_INTEGER) return `Bu yerda qo‘shni sonlar orasi **${ulp.value}**. Bazadan kelgan 64-bitli ID’lar shu yerda buziladi: ularni matn yoki \`BigInt\` qilib o‘tkazing.`
+  return same.value ? 'Bu son **aniq** saqlanadi: u ikkining darajalari yig‘indisi.' : 'Bu son ikkilik sanoqda **cheksiz kasr** (xuddi 1/3 o‘nlikda cheksiz bo‘lgani kabi). Kompyuter eng yaqin qiymatni saqlaydi va farq hisob-kitobda yig‘iladi.'
+})
+watch(raw, () => emit('finish'))
+</script>
+<template>
+  <WidgetFrame title="Son kompyuterda: 64 bitlik float" intro="JavaScript’dagi har `number` — shu 64 bit. Son yozing yoki **bitni bosib** o‘zgartiring." note="Pul uchun qoida: eng kichik birlikda (tiyin, sent) butun son yoki bazada `numeric`. `float` va `double` faqat o‘lchovlar uchun.">
+    <div class="cd-p"><button v-for="x in PRE" :key="x" type="button" class="btn btn-soft btn-sm" @click="raw = x"><span class="mono">{{ x }}</span></button></div>
+    <input v-model="raw" class="by-in" type="text" inputmode="decimal" maxlength="28" spellcheck="false" aria-label="Son" />
+    <div class="fl-b" role="group" aria-label="64 bit">
+      <button v-for="(b, i) in bits" :key="i" type="button" :class="[i === 0 ? 's' : i < 12 ? 'e' : 'f', { on: b === '1' }]" :aria-label="`${i}-bit: ${b}`" @click="flip(i)">{{ b }}</button>
+    </div>
+    <div class="cd-lg"><span><i class="fl-s"></i>ishora — 1 bit</span><span><i class="fl-e"></i>daraja — 11 bit ({{ E }} − 1023 = {{ E - 1023 }})</span><span><i class="fl-f"></i>kasr — 52 bit</span></div>
+    <div class="fl-x"><span>Aslida saqlangan qiymat</span><code :class="same ? 'ok' : 'no'">{{ exact(val) }}</code></div>
+    <p class="wd-say" v-html="fmt(say)"></p>
+    <table class="fl-t"><tbody>
+      <tr><th>0.1</th><td>{{ exact(0.1) }}</td></tr>
+      <tr><th>+ 0.2</th><td>{{ exact(0.2) }}</td></tr>
+      <tr class="sum"><th>= yig‘indi</th><td>{{ exact(0.1 + 0.2) }}</td></tr>
+      <tr><th>0.3</th><td>{{ exact(0.3) }}</td></tr>
+    </tbody></table>
+    <p class="wd-hint" v-html="fmt('Oxirgi ikki qator har xil — shuning uchun `0.1 + 0.2 === 0.3` → `false`.')"></p>
+  </WidgetFrame>
+</template>

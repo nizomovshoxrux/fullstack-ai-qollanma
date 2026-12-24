@@ -14,6 +14,10 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --shadow: 0 1px 2px light-dark(rgb(15 27 45 / .06), rgb(0 0 0 / .3)), 0 8px 24px -12px light-dark(rgb(15 27 45 / .18), rgb(0 0 0 / .5));
   --lh: 21.6px;
+  --v0: light-dark(#57534e, #cdc5bb);
+  --v0-bg: light-dark(#f5f3f0, #221f1c);
+  --v6: light-dark(#a21caf, #ee93f5);
+  --v6-bg: light-dark(#fbf0fc, #2c1331);
   --v1: light-dark(#1d4ed8, #6f9bff);
   --v1-bg: var(--blue-bg);
   --v2: light-dark(#15803d, #4fd17f);
@@ -305,8 +309,8 @@ a.nw-st:hover .nw-dot, a.nw-st:focus-visible .nw-dot { stroke-width: 4.5; }
 .vv-f { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; }
 .vv-f span { display: inline-flex; align-items: center; gap: 6px; }
 .vv-f .ic { color: var(--vc); }
-.vv-pg .bar { background: color-mix(in srgb, var(--vc) 24%, var(--bg)); height: 8px; }
-.vv-pg .bar i { background: var(--vc); }
+.vv-pg.chv-pg .bar { background: color-mix(in srgb, var(--vc) 24%, var(--bg)); height: 8px; }
+.vv-pg.chv-pg .bar i { background: var(--vc); }
 .vv-cta { margin-top: 20px; }
 .vv-body { max-width: 1240px; margin: 0 auto; padding: 24px max(28px, env(safe-area-inset-right)) 0 28px; display: grid; gap: 22px; }
 .vv-plan { display: flex; gap: 16px; align-items: flex-start; }
@@ -490,6 +494,8 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
 .wk-pg.pg-error { color: var(--coral); background: var(--coral-bg); }
 @keyframes pulse { 50% { opacity: .15; } }
 .con-hint { display: block; margin-top: 2px; font: 12.5px/1.45 var(--sans); color: var(--ink); opacity: .85; }
+.con-sh .con-t { white-space: pre-wrap; } .con-sh b { display: block; font-weight: 700; color: var(--ink); } .con-sh b i { font-style: normal; color: var(--v2); } .con-sh .k-e { color: var(--coral); }
+.prev-html { margin-bottom: 10px; } .prev-html .run-frame { max-width: 100%; }
 .con-ln { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 6px; background: var(--line2); color: var(--muted); font: 600 11px/18px var(--sans); }
 /* SQL natija jadvali */
 .con-tbl { padding: 6px 14px 8px; border-bottom: 1px solid var(--line2); animation: rowIn .22s var(--ease); }
@@ -826,3 +832,5 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
 .lb-x { color: var(--amber); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lb-x b { color: var(--ink); font-size: 15px; }
 @media (max-width: 560px) { .lb-s { display: none; } .lb-list li { grid-template-columns: 36px minmax(0, 1fr) auto; } .lb-h h1 { font-size: 28px; } }
+.wk-help summary svg { flex: none; }
+.wk-help summary code { white-space: nowrap; }

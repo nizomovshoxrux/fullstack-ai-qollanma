@@ -1,0 +1,74 @@
+<script setup>
+// Kaskad: to‘rt bosqichli saralash — muhimlik, qatlam, aniqlik (specificity), tartib
+import { ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const C = { gray: ['kulrang', '#64748b'], blue: ['ko‘k', '#2563eb'], green: ['yashil', '#15803d'], orange: ['to‘q sariq', '#c2410c'], pink: ['pushti', '#be185d'] }
+const START = () => [
+  { id: 1, s: 'button', c: 'gray', on: true, imp: false, l: '' },
+  { id: 2, s: '.btn', c: 'blue', on: true, imp: false, l: '' },
+  { id: 3, s: '.btn.primary', c: 'green', on: true, imp: false, l: '' },
+  { id: 4, s: '#buy', c: 'orange', on: false, imp: false, l: '' },
+  { id: 5, s: '', c: 'pink', on: false, imp: false, l: '', inline: true },
+]
+const rules = ref(START())
+const LAY = [['', 'qatlamsiz'], ['base', 'base'], ['ui', 'ui']] // @layer base, ui;
+// selektor aniqligi: (id, class, teg)
+function spec(sel) {
+  let s = sel.trim(), r = [0, 0, 0]; const add = x => { r = r.map((v, i) => v + x[i]) }, best = l => l.map(spec).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).pop() || [0, 0, 0]
+  const split = t => { const o = []; let d = 0, c = ''; for (const ch of t) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c); c = '' } else c += ch } o.push(c); return o }
+  for (let g = 0; g < 20; g++) { // funksional psevdoklasslar
+    const m = /:(is|not|has|where|nth-child|nth-last-child)\(/.exec(s); if (!m) break
+    let i = m.index + m[0].length, d = 1; while (i < s.length && d) { if (s[i] === '(') d++; if (s[i] === ')') d--; i++ }
+    const inner = s.slice(m.index + m[0].length, i - 1); if (m[1].startsWith('nth')) add([0, 1, 0]); else if (m[1] !== 'where') add(best(split(inner)))
+    s = s.slice(0, m.index) + s.slice(i)
+  }
+  s = s.replace(/::[\w-]+(\([^)]*\))?/g, () => (add([0, 0, 1]), '')).replace(/#[\w-]+/g, () => (add([1, 0, 0]), '')).replace(/\.[\w-]+|\[[^\]]*\]|:[\w-]+(\([^)]*\))?/g, () => (add([0, 1, 0]), ''))
+  s.replace(/[a-zA-Z][\w-]*/g, () => (add([0, 0, 1]), '')); return r
+}
+const LI = { '': 2, base: 0, ui: 1 }
+const live = computed(() => rules.value.map((r, i) => ({ ...r, i, sp: r.inline ? null : spec(r.s) })).filter(r => r.on))
+const steps = computed(() => {
+  let l = live.value; const out = []
+  if (!l.length) return out
+  const cut = (name, keep, why) => { const n = l.filter(keep); if (n.length < l.length) out.push({ name, why, left: n.map(x => x.id), out: l.filter(x => !n.includes(x)).map(x => x.id) }); l = n }
+  if (l.some(x => x.imp)) cut('1. Muhimlik', x => x.imp, '`!important` li qoidalar qoldi')
+  if (l.some(x => x.inline)) cut('2. style atributi', x => x.inline, 'elementning o‘ziga yozilgan uslub har qanday selektordan kuchli')
+  const imp = l[0].imp, rank = x => (imp ? -1 : 1) * LI[x.l], top = Math.max(...l.map(rank))
+  cut('2. Qatlam', x => rank(x) === top, imp ? '`!important` da tartib **teskari**: birinchi e’lon qilingan qatlam yutadi' : top === 2 ? 'qatlamsiz uslub har qanday `@layer` dan kuchli' : 'keyin e’lon qilingan qatlam yutadi')
+  if (l[0].sp) { const m = l.map(x => x.sp).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0]; cut('3. Aniqlik', x => x.sp.join() === m.join(), `eng aniq selektor: (${m.join(', ')})`) }
+  const lastI = Math.max(...l.map(x => x.i)); cut('4. Tartib', x => x.i === lastI, 'aniqlik teng — pastda yozilgani yutadi')
+  return out
+})
+const win = computed(() => { const s = steps.value, id = s.length ? s[s.length - 1].left[0] : live.value[0]?.id; return rules.value.find(r => r.id === id) || null })
+const move = (i, d) => { const j = i + d; if (j < 0 || j > 3) return; const a = rules.value.slice(); [a[i], a[j]] = [a[j], a[i]]; rules.value = a }
+const my = ref('nav ul li a:hover'), mySp = computed(() => spec(my.value))
+watch(rules, () => emit('finish'), { deep: true })
+const lost = id => steps.value.find(s => s.out.includes(id))
+</script>
+<template>
+  <WidgetFrame title="Kaskad: qaysi qoida yutadi" intro="Bitta tugmaga bir nechta qoida rang bermoqchi. Qoidalarni yoqing, joyini almashtiring, `!important` yoki qatlam qo‘shing va hakam qaysi bosqichda qaror qilganini kuzating." note="Amaliy qoida: `#id` va `!important` ni uslub uchun ishlatmang. Kuch kerak bo‘lsa — `@layer`, kuchsiz standart kerak bo‘lsa — `:where()`.">
+    <template #actions><button type="button" class="btn btn-sm" @click="rules = START()">Boshidan</button></template>
+    <div class="ks">
+      <ul class="ks-r">
+        <li v-for="(r, i) in rules" :key="r.id" :class="{ off: !r.on, win: win && win.id === r.id, lost: r.on && win && win.id !== r.id }">
+          <label class="wd-ch"><input v-model="r.on" type="checkbox" :aria-label="'Qoida ' + (r.s || 'style')" /></label>
+          <code class="ks-s">{{ r.inline ? '&lt;button style=&quot;…&quot;&gt;' : r.s }}<small v-if="!r.inline">({{ spec(r.s).join(', ') }})</small></code>
+          <span class="ks-c"><i :style="{ background: C[r.c][1] }"></i>{{ C[r.c][0] }}</span>
+          <span class="ks-o">
+            <button type="button" class="ks-b" :class="{ on: r.imp }" :disabled="!r.on" @click="r.imp = !r.imp">!important</button>
+            <select v-if="!r.inline" v-model="r.l" :disabled="!r.on" aria-label="Qatlam"><option v-for="l in LAY" :key="l[0]" :value="l[0]">{{ l[0] ? '@layer ' + l[0] : l[1] }}</option></select>
+            <template v-if="!r.inline"><button type="button" class="ks-m" :disabled="i === 0" aria-label="Yuqoriga" @click="move(i, -1)">↑</button><button type="button" class="ks-m" :disabled="i === 3" aria-label="Pastga" @click="move(i, 1)">↓</button></template>
+          </span>
+          <em v-if="r.on && lost(r.id)">{{ lost(r.id).name.slice(3) }}da chiqib ketdi</em><em v-else-if="win && win.id === r.id" class="w"><Icon name="check" :size="13" /> yutdi</em>
+        </li>
+      </ul>
+      <div class="ks-v"><span class="ks-btn" :style="{ background: win ? C[win.c][1] : 'transparent', color: win ? '#fff' : 'var(--ink)' }">Sotib olish</span><code>&lt;button id="buy"<br />&nbsp;class="btn primary"&gt;</code></div>
+    </div>
+    <ol class="ks-st"><li v-for="s in steps" :key="s.name"><b>{{ s.name }}</b> <span v-html="fmt(s.why)"></span> <i>−{{ s.out.length }}</i></li><li v-if="!steps.length"><span>{{ live.length ? 'Raqib yo‘q — yagona qoida ishlaydi.' : 'Birorta qoida yoqilmagan: tugma brauzer standartida.' }}</span></li></ol>
+    <div class="cd-in ks-my"><label style="flex: 1 1 260px">O‘z selektoringizni sinang<input v-model="my" type="text" spellcheck="false" /></label>
+      <span class="ks-sp"><b>{{ mySp[0] }}</b><small>#id</small></span><span class="ks-sp"><b>{{ mySp[1] }}</b><small>.class, [atr], :holat</small></span><span class="ks-sp"><b>{{ mySp[2] }}</b><small>teg, ::element</small></span></div>
+  </WidgetFrame>
+</template>

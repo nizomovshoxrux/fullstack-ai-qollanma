@@ -118,7 +118,7 @@ export const isDone = id => !!(P.ex[id] && P.ex[id].s === 'done')
 export const doneIds = computed(() => Object.keys(P.ex).filter(isDone))
 export const doneCount = computed(() => doneIds.value.length)
 export const readCount = computed(() => Object.keys(P.read).length)
-export const isRead = ch => !!P.read[readKey(ch.vol || 1, ch.num)]
+export const isRead = ch => !!P.read[readKey(ch.vol ?? 1, ch.num)]
 
 export function chapterProgress(ch) {
   const ids = ch.exercises
@@ -148,8 +148,8 @@ export const lastVisit = reactive(readLast())
 function readLast() {
   try {
     const d = JSON.parse(localStorage.getItem('fq-last') || 'null') || {}
-    return { vol: d.vol || 1, ch: d.ch ?? null, sec: d.sec || null }
-  } catch { return { vol: 1, ch: null, sec: null } }
+    return { vol: d.vol ?? (d.ch == null ? 0 : 1), ch: d.ch ?? null, sec: d.sec || null }
+  } catch { return { vol: 0, ch: null, sec: null } }
 }
 export function rememberVisit(vol, ch, sec) {
   lastVisit.vol = vol

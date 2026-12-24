@@ -46,13 +46,13 @@ function onKey(e) {
 onMounted(() => { window.addEventListener('keydown', onKey); VOLUMES.forEach(v => v.file && loadVolume(v.n)) })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 // #takror-t3-5 — bitta bob kartalari
-watch(() => [route.name, route.vol, route.ch, cards.value.size > 0 && chapterCards(route.vol || 1, route.ch).length], ([n, v, c, k]) => {
+watch(() => [route.name, route.vol, route.ch, cards.value.size > 0 && chapterCards(route.vol ?? 1, route.ch).length], ([n, v, c, k]) => {
   if (n === 'review' && c != null && k && s.key !== v + ':' + c) startChapter(v, c)
 }, { immediate: true })
 
 const max = computed(() => Math.max(1, ...forecast.value.map(f => f.n)))
 const DAYS = ['yak', 'du', 'se', 'chor', 'pay', 'ju', 'sha']
-const chapters = computed(() => loadedVols.value.filter(v => !pref.vol || v === pref.vol).map(v => ({
+const chapters = computed(() => loadedVols.value.filter(v => pref.vol == null || v === pref.vol).map(v => ({
   v: volByN(v),
   list: volChapters(v).map(c => {
     const ids = c.blocks.filter(b => b.t === 'q').flatMap(b => b.items).filter(i => i.a).map(i => i.id)
@@ -127,7 +127,7 @@ const chHref = c => chHash(c.vol, c.ch, 'nazorat')
               <select :value="pref.perDay" @change="setPref('perDay', Number($event.target.value))"><option v-for="n in [0, 5, 10, 20, 40]" :key="n" :value="n">{{ n }}</option></select>
             </label>
             <label>Tom
-              <select :value="pref.vol" @change="setPref('vol', Number($event.target.value))"><option :value="0">Hammasi</option><option v-for="v in VOLUMES" :key="v.n" :value="v.n">{{ v.n }}. {{ v.title }}</option></select>
+              <select :value="pref.vol ?? ''" @change="setPref('vol', $event.target.value === '' ? null : Number($event.target.value))"><option value="">Hammasi</option><option v-for="v in VOLUMES" :key="v.n" :value="v.n">{{ v.n }}. {{ v.title }}</option></select>
             </label>
           </div>
         </div>

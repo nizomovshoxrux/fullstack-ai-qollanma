@@ -10,7 +10,7 @@ import { SPECS } from '../runner/exercise.js'
 import { vdata, loadVolume, chapterOf, volChapters, chapterProgress, zoneOf, markRead, rememberVisit, P, READ_XP } from '../lib/store.js'
 
 const num = route.ch
-const vol = route.vol || 1
+const vol = route.vol ?? 1
 const V = volByN(vol)
 loadVolume(vol)
 const data = computed(() => vdata[vol])
