@@ -501,14 +501,23 @@ Har deploy’dan keyin foydalanuvchilar ba’zan bir xil taklifni ikki marta ola
 
 ::: q
 1. Qaysi ishlar so‘rov ichida, qaysilari navbatda bajariladi va nega?
+   = So‘rov ichida — foydalanuvchi natijasini **hozir** kutadigan va tez ishlar: tekshirish, bazaga yozish. Navbatda — sekin, tashqi servisga bog‘liq yoki qayta urinish talab qiladigan ishlar: email, hisobot, rasm, webhook, AI. API vazifani yozib `202` qaytaradi, email provayderi ishlamay qolsa ham foydalanuvchi xato ko‘rmaydi.
 2. At-least-once yetkazish nimani anglatadi va handler’ga qanday talab qo‘yadi?
+   = Har vazifa **kamida bir marta** yetkaziladi: worker ishni bajarib, tasdiqlashga ulgurmasdan yiqilsa, vazifa qaytadan beriladi. Demak handler ikki marta bajarilsa ham natija bir xil bo‘lishi kerak: “holatni o‘rnatish” (`status = 'sent'`), bajarilganini tekshirish, `ON CONFLICT DO NOTHING`, tashqi API’ga idempotency key.
 3. BullMQ (Redis), BullMQ PostgreSQL backend’i va pg-boss’ni solishtiring.
+   = **BullMQ + Redis** — eng tez va imkoniyatlari ko‘p; Redis kerak va baza bilan bitta tranzaksiyada emas. **BullMQ + PostgreSQL** (6-versiya) — o‘sha API, Redis’siz; keyin Redis’ga oson o‘tiladi. **pg-boss** — PostgreSQL’da, vazifani **o‘z tranzaksiyangizda** qo‘shish mumkin, ya’ni outbox kerak emas; o‘tkazuvchanligi pastroq. TaskFlow’da Redis baribir bor — BullMQ.
 4. `jobId` va `deduplication` farqi.
+   = `jobId` — shu ID’li vazifa navbatda **saqlanib turgan** ekan (tugagani ham, `removeOnComplete` o‘chirmaguncha) yangisi qo‘shilmaydi. `deduplication` — faqat oldingisi tugaguncha yoki berilgan `ttl` davomida. Birinchisi “bu hodisa uchun hech qachon ikkinchi marta”, ikkinchisi “bir necha soniyadagi takrorlarni bittaga yig‘”.
 5. Exponential backoff va jitter nima uchun; qaysi xatolar qayta urilmaydi?
+   = Har urinishdan keyin kutish ikki baravar uzayadi — tiklanayotgan servisga nafas beriladi. Jitter — tasodifiy qism: bir vaqtda yiqilgan mingta vazifa bir vaqtda qaytmasin. Qayta urilmaydi: doimiy xatolar — `400`, `404`, noto‘g‘ri email, validatsiya; ular `UnrecoverableError` bilan darhol “failed” bo‘ladi. [Ko‘ring](#lab-retry)
 6. Dual write muammosi va transactional outbox; pg-boss bu muammoni qanday hal qiladi?
+   = Bazaga yozish va navbatga qo‘shish — ikki tizim: orada yiqilsa yo hodisa yo‘qoladi, yo mavjud bo‘lmagan yozuv haqida xabar ketadi. **Outbox** hodisani o‘sha tranzaksiyada jadvalga yozadi, relay keyin navbatga ko‘chiradi. pg-boss’da navbatning o‘zi PostgreSQL jadvalida: `send` ni sizning tranzaksiyangiz ichida chaqirib, ikkalasini birga `COMMIT` qilasiz. [Simulyatsiya](#lab-outbox)
 7. `processed_messages` jadvali qanday ishlaydi va nega bitta tranzaksiyada?
+   = Xabar ID’si `PRIMARY KEY` bo‘lgan jadval. Handler `INSERT … ON CONFLICT DO NOTHING` qiladi: qator qo‘shilmasa — xabar avval ishlangan, chiqib ketadi. U biznes o‘zgarishi bilan **bitta tranzaksiyada** bo‘lishi shart: alohida yozilsa, “belgilandi, lekin ish bajarilmadi” yoki aksincha holat qoladi.
 8. Graceful shutdown va stalled vazifalar.
+   = `SIGTERM` kelganda `worker.close()` yangi vazifa olishni to‘xtatib, joriylarini tugatadi; konteynerning to‘xtash muddati eng uzun vazifadan katta bo‘lsin. Worker to‘satdan yiqilsa yoki event loop to‘silib qulfni yangilay olmasa, vazifa **stalled** deb hisoblanib boshqa worker’ga beriladi — ya’ni ikki marta bajarilishi mumkin; idempotentlik shuning uchun ham kerak.
 9. Nega `@Cron()` ko‘p replikada xavfli va job scheduler buni qanday hal qiladi?
+   = `@Cron()` har nusxada ishlaydi: API 3 replikada bo‘lsa, tungi hisobot 3 marta yuboriladi. Job scheduler (`upsertJobScheduler`) jadvalni navbatning o‘zida saqlaydi: belgilangan vaqtda **bitta** vazifa paydo bo‘ladi va uni bitta worker oladi. Muqobili — Redis yoki advisory qulf bilan himoyalangan cron.
 :::
 
 ::: src

@@ -1,6 +1,6 @@
 # Full-stack + AI qo‘llanma
 
-O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya) va **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
+O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya), javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
 
 | Tom | Mavzu | Holat |
 |---|---|---|
@@ -50,6 +50,7 @@ app/              Vue 3 ilova (Vite)
                     Dockerfile/YAML/nginx/Markdown/JSON tahlilchisi (conf-tools.js), o‘quv Claude API (anthropic-mock.js),
                     o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js)
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
+  src/review/       nazorat savollari va takrorlash (jadval — src/lib/srs.js)
   src/sim/          simulyatsiyalar: registry.js (ro‘yxat), scenes/ (oqim va kod ijrosi ssenariylari), widgets/ (sozlanadigan),
                     FlowSim, TraceSim pleyerlari; tekshirish — node app/sim-check.mjs
 api/              NestJS 12 API (ESM, TypeScript 6)
@@ -127,6 +128,8 @@ pip install -r requirements.txt
 python content/export_app.py   # → app/public/content*.json, api/src/progress/catalog.json
 python app/specs2json.py       # → app/src/runner/specs.json
 ```
+
+Nazorat savollari `::: q` blokida: har savol ostida javobi bo‘ladi (`1. Savol?`, keyingi qatorda `   = Javob`). Javobsiz savol bo‘lsa eksport to‘xtaydi. Ilovada ular bob oxirida ochiladi va **Takrorlash** bo‘limida (1, 3, 7, 16, 35… kun) qayta chiqadi.
 
 Bobga simulyatsiya qo‘shish: ssenariyni `app/src/sim/scenes/` ga yozing, `registry.js` ga qo‘shing va Markdown’da `::: sim <id> | izoh` + `:::` qo‘ying.
 

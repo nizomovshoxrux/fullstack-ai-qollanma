@@ -23,6 +23,8 @@ lead: AI muhandisligida bir yil — boshqa sohalardagi besh yilga teng. 2025-noy
 
 | Model | ID | Chiqdi | Narx, $/MTok (kirish / chiqish) | Ishdan chiqarish — kamida |
 |---|---|---|---|---|
+| Opus 5.6 | `claude-opus-5-6` | 2026-12-21 | 4 / 20 | 2027-12-21 |
+| Sonnet 5.6 | `claude-sonnet-5-6` | 2026-12-21 | 2 / 10 | 2027-12-21 |
 | Fable 5.2 | `claude-fable-5-2` | 2026-11-09 | 8 / 40 | 2027-11-09 |
 | Haiku 5.5 | `claude-haiku-5-5` | 2026-10-07 | 0.10 / 0.50 (≤100K) | 2027-10-07 |
 | Sonnet 5.5 | `claude-sonnet-5-5` | 2026-09-28 | 2 / 10 | 2027-09-28 |
@@ -58,6 +60,7 @@ lead: AI muhandisligida bir yil — boshqa sohalardagi besh yilga teng. 2025-noy
 | 2026-10-21 | **API `2026-10-21`**, yangi SDK major versiyalari (TS 1.0.0, Python 2.0.0, Go 2.0.0, Java 3.0.0…), Apache 2.0 | `temperature`, `top_p`, `top_k` → `400` |
 | 2026-10-28 | So‘rov hajmi limiti 32 → 128 MB | Katta PDF va rasmlar |
 | 2026-11-09 | **Fable 5.2** ($8 / $40), fast mode ($16 / $80) | — |
+| 2026-12-21 | **Opus 5.6 va Sonnet 5.6** — narx 5.5 dagidek, bilim muddati 2026-oktyabr | Sonnet’da standart effort `high` → `medium`; `between_tools` yo‘q; yangi `stop_reason: 'schema_enforcement_failed'`; Opus 5.6 uchun 30 kunlik ma’lumot saqlash talabi |
 
 ::: api anthropic-version: 2026-10-21 ¦ HTTP sarlavha · SDK
 API xatti-harakati **versiya sarlavhasi** bilan belgilanadi. SDK o‘z versiyasiga mos sarlavhani o‘zi yuboradi: TypeScript SDK 1.x — `2026-10-21`. SDK’ni major versiyaga yangilash — API versiyasini ham almashtirish demak.
@@ -65,7 +68,7 @@ API xatti-harakati **versiya sarlavhasi** bilan belgilanadi. SDK o‘z versiyasi
 ```ts
 // package.json: "@anthropic-ai/sdk": "^1.0.0"  → har so‘rovda anthropic-version: 2026-10-21
 const client = new Anthropic()
-await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, temperature: 0.2, messages })
+await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, temperature: 0.2, messages })
 // → 400: temperature: This parameter is not supported in API version 2026-10-21. Remove it from the request.
 ```
 
@@ -96,7 +99,7 @@ Embedding modelini almashtirish — **butun indeksni qayta hisoblash** demak: `v
 
 - **OWASP Top 10 for LLM Applications 2026** (avgust): Excessive Agency — 3-o‘rin, Unbounded Consumption — 6-o‘rin, System Prompt Leakage → Hidden Context Exposure; prompt injection ko‘p modalli hujumlarni ham qamraydi (11-bob).
 - **MCP 2026-07-28** xavfsizlik amaliyotlari: token passthrough taqiqi, auditoriya tekshiruvi, Client ID Metadata Documents (9-bob).
-- **Claude**: `stop_details` bilan rad etish toifalari; Fable 5.1 dan boshlab generatsiya qilingan matnda Anthropic **watermark**i (noyabrda eski modellarga ham kengaydi); Fable modellari uchun 30 kunlik saqlash talabi.
+- **Claude**: `stop_details` bilan rad etish toifalari; Fable 5.1 dan boshlab generatsiya qilingan matnda Anthropic **watermark**i (noyabrda eski modellarga ham kengaydi); Fable modellari va Opus 5.6 uchun 30 kunlik saqlash talabi; 5.6 modellarida `cryptanalysis` rad etish toifasi.
 
 ## Eski kodni yangilash: migratsiya ro‘yxati
 
@@ -104,11 +107,11 @@ Embedding modelini almashtirish — **butun indeksni qayta hisoblash** demak: `v
 |---|---|---|
 | `temperature`, `top_p`, `top_k` | Olib tashlang; xilma-xillik — prompt yoki bir necha variant so‘rash orqali | API `2026-10-21` da `400` |
 | `thinking: { type: 'enabled', budget_tokens }` | `{ type: 'adaptive' }` + `output_config.effort` | Claude 5 oilasida `400` |
-| `thinking: { type: 'disabled' }` | Olib tashlang, `effort: 'low'` | Fable, Opus 5.5, Sonnet 5.5 da `400` |
+| `thinking: { type: 'disabled' }` | Olib tashlang, `effort: 'low'` | Fable, Opus 5.5+, Sonnet 5.5+ da `400` |
 | Oxirgi `assistant` xabari (prefill) | Structured output yoki aniq yo‘riqnoma | 4.6 dan beri `400` |
 | `output_format` (beta sarlavha bilan) | `output_config.format` | GA, 2026-01-29 |
-| `tool_choice: { type: 'any' \| 'tool' }` | `auto` + strict tools yoki structured output | Fable 5.x, Opus 5.5, Sonnet 5.5 da `400` |
-| `claude-sonnet-4-5-20250929` va boshqa eski ID’lar | `claude-sonnet-5-5` va h.k. | Ishdan chiqqan model — xato |
+| `tool_choice: { type: 'any' \| 'tool' }` | `auto` + strict tools yoki structured output | Fable 5.x, Opus 5.5+, Sonnet 5.5+ da `400` |
+| `claude-sonnet-4-5-20250929` va boshqa eski ID’lar | `claude-sonnet-5-6` va h.k. | Ishdan chiqqan model — xato |
 | Qo‘lda kesh nuqtalari hamma joyda | Yuqori darajadagi `cache_control` + kerakli joyda nuqta | Soddaroq, siljiydigan kesh |
 | `@modelcontextprotocol/sdk` (v1) | `@modelcontextprotocol/server` / `client` (v2) | v2 — joriy |
 | MCP HTTP+SSE transporti | Streamable HTTP | Eskirgan |
@@ -143,7 +146,7 @@ Migratsiya tartibi: 1) mock testlar yashil; 2) yangi model/SDK bilan **eval** (1
 |---|---|
 | **Eng so‘nggi modelga darhol o‘tish** | Prototip, ichki vositalar; eval to‘plami tayyor bo‘lsa |
 | **Bir avlod orqada yurish** | Regulyatsiya, katta eval xarajati; lekin deprecation sanalarini nazorat qiling |
-| **Model “snapshot”ini qotirish** | Claude 5 oilasida ID’lar o‘zi qat’iy (`claude-opus-5-5`) — alias’lar bilan ehtiyot bo‘ling |
+| **Model “snapshot”ini qotirish** | Claude 5 oilasida ID’lar o‘zi qat’iy (`claude-opus-5-6`) — alias’lar bilan ehtiyot bo‘ling |
 | **Bir nechta provayder** | Mavjudlik va narx raqobati uchun; har funksiya eval bilan (12-bob) |
 
 ## Tipik xatolar
@@ -164,11 +167,11 @@ Migratsiya tartibi: 1) mock testlar yashil; 2) yangi model/SDK bilan **eval** (1
 - **Ishdan chiqqan modelga “eng yaqin” noma’lum provayderga o‘tish** — ma’lumotlar qayerga ketishini tekshirmasdan qilinmaydi.
 - **Yangi model — yangi xavfsizlik bahosi**: rad etish xatti-harakati, prompt injection’ga chidamlilik, asbob chaqirish uslubi o‘zgaradi; 11-bobdagi red-team to‘plamini qayta ishga tushiring.
 - **SDK yangilanishlari** — ta’minot zanjiri: lockfile, imzolangan paketlar, `npm audit`, Renovate’da kutish muddati.
-- **Ma’lumot saqlash talablari** model bo‘yicha farq qiladi (masalan, Fable uchun 30 kun) — maxfiy ma’lumotli funksiyalar uchun tekshiring.
+- **Ma’lumot saqlash talablari** model bo‘yicha farq qiladi (masalan, Fable va Opus 5.6 uchun 30 kun) — maxfiy ma’lumotli funksiyalar uchun tekshiring.
 
 ::: new 2026-dekabr holatiga eng muhim beshta o‘zgarish
 - **API `2026-10-21`** va SDK 1.0: sampling parametrlari yo‘q, adaptive thinking + effort — standart.
-- **Claude 5.5 avlodi**: Opus 5.5 ($4 / $20), Sonnet 5.5, Haiku 5.5; Fable 5.2 — eng kuchli ommaviy model.
+- **Opus 5.6 va Sonnet 5.6** (21-dekabr) — narx 5.5 dagidek ($4 / $20 va $2 / $10); Haiku 5.5 va Fable 5.2 — oilaning arzon va eng kuchli chekkalari.
 - **Structured outputs va strict tools** — majburiy `tool_choice` o‘rnini egalladi.
 - **MCP 2026-07-28** — holatsiz protokol va TypeScript SDK v2.
 - **OWASP LLM Top 10 2026** — agentlar xavfi (Excessive Agency) yuqoriga ko‘tarildi.
@@ -254,13 +257,21 @@ Bu funksiya CI’da yoki kunlik cron’da ishlaydi: `retired` — build qizil, `
 
 ::: q
 1. Claude 5 oilasida qaysi modellar bor va qaysi biri qaysi ish uchun?
+   = **Fable 5.2** — eng qiyin va uzoq davom etadigan agentik ishlar. **Opus 5.6** (2026-yil 21-dekabr) — ko‘p murakkab ishlar uchun standart tanlov. **Sonnet 5.6** — kundalik kod, chat, agentlar. **Haiku 5.5** — ommaviy va tez: tasniflash, ajratish. Mythos 5.2 — Fable imkoniyatlari bilan, faqat tekshirilgan tashkilotlar uchun.
 2. API `2026-10-21` versiyasi nimani o‘zgartirdi va u kodga qanday yetib keladi?
+   = `temperature`, `top_p` va `top_k` olib tashlandi — yuborilsa `400`. Versiya `anthropic-version` sarlavhasida, uni **SDK o‘zi** qo‘yadi: TypeScript SDK 1.x — `2026-10-21`. Ya’ni SDK’ni major versiyaga ko‘tarish API xatti-harakatini ham o‘zgartiradi: avval changelog, keyin testlar.
 3. `budget_tokens` dan effort’ga o‘tish nima uchun kerak bo‘ldi?
+   = Qat’iy byudjetni to‘g‘ri tanlab bo‘lmasdi: oson savolda ortiqcha, qiyinida kam. Adaptive thinking’da model qancha kerakligini o‘zi hal qiladi va asboblar orasida ham o‘ylaydi, siz esa bitta tushunarli dastak — **effort** bilan sifat va narx nisbatini tanlaysiz. U matn va asbob chaqiruvlari soniga ham ta’sir qiladi.
 4. Model deprecation jarayoni qanday: e’lon, ishdan chiqarish, tavsiya etilgan almashtirish?
+   = Yangi model chiqqach eskisi “deprecated” deb e’lon qilinadi, unda **ishdan chiqarish sanasi** (odatda kamida bir necha oy keyin) va tavsiya etilgan almashtirish yoziladi. Sana kelganda so‘rovlar xato qaytaradi. Shuning uchun model ID’si bitta sozlamada turadi, deprecations sahifasi kalendarda, almashtirish esa eval va kichik foizda sinovdan keyin.
 5. MCP 2026-07-28 reviziyasidagi asosiy o‘zgarishlar qaysilar?
+   = Protokol **holatsiz** (sessiyasiz), `server/discover`, `subscriptions/listen`, ro‘yxatlarda kesh maslahatlari; Roots, Sampling, Logging va eski HTTP+SSE — eskirgan; mijozni dinamik ro‘yxatdan o‘tkazish o‘rniga Client ID Metadata Documents; uzoq vazifalar — rasmiy kengaytma.
 6. Embedding modelini almashtirishda nima qilish kerak?
+   = Butun indeksni qayta hisoblash: eski va yangi vektorlar bitta fazoda emas, aralashtirib bo‘lmaydi. Yangi model bilan parallel ustun va indeks quriladi, o‘z savollaringizda Recall@k solishtiriladi, keyin qidiruv bir marta o‘tkaziladi va eskisi o‘chiriladi. O‘lchami o‘zgarsa, sxema ham o‘zgaradi.
 7. Oqim parseri nega noma’lum hodisalarni o‘tkazib yuborishi kerak?
+   = API versiyasi o‘zgarmasdan ham yangi hodisa turlari, blok va delta turlari qo‘shilishi mumkin — bu “buzmaydigan” o‘zgarish hisoblanadi. Parser noma’lum turda xato otsa, ilova bir kuni o‘z-o‘zidan sinadi. Shuning uchun `switch` da `default` — e’tiborsiz qoldirish va (ixtiyoriy) logga yozish.
 8. Jamoada AI stack yangiliklarini kuzatish jarayonini qanday tashkil qilasiz?
+   = Bitta mas’ul, oyiga bir marta qisqa “AI stack review”: release notes, deprecations sahifasi, SDK changelog, MCP spetsifikatsiyasi. Har o‘zgarish: bizga ta’sir qiladimi → vazifa. Avtomatika: sozlamadagi model ID’larini ishdan chiqish sanalari bilan solishtirib alert berish, Renovate’da AI paketlari alohida guruh, CI’da eval.
 :::
 
 ::: src

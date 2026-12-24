@@ -326,11 +326,17 @@ Yo‘q: ortiqcha holat va qo‘shimcha render, bir lahza eski qiymat ko‘rinadi
 
 ::: q
 1. Vue va React o‘zgarishni qanday tarqatadi? “`setup` bir marta” va “render har safar” nimani anglatadi?
+   = Vue’da `setup` komponent yaratilganda **bir marta** ishlaydi, keyin o‘zgargan `ref` o‘zini o‘qigan joylarni o‘zi yangilaydi. React’da holat o‘zgarganda komponent funksiyasi **boshidan oxirigacha qayta** ishlaydi va natija oldingisi bilan solishtiriladi. Shuning uchun React’da funksiya ichidagi har o‘zgaruvchi har render’da yangidan yaratiladi, hook tartibi va `useMemo` muhim; Vue’da esa `.value` va reaktivlikni uzib qo‘ymaslik.
 2. React’da nega holatni immutable yangilash kerak?
+   = React o‘zgarishni **havola** bo‘yicha aniqlaydi: `items.push(x); setItems(items)` da massiv o‘sha-o‘sha, demak render bo‘lmaydi. `setItems([...items, x])` yangi havola beradi. Immutable yangilash eski holatni ham buzmaydi — “ortga qaytarish” va memoizatsiya ishonchli ishlaydi.
 3. Vue’dagi slot va emit React’da qanday ifodalanadi?
+   = Slot — `children` yoki JSX qaytaradigan prop: `<Card footer={<Actions />}>…</Card>`; scoped slot — funksiya prop: `renderItem={task => <Row task={task} />}`. Emit — funksiya prop: `onSelect={id => …}`. React’da alohida mexanizm yo‘q: hammasi prop.
 4. Server Components Nuxt’dagi SSR + hydration’dan nimasi bilan farq qiladi?
+   = Nuxt’da komponent serverda chiziladi, keyin brauzerda **hydration** qilinadi — uning kodi baribir yuklanadi. Server Component faqat serverda ishlaydi: brauzerga kodi emas, natijasi boradi, interaktiv qism `'use client'` bilan alohida belgilanadi. JS kamroq bo‘lishi mumkin, lekin server va mijoz chegarasini doim o‘ylab yozasiz. Nuxt’dagi yaqin o‘xshashi — server islands.
 5. Nuxt `routeRules` va Next.js Cache Components qaysi muammoni hal qiladi?
+   = Har sahifa yoki uning qismi uchun **qayerda va qachon** render qilish hamda qancha keshlashni alohida belgilash. Nuxt’da buni route darajasida `routeRules` qiladi (`prerender`, `swr`, `isr`, `ssr: false`), Next.js’da esa `'use cache'` va `cacheLife` bilan funksiya yoki komponent darajasida. Shunda bitta ilovada landing statik, kabinet esa dinamik bo‘ladi.
 6. Server Action nega ommaviy endpoint sifatida himoyalanishi kerak?
+   = `'use server'` funksiyasi build’da oddiy HTTP endpoint’ga aylanadi: uni formasiz ham, istalgan argument bilan chaqirish mumkin. Shuning uchun har Server Action ichida API’dagidek uch narsa shart: kim ekanini aniqlash, argumentlarni sxema bilan tekshirish, aynan shu resursga ruxsatni tekshirish.
 :::
 
 ::: src

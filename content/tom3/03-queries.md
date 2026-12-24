@@ -663,14 +663,25 @@ O‘chirish va qo‘shish bitta buyruq — bitta tranzaksiya: oraliqda xato bo�
 
 ::: q
 1. `EXISTS` va `IN` farqi; nega `NOT IN` xavfli?
+   = Ikkalasi ham “mos keladigani bormi” deb so‘raydi va planner ularni ko‘pincha bir xil bajaradi; `EXISTS` bir nechta ustunli shart uchun qulayroq. Farq inkorda: ichki natijada bitta `NULL` bo‘lsa ham `NOT IN` hech narsa qaytarmaydi. `NOT EXISTS` da bunday tuzoq yo‘q — inkorda doim shuni ishlating.
 2. CTE qachon “inline” qilinadi, `MATERIALIZED` nimani o‘zgartiradi? Ma’lumot o‘zgartiruvchi CTE nima beradi?
+   = PG 12+ da bir marta ishlatilgan oddiy CTE asosiy so‘rovga qo‘shib yuboriladi (inline) — tezlikda ichki so‘rovdan farqi yo‘q. `AS MATERIALIZED` uni bir marta hisoblab saqlaydi: og‘ir natija bir necha marta kerak bo‘lsa yoki planner noto‘g‘ri tanlasa. `WITH del AS (DELETE … RETURNING *) INSERT … SELECT * FROM del` — ma’lumotni o‘zgartirib, natijasini o‘sha so‘rovda ishlatish: arxivga ko‘chirish bitta atomar buyruqda.
 3. Rekursiv CTE qanday ishlaydi va aylanmadan qanday himoyalanasiz?
+   = Boshlang‘ich so‘rov natijasi ishchi jadvalga tushadi; rekursiv qism faqat **oxirgi** qo‘shilgan qatorlarga murojaat qilib yangisini topadi; yangi qator chiqmay qolsa — to‘xtaydi. Aylanma havola bo‘lsa cheksiz davom etadi: `CYCLE id SET is_cycle USING path`, yoki yo‘l massivini tekshirish, yoki chuqurlik chegarasi (`WHERE depth < 20`).
 4. Window funksiya va `GROUP BY` farqi; `rank` va `dense_rank` farqi; freym nima?
+   = `GROUP BY` qatorlarni bittaga yig‘adi, window funksiya esa har qatorni **saqlab**, yoniga guruh bo‘yicha hisobni qo‘shadi. Tenglikda `rank` keyingi o‘rinlarni o‘tkazib yuboradi (1, 1, 3), `dense_rank` — yo‘q (1, 1, 2). **Freym** — joriy qator uchun qaysi qatorlar hisobga olinishi; `ORDER BY` bo‘lsa standart freym boshidan joriy qatorgacha, shuning uchun `last_value` ko‘pincha kutilmagan natija beradi.
 5. “Har guruhdan top-N” ning uch usuli va har birining afzalligi.
+   = - **`row_number() OVER (PARTITION BY …)`** va `WHERE rn <= n` — universal, standart SQL; hamma guruhni to‘liq o‘qiydi.
+   - **`CROSS JOIN LATERAL (… LIMIT n)`** — guruhlar kam, har biri katta va indeks bo‘lsa eng tez: har guruhdan faqat n qator o‘qiydi.
+   - **`DISTINCT ON`** — faqat top-1 uchun eng qisqa yozuv (PostgreSQL’ga xos).
 6. `ON CONFLICT DO UPDATE/DO NOTHING/DO SELECT` — har biri qachon; `EXCLUDED` nima?
+   = `DO UPDATE` — bor bo‘lsa yangila (upsert): `SET name = EXCLUDED.name`. `DO NOTHING` — bor bo‘lsa e’tibor berma (idempotent yozish); lekin `RETURNING` hech narsa qaytarmaydi. `DO SELECT` (PG 19) — mavjud qatorni qaytar: “ol yoki yarat” bitta so‘rovda. `EXCLUDED` — siz qo‘shmoqchi bo‘lgan, lekin to‘qnashgan qator.
 7. JSONB qachon to‘g‘ri tanlov va qachon oddiy ustun kerak?
+   = To‘g‘ri: shakli oldindan noma’lum yoki har yozuvda boshqa ma’lumot — integratsiya sozlamalari, tashqi webhook tanasi, foydalanuvchi maydonlari. Oddiy ustun: filtrlaysiz, bog‘laysiz, cheklov qo‘yasiz yoki hamma qatorda bor bo‘lsa. JSONB’da tip, `NOT NULL` va FK yo‘q, planner statistikasi ham yomonroq.
 8. FTS va trigram farqi; o‘zbek matni uchun qaysi konfiguratsiya va nega?
+   = **FTS** matnni so‘zlarga ajratib, so‘zlarni qidiradi va moslik bo‘yicha tartiblaydi — uzun matnlar uchun. **Trigram** matnni uch harfli bo‘laklarga ajratadi — so‘z o‘rtasi, xato yozilgan nomlar, `ILIKE '%…%'` uchun. PostgreSQL’da o‘zbekcha lug‘at yo‘q, shuning uchun `simple` olinadi: inglizcha konfiguratsiya qo‘shimchalarni noto‘g‘ri kesadi. `-lar`, `-ni` uchun prefiks qidiruvi (`hisobot:*`) yoki trigram.
 9. Keyset sahifalash qanday ishlaydi va offset’dan nimasi bilan yaxshi?
+   = Oxirgi ko‘rilgan qatorning saralash qiymatlari eslab qolinadi: `WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT 20`. Baza indeksdan to‘g‘ridan-to‘g‘ri shu joyga tushadi — 1000-sahifa ham birinchisidek tez. `OFFSET 20000` esa 20 000 qatorni o‘qib tashlaydi va oraliqda yozuv qo‘shilsa qatorlar takrorlanadi.
 :::
 
 ::: src

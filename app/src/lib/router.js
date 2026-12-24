@@ -13,6 +13,8 @@ function parse(raw) {
   if (h === 'konsol') return { name: 'playground' }
   if (h === 'lab') return { name: 'lab' }
   if ((m = h.match(/^lab-([a-z0-9-]+)$/))) return { name: 'lab', sim: m[1] }
+  if (h === 'takror') return { name: 'review' }
+  if ((m = h.match(/^takror-(?:t(\d+)-)?(\d+)$/))) return { name: 'review', vol: Number(m[1] || 1), ch: Number(m[2]) }
   if (h === 'reyting') return { name: 'leaderboard' }
   if (h === 'yutuqlar') return { name: 'home', sec: 'yutuqlar' }
   if ((m = h.match(/^tom-(\d+)$/))) return { name: 'volume', vol: Number(m[1]) }
@@ -41,3 +43,4 @@ export const exHash = id => {
 }
 export const exAnchor = id => 'x-' + id.replace(/[.:]/g, '-')
 export const exInChapter = (vol, num, id) => chHash(vol, num, exAnchor(id))
+export const revHash = (vol, num) => '#takror-' + (vol === 1 ? '' : `t${vol}-`) + num

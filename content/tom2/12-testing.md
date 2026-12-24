@@ -517,13 +517,21 @@ Testda `createNestApplication()` dan keyin `main.ts` dagi sozlamalar takrorlanma
 
 ::: q
 1. Test turlari va har biri qanday xatolarni ushlaydi? Nega hammasini e2e yoki hammasini mock bilan yozmaslik kerak?
+   = **Unit** — hisob va qoidalar; **integratsiya** — SQL, migratsiya, tranzaksiya, modullar ulanishi; **e2e** — butun yo‘l: validatsiya, guard, status kod; **kontrakt** — mijoz bilan kelishuv. Hammasi e2e bo‘lsa sekin va xato qayerdaligi noma’lum. Hammasi mock bo‘lsa testlar implementatsiyani takrorlaydi: SQL’dagi xato o‘tib ketadi, refaktoring esa hamma testni sindiradi.
 2. Fake, stub, spy va mock farqi; nega port’lar uchun fake afzal?
+   = **Stub** — tayyor javob beradi. **Spy** — haqiqiysini ishlatib, chaqiruvlarni yozib oladi. **Mock** — kutilgan chaqiruvni tekshiradi. **Fake** — ishlaydigan soddalashtirilgan nusxa (xotiradagi repository). Port uchun fake afzal: test “save chaqirildimi”ni emas, “saqlangandan keyin topiladimi”ni tekshiradi — xulqni, qadamlarni emas.
 3. `Test.createTestingModule` bilan provider, guard va modullarni qanday almashtirasiz?
+   = `Test.createTestingModule({ imports: [AppModule] })` dan keyin `.overrideProvider(MAILER).useValue(fakeMailer)`, `.overrideGuard(AuthGuard).useValue({ canActivate: () => true })`, `.overrideModule(…)`, so‘ng `.compile()`. Guard’ni faqat boshqa narsani tekshirayotganda almashtiring — aks holda ruxsat xatolari testlardan o‘tib ketadi.
 4. E2E testlarda `main.ts` sozlamalari qanday takrorlanadi?
+   = `main.ts` dagi sozlamalar — prefiks, versiyalash, global pipe va filter, header’lar — bitta `configureApp(app)` funksiyasiga chiqariladi va testda ham chaqiriladi. Aks holda test **boshqa** ilovani tekshiradi: validatsiya yo‘q, xato formati boshqa, lekin hammasi “yashil”.
 5. Repository’ni nega haqiqiy bazada test qilish kerak; Testcontainers qanday ishlaydi?
+   = Soxta bazada SQL xatosi, `UNIQUE` va FK cheklovi, indeks, izolyatsiya, `ON CONFLICT` tekshirilmaydi — aynan repository’da xato chiqadigan joylar. Testcontainers test boshida Docker’da haqiqiy PostgreSQL ko‘taradi, ulanish satrini beradi, oxirida o‘chiradi. Tezlik uchun konteyner bir marta ko‘tariladi, testlar esa tranzaksiya yoki alohida sxema bilan ajratiladi.
 6. Tashqi HTTP’ni testlarda qanday soxtalashtirasiz?
+   = So‘rov darajasida ushlab: `undici` ning `MockAgent` i yoki `msw/node`. Shunda URL, header, tana, timeout va 500 holatlari ham sinaladi, kod esa haqiqiy `fetch` ni ishlatadi. Haqiqiy tashqi API’ga testdan so‘rov yuborilmaydi — sekin, beqaror va pullik; kontraktni alohida, kamdan-kam ishlaydigan test tekshiradi.
 7. Avtorizatsiya matritsasi nima va u qanday xatolarni oldini oladi?
+   = Jadval: har **rol** × har **endpoint** → kutilgan status. Test hamma katakni aylanib chiqadi, shu jumladan “boshqa tashkilot a’zosi” va “kirmagan”. Yangi endpoint qo‘shilib matritsaga yozilmasa, test yiqiladi — ya’ni unutilgan guard va BOLA production’gacha yetib bormaydi.
 8. Property-based va mutatsion testlar nimani o‘lchaydi?
+   = **Property-based** (fast-check) — “har qanday kiritma uchun xossa to‘g‘ri”: yuzlab tasodifiy kiritma bilan siz o‘ylamagan chekka holatni topadi va uni eng kichik misolgacha qisqartiradi. **Mutatsion test** (Stryker) — testlarning o‘zini o‘lchaydi: kodga xato kiritadi (`>` → `>=`) va hech bir test yiqilmasa, bu joy aslida tekshirilmagan.
 :::
 
 ::: src

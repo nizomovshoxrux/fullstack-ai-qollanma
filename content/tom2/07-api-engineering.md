@@ -585,13 +585,21 @@ Body va javob sxemalari `standardSchemaConverter` orqali Zod’dan keladi; `@Res
 
 ::: q
 1. Kontrakt nega bitta manbadan bo‘lishi kerak; code-first va contract-first qachon tanlanadi?
+   = Server tekshiruvi, TypeScript tiplari, hujjat va mijoz kodi alohida yozilsa, ular bir oyda bir-biridan uzoqlashadi. Bitta manbadan hosil qilinsa — har doim mos. **Code-first** (Zod sxema → OpenAPI) — backend va frontendni bitta jamoa yozsa, TaskFlow shunday. **Contract-first** (avval `openapi.yaml`) — ko‘p jamoa yoki tashqi hamkorlar parallel ishlasa.
 2. Create, Update va Response sxemalari nega alohida; mass assignment va ortiqcha ma’lumot oshkor qilish qanday oldi olinadi?
+   = Ularning maqsadi har xil: Create’da majburiy maydonlar, Update’da hammasi ixtiyoriy, Response’da `id` va sanalar bor, parol xeshi yo‘q. Bitta umumiy sxema bo‘lsa mijoz `role` yoki `orgId` yuborishi (**mass assignment**) yoki javobda ichki maydonlar chiqib ketishi mumkin. Kirishda `strictObject`, chiqishda faqat ruxsat etilgan maydonlar.
 3. `io: 'input'` va `io: 'output'` farqi OpenAPI’da qanday ko‘rinadi?
+   = Bitta sxemaning kirish va chiqish ko‘rinishi farq qiladi: `priority: z.number().default(2)` so‘rovda ixtiyoriy, javobda doim bor. `io: 'input'` da `required: ['title']`, `io: 'output'` da `required: ['title', 'priority']` chiqadi. So‘rov tanasi uchun `input`, javob uchun `output` ishlatiladi — aks holda hujjat yolg‘on gapiradi.
 4. Qaysi o‘zgarishlar buzuvchi? So‘rov va javob uchun “majburiy ↔ ixtiyoriy” nega teskari?
+   = Maydonni yo‘qotish, nom yoki turini o‘zgartirish. So‘rovda **ixtiyoriy → majburiy** buzadi (eski mijoz uni yubormaydi), teskarisi xavfsiz. Javobda aksincha: **majburiy → ixtiyoriy** buzadi (mijoz uni doim bor deb o‘qiydi). Mantiq bitta: kim ma’lumot **beradi**, undan ko‘proq talab qilib bo‘lmaydi; kim **oladi**, unga kamroq berib bo‘lmaydi.
 5. Versiyalash turlari va eskirish jarayoni; `Deprecation` va `Sunset` header’lari.
+   = URL (`/v2`) — eng ko‘rinadigan va keng tarqalgan; header yoki media type — URL toza, lekin sinash noqulay. Eskirish: yangi versiya chiqadi → eskisiga `Deprecation` (RFC 9745) va yangi versiya havolasi → `Sunset` (RFC 8594) bilan o‘chirish sanasi → loglardan kim hali ishlatayotgani kuzatiladi → muddatdan keyin `410 Gone`.
 6. Yaxshi log qanday bo‘ladi; nimalar loglanmaydi?
+   = Strukturali (JSON), har qatorda `requestId`, foydalanuvchi va tashkilot ID’si, davomiyligi va natija; daraja to‘g‘ri tanlangan (`info`, `warn`, `error`) va xabar “nima bo‘ldi”ni aytadi. Loglanmaydi: parol, token, `Authorization` va cookie, to‘liq so‘rov tanasi, karta va hujjat raqamlari, ortiqcha shaxsiy ma’lumot. Buni qo‘lda eslab emas, logger’dagi `redact` ro‘yxati bilan qiling.
 7. Liveness va readiness farqi; nega liveness’da baza tekshirilmaydi?
+   = **Liveness** — jarayon tirikmi; javob bo‘lmasa qayta ishga tushiriladi. **Readiness** — so‘rov qabul qila oladimi (baza, Redis); tayyor bo‘lmasa balanser unga so‘rov yubormaydi, xolos. Liveness’da baza tekshirilsa, baza bir daqiqa uzilganda **hamma** nusxa qayta ishga tushadi va kichik nosozlik to‘liq to‘xtashga aylanadi.
 8. Fayl yuklashda qaysi tekshiruvlar majburiy?
+   = Hajm chegarasi (to‘liq o‘qib bo‘lmasdan to‘xtatish), fayl soni, haqiqiy turi — birinchi baytlari bo‘yicha (`Content-Type` ni mijoz yozadi, unga ishonilmaydi), saqlash nomi — o‘zingiz yaratgan ID, foydalanuvchi nomi emas. Katta fayllar API xotirasidan o‘tmasin: [presigned URL](#lab-fayl-yuklash) bilan to‘g‘ridan-to‘g‘ri omborga.
 :::
 
 ::: src

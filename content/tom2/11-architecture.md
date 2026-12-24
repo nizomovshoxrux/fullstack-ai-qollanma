@@ -496,13 +496,21 @@ Sinxron yo‘lda faqat zarurlari: baza (timeout 1 s) va to‘lov provayderi. Pro
 
 ::: q
 1. Modulli monolit oddiy monolit va mikroservislardan nimasi bilan farq qiladi? Qachon modulni servisga ajratish asosli?
+   = Uchalasi ham bitta mahsulot; farq — chegara qayerda. Oddiy monolitda chegara faqat kelishuv; modulli monolitda deploy bitta, lekin modullar bir-biriga faqat ommaviy API orqali kiradi va buni CI tekshiradi; mikroservislarda chegara — tarmoq, tranzaksiyalar taqsimlangan, operatsion xarajat yuqori. Ajratish asosli: boshqa masshtablash profili, boshqa til, alohida jamoa va reliz sur’ati, qat’iy izolyatsiya talabi.
 2. Modul chegaralari qanday majburlanadi?
+   = Har modul o‘z jadvallariga ega — boshqasiniki SQL bilan o‘qilmaydi; tashqariga faqat fasad yoki hodisalar ochiq (`index.ts`); Nest’da `exports` faqat shu fasadni beradi; CI’da `dependency-cruiser` yoki `eslint-plugin-boundaries` taqiqlangan import’da build’ni yiqitadi. Avtomatik tekshiruvsiz chegara bir necha oyda yo‘qoladi.
 3. Hexagonal arxitekturada port va adapter nima; bog‘liqliklar qoidasi.
+   = **Port** — domen e’lon qilgan interfeys: “menga vazifani saqlaydigan narsa kerak”. **Adapter** — uni aniq texnologiya bilan bajaruvchi: Prisma repository, testda xotiradagi fake. Qoida: bog‘liqlik **ichkariga** yo‘naladi — domen Nest, Prisma yoki HTTP’ni bilmaydi. Natija: biznes qoidalar bazasiz, tez testlanadi, texnologiya almashsa domen o‘zgarmaydi.
 4. Invariant, value object va domen hodisasi nima?
+   = **Invariant** — doim to‘g‘ri bo‘lishi shart qoida: “arxivlangan loyihaga vazifa qo‘shilmaydi”. **Value object** — ID’siz, o‘zgarmas, o‘z qoidasini o‘zi tekshiradigan qiymat: `Email`, `Money`. **Domen hodisasi** — bo‘lib o‘tgan muhim fakt, o‘tgan zamonda: `TaskCompleted`; boshqa modullar unga javob beradi, lekin yuborgan modul ularni bilmaydi.
 5. Jarayon ichidagi hodisa va outbox farqi; at-least-once va idempotent iste’molchi.
+   = Jarayon ichidagi hodisa (`EventEmitter`) tez va sodda, lekin server yiqilsa yo‘qoladi. **Outbox** hodisani biznes o‘zgarishi bilan **bitta tranzaksiyada** jadvalga yozadi, keyin alohida jarayon yetkazadi — yo‘qolmaydi. Lekin yetkazib, belgilab ulgurmasdan yiqilsa qayta yuboradi: **at-least-once**. Shuning uchun iste’molchi `event_id` ni eslab qoladi va takrorini o‘tkazib yuboradi. [Simulyatsiya](#lab-outbox)
 6. Retry qachon zararli; jitter nima uchun kerak?
+   = Xato vaqtinchalik bo‘lmasa (400, 401), amal idempotent bo‘lmasa yoki servis allaqachon ezilgan bo‘lsa: 3 qatlam × 3 urinish — 27 baravar yuk. Bitta qatlamda, kam marta, `Retry-After` ga rioya qilib urining. **Jitter** — tasodifiy qo‘shimcha kechikish: usiz bir vaqtda yiqilgan mingta mijoz bir vaqtda qaytib, servisni yana yiqitadi. [Buni ko‘ring](#lab-retry)
 7. Circuit breaker holatlari va bulkhead nimadan himoya qiladi?
+   = **Closed** — so‘rovlar o‘tadi, xatolar sanaladi; chegaradan oshsa **open** — so‘rov yuborilmay darhol xato qaytadi; belgilangan vaqtdan keyin **half-open** — bittasi sinab ko‘riladi, muvaffaqiyatli bo‘lsa yopiladi. Yiqilgan hamkorni kutib oqimlaringiz tugab qolishining oldini oladi. **Bulkhead** har bog‘liqlikka alohida limit beradi: PDF servisi osilsa, login baribir ishlaydi.
 8. ADR nima, qanday tuziladi va nega o‘zgartirilmaydi?
+   = **ADR** — bitta muhim qaror haqida 1 sahifa: kontekst, qaror, ko‘rilgan muqobillar, oqibatlar, holati. Repo’da `docs/adr/0007-….md`. O‘zgartirilmaydi, chunki uning qiymati — **o‘sha paytdagi** sabablar; fikr o‘zgarsa yangi ADR yoziladi va eskisi “bekor qilingan” deb belgilanadi. Yarim yildan keyin “nega bunday qilinganini” so‘ramaslik uchun.
 :::
 
 ::: src

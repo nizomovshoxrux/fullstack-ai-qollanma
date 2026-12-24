@@ -460,13 +460,26 @@ Har javob uchun `Cache-Control`: 1) foydalanuvchining vazifalar ro‘yxati; 2) o
 
 ::: q
 1. Safe va idempotent metodlar farqi; nega `POST` ni avtomatik qayta yuborib bo‘lmaydi?
+   = **Safe** — holatni o‘zgartirmaydi: `GET`, `HEAD`, `OPTIONS`. **Idempotent** — bir marta ham, besh marta ham bajarilsa natija bir xil: `PUT`, `DELETE` va barcha safe metodlar. `POST` idempotent emas: javob yo‘lda yo‘qolib, mijoz qayta yuborsa, ikkita buyurtma yaraladi. Uni xavfsiz takrorlash uchun `Idempotency-Key` kerak. [Simulyatsiya](#lab-idempotentlik)
 2. 400, 401, 403, 404, 409, 412, 422 qachon qaytariladi?
+   = - **400** — so‘rovning o‘zi buzilgan (JSON o‘qilmaydi).
+   - **401** — kimligi noma’lum, kirish kerak; **403** — kimligi ma’lum, lekin mumkin emas.
+   - **404** — yo‘q yoki ko‘rishga haqqi yo‘q.
+   - **409** — joriy holatga zid (nom band, parallel takror).
+   - **412** — `If-Match` dagi versiya eskirgan.
+   - **422** — format to‘g‘ri, qiymatlar qoidaga mos emas.
 3. ETag o‘qishda va yozishda qanday ishlatiladi?
+   = O‘qishda: server `ETag: "v7"` beradi, mijoz keyingi safar `If-None-Match: "v7"` yuboradi; o‘zgarmagan bo‘lsa `304` — tana qayta uzatilmaydi. Yozishda: mijoz `If-Match: "v7"` yuboradi; boshqa kishi oraliqda o‘zgartirgan bo‘lsa `412` — uning ishini bilmasdan bosib ketmaysiz (optimistic locking).
 4. Offset va cursor pagination’ning kuchli va zaif tomonlari.
+   = **Offset** (`?page=5`) — sodda, istalgan sahifaga o‘tish va “jami” oson; lekin chuqur sahifa sekin (baza oldingi qatorlarni ham o‘qiydi) va oraliqda yozuv qo‘shilsa qatorlar takrorlanadi yoki tushib qoladi. **Cursor** — oxirgi elementdan davom etadi: doim tez va barqaror, cheksiz lenta uchun yaxshi; lekin “37-sahifaga o‘t” yo‘q va cursor saralashga bog‘langan.
 5. Nega saralash barqaror bo‘lishi kerak?
+   = `ORDER BY created_at` da bir xil vaqtli qatorlar tartibi kafolatlanmagan: ikki so‘rovda turlicha chiqib, sahifalar orasida qator takrorlanadi yoki yo‘qoladi. Yechim — oxiriga noyob ustun qo‘shish: `ORDER BY created_at DESC, id DESC`. Cursor ham shu ikki qiymatni saqlaydi.
 6. Qaysi o‘zgarishlar API’ni buzadi va ularni qanday chiqarish kerak?
+   = Maydonni o‘chirish yoki nomini o‘zgartirish, turini o‘zgartirish, yangi **majburiy** kirish maydoni, status kod yoki standart saralashni o‘zgartirish. Buzmaydigan yo‘l — qo‘shish: yangi ixtiyoriy maydon, yangi endpoint. Buzish shart bo‘lsa: yangi versiya (`/v2`), eskisiga `Deprecation` va `Sunset` header’lari, muddat va kim hali ishlatayotganini loglardan kuzatish.
 7. `Idempotency-Key` qanday ishlaydi; kalit bir xil, tana boshqa bo‘lsa nima qilinadi?
+   = Mijoz har amal uchun noyob kalit yaratadi va takrorlaganda **o‘shani** yuboradi. Server birinchi marta bajarib, javobni kalit bilan saqlaydi (masalan, 24 soat); takrorda amalni bajarmasdan saqlangan javobni qaytaradi. Kalit bir xil, tana boshqa bo‘lsa — `422`: bu xato, chunki kalit boshqa amal uchun ishlatilgan. Birinchisi hali tugamagan bo‘lsa — `409`.
 8. RFC 9457 xato formatining maydonlari va 500 xatoda nimani ko‘rsatmaslik kerak?
+   = `type` (xato turi URI’si), `title` (tur uchun qisqa matn), `status`, `detail` (shu holat izohi), `instance` (qaysi so‘rov) va qo‘shimchalar — `errors`, `requestId`. 500 xatoda stack trace, SQL matni, fayl yo‘li va kutubxona versiyasi chiqmasin: umumiy matn va `requestId` yetarli, tafsilotni shu ID bilan logdan topasiz.
 :::
 
 ::: src

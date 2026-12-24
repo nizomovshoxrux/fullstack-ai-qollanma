@@ -20,5 +20,6 @@ export const SnapshotSchema = z.object({
   days: limited(z.number().int().min(0).max(100_000), 4000, 'days').default({}),
   runs: z.number().int().min(0).max(1e9).default(0),
   ach: limited(ts, 200, 'ach').default({}),
+  srs: limited(z.tuple([z.number().int(), ts, ts, z.number().int().min(0)]), 5000, 'srs').default({}),
 })
 export type SnapshotInput = z.infer<typeof SnapshotSchema>

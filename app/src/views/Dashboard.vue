@@ -5,6 +5,7 @@ import Ring from '../components/Ring.vue'
 import NetworkMap from '../components/NetworkMap.vue'
 import Heatmap from '../components/Heatmap.vue'
 import { SIMS, KINDS, seen, simsOf } from '../sim/registry.js'
+import { queue } from '../lib/srs.js'
 import { route, chHash, exHash, volHash } from '../lib/router.js'
 import { SPECS } from '../runner/exercise.js'
 import { VOLUMES, STATUS, volByN } from '../lib/volumes.js'
@@ -69,6 +70,7 @@ onMounted(() => {
         <div class="dh-cta">
           <a class="btn btn-pri btn-lg" :href="contHref"><Icon name="play" :size="16" /> {{ started ? 'Davom ettirish' : 'Boshlash' }}<span v-if="cur" class="btn-sub">{{ curVol.n }}-tom · {{ cur.num }}-bob</span></a>
           <a v-if="nextEx" class="btn btn-lg btn-soft" :href="exHash(nextEx)"><Icon name="terminal" :size="16" /> Keyingi mashq <span class="btn-sub">{{ short(nextEx) }}</span></a>
+          <a v-if="queue.length" class="btn btn-lg" href="#takror"><Icon name="cards" :size="16" /> Takrorlash <span class="btn-sub">{{ queue.length }} ta savol</span></a>
         </div>
       </div>
       <div class="dh-goal" :title="`Bugun ${todayXp} XP`">

@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 15-hafta
 time: 6–8 soat
-versions: Claude Fable 5.2 · Opus 5.5 · Sonnet 5.5 · Haiku 5.5 · API 2026-10-21
+versions: Claude Fable 5.2 · Opus 5.6 · Sonnet 5.6 · Haiku 5.5 · API 2026-10-21
 lead: Model bilan to‘g‘ri ishlash uchun uning ichki matematikasini bilish shart emas, lekin bir nechta xossasini bilmaslik qimmatga tushadi. Model matnni **token**larga bo‘lib o‘qiydi va bittalab yozadi; har so‘rovda butun kontekstni qaytadan oladi va hech narsani eslab qolmaydi; javobi ehtimoliy — ishonchli ohangda xato qilishi mumkin; “o‘ylash” (thinking) ham pullik token. Bob shu xossalarni, kontekst oynasini, effort va adaptive thinking’ni, joriy Claude modellarini, narxni hisoblashni va LLM qayerda kerak emasligini beradi.
 ---
 
@@ -28,7 +28,7 @@ Bundan kelib chiqadigan muhandislik xulosalari:
 |---|---|
 | Javob ehtimoliy | Bir savolga har safar boshqacha matn; testlar aniq matnni emas, **xossalarni** tekshiradi (10-bob) |
 | Model faktlar bazasi emas | Ishonchli ohangdagi noto‘g‘ri javob — **gallyutsinatsiya**; muhim faktlar manbadan berilsin (RAG, 7-bob) yoki asbob bilan olinsin (5-bob) |
-| Bilim muddati bor | Joriy Claude modellarining ishonchli bilimi — **2026-yil iyunigacha**; undan keyingi narsalarni model bilmaydi |
+| Bilim muddati bor | Ishonchli bilim Opus 5.6 va Sonnet 5.6 da — **2026-yil oktyabrigacha**, Fable 5.2 va Haiku 5.5 da — iyungacha; undan keyingi narsalarni model bilmaydi |
 | Holatsiz | Model oldingi so‘rovni eslamaydi; “xotira” — siz yuboradigan tarix |
 | Chiqish ketma-ket yaratiladi | Uzun javob sekin; foydalanuvchiga **oqim** bilan ko‘rsatiladi (2-bob) |
 | Hamma narsa token | Narx, tezlik va sig‘im tokenlarda o‘lchanadi |
@@ -97,8 +97,8 @@ Amaliy oqibat: **bir xil so‘rovga bir xil javob kafolatlanmaydi.** Shuning uch
 | Effort | Ma’nosi (hujjatdan) | Qachon |
 |---|---|---|
 | `low` | Eng tejamkor, sifat biroz pasayadi | Chat, oddiy va ko‘p sonli so‘rovlar, subagentlar |
-| `medium` | Muvozanat | Ko‘p agentik vazifalar; Opus 5.5 va Haiku 5.5 da standart |
-| `high` | Vazifaga qancha kerak bo‘lsa shuncha | Murakkab tahlil, qiyin kod; Fable 5.2 va Sonnet 5.5 da standart |
+| `medium` | Muvozanat | Ko‘p agentik vazifalar; Opus 5.6, Sonnet 5.6 va Haiku 5.5 da standart |
+| `high` | Vazifaga qancha kerak bo‘lsa shuncha | Murakkab tahlil, qiyin kod; Fable 5.2 da standart |
 | `xhigh` | Uzoq agentik ish uchun kengaytirilgan | 30 daqiqadan uzoq ishlar |
 | `max` | Cheklovsiz | Model chegarasini o‘lchash |
 
@@ -107,7 +107,7 @@ Amaliy oqibat: **bir xil so‘rovga bir xil javob kafolatlanmaydi.** Shuning uch
 
 ```ts
 const msg = await client.messages.create({
-  model: 'claude-opus-5-5',
+  model: 'claude-opus-5-6',
   max_tokens: 16_000,                              // thinking + javob uchun joy
   output_config: { effort: 'high' },
   thinking: { type: 'adaptive', display: 'summarized' },
@@ -125,7 +125,7 @@ console.log(msg.usage.output_tokens_details?.thinking_tokens)     // to‘langan
 **Tipik xato:** `max_tokens: 500` va `effort: 'high'` — thinking butun limitni yeb qo‘yadi, javob `stop_reason: 'max_tokens'` bilan uziladi. Thinking **to‘liq** to‘lanadi, `display: 'omitted'` bo‘lsa ham (u faqat kechikishni kamaytiradi).
 :::
 
-Model bo‘yicha qoidalar farq qiladi: Fable 5.2, Opus 5.5 va Sonnet 5.5 da thinking’ni **o‘chirib bo‘lmaydi** (`thinking: { type: 'disabled' }` → `400`); Haiku 5.5 da — faqat `high` va undan past effort’da. Eski “qo‘lda byudjet” rejimi (`type: 'enabled', budget_tokens`) Claude 5 oilasida yo‘q. Sonnet 5.5 da `type: 'between_tools'` — boshlang‘ich o‘ylashni o‘chiradi, asboblar orasidagisini qoldiradi.
+Model bo‘yicha qoidalar farq qiladi: Fable 5.2, Opus 5.6 va Sonnet 5.6 da thinking’ni **o‘chirib bo‘lmaydi** (`thinking: { type: 'disabled' }` → `400`); Haiku 5.5 da — faqat `high` va undan past effort’da. Eski “qo‘lda byudjet” rejimi (`type: 'enabled', budget_tokens`) Claude 5 oilasida yo‘q. Sonnet 5.5 dagi `type: 'between_tools'` rejimi ham Sonnet 5.6 da `400` beradi: kamroq o‘ylash kerak bo‘lsa — `effort: 'low'`.
 
 ## Model tanlash
 
@@ -134,11 +134,11 @@ Joriy Claude modellari (2026-dekabr):
 | Model | API ID | Narx (kirish / chiqish, $ / 1M token) | Standart effort | Nima uchun |
 |---|---|---|---|---|
 | **Claude Fable 5.2** | `claude-fable-5-2` | 8 / 40 | `high` | Eng qiyin fikrlash, soatlab davom etadigan agentik ish, chuqur tadqiqot |
-| **Claude Opus 5.5** | `claude-opus-5-5` | 4 / 20 | `medium` | Ko‘p ishlar uchun standart tanlov: agentik kod va bilim ishi |
-| **Claude Sonnet 5.5** | `claude-sonnet-5-5` | 2 / 10 | `high` | Tezlik va aql muvozanati: kundalik kod, agentlar, kontent |
+| **Claude Opus 5.6** | `claude-opus-5-6` | 4 / 20 | `medium` | Ko‘p ishlar uchun standart tanlov: agentik kod va bilim ishi |
+| **Claude Sonnet 5.6** | `claude-sonnet-5-6` | 2 / 10 | `medium` | Tezlik va aql muvozanati: kundalik kod, agentlar, kontent |
 | **Claude Haiku 5.5** | `claude-haiku-5-5` | 0.10 / 0.50 (prompt ≤100K) · 0.50 / 2.50 (>100K) | `medium` | Eng tez: tasniflash, ajratib olish, marshrutlash, subagentlar |
 
-Hammasida — 1M kontekst, 128K chiqish, matn va rasm kirishi, bilim muddati 2026-iyun. Model ID’larida sana qo‘shimchasi yo‘q (`claude-opus-5-5` — qat’iy ID). **Claude Mythos 5.2** — Fable 5.2 bilan bir xil imkoniyatli, faqat Anthropic’ning tekshiruv dasturlaridan o‘tgan tashkilotlar uchun.
+Hammasida — 1M kontekst, 128K chiqish, matn va rasm kirishi; bilim muddati Opus 5.6 va Sonnet 5.6 da 2026-oktyabr, qolganida 2026-iyun. Model ID’larida sana qo‘shimchasi yo‘q (`claude-opus-5-6` — qat’iy ID). **Claude Mythos 5.2** — Fable 5.2 bilan bir xil imkoniyatli, faqat Anthropic’ning tekshiruv dasturlaridan o‘tgan tashkilotlar uchun.
 
 **Tanlash tartibi:**
 
@@ -147,7 +147,7 @@ Hammasida — 1M kontekst, 128K chiqish, matn va rasm kirishi, bilim muddati 202
 3. Turli vazifa — turli model: TaskFlow’da murojaatni saralash Haiku’da, yordamchi agent Sonnet yoki Opus’da.
 
 ::: tip Maslahat
-Model imkoniyatlarini kodga qattiq yozmang: Models API (`client.models.retrieve('claude-opus-5-5')`) har modelning `max_input_tokens`, `max_tokens` va qo‘llab-quvvatlanadigan imkoniyatlarini qaytaradi. Model ID’ni esa konfiguratsiyada saqlang — yangi model chiqqanda kodni emas, sozlamani almashtirasiz (va eval’ni qayta ishga tushirasiz).
+Model imkoniyatlarini kodga qattiq yozmang: Models API (`client.models.retrieve('claude-opus-5-6')`) har modelning `max_input_tokens`, `max_tokens` va qo‘llab-quvvatlanadigan imkoniyatlarini qaytaradi. Model ID’ni esa konfiguratsiyada saqlang — yangi model chiqqanda kodni emas, sozlamani almashtirasiz (va eval’ni qayta ishga tushirasiz).
 :::
 
 ## Narxni hisoblash
@@ -157,7 +157,7 @@ Har javobdagi `usage` — hisob uchun manba:
 ```ts
 // usage: { input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens,
 //          cache_creation: { ephemeral_5m_input_tokens, ephemeral_1h_input_tokens } }
-const P = { input: 2, output: 10, write5m: 2.5, write1h: 4, read: 0.1 }   // Sonnet 5.5, $ / 1M
+const P = { input: 2, output: 10, write5m: 2.5, write1h: 4, read: 0.1 }   // Sonnet 5.6, $ / 1M
 function costUsd(u) {
   return (u.input_tokens * P.input
     + u.output_tokens * P.output
@@ -171,8 +171,8 @@ function costUsd(u) {
 
 | Model | Bir so‘rov | Kuniga | Oyiga (30 kun) |
 |---|---|---|---|
-| Opus 5.5 | 1 500 × 4 + 40 × 20 = 6 800 µ$ ≈ $0.0068 | ≈ $136 | ≈ $4 080 |
-| Sonnet 5.5 | 1 500 × 2 + 40 × 10 = 3 400 µ$ | ≈ $68 | ≈ $2 040 |
+| Opus 5.6 | 1 500 × 4 + 40 × 20 = 6 800 µ$ ≈ $0.0068 | ≈ $136 | ≈ $4 080 |
+| Sonnet 5.6 | 1 500 × 2 + 40 × 10 = 3 400 µ$ | ≈ $68 | ≈ $2 040 |
 | Haiku 5.5 | 1 500 × 0.1 + 40 × 0.5 = 170 µ$ | ≈ $3.4 | ≈ $102 |
 
 Bu hisobda thinking yo‘q — u yoqilgan bo‘lsa, chiqish tokenlari bir necha baravar ko‘payishi mumkin; effort’ni `low` ga qo‘yish va structured output bilan javobni qisqa qilish bu yerda katta tejov beradi. Yana ikki dastak: **prompt kesh** (o‘zgarmas 1 200 token system prompt keshdan o‘qilsa, 10–20 baravar arzon) va **Message Batches API** (darhol javob kerak bo‘lmasa — 50% chegirma, 24 soat ichida natija).
@@ -194,7 +194,7 @@ Claude rasmlarni (`image` bloki: base64, URL yoki Files API) va PDF hujjatlarni 
 
 ```ts
 await client.messages.create({
-  model: 'claude-sonnet-5-5', max_tokens: 1024,
+  model: 'claude-sonnet-5-6', max_tokens: 1024,
   messages: [{ role: 'user', content: [
     { type: 'image', source: { type: 'base64', media_type: 'image/png', data: pngBase64 } },
     { type: 'text', text: 'Skrinshotdagi xato xabarini va qaysi sahifa ekanini yoz.' },
@@ -242,11 +242,11 @@ await client.messages.create({
 - **Xarajat ham xavfsizlik masalasi**: foydalanuvchi boshiga limit, `max_tokens`, Console’da oylik limit — aks holda bitta bot hisobni to‘ldiradi (11-, 12-boblar).
 
 ::: new LLM’lar 2025–2026
-- **Claude 5 oilasi** (2026): Fable 5 va Mythos 5 (9-iyun), Opus 5 (24-iyul), Sonnet 5, Opus 5.5 (22-sentabr), Sonnet 5.5 (28-sentabr), Haiku 5.5 (7-oktabr), Fable 5.2 (9-noyabr).
+- **Claude 5 oilasi** (2026): Fable 5 va Mythos 5 (9-iyun), Opus 5 (24-iyul), Sonnet 5, Opus 5.5 (22-sentabr), Sonnet 5.5 (28-sentabr), Haiku 5.5 (7-oktabr), Fable 5.2 (9-noyabr), **Opus 5.6 va Sonnet 5.6 (21-dekabr)** — narx o‘zgarmagan, Sonnet’da standart effort `high` dan `medium` ga tushdi.
 - **Adaptive thinking va effort** qo‘lda byudjetli thinking o‘rnini egalladi; Claude 5 oilasida thinking standart yoqilgan, `display` standarti — `omitted`.
 - **API versiyasi `2026-10-21`**: `temperature`, `top_p`, `top_k` olib tashlandi; SDK’lar 1.0 dan boshlab shu versiyani yuboradi.
 - **1M kontekst** barcha joriy modellarda standart (beta sarlavhasiz); yangi tokenizer (Opus 4.7 dan).
-- **Narxlar pasaydi**: Opus 5.5 — $4 / $20 (Opus 5 da $5 / $25 edi); Haiku 5.5 — kichik promptlar uchun $0.10 / $0.50.
+- **Narxlar pasaydi**: Opus 5.5 dan beri $4 / $20 (Opus 5 da $5 / $25 edi); Haiku 5.5 — kichik promptlar uchun $0.10 / $0.50.
 :::
 
 ## Mashqlar
@@ -332,7 +332,7 @@ async function safeAsk(text, limit) {
 :::: ex o‘rta | TaskFlow uchun model va effort tanlang
 Har vazifaga model va effort tanlang, sababini bir jumlada yozing: 1) kuniga 50 000 ta bildirishnoma matnini “muhim / oddiy” ga ajratish; 2) foydalanuvchi bilan chatda vazifalar bo‘yicha yordamchi (asboblar bilan); 3) har dushanba 200 ta loyiha uchun haftalik hisobot (javob ertalabgacha kerak); 4) yangi API uchun migratsiya rejasi va kod (bir martalik, murakkab); 5) skrinshotdan xato matnini o‘qish.
 ::: ans
-1) **Haiku 5.5, `low`** — oddiy tasniflash, katta hajm; structured output bilan bitta so‘z. 2) **Sonnet 5.5, `medium`** (chat kechikishi muhim) yoki sifat yetmasa Opus 5.5 — asboblar va bir necha qadam. 3) **Sonnet 5.5 yoki Opus 5.5 + Message Batches API** — darhol javob kerak emas, 50% arzon. 4) **Opus 5.5 `high`/`xhigh` yoki Fable 5.2** — bir martalik, sifat narxdan muhim. 5) **Haiku 5.5 yoki Sonnet 5.5** — vision hamma modelda bor; oddiy OCR uchun arzon model yetadi, eval bilan tekshiring.
+1) **Haiku 5.5, `low`** — oddiy tasniflash, katta hajm; structured output bilan bitta so‘z. 2) **Sonnet 5.6, `medium`** (chat kechikishi muhim) yoki sifat yetmasa Opus 5.6 — asboblar va bir necha qadam. 3) **Sonnet 5.6 yoki Opus 5.6 + Message Batches API** — darhol javob kerak emas, 50% arzon. 4) **Opus 5.6 `high`/`xhigh` yoki Fable 5.2** — bir martalik, sifat narxdan muhim. 5) **Haiku 5.5 yoki Sonnet 5.5** — vision hamma modelda bor; oddiy OCR uchun arzon model yetadi, eval bilan tekshiring.
 :::
 ::::
 
@@ -352,13 +352,26 @@ Model TaskFlow’ni bilmaydi va “odatda shunday bo‘ladi” degan ehtimoliy d
 
 ::: q
 1. LLM nima uchun ishonchli ohangda noto‘g‘ri javob bera oladi?
+   = Model faktlar bazasidan qidirmaydi — matnning eng **ehtimolli davomini** yozadi. Bilmagan narsasi ham ravon va ishonchli jumla bo‘lib chiqadi (gallyutsinatsiya): mavjud bo‘lmagan metod, to‘qilgan havola. Shuning uchun muhim faktni manbadan bering (RAG) yoki asbob bilan oling, “bilmasang — ayt” deb ruxsat bering va javobni tekshiring.
 2. Token nima va nima uchun o‘zbekcha matnda ko‘proq token bo‘ladi?
+   = Token — model ko‘radigan so‘z bo‘lagi: tez-tez uchraydigan so‘z bitta token, kam uchraydigani bir nechtasiga bo‘linadi. Lug‘at asosan ingliz matnidan tuzilgan, o‘zbekcha esa kamroq uchraydi va qo‘shimchalarga boy (`vazifa-lar-imiz-dan`) — bir xil ma’no ko‘proq tokenga tushadi, ya’ni qimmatroq. Sonini taxmin qilmang, `count_tokens` bilan o‘lchang. [Qanday tanlanishini ko‘ring](#lab-keyingi-token)
 3. Kontekst oynasiga nimalar kiradi; nima uchun uzun suhbat har xabarda qimmatlashadi?
+   = System prompt, asbob ta’riflari, butun suhbat tarixi, hujjat va rasmlar, asbob natijalari hamda yoziladigan javob (thinking bilan). API hech narsani eslab qolmaydi: 20-xabarda oldingi 19 tasi ham **qayta yuboriladi va qayta to‘lanadi**. Yechim: prompt kesh, eski qismni xulosa bilan almashtirish, katta natijalarni kesish. [Oynani to‘ldirib ko‘ring](#lab-kontekst)
 4. API 2026-10-21 da qaysi parametrlar olib tashlandi va bu testlarga qanday ta’sir qiladi?
+   = `temperature`, `top_p`, `top_k` — ularni yuborish endi `400`. “`temperature: 0` bilan har doim bir xil javob” degan yo‘l yo‘q (aslida u hech qachon to‘liq kafolat bermagan). Testlar aniq matnni emas, **xossalarni** tekshiradi: JSON sxemaga mosmi, toifa to‘g‘rimi; umumiy sifat esa eval to‘plami bilan o‘lchanadi.
 5. Adaptive thinking va effort qanday ishlaydi; thinking qanday to‘lanadi?
+   = Model qachon va qancha o‘ylashni o‘zi hal qiladi (**adaptive**), siz esa `output_config.effort` bilan yo‘naltirasiz: `low` dan `max` gacha — bu signal, qat’iy byudjet emas. Thinking tokenlari **chiqish narxida to‘liq** to‘lanadi, matni ko‘rsatilmasa ham, va `max_tokens` ga kiradi. Oddiy ommaviy ishda `low`, murakkab tahlilda yuqoriroq.
 6. To‘rt joriy Claude modelini narx va vazifa bo‘yicha solishtiring.
+   = - **Haiku 5.5** ($0.10 / $0.50 dan) — tasniflash, ajratib olish, marshrutlash.
+   - **Sonnet 5.6** ($2 / $10) — kundalik kod, chat, agentlar: tezlik va aql muvozanati.
+   - **Opus 5.6** ($4 / $20) — murakkab agentik kod va bilim ishi.
+   - **Fable 5.2** ($8 / $40) — eng qiyin, soatlab davom etadigan ishlar.
+
+   Narx — 1M kirish / chiqish tokeni uchun. Kuchli modeldan boshlab, eval qabul qilguncha arzoniga tushing.
 7. Narxni hisoblashda kesh maydonlari qanday qo‘shiladi?
+   = `input_tokens` — faqat keshdan **tashqari** qism. Alohida qo‘shiladi: `cache_creation_input_tokens` (yozish: 5 daqiqalik — kirish narxi × 1,25, 1 soatlik — × 2) va `cache_read_input_tokens` (o‘qish: × 0,05–0,1). Jami = kirish + yozish + o‘qish + chiqish, har biri o‘z narxida. Faqat `input_tokens` ga qarasangiz, xarajatni kam ko‘rasiz.
 8. LLM o‘rniga oddiy kod qachon yaxshiroq?
+   = Qoida aniq bo‘lsa: sana formati, email tekshirish, hisob-kitob, ruxsat, ID bo‘yicha qidiruv. Oddiy kod minglab marta arzon, tez, har doim bir xil va testlanadi. LLM — kirish tabiiy tilda, qoida noaniq yoki matn yaratish kerak bo‘lgan joyda. Ko‘p hollarda ikkalasi birga: model tushunadi, kod tekshiradi va bajaradi.
 :::
 
 ::: src
@@ -367,6 +380,7 @@ Model TaskFlow’ni bilmaydi va “odatda shunday bo‘ladi” degan ehtimoliy d
 - [Claude Platform: Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
 - [Claude Platform: Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking)
 - [Claude Platform: API versions](https://platform.claude.com/docs/en/api/versioning)
-- [Claude Opus 5.5: overview](https://platform.claude.com/docs/en/models/opus-5-5/overview)
+- [Models overview](https://platform.claude.com/docs/en/models/overview)
+- [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)
 - [Claude Haiku 5.5: overview](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
 :::

@@ -1,4 +1,5 @@
 """Export the book as data for the Vue app: app/public/content.json"""
+import base64
 import json
 import re
 import html as H
@@ -29,7 +30,7 @@ def export(vol, src, out_name):
         return
     pre = '' if vol == 1 else f't{vol}:'
     chapters = build.render_chapters()
-    data = {"chapters": [], "exercises": {}, "api": [], "search": []}
+    data = {"chapters": [], "exercises": {}, "api": [], "search": [], "cards": []}
     for ch in chapters:
         m = ch["meta"]
         num = ch["num"]
@@ -61,20 +62,27 @@ def export(vol, src, out_name):
                 continue
             else:
                 merged.append(b)
-        # interaktiv simulyatsiyalar: <!--SIM {...}--> belgisi alohida blokka aylanadi
+        # interaktiv simulyatsiya (<!--SIM {...}-->) va nazorat savollari (<!--QA base64-->) alohida blokka aylanadi
         split = []
         for b in merged:
             if b["t"] != "h":
                 split.append(b); continue
             pos2 = 0
-            for sm in re.finditer(r"\n<!--SIM (.*?)-->\n", b["html"], re.S):
+            for sm in re.finditer(r"\n?<!--(SIM|QA) (.*?)-->\n?", b["html"], re.S):
                 part = b["html"][pos2:sm.start()]
                 if part.strip():
                     split.append({"t": "h", "html": part})
-                sim = json.loads(sm.group(1))
-                if sim["id"] not in SIM_IDS:
-                    raise SystemExit(f"{src}: “{sim['id']}” simulyatsiyasi app/src/sim/registry.js da yo‘q")
-                split.append({"t": "s", "id": sim["id"], "cap": sim["cap"]})
+                if sm.group(1) == "SIM":
+                    sim = json.loads(sm.group(2))
+                    if sim["id"] not in SIM_IDS:
+                        raise SystemExit(f"{src}: “{sim['id']}” simulyatsiyasi app/src/sim/registry.js da yo‘q")
+                    split.append({"t": "s", "id": sim["id"], "cap": sim["cap"]})
+                else:
+                    items = json.loads(base64.b64decode(sm.group(2)))
+                    for it in items:
+                        it["id"] = pre + it["id"]
+                        data["cards"].append(it["id"])
+                    split.append({"t": "q", "items": items})
                 pos2 = sm.end()
             rest = b["html"][pos2:]
             if rest.strip():
@@ -108,9 +116,9 @@ def export(vol, src, out_name):
         })
         data["search"].append({"k": "c", "ch": num, "id": "", "t": text(build.MD.renderInline(m.get("title", "")))})
     p = OUT / out_name
-    p.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    p.write_text(json.dumps({k: v for k, v in data.items() if k != "cards"}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(out_name, round(p.stat().st_size / 1024), "KB",
-          "chapters", len(data["chapters"]), "exercises", len(data["exercises"]), "api", len(data["api"]))
+          "chapters", len(data["chapters"]), "exercises", len(data["exercises"]), "api", len(data["api"]), "cards", len(data["cards"]))
     return data
 
 
@@ -119,20 +127,23 @@ XP_BY_LVL = {"oson": 10, "o‘rta": 20, "qiyin": 30}
 
 
 def main():
-    catalog = {"exercises": {}, "chapters": []}
+    catalog = {"exercises": {}, "chapters": [], "cards": []}
     for vol, src, out_name in VOLS:
         data = export(vol, src, out_name)
         if not data:
             continue
         for ex_id, ex in data["exercises"].items():
             catalog["exercises"][ex_id] = XP_BY_LVL.get(ex.get("lvl"), 10)
+        catalog["cards"] += data.pop("cards")
         for ch in data["chapters"]:
             catalog["chapters"].append(str(ch["num"]) if vol == 1 else f"t{vol}:{ch['num']}")
     # backend uchun: mashqlar ro‘yxati va maksimal XP (progress sinxronida tekshiriladi)
     cat = REPO / "api" / "src" / "progress" / "catalog.json"
     if cat.parent.exists():
         cat.write_text(json.dumps(catalog, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
-        print("catalog.json", len(catalog["exercises"]), "exercises", len(catalog["chapters"]), "chapters")
+        print("catalog.json", len(catalog["exercises"]), "exercises", len(catalog["chapters"]), "chapters", len(catalog["cards"]), "cards")
+    if build.QA_MISSING:
+        raise SystemExit(f"javobsiz nazorat savollari: {len(build.QA_MISSING)} — {', '.join(build.QA_MISSING[:6])}. Savol ostiga `   = javob` yozing.")
     # styles needed by chapter html: base + code
     st = REPO / "app" / "src" / "styles"
     st.mkdir(parents=True, exist_ok=True)

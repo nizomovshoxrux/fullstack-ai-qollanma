@@ -7,7 +7,7 @@ zone: amber
 zonename: Avtomatlashtirish
 roadmap: 28-hafta
 time: 5–6 soat
-versions: Claude Code 2.1.336 · 30+ hodisa · command / http / mcp_tool / prompt / agent
+versions: Claude Code 2.1.358 · 30+ hodisa · command / http / mcp_tool / prompt / agent
 lead: “`.env` ni hech qachon tahrirlama” deb `CLAUDE.md` ga yozsangiz, agent deyarli har doim amal qiladi. “Deyarli” yetmaydigan joyda **hook** kerak: Claude Code siklning muayyan nuqtasida — asbob chaqiruvidan oldin, keyin, agent tugatmoqchi bo‘lganda, sessiya boshlanganda — **sizning skriptingizni** ishga tushiradi va natijasiga qarab amalni bloklaydi, davom ettiradi yoki agentga xabar beradi. Hook — model qarori emas, harness qoidasi. Bobda hodisalar, kirish va chiqish formati, chiqish kodlari va TaskFlow uchun to‘rtta amaliy hook.
 ---
 
@@ -319,13 +319,21 @@ function stopHook(input, typecheck) {
 
 ::: q
 1. Hook va `CLAUDE.md` ko‘rsatmasining asosiy farqi nima? Qachon qaysi biri kerak?
+   = `CLAUDE.md` — iltimos: model odatda amal qiladi. Hook — **harness** bajaradigan buyruq: model nima desa ham ishlaydi. “Named export afzal” kabi istisnosi bor uslub — `CLAUDE.md`; “`.env` ga hech qachon yozilmasin”, “har tahrirdan keyin formatla”, “typecheck’siz tugatma” — hook. [Farqini ko‘ring](#lab-hooklar)
 2. Qaysi hodisalar amalni bloklay oladi va qaysilari yo‘q?
+   = Bloklaydi: amaldan **oldingi**lari — `PreToolUse`, `UserPromptSubmit`, `PermissionRequest`, tugatishni to‘xtatuvchi `Stop` va `SubagentStop`. Bloklay olmaydi: bo‘lib o‘tganlari — `PostToolUse` (asbob bajarilgan, faqat agentga xabar beradi), `SessionStart`, `SessionEnd`, `Notification`.
 3. Matcher qanday ishlaydi: aniq nom va regex qachon qo‘llanadi?
+   = Faqat harf, raqam, `_`, `-`, `,`, `|` bo‘lsa — **aniq nomlar**: `Edit|Write`. Boshqa belgi bo‘lsa — **regex**: `mcp__github__.*`. Bo‘sh yoki `*` — hammasi. Tuzoq: `mcp__github` aniq nom deb olinadi va hech narsaga mos kelmaydi — `.*` kerak. Nomlar katta-kichik harfga sezgir.
 4. `PreToolUse` hook’ining 0, 2 va boshqa chiqish kodlari nimani bildiradi?
+   = **0** — e’tiroz yo‘q, oddiy ruxsat oqimi davom etadi (bu “ruxsat berildi” degani emas). **2** — chaqiruv bekor, stderr matni agentga sabab bo‘lib boradi: “yangi migratsiya yarat”. **Boshqa kod** — hook’ning o‘zida xato: ogohlantirish chiqadi, amal esa **davom etadi**. Himoya skripti yiqilsa ham bloklasin desangiz — `onFailure: "block"`.
 5. JSON chiqishda `permissionDecision` qiymatlari va ularni birlashtirish tartibi qanday?
+   = `allow` — so‘ramay o‘tkazish (lekin `deny` va `ask` qoidalari baribir ishlaydi), `deny` — rad, `ask` — odamdan so‘rash, `defer` — faqat `-p` da, qarorni tashqariga qoldirish. Bir nechta hook javob bersa eng qat’iysi yutadi: `deny` > `defer` > `ask` > `allow`. Bitta hook’ning “ha”si boshqasining “yo‘q”ini bekor qila olmaydi.
 6. `Stop` hook bilan qanday qilib “typecheck’siz tugatmaslik”ka erishiladi va cheksiz sikldan qanday saqlaniladi?
+   = `Stop` da `pnpm typecheck` ishlaydi: xato bo‘lsa kompilyator chiqishi stderr’ga yoziladi va 2 bilan chiqiladi — agent tugata olmay, xatoni tuzatishga qaytadi. Tuzatib bo‘lmaydigan holatda aylanib qolmaslik uchun kirishdagi `stop_hook_active` `true` bo‘lsa darhol 0 bilan chiqing; Claude Code o‘zi ham ketma-ket 8 blokdan keyin to‘xtatadi.
 7. `prompt`/`agent` hook’lari nega deterministik emas?
+   = Ularda qarorni yana **model** beradi: bir xil holatda bugun “ha”, ertaga “yo‘q” deyishi, uzun kontekstda adashishi yoki aldanishi mumkin. Mazmunni baholashga yaraydi (“testlar talabni qamraydimi?”), lekin xavfsizlik chegarasi bo‘la olmaydi. Qat’iy qoida — `command` turidagi skript, `deny` yoki sandbox.
 8. Begona repo hook’lari qanday xavf tug‘diradi?
+   = Hook — sizning kompyuteringizda, sizning huquqlaringiz bilan avtomatik ishlaydigan **kod**. `.claude/settings.json` dagi bitta `SessionStart` hook’i kalitlaringizni yuborishi mumkin. Ishonch oynasida “ha” deyishdan oldin fayllarni o‘qing; `claude -p` da bunday oyna yo‘q — begona repo’da `--bare` yoki `--setting-sources user`.
 :::
 
 ::: src

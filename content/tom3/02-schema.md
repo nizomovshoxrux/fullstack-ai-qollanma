@@ -613,13 +613,30 @@ Qadamlar (har biri alohida migratsiya/deploy):
 
 ::: q
 1. Qaysi qoidalar bazada, qaysilari kodda bo‘lishi kerak? Noyoblikni nega faqat baza kafolatlay oladi?
+   = Qulay xabar va format — kodda, **invariant** — bazada: `NOT NULL`, `CHECK`, `UNIQUE`, `FOREIGN KEY`. Noyoblikni kod tekshirolmaydi: ikki parallel so‘rov `SELECT` qilib, ikkalasi ham “email bo‘sh” deb ko‘radi va ikkalasi ham yozadi. Baza esa indeks darajasida ikkinchisini `23505` bilan rad etadi — kod uni `409` ga aylantiradi.
 2. Tabiiy va surrogat kalit farqi; `bigint`, `uuid v4`, `uuid v7` ni qachon tanlaysiz?
+   = **Tabiiy** kalit — domendagi haqiqiy qiymat (email, INN): o‘zgarishi mumkin va havolalarga tarqaladi. **Surrogat** — ma’nosiz ID; deyarli har doim shu, tabiiysi esa `UNIQUE` bo‘lib qoladi. `bigint` — ichki jadvallar, kichik va tez; `uuid v4` — taxmin qilib bo‘lmaydi, lekin tasodifiy tartibi katta indeksni sochadi; `uuid v7` — vaqt bo‘yicha tartiblangan, tashqariga chiqadigan ID uchun yaxshi standart.
 3. `ON DELETE` siyosatlari va har birining TaskFlow’dagi o‘rni.
+   = - `NO ACTION` / `RESTRICT` — bog‘langan qator bo‘lsa o‘chirish rad etiladi: loyiha egasi.
+   - `CASCADE` — birga o‘chadi: loyiha → vazifalar, vazifa → izohlar.
+   - `SET NULL` — havola bo‘shaydi: foydalanuvchi o‘chsa, vazifa ijrochisiz qoladi.
+
+   `CASCADE` ni “qulaylik uchun” hamma joyga qo‘ymang: bitta xato `DELETE` katta ma’lumotni olib ketadi.
 4. Nega FK ustunlariga indeks kerak va PostgreSQL uni nega avtomatik qo‘ymaydi?
+   = Ota qator o‘chirilganda yoki kaliti o‘zgarganda baza bola jadvaldan mos qatorlarni **qidiradi** — indekssiz bu har safar to‘liq skan va uzoq qulf. `JOIN` lar ham shu ustun bo‘yicha. PostgreSQL uni avtomatik qo‘ymaydi, chunki indeksning yozishda narxi bor va u har doim ham kerak emas; qarorni sizga qoldiradi.
 5. Partial va ifoda bo‘yicha noyob indeks qanday muammolarni hal qiladi?
+   = **Partial** — faqat shartga mos qatorlar orasida noyoblik: “o‘chirilmagan loyihalar ichida nom takrorlanmasin” (`WHERE deleted_at IS NULL`), “bitta asosiy manzil” (`WHERE is_primary`). **Ifoda bo‘yicha** — o‘girilgan qiymat noyob: `UNIQUE (lower(email))`, `Ali@x.uz` va `ali@x.uz` bitta hisob. So‘rovda ham aynan `lower(email)` yozilishi kerak.
 6. 1NF–3NF ni misol bilan tushuntiring; qachon denormalizatsiya to‘g‘ri?
+   = **1NF** — katakda bitta qiymat: `labels = 'api,ui'` o‘rniga alohida jadval. **2NF** — ustun butun kalitga bog‘liq: `(task_id, label_id)` jadvalida `label_name` bo‘lmasin. **3NF** — ustun boshqa oddiy ustunga bog‘liq emas: `tasks` da `project_name` saqlanmaydi. Denormalizatsiya to‘g‘ri: o‘lchangan sekinlik bo‘lsa va yangilanish yo‘li aniq bo‘lsa (hisoblagich, tarixiy narx nusxasi).
 7. Tarkibiy FK multi-tenancy’da qanday himoya beradi?
+   = `FOREIGN KEY (org_id, project_id) REFERENCES projects (org_id, id)`: vazifaning tashkiloti loyihasinikidan farq qila **olmaydi**. Kodda filtr unutilsa ham, boshqa tashkilot loyihasiga vazifa yozilmaydi — baza rad etadi.
 8. Katta jadvalga `NOT NULL` ustunni to‘xtovsiz qanday qo‘shasiz?
+   = 1. Ustunni `NULL` ga ruxsat bilan (yoki doimiy `DEFAULT` bilan — u jadvalni qayta yozmaydi) qo‘shish.
+   2. Eski qatorlarni bo‘laklab to‘ldirish.
+   3. `CHECK (x IS NOT NULL) NOT VALID` — bir zumda, faqat yangi yozuvlar tekshiriladi.
+   4. Alohida migratsiyada `VALIDATE CONSTRAINT` — yozishni bloklamaydi, keyin `SET NOT NULL`.
+
+   Har qadamda `SET lock_timeout`.
 :::
 
 ::: src

@@ -786,13 +786,21 @@ onUnmounted(() => window.removeEventListener('resize', onResize))
 
 ::: q
 1. `route.params` va `route.query` qanday farq qiladi; nega ularni `computed` yoki getter orqali o‘qish kerak?
+   = `params` — yo‘lning bir qismi (`/projects/:id`): odatda majburiy va resursni aniqlaydi. `query` — `?status=done&page=2`: ixtiyoriy, filtr va ko‘rinish uchun. Ikkalasi ham satr. `/projects/1` dan `/projects/2` ga o‘tilganda Vue komponentni qayta ishlatadi va `setup` qaytadan ishlamaydi; qiymatni bir marta o‘zgaruvchiga olsangiz, eski `id` qolib ketadi. Shuning uchun `computed(() => Number(route.params.id))`.
 2. `router.push` va `router.replace` qachon ishlatiladi?
+   = `push` tarixga yangi yozuv qo‘shadi — “orqaga” tugmasi ishlaydi; oddiy o‘tishlar uchun. `replace` joriy yozuvni almashtiradi: login’dan keyin qaytarish, noto‘g‘ri URL’ni to‘g‘rilash, har harfda o‘zgaradigan qidiruv filtri. Aks holda “orqaga” foydalanuvchini o‘sha oraliq holatlarga qaytarib tashlayveradi.
 3. Route guard nima uchun xavfsizlik vositasi emas?
+   = Guard foydalanuvchining brauzerida ishlaydi: uni DevTools’da chetlab o‘tish yoki API’ga to‘g‘ridan-to‘g‘ri `curl` bilan murojaat qilish mumkin. U faqat qulaylik — huquqi yo‘q odamga bo‘sh sahifani ko‘rsatmaslik. Ma’lumotni har so‘rovda server o‘zi himoya qiladi.
 4. Setup store’da state, getter va action qanday yoziladi? Nega `storeToRefs` kerak?
+   = `ref()` — state, `computed()` — getter, oddiy funksiya — action; hammasini `return` qilasiz. Store — reaktiv obyekt, shuning uchun `const { tasks } = store` qiymatni uzib oladi va UI yangilanmaydi. `storeToRefs(store)` state va getter’larni ref qilib beradi; action’larni esa oddiy destructure qilish mumkin.
 5. Server holati va mijoz holati nima uchun alohida boshqariladi? Kesh kalitiga nima kiradi?
+   = Server holati — boshqa joydagi ma’lumotning **nusxasi**: eskiradi, uni yangilash, takroriy so‘rovlarni birlashtirish, xato va kesh kerak. Mijoz holati faqat shu ilovaga tegishli: ochiq panel, tanlangan qator. Birinchisini Pinia Colada, TanStack Query yoki `useFetch`, ikkinchisini `ref` yoki Pinia boshqaradi. Kesh kalitiga natijaga ta’sir qiladigan **hamma** narsa kiradi: `['tasks', projectId, status, page]`. Bittasi tushib qolsa, boshqa filtrning natijasi ko‘rinadi.
 6. Qaysi holatlarni URL’da saqlash kerak?
+   = Havola ulashilganda, sahifa yangilanganda yoki “orqaga” bosilganda saqlanishi kerak bo‘lganlarini: tanlangan resurs, filtr, qidiruv, saralash, sahifa raqami, ochiq tab. URL’ga qo‘yilmaydi: token va shaxsiy ma’lumot, yozilayotgan forma matni, bir lahzalik UI holati.
 7. VueUse’ning qaysi composable’lari tozalashni o‘zi qiladi va bu nega muhim?
+   = `useEventListener`, `useIntervalFn`, `useTimeoutFn`, `useIntersectionObserver`, `useResizeObserver`, `useWebSocket` — deyarli hammasi: komponent yo‘q qilinganda listener, taymer va kuzatuvchini o‘zi o‘chiradi. Qo‘lda `addEventListener` yozib, olib tashlashni unutsangiz, sahifalar orasida yurgan sari listener’lar ko‘payadi: xotira sizadi va o‘chgan komponent kodi ishlayveradi.
 8. Nega mijoz validatsiyasi yetarli emas?
+   = U faqat qulaylik: xatoni darhol ko‘rsatadi va keraksiz so‘rovni kamaytiradi. So‘rovni brauzersiz ham yuborish mumkin (`curl`, DevTools), shuning uchun haqiqiy tekshiruv — serverda. Eng qulayi — bitta Zod sxemasini ikkala tomonda ishlatish.
 :::
 
 ::: src

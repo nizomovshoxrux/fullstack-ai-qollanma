@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 26-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · plan rejimi · /goal · /code-review
+versions: Claude Code 2.1.358 · plan rejimi · /goal · /code-review
 lead: 4-tom 3-bobda prompt — ilova ichidagi barqaror kod edi. Kod agentiga prompt esa boshqacha: bu hamkasbga topshiriq. Joriy modellar repo’ni o‘zi juda yaxshi o‘qiydi, shuning uchun yaxshi topshiriq uzun bo‘lishi shart emas — u agent **o‘zi topa olmaydigan** narsani beradi: simptom, doira, afzallik va eng muhimi — “tayyor” ekanini qanday tekshirish. Bu bobda shu ko‘nikmani mashq qilamiz: aniq prompt, tekshiriladigan maqsad, o‘rganish → reja → kod tartibi va sessiyani boshqarish.
 ---
 
@@ -267,13 +267,21 @@ Uchinchi tuzatish emas — `/rewind` bilan kodni boshlang‘ich holatga qaytaris
 
 ::: q
 1. Agentga qaysi ma’lumotni berish kerak va qaysini bermaslik kerak? Ikki savolli test qanday?
+   = O‘zi topa olmaydiganini bering: maqsad, qaror sababi, tashqi cheklov, “tayyor” mezoni. Kodda bor narsani (tuzilma, funksiya qayerda) yozmang — o‘zi o‘qiydi. Test: 1) agent buni kodni o‘qib **topa oladimi**? 2) u haqiqatan **borib qaraydimi**? Ikkalasi ham “ha” bo‘lsa — yozmang.
 2. Aniq promptning beshta tarkibiy qismi qaysilar?
+   = **Joy** (fayl, endpoint), **simptom** (nima bo‘lyapti va nima kutilgan), **tayyor mezoni** (qaysi buyruq o‘tishi kerak), **doira** (nimaga tegmaslik, paket qo‘shish mumkinmi), **afzallik** (ikki yo‘l bo‘lsa qaysi biri). Hammasi shart emas — faqat agent bilmaydiganini yozing.
 3. Tekshiriladigan maqsad nima va qat’iylikning qaysi darajalari bor?
+   = Natijasi o‘tdi yoki yiqildi deb chiqadigan shart: “`tests/auth` o‘tadi va lint toza”. “Kod chiroyli bo‘lsin” — tekshirib bo‘lmaydi. Qat’iylik ortib boradi: promptdagi iltimos (agent o‘zi hal qiladi) → `/goal` (alohida model tekshiradi) → `Stop` hook (o‘tmasa tugata olmaydi) → CI (chetlab o‘tib bo‘lmaydi).
 4. Nega agentdan dalil so‘rash kerak?
+   = Agentning “tayyor” degani — xulosa, u xato bo‘lishi mumkin. Ishga tushirilgan buyruq va chiqishi yoki skrinshot bo‘lsa, siz bir necha soniyada tekshirasiz, testni qayta yurgizmasdan. Yana bir foydasi: dalil so‘ralganda agentning o‘zi ham haqiqatan ishga tushirib ko‘radi va xatosini topadi.
 5. O‘rganish → reja → kod → tekshiruv tartibi qachon kerak va qachon ortiqcha?
+   = Kerak: bir nechta faylga tegadigan, notanish joydagi yoki noaniq vazifa — xato yo‘nalishni rejada to‘xtatish koddagidan ancha arzon. Ortiqcha: diff’ni bitta gap bilan aytib bera olsangiz (nom almashtirish, matn tuzatish) — darhol bajartiring.
 6. Intervyu → SPEC.md → yangi sessiya yondashuvining foydasi nimada?
+   = Agent savollar berib hal qilinmagan joylarni topadi (“limitdan oshsa nima bo‘ladi?”), javoblar `SPEC.md` ga yoziladi. Yangi sessiya toza kontekst bilan, faqat shu yozma ta’rif asosida quradi — muhokamadagi rad etilgan variantlar xalaqit bermaydi. O‘sha fayl keyin reviewer uchun ham o‘lchov bo‘ladi.
 7. Ikki muvaffaqiyatsiz tuzatishdan keyin nima qilish kerak va nega?
+   = `/clear` qilib, o‘rganganingizni qo‘shgan holda **yangi, aniqroq** prompt bilan boshlash. Ikki marta xato tushungan sessiyada kontekst noto‘g‘ri urinishlar bilan to‘lgan: agent ularga suyanib yana shu yo‘lga qaytadi. Uchinchi tuzatish odatda yangidan boshlashdan qimmatga tushadi.
 8. Qaysi eski prompt odatlari endi kerak emas?
+   = KATTA HARF va “MUHIM!!!” — qoida ortiqcha qo‘llanadi. “Puxta o‘yla”, “think harder” — o‘rniga effort sozlamasi. “Dangasalik qilma, tugaguncha davom et” — joriy modellar shundoq ham davom etadi. Har qadamni mayda yozib berish — maqsad va cheklov yetadi. Istisnosiz qoida esa promptda emas, hook’da.
 :::
 
 ::: src

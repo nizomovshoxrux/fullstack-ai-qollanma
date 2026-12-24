@@ -50,7 +50,7 @@ lead: Tomning oxirgi bobi — ishda qo‘l ostida turadigan ma’lumotnoma. O‘
 
 ```ts
 const msg = await client.messages.create({
-  model: 'claude-sonnet-5-5',                 // konfiguratsiyadan (12-bob)
+  model: 'claude-sonnet-5-6',                 // konfiguratsiyadan (12-bob)
   max_tokens: 2048,                           // thinking + javob; sinxronda ≤ ~21K, oqimda 128K gacha
   system: [{ type: 'text', text: RULES }],    // o‘zgarmas — tepada
   messages,                                   // user / assistant; oxirgisi — user
@@ -72,6 +72,7 @@ msg._request_id       // loglar va qo‘llab-quvvatlash uchun
 | `pause_turn` | Server asbobi to‘xtatdi — o‘zgarishsiz qayta yuborish | 2 |
 | `refusal` | `stop_details.category` ni loglash, muloyim xabar | 2, 11 |
 | `model_context_window_exceeded` | Tarixni qisqartirish yoki compaction | 8 |
+| `schema_enforcement_failed` | Natija sxemaga mos emas: parse qilmasdan bir marta qayta so‘rash | 4 |
 
 ## C. Xatolar va qayta urinish
 
@@ -94,8 +95,8 @@ SDK standarti: 2 marta qayta urinish, eksponensial kutish, 10 daqiqa timeout (2-
 | Model | Kirish | Chiqish | Kesh o‘qish | Kesh yozish 5m / 1h |
 |---|---|---|---|---|
 | Fable 5.2 | 8 | 40 | 0.20 | 10 / 16 |
-| Opus 5.5 | 4 | 20 | 0.20 | 5 / 8 |
-| Sonnet 5.5 | 2 | 10 | 0.10 | 2.50 / 4 |
+| Opus 5.6 | 4 | 20 | 0.20 | 5 / 8 |
+| Sonnet 5.6 | 2 | 10 | 0.10 | 2.50 / 4 |
 | Haiku 5.5 (≤100K) | 0.10 | 0.50 | 0.01 | 0.125 / 0.20 |
 
 $ / 1M token, 2026-dekabr holati — qaror qilishdan oldin rasmiy narxlar sahifasini tekshiring. Qo‘shimcha: **Batches** — 50% chegirma; **fast mode** — Opus 5.5 da $8 / $40; **asbob xizmat matni** — so‘rovga ~286 token; **thinking tokenlari** — chiqish narxida.
@@ -257,13 +258,21 @@ Bunday linter CI’da ishlaydi: kod bazasidagi barcha `messages.create` chaqiruv
 
 ::: q
 1. Token, kontekst oynasi va effort o‘rtasidagi bog‘liqlik qanday?
+   = Hammasi tokenda o‘lchanadi: kontekst oynasi — bitta so‘rovdagi kirish va chiqish tokenlarining umumiy chegarasi, `max_tokens` — shundan chiqish ulushi. **Effort** yuqori bo‘lsa thinking ko‘proq token yozadi: `max_tokens` tezroq tugaydi, narx oshadi, suhbat tarixi ham tezroq to‘ladi.
 2. Messages API so‘rovining majburiy va eng muhim ixtiyoriy maydonlari qaysilar?
+   = Majburiy: `model`, `max_tokens`, `messages`. Eng muhim ixtiyoriylari: `system` (o‘zgarmas qoidalar), `output_config` (`effort`, `format`), `tools`, `cache_control`, `stream`, `metadata.user_id`. So‘rov darajasida: `timeout`, `maxRetries`, `signal`.
 3. Qaysi xatolar qayta uriniladi, qaysilari — yo‘q? Nega?
+   = Uriniladi: 408, 409, 429, 5xx (529 — servis band) va tarmoq uzilishi — bular vaqtinchalik, bir ozdan keyin o‘tishi mumkin. Urinilmaydi: 400, 401, 403, 404, 413 — so‘rovning o‘zi noto‘g‘ri, yuz marta yuborsangiz ham natija shu. Birinchisida kutish, ikkinchisida kodni yoki sozlamani tuzatish kerak.
 4. Oylik xarajatni qanday baholaysiz va qaysi dastaklar uni kamaytiradi?
+   = Bitta so‘rovning tokenlarini haqiqiy misollarda o‘lchab (kirish, chiqish va **thinking**), narxga ko‘paytirib, kunlik so‘rovlar va 30 kunga ko‘paytirasiz; zaxira — 30%. Kamaytiradi: arzonroq model, past effort, prompt kesh, qisqa chiqish, Batches. Birinchi hafta haqiqiy `usage` bilan solishtirib tuzating.
 5. RAG cheklistidagi eng xavfli tushirib qoldiriladigan band qaysi?
+   = **Ruxsat filtri qidiruvda**: `org_id` va hujjat ruxsati. Unutilsa hammasi “yaxshi ishlaydi”, testlar o‘tadi, faqat boshqa mijozning hujjati javobda chiqib qoladi — buni hech bir sifat metrikasi ko‘rsatmaydi. Shuning uchun alohida test: A tashkilot savoliga B hujjati hech qachon qaytmasin. Ikkinchi o‘rinda — “topilmadi” holati.
 6. Capstone’ni qaysi moduldan boshlaysiz va nega?
+   = Murojaatlarni saralash (triage) va uning eval’idan: kichik, natijasi aniq o‘lchanadi (toifa to‘g‘rimi), foydasi darhol ko‘rinadi, xavfi past. Unda qurilgan narsalar — AI klient, structured output, log, xarajat hisobi, eval — keyingi modullarda (RAG, agent) qayta ishlatiladi.
 7. Capstone’ni baholashda eval va xavfsizlik nima uchun eng katta ulushga ega?
+   = Chunki chiroyli demo qilish oson, uning **ishonchli** ekanini isbotlash qiyin. Eval’siz “ishlayapti” — taxmin: har o‘zgarish yangi xato olib kelishi mumkin. Xavfsizlik esa AI’da oddiy ilovadagidan boshqacha: bitta begona matn butun tizimni boshqarishi mumkin. Haqiqiy ishda aynan shu ikkisi funksiya chiqish-chiqmasligini hal qiladi.
 8. AI so‘rov linteri qaysi xatolarni avtomatik ushlay oladi, qaysilarini — yo‘q?
+   = Ushlaydi: olib tashlangan parametr (`temperature`), `max_tokens` yo‘qligi, eskirgan model ID’si, `assistant` bilan tugagan `messages`, juftsiz `tool_use` / `tool_result`, promptdagi sana yoki kalitga o‘xshash satr. Ushlay olmaydi: javob to‘g‘rimi, prompt yaxshimi, ruxsat filtri bormi, injection’ga chidamlimi — bularga eval, test va review kerak.
 :::
 
 ::: src

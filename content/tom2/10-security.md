@@ -535,13 +535,26 @@ Production javobi: `HTTP/1.1 500`, `X-Powered-By: Express`, `Access-Control-Allo
 
 ::: q
 1. OWASP API Top 10 (2023) bandlari va TaskFlow’da har biri qayerda yopiladi?
+   = API1 BOLA — so‘rovdagi `org_id` sharti (9-bob); API2 autentifikatsiya — 8-bob; API3 maydon darajasi — qat’iy sxemalar; API4 resurs iste’moli — limitlar; API5 funksiya darajasi — global guard; API6 sezgir biznes oqimlari — obyekt bo‘yicha kvota; API7 SSRF — URL va IP tekshiruvi; API8 sozlamalar — header’lar, CORS, xato matni; API9 inventar — OpenAPI va eskirish jarayoni; API10 tashqi API’lar — javobni sxema bilan tekshirish.
 2. STRIDE nima va yangi funksiya uchun tahdid modelini qanday tuzasiz?
+   = Tahdidlarning olti turi: **S**poofing (o‘zini boshqa ko‘rsatish), **T**ampering (o‘zgartirish), **R**epudiation (“men qilmadim”), **I**nformation disclosure (sizish), **D**enial of service, **E**levation of privilege. Yangi funksiya uchun 15 daqiqa: ma’lumot qayerdan qayerga oqishini chizing → har o‘qda olti savolni bering → eng ehtimolli va eng qimmat 3–5 tasini tanlang → himoyani vazifa qilib yozing.
 3. API4’da qaysi resurslar cheklanadi; rate limit algoritmlari farqi; proxy ortida nimaga e’tibor beriladi?
+   = So‘rov hajmi, fayl, sahifa kattaligi (`limit ≤ 100`), bajarilish vaqti, login urinishlari, pullik amallar (SMS, AI). **Fixed window** — sodda, lekin oyna chegarasida ikki baravar o‘tib ketadi; **sliding window** — aniqroq; **token bucket** — qisqa “portlash”ga ruxsat berib, o‘rtachani ushlaydi. Proxy ortida `trust proxy` aniq sozlanmasa, hamma bitta IP bo‘lib ko‘rinadi yoki IP soxtalashtiriladi. [Uch algoritmni solishtiring](#lab-rate-limit)
 4. API6 qanday hujumlar va nega IP bo‘yicha limit yetarli emas?
+   = Har so‘rov o‘zi to‘g‘ri, lekin oqim suiiste’mol qilinadi: chiptalarni bot sotib olishi, soxta ro‘yxatlar, bonus yig‘ish, SMS yuborish orqali zarar yetkazish. Hujumchida minglab IP bo‘ladi, bitta ofisda esa yuzlab odam bitta IP’da — demak IP limiti hujumchini to‘xtatmaydi, odamlarga xalaqit beradi. Limit **obyekt** bo‘yicha: raqamga soatiga 3 SMS, kunlik byudjet, qurilma signali, faqat shu oqimda CAPTCHA.
 5. SSRF nima; IP yozilishlari, DNS rebinding va redirect’lar nega xavfli?
+   = Server foydalanuvchi bergan URL’ga so‘rov yuboradi va shu orqali ichki tarmoqqa kiriladi: `http://169.254.169.254` (bulut kalitlari), `http://redis:6379`. Matn bo‘yicha tekshirish yetmaydi: `127.1`, `2130706433`, IPv6 ham o‘sha manzil. **Rebinding** — tekshirishda ochiq IP, ulanishda ichki IP qaytadi. **Redirect** ham ichkariga olib borishi mumkin. Himoya: DNS’ni o‘zingiz yechib, IP’ni tekshirib, aynan **shu IP’ga** ulanish; redirect’larni o‘chirish yoki har birini qayta tekshirish.
 6. SQL, NoSQL, buyruq va prototype pollution injeksiyalaridan qanday himoyalanasiz?
+   = - **SQL** — parametrlangan so‘rov; `ORDER BY` ustuni — ruxsat ro‘yxatidan.
+   - **NoSQL** — tip tekshiruvi: satr kutilgan joyga `{ "$ne": null }` kelmasin.
+   - **Buyruq** — `exec` emas, `execFile` va argumentlar massivi.
+   - **Prototype pollution** — `__proto__`, `constructor` kalitlarini rad etish, chuqur birlashtirishdan qochish, qat’iy sxema.
+
+   Hammasida bitta g‘oya: ma’lumot hech qachon **buyruqqa** aylanmasin.
 7. Webhook’ni qanday xavfsiz qabul qilasiz?
+   = Xom tanadan HMAC imzosini tekshirish (`timingSafeEqual`), vaqt belgisi 5 daqiqadan eski bo‘lsa rad etish, `event.id` ni saqlab takrorini o‘tkazib yuborish, darhol `200` qaytarib ishni navbatga berish. Muhim holatni (to‘lov) webhook matniga ishonmasdan, provayder API’sidan qayta so‘rash ham yaxshi. [Simulyatsiya](#lab-webhook)
 8. Qaysi xavfsizlik header’lari muhim va ular nimadan himoya qiladi?
+   = `Strict-Transport-Security` — HTTP’ga tushirishdan; `Content-Security-Policy` — XSS’dan (API uchun `default-src 'none'`); `X-Content-Type-Options: nosniff` — turini taxmin qilib bajarishdan; `frame-ancestors` — clickjacking’dan; `Referrer-Policy` — URL’dagi ma’lumot sizishidan; shaxsiy javobga `Cache-Control: no-store`. `X-Powered-By` ni olib tashlang.
 :::
 
 ::: src

@@ -402,11 +402,22 @@ Namuna: **Kontekst** — server ma’lumoti ko‘p (vazifalar, loyihalar), kesh 
 
 ::: q
 1. Rendering strategiyasini tanlashda qaysi 4 savol beriladi?
+   = 1. **Qidiruvda chiqishi kerakmi?** Ha — SSR, SSG yoki ISR; login ortida — CSR yetarli.
+   2. **Ma’lumot qanchalik tez eskiradi?** Kam — SSG, daqiqalar — ISR/SWR, har kimga boshqacha — SSR yoki CSR.
+   3. **Sahifa qanchalik interaktiv?** Kam — SSG yoki islands, ko‘p — to‘liq hydration.
+   4. **Hosting nimani ko‘taradi?** Faqat statik bo‘lsa — SSG va CSR.
+
+   Javob butun ilova uchun emas, har sahifa guruhi uchun alohida beriladi (`routeRules`).
 2. Tur bo‘yicha, feature bo‘yicha va FSD tuzilmalari qaysi hajmdagi jamoaga mos?
+   = **Tur bo‘yicha** (`components/`, `composables/`) — 1–3 dasturchi, 50 tagacha komponent: oddiy va Nuxt standarti. **Feature bo‘yicha** — 3–10 dasturchi: bitta o‘zgarish bitta papkada. **FSD** — 5 va undan ko‘p dasturchi, uzoq yashaydigan mahsulot: qat’iy qoidalar linter bilan tekshiriladi, lekin o‘rganish vaqti kerak. Kichik loyihada FSD ortiqcha yuk.
 3. FSD’da import yo‘nalishi qoidasi nima va u nimani oldini oladi?
+   = Import faqat **pastga** yo‘naladi: `app → pages → widgets → features → entities → shared`; bitta qatlamdagi bo‘laklar bir-birini import qilmaydi. Shu tufayli aylanma bog‘liqlik va “bitta feature’ni o‘zgartirdim, uchinchisi sindi” holati yo‘qoladi, bo‘lakni olib tashlash yoki ko‘chirish esa oson. Tashqaridan faqat `index.ts` dagi ommaviy API ko‘rinadi.
 4. API qatlamida komponent, composable va repository’ning javobgarligi qanday bo‘linadi?
+   = **Komponent** chizadi va foydalanuvchi hodisasini uzatadi; URL yoki header haqida bilmaydi. **Composable** holatni boshqaradi: kesh kaliti, yuklanish, xato, optimistic yangilanish; HTTP tafsilotini bilmaydi. **Repository** (API moduli) endpoint va parametrlarni biladi, javobni Zod bilan tekshiradi; UI haqida bilmaydi. Endpoint o‘zgarsa, bitta faylga tegasiz.
 5. Micro-frontend qachon asosli va qachon ortiqcha?
+   = Asosli: bir nechta mustaqil jamoa bitta katta mahsulotning turli qismlarini **alohida reliz qilishi** kerak bo‘lsa yoki eski ilova bo‘lak-bo‘lak ko‘chirilayotgan bo‘lsa. Ortiqcha: bitta-ikkita jamoada — takroriy kutubxonalar, versiya nomuvofiqligi va murakkab test hamda deploy foydadan oshib ketadi. Avval modulli monolit yoki monorepo’ni sinang.
 6. Nega avtorizatsiya faqat serverda bo‘lishi kerak?
+   = Brauzerdagi har narsa foydalanuvchi qo‘lida: yashirilgan tugma API’ni yopmaydi, so‘rovni `curl` bilan ham yuborish mumkin. Frontenddagi tekshiruv faqat qulaylik — nima ko‘rsatishni hal qiladi. Kim nimani ko‘radi va o‘zgartiradi — har endpoint’da server tekshiradi.
 :::
 
 ::: src

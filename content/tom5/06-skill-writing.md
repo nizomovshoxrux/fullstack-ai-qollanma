@@ -7,7 +7,7 @@ zone: teal
 zonename: Kontekst va bilim
 roadmap: 27-hafta
 time: 5–6 soat
-versions: Agent Skills · Claude Code 2.1.336 · skill-creator · claude plugin eval
+versions: Agent Skills · Claude Code 2.1.358 · skill-creator · claude plugin eval
 lead: Skill yozish oson — `SKILL.md` ni ochib, jarayonni yozish kifoya. **Yaxshi** skill yozish esa boshqa ish: u kerakli so‘rovda o‘zi yuklanishi, keraksizida jim turishi, agentga faqat u bilmaydigan narsani berishi va natijani tekshirib beradigan qadamlarga ega bo‘lishi kerak. Bu bobda TaskFlow uchun to‘rtta skill yozamiz — reliz, API uslubi, migratsiya, issue tuzatish — va ularni qanday sinash va baholashni ko‘ramiz.
 ---
 
@@ -291,13 +291,21 @@ allowed-tools: Bash(gh issue view *) Bash(pnpm vitest run *)
 
 ::: q
 1. Yaxshi tavsif qanday tuziladi va nega u skill’ning eng muhim qatori?
+   = “Nima qiladi” + “qachon ishlat”, foydalanuvchi aytadigan so‘zlar bilan, asosiy holat boshida: “API endpoint yaratadi: controller, DTO, test. Yangi route, endpoint yoki REST resurs so‘ralganda ishlat”. Agent skill tanasini **ko‘rmasdan**, faqat shu qatorga qarab tanlaydi: tavsif yomon bo‘lsa, eng yaxshi skill ham hech qachon ishga tushmaydi.
 2. Erkinlik darajalari nima va qaysi vazifada qaysi biri to‘g‘ri?
+   = Agentga qancha tanlov qoldirish. **Yuqori** — ko‘p to‘g‘ri yo‘l bor (review, tahlil): mezonlarni yozing. **O‘rta** — afzal naqsh bor: shablon yoki psevdokod. **Past** — mo‘rt yoki xavfli amal (migratsiya, reliz): “aynan shu skriptni ishga tushir, bayroq qo‘shma”. Xato narxi qancha katta bo‘lsa, erkinlik shuncha kam.
 3. Nega aniq ishni skriptga berish kerak va skript qanday yozilishi kerak?
+   = Skript har safar bir xil ishlaydi, model esa qadamni tashlab yoki o‘zgartirib yuborishi mumkin; uning kodi kontekst ham olmaydi. Skript: bitta vazifa, aniq argumentlar, xatoda **tushunarli matn** (“Fayl topilmadi: … Avval … ni ishga tushiring”) va noldan farqli kod, savol bermaydi, qayta ishga tushsa ham xavfsiz.
 4. `$ARGUMENTS`, `$N` va nomlangan argumentlar qanday ishlaydi?
+   = `/fix-issue 42 high` da `$ARGUMENTS` — butun qator (`42 high`), `$0` — `42`, `$1` — `high` (noldan boshlanadi). Frontmatter’da `arguments: [issue, priority]` bo‘lsa — `$issue`, `$priority`. Bo‘shliqli qiymat qo‘shtirnoqda. Hech bir o‘rinbosar ishlatilmagan bo‘lsa, argumentlar matn oxiriga qo‘shiladi.
 5. `` !`buyruq` `` qachon foydali va qachon xavfli?
+   = Buyruq skill agentga yetishidan **oldin** bajariladi va chiqishi matnga qo‘yiladi: `` !`git diff --stat` `` — agent joriy holatni darhol ko‘radi, alohida qadam kerak emas. Xavfli, chunki **so‘ramay** ishlaydi: o‘zgartiruvchi, tarmoqqa chiqadigan yoki argumentni ekranlamasdan qo‘yadigan buyruq yozmang. Begona skill’da birinchi shuni qidiring.
 6. Amal skill’ida `disable-model-invocation`, `allowed-tools` va `context: fork` nima uchun?
+   = `disable-model-invocation: true` — reliz yoki deploy’ni agent o‘zi boshlab yubormasin. `allowed-tools: Bash(git tag *)` — kerakli buyruqlar shu ish davomida so‘ralmasin; bu ruxsat, taqiq emas. `context: fork` — skill alohida subagentda ishlaydi: uzun chiqish asosiy suhbatga tushmaydi, faqat xulosa qaytadi.
 7. Skill’ni qanday baholaysiz: nimani o‘lchaysiz va nima bilan solishtirasiz?
+   = Ikki narsani: **to‘g‘ri so‘rovda** chaqiriladimi (va begona so‘rovda chaqirilmaydimi), va chaqirilganda **natija** yaxshimi. Solishtirish — xuddi shu holatlar skill’**siz**: yangi sessiyada, bir necha martadan. Farq sezilmasa, skill faqat token yeyapti. Avval 3–5 haqiqiy holat yozing, keyin skill matnini.
 8. Skill “ishga tushmasa” yoki “amal qilishni to‘xtatsa” — sabablari va yechimlari qaysi?
+   = **Ishga tushmaydi:** tavsifda foydalanuvchi so‘zlari yo‘q, YAML buzilgan, papka nomi `name` ga mos emas yoki ro‘yxat to‘lib tavsif kesilgan — `/skill-doctor`, `claude plugin validate`. **Amal qilmay qo‘ydi:** ixchamlashdan keyin faqat boshidagi 5 000 token qolgan — muhimini yuqoriga ko‘chiring yoki qayta chaqiring; istisnosiz qoida bo‘lsa — hook qiling.
 :::
 
 ::: src

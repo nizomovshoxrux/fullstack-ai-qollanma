@@ -938,13 +938,33 @@ Mapped type har maydonni o‘zi (agar qiymati satr yoki son bo‘lsa) yoki `neve
 
 ::: q
 1. TypeScript runtime’da nimani kafolatlaydi va nimani kafolatlamaydi?
+   = Runtime’da — hech narsani: tiplar kompilyatsiyada o‘chib ketadi. U faqat yozish va build paytida kodning o‘zaro mosligini tekshiradi. API boshqa shakldagi ma’lumot qaytarsa, `as Task` yozilgani uchun TypeScript jim turadi. Shu sababli chegaralarda — API javobi, forma, `localStorage` — runtime tekshiruvi (Zod) kerak.
 2. Qachon tip annotatsiyasi yozish shart, qachon inference yetarli?
+   = Yozish shart: funksiya parametrlari, eksport qilinadigan funksiyalarning qaytish tipi, bo‘sh boshlang‘ich qiymatlar (`ref<Task[]>([])`, `let user: User | null = null`) va tashqi ma’lumot. Inference yetarli: lokal o‘zgaruvchilar, callback parametrlari, oddiy ifodalar — `const n = items.length` ga `: number` qo‘shish faqat shovqin.
 3. `description: string | null` va `dueDate?: string` qanday farq qiladi?
+   = `string | null` — maydon **doim bor**, lekin qiymati bo‘lmasligi mumkin. `dueDate?` — maydonning **o‘zi** bo‘lmasligi mumkin. PATCH so‘rovida farq muhim: `{ description: null }` — “tozala”, maydon yo‘q — “tegma”. JSON’ga ham faqat `null` tushadi, `undefined` umuman yozilmaydi.
 4. Discriminated union qanday “imkonsiz holatlar”ning oldini oladi?
+   = Har variant umumiy teg bilan belgilanadi va faqat o‘ziga tegishli maydonlarni oladi:
+
+   ```ts
+   type State =
+     | { status: 'loading' }
+     | { status: 'success'; data: Task[] }
+     | { status: 'error'; message: string }
+   ```
+
+   Endi “ham yuklanmoqda, ham xato” yoki “success, lekin `data` yo‘q” holatini yozib bo‘lmaydi. `switch (state.status)` ichida TypeScript qaysi maydonlar borligini o‘zi biladi, yangi variant qo‘shilsa — ko‘rilmagan joyni ko‘rsatadi.
 5. `unknown` va `any` farqi nima; qaysi biri qachon?
+   = `any` tekshiruvni o‘chiradi: istalgan amal o‘tadi, xato runtime’ga qoladi va `any` boshqa joylarga yuqadi. `unknown` ham istalgan qiymatni qabul qiladi, lekin ishlatishdan oldin toraytirishni talab qiladi (`typeof`, `instanceof`, Zod). Tashqi ma’lumot va `catch (e)` uchun — `unknown`; `any` — faqat eski kodni ko‘chirayotganda vaqtincha.
 6. `Pick`, `Omit`, `Partial`, `Record` — har biriga loyihangizdan misol keltiring.
+   = - `Pick<Task, 'id' | 'title'>` — ro‘yxat kartasi uchun qisqa ko‘rinish.
+   - `Omit<Task, 'id' | 'createdAt'>` — yaratish formasi: server to‘ldiradigan maydonlarsiz.
+   - `Partial<TaskInput>` — PATCH tanasi: istalgan maydon bo‘lmasligi mumkin.
+   - `Record<TaskStatus, string>` — har holat uchun yorliq; yangi holat qo‘shilsa, kompilyator yorliqni ham talab qiladi.
 7. Nega API javobini `as` bilan emas, Zod bilan tekshirish kerak? `parse` va `safeParse` farqi?
+   = `as Task` — va’da, tekshiruv emas: server maydon nomini o‘zgartirsa, xato butunlay boshqa joyda `undefined` bo‘lib chiqadi. Zod haqiqiy qiymatni tekshiradi va xatoni chegaraning o‘zida, aynan qaysi maydon noto‘g‘riligi bilan ko‘rsatadi; tipni ham sxemadan olasiz (`z.infer`). `parse` mos kelmasa **otadi**, `safeParse` esa `{ success, data }` yoki `{ success, error }` qaytaradi: formada `safeParse`, API qatlamida ko‘pincha `parse`.
 8. `satisfies` qanday muammoni hal qiladi?
+   = Qiymatning tipga mosligini tekshiradi, lekin uning aniq tipini saqlab qoladi. `const routes: Record<string, string> = {…}` yozsangiz, kalitlar oddiy `string` bo‘lib qoladi va `routes.hmoe` xatosi topilmaydi. `const routes = {…} satisfies Record<string, string>` da shakl ham tekshiriladi, kalitlar ham aniq qoladi.
 :::
 
 ::: src

@@ -7,7 +7,7 @@ zone: navy
 zonename: Ma’lumotnoma
 roadmap: doimiy · har oy
 time: 2–3 soat
-versions: Claude Code 2.1.336 · claude-code-action@v1 · Agent SDK · Agent Skills standarti
+versions: Claude Code 2.1.358 · claude-code-action@v1 · Agent SDK · Agent Skills standarti
 lead: Claude Code 2025-yil fevralida terminal uchun “tadqiqot preview” sifatida chiqdi; 2026-yil dekabriga kelib u terminal, IDE, desktop, bulut, Slack va CI’da ishlaydigan, plugin va skill ekotizimiga ega platformaga aylandi. Har hafta yangi versiya chiqadi, standart qiymatlar o‘zgaradi, eski maslahatlar eskiradi. Bu bob — asosiy voqealar xronologiyasi, eski konfiguratsiya va odatlarni yangilash ro‘yxati va yangiliklarni muntazam kuzatish tartibi. Holat — **2026-yil 4-dekabr**, versiya 2.1.336.
 ---
 
@@ -44,7 +44,7 @@ lead: Claude Code 2025-yil fevralida terminal uchun “tadqiqot preview” sifat
 | Sentyabr | Fable 5.1; **`claude plugin eval`** (v2.1.269); claude.ai’dan skill va plugin sinxronizatsiyasi; **`AGENTS.md`** (v2.1.277); Opus/Sonnet/Haiku 5.5; **auto — interaktiv sessiyalarda standart** (v2.1.283) |
 | Oktyabr | Mod’lar (v2.1.287); hook `onFailure: "block"` (v2.1.295); **Code Review GA** (Team/Enterprise); **`-p` va SDK — Manual rejimda** (v2.1.302); `blockWritesOutsideWorkingDirectories` (v2.1.314) |
 | Noyabr | Fable 5.2; plugin `engines` (v2.1.323); `claude mcp add --web` (v2.1.330) |
-| Dekabr | v2.1.336 — ushbu tomdagi holat |
+| Dekabr | **Opus 5.6 va Sonnet 5.6** — standart modellar (v2.1.354, 21-dekabr); `/code-review --stack`, MCP parametri bo‘yicha `deny`/`ask` (v2.1.352); parallel subagentlar chegarasi 20 → 64; repo ichidagi papkaga ishonch berilgan, lekin repo ildiziga berilmagan bo‘lsa, `git status`/`diff`/`log` avval so‘raydi (v2.1.349); uy papkasi yoki butun diskni `rm` qilish bloklanadi, `Bash(rm *)` kabi `allow` `xargs rm` ni qamramaydi (v2.1.347). Ushbu tomdagi holat — v2.1.358 |
 
 Uch katta yo‘nalish ko‘rinadi:
 
@@ -138,7 +138,7 @@ Ko‘chma bilim: `AGENTS.md` (ko‘p vositalar o‘qiydi; Claude Code `CLAUDE.md
 - Plugin va marketplace avto-yangilanishi — `sha` bilan mahkamlash va PR orqali yangilash (11-bob).
 
 ::: new 2026-dekabr holatiga eng muhim beshta o‘zgarish
-- **Auto rejim** — interaktiv sessiyalarda standart; klassifikator + server tomonidagi tekshiruv.
+- **Opus 5.6** — standart model, `medium` effort; **auto rejim** — interaktiv sessiyalarda standart.
 - **`-p` va Agent SDK — Manual** — skriptlarda ruxsatlarni aniq bering.
 - **Code Review GA** va `/code-review` effort darajalari bilan.
 - **Plugin eval** va claude.ai sinxronizatsiyasi — plugin’lar jamoa platformasi.
@@ -233,13 +233,21 @@ function satisfies(version, range) {
 
 ::: q
 1. 2025-yilda Claude Code’ning qaysi besh funksiyasi bugungi ish usulini belgiladi?
+   = **Hook’lar** (iyun) — majburiy qoidalar; **subagentlar** (iyul) — alohida kontekst va mustaqil review; **checkpoint’lar** (2.0, sentyabr) — jasoratli sinab, orqaga qaytish; **Agent Skills** va **plugin’lar** (oktyabr) — bilimni qayta ishlatish va tarqatish. Bugungi ish shu beshtasining birikmasi: qoida, ajratish, qaytish, bilim, tarqatish.
 2. 2026-yildagi uchta asosiy yo‘nalish qaysilar?
+   = **So‘rovdan klassifikatorga** — har amalni so‘rash o‘rniga auto rejim, sandbox va siyosat. **Suhbatdan ish oqimiga** — fon sessiyalari, worktree, `/batch`, Actions: agent siz yo‘q paytda ham ishlaydi. **Shaxsiydan tashkilotga** — plugin’lar, marketplace, managed sozlamalar, eval: agent muhiti ham kod kabi boshqariladi.
 3. Auto rejim va `-p` ning standart rejimi qanday o‘zgardi va bu skriptlarga qanday ta’sir qiladi?
+   = Interaktiv sessiyada standart — auto: klassifikator tekshiradi, odam kamroq so‘raladi. `claude -p` va Agent SDK esa Manual rejimda boshlanadi: ruxsat berilmagan chaqiruv rad etiladi. Eski skript xato bermasdan “hech narsa qilmay” tugashi mumkin — CI’da `--permission-mode` va `--allowedTools` ni aniq yozing, `permission_denials` ni tekshiring.
 4. `.claude/commands/` dan skill’larga o‘tishning foydasi nima?
+   = Bosqichma-bosqich yuklanish: matn faqat kerak bo‘lganda kontekstga tushadi; yoniga skript va shablon fayllarini qo‘yish mumkin; agent uni o‘zi ham topib ishlatadi; ochiq standart — boshqa vositalarda ham ishlaydi; `allowed-tools`, `context: fork` kabi sozlamalar. Eski buyruqlar ham ishlayveradi, lekin yangisini skill qilib yozing.
 5. `claude-code-action@beta` dan `@v1` ga o‘tishda nimalar o‘zgaradi?
+   = `direct_prompt` → `prompt`; `mode` yo‘q — `prompt` bor-yo‘qligiga qarab o‘zi aniqlanadi; `max_turns`, `model`, `allowed_tools` kabi alohida kiritmalar bitta `claude_args: "--max-turns 5 --model …"` ga yig‘iladi. Almashtirgach `permissions:` blokini va sinov PR’ida ishlashini tekshiring.
 6. Qaysi eski prompt maslahatlari endi zararli va nega?
+   = “MUHIM!!!” va KATTA HARF — qoidani o‘rinsiz joyda ham qo‘llatadi. “Har doim test yoz, har doim subagent ishlat” — keraksiz ish va token. “Javobni uch marta tekshir” — model o‘zi ham tekshiradi, ortiqcha aylanadi. Umumiy sabab: ular zaif modellarni turtish uchun yozilgan, joriysi esa ularni **so‘zma-so‘z** bajaradi.
 7. Yangiliklarni qaysi manbalardan va qanchalik tez-tez kuzatasiz?
+   = Har hafta — `/release-notes` yoki rasmiy changelog; har yangilanishda — `claude --version` va standart qiymatlar o‘zgarganmi; reliz chiqqanda — `claude-code-action` va Agent SDK sahifalari. Blog va video — faqat yo‘llanma, tasdiq rasmiy hujjatda. Yangilikni avval bitta repo’da sinab ko‘ring.
 8. Nega versiyalarni satr sifatida solishtirib bo‘lmaydi?
+   = Satr belgilab solishtiriladi: `'2.1.9' > '2.1.10'`, chunki `9` belgisi `1` dan katta — eski versiya “yangi” chiqadi. Nuqta bo‘yicha bo‘lib, **sonlarni** ketma-ket solishtiring yoki `semver` kutubxonasini ishlating (u `-beta` kabi qo‘shimchalarni ham to‘g‘ri tushunadi).
 :::
 
 ::: src

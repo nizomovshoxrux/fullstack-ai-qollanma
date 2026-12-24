@@ -481,13 +481,29 @@ DevTools → Network → hujjat so‘rovi → Response Headers; `curl -I https:/
 
 ::: q
 1. XSS’ning uch turi qanday farq qiladi va har biriga misol keltiring.
+   = - **Stored** — zararli matn bazaga saqlanadi va boshqalarga ko‘rsatiladi: vazifa izohida `<img src=x onerror=…>` va `v-html`.
+   - **Reflected** — URL parametri javobga escape’siz qaytadi: `/search?q=<script>…`.
+   - **DOM-based** — serversiz, brauzer kodining o‘zi ishonchsiz manbani xavfli joyga yozadi: `location.hash` → `innerHTML`.
+
+   Birinchisi eng xavfli: bitta yozuv sahifani ochgan **hammaga** ta’sir qiladi. [Simulyatsiya](#lab-xss)
 2. CSP’dagi nonce va `strict-dynamic` qanday ishlaydi? Nega `'unsafe-inline'` xavfli?
+   = **Nonce** — har javobda yangi tasodifiy qiymat: faqat `nonce` atributi mos kelgan skript ishlaydi, shuning uchun hujumchi qo‘shgan `<script>` bajarilmaydi. `strict-dynamic` ishonchli skript o‘zi yuklagan skriptlarga ham ruxsat beradi — domenlar ro‘yxatini yuritish shart emas. `'unsafe-inline'` esa **har qanday** inline skript va `onclick` ni ochadi, ya’ni XSS’ni aynan CSP to‘xtatishi kerak bo‘lgan joyda o‘tkazib yuboradi.
 3. Trusted Types qaysi muammoni hal qiladi?
+   = DOM XSS’ni: `innerHTML` kabi xavfli joylarga oddiy satr yozish taqiqlanadi, faqat siyosat (policy) orqali tozalangan maxsus tipdagi qiymat qabul qilinadi. Butun kod bo‘ylab yuzta joyni tekshirish o‘rniga bitta tozalash funksiyasini tekshirasiz. CSP header’idagi `require-trusted-types-for 'script'` bilan yoqiladi.
 4. SameSite cookie CSRF’ni qanday to‘xtatadi va qaysi holatlarda qo‘shimcha himoya kerak?
+   = `SameSite=Lax` bo‘lsa, boshqa saytdan yuborilgan POST yoki `fetch` ga cookie qo‘shilmaydi — so‘rov “kirmagan” holatda keladi. Qo‘shimcha himoya kerak: `SameSite=None` ishlatilsa; GET so‘rov holatni o‘zgartirsa (`Lax` havola orqali o‘tishda cookie yuboradi); ishonchsiz subdomen bo‘lsa, chunki u “bir xil sayt” hisoblanadi. Unda `Origin` / `Sec-Fetch-Site` tekshiruvi yoki CSRF token qo‘shiladi. [Simulyatsiya](#lab-csrf)
 5. Nega token’ni `localStorage` da saqlash tavsiya etilmaydi? BFF bu muammoni qanday hal qiladi?
+   = Uni sahifadagi har qanday skript o‘qiydi: bitta XSS yoki buzilgan npm paket tokenni o‘g‘irlab, hujumchi o‘z kompyuteridan foydalanaveradi. BFF’da token serverda qoladi, brauzerda faqat `HttpOnly; Secure; SameSite` sessiya cookie’si bo‘ladi — skript uni o‘qiy olmaydi. XSS baribir foydalanuvchi nomidan so‘rov yubora oladi, lekin hisobni olib keta olmaydi.
 6. SSR qaysi yangi xavflarni olib keladi?
+   = Endi kod serverda ham bajariladi: so‘rovlararo holat aralashuvi (modul darajasidagi `ref`), sirlarning payload’ga tushishi, foydalanuvchi bergan URL’ga server so‘rovi (SSRF), shaxsiy sahifaning umumiy keshga tushishi va framework’ning server qismidagi zaifliklar — React2Shell (CVE-2025-55182) kabi masofadan kod bajarish. Shuning uchun framework yangilanishini kechiktirmaslik SPA’dagidan muhimroq.
 7. Supply chain hujumlariga qarshi eng arzon uchta chora qaysi?
+   = 1. **Kechiktirish** — `minimumReleaseAge` 1–3 kun: zararli versiyalar odatda shu vaqt ichida topiladi.
+   2. **Install skriptlarini o‘chirish**, faqat ishonchli paketlarga ruxsat berish.
+   3. **Lockfile va `--frozen-lockfile`** — CI’da tekshirilmagan versiya kirib qolmaydi.
+
+   Uchalasi ham bir marta sozlanadi va deyarli bepul.
 8. AI coding agentlari qanday hujum yo‘liga aylanishi mumkin?
+   = README, issue yoki kod izohidagi yashirin ko‘rsatma agentni buyruq bajarishga undaydi (**prompt injection**). Model to‘qib chiqargan paket nomini hujumchi ro‘yxatdan o‘tkazib qo‘yadi (**slopsquatting**). Stealer’lar agent sozlamalaridagi kalitlarni o‘g‘irlaydi. Zararli PR `.claude/` yoki `.vscode/` fayllarini o‘zgartiradi. Himoya: buyruq va o‘rnatishga tasdiq, kalitlarni konfiguratsiyada saqlamaslik, agent fayllarini ham review qilish.
 :::
 
 ::: src

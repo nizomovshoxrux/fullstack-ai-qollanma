@@ -7,7 +7,7 @@ zone: amber
 zonename: Avtomatlashtirish
 roadmap: 27-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · .claude/agents · fork · agent view · dynamic workflows
+versions: Claude Code 2.1.358 · .claude/agents · fork · agent view · dynamic workflows
 lead: Subagent — o‘z kontekst oynasida ishlaydigan alohida agent: unga vazifa berasiz, u fayllarni o‘qiydi, qidiradi, buyruq ishlatadi va asosiy suhbatga faqat **qisqa xulosa** qaytaradi. Bu uch narsa beradi — parallel ish, asosiy suhbatni “shovqin”dan himoya qilish va eng muhimi, kodni yozilishini ko‘rmagan **mustaqil reviewer**. Lekin u bepul emas va “aqlliroq” ham emas. Bobda o‘rnatilgan subagentlar, o‘zingiznikini yozish, fork, worktree va parallel ishning boshqa usullari.
 ---
 
@@ -134,7 +134,7 @@ Subagentni “yaxshiroq javob uchun” ishlatish — xato tushuncha. Xuddi shu v
 - **`initialPrompt`** — subagent asosiy agent sifatida ishga tushganda avtomatik birinchi xabar.
 - **`autoCompactWindow`** — subagent uchun ixchamlash chegarasi.
 - **Cross-session messaging** — o‘z sessiyalaringiz o‘rtasida xabar uzatish (`SendMessage`).
-- **`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`**, **`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`** — chuqurlik va parallellik chegaralari.
+- **`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`**, **`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`** — chuqurlik va parallellik chegaralari. Bir vaqtda ishlaydigan subagentlar standart chegarasi — 64 (xotira 4 GB yoki kam bo‘lsa 32); v2.1.349 gacha 20 edi.
 :::
 
 ## Muqobillar
@@ -236,7 +236,7 @@ function resolveAgents(defs) {
 ::::
 
 :::: ex qiyin | Yozuvchi va reviewer
-`writeAndReview(task, { maxRounds = 2 })` — o‘quv Claude API bilan. Yozuvchi: `claude-sonnet-5-5`, `system: WRITER_SYSTEM`, o‘z suhbati (har javob va kamchiliklar tarixga qo‘shiladi). Reviewer: `claude-haiku-5-5`, `system: REVIEWER_SYSTEM`, **har safar yangi kontekst** — bitta xabar: `SPEC:\n${SPEC}\n\nKOD:\n${code}`; javobi — JSON massiv (kamchiliklar). Bo‘sh bo‘lsa — tugatish; `maxRounds` ga yetsa — kamchiliklar bilan qaytarish; aks holda yozuvchiga `Kamchiliklar:\n- …\n- …`. Qaytaradi `{ code, rounds, findings }`. `max_tokens` — 2000.
+`writeAndReview(task, { maxRounds = 2 })` — o‘quv Claude API bilan. Yozuvchi: `claude-sonnet-5-6`, `system: WRITER_SYSTEM`, o‘z suhbati (har javob va kamchiliklar tarixga qo‘shiladi). Reviewer: `claude-haiku-5-5`, `system: REVIEWER_SYSTEM`, **har safar yangi kontekst** — bitta xabar: `SPEC:\n${SPEC}\n\nKOD:\n${code}`; javobi — JSON massiv (kamchiliklar). Bo‘sh bo‘lsa — tugatish; `maxRounds` ga yetsa — kamchiliklar bilan qaytarish; aks holda yozuvchiga `Kamchiliklar:\n- …\n- …`. Qaytaradi `{ code, rounds, findings }`. `max_tokens` — 2000.
 ::: ans
 ```js
 const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).join('')
@@ -244,7 +244,7 @@ const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).jo
 async function writeAndReview(task, { maxRounds = 2 } = {}) {
   const writer = [{ role: 'user', content: task }]
   for (let rounds = 1; ; rounds++) {
-    const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: WRITER_SYSTEM, messages: writer })
+    const w = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2000, system: WRITER_SYSTEM, messages: writer })
     const code = textOf(w)
     writer.push({ role: 'assistant', content: w.content })
     const r = await client.messages.create({
@@ -263,13 +263,21 @@ Reviewer yozuvchining mulohazalarini ko‘rmaydi — faqat spetsifikatsiya va na
 
 ::: q
 1. Subagent nima oladi va nimani olmaydi? Bundan topshiriq yozish uchun qanday xulosa chiqadi?
+   = Oladi: o‘z system prompt’i, asosiy agent yozgan topshiriq, `CLAUDE.md` (Explore va Plan’dan tashqari), git holati, belgilangan skill’lar. Olmaydi: **suhbat tarixi** — siz bilan nima kelishilgani, qaysi yo‘l rad etilgani. Shuning uchun topshiriq o‘zi yetarli bo‘lsin: maqsad, fayllar, cheklovlar va qaytariladigan format. [Simulyatsiya](#lab-subagent)
 2. Subagentlar qaysi to‘rt holatda foydali va qachon zararli?
+   = Foydali: mustaqil qismlar **parallel**; **shovqin**ni (keng qidiruv, uzun chiqish) asosiy kontekstdan ajratish; kodni qanday yozilganini ko‘rmagan **mustaqil reviewer**; **cheklangan asbobli** ijrochi. Zararli: qadamlar bir-biriga bog‘liq, bitta faylga hamma tegadi yoki vazifa kichik — kontekst uzatishda yo‘qoladi, token esa ko‘payadi.
 3. O‘rnatilgan Explore va Plan nimasi bilan farq qiladi?
+   = Asboblari bir xil — faqat o‘qish, tahrir yo‘q. **Explore** — kod bazasida tez qidirish va javob: “auth qayerda tekshiriladi?”. **Plan** — reja rejimidagi tadqiqot: o‘zgarish qayerga tegishini o‘rganib, rejaga material yig‘adi. Ikkalasi ham `CLAUDE.md` ni yuklamaydi, tez va arzon.
 4. Subagent ta’rifining asosiy maydonlari qaysilar?
+   = Majburiy: `name` va `description` (qachon delegatsiya qilish). Muhimlari: `tools` / `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `isolation: worktree`. Fayl tanasi — uning system prompt’i: roli, qadamlari, natija formati. Maydon nomidagi xato **jimgina** o‘tkaziladi — tekshirib qo‘ying.
 5. Nega reviewer’ga faqat o‘qish asboblari beriladi va bu qanday majburlanadi?
+   = Reviewer kodni o‘zgartira olsa, topganini “tuzatib” qo‘yadi: mustaqil baho yo‘qoladi va siz ko‘rmagan o‘zgarish paydo bo‘ladi. `tools: Read, Grep, Glob, Bash(git diff *)` bo‘lsa, `Edit` unga umuman **berilmaydi** — bu iltimos emas, harness cheklovi. Topilmani yozuvchi tuzatadi.
 6. Fork oddiy subagentdan nimasi bilan farq qiladi?
+   = Fork asosiy suhbatning **nusxasi**ni oladi: hamma kelishuv va o‘qilgan fayllar unda bor, topshiriq bir gap bo‘lsa ham yetadi; o‘rta va oxirgi natijalari asosiyga tushmaydi, prompt kesh ham ishlaydi. Oddiy subagent noldan boshlaydi: toza va mustaqil. Davomiy yon ish — fork, xolis tekshiruv — oddiy subagent.
 7. Worktree qachon kerak va unda nimalar yo‘q bo‘ladi?
+   = Ikki agent bir vaqtda **bir xil fayllarga** tegsa: har biriga alohida papka va branch. Unda gitignore’dagi narsalar yo‘q: `.env`, `node_modules`, build natijasi, lokal baza sozlamasi. Kichik fayllarni `.worktreeinclude` ko‘chiradi, bog‘liqliklar qayta o‘rnatiladi. Portlar va baza esa baribir umumiy — ularni ham ajrating.
 8. Subagentlar, `/batch`, agent view va dinamik workflow’lardan qaysi birini qachon tanlaysiz?
+   = **Subagent** — bitta sessiya ichidagi yon ish: qidiruv, review. **`/batch`** — bitta mexanik o‘zgarishni 5–30 bo‘lakka bo‘lib, har birini worktree’da bajarish. **Agent view** — bir nechta mustaqil vazifani fonda yuritib, o‘zingiz kuzatish. **Dinamik workflow** — o‘nlab agentni kod bilan boshqariladigan bosqichlarda. Oddiysidan boshlang.
 :::
 
 ::: src

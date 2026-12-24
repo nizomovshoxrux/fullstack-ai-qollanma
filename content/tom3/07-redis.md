@@ -455,14 +455,25 @@ Production’da Redis 3 daqiqaga ishlamay qoldi. TaskFlow’da undan kesh, login
 
 ::: q
 1. Redis qaysi vazifalar uchun va nega asosiy baza sifatida emas?
+   = Kesh, sessiya, rate limit, qulf, navbat, pub/sub, reyting (sorted set) — tez va vaqtinchalik narsalar. Asosiy baza emas: xotira cheklangan va qimmat, murakkab so‘rov va cheklovlar yo‘q, sozlamaga qarab qayta ishga tushganda oxirgi yozuvlar yo‘qolishi mumkin. Redis’dagi ma’lumot yo‘qolsa, uni PostgreSQL’dan qayta tiklab bo‘lishi kerak.
 2. Redis va Valkey farqi nima; ilova uchun bu nimani o‘zgartiradi?
+   = 2024-yilda Redis litsenziyasi yopiqlashgach, Linux Foundation ostida BSD litsenziyali **Valkey** fork’i chiqdi; 2025-yilda Redis 8 AGPLv3 variantini ham qo‘shdi. Ilova uchun farq kichik: protokol bir xil, `redis` va `ioredis` ikkalasi bilan ishlaydi. Faqat Redis 8 ning yangi buyruqlari (`INCREX`, vektor to‘plami) Valkey’da bo‘lmasligi mumkin.
 3. `SET` ning `EX`, `NX`, `GET` parametrlari; nega TTL `SET` ning o‘zida beriladi?
+   = `EX 60` — 60 soniyadan keyin o‘chsin; `NX` — faqat kalit yo‘q bo‘lsa yoz (qulf); `GET` — eski qiymatni qaytar. TTL `SET` ning o‘zida beriladi, chunki `SET` va `EXPIRE` ikki buyruq: orada jarayon yiqilsa kalit **abadiy** qoladi — kesh eskirmaydi yoki qulf hech qachon bo‘shamaydi.
 4. Cache-aside qanday ishlaydi; nega yozishda avval baza, keyin keshni o‘chirish?
+   = O‘qishda: keshda bor — qaytar; yo‘q — bazadan ol, TTL bilan keshga yoz. Yozishda: avval **baza**, keyin keshni **o‘chirish**. Kesh avval o‘chirilsa, baza yangilanguncha boshqa so‘rov eski qiymatni o‘qib keshga qaytarib qo‘yadi. Yangilash o‘rniga o‘chirish esa parallel yozuvlarda eski qiymat ustun kelib qolishining oldini oladi. [Simulyatsiya](#lab-kesh)
 5. Stampede, avalanche va penetration nima va ularning yechimlari?
+   = - **Stampede** — mashhur kalit tugadi, minglab so‘rov birdan bazaga urildi: single-flight (bittasi hisoblaydi) yoki muddatidan oldin yangilash.
+   - **Avalanche** — ko‘p kalit bir vaqtda tugadi: TTL’ga tasodifiy qo‘shimcha.
+   - **Penetration** — mavjud bo‘lmagan ID’lar so‘ralaveradi: “yo‘q” javobini ham qisqa keshlash, ID formatini tekshirish.
 6. Uch rate limit algoritmini solishtiring.
+   = **Fixed window** — bitta hisoblagich, juda arzon; oyna chegarasida limitdan ikki baravar o‘tib ketishi mumkin. **Sliding window** — har qanday 60 soniyada aniq; ko‘proq xotira yoki taxminiy hisob. **Token bucket** — tokenlar bir tekis qo‘shiladi: qisqa portlashga ruxsat, o‘rtacha tezlik cheklangan — API uchun ko‘pincha eng qulayi. [Solishtiring](#lab-rate-limit)
 7. Redis qulfini xavfsiz bo‘shatish qanday va nega to‘g‘rilik uchun u yetarli emas?
+   = Qulf qiymatiga tasodifiy token yoziladi va bo‘shatishda “token meniki bo‘lsagina o‘chir” atomar bajariladi (Lua yoki yangi `DELEX`). Oddiy `DEL` boshqaning qulfini o‘chirib yuborishi mumkin. Baribir kafolat emas: jarayon GC yoki tarmoq sababli TTL’dan uzoq to‘xtab qolsa, qulf boshqaga o‘tadi va ikkalasi ishlaydi. To‘g‘rilikni baza ta’minlaydi: cheklov, versiya yoki fencing token; qulf esa ortiqcha ishni kamaytiradi.
 8. Pub/Sub, Streams va navbat farqi.
+   = **Pub/Sub** — hozir ulanganlarga darhol tarqatadi, saqlamaydi: chat, keshni bekor qilish. **Streams** — saqlanadigan jurnal, iste’molchi guruhlari va tasdiqlash bilan, qayta o‘qish mumkin. **Navbat** (BullMQ) — har vazifani bitta worker bajaradi, ustiga retry, kechikish, ustuvorlik va kuzatuv.
 9. Eviction siyosatlari; kesh va navbat bitta Redis’da bo‘lsa nima bo‘ladi?
+   = `allkeys-lru` / `allkeys-lfu` — kesh uchun: eng kam ishlatilgani o‘chadi. `volatile-*` — faqat TTL’li kalitlar. `noeviction` — yozish xato beradi, **navbat uchun** shu kerak. Bitta Redis’da kesh va navbat bo‘lsa, `allkeys-lru` navbatdagi vazifalarni jimgina o‘chirib yuboradi, `noeviction` da esa kesh to‘lib navbat ham yozolmay qoladi. Ularni alohida instansiyalarga ajrating.
 :::
 
 ::: src

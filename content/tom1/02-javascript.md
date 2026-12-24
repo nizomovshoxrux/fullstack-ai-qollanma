@@ -2238,16 +2238,37 @@ Hodisa bubbling tufayli ustunga yetib keladi; `closest` bosilgan joydan yuqoriga
 
 ::: q
 1. Closure nima va Vue composables unga qanday tayanadi?
+   = Closure — funksiya o‘zi yaratilgan muhitdagi o‘zgaruvchilarni tashqi funksiya tugaganidan keyin ham eslab qolishi. Composable aynan shunga tayanadi: `useCounter()` ichidagi `const count = ref(0)` qaytarilgan `inc` funksiyasi orqali yashab qoladi va har chaqiruv **o‘z** holatini oladi. [Qatorma-qator ko‘ring](#lab-closure)
 2. `this` qanday aniqlanadi — to‘rtta qoidani ayting.
+   = Funksiya **qanday chaqirilganiga** qarab:
+
+   1. `new Fn()` — yangi yaratilgan obyekt;
+   2. `fn.call(x)`, `apply`, `bind` — aniq berilgan `x`;
+   3. `obj.fn()` — nuqtadan oldingi obyekt;
+   4. oddiy `fn()` — strict rejimda `undefined`.
+
+   Arrow funksiya bu qoidalardan tashqarida: uning o‘z `this` i yo‘q, yozilgan joydagi tashqi `this` ni oladi.
 3. `??` va `||` qachon har xil natija beradi?
+   = Chap tomonda `0`, `''`, `false` yoki `NaN` turganda. `||` har qanday falsy qiymatda o‘ng tomonni oladi, `??` esa faqat `null` va `undefined` da. Masalan, chegirma 0 bo‘lsa `discount || 10` xato ravishda 10 beradi, `discount ?? 10` esa 0 ni saqlaydi.
 4. Qaysi massiv metodlari asl massivni o‘zgartiradi? Vue’da bu nega muhim?
+   = `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`. Yangi nusxa qaytaradigan juftlari: `toSorted`, `toReversed`, `toSpliced`, `with`. Vue’da `props.tasks.sort()` yozsangiz, ota komponent yoki store’dagi massivni bildirmasdan o‘zgartirasiz; `computed` ichida esa har hisoblashda yon ta’sir beradi. `toSorted()` yoki `[...tasks].sort()` ishlating.
 5. `map`, `filter`, `find`, `reduce` — har biri nima qaytaradi?
+   = - `map` — xuddi shu uzunlikdagi **yangi massiv**.
+   - `filter` — shartga mos elementlardan yangi massiv (bo‘sh bo‘lishi mumkin).
+   - `find` — birinchi mos **element** yoki `undefined`.
+   - `reduce` — bitta yig‘ilgan **qiymat**: son, obyekt, `Map` — nimani boshlang‘ich qilib bersangiz.
 6. Nega `forEach` ichidagi `await` kutilgandek ishlamaydi?
+   = `forEach` callback qaytargan Promise’ni tashlab yuboradi: hech kimni kutmaydi, undan keyingi qator darhol ishlaydi, xatolar esa ushlanmay qoladi. Ketma-ket kerak bo‘lsa — `for (const x of xs) await save(x)`, parallel — `await Promise.all(xs.map(save))`.
 7. `fetch` qachon reject qiladi va 404 javobni qanday aniqlaysiz?
+   = Faqat javob umuman kelmaganda: tarmoq yo‘q, DNS yoki TLS xatosi, CORS blokladi, `AbortController` bekor qildi. 404 va 500 — kelgan javob, shuning uchun `res.ok` ni o‘zingiz tekshirasiz: `if (!res.ok) throw new Error('HTTP ' + res.status)`.
 8. `Promise.all` va `Promise.allSettled` farqi nima?
+   = `Promise.all` bittasi rad etilsa darhol rad etiladi (qolganlari davom etadi, lekin natijasi yo‘qoladi) — hammasi birga kerak bo‘lganda. `Promise.allSettled` hammasini kutadi va har biri uchun `{ status, value }` yoki `{ status, reason }` beradi — dashboard’dagi mustaqil bloklar kabi qisman natija ham foydali bo‘lganda.
 9. Microtask va task farqi nima; `nextTick` qaysi biriga tayanadi?
+   = **Task** — event loop har aylanishda bittadan oladigan ish: `setTimeout`, hodisa, tarmoq callback’i. **Microtask** — Promise `then`, `await` davomi, `queueMicrotask`: joriy kod tugashi bilan navbat butunlay bo‘shaguncha, keyingi task va ekranni chizishdan oldin bajariladi. Vue yangilanishlarni microtask’da yig‘ib qo‘llaydi, `nextTick` ham o‘sha Promise’ga ulanadi. [Event loop simulyatsiyasi](#lab-event-loop)
 10. `structuredClone` va spread nusxaning farqi nima?
+   = Spread (`{...a}`) faqat birinchi qavatni nusxalaydi: ichki obyekt va massivlar umumiy qoladi, ularni o‘zgartirsangiz asl ham o‘zgaradi. `structuredClone(a)` hamma qavatni, `Date`, `Map`, `Set` va aylanma havolalarni ham mustaqil nusxalaydi. Lekin funksiya, DOM tugun yoki Vue proxy’sini nusxalay olmaydi — xato beradi (avval `toRaw`). [Xotirada ko‘ring](#lab-havola)
 11. `localStorage` ga nima saqlash mumkin va nima mumkin emas?
+   = Mumkin: shu brauzerga tegishli, maxfiy bo‘lmagan qulayliklar — mavzu, filtr, qoralama, yopilgan banner. U faqat satr saqlaydi (taxminan 5 MB) va sinxron ishlaydi, shuning uchun `JSON.stringify` va `try/catch` bilan. Mumkin emas: token, parol, shaxsiy ma’lumot — sahifadagi har qanday skript, jumladan XSS, uni o‘qiy oladi.
 :::
 
 ::: src

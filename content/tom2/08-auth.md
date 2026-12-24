@@ -595,14 +595,33 @@ Nest’da quyidagilarni qanday ulaysiz: `JwtModule` (sir `ConfigService` dan), g
 
 ::: q
 1. Parol nega shifrlanmaydi, balki sekin xesh qilinadi? Argon2id sozlamalari nimani boshqaradi?
+   = Shifrlangan narsa kalit bilan ochiladi: kalit ham o‘g‘irlansa, hamma parol ochiq. Oddiy hash esa juda tez — bitta GPU sekundiga milliardlab variantni sinaydi. **Sekin, tuzli xesh** har urinishni qimmatlashtiradi, tuz esa bir xil parollarni ham har xil qiladi. Argon2id’da `memoryCost` — xotira (GPU’ga eng katta to‘siq), `timeCost` — takrorlar soni, `parallelism` — oqimlar. Serverda bitta xesh taxminan 50–250 ms chiqsin.
 2. NIST 2025 parol siyosatining asosiy qoidalari va ularning sababi.
+   = - Uzunlik muhim: yagona omil bo‘lsa kamida **15**, MFA bilan 8 belgi; kamida 64 belgigacha ruxsat.
+   - Tarkib qoidalari (“katta harf va raqam”) va har 90 kunda almashtirish **taqiqlanadi**: odamlar `Parol2026!` kabi oson topiladigan variantlarga o‘tadi.
+   - Sizib chiqqan parollar ro‘yxati bilan tekshirish **majburiy**.
+   - Paste va parol menejerlariga ruxsat, maxfiy savollar yo‘q.
 3. User enumeration qaysi uch yo‘l bilan sodir bo‘ladi va qanday oldi olinadi?
+   = 1. **Xabar:** “foydalanuvchi topilmadi” va “parol xato” farqlansa. Bitta matn: “E-pochta yoki parol noto‘g‘ri”.
+   2. **Vaqt:** foydalanuvchi yo‘q bo‘lsa javob darhol, bor bo‘lsa xesh tufayli kechroq. Yo‘q foydalanuvchi uchun ham soxta xesh bilan `verify` chaqiriladi.
+   3. **Boshqa oqimlar:** ro‘yxatdan o‘tish va parolni tiklash. Javob doim bir xil: “Manzil ro‘yxatda bo‘lsa, xat yuborildi”.
 4. Server sessiyasi va JWT farqlari; TaskFlow nega gibrid tanladi?
+   = **Sessiya** — holat serverda: har so‘rovda ombordan o‘qiladi, lekin darhol bekor qilinadi. **JWT** — holat token ichida: har servis o‘zi tekshiradi, lekin muddati tugaguncha bekor qilish qiyin. TaskFlow ikkalasining yaxshisini oladi: 15 daqiqalik access JWT (bazaga murojaat yo‘q) va bazada xeshi turadigan refresh token (sessiyani istalgan payt yopish mumkin). [Simulyatsiya](#lab-jwt-refresh)
 5. JWT tekshiruvida qaysi tekshiruvlar majburiy va RFC 8725 tuzoqlari.
+   = Imzo, `exp` (kerak bo‘lsa `nbf`), `iss`, `aud` va token turi. Tuzoqlar: `alg: none`; RS256 ochiq kalitini HS256 siri sifatida ishlatish — algoritmni header’dan emas, **o‘zingiz** belgilang; zaif sir (HS256 uchun kamida 32 tasodifiy bayt); `exp` siz token; payload’ga sir yozish (u shifrlanmagan, faqat imzolangan).
 6. Refresh token rotatsiyasi va qayta ishlatishni aniqlash qanday ishlaydi?
+   = Har yangilashda eski refresh token bir martalik bo‘lib o‘chadi va yangisi beriladi. O‘g‘ri nusxasini ishlatsa, keyin egasi eskisini yuboradi (yoki aksincha) — server **allaqachon ishlatilgan** tokenni ko‘radi. Bu o‘g‘irlik belgisi: shu “oila”dagi hamma token bekor qilinadi va ikkalasi ham qayta kirishi kerak bo‘ladi. [Ikki ssenariyni ko‘ring](#lab-jwt-refresh)
 7. Cookie atributlari va CSRF himoyasi; Fetch Metadata algoritmi.
+   = `HttpOnly` — JS o‘qiy olmaydi; `Secure` — faqat HTTPS; `SameSite=Lax/Strict` — boshqa saytdan POST’da yuborilmaydi; `Path` — faqat kerakli yo‘lga; `__Host-` prefiksi — subdomen ustidan yoza olmaydi. Fetch Metadata: `GET`/`HEAD`/`OPTIONS` — ruxsat; `Sec-Fetch-Site` `same-origin` yoki `none` — ruxsat, qolgani (`same-site` ham) — rad; bu header bo‘lmasa `Origin` domeni solishtiriladi, u ham bo‘lmasa so‘rov brauzerdan emas — o‘tadi. [CSRF simulyatsiyasi](#lab-csrf)
 8. TOTP va passkey farqi; nega passkey fishingga chidamli?
+   = **TOTP** — telefon va server bir xil sirdan 30 soniyalik kod hisoblaydi; kodni soxta saytga ham yozib qo‘yish mumkin. **Passkey** — qurilmadagi maxfiy kalit serverning tasodifiy so‘rovini imzolaydi, serverda faqat ochiq kalit turadi. Imzo **domenga bog‘langan**: `taskflow-login.uz` da brauzer `taskflow.uz` passkey’ini umuman taklif qilmaydi, shuning uchun foydalanuvchi aldansa ham bera oladigan narsa yo‘q. [Simulyatsiya](#lab-passkey)
 9. Authorization Code + PKCE oqimi qadamlari.
+   = 1. Ilova tasodifiy `code_verifier` yaratadi, uning SHA-256 xeshi — `code_challenge`; yana `state`.
+   2. Foydalanuvchi provayder sahifasiga yuboriladi va u yerda kiradi.
+   3. Provayder bir martalik `code` bilan qaytaradi; `state` tekshiriladi.
+   4. Server `code` + `code_verifier` ni token’ga almashtiradi.
+
+   `code` yo‘lda o‘g‘irlansa ham `code_verifier` siz foydasiz — PKCE aynan shuni ta’minlaydi.
 :::
 
 ::: src

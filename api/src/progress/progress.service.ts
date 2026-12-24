@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { eq, sql } from 'drizzle-orm'
 import { DB, Db } from '../db/db.module.js'
-import { achievements, activityDays, chapterReads, exerciseProgress, users, userStats } from '../db/schema.js'
+import { achievements, activityDays, chapterReads, exerciseProgress, reviewCards, users, userStats } from '../db/schema.js'
 import { CATALOG } from './catalog.js'
-import { emptySnapshot, ExRec, merge, sameEx, sanitize, Snapshot } from './snapshot.js'
+import { emptySnapshot, ExRec, merge, sameCard, sameEx, sanitize, Snapshot } from './snapshot.js'
 
 @Injectable()
 export class ProgressService {
@@ -11,12 +11,13 @@ export class ProgressService {
 
   async load(userId: string, tx: Db = this.db): Promise<Snapshot> {
     const s = emptySnapshot()
-    const [ex, reads, days, ach, stats] = await Promise.all([
+    const [ex, reads, days, ach, stats, cards] = await Promise.all([
       tx.select().from(exerciseProgress).where(eq(exerciseProgress.userId, userId)),
       tx.select().from(chapterReads).where(eq(chapterReads.userId, userId)),
       tx.select().from(activityDays).where(eq(activityDays.userId, userId)),
       tx.select().from(achievements).where(eq(achievements.userId, userId)),
       tx.select().from(userStats).where(eq(userStats.userId, userId)),
+      tx.select().from(reviewCards).where(eq(reviewCards.userId, userId)),
     ])
     for (const r of ex) {
       const rec: ExRec = {}
@@ -31,6 +32,7 @@ export class ProgressService {
     for (const r of reads) s.read[r.chapterKey] = r.readAt.getTime()
     for (const r of days) s.days[r.day] = r.xp
     for (const r of ach) s.ach[r.key] = r.unlockedAt.getTime()
+    for (const r of cards) s.srs[r.cardId] = [r.box, r.dueAt.getTime(), r.lastAt.getTime(), r.lapses]
     s.runs = stats[0]?.runs ?? 0
     return s
   }
@@ -69,6 +71,14 @@ export class ProgressService {
       if (achRows.length) {
         await tx.insert(achievements).values(achRows).onConflictDoUpdate({ target: [achievements.userId, achievements.key], set: { unlockedAt: sql`excluded.unlocked_at` } })
       }
+      const cardRows = Object.entries(merged.srs).filter(([k, c]) => !sameCard(server.srs[k], c))
+        .map(([k, [box, due, last, lapses]]) => ({ userId, cardId: k, box, dueAt: new Date(due), lastAt: new Date(last), lapses }))
+      if (cardRows.length) {
+        await tx.insert(reviewCards).values(cardRows).onConflictDoUpdate({
+          target: [reviewCards.userId, reviewCards.cardId],
+          set: { box: sql`excluded.box`, dueAt: sql`excluded.due_at`, lastAt: sql`excluded.last_at`, lapses: sql`excluded.lapses` },
+        })
+      }
       if (merged.runs !== server.runs) {
         await tx.insert(userStats).values({ userId, runs: merged.runs }).onConflictDoUpdate({ target: userStats.userId, set: { runs: merged.runs } })
       }
@@ -83,6 +93,7 @@ export class ProgressService {
       await tx.delete(chapterReads).where(eq(chapterReads.userId, userId))
       await tx.delete(activityDays).where(eq(activityDays.userId, userId))
       await tx.delete(achievements).where(eq(achievements.userId, userId))
+      await tx.delete(reviewCards).where(eq(reviewCards.userId, userId))
       await tx.delete(userStats).where(eq(userStats.userId, userId))
     })
   }

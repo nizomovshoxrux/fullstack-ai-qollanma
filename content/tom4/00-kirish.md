@@ -61,7 +61,7 @@ import Anthropic from '@anthropic-ai/sdk'
 
 const client = new Anthropic()            // ANTHROPIC_API_KEY muhit o‘zgaruvchisidan
 const msg = await client.messages.create({
-  model: 'claude-opus-5-5',
+  model: 'claude-opus-5-6',
   max_tokens: 1024,
   messages: [{ role: 'user', content: 'TaskFlow uchun 3 ta vazifa nomini taklif qil' }],
 })
@@ -104,7 +104,7 @@ O‘quv API **modelning aqlini** emas, **API shartnomasini** o‘rgatadi: so‘r
 API kalitini **faqat** muhit o‘zgaruvchisida saqlang (`ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`), `.env` faylini git’ga qo‘shmang (2-tom 10-bob). Console’da **oylik xarajat limiti** qo‘ying — tsikl ichida xato qilingan agent bir necha daqiqada kutilmagan hisob chiqarishi mumkin.
 
 ::: tip Maslahat
-O‘rganish paytida arzon model bilan boshlang: `claude-haiku-5-5` ning narxi 1 million kirish tokeni uchun $0.10 — yuzlab tajriba bir necha sent turadi. Natija yetarli bo‘lmagan joyda `claude-sonnet-5-5` yoki `claude-opus-5-5` ga o‘ting va farqni o‘zingiz ko‘ring.
+O‘rganish paytida arzon model bilan boshlang: `claude-haiku-5-5` ning narxi 1 million kirish tokeni uchun $0.10 — yuzlab tajriba bir necha sent turadi. Natija yetarli bo‘lmagan joyda `claude-sonnet-5-6` yoki `claude-opus-5-6` ga o‘ting va farqni o‘zingiz ko‘ring.
 :::
 
 ## Bob va hafta xaritasi

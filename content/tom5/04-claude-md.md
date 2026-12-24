@@ -7,7 +7,7 @@ zone: teal
 zonename: Kontekst va bilim
 roadmap: 27-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · CLAUDE.md · .claude/rules · AGENTS.md · auto memory
+versions: Claude Code 2.1.358 · CLAUDE.md · .claude/rules · AGENTS.md · auto memory
 lead: Har sessiya toza kontekst bilan boshlanadi — agent kechagi suhbatni eslamaydi. Uni loyihaga “tanishtiradigan” narsa — `CLAUDE.md`, yo‘lga bog‘liq qoidalar (`.claude/rules/`) va agentning o‘z xotirasi. Bularning hammasi **har so‘rovda** kontekstga tushadi, shuning uchun bu yerda “ko‘p — yaxshi” emas: eng yaxshi `CLAUDE.md` qisqa va faqat agent o‘zi topa olmaydigan narsalardan iborat. Bob oxirida TaskFlow uchun shunday faylni yozasiz va Claude Code’ning yuklash qoidalarini kodda modellashtirasiz.
 ---
 
@@ -353,13 +353,21 @@ Backtick ichidagi `@` ni bo‘shliq bilan almashtirish — pozitsiyalarni saqlag
 
 ::: q
 1. Nega `CLAUDE.md` — kontekst, konfiguratsiya emas? Bundan qanday amaliy xulosa chiqadi?
+   = U modelga xabar sifatida beriladi: o‘qiydi, amal qilishga harakat qiladi, lekin majburlanmaydi — ayniqsa noaniq, uzun yoki zid qatorlarda. Xulosa: qisqa va aniq yozing, qarama-qarshilikni yo‘qoting, **istisnosiz** qoidani (sirga tegmaslik, formatlash) hook yoki `deny` ga o‘tkazing.
 2. `CLAUDE.md` ning to‘rt ko‘lami qaysilar va ular qanday tartibda yuklanadi?
+   = **Tashkilot** (tizim papkasida), **foydalanuvchi** (`~/.claude/CLAUDE.md`), **loyiha** (`./CLAUDE.md`), **lokal** (`CLAUDE.local.md`, gitignore’da). Bir-birini almashtirmaydi — **qo‘shiladi**: umumiydan aniqqa, ildizdan joriy papkagacha. Ichki papkalardagi fayl esa agent o‘sha papkadagi faylni ochgandagina yuklanadi.
 3. `CLAUDE.md` ga nima yoziladi va nima yozilmaydi?
+   = Yoziladi: test va build buyruqlari, odatdan farqli kelishuvlar, koddan ko‘rinmaydigan tuzoqlar, commit va PR tartibi. Yozilmaydi: papka tuzilmasi va arxitektura tavsifi (o‘zi o‘qiydi), umumiy maslahat (“toza kod yoz”), kam kerak bo‘ladigan jarayon (u — skill), sirlar. 200 qatordan oshmasin: har qator “busiz agent xato qiladimi?” sinovidan o‘tsin.
 4. Import qanday ishlaydi va nega u kontekstni tejamaydi?
+   = `@docs/style.md` qatori o‘sha faylning to‘liq matniga almashadi, yo‘l import qilayotgan faylga nisbatan, 4 qadamgacha ichma-ich. Tejamaydi, chunki import qilingan matn ham **har so‘rovda** yuklanadi — u faqat takrorlamaslik va tartib uchun. Tejash kerak bo‘lsa — `paths` li qoida yoki skill.
 5. `.claude/rules/` va `paths` qachon kerak?
+   = Qoida faqat ma’lum fayllarga tegishli bo‘lsa: “so‘rov tanasini zod bilan tekshir” — `src/api/**` ochilgandagina kerak. `paths` ko‘rsatilgan qoida agent mos faylni o‘qiganda yuklanadi, qolgan vaqtda kontekst olmaydi. `paths` siz qoida esa `CLAUDE.md` kabi boshidan yuklanadi.
 6. `AGENTS.md` va `CLAUDE.md` birga bo‘lsa, Claude nimani o‘qiydi?
+   = Ikkalasi bo‘lsa — faqat `CLAUDE.md`. `AGENTS.md` o‘zi o‘qilishi uchun repo’da `CLAUDE.md` bo‘lmasligi kerak. Bir necha vosita ishlatadigan jamoada eng oddiy yo‘l: umumiy qoidalar `AGENTS.md` da, `CLAUDE.md` ichida esa birinchi qator `@AGENTS.md` va faqat Claude’ga xos qo‘shimchalar.
 7. Avtomatik xotira nimani saqlaydi va `CLAUDE.md` dan qanday farq qiladi?
+   = Claude ish davomida o‘rganganlarini: “testlar Redis talab qiladi”, sizning afzalliklaringiz. Uni **Claude** yozadi, faqat shu kompyuterda va shu repo uchun, jamoa ko‘rmaydi. `CLAUDE.md` ni esa siz yozasiz, u git’da va hammaga. Xotirada foydali narsa ko‘rsangiz — `CLAUDE.md` ga ko‘chiring.
 8. Ixchamlashdan keyin qaysi ko‘rsatmalar saqlanadi va qaysilari yo‘qolishi mumkin?
+   = Saqlanadi: ildizdagi `CLAUDE.md` — diskdan qayta o‘qiladi; ichki `CLAUDE.md` va yo‘lga bog‘liq qoidalar — fayl ochilganda yana yuklanadi. Yo‘qolishi mumkin: faqat **suhbatda** aytilgan ko‘rsatma va oraliq tafsilotlar. Muhim narsani faylga yozing yoki `/compact` ga nimani saqlashni ayting.
 :::
 
 ::: src

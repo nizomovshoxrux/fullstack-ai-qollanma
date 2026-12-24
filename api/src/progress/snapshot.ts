@@ -1,6 +1,8 @@
 /** Progress “snapshot” — frontenddagi `P` obyekti bilan bir xil shakl. Sof funksiyalar (DB’siz) — unit testlanadi. */
 export type ExStatus = 'done' | 'review'
 export interface ExRec { s?: ExStatus; xp?: number; at?: number; q?: number; auto?: boolean; rev?: boolean }
+/** [bosqich 0–7, keyingi vaqt, oxirgi vaqt, unutishlar soni] — vaqtlar millisekundda */
+export type SrsRec = [number, number, number, number]
 export interface Snapshot {
   v: 1
   ex: Record<string, ExRec>
@@ -8,13 +10,16 @@ export interface Snapshot {
   days: Record<string, number>
   runs: number
   ach: Record<string, number>
+  srs: Record<string, SrsRec>
 }
-export interface Catalog { exercises: Record<string, number>; chapters: string[] }
+export interface Catalog { exercises: Record<string, number>; chapters: string[]; cards: string[] }
 
-export const emptySnapshot = (): Snapshot => ({ v: 1, ex: {}, read: {}, days: {}, runs: 0, ach: {} })
+export const emptySnapshot = (): Snapshot => ({ v: 1, ex: {}, read: {}, days: {}, runs: 0, ach: {}, srs: {} })
 
 const DAY = 864e5
 const MIN_TS = Date.UTC(2025, 0, 1)
+export const MAX_BOX = 7
+const MAX_GAP = 400 * DAY
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
 const ACH_RE = /^[a-z0-9_-]{1,32}$/
 const okTs = (t: unknown, now: number): t is number => typeof t === 'number' && Number.isFinite(t) && t >= MIN_TS && t <= now + DAY
@@ -42,16 +47,32 @@ export function sanitize(input: Snapshot, catalog: Catalog, now = Date.now()): S
     if (DAY_RE.test(k) && k >= '2025-01-01' && k <= maxDay && typeof xp === 'number' && xp > 0) out.days[k] = Math.min(Math.round(xp), 5000)
   }
   for (const [k, t] of Object.entries(input.ach ?? {})) if (ACH_RE.test(k) && okTs(t, now)) out.ach[k] = t
+  const cards = new Set(catalog.cards)
+  for (const [k, c] of Object.entries(input.srs ?? {})) {
+    if (!cards.has(k) || !Array.isArray(c)) continue
+    const [box, due, last, lapses] = c
+    if (!Number.isInteger(box) || box < 0 || box > MAX_BOX || !okTs(last, now) || typeof due !== 'number' || due < last || due > now + MAX_GAP) continue
+    out.srs[k] = [box, Math.round(due), Math.round(last), Math.max(0, Math.min(Math.floor(lapses || 0), 1000))]
+  }
   out.runs = Math.max(0, Math.min(Math.floor(Number(input.runs) || 0), 10_000_000))
   return out
 }
+
+/** Qaysi qurilmada keyinroq ko‘rilgan bo‘lsa — o‘sha holat; teng bo‘lsa — yuqori bosqich. */
+export const newerCard = (a: SrsRec | undefined, b: SrsRec | undefined): SrsRec => {
+  if (!a || !b) return (a ?? b)!
+  for (const i of [2, 0, 1, 3] as const) if (a[i] !== b[i]) return a[i] > b[i] ? a : b
+  return a
+}
+export const sameCard = (a: SrsRec | undefined, b: SrsRec | undefined) => !!a && !!b && a.every((x, i) => x === b[i])
 
 const score = (e: ExRec | undefined) => (e ? (e.s === 'done' ? 1000 : 0) + (e.xp ?? 0) : -1)
 
 /**
  * Ikki holatni birlashtiradi (kommutativ ma’noda “eng yaxshisi”):
  * mashq — yuqori ball (done > boshqasi, keyin XP), javob ko‘rilgan belgisi saqlanadi;
- * o‘qilgan bob va yutuq — eng erta vaqt; kunlik XP va ishga tushirishlar — eng kattasi.
+ * o‘qilgan bob va yutuq — eng erta vaqt; kunlik XP va ishga tushirishlar — eng kattasi;
+ * takrorlash kartasi — oxirgi ko‘rilgan qurilmadagi holat.
  */
 export function merge(a: Snapshot, b: Snapshot): Snapshot {
   const out = emptySnapshot()
@@ -65,6 +86,7 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
   for (const k of new Set([...Object.keys(a.read), ...Object.keys(b.read)])) out.read[k] = Math.min(a.read[k] ?? Infinity, b.read[k] ?? Infinity)
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) out.days[k] = Math.max(a.days[k] ?? 0, b.days[k] ?? 0)
   for (const k of new Set([...Object.keys(a.ach), ...Object.keys(b.ach)])) out.ach[k] = Math.min(a.ach[k] ?? Infinity, b.ach[k] ?? Infinity)
+  for (const k of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) out.srs[k] = newerCard(a.srs[k], b.srs[k])
   out.runs = Math.max(a.runs, b.runs)
   return out
 }

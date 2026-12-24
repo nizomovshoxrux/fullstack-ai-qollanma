@@ -566,13 +566,26 @@ async get(@Param('id') id: string, @Res() res: Response) {
 
 ::: q
 1. NestJS Express ustiga qanday arxitektura qo‘shadi va qachon ortiqcha?
+   = Modul → controller → servis → repository tuzilmasi, DI konteyneri, guard, pipe, interceptor va filter’lar, CLI. Natijada hamma loyiha bir xil ko‘rinadi, qismlar testda oson almashtiriladi. Ortiqcha: bitta webhook yoki 3 ta endpoint’li servis — Express yoki Hono yetadi. Foydasi bir necha kishi uzoq yozadigan API’da ko‘rinadi.
 2. `imports`, `providers`, `exports` qanday ishlaydi; provider nega boshqa modulda ko‘rinmay qolishi mumkin?
+   = `providers` — modul yaratadigan servislar, `exports` — ulardan tashqariga ochilganlari, `imports` — boshqa modul ochgan narsalarni olish. Provider standart holatda faqat o‘z moduli ichida ko‘rinadi. “Nest can’t resolve dependencies” ko‘pincha shu: egasi uni `exports` ga qo‘shmagan yoki siz o‘sha modulni `imports` qilmagansiz. Servisni ikkinchi modulning `providers` iga qayta yozmang — ikkita alohida nusxa bo‘ladi.
 3. DI konteyneri bog‘liqliklarni qanday topadi va yaratadi? Nega `import type` muammo tug‘diradi?
+   = TypeScript `emitDecoratorMetadata` bilan konstruktor parametrlarining **klasslarini** metadata sifatida yozib qo‘yadi. Konteyner shu klassni token sifatida qidiradi, avval uning bog‘liqliklarini yaratadi va bitta nusxani hammaga beradi. `import type` da import build’da o‘chib ketadi, metadata’ga `Object` tushadi va konteyner nimani berishni bilmaydi. Shuning uchun inject qilinadigan klass oddiy `import` bilan olinadi.
 4. `useClass`, `useValue`, `useFactory`, `useExisting` farqlari va interfeys uchun token nega kerak?
+   = - `useClass` — token so‘ralsa, shu klassni yarat (muhitga qarab boshqa klass).
+   - `useValue` — tayyor qiymat: konfiguratsiya, testdagi fake.
+   - `useFactory` — funksiya bilan, kerak bo‘lsa async va boshqa provider’lar asosida.
+   - `useExisting` — mavjud provider’ga ikkinchi nom.
+
+   Interfeys runtime’da mavjud emas, uni token qilib bo‘lmaydi — `Symbol` yoki satr token va `@Inject(TOKEN)` kerak.
 5. Provider scope’lari va request holatini saqlashning to‘g‘ri usullari.
+   = `DEFAULT` — ilovaga bitta (deyarli har doim shu). `REQUEST` — har so‘rovga yangi: uni ishlatgan butun zanjir ham har so‘rovda qayta yaratiladi, sekin. `TRANSIENT` — har inject qilingan joyga alohida. So‘rov holatini (foydalanuvchi, tenant, request id) singleton maydoniga yozmang — so‘rovlar aralashadi. To‘g‘risi `AsyncLocalStorage` (`nestjs-cls`) yoki parametr sifatida uzatish.
 6. Dinamik modul nima; `forRoot`, `forFeature`, `forRootAsync` konvensiyasi.
+   = Sozlamani parametr sifatida oladigan modul: `forRoot(options)` — ilovada bir marta, umumiy sozlama; `forFeature(…)` — har feature modulda, faqat o‘ziga kerakli qism; `forRootAsync({ useFactory, inject })` — sozlama boshqa provider’dan (masalan, `ConfigService`) kelsa. Bular shunchaki nom kelishuvi, maxsus sintaksis emas.
 7. Lifecycle hook’lar va `enableShutdownHooks()` ning roli.
+   = `onModuleInit` — modul bog‘liqliklari tayyor (ulanish ochish), `onApplicationBootstrap` — hammasi tayyor, `onModuleDestroy`, `beforeApplicationShutdown`, `onApplicationShutdown` — to‘xtash bosqichlari (navbat, baza, ulanishlarni yopish). `enableShutdownHooks()` chaqirilmasa, `SIGTERM` da to‘xtash hook’lari **ishlamaydi** va deploy paytida so‘rovlar uziladi.
 8. NestJS 12 dagi ESM o‘zgarishi mavjud loyihalarga qanday ta’sir qiladi?
+   = Core paketlar ES modul bo‘lib chiqadi. CommonJS loyiha Node 20.19+ yoki 22.12+ da `require(esm)` hisobiga kodini o‘zgartirmasdan ishlayveradi; `nest upgrade` paketlarni ko‘taradi, loyihani ESM’ga o‘tkazmaydi. O‘tishni tanlasangiz: import’larda `.js` kengaytmasi, `__dirname` o‘rniga `import.meta.dirname`, testlar — Vitest.
 :::
 
 ::: src

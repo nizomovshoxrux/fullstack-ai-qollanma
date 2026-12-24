@@ -84,7 +84,7 @@ Hujjatdagi tartib:
 ```ts
 async function runAssistant(user: User, messages: Anthropic.MessageParam[]) {
   for (let step = 0; step < 8; step++) {                          // chegara — majburiy
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 4096, system, tools, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 4096, system, tools, messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg
 
@@ -135,7 +135,7 @@ Model bitta javobda **bir nechta** `tool_use` qaytarishi mumkin (“1 va 2-vazif
 |---|---|---|
 | `{ type: 'auto' }` | Model o‘zi hal qiladi (standart) | — |
 | `{ type: 'none' }` | Asbob chaqirmaydi (asbob ta’riflari so‘rovda qoladi) | — |
-| `{ type: 'any' }` | Albatta biror asbob chaqiradi | Opus 5.5, Sonnet 5.5, Fable 5.2 da **`400`** |
+| `{ type: 'any' }` | Albatta biror asbob chaqiradi | Opus 5.6, Sonnet 5.6, Fable 5.2 da **`400`** |
 | `{ type: 'tool', name }` | Aynan shu asbobni chaqiradi | Xuddi shunday |
 
 Majburiy chaqiruv kerak bo‘lgan joyda (masalan, “har doim ma’lumotni ajratib ol”) joriy modellarda **structured output** (4-bob) yoki `strict: true` + aniq ko‘rsatma (“Foydalanuvchi vazifa haqida so‘rasa, avval `search_tasks` ni chaqir”) ishlatiladi. Asboblar bo‘lsa, so‘rovga ~286 token xizmat matni qo‘shiladi.
@@ -224,10 +224,10 @@ Har asbob — mavjud servis metodini chaqiradi (`tasks.search(user, …)`): ruxs
 - **Audit log**: kim (foydalanuvchi), qaysi asbob, qanday kirish, natija — AI orqali bajarilgan har yozish amali uchun.
 
 ::: new Tool use 2026
-- **Majburiy `tool_choice` yo‘q** Opus 5.5, Sonnet 5.5, Fable 5.2 da — strict tool use va structured output tavsiya etiladi.
+- **Majburiy `tool_choice` yo‘q** Opus 5.6, Sonnet 5.6, Fable 5.2 da — strict tool use va structured output tavsiya etiladi.
 - **Asbob xizmat matni arzonlashdi**: Claude 5.5 modellarida 286 token (Opus 4.6 da ~497 edi).
 - **Server asboblari**: web search (`web_search_20260209`), web fetch, code execution, tool search, advisor, MCP connector.
-- **Computer va browser toolset** (`computer_toolset_20260801`) — Opus 5.5 da eski `computer_20251124` o‘rniga.
+- **Computer va browser toolset** (`computer_toolset_20260801`) — joriy modellarda eski `computer_20251124` o‘rniga.
 - **Inline tool ta’riflari** (beta, `inline-tools-2026-09-15`) — asboblarni suhbat o‘rtasida qo‘shish.
 :::
 
@@ -236,7 +236,7 @@ Har asbob — mavjud servis metodini chaqiradi (`tasks.search(user, …)`): ruxs
 O‘quv API tool calling tarixini haqiqiy API kabi tekshiradi: `tool_result` yetishmasa, ortiqcha bo‘lsa yoki noto‘g‘ri joyda bo‘lsa — `400`. Modelning “qarori” mashq sozlamasida: `llm.respond((req, ctx) => …)` — `ctx.toolResults` oxirgi xabardagi natijalar, `{ tool: 'name', input }` yoki `{ tools: [...] }` — asbob chaqiruvi.
 
 :::: ex oson | Strict asbob ta’rifi
-`SEARCH_TOOL` ni yozing: nom `search_tasks`, kamida 3 jumlali tavsif (80+ belgi), `strict: true`, kirish: `query` (satr, majburiy), `status` (`todo`/`in_progress`/`done`, ixtiyoriy). `firstToolCall(question)` — shu asbob bilan so‘rov (`claude-sonnet-5-5`, `max_tokens: 1024`) va javobdagi birinchi `tool_use` blokini (yoki `null`) qaytarsin.
+`SEARCH_TOOL` ni yozing: nom `search_tasks`, kamida 3 jumlali tavsif (80+ belgi), `strict: true`, kirish: `query` (satr, majburiy), `status` (`todo`/`in_progress`/`done`, ixtiyoriy). `firstToolCall(question)` — shu asbob bilan so‘rov (`claude-sonnet-5-6`, `max_tokens: 1024`) va javobdagi birinchi `tool_use` blokini (yoki `null`) qaytarsin.
 ::: ans
 ```js
 const SEARCH_TOOL = {
@@ -255,7 +255,7 @@ const SEARCH_TOOL = {
 }
 async function firstToolCall(question) {
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [SEARCH_TOOL],
+    model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [SEARCH_TOOL],
     messages: [{ role: 'user', content: question }],
   })
   return msg.content.find(b => b.type === 'tool_use') ?? null
@@ -271,7 +271,7 @@ async function firstToolCall(question) {
 async function run(question) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 5; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [SEARCH_TOOL], messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [SEARCH_TOOL], messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const results = []
@@ -294,7 +294,7 @@ Model bitta javobda bir nechta `get_task` chaqiradi. `answerParallel(question)`:
 async function answerParallel(question) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 5; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [GET_TOOL], messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [GET_TOOL], messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const calls = msg.content.filter(b => b.type === 'tool_use')
@@ -341,7 +341,7 @@ async function execute(call) {
 async function assistant(question, confirm) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 6; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: TOOLS, messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const results = []
@@ -377,13 +377,26 @@ Bitta “hamma narsa” asbobi o‘rniga uchta aniq asbob: `search_tasks`, `get_
 
 ::: q
 1. Tool calling’da model nimani qiladi va kod nimani qiladi?
+   = Model qaysi asbobni, qanday argument bilan chaqirishni **so‘raydi** (`tool_use`). Kod uni bajaradi: argumentni va ruxsatni tekshiradi, bazaga yoki API’ga murojaat qiladi, natijani `tool_result` qilib qaytaradi. Model hech qachon o‘zi hech narsa bajarmaydi — demak xavfsizlik to‘liq sizning kodingizda. [Simulyatsiya](#lab-tool-calling)
 2. Yaxshi asbob tavsifida nimalar bo‘lishi kerak?
+   = Nima qiladi; **qachon** ishlatish va qachon ishlatmaslik; nima qaytaradi va cheklovlari (“ko‘pi bilan 20 ta”); har parametr ma’nosi va formati; o‘xshash asbobdan farqi (“o‘zgartirmaydi — buning uchun `update_task`”). 3–4 jumla. Yangi hamkasb shu matnni o‘qib asbobni to‘g‘ri ishlata olsa — tavsif yaxshi.
 3. Tool calling siklining qadamlari; nega assistant `content` i o‘zgarishsiz qaytariladi?
+   = 1. So‘rov + `tools` → javobda `stop_reason: 'tool_use'`.
+   2. Assistant `content` i **butunligicha** tarixga qo‘shiladi.
+   3. Har `tool_use` bajarilib, bitta `user` xabarida `tool_result` lar yuboriladi.
+   4. Yana `tool_use` bo‘lsa — takror; `end_turn` — tayyor.
+
+   `content` ichida `thinking` va `tool_use_id` bor: ularni o‘zgartirsangiz yoki matnga aylantirsangiz `400` keladi va model nima uchun chaqirganini yo‘qotadi.
 4. `tool_result` qayerda va qanday tartibda keladi; parallel chaqiruvlarda-chi?
+   = `user` xabarida, **birinchi** bloklar sifatida; matn kerak bo‘lsa ulardan keyin. Parallel chaqiruvlarda hamma natijalar **bitta** xabarda, har biri o‘z `tool_use_id` si bilan; bittasi xato bo‘lsa ham uning natijasi `is_error: true` bilan qaytadi. Alohida xabarlarda yuborilsa model parallel chaqirishni “unutadi”.
 5. Asbob xatosi modelga qanday yetkaziladi va xabar qanday yoziladi?
+   = `tool_result` da `is_error: true` va **yo‘l ko‘rsatadigan** matn: nima bo‘ldi va endi nima qilsin — “Vazifa topilmadi: id=91. Avval `search_tasks` bilan qidiring”. Shunchaki `failed` desangiz, model xuddi shu chaqiruvni takrorlaydi. Stack trace, SQL va ichki manzillar yuborilmaydi.
 6. Joriy modellarda `tool_choice: any` o‘rniga nima ishlatiladi?
+   = Joriy modellarda majburiy `tool_choice` (`any`, `tool`) `400` beradi. Natija aniq shaklda kerak bo‘lsa — **structured output**; asbob albatta chaqirilishi kerak bo‘lsa — `strict: true`, `auto` va promptda aniq ko‘rsatma, kodda esa “asbob chaqirilmadi” holatini ham ko‘zda tutish.
 7. Qaysi asboblar tasdiq talab qiladi va tasdiq oqimi qanday quriladi?
+   = Qaytarib bo‘lmaydigan, tashqariga ketadigan yoki pul bilan bog‘liq amallar: o‘chirish, xat yuborish, to‘lov, ulashish. Sikl shu `tool_use` da to‘xtaydi → UI **aniq** nima bo‘lishini ko‘rsatadi (“‘Login ekrani’ vazifasi o‘chiriladi”) → rozi bo‘lsa bajariladi, rad etsa `tool_result` da “Foydalanuvchi rad etdi” qaytadi. Kutilayotgan amal serverda saqlanadi, argumentlar mijozdan qayta olinmaydi.
 8. Server asboblari client asboblaridan nimasi bilan farq qiladi?
+   = Web search, web fetch, code execution kabi server asboblarini **Anthropic** o‘zi bajaradi: natija javobning ichida keladi, sizdan `tool_result` kutilmaydi. Client asboblarini siz bajarasiz. Server asbobi uzoq cho‘zilsa `pause_turn` keladi; ular alohida to‘lanadi va domenlar ro‘yxati bilan cheklanadi.
 :::
 
 ::: src

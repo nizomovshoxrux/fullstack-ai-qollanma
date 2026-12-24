@@ -39,6 +39,20 @@ describe('progress', () => {
     const b = await api(app, u).post('/api/v1/progress/sync').set(S).send(body)
     expect(b.body).toEqual(a.body)
   })
+  it('takrorlash kartalari: oxirgi ko‘rilgan holat saqlanadi, reset o‘chiradi', async () => {
+    const u = await registerUser(app)
+    const now = Date.now(), D = 864e5
+    const first = await api(app, u).post('/api/v1/progress/sync').set(S).send({ v: 1, srs: { 'q2.1': [2, now + 3 * D, now - 1000, 0], 't3:q5.1': [1, now + D, now - 1000, 0] } })
+    expect(first.status).toBe(200)
+    const second = await api(app, u).post('/api/v1/progress/sync').set(S).send({ v: 1, srs: { 'q2.1': [0, now + 6e5, now, 1], 'q999.1': [1, now + D, now, 0] } })
+    expect(second.body.srs).toEqual({ 'q2.1': [0, now + 6e5, now, 1], 't3:q5.1': [1, now + D, now - 1000, 0] })
+    // eski mijoz srs yubormaydi — serverdagi yo‘qolmaydi
+    const old = await api(app, u).post('/api/v1/progress/sync').set(S).send({ v: 1, runs: 1 })
+    expect(Object.keys(old.body.srs)).toHaveLength(2)
+    expect((await api(app, u).post('/api/v1/progress/sync').set(S).send({ v: 1, srs: { 'q2.1': [1, 'ertaga', now, 0] } })).status).toBe(400)
+    await api(app, u).delete('/api/v1/progress').set(S)
+    expect((await api(app, u).get('/api/v1/progress')).body.srs).toEqual({})
+  })
   it('katalog bo‘yicha tozalash: soxta XP va noma’lum mashq', async () => {
     const u = await registerUser(app)
     const r = await api(app, u).post('/api/v1/progress/sync').set(S).send({ v: 1, ex: { 't2:8.4': { s: 'done', xp: 1000 }, 'hack.1': { s: 'done', xp: 1000 } } })

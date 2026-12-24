@@ -649,13 +649,21 @@ a) O‘tadi: `{ title: 'Hisobot', priority: 2 }`. b) O‘tadi: `priority: 3` (so
 
 ::: q
 1. So‘rov hayot siklidagi bosqichlar tartibi qanday; filter’lar nega teskari tartibda tanlanadi?
+   = Middleware → guard → interceptor (oldin) → pipe → handler → interceptor (keyin) → xato bo‘lsa filter. Har tur ichida tartib: global → controller → metod. Filter’lar teskari: eng **yaqini** (metod, keyin controller, keyin global) birinchi tekshiriladi, chunki aniqroq ishlovchi umumiysidan ustun turishi kerak; xatoni faqat bittasi ushlaydi. [Qadamma-qadam ko‘ring](#lab-nest-pipeline)
 2. Middleware va guard farqi nima; nega ruxsat tekshiruvi guard’da?
+   = Middleware faqat `req` va `res` ni ko‘radi: qaysi handler ishlashini va uning `@Roles()` metadata’sini bilmaydi. Guard `ExecutionContext` orqali aynan qaysi klass va metod chaqirilayotganini biladi, `true` / `false` yoki xato bilan qaror beradi va DI’dan foydalanadi. Shuning uchun ruxsat — guard’da, umumiy texnik ishlar (request id, siqish) — middleware’da.
 3. `ExecutionContext` nima beradi va `Reflector.getAllAndOverride` qanday ishlaydi?
+   = Joriy chaqiruv haqida ma’lumot: `getClass()`, `getHandler()` va transport (`switchToHttp()`). `Reflector.getAllAndOverride(KALIT, [handler, klass])` metadata’ni avval metoddan, topilmasa klassdan oladi: klassda `@Roles('admin')`, bitta metodda `@Public()` bo‘lsa, metodniki ustun keladi.
 4. `StandardSchemaValidationPipe` va `ValidationPipe` farqlari; noma’lum maydonlar har birida qanday boshqariladi?
+   = `ValidationPipe` — `class-validator` dekoratorli klass DTO’lar uchun; noma’lum maydonlar `whitelist: true` bilan tashlanadi, `forbidNonWhitelisted: true` bilan rad etiladi. `StandardSchemaValidationPipe` (Nest 12) — Zod, Valibot, ArkType sxemalari uchun; qaror sxemada: `z.object` jim tashlaydi, `z.strictObject` rad etadi, `z.looseObject` qoldiradi.
 5. Interceptor’da `next.handle()` dan oldingi va keyingi kod qachon ishlaydi; kesh interceptor’i qanday ishlaydi?
+   = `next.handle()` gacha yozilgan kod handler’dan oldin ishlaydi; u qaytargan Observable ustidagi operatorlar (`map`, `tap`, `catchError`, `timeout`) — natija tayyor bo‘lgach. Kesh interceptor’i keshdan topsa `next.handle()` ni chaqirmasdan `of(kesh)` qaytaradi — handler umuman ishlamaydi.
 6. Exception filter’ni domen xatolari va baza xatolari uchun qanday ishlatasiz?
+   = Domen xatosi (`TaskNotFoundError`) HTTP haqida bilmaydi; filter uni status va Problem Details javobiga aylantiradi: topilmadi → 404, qoidaga zid → 409. Baza xatosi uchun alohida filter: noyoblik buzilishi (`23505`) → 409, FK (`23503`) → 409 yoki 422, qolgani → 500 va umumiy matn, tafsilot faqat logda.
 7. `app.useGlobalGuards()` va `APP_GUARD` farqi.
+   = `app.useGlobalGuards(new AuthGuard())` — obyektni o‘zingiz yaratasiz, DI yo‘q. `{ provide: APP_GUARD, useClass: AuthGuard }` — konteyner yaratadi: `Reflector`, `JwtService` kabi bog‘liqliklarni oladi va testda almashtiriladi. Shuning uchun ikkinchisi tavsiya etiladi; `APP_PIPE`, `APP_INTERCEPTOR`, `APP_FILTER` ham shunday.
 8. “Secure by default” qanday amalga oshiriladi?
+   = Autentifikatsiya guard’i **global** qilinadi, ochiq yo‘llar esa `@Public()` bilan aniq belgilanadi. Shunda yangi endpoint yozgan odam himoyani unutsa ham u yopiq bo‘ladi — xato “ishlamayapti” ko‘rinishida darhol chiqadi, “hammaga ochiq” ko‘rinishida emas.
 :::
 
 ::: src

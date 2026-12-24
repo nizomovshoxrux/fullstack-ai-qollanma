@@ -115,6 +115,7 @@ main { flex: 1; outline: none; }
   backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
 .crumbs { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); min-width: 0; flex: 1; }
 .crumbs a { color: var(--muted); }
+.crumbs a, .crumbs > .ic { flex: none; } .crumbs span { min-width: 0; }
 .crumbs span { color: var(--ink); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-search { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); font: 500 14px var(--sans); cursor: pointer; min-width: 230px; transition: border-color .15s; }
 .top-search:hover { border-color: var(--blue-ln); }

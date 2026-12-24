@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 26-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · Opus 5.5 · 1M kontekst
+versions: Claude Code 2.1.358 · Opus 5.6 · 1M kontekst
 lead: Kod agenti — bu model va uning atrofidagi **harness** (jabduq): model o‘ylaydi, harness esa unga asboblar beradi, kontekstni yig‘adi, ruxsatlarni tekshiradi va natijani qaytaradi. Agent qanday “ko‘rishi”, qaysi asbob nima qilishi va kontekst qanday to‘lishini bilsangiz, uning xatolarini oldindan ko‘ra olasiz va kamroq vaqt yo‘qotasiz. Bob oxirida xuddi shunday kichik agentni o‘zingiz yozasiz.
 ---
 
@@ -250,7 +250,7 @@ async function runAgent(task, { maxTurns = 10 } = {}) {
   const messages = [{ role: 'user', content: task }]
   const read = new Set(), log = []
   for (let turns = 1; ; turns++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2048, system: SYSTEM, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2048, system: SYSTEM, tools: TOOLS, messages })
     messages.push({ role: 'assistant', content: msg.content })
     const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     if (msg.stop_reason !== 'tool_use' || turns >= maxTurns) return { text, turns, log }
@@ -285,13 +285,26 @@ Quyidagi qoidalarning har biri uchun qayerga yozilishini tanlang — `CLAUDE.md`
 
 ::: q
 1. Avtoto‘ldirish, chat va agent o‘rtasidagi asosiy farq nima?
+   = Kim **harakat** qiladi. Avtoto‘ldirish kursor atrofini ko‘rib, keyingi qatorni taklif qiladi. Chat siz joylagan kodga javob beradi, qo‘llash va tekshirish — sizda. Agent butun repo va terminalni ko‘radi, o‘zi tahrirlaydi, testni ishga tushiradi, xatoni o‘qib yana tuzatadi. Sizning rolingiz yozishdan maqsad berish va tekshirishga o‘tadi.
 2. Agent siklining bosqichlari qaysi va harness nima qiladi?
+   = Kontekst modelga yuboriladi → model asbob chaqirishni so‘raydi → **harness** ruxsatni tekshirib bajaradi → natija tarixga qo‘shiladi → takror, toki model oddiy matn bilan tugatmaguncha. Harness — modelni o‘rab turgan dastur: asboblar, ruxsatlar, hook’lar, kontekst va ixchamlash uning ishi. Model faqat qaror qiladi, hech narsani o‘zi bajarmaydi. [Siklni ko‘ring](#lab-agent-sikl)
 3. `Edit` asbobi nega butun faylni emas, aniq bo‘lakni almashtiradi va “aynan bir marta” qoidasi nimadan himoya qiladi?
+   = Bo‘lakni almashtirish tez va arzon (butun fayl qayta yozilmaydi), diff aniq, tegilmagan qatorlar tasodifan o‘zgarmaydi. “Aynan bir marta” qoidasi **noto‘g‘ri joyni** almashtirishdan saqlaydi: `return null` faylda uch marta bo‘lsa, qaysi biri ekani noma’lum — asbob xato beradi va model atrofidagi qatorlarni qo‘shib aniqlashtiradi.
 4. `Bash` asbobida qaysi holat keyingi buyruqqa o‘tadi va qaysisi o‘tmaydi?
+   = O‘tadi: `cd` bilan almashgan papka — buyruq 0 kod bilan tugagan va loyiha ichida qolgan bo‘lsa. O‘tmaydi: `export` qilingan o‘zgaruvchilar, taxallus va funksiyalar, faollashtirilgan virtual muhit. Shuning uchun `NODE_ENV=test pnpm test` ni bitta buyruqda yozing yoki muhitni `SessionStart` hook’ida tayyorlang.
 5. Kontekst oynasiga nimalar kiradi va u to‘lganda nima bo‘ladi?
+   = System prompt, asbob ta’riflari, `CLAUDE.md` va xotira, skill tavsiflari, suhbat, o‘qilgan fayllar va **har buyruq chiqishi**. To‘lishidan oldin Claude Code suhbatni avtomatik **ixchamlaydi** — xulosaga almashtiradi: ishlar davom etadi, lekin faqat suhbatda aytilgan tafsilot yo‘qolishi mumkin. Muhim qarorni faylga yozing, yangi vazifaga `/clear`. [To‘ldirib ko‘ring](#lab-kontekst)
 6. Deterministik va nodeterministik ko‘rsatmalar farqi nimada? Misol keltiring.
+   = **Nodeterministik** — model o‘qiydi va amal qilishga harakat qiladi, lekin kafolat yo‘q: `CLAUDE.md` dagi “migratsiyalarga tegma”. **Deterministik** — harness majburlaydi, model xohishidan qat’i nazar: `PreToolUse` hook’i yoki `deny` qoidasi `prisma/migrations/` ga yozishni to‘xtatadi. “Har doim” yoki “hech qachon” degan so‘z ishlatsangiz — ikkinchisi kerak. [Hook’larni ko‘ring](#lab-hooklar)
 7. Agent xatolarining asosiy turlari va har biriga qarshi chora qaysi?
+   = - Mavjud bo‘lmagan API yoki paket — typecheck, paketni tekshirish.
+   - “Ko‘rinishidan tayyor” — aniq tekshiruv buyrug‘i va dalil.
+   - Doiradan chiqish — promptda chegara, kichik diff.
+   - Testni moslab “tuzatish” — testlarni qulflash.
+   - Uzun sessiyada ko‘rsatmani unutish — `/clear`, muhimini `CLAUDE.md` ga.
+   - Xavfli amal — ruxsatlar, sandbox, git.
 8. Nega “testlar o‘tdi” degan javob dalil emas?
+   = Bu — modelning **gapi**: testlar umuman ishga tushmagan, faqat bir qismi ishlagan yoki test o‘zi o‘zgartirilgan bo‘lishi mumkin. Dalil — buyruqning o‘zi va uning chiqishi: `pnpm test` → `142 passed`, chiqish kodi 0. Uni o‘qish bir necha soniya, CI esa mustaqil ravishda qayta tekshiradi.
 :::
 
 ::: src

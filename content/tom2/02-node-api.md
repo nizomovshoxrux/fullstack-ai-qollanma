@@ -585,13 +585,23 @@ Node’ning `keepAliveTimeout` standart 5 s — ALB’nikidan (60 s) qisqa. Node
 
 ::: q
 1. `readFile` va `createReadStream` qachon ishlatiladi? Backpressure nima?
+   = `readFile` faylni butunlay xotiraga oladi — kichik va hajmi ma’lum fayllar uchun (sozlama, shablon). `createReadStream` bo‘lak-bo‘lak beradi: katta fayl, yuklab berish, qayta ishlash; xotira hajmga bog‘liq emas. **Backpressure** — qabul qiluvchi sekin bo‘lsa manbani to‘xtatib turish mexanizmi: usiz bo‘laklar xotirada yig‘ilib, jarayon yiqiladi.
 2. Nega `pipeline()` `.pipe()` dan xavfsizroq?
+   = `a.pipe(b)` da `b` xato bersa `a` yopilmaydi: fayl deskriptori ochiq qoladi, xato esa ushlanmay jarayonni yiqitishi mumkin. `await pipeline(a, b)` istalgan bo‘g‘in xatosida hammasini yopadi, xatoni bitta Promise orqali beradi va backpressure’ni ham o‘zi boshqaradi.
 3. Path traversal qanday ishlaydi va `startsWith(base)` nega yetarli emas?
+   = Foydalanuvchi fayl nomi o‘rniga `../../etc/passwd` yuboradi va server papkadan tashqaridagi faylni beradi. To‘liq yo‘lni `resolve` bilan hisoblab, asosiy papka ichida ekanini tekshirish kerak. Faqat `startsWith('/srv/uploads')` yetarli emas: `/srv/uploads-old/secret` ham shunday boshlanadi — oxiriga ajratgich (`BASE + sep`) qo‘shiladi. Eng ishonchlisi — fayl nomini umuman foydalanuvchidan olmaslik.
 4. `'error'` hodisasining boshqa hodisalardan farqi nima?
+   = `'error'` hodisasiga tinglovchi bo‘lmasa, `EventEmitter` xatoni **otadi** — jarayon yiqiladi. Boshqa hodisalar tinglovchisiz jimgina o‘tib ketadi. Shuning uchun stream, soket va baza pool’iga doim `'error'` ishlovchisi qo‘yiladi yoki `pipeline` / `once` ishlatiladi.
 5. Hash, HMAC va parol xeshlash funksiyalari qanday farqlanadi?
+   = **Hash** (SHA-256) — tez, kalitsiz barmoq izi: fayl butunligi, kesh kaliti. **HMAC** — sirli kalit bilan hash: xabarni aynan kalit egasi yuborganini isbotlaydi (webhook imzosi). **Parol xeshi** (Argon2id, scrypt) — ataylab sekin, xotira talab qiladigan va tuzli: o‘g‘irlangan bazadan parolni topishni qimmatlashtiradi. Parolga oddiy SHA-256 yaramaydi — GPU sekundiga milliardlab variantni sinaydi.
 6. `timingSafeEqual` qaysi hujumni to‘xtatadi?
+   = **Timing** hujumini. Oddiy `===` birinchi farqda to‘xtaydi, shuning uchun javob vaqtidan imzoning nechta belgisi to‘g‘riligini asta-sekin bilib olish mumkin. `timingSafeEqual` har doim hamma baytni solishtiradi. Ikkala bufer uzunligi teng bo‘lishi kerak, aks holda xato beradi — avval uzunlikni tekshiring.
 7. Tashqi `fetch` chaqiruvida qaysi uchta narsa majburiy?
+   = 1. **Timeout** — `signal: AbortSignal.timeout(5000)`: hamkor osilib qolsa, siz ham osilmaysiz.
+   2. **`res.ok` tekshiruvi** — `fetch` 404 va 500 da xato otmaydi.
+   3. **Javobni sxema bilan tekshirish** — tashqi API ham ishonchsiz manba.
 8. `keepAliveTimeout` noto‘g‘ri sozlansa nima bo‘ladi?
+   = Load balancer ulanishni qayta ishlatmoqchi bo‘lgan lahzada Node uni yopib qo‘yadi — foydalanuvchi vaqti-vaqti bilan, sababsiz `502` ko‘radi. Qoida: `server.keepAliveTimeout` balanserning bo‘sh ulanish muddatidan **uzunroq** bo‘lsin (masalan, balanserda 60 s — Node’da 65 s). Node’dagi standart 5 s balanser ortida kamlik qiladi.
 :::
 
 ::: src

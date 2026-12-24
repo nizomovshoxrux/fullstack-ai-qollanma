@@ -390,13 +390,21 @@ TaskFlow yordam markazida 300 ta maqola (o‘zbek va rus tillarida), har biri o�
 
 ::: q
 1. Embedding nima va qaysi vazifalarda kalit so‘z qidiruvidan yaxshi?
+   = Matnni yuzlab sondan iborat vektorga aylantirish: ma’nosi yaqin matnlar vektorlari ham yaqin. Kalit so‘z qidiruvi topolmaydigan joyda kuchli: “hisobimga kira olmayapman” → “Parolni tiklash” maqolasi, boshqa tildagi matn, dublikatlarni topish, klasterlash. Aniq qiymatda (ID, xato kodi, ism) esa oddiy qidiruv yaxshiroq. [Vektorlar bilan o‘ynang](#lab-vektor)
 2. Kosinus, skalyar ko‘paytma va L2 farqi; normallangan vektorlarda-chi?
+   = **Kosinus** — yo‘nalish yaqinligi, uzunlik ahamiyatsiz. **Skalyar ko‘paytma** — uzunlik ham ta’sir qiladi, eng tez hisob. **L2** — nuqtalar orasidagi masofa. Vektorlar uzunligi 1 ga normallangan bo‘lsa (Voyage shunday), uchalasi bir xil **tartib** beradi, shuning uchun odatda kosinus (`<=>`) va unga mos indeks ishlatiladi.
 3. `inputType` nima uchun kerak?
+   = Savol va hujjat har xil yozuv: “parol esdan chiqdi?” va uch xatboshili maqola. `inputType: 'query'` yoki `'document'` modelga buni aytadi va u ikkalasini mos joylashtiradi — qidiruv sifati oshadi. Hujjatlarni `document`, savolni `query` bilan yubormaslik — eng oson yo‘qotiladigan sifat.
 4. Nima uchun hujjatlar bo‘laklanadi; bo‘lak o‘lchami va overlap qanday tanlanadi?
+   = Bitta vektor butun hujjatning “o‘rtacha” ma’nosini saqlaydi, aniq javob yo‘qolib ketadi; modelga ham butun hujjat emas, kerakli qismi beriladi. 200–800 token oralig‘idan, sarlavha va xatboshi chegaralari bo‘yicha boshlang. Overlap 10–20% — chegarada kesilgan fikr yo‘qolmasin. Yakuniy qiymatni o‘z savollaringizda Recall@k bilan tanlang.
 5. pgvector’da eng yaqin qo‘shnilar so‘rovi qanday yoziladi va indeks qachon ishlatilmaydi?
+   = `SELECT … FROM chunks WHERE org_id = $2 ORDER BY embedding <=> $1 LIMIT 8`. Indeks ishlatilmaydi: `ORDER BY` da operator aynan shunday bo‘lmasa (`1 - (a <=> b) DESC`), `LIMIT` yo‘q bo‘lsa, indeks boshqa operator uchun qurilgan bo‘lsa yoki jadval kichik bo‘lsa — oxirgisida aniq to‘liq skan tezroq va to‘g‘riroq.
 6. HNSW va IVFFlat farqi; `ef_search` nimaga ta’sir qiladi?
+   = **HNSW** — ko‘p qatlamli graf: tez va aniq, qurilishi sekin va ko‘p xotira oladi, bo‘sh jadvalda ham yaratsa bo‘ladi. **IVFFlat** — klasterlar: tez quriladi, lekin ma’lumot yuklangandan keyin va aniqligi `probes` ga bog‘liq. `ef_search` — qidiruvda nechta nomzod ko‘rib chiqilishi: oshirsangiz recall yaxshilanadi, so‘rov sekinlashadi.
 7. Filtrli ANN so‘rovida nega natija kam bo‘lishi mumkin va qanday tuzatiladi?
+   = Indeks avval eng yaqin ~40 nomzodni topadi, `WHERE` esa **keyin** qo‘llanadi: filtr ularning 10% ini qoldirsa, 8 ta o‘rniga 4 ta qaytadi. Yechim: pgvector 0.8 dagi iterativ skan (`hnsw.iterative_scan`), `ef_search` ni oshirish, ko‘p uchraydigan filtr uchun partial indeks yoki tashkilot bo‘yicha partitsiya.
 8. Embedding modelini qanday almashtirasiz?
+   = Eski va yangi model vektorlari turli “fazo”da — aralashtirib qidirib bo‘lmaydi. Yangi ustun yoki jadvalga hamma bo‘laklar qayta hisoblanadi (fon vazifasi), yangi indeks quriladi, eval bilan ikkalasi solishtiriladi, keyin qidiruv bir marta yangisiga o‘tkaziladi. Shuning uchun har qatorda model nomi saqlanadi.
 :::
 
 ::: src

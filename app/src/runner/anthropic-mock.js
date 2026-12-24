@@ -10,6 +10,8 @@
   // gen5 — Claude 5 oilasi: adaptive thinking standart yoqilgan, `enabled` (budget_tokens) → 400
   var MODELS = {
     'claude-fable-5-2': { in: 8, out: 40, w5: 10, w1: 16, read: 0.2, effort: 'high', gen5: true, noDisable: true, noForced: true },
+    'claude-opus-5-6': { in: 4, out: 20, w5: 5, w1: 8, read: 0.2, effort: 'medium', gen5: true, noDisable: true, noForced: true },
+    'claude-sonnet-5-6': { in: 2, out: 10, w5: 2.5, w1: 4, read: 0.1, effort: 'medium', gen5: true, noDisable: true, noForced: true },
     'claude-opus-5-5': { in: 4, out: 20, w5: 5, w1: 8, read: 0.2, effort: 'medium', gen5: true, noDisable: true, noForced: true },
     'claude-sonnet-5-5': { in: 2, out: 10, w5: 2.5, w1: 4, read: 0.1, effort: 'high', gen5: true, noDisable: true, noForced: true, betweenTools: true },
     'claude-haiku-5-5': { in: 0.1, out: 0.5, w5: 0.125, w1: 0.2, read: 0.01, effort: 'medium', gen5: true, disableHigh: true },

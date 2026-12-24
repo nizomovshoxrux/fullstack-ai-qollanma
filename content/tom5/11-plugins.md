@@ -7,7 +7,7 @@ zone: coral
 zonename: Xavfsizlik va jamoa
 roadmap: 28-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · plugin.json · marketplace.json · claude plugin eval
+versions: Claude Code 2.1.358 · plugin.json · marketplace.json · claude plugin eval
 lead: 6–9-boblarda TaskFlow uchun skill’lar, reviewer subagent, hook’lar va MCP sozlamasini yozdik — hammasi bitta repo’ning `.claude/` papkasida. Ikkinchi repo’da ham kerak bo‘lsa-chi? Jamoadagi o‘n kishiga bir xil versiyada, yangilanishlari bilan yetkazish kerak bo‘lsa-chi? Buning uchun **plugin** bor: komponentlar to‘plami, nomi va versiyasi bilan, **marketplace** orqali tarqatiladi va bitta buyruq bilan o‘rnatiladi. Bobda plugin tuzilmasi, `plugin.json`, marketplace, o‘rnatish ko‘lamlari, versiyalar, eval bilan sinash va tashkilot siyosati — oxirida TaskFlow’ning `taskflow-dev` plugin’ini yig‘amiz.
 ---
 
@@ -247,7 +247,7 @@ Har holat standart bo‘yicha **3 marta** ishlaydi (agent deterministik emas); r
 ```bash
 claude plugin eval init                   # Claude holatlarni taklif qiladi va yozadi
 claude plugin eval . --trust-plugin --json results.json --threshold 0.8 \
-  --model claude-sonnet-5-5 --judge-model claude-haiku-5-5 --no-publish --max-cost-usd 20
+  --model claude-sonnet-5-6 --judge-model claude-haiku-5-5 --no-publish --max-cost-usd 20
 ```
 
 CI’da: exit `0` — hamma holat `--threshold` dan yuqori; `1` — biror holat past yoki yuklanmadi; `2` — xarajat chegarasi. Modelni mahkamlang — aks holda model yangilanishi plugin regressiyasidek ko‘rinadi. 6-bobdagi skill-creator eval’lari bilan farq: u **bitta skill**ni suhbat ichida takrorlaydi, `plugin eval` — butun plugin’ni izolyatsiyalangan sessiyalarda, CI darvozasi sifatida.
@@ -469,13 +469,21 @@ function scoreCase({ with: runsW = [], without: runsWo } = {}, { threshold = 1 }
 
 ::: q
 1. `.claude/` papkasi va plugin o‘rtasidagi asosiy farqlar nima va qachon plugin’ga o‘tasiz?
+   = `.claude/` — bitta repo ichida, nomlari qisqa (`/release`), git bilan tarqaladi. Plugin — versiyali paket: ko‘p repo va odamga o‘rnatiladi, nomlari prefiksli (`/taskflow-dev:release`), yangilanadi, ichida skill, agent, hook va MCP birga. Avval `.claude/` da yozib sinang, **ikkinchi joyda** kerak bo‘lganda plugin’ga ko‘chiring.
 2. Plugin papkasining tuzilmasi qanday va `.claude-plugin/` ichida nima turadi?
+   = Ildizda: `skills/<nom>/SKILL.md`, `agents/*.md`, `hooks/hooks.json`, `scripts/`, `.mcp.json`. `.claude-plugin/` ichida esa **faqat** `plugin.json`: nom, versiya, tavsif. Eng ko‘p xato — `skills/` ni ham o‘sha papkaga qo‘yish: plugin o‘rnatiladi, lekin hech narsa ishlamaydi. Ildizdagi `CLAUDE.md` ham yuklanmaydi.
 3. `${CLAUDE_PLUGIN_ROOT}` va `${CLAUDE_PLUGIN_DATA}` farqi nima?
+   = `ROOT` — plugin **o‘rnatilgan** papka: skript va shablonlarga yo‘l; yangilanganda butunlay almashadi. `DATA` — plugin’ning **saqlanadigan** papkasi: kesh, o‘rnatilgan bog‘liqliklar, holat; yangilanishdan omon qoladi. Holatni `ROOT` ga yozsangiz, keyingi versiyada yo‘qoladi.
 4. `userConfig` dagi `sensitive: true` nima qiladi va nega shell hook’da `${user_config.*}` rad etiladi?
+   = Qiymat yashirin kiritiladi va `settings.json` ga emas, operatsion tizimning kalit omboriga saqlanadi. Shell buyrug‘iga `${user_config.token}` matn qilib qo‘yilsa, qiymat ichidagi `"; rm -rf …` bajarilib ketishi va kalit jarayonlar ro‘yxatida ko‘rinishi mumkin; shuning uchun u rad etiladi — qiymat muhit o‘zgaruvchisi (`CLAUDE_PLUGIN_OPTION_…`) orqali o‘qiladi.
 5. Marketplace’da plugin manbasi turlari qaysilar va `sha` nima uchun?
+   = Marketplace repo’sining o‘zidagi papka (`./plugins/x`), alohida GitHub repo, istalgan git URL, repo ichidagi ost-papka, npm paketi. `ref` — tag yoki branch, uni keyin boshqa commit’ga ko‘chirish mumkin. `sha` esa aynan **siz ko‘rib chiqqan kodni** mahkamlaydi: muallif hisobi buzilsa ham sizda o‘zgarmaydi.
 6. `user`, `project`, `local` ko‘lamlari qayerga yoziladi va qaysi biri ustun?
+   = `user` — `~/.claude/settings.json`: siz, hamma repo’larda. `project` — `.claude/settings.json`: repo’dagi hamma, git orqali. `local` — `settings.local.json`: siz, shu repo’da. Ustuvorlik: `local` > `project` > `user`, ya’ni jamoa yoqqan plugin’ni faqat o‘zingiz uchun o‘chirib qo‘ysangiz bo‘ladi. Tashkilot majburlagani esa o‘chmaydi.
 7. `claude plugin eval` da `WITH`, `W/OUT` va `Δ` nimani anglatadi?
+   = **WITH** — plugin yoqilgandagi baho, **W/OUT** — xuddi shu vazifa plugin’siz, **Δ** — farqi, ya’ni plugin haqiqatan qo‘shgan foyda. WITH 0,95 yaxshi ko‘rinadi, lekin W/OUT ham 0,93 bo‘lsa — plugin deyarli foydasiz, faqat token yeyapti. Har holat bir necha marta ishlatiladi, chunki natija tasodifiy.
 8. Plugin o‘rnatishdan oldin nimalarni tekshirasiz va tashkilot buni qanday nazorat qiladi?
+   = Muallif va manba; “Will install” ro‘yxatidagi hook, MCP server va `bin/` fayllari; skill va skriptlar matni; `sha` bilan mahkamlanganmi. Plugin sizning huquqingiz bilan ishlaydi. Tashkilot managed sozlamada `strictKnownMarketplaces` bilan faqat tasdiqlangan manbalarga ruxsat beradi, keraklisini `enabledPlugins` bilan majburlaydi.
 :::
 
 ::: src

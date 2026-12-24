@@ -7,7 +7,7 @@ export default {
   nodes: {
     ui: { label: 'Brauzer', sub: 'chat UI', icon: 'browser', x: 12, y: 46, mx: 18, my: 42, c: 'blue' },
     api: { label: 'Backend', sub: 'API kaliti shu yerda', icon: 'server', x: 48, y: 46, mx: 55, my: 42, c: 'teal' },
-    ai: { label: 'Claude API', sub: 'claude-sonnet-5-5', icon: 'sparkle', x: 88, y: 46, mx: 84, my: 42, c: 'violet' },
+    ai: { label: 'Claude API', sub: 'claude-sonnet-5-6', icon: 'sparkle', x: 88, y: 46, mx: 84, my: 42, c: 'violet' },
   },
   kinds: { req: ['So‘rov', 'amber'], ev: ['Oqim hodisasi', 'violet'], sse: ['Brauzerga', 'green'], err: ['Xato', 'coral'] },
   variants: [

@@ -571,14 +571,23 @@ Deploy’dan keyin API `column "due_at" does not exist` bilan yiqilmoqda: yangi 
 
 ::: q
 1. CI, continuous delivery va continuous deployment farqi.
+   = **CI** — har o‘zgarish avtomatik tekshiriladi: lint, tiplar, testlar, build. **Continuous delivery** — tekshirilgan har commit production’ga chiqishga tayyor, tugmani odam bosadi. **Continuous deployment** — tugma ham yo‘q: hamma tekshiruvdan o‘tgani o‘zi chiqadi. Oxirgisi kuchli testlar, kuzatuv va tez rollback talab qiladi. [Quvurni ko‘ring](#lab-cicd)
 2. Workflow, job, step, runner, action — har biri nima?
+   = **Workflow** — bitta YAML fayl: qachon va nima ishlaydi. **Job** — alohida mashinada bajariladigan qadamlar to‘plami; job’lar standart holatda parallel. **Step** — job ichidagi bitta buyruq yoki action. **Runner** — bajaradigan mashina. **Action** — tayyor qayta ishlatiladigan qadam (`actions/checkout`).
 3. Nega integratsiya testlari `services` dagi haqiqiy PostgreSQL bilan?
+   = Mock yoki SQLite sizning SQL’ingizni tekshirmaydi: `ON CONFLICT`, JSONB, izolyatsiya, migratsiya faqat haqiqiy PostgreSQL’da ishlaydi. `services` job yoniga production bilan bir xil versiyadagi konteynerni ko‘taradi: migratsiyalar har PR’da noldan bajariladi — sinishi deploy’da emas, shu yerda chiqadi.
 4. Image tag’i sifatida nega commit SHA va nega bitta image barcha muhitlarga?
+   = SHA aniq bitta kodni bildiradi: production’da nima turgani ma’lum, orqaga qaytish — oldingi SHA. `latest` esa har kuni boshqa narsa. Bitta image hamma muhitga, chunki qayta build qilinsa boshqa narsa hosil bo‘lishi mumkin — staging’da **sinalgan narsaning o‘zi** chiqishi kerak; muhitlar faqat sozlamalari bilan farq qiladi.
 5. `concurrency` ning CI va deploy’dagi farqli sozlanishi.
+   = CI’da guruh — branch, `cancel-in-progress: true`: yangi push kelsa eski tekshiruvning foydasi yo‘q. Deploy’da guruh — muhit (`deploy-production`), `cancel-in-progress: false`: yarmida to‘xtatilgan deploy tizimni noma’lum holatda qoldiradi, keyingisi esa navbat kutadi.
 6. Deploy strategiyalari: recreate, rolling, blue-green, canary.
+   = **Recreate** — eskisini o‘chirib yangisini yoqish: sodda, uzilish bor. **Rolling** — nusxalar birma-bir almashadi: uzilishsiz, ikki versiya bir vaqtda ishlaydi. **Blue-green** — yonma-yon to‘liq yangi muhit, trafik bir zumda ko‘chadi va bir zumda qaytadi; resurs ikki baravar. **Canary** — avval 1–5% foydalanuvchi, metrika yaxshi bo‘lsa kengaytiriladi: katta trafik va yaxshi kuzatuv kerak.
 7. Uzilishsiz deploy uchun migratsiyalarga qanday talab?
+   = Deploy paytida eski va yangi kod bir vaqtda bitta baza bilan ishlaydi, demak migratsiya **eski kodga ham mos** bo‘lishi kerak. Avval qo‘shish, keyin kod, eng oxirida o‘chirish (expand → contract): ustunni nomlash yoki o‘chirish bitta relizda qilinmaydi. Rollback migratsiyani qaytarmaydi — shuning uchun qadamlar kichik va mos.
 8. Action’larni SHA bilan mahkamlash va `permissions` nima uchun?
+   = `@v7` tag’ini muallif yoki hisobini o‘g‘irlagan odam boshqa kodga ko‘chirishi mumkin, SHA esa o‘zgarmaydi — bir marta ko‘rib chiqqaningiz ishlayveradi; Dependabot yangilab PR ochadi. `permissions` token huquqini cheklaydi: standart `contents: read`, yozish faqat kerakli job’da. Buzilgan action qila oladigan zarar shu huquqlar bilan chegaralanadi.
 9. Skript inyeksiyasi va `pull_request_target` xavfi.
+   = `run: echo "${{ github.event.pull_request.title }}"` da sarlavha buyruq matniga **qo‘shiladi**: `"; curl …` degan sarlavha bajariladi. Uni `env` orqali o‘zgaruvchi qilib bering. `pull_request_target` esa begona fork PR’ini **asosiy repo sirlari va huquqlari** bilan ishga tushiradi; fork kodini checkout qilib bajarsangiz, repo egallanadi. [Agent bilan misol](#lab-agent-ci)
 :::
 
 ::: src

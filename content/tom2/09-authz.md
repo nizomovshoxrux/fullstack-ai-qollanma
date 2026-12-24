@@ -529,13 +529,23 @@ Qaysi yondashuv: 1) ichki CRM, 4 ta rol, 20 ta endpoint; 2) TaskFlow’ga “vaz
 
 ::: q
 1. BOLA, BOPLA va BFLA farqi; har biri qaysi qatlamda oldi olinadi?
+   = - **BOLA** — boshqaning **obyektiga** ID orqali kirish: repository so‘rovida egalik sharti.
+   - **BOPLA** — ko‘rmasligi yoki o‘zgartirmasligi kerak bo‘lgan **maydon**: kirishda qat’iy sxema, chiqishda alohida Response sxemasi.
+   - **BFLA** — huquqi yo‘q **funksiyani** chaqirish (oddiy a’zo admin endpoint’ini): guard va rol tekshiruvi.
 2. Nega “avval olib, keyin tekshirish” o‘rniga “kontekst bilan olish” yaxshiroq?
+   = “Avval olib, keyin tekshirish”da tekshiruvni bitta endpoint’da unutish yetarli. `WHERE id = $1 AND org_id = $2` da esa begona qator umuman bazadan chiqmaydi: tekshiruv so‘rovning ichida, natija — oddiy `404`. Kamroq kod, unutib bo‘lmaydi va ma’lumot xotiraga ham tushmaydi.
 3. 404 va 403 qachon qaytariladi?
+   = **404** — foydalanuvchi obyektni **ko‘rishga ham** haqqi yo‘q: “bor, lekin sizniki emas” degan javobning o‘zi ma’lumot. **403** — obyektni ko‘ra oladi, lekin shu amalga huquqi yo‘q (a’zo vazifani ko‘radi, o‘chira olmaydi). Butun API’da bir xil qoida bo‘lsin.
 4. RBAC, ABAC va ReBAC farqlari; TaskFlow nega aralash modelni tanladi?
+   = **RBAC** — rol → ruxsatlar: sodda, lekin “faqat o‘z vazifasini” ni ifodalay olmaydi. **ABAC** — foydalanuvchi va resurs atributlari bo‘yicha shart: moslashuvchan, tarqab ketsa tushunish qiyin. **ReBAC** — munosabatlar grafi (papka a’zosi ichidagi fayllarni ko‘radi): ulashish uchun kuchli, alohida tizim talab qiladi. TaskFlow’ga tashkilotda rol va ustiga “muallif yoki mas’ul” sharti yetadi — RBAC + ABAC.
 5. Mass assignment va ortiqcha ma’lumot oshkor qilishga qarshi qanday himoya qilasiz?
+   = Kirishda faqat ruxsat etilgan maydonlar ro‘yxati (`z.strictObject`), `orgId`, `role`, `createdBy` ni mijozdan emas, sessiyadan olish; ayrim maydonlarga alohida ruxsat (mas’ulni faqat menejer o‘zgartiradi). Chiqishda bazadagi qatorni to‘g‘ridan-to‘g‘ri qaytarmaslik: Response sxemasi va `select` bilan aniq maydonlar.
 6. Multi-tenancy’ning uch arxitekturasi; `org_id` yondashuvida filtr qayerda bo‘lishi kerak?
+   = Umumiy jadvallar + `org_id` (arzon, ko‘p SaaS shunday), har tenant’ga alohida **sxema**, har tenant’ga alohida **baza** (eng kuchli ajratish, eng qimmat). `org_id` yondashuvida filtr har so‘rovga qo‘lda yozilmaydi — bitta unutilgan `WHERE` yetarli. U umumiy qatlamda bo‘lsin: repository bazasi, Prisma extension yoki PostgreSQL’ning o‘zidagi RLS.
 7. `AsyncLocalStorage` (nestjs-cls) qanday muammoni hal qiladi; fon vazifalarida nima qilinadi?
+   = So‘rov konteksti (kim, qaysi tashkilot, request id) har funksiyaga parametr bo‘lib uzatilishi yoki `REQUEST` scope kerak bo‘lishi muammosini. Guard bir marta yozadi, istalgan singleton servis o‘qiydi. Fon vazifasida HTTP so‘rov yo‘q, demak kontekst ham yo‘q: `orgId` va `userId` job ma’lumotiga yoziladi va worker ishni boshlashdan oldin kontekstni o‘zi ochadi (`cls.run`).
 8. Nega standart qaror “rad” bo‘lishi kerak?
+   = Xato har doim bo‘ladi: yangi rol, unutilgan holat, kutilmagan istisno. Standart “ruxsat” bo‘lsa, unutilgan har narsa — teshik va u bilinmaydi. Standart “rad” bo‘lsa, unutilgan narsa ishlamay qoladi: foydalanuvchi darhol aytadi, ma’lumot esa sizmaydi.
 :::
 
 ::: src

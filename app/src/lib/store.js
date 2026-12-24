@@ -49,7 +49,7 @@ export const zoneOf = ch => ZONES[ch && ch.zone] || ZONES.blue
 
 /* ---------------- progress ---------------- */
 const KEY = 'fq-progress-v1'
-const blank = () => ({ v: 2, ex: {}, read: {}, days: {}, runs: 0, ach: {} })
+const blank = () => ({ v: 2, ex: {}, read: {}, days: {}, runs: 0, ach: {}, srs: {} })
 // v2: 3-tomga 13-bob (Fayl saqlash) qo‘shildi — eski 13- va 14-boblar 14 va 15 ga siljidi
 export function migrateProgress(d) {
   if (!d || typeof d !== 'object' || (d.v || 1) >= 2) return d
@@ -298,6 +298,8 @@ export function mergeProgress(remote) {
   for (const [k, v] of Object.entries(remote.read || {})) if (!P.read[k] || v < P.read[k]) P.read[k] = v
   for (const [k, v] of Object.entries(remote.days || {})) if (!P.days[k] || v > P.days[k]) P.days[k] = v
   for (const [k, v] of Object.entries(remote.ach || {})) if (!P.ach[k]) P.ach[k] = v
+  // takrorlash kartasi: qaysi qurilmada keyinroq ko‘rilgan bo‘lsa — o‘sha holat
+  for (const [k, c] of Object.entries(remote.srs || {})) if (Array.isArray(c) && (!P.srs[k] || c[2] > P.srs[k][2])) P.srs[k] = c
   P.runs = Math.max(P.runs || 0, remote.runs || 0)
 }
 
@@ -386,7 +388,7 @@ export function pushSync() {
   sync.state = 'syncing'
   inflight = (async () => {
     try {
-      const merged = await api('/progress/sync', { method: 'POST', body: { v: 1, ex: P.ex, read: P.read, days: P.days, runs: P.runs || 0, ach: P.ach } })
+      const merged = await api('/progress/sync', { method: 'POST', body: { v: 1, ex: P.ex, read: P.read, days: P.days, runs: P.runs || 0, ach: P.ach, srs: P.srs } })
       mergeProgress(merged)
       sync.state = 'ok'
       sync.at = Date.now()

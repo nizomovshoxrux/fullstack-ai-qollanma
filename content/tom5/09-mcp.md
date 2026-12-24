@@ -7,7 +7,7 @@ zone: amber
 zonename: Avtomatlashtirish
 roadmap: 28-hafta
 time: 3–4 soat
-versions: Claude Code 2.1.336 · MCP 2026-07-28 · tool search · .mcp.json
+versions: Claude Code 2.1.358 · MCP 2026-07-28 · tool search · .mcp.json
 lead: Agent ko‘rmaydigan narsalarning ko‘pi boshqa tizimda yashaydi: issue tracker, xatolar dashboard’i, baza, dizayn fayli, brauzer. CLI bo‘lsa — eng oson yo‘l: `gh` o‘rnatilgan bo‘lsa, agent PR ochadi va izohlarni o‘qiydi. CLI bo‘lmagan tizimlar uchun — **MCP**. 4-tomda MCP serverni o‘zimiz yozdik; bu bobda Claude Code’ni **klient** sifatida sozlaymiz: serverlarni qo‘shish, ko‘lamlar va `.mcp.json`, autentifikatsiya, kontekst narxi (tool search), chiqish chegaralari va eng muhimi — MCP orqali keladigan xavflar.
 ---
 
@@ -266,13 +266,21 @@ Ikki chegara (token va belgi) bir vaqtda ishlaydi: 50 000 belgi ~12 500 token �
 
 ::: q
 1. Qachon CLI, qachon MCP server, qachon ikkalasi va skill?
+   = CLI bor va sozlangan bo‘lsa (`gh`, `psql`, `kubectl`) — avval **CLI**: tez, kontekst olmaydi. CLI yo‘q, OAuth yoki strukturali asboblar kerak bo‘lsa (Notion, Figma, Sentry) — **MCP**. **Skill** esa ulanish emas, bilim: jamoangiz bu vositadan qanday foydalanishini o‘rgatadi — ikkalasi bilan ham birga ishlaydi.
 2. `local`, `project`, `user` ko‘lamlari qayerda saqlanadi va kim uchun?
+   = `local` (standart) — `~/.claude.json` da, faqat siz va shu loyiha: sinab ko‘rish, shaxsiy token. `project` — repo’dagi `.mcp.json`: jamoa, git orqali. `user` — `~/.claude.json`: siz, hamma loyihalarda. Bir xil nom bir nechta joyda bo‘lsa `local` > `project` > `user`, yozuvlar birlashtirilmaydi — butunlay almashtiriladi.
 3. `.mcp.json` da sirlar qanday beriladi va `${VAR:-standart}` qanday ishlaydi?
+   = Qiymat o‘rniga muhit o‘zgaruvchisi: `"Authorization": "Bearer ${TASKFLOW_TOKEN}"`; faylda sir yo‘q, har kim o‘zinikini `export` qiladi. `${API_URL:-https://api.taskflow.uz}` — o‘zgaruvchi berilmagan bo‘lsa standart qiymat. Diqqat: **bo‘sh satr** “berilgan” hisoblanadi, standart qo‘llanmaydi. Iloji bo‘lsa statik token o‘rniga OAuth.
 4. Nega loyiha `.mcp.json` serverlari uchun ruxsat so‘raladi?
+   = `.mcp.json` dagi `stdio` server — kompyuteringizda ishga tushadigan buyruq, `http` server esa kontekstingiz yuboriladigan manzil. Repo’ni klonlashning o‘zi bunga rozilik bo‘lmasligi kerak, shuning uchun birinchi marta sizdan so‘raladi. Buyruq va URL’ni o‘qib tasdiqlang; `claude mcp reset-project-choices` tanlovni bekor qiladi.
 5. Tool search nima va u kontekstni qanday tejaydi?
+   = Kontekstga boshida faqat asbob **nomlari** tushadi, to‘liq JSON sxemasi esa agent kerakligini topganda yuklanadi. O‘nlab serverdagi yuzlab sxema — o‘n minglab token, har so‘rovda; tool search bilan bu deyarli yo‘qoladi. Doim kerak bir-ikki asbobga `alwaysLoad: true`.
 6. MCP asbob nomlari qanday tuziladi va ular qayerda ishlatiladi?
+   = `mcp__<server>__<asbob>`: `mcp__github__create_issue`. Shu nom ruxsat qoidalarida (`allow: ["mcp__sentry__get_issue"]`), hook matcher’ida (`mcp__github__.*`) va subagentning `tools` ro‘yxatida yoziladi. Server nomini o‘zgartirsangiz, qoidalar ham jimgina ishlamay qoladi.
 7. Katta MCP natijalari bilan nima bo‘ladi?
+   = Natija 25 000 tokendan oshsa faylga saqlanadi, kontekstga esa faqat yo‘li tushadi — agent uni bo‘laklab o‘qiydi. Chegara `MAX_MCP_OUTPUT_TOKENS` bilan o‘zgaradi. Server yozuvchisi bo‘lsangiz, sahifalang va faqat kerakli maydonlarni qaytaring: katta natija kontekstni to‘ldiradi va javob sifatini tushiradi.
 8. MCP orqali qanday xavflar keladi va ulardan qanday himoyalanasiz?
+   = Zararli server (kodi kompyuteringizda ishlaydi), natijadagi yashirin ko‘rsatma (prompt injection), tavsifdagi ko‘rsatma (tool poisoning), ortiqcha huquqli token. Himoya: ishonchli va versiyasi qotirilgan server, **faqat o‘qish** huquqi, `allow` da aniq asboblar, yozadiganiga `ask`, sirlar `${…}` da, keraksizini o‘chirib qo‘yish.
 :::
 
 ::: src

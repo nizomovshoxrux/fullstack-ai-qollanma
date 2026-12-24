@@ -3,7 +3,7 @@
    out/frontend-qollanma.html  (interaktiv veb, artifact)
    out/fullstack-qollanma-tom-1-frontend.pdf  (Chrome orqali, 2 bosqichli sahifa raqamlari)
 """
-import re, sys, html, json, pathlib, asyncio
+import re, sys, html, json, base64, pathlib, asyncio
 from markdown_it import MarkdownIt
 from mdit_py_plugins.container import container_plugin
 from pygments import highlight
@@ -248,13 +248,64 @@ def parse_front(text):
     return meta, text
 
 
+# ---- nazorat savollari: `1. savol` + `   = javob` (javob bir necha qator, ro‘yxat yoki kod bo‘lishi mumkin)
+QA_BLOCK = re.compile(r"^::: q[ \t]*\n(.*?)^:::[ \t]*$", re.S | re.M)
+LBL = re.compile(r"<strong>([^<]{2,34}:)</strong>")
+
+
+def parse_qa(src):
+    items = []
+    for line in src.split("\n"):
+        m = re.match(r"^\d+\.\s+(.*)$", line)
+        if m:
+            items.append({"q": [m.group(1)], "a": []})
+        elif not items:
+            continue
+        elif not items[-1]["a"] and re.match(r"^\s+=\s", line):
+            items[-1]["a"].append(re.sub(r"^\s+=\s", "", line))
+        elif items[-1]["a"]:
+            items[-1]["a"].append(re.sub(r"^ {1,3}", "", line))
+        elif line.strip():
+            items[-1]["q"].append(line.strip())
+    return items
+
+
+def qa_pre(body, num, fname):
+    """`::: q` bloklarini belgiga aylantiradi; belgi app rejimida savol-javob blokiga, bosma nusxada HTML’ga aylanadi."""
+    n = 0
+
+    def sub(m):
+        nonlocal n
+        out = []
+        for it in parse_qa(m.group(1)):
+            n += 1
+            env = {"num": num, "sec": 0, "ex": 0, "fig": 0, "ids": set(), "toc": []}
+            ans = "\n".join(it["a"]).strip()
+            out.append({"id": f"q{num}.{n}", "q": LBL.sub(r'<strong class="lbl">\1</strong>', MD.renderInline(" ".join(it["q"]))),
+                        "a": LBL.sub(r'<strong class="lbl">\1</strong>', MD.render(ans, env)).strip() if ans else ""})
+        QA_MISSING.extend(f"{fname}: {x['id']}" for x in out if not x["a"])
+        return "\n<!--QA " + base64.b64encode(json.dumps(out, ensure_ascii=False).encode()).decode() + "-->\n"
+    return QA_BLOCK.sub(sub, body)
+
+
+QA_MISSING = []
+
+
+def qa_static(m):
+    items = json.loads(base64.b64decode(m.group(1)))
+    li = "".join(f'<li>{x["q"]}' + (f'<details class="qa"><summary>Javob</summary>{x["a"]}</details>' if x["a"] else "") + "</li>" for x in items)
+    return f'<div class="box box-q"><div class="box-t">Nazorat savollari</div>\n<ol>{li}</ol></div>\n'
+
+
 def render_chapters():
     chapters = []
     for f in sorted(SRC.glob("*.md")):
         meta, body = parse_front(f.read_text(encoding="utf-8"))
         num = int(meta.get("num", "0"))
         env = {"num": num, "sec": 0, "ex": 0, "fig": 0, "ids": set(), "toc": []}
-        body_html = MD.render(body, env)
+        body_html = MD.render(qa_pre(body, num, f.name), env)
+        if not APP['on']:
+            body_html = re.sub(r"<!--QA ([A-Za-z0-9+/=]+)-->", qa_static, body_html)
         def _dg(m):
             fn = diagrams.DG.get(m.group(1))
             if not fn:

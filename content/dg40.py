@@ -456,7 +456,7 @@ def ai_timeline():
     o.append(B(x(7, 12), 58, x(8, 1) - x(7, 12), 5, "bC", r=2))
     for m, d, lab, pos in [(0, 24, "Opus 4.5", -1), (3, 5, "Opus/Sonnet 4.6", 1), (5, 16, "Opus 4.7", -1), (6, 28, "Opus 4.8", 1),
                            (7, 9, "Fable 5", -1), (7, 30, "Sonnet 5", 2), (8, 24, "Opus 5", -1), (10, 1, "Fable 5.1", 1),
-                           (10, 22, "Opus·Sonnet·Haiku 5.5", -1), (12, 9, "Fable 5.2", 1)]:
+                           (10, 22, "Opus·Sonnet·Haiku 5.5", -1), (12, 9, "Fable 5.2", 1), (13, 21, "Opus·Sonnet 5.6", -1)]:
         ev(m, d, 84, "bB", lab, pos)
     ev(10, 28, 84, "bB"); ev(11, 7, 84, "bB")
     for m, d, lab, pos in [(2, 29, "Structured out. GA", -1), (3, 5, "adaptive + effort", 1), (5, 8, "Managed Agents", -1),

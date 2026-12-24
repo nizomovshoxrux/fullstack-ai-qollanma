@@ -522,14 +522,29 @@ To‘rt holat: 1) API konteyneri `connect ECONNREFUSED 127.0.0.1:5432`; 2) `dock
 
 ::: q
 1. Image, konteyner, volume va registry farqi.
+   = **Image** — o‘zgarmas shablon: kod, bog‘liqliklar, tizim fayllari qatlamlarda. **Konteyner** — undan ishga tushirilgan izolyatsiyalangan jarayon; o‘chirilsa ichidagi o‘zgarishlar yo‘qoladi. **Volume** — konteynerdan tashqarida saqlanadigan ma’lumot (baza). **Registry** — image’lar ombori (GHCR, Docker Hub): CI yuklaydi, server oladi.
 2. Qatlamlar va build keshi qanday ishlaydi; nega `package*.json` avval ko‘chiriladi?
+   = Dockerfile’dagi har ko‘rsatma alohida qatlam. Build’da ko‘rsatma va u ishlatgan fayllar o‘zgarmagan bo‘lsa, tayyor qatlam olinadi; bittasi o‘zgarsa, undan **keyingi hammasi** qayta bajariladi. `package*.json` avval ko‘chirilsa, kod o‘zgarganda `npm ci` keshdan olinadi; `COPY . .` avval bo‘lsa, har harf uchun hamma paket qayta o‘rnatiladi. [Farqini ko‘ring](#lab-docker-qatlam)
 3. Multi-stage build nima beradi?
+   = Birinchi bosqichda kompilyator va dev paketlar bilan build qilinadi, oxirgi bosqichga faqat natija ko‘chiriladi. Image bir necha barobar kichik, ichida manba kodi, TypeScript, keraksiz paketlar yo‘q — tez yuklanadi va hujum yuzasi kamroq.
 4. `CMD` ning exec va shell shakllari farqi; PID 1 muammosi.
+   = **Exec** (`["node", "dist/main.js"]`) — Node to‘g‘ridan-to‘g‘ri PID 1 bo‘ladi va `SIGTERM` ni oladi. **Shell** (`CMD node dist/main.js`) — `sh` orqali: signal ilovaga yetmaydi, 10 soniyadan keyin majburan o‘ldiriladi va so‘rovlar uziladi. PID 1 da signallar standart ishlovsiz qoladi va “zombi” jarayonlar yig‘ilmaydi — `init: true` yoki `tini` kichik init’ni oldiga qo‘yadi.
 5. Nega sirlar `ENV`/`ARG` da bo‘lmasligi kerak va ularning o‘rniga nima?
+   = Ikkalasi ham image tarixida qoladi: `docker history` yoki `docker inspect` bilan har kim o‘qiydi, registry’dan yuklab olgan odam ham. Build paytidagi sir — `RUN --mount=type=secret`; ishlash paytida — ishga tushirishda beriladigan muhit o‘zgaruvchisi yoki Compose/Docker secrets. Sir bir marta image’ga tushgan bo‘lsa, uni almashtirish shart.
 6. Compose’da `depends_on` shartlari va healthcheck.
+   = Shartsiz `depends_on` faqat **ishga tushirish tartibini** beradi: PostgreSQL konteyneri start oldi, lekin hali ulanish qabul qilmayapti. `condition: service_healthy` — healthcheck (`pg_isready`) o‘tguncha kutadi; `service_completed_successfully` — migratsiya kabi bir martalik konteyner tugashini kutadi. Baza keyin ham uzilishi mumkin, shuning uchun ilovada qayta ulanish baribir kerak.
 7. Konteyner ichida `localhost` nimani anglatadi?
+   = Konteynerning **o‘zini**. API konteyneridan `localhost:5432` — shu konteyner ichidagi hech narsa. Bazaga Compose’dagi servis nomi bilan murojaat qilinadi: `db:5432`. Host’dagi servisga esa `host.docker.internal`.
 8. Named volume va bind mount farqi; ma’lumot qayerda yashashi kerak?
+   = **Named volume** — Docker boshqaradigan joy: tez, host papkasiga bog‘liq emas; baza ma’lumoti shu yerda. **Bind mount** — host’dagi aniq papka konteyner ichida: ishlab chiqishda kodni jonli ko‘rish yoki sozlama fayl uchun. Konteynerning o‘z qatlamiga muhim narsa yozilmaydi — u konteyner bilan birga yo‘qoladi. Volume zaxira nusxa emas: backup alohida.
 9. Konteynerni qattiqlashtirishning beshta usuli.
+   = 1. Root bo‘lmagan foydalanuvchi (`USER node`).
+   2. `read_only: true` va faqat kerakli joyga `tmpfs`.
+   3. `cap_drop: [ALL]` va `no-new-privileges`.
+   4. Xotira, CPU va jarayonlar limiti.
+   5. Kichik, versiyasi (digest) mahkamlangan bazaviy image, CI’da skaner.
+
+   Yana: baza porti tashqariga ochilmaydi, faqat ichki tarmoq.
 :::
 
 ::: src

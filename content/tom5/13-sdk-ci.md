@@ -7,7 +7,7 @@ zone: navy
 zonename: Sifat va avtomatlashtirish
 roadmap: 28-hafta
 time: 5–6 soat
-versions: Claude Code 2.1.336 · claude -p · claude-code-action@v1 · @anthropic-ai/claude-agent-sdk
+versions: Claude Code 2.1.358 · claude -p · claude-code-action@v1 · @anthropic-ai/claude-agent-sdk
 lead: Hozirgacha agent bilan suhbatlashdik. Lekin uning eng katta foydasi ko‘pincha **siz yo‘q paytda** keladi: har PR’da review, har yangi issue’da tahlil, tunda bog‘liqliklarni yangilash, yuzlab fayllarni bir xil usulda migratsiya qilish. Buning uchun uch vosita bor: `claude -p` (skript va CI), GitHub Actions (`@claude` va avtomatik workflow’lar) va **Claude Agent SDK** — Claude Code siklini o‘z TypeScript yoki Python ilovangizga qo‘shish. Bobda ularning har biri, ruxsatlar va xarajat nazorati, va eng muhimi — nazoratsiz agentni xavfsiz qilish.
 ---
 
@@ -118,7 +118,7 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_args: "--max-turns 15 --model claude-sonnet-5-5"
+          claude_args: "--max-turns 15 --model claude-sonnet-5-6"
 ```
 
 PR review uchun avtomatlashtirish rejimi — rasmiy `code-review` plugin’i bilan:
@@ -332,7 +332,7 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_args: "--max-turns 15 --model claude-sonnet-5-5"
+          claude_args: "--max-turns 15 --model claude-sonnet-5-6"
 ```
 :::
 ::::
@@ -461,13 +461,29 @@ Haqiqiy versiyada `runOne` — `claude --bare -p … --output-format json` ni `c
 
 ::: q
 1. `claude -p`, GitHub Actions, Agent SDK va Messages API — qaysi birini qachon tanlaysiz?
+   = **`claude -p`** — skript yoki bitta CI qadami. **GitHub Actions** — PR va issue hodisalari, `@claude`, jadval. **Agent SDK** — agent sizning **mahsulotingiz** ichida ishlasa: o‘z UI’ingiz, o‘z ruxsat mantig‘ingiz. **Messages API** — fayl va terminal kerak emas: chat, tasniflash, matn. Oddiysidan boshlang.
 2. `claude -p` qaysi ruxsat rejimida boshlanadi va bu nimani anglatadi?
+   = **Manual** (`default`) rejimda. Interaktivdan farqi — so‘raydigan odam yo‘q, shuning uchun ruxsat so‘raladigan har chaqiruv **rad etiladi**: agent faylni o‘qiydi, lekin tahrir va buyruqlar o‘tmaydi. Keraklisini aniq bering: `--allowedTools "Read,Edit,Bash(pnpm test *)"`, CI’da esa rejimni ham yozib qo‘ying.
 3. `--bare` nima qiladi va begona repo’da nega muhim?
+   = Loyiha va shaxsiy muhitni o‘qimaydi: hook, skill, subagent, `.mcp.json`, `CLAUDE.md` avtomatik yuklanmaydi — faqat bayroqda berganingiz. Ikki foyda: natija hamma mashinada bir xil, va begona repo’dagi hook yoki MCP server **ishonch oynasisiz** ishga tushib ketmaydi. Notanish kod bilan ishlaydigan CI uchun — standart tanlov.
 4. `--output-format json` natijasidagi asosiy maydonlar qaysilar?
+   = `subtype` (`success`, `error_max_turns`, …) va `is_error` — muvaffaqiyatmi; `result` — matn, `structured_output` — `--json-schema` bilan; `session_id` — davom ettirish uchun; `num_turns`, `total_cost_usd`, `usage` — sarf; `permission_denials` — nima rad etildi. Skript faqat `result` ga emas, avval `is_error` ga qarasin.
 5. `claude-code-action` ning interaktiv va avtomatlashtirish rejimlari qanday farqlanadi?
+   = `prompt` **berilmasa** — interaktiv: kimdir issue yoki PR’da `@claude` deb yozsa ishlaydi va javobni o‘sha yerga izoh qiladi. `prompt` **berilsa** — avtomatlashtirish: hodisa bo‘lishi bilan (PR ochildi, har dushanba) o‘sha topshiriqni bajaradi. `@v1` da rejim shu bo‘yicha o‘zi aniqlanadi.
 6. Kim `@claude` ni ishga tushira oladi va nega bot’lar cheklangan?
+   = Faqat repo’ga **yozish huquqi** bor odam. Aks holda ochiq repo’da istalgan kishi izoh yozib, sizning hisobingizdan va token huquqlaringiz bilan agentni boshqarardi. Bot’lar esa `allowed_bots` da ko‘rsatilmasa cheklanadi: ikki bot bir-biriga javob yozib, cheksiz va pullik aylanishga tushib qolmasin.
 7. SDK’da `allowedTools`, `disallowedTools`, `canUseTool` va hook’lar qanday tartibda ishlaydi?
+   = `PreToolUse` hook → `disallowedTools` va `deny` → rejim va `allowedTools` → hech biri hal qilmasa `canUseTool` → aks holda rad. Muhim: `allowedTools` — “faqat shular” emas, “shularni **so‘ramay**”; cheklash uchun `disallowedTools` yoki `dontAsk`. `allowedTools` ga tushgan chaqiruv `canUseTool` ga umuman yetib bormaydi.
 8. Nazoratsiz agentni xavfsiz qilishning yettita chorasi qaysilar?
+   = 1. Minimal asboblar.
+   2. Minimal token huquqi (`contents: read`).
+   3. Kim ishga tushira olishi cheklangan.
+   4. Qadam, pul va vaqt chegarasi.
+   5. Izolyatsiya: konteyner, tarmoq ro‘yxati, `--bare`.
+   6. Natija odamga: agent PR ochadi, merge’ni odam qiladi.
+   7. Kuzatuv: xarajat, rad etilganlar, transkript.
+
+   [CI’dagi hujumni ko‘ring](#lab-agent-ci)
 :::
 
 ::: src

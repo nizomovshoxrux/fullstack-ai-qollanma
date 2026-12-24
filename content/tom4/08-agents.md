@@ -105,7 +105,7 @@ Agent tarixida har asbob natijasi qoladi; 30 qadamdan keyin kontekst katta, seki
 6. **Subagentlar** — alohida, toza kontekstli kichik agent katta ishni bajarib, faqat **qisqa natijani** qaytaradi; asosiy agent konteksti toza qoladi.
 
 ::: warn Diqqat
-**Tarixni o‘zgartirish thinking bloklarini buzadi.** Opus 5.5 va Fable modellarida thinking bloklari suhbat prefiksiga bog‘langan: `system`, asboblar yoki oldingi xabar o‘zgarsa, blok yaroqsiz bo‘lishi mumkin. Tarixni faqat **oxiriga qo‘shib** boring (append-only); qisqartirish va xulosa — compaction mexanizmi yoki hujjatdagi qoidalar bilan.
+**Tarixni o‘zgartirish thinking bloklarini buzadi.** Joriy Opus, Sonnet va Fable modellarida thinking bloklari suhbat prefiksiga bog‘langan: `system`, asboblar yoki oldingi xabar o‘zgarsa, blok yaroqsiz bo‘lishi mumkin. Tarixni faqat **oxiriga qo‘shib** boring (append-only); qisqartirish va xulosa — compaction mexanizmi yoki hujjatdagi qoidalar bilan.
 :::
 
 ## Holat, davom ettirish va fon ishlari
@@ -198,7 +198,7 @@ Bu — agent emas, **workflow**: yo‘l oldindan ma’lum, shuning uchun arzon, 
 - **Context editing** — eski asbob natijalari va thinking bloklarini qoida bo‘yicha tozalash.
 - **Managed Agents** — Anthropic tomonidan yuritiladigan agentlar va sandbox; SDK’da session tool runner (`maxConcurrentCalls`, 1.16).
 - **Task budgets** (beta) va **per-message effort** (beta).
-- **Thinking bloklari prefiksga bog‘langan** (Opus 5.5): tarix append-only bo‘lishi kerak.
+- **Thinking bloklari prefiksga bog‘langan** (Opus 5.5 dan beri): tarix append-only bo‘lishi kerak.
 :::
 
 ## Mashqlar
@@ -249,14 +249,14 @@ async function mapLimit(items, limit, fn) {
 ::::
 
 :::: ex qiyin | Byudjetli agent sikli
-`runAgent(goal, { maxSteps, maxTokens })`: `tools: TOOLS`, `claude-sonnet-5-5`, `max_tokens: 2000`; har javobdan keyin `tokens += input_tokens + output_tokens`. `end_turn` (yoki boshqa, `tool_use` dan farqli) → `'done'`; `tool_use` bo‘lsa — avval byudjetni tekshiring (`tokens > maxTokens` → `'budget'`), keyin `executeAll(msg)` (berilgan) natijasini `user` xabari qilib qo‘shing; qadamlar tugasa → `'max_steps'`. Natija: `{ status, steps, tokens, text }` (`text` — oxirgi javob matni).
+`runAgent(goal, { maxSteps, maxTokens })`: `tools: TOOLS`, `claude-sonnet-5-6`, `max_tokens: 2000`; har javobdan keyin `tokens += input_tokens + output_tokens`. `end_turn` (yoki boshqa, `tool_use` dan farqli) → `'done'`; `tool_use` bo‘lsa — avval byudjetni tekshiring (`tokens > maxTokens` → `'budget'`), keyin `executeAll(msg)` (berilgan) natijasini `user` xabari qilib qo‘shing; qadamlar tugasa → `'max_steps'`. Natija: `{ status, steps, tokens, text }` (`text` — oxirgi javob matni).
 ::: ans
 ```js
 async function runAgent(goal, { maxSteps, maxTokens }) {
   const messages = [{ role: 'user', content: goal }]
   let tokens = 0, text = ''
   for (let step = 1; step <= maxSteps; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2000, tools: TOOLS, messages })
     tokens += msg.usage.input_tokens + msg.usage.output_tokens
     text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     messages.push({ role: 'assistant', content: msg.content })
@@ -272,14 +272,14 @@ Byudjet asbobni bajarishdan **oldin** tekshiriladi: keyingi so‘rov butun tarix
 ::::
 
 :::: ex qiyin | Baholovchi → tuzatuvchi
-`improve(task)`: `claude-sonnet-5-5` qoralama yozadi (`system: WRITER`, `max_tokens: 1500`, tarix `messages` da). Keyin `claude-haiku-5-5` baholaydi (`messages.parse`, `zodOutputFormat(Verdict)` — `{ pass, feedback }`, `user`: `RUBRIC + '\n\n<draft>' + qoralama + '</draft>'`). `pass` bo‘lsa — tayyor; aks holda yozuvchi tarixiga assistant javobi va `Tuzat: ` + `feedback` qo‘shilib, qayta yoziladi. Ko‘pi bilan 3 qoralama. Natija `{ draft, rounds, passed }`.
+`improve(task)`: `claude-sonnet-5-6` qoralama yozadi (`system: WRITER`, `max_tokens: 1500`, tarix `messages` da). Keyin `claude-haiku-5-5` baholaydi (`messages.parse`, `zodOutputFormat(Verdict)` — `{ pass, feedback }`, `user`: `RUBRIC + '\n\n<draft>' + qoralama + '</draft>'`). `pass` bo‘lsa — tayyor; aks holda yozuvchi tarixiga assistant javobi va `Tuzat: ` + `feedback` qo‘shilib, qayta yoziladi. Ko‘pi bilan 3 qoralama. Natija `{ draft, rounds, passed }`.
 ::: ans
 ```js
 async function improve(task) {
   const messages = [{ role: 'user', content: task }]
   let draft = ''
   for (let round = 1; round <= 3; round++) {
-    const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1500, system: WRITER, messages })
+    const w = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1500, system: WRITER, messages })
     draft = w.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const v = await client.messages.parse({
       model: 'claude-haiku-5-5', max_tokens: 500,
@@ -316,7 +316,7 @@ function trimToolResults(messages, keepLast, maxChars) {
   })
 }
 ```
-Bu tarixni **o‘zgartiradi** — prompt kesh shu joydan boshlab ishlamaydi va Opus 5.5 kabi modellarda thinking bloklari bilan ehtiyot bo‘lish kerak. Shuning uchun qisqartirishni har qadamda emas, kontekst chegaraga yaqinlashganda, bir martada va katta qism bilan qiling.
+Bu tarixni **o‘zgartiradi** — prompt kesh shu joydan boshlab ishlamaydi va joriy modellarda thinking bloklari bilan ehtiyot bo‘lish kerak. Shuning uchun qisqartirishni har qadamda emas, kontekst chegaraga yaqinlashganda, bir martada va katta qism bilan qiling.
 :::
 ::::
 
@@ -344,13 +344,25 @@ Har vazifa uchun tanlang (bitta so‘rov / workflow naqshi / agent) va asoslang:
 
 ::: q
 1. Workflow va agent farqi; qachon qaysi biri?
+   = **Workflow** — qadamlar tartibini **kod** belgilaydi, model har qadamni bajaradi: oldindan aytib bo‘ladigan, arzon, testlash oson. **Agent** — qaysi asbobni, qanday tartibda va necha marta chaqirishni **model** hal qiladi: moslashuvchan, lekin qimmat va kutilmagan. Yo‘l oldindan ma’lum bo‘lsa — workflow; qadamlar soni va tartibi vazifaga qarab o‘zgarsa — agent. [Agent siklini ko‘ring](#lab-agent-sikl)
 2. Beshta workflow naqshini va har biri qachon kerakligini ayting.
+   = 1. **Zanjir** — qadamlar ketma-ket: ajratish → yozish → tarjima.
+   2. **Routing** — avval turini aniqlab, mos yo‘lga yuborish.
+   3. **Parallel** — mustaqil bo‘laklar yoki bir necha “ovoz” bir vaqtda.
+   4. **Orkestrator–ishchilar** — bo‘laklar soni oldindan noma’lum bo‘lsa, model taqsimlaydi.
+   5. **Evaluator–optimizer** — biri yozadi, biri mezon bo‘yicha tanqid qiladi, aniq mezon bor joyda.
 3. Agent siklining to‘xtash shartlari qaysilar va nega har biri kerak?
+   = Model tugatdi (`end_turn`); **qadam** chegarasi — aylanib qolishdan; **token va pul** byudjeti — kutilmagan hisobdan; **vaqt** — foydalanuvchi va infratuzilma uchun; **bekor qilish**; bir xil chaqiruv takrorlansa — tiqilib qolganining belgisi; tasdiq kerak bo‘lgan amal. To‘xtaganda nima qilingani, nima qolgani va sababi qaytariladi.
 4. Agent konteksti nega o‘sadi va uni boshqarishning usullari qanday?
+   = Har qadamda asbob chaqiruvi va natijasi tarixga qo‘shiladi va keyingi so‘rovda qayta yuboriladi: 30 qadamdan keyin kontekst katta, sekin, qimmat, model esa eski tafsilotlarga chalg‘iydi. Usullar: asbob natijalarini qisqa qilish, eski natijalarni kesish, compaction, oraliq natijani faylga yozib kerak bo‘lganda o‘qish, alohida ishni subagentga berish. [Kontekstni to‘ldirib ko‘ring](#lab-kontekst)
 5. Compaction nima; tarixni o‘zgartirishning qanday xavfi bor?
+   = **Compaction** — uzun tarixni xulosa bilan almashtirib, ishni davom ettirish. Xavfi: xulosada muhim tafsilot (qaror, cheklov, fayl nomi) tushib qoladi, prompt kesh boshidan yoziladi, `thinking` bloklari esa oldingi xabarlarga bog‘langan — tarixni qo‘lda tahrirlasangiz `400` keladi. Shuning uchun faqat rasmiy compaction, muhim holat esa alohida faylda.
 6. Uzoq agent qanday qilib ishonchli ishga tushiriladi (holat, navbat, idempotentlik)?
+   = HTTP so‘rov ichida emas — navbatdagi vazifa. Har qadamdan keyin holat (xabarlar, bajarilgan amallar, sarf) bazaga yoziladi: worker yiqilsa boshidan emas, o‘sha joydan davom etadi. O‘zgartiruvchi asboblar idempotency key bilan — takrorda ikkinchi xat ketmaydi. Foydalanuvchi progressni SSE yoki so‘rov orqali ko‘radi, istalgan payt to‘xtata oladi.
 7. Ko‘p agentli tizimning foydasi va narxi.
+   = Foyda: mustaqil qismlar parallel (10 ta manbani birdan o‘qish) va har biri toza kontekstda. Narx: tokenlar bir necha baravar, muvofiqlashtirish xatolari — ikki subagent bir ishni qiladi yoki bir-birining natijasini bilmaydi. Subagentga aniq topshiriq, chegara va qaytariladigan format bering; kod yozishda bitta agent ko‘pincha yaxshiroq. [Simulyatsiya](#lab-subagent)
 8. Agent kuzatuvida nima saqlanadi?
+   = Butun **trayektoriya**: prompt versiyasi, har qadamda model javobi, asbob nomi, argumentlari va natijasi, tokenlar, narx, vaqt, to‘xtash sababi — bitta trace ichida. Shunda “noto‘g‘ri javob” ning sababi — yomon asbob natijasimi yoki modelning qarorimi — ko‘rinadi, eval ham shu yo‘lni baholaydi. Shaxsiy ma’lumot saqlashdan oldin tozalanadi.
 :::
 
 ::: src

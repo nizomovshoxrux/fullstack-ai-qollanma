@@ -7,7 +7,7 @@ zone: teal
 zonename: Kontekst va bilim
 roadmap: 27-hafta
 time: 4–5 soat
-versions: Agent Skills (ochiq standart) · Claude Code 2.1.336 · Skills API
+versions: Agent Skills (ochiq standart) · Claude Code 2.1.358 · Skills API
 lead: Kuchli model muhandislikni yaxshi biladi, lekin **sizning jamoangiz** relizni qanday qilishini, API xatolari qaysi formatda qaytishini yoki migratsiyani qanday tekshirishini bilmaydi. Bunday bilim `CLAUDE.md` ga sig‘maydi — u har so‘rovda kontekstni egallab turadi. **Skill** — shu bilim uchun papka: `SKILL.md` va kerak bo‘lsa skriptlar, shablonlar, ma’lumotnomalar. Agent avval faqat qisqa tavsifni ko‘radi va vazifa mos kelganda butun matnni yuklaydi. Bu bobda skill qanday tuzilgani, qanday yuklanishi va kim uni chaqirishi; keyingi bobda — yaxshi skill yozish.
 ---
 
@@ -306,13 +306,25 @@ Mashqning maqsadi — sezish: uzun skill ixchamlashdan keyin **kesilgan** holda 
 
 ::: q
 1. Skill `CLAUDE.md` dan nimasi bilan farq qiladi va qachon qaysi biri kerak?
+   = `CLAUDE.md` har sessiyada to‘liq yuklanadi — deyarli **har vazifada** kerak qoidalar uchun. Skill’dan faqat tavsifi yuklanadi, matni esa kerak bo‘lganda — ba’zan kerak bo‘ladigan **jarayon** uchun (reliz, migratsiya), `/nom` bilan ham chaqiriladi. `CLAUDE.md` da ko‘p qadamli bo‘lim paydo bo‘lsa — uni skill’ga chiqaring.
 2. Bosqichma-bosqich yuklanishning uch bosqichi qaysi va har biri qancha kontekst oladi?
+   = 1. **Tavsif** (`name`, `description`) — har sessiyada, har skill uchun ~100 token.
+   2. **`SKILL.md` tanasi** — chaqirilganda; 5 000 tokendan kam bo‘lsin.
+   3. **Qo‘shimcha fayllar** — faqat agent ochsa; skript bajarilsa, kodi emas, **chiqishi** kontekstga tushadi.
+
+   Shuning uchun o‘nlab skill o‘rnatish ham deyarli bepul.
 3. `name` va `description` ga qanday talablar qo‘yiladi?
+   = `name` — papka nomiga teng, kichik harf, raqam va defis, 64 belgigacha. `description` — 1 024 belgigacha, uchinchi shaxsda, ikki savolga javob: **nima qiladi** va **qachon** kerak. Foydalanuvchi aytadigan so‘zlar bo‘lsin: “Prisma migratsiyasini yaratadi. Sxema, ustun yoki jadval o‘zgarganda ishlat”.
 4. Ma’lumotnoma va amal skill’lari farqi nimada?
+   = **Ma’lumotnoma** — qo‘llaniladigan bilim: API uslubi, xato formati; agent tavsifga qarab o‘zi yuklaydi. **Amal** — aniq ish tartibi: `/release`, `/fix-issue 123`; odatda siz chaqirasiz va yon ta’siri bor. Farq amalda muhim: birinchisi avtomatik ishga tushishi kerak, ikkinchisi — odatda yo‘q.
 5. `disable-model-invocation` va `user-invocable` qachon ishlatiladi?
+   = `disable-model-invocation: true` — faqat siz `/nom` bilan ishga tushirasiz: deploy, reliz, xabar yuborish kabi yon ta’sirli ishlar; tavsifi ham kontekst olmaydi. `user-invocable: false` — aksincha, menyuda ko‘rinmaydi, faqat agent o‘zi ishlatadi: fon bilimi (“legacy to‘lov moduli qanday ishlaydi”).
 6. Skill chaqirilgandan keyin kontekstda qanday yashaydi va ixchamlashdan keyin nima bo‘ladi?
+   = Matni suhbatga bitta xabar bo‘lib qo‘shiladi va qoladi, fayl qayta o‘qilmaydi — sessiya davomida tahrirlasangiz, qayta chaqirish kerak. Ixchamlashdan keyin har skill’ning oxirgi chaqiruvi qaytadan qo‘shiladi, lekin faqat **birinchi 5 000 token**i. Demak eng muhim ko‘rsatma — faylning boshida.
 7. Skill Claude Code, claude.ai va API’da qanday farqlanadi?
+   = Format bir xil, joylashish va imkoniyat farq qiladi. Claude Code — papkadan o‘qiydi, qo‘shimcha maydonlar va `` !`buyruq` `` ishlaydi. claude.ai — zip yuklanadi, bajarish faqat o‘z muhitida. API — Skills API orqali yuklab, so‘rovda ko‘rsatiladi. O‘rtada sinxronlash yo‘q: har biriga alohida yuklanadi, shuning uchun git’dagi nusxa — asosiy.
 8. Begona skill’ni o‘rnatishdan oldin nimani tekshirish kerak?
+   = Skill — sizning huquqlaringiz bilan ishlaydigan kod va ko‘rsatma. `SKILL.md` ni oxirigacha, skriptlarni va `` !`…` `` qatorlarini o‘qing; `allowed-tools` nimani so‘ramay ochishini, tarmoqqa chiqish va tashqi havolalarni tekshiring. Manba va versiyasi aniq bo‘lsin; birinchi marta sirlar yo‘q muhitda sinang.
 :::
 
 ::: src

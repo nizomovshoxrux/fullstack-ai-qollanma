@@ -484,14 +484,28 @@ Production’dagi to‘rt holat: 1) deploy’dan keyin bir necha soniya `502 Bad
 
 ::: q
 1. Reverse proxy qanday vazifalarni bajaradi va nega ular ilova kodida emas?
+   = TLS’ni ochish, statik fayl berish, yo‘l bo‘yicha API va SPA’ga taqsimlash, siqish, kesh, sekin mijozlarni bufer bilan ushlab turish, rate limit, bir nechta nusxa orasida yuk taqsimlash. Ilova kodida emas, chunki bular har servisda takrorlanadi, C’da yozilgan nginx ularni ancha arzon bajaradi va ilovani qayta chiqarmasdan o‘zgartirish mumkin. [So‘rov yo‘li](#lab-nginx-proxy) · [yuk taqsimlash](#lab-load-balancer)
 2. `location` tanlash tartibi: `=`, `^~`, regex va eng uzun prefiks.
+   = 1. `=` aniq moslik — topilsa darhol shu.
+   2. Prefikslar ichidan **eng uzuni** eslab qolinadi; unda `^~` bo‘lsa — qidiruv tugadi.
+   3. Regex’lar (`~`, `~*`) faylda yozilgan tartibda: birinchi mos kelgani.
+   4. Regex topilmasa — eslab qolingan eng uzun prefiks.
+
+   Ya’ni faylda prefikslar tartibi ahamiyatsiz, regex’larniki muhim.
 3. SPA uchun `try_files` va to‘g‘ri kesh strategiyasi.
+   = `try_files $uri $uri/ /index.html` — `/projects/42` degan fayl yo‘q, `index.html` beriladi va router sahifani o‘zi ochadi; usiz sahifani yangilaganda 404. Kesh: hash’li `/assets/*` — bir yil, `immutable`; `index.html` — `no-cache`. Aks holda deploy’dan keyin eski `index.html` o‘chib ketgan JS fayllarni so‘raydi va oq sahifa chiqadi.
 4. `proxy_pass` dagi slash qoidasi.
+   = `proxy_pass http://api;` — yo‘l yozilmagan: URI o‘zgarmay o‘tadi (`/api/tasks` → `/api/tasks`). `proxy_pass http://api/;` — yo‘l bor (hatto bitta `/`): `location` prefiksi shu yo‘l bilan almashtiriladi (`/api/tasks` → `/tasks`). Bitta slash sababli 404 — eng ko‘p uchraydigan xatolardan.
 5. `X-Forwarded-For` va `trust proxy`: nega ehtiyotkorlik kerak?
+   = Header’ni mijoz ham o‘zi yozib yuborishi mumkin. Birinchi ishonchli proxy (nginx) haqiqiy manzilni `$remote_addr` dan yozishi, ilova esa faqat **shu proxy’ga** ishonishi kerak: `trust proxy: 1` yoki aniq manzil. `true` qilinsa, hujumchi har so‘rovda yangi IP ko‘rsatib rate limit’ni aylanib o‘tadi va loglarni buzadi.
 6. WebSocket va SSE uchun qanday sozlamalar kerak?
+   = **WebSocket:** `proxy_http_version 1.1`, `Upgrade` va `Connection` header’larini uzatish, uzun `proxy_read_timeout` (standart 60 soniyada jim ulanish uziladi) yoki ping. **SSE:** `proxy_buffering off` — aks holda hodisalar buferda to‘planib qoladi, siqishni o‘chirish va yana uzun `proxy_read_timeout`.
 7. Sertifikatlar qanday avtomatlashtiriladi va nega bu majburiy?
+   = ACME protokoli: Certbot, `acme.sh`, Caddy yoki nginx’ning ACME moduli domen sizniki ekanini isbotlab, sertifikat oladi va muddatidan oldin o‘zi yangilaydi. Qo‘lda qilish endi real emas: ommaviy sertifikatlar muddati 200 kundan 2029-yilda 47 kunga tushadi, Let’s Encrypt’niki 90 dan 45 kunga. Yangilanish ishlayotganini kuzatuvchi alert ham kerak.
 8. `add_header` meros tuzog‘i va uning ikki yechimi.
+   = Ichki blokda bitta `add_header` bo‘lsa, tashqi blokdagi **hamma** header’lar meros olinmaydi: `/assets/` ga `Cache-Control` qo‘shsangiz, u yerda CSP va HSTS yo‘qoladi. Yechim: umumiy header’larni alohida faylga chiqarib har blokda `include` qilish yoki nginx 1.29.3+ da `add_header_inherit merge;`.
 9. Chekkadagi va ilovadagi rate limit farqi.
+   = Nginx’dagi — ilovaga yetmasdan, IP bo‘yicha, juda arzon: portlash va oddiy suiiste’moldan himoya. Ilovadagi — foydalanuvchi, tashkilot, tarif yoki amal bo‘yicha: “Pro tarifda daqiqada 300”, “login — e-pochtaga 5 urinish”. Birinchisi kimligini bilmaydi, ikkinchisi esa ilova resursini sarflaydi, shuning uchun ikkalasi birga ishlatiladi.
 :::
 
 ::: src

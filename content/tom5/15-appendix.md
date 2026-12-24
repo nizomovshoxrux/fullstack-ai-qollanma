@@ -7,7 +7,7 @@ zone: navy
 zonename: Ma’lumotnoma
 roadmap: doimiy · capstone
 time: 3–4 soat (+ capstone 1–2 hafta)
-versions: Claude Code 2.1.336 · Agent Skills · claude-code-action@v1 · Agent SDK
+versions: Claude Code 2.1.358 · Agent Skills · claude-code-action@v1 · Agent SDK
 lead: Tomning oxirgi bobi — ish stolida turadigan ma’lumotnoma. O‘zbekcha–inglizcha lug‘at, CLI va slash buyruqlar shpargalkasi, `settings.json` kalitlari, frontmatter maydonlari, hook hodisalari, har bosqich uchun cheklistlar va butun tomni bitta loyihaga jamlaydigan capstone — TaskFlow uchun to‘liq agent muhiti. Har jadval tegishli bobga havola qiladi: tafsilot o‘sha yerda.
 ---
 
@@ -333,13 +333,29 @@ Bu — `/doctor` va `claude plugin validate` ning kichik o‘quv modeli. Uni CI 
 
 ::: q
 1. Harness, agent sikli va kontekst oynasi qanday bog‘langan?
+   = Harness — modelni o‘rab turgan dastur, agent sikli — uning asosiy aylanishi: kontekstni yig‘ → modeldan so‘ra → asbobni bajar → natijani qo‘sh. Kontekst oynasi — shu aylanishda har safar yuboriladigan, tobora to‘lib boradigan joy. Harness uni boshqaradi: nimani yuklash, nimani kesish, qachon ixchamlash.
 2. Qaysi narsalar `CLAUDE.md` ga, qaysilari skill’ga, qaysilari hook’ga tegishli?
+   = `CLAUDE.md` — deyarli **har vazifada** kerak qisqa kelishuv: buyruqlar, uslub, tuzoqlar. **Skill** — ba’zan kerak bo‘ladigan bilim yoki ko‘p qadamli tartib: reliz, migratsiya. **Hook** (yoki `deny`) — **istisnosiz** qoida: sirga tegmaslik, formatlash, typecheck. Savol: “buzilsa nima bo‘ladi?” — jiddiy bo‘lsa, hook.
 3. `SKILL.md` va subagent frontmatter’idagi eng muhim uch maydon qaysilar?
+   = `description` — qachon ishlatishni hal qiladi, ya’ni eng muhimi. `name` — nomi (skill’da papka nomiga teng). Uchinchisi — **asboblar**: skill’da `allowed-tools` (so‘ramay ruxsat), subagentda `tools` (faqat shular — haqiqiy cheklov). Nomi o‘xshash, ma’nosi esa boshqa — chalkashtirmang.
 4. Hook chiqishining uch usuli (exit 0, exit 2, JSON) qanday farqlanadi?
+   = **exit 0** — e’tiroz yo‘q, odatdagi oqim davom etadi. **exit 2** — blok, stderr matni agentga sabab bo‘lib boradi: eng sodda himoya. **exit 0 + JSON** — nozik boshqaruv: `allow` / `deny` / `ask`, kirishni o‘zgartirish, qo‘shimcha kontekst. Boshqa kod — bloklamaydigan xato: amal davom etadi.
 5. Yangi repo’ni agentga tayyorlash cheklistining birinchi uch bandi qaysilar?
+   = 1. Qisqa `CLAUDE.md`: test, lint va build buyruqlari, kelishuvlar, tuzoqlar.
+   2. `.claude/settings.json`: aniq `allow`, sirlar va tarmoqqa `deny`, `git push` ga `ask`.
+   3. Hook’lar: himoyalangan fayllar, formatlash, typecheck’siz tugatmaslik.
+
+   Ya’ni avval agent **qanday tekshirishini** bilsin va **zarar yetkaza olmasin**, qulayliklar keyin.
 6. Capstone baholashida nega eval va xavfsizlik katta ulushga ega?
+   = Skill yoki agent “ishlayotgandek” ko‘rinishi oson; eval uning **farq qilishini** — usiz natija yomonroq ekanini isbotlaydi. Xavfsizlik esa agentda alohida mavzu: u sizning huquqingiz bilan harakat qiladi va begona matnni o‘qiydi. Injection sinovini hujjatlashtirgan loyiha chiroyli demodan ishonchliroq.
 7. Shpargalka va rasmiy hujjat o‘rtasida farq bo‘lsa, nimaga ishonasiz va qanday tekshirasiz?
+   = Rasmiy hujjatga (code.claude.com/docs) va kompyuteringizdagi haqiqiy versiyaga: `claude --help`, `/doctor`, `/release-notes`. Shpargalka ma’lum sanadagi nusxa — yuqorida versiyasi yozilgan. Eng ishonchlisi — kichik sinov: vaqtinchalik repo’da qoidani qo‘yib, haqiqatan bloklashini ko‘rish.
 8. Ushbu tomning beshta asosiy g‘oyasini o‘z so‘zlaringiz bilan ayting.
+   = 1. Agentga o‘zi tekshira oladigan **o‘tdi/yiqildi** signalini bering.
+   2. Ko‘rsatma — iltimos, qoida — hook va `deny`.
+   3. Kontekst — tanlab: qisqa `CLAUDE.md`, qolgani kerak bo‘lganda.
+   4. Xavfsizlik — qatlamlar: ruxsat, sandbox, izolyatsiya, odam.
+   5. Javobgarlik sizda: diff’ni o‘qiysiz, dalilni ko‘rasiz, merge’ni o‘zingiz bosasiz.
 :::
 
 ::: src

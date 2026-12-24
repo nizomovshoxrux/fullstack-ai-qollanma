@@ -116,7 +116,7 @@ Qidiruv natijasini manbasi bilan beradigan blok — `user` xabarida yoki asbobni
 
 ```ts
 const msg = await client.messages.create({
-  model: 'claude-sonnet-5-5', max_tokens: 1500, system: RAG_SYSTEM,
+  model: 'claude-sonnet-5-6', max_tokens: 1500, system: RAG_SYSTEM,
   messages: [{ role: 'user', content: [
     ...top.map(c => ({
       type: 'search_result' as const, source: `https://help.taskflow.uz/${c.slug}`, title: c.heading,
@@ -223,7 +223,7 @@ UI’da: javob oqim bilan, ostida manbalar (sarlavha + havola), har javobda “f
 - **Search result bloklari** — `user` xabari yoki `tool_result` ichida, iqtiboslar bilan; agentik RAG uchun standart shakl.
 - **Contextual retrieval** amaliyoti va **`voyage-context-4`** — bo‘lak kontekstini model darajasida.
 - **`rerank-3`** (2026-sentabr) — Voyage’ning yangi reranker’i.
-- **1M kontekst + arzon kesh o‘qish** (Opus 5.5 va Sonnet 5.5 da 0.05×) — kichik bilim bazalari uchun RAG’siz yondashuvni amaliy qildi.
+- **1M kontekst + arzon kesh o‘qish** (Opus 5.6 va Sonnet 5.6 da 0.05×) — kichik bilim bazalari uchun RAG’siz yondashuvni amaliy qildi.
 - **pgvector 0.8 iterativ skanlari** — filtrlangan vektor qidiruvni ishonchli qildi.
 :::
 
@@ -274,7 +274,7 @@ function buildContext(chunks, maxTokens, count) {
 ::::
 
 :::: ex qiyin | Mini RAG
-`answer(question)`: `INDEX` (berilgan: `[{ id, source, text, embedding }]`, `voyage-4` hujjat vektorlari) dan so‘rov vektori (`'query'`) bo‘yicha skalyar ko‘paytma bilan top-3. Eng yaxshi ball `0.3` dan kichik bo‘lsa — model **chaqirilmasin**, natija `{ answer: NOT_FOUND, sources: [] }`. Aks holda `claude-sonnet-5-5` (`max_tokens: 1024`, `system: RAG_SYSTEM`), `user` xabari: `docsPrompt(top, question)` (berilgan). Natija: `{ answer, sources }` — `sources` top bo‘laklar `source` lari, tartibda.
+`answer(question)`: `INDEX` (berilgan: `[{ id, source, text, embedding }]`, `voyage-4` hujjat vektorlari) dan so‘rov vektori (`'query'`) bo‘yicha skalyar ko‘paytma bilan top-3. Eng yaxshi ball `0.3` dan kichik bo‘lsa — model **chaqirilmasin**, natija `{ answer: NOT_FOUND, sources: [] }`. Aks holda `claude-sonnet-5-6` (`max_tokens: 1024`, `system: RAG_SYSTEM`), `user` xabari: `docsPrompt(top, question)` (berilgan). Natija: `{ answer, sources }` — `sources` top bo‘laklar `source` lari, tartibda.
 ::: ans
 ```js
 async function answer(question) {
@@ -284,7 +284,7 @@ async function answer(question) {
     .sort((a, b) => b.score - a.score).slice(0, 3)
   if (!top.length || top[0].score < 0.3) return { answer: NOT_FOUND, sources: [] }
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024, system: RAG_SYSTEM,
+    model: 'claude-sonnet-5-6', max_tokens: 1024, system: RAG_SYSTEM,
     messages: [{ role: 'user', content: docsPrompt(top, question) }],
   })
   return { answer: msg.content.filter(b => b.type === 'text').map(b => b.text).join(''), sources: top.map(c => c.source) }
@@ -379,13 +379,21 @@ async function rerankTop(query, candidates, k) {
 
 ::: q
 1. RAG’ning bosqichlari va sifat qayerda ko‘proq yo‘qoladi?
+   = Indekslash (bo‘laklash, embedding) → qidiruv → qayta saralash → kontekst yig‘ish → manbali javob. Sifat ko‘pincha **qidiruvda** yo‘qoladi: kerakli bo‘lak topilmasa, model qanchalik kuchli bo‘lmasin to‘g‘ri javob bera olmaydi. Shuning uchun avval Recall@k ni o‘lchab, uni yaxshilang. [Simulyatsiya](#lab-rag)
 2. Gibrid qidiruv nima beradi; RRF qanday hisoblanadi va nega ballarni qo‘shishdan yaxshi?
+   = Vektor qidiruvi ma’noni, matnli qidiruv aniq atamani (“2FA”, xato kodi) topadi — birga ikkalasi. **RRF**: har ro‘yxatda o‘rin bo‘yicha `1 / (60 + o‘rin)` ball, ballar qo‘shiladi. Ballarni to‘g‘ridan-to‘g‘ri qo‘shib bo‘lmaydi: kosinus 0,83 va `ts_rank` 0,06 — turli shkala, biri ikkinchisini bosib ketadi; o‘rin esa har doim solishtirsa bo‘ladi.
 3. Reranker embedding qidiruvidan nimasi bilan farq qiladi?
+   = Embedding savol va hujjatni **alohida** vektorga aylantiradi: tez, millionlab hujjatda ishlaydi, lekin taxminiy. Reranker ikkalasini **birga** o‘qib, “bu bo‘lak shu savolga javobmi” degan ball beradi: aniqroq, sekinroq va qimmatroq. Shuning uchun qidiruvdan 20–100 nomzod olinadi, reranker ulardan eng yaxshi 3–8 tasini tanlaydi.
 4. “Topilmadi” holati qanday quriladi va nega muhim?
+   = Eng yaxshi bo‘lak balli chegaradan past bo‘lsa, modelga umuman murojaat qilmasdan “Hujjatlarda topilmadi, operatorga ulaymi?” deyiladi; promptda ham “javob hujjatda bo‘lmasa, shuni ayt” deb yoziladi. Usiz model bo‘sh joyni o‘zi to‘ldiradi — bir marta to‘qilgan qaytarish siyosati ishonchni ham, pulni ham oladi. Chegara eval bilan tanlanadi.
 5. Manbalarni ko‘rsatishning ikki usuli; citations qaysi parametr bilan mos kelmaydi?
+   = **A.** Bo‘laklarga raqam berib, javobda `[1]` yozishni so‘rash va kodda tekshirish: sodda, structured output bilan ishlaydi. **B.** Claude **citations** (`citations: { enabled: true }`) — aniq iqtibos va joyi API kafolati bilan. Ikkinchisi `output_config.format` (structured output) bilan birga ishlamaydi — `400`.
 6. Suhbatda savolni nega qayta yozish kerak?
+   = “U pullikmi?” degan ikkinchi savolda qidiruv uchun hech narsa yo‘q — “u” nima? Arzon model tarixga qarab savolni mustaqil qiladi: “Excel eksporti pullik tarifda bormi?”, keyin shu matn bilan qidiriladi. Javobni esa asl suhbat bilan yozasiz.
 7. Qachon RAG o‘rniga butun bilimni kontekstga qo‘yish yaxshi?
+   = Butun bilim 100–200 ming tokendan kam, kam o‘zgaradi va hammaga bir xil bo‘lsa — hammasini system prompt’ga qo‘yib, prompt kesh yoqing: sodda va qidiruv xatosi yo‘q. RAG kerak: hajm katta, tez-tez o‘zgaradi yoki har foydalanuvchi faqat o‘ziga ruxsat etilgan hujjatlarni ko‘rishi kerak.
 8. Recall@k va MRR qanday o‘lchanadi?
+   = 50–200 ta haqiqiy savol va har biriga to‘g‘ri bo‘lak ID’lari belgilanadi. **Recall@k** — tegishli bo‘laklarning qancha qismi birinchi k natijada bor (o‘rtacha). **MRR** — birinchi to‘g‘ri natija o‘rnining teskarisi (1-o‘rin — 1, 3-o‘rin — 0,33) o‘rtachasi. Birinchisi “topdimi”, ikkinchisi “tepaga chiqardimi” deydi.
 :::
 
 ::: src

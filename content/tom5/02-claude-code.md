@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 26-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · native installer · auto rejim · checkpoint’lar
+versions: Claude Code 2.1.358 · native installer · auto rejim · checkpoint’lar
 lead: Claude Code — terminalda, IDE’da, desktop ilovada va bulutda ishlaydigan bitta agent. Bu bobda uni o‘rnatamiz, birinchi sessiyani ochamiz va har kuni kerak bo‘ladigan narsalarni o‘rganamiz: buyruqlar va tugmalar, model va effort, ruxsat rejimlari (agent nimani so‘ramay qiladi), sessiyalarni davom ettirish va checkpoint’lar bilan xatoni orqaga qaytarish. Oxirida `.claude/` papkasi nimadan iboratligini ko‘ramiz — keyingi boblar uni to‘ldiradi.
 ---
 
@@ -106,7 +106,7 @@ Ro‘yxatdagi ba’zilari aslida **o‘rnatilgan skill**lar (`/code-review`, `/b
 
 ## Model va effort
 
-Standart: **Opus 5.5, `medium` effort** (ko‘p rejalar va provayderlarda). `/model sonnet` — oddiy ishlarda arzonroq, `/model haiku` — oddiy subagentlar uchun, `/model fable` — eng kuchli model.
+Standart: **Opus 5.6, `medium` effort** (ko‘p rejalar va provayderlarda; Claude Code v2.1.354+ kerak — `claude update`). `opus`, `sonnet`, `haiku` — taxalluslar, ular eng yangi versiyaga ishora qiladi. `/model sonnet` — oddiy ishlarda arzonroq, `/model haiku` — oddiy subagentlar uchun, `/model fable` — eng kuchli model.
 
 | Effort | Qachon |
 |---|---|
@@ -330,13 +330,32 @@ Massiv sifatida qaytarish — shell’ga satr yig‘ishdan xavfsizroq: `prompt` 
 
 ::: q
 1. Native installer’ning Homebrew va npm’dan asosiy farqi nima?
+   = Native installer bitta mustaqil binar o‘rnatadi: Node.js kerak emas va **fonda o‘zi yangilanadi**. Homebrew, WinGet va npm versiyalari o‘z-o‘zidan yangilanmaydi — qo‘lda yangilaysiz (npm uchun Node 22+ ham kerak, `sudo` siz). Shuning uchun standart tanlov — native.
 2. `latest` va `stable` kanallari qachon kerak?
+   = `latest` — yangiliklar chiqishi bilan; shaxsiy kompyuter uchun. `stable` — taxminan bir hafta eski, jiddiy regressiyalar chiqib ketgan versiya; jamoa va CI uchun qulay, `minimumVersion` bilan birga hamma bir xil versiyada bo‘ladi. `autoUpdatesChannel` sozlamasi bilan tanlanadi.
 3. `/init`, `/context`, `/compact`, `/clear` va `/rewind` nima qiladi?
+   = - `/init` — repo’ni o‘qib boshlang‘ich `CLAUDE.md` yozadi (keyin qisqartiring).
+   - `/context` — kontekst nimadan to‘lganini ko‘rsatadi.
+   - `/compact` — suhbatni xulosaga almashtiradi, fokus berish mumkin.
+   - `/clear` — suhbatni tozalab, noldan boshlaydi.
+   - `/rewind` — kod va/yoki suhbatni oldingi nuqtaga qaytaradi.
 4. Ruxsat rejimlarining farqi nimada va qaysi biri qachon to‘g‘ri?
+   = - `default` — har tahrir va buyruqni so‘raydi: notanish repo.
+   - `acceptEdits` — tahrirlar o‘zi, buyruqlar so‘rab.
+   - `plan` — faqat o‘qish va reja.
+   - `auto` — hammasi, fonda klassifikator tekshiruvi bilan: kundalik ish.
+   - `dontAsk` — faqat oldindan ruxsat berilganlar: CI va skriptlar.
+   - `bypassPermissions` — tekshiruvsiz: faqat izolyatsiyalangan konteynerda.
+
+   [Har rejimda qaror qanday chiqishini sinang](#lab-ruxsatlar)
 5. Nega loyiha sozlamalaridagi `"defaultMode": "auto"` e’tiborsiz qoldiriladi?
+   = Aks holda begona repo’ni klonlab ochgan zahotingiz u o‘zi uchun kengroq ruxsat tanlab olgan bo‘lardi: fayl ichidagi bitta qator himoyangizni o‘chirardi. Rejimni faqat **siz** tanlaysiz — shaxsiy sozlama, tashkilot siyosati yoki bayroq bilan. Shuning uchun jamoaga auto rejimni loyiha faylidan “tarqatib” bo‘lmaydi.
 6. Reja rejimi qanday ishlaydi va undan qanday chiqiladi?
+   = Agent o‘qiydi, savol beradi va reja yozadi, fayllarga tegmaydi (`Shift+Tab` yoki `/plan`). Reja chiqqach: auto rejimda davom etish, tahrirlarni qo‘lda tasdiqlash yoki rejalashtirishda qolish; `Ctrl+G` bilan rejani o‘zingiz tahrirlaysiz. Chiqish uchun avval `Esc`: tasdiq oynasida `Shift+Tab` rejani **tasdiqlab** yuboradi.
 7. Checkpoint nimani qaytaradi va nimani qaytara olmaydi?
+   = Qaytaradi: agentning o‘z fayl asboblari (`Edit`, `Write`) qilgan o‘zgarishlar va suhbat. Qaytarmaydi: `Bash` orqali o‘zgargan fayllar (`sed -i`, formatlash, generator), bazadagi o‘zgarish, yuborilgan so‘rov, deploy. Git o‘rnini bosmaydi — muhim nuqtada commit qiling.
 8. `.claude/` papkasidagi qaysi fayllar commit qilinadi, qaysilari yo‘q?
+   = Commit: `CLAUDE.md`, `.mcp.json`, `.claude/settings.json`, `rules/`, `skills/`, `agents/` — jamoaniki. Commit qilinmaydi: `.claude/settings.local.json`, `CLAUDE.local.md` — shaxsiy; sirlar esa hech qaysi birida emas. Agent fayllari ham kod kabi review qilinadi.
 :::
 
 ::: src

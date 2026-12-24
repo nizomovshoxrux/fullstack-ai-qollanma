@@ -18,7 +18,7 @@ lead: Model javobi ko‘pincha odamga emas, **kodga** kerak: toifa navbatni tanl
 | Usul | Qanday | Ishonchlilik |
 |---|---|---|
 | Promptda so‘rash | “Faqat JSON qaytar, mana namuna …” | Ko‘pincha ishlaydi, lekin kafolat yo‘q: izoh, markdown, yetishmagan maydon |
-| Asbob orqali (eski usul) | JSON’ni asbob kirishi sifatida “chaqirtirish”, `tool_choice` bilan majburlash | Yaxshi, lekin Opus 5.5, Sonnet 5.5 va Fable 5.2 da majburiy `tool_choice` yo‘q |
+| Asbob orqali (eski usul) | JSON’ni asbob kirishi sifatida “chaqirtirish”, `tool_choice` bilan majburlash | Yaxshi, lekin Opus 5.6, Sonnet 5.6 va Fable 5.2 da majburiy `tool_choice` yo‘q |
 | **Structured output** | `output_config.format` — JSON sxema; dekodlash grammatika bilan cheklanadi | **Sxemaga moslik kafolatlangan** (istisnolar pastda) |
 
 **Qanday ishlaydi.** API sxemangizni **grammatikaga** kompilyatsiya qiladi; model har tokenni tanlaganda grammatikaga zid tokenlar taqiqlanadi — model `"priority": "urgent"` deb yoza olmaydi, agar enum’da faqat `low | normal | high` bo‘lsa. Grammatika faqat **javob matniga** qo‘llanadi: thinking va asbob chaqiruvlari erkin.
@@ -114,7 +114,7 @@ Demak: model `title: "Ok"` (2 belgi) qaytarishi **mumkin** — grammatika buni t
 | **Enum — kategoriya uchun** | Erkin satr o‘rniga; lekin katta-kichik harf **kafolatlanmaydi** — solishtirishda `toLowerCase()`, faqat harf bilan farq qiladigan qiymatlardan qoching |
 | **`description` — ko‘rsatma** | Har maydon nima ekanini, formatini va chegaraviy holatni ayting |
 | **Majburiy maydonlar oldin keladi** | Javobda avval `required`, keyin ixtiyoriylar; tartib muhim bo‘lsa — hammasini `required` qiling (`nullable` bilan) |
-| **Kichik va tekis** | Chuqur ichma-ich obyektlar va ko‘p ixtiyoriy maydon grammatikani murakkablashtiradi; limitlar: 20 ta strict asbob, jami **24 ta ixtiyoriy** parametr, 16 ta union (`anyOf`/tur massivi) |
+| **Kichik va tekis** | Chuqur ichma-ich obyektlar va ko‘p ixtiyoriy maydon grammatikani murakkablashtiradi; limitlar: 20 ta strict asbob (5.6 modellarida 256), jami **24 ta ixtiyoriy** parametr, 16 ta union (`anyOf`/tur massivi) |
 | **ID’larni o‘zingiz bering** | Model foydalanuvchi ID’sini bilmaydi; u ismni qaytarsin, kod ismni bazadagi ID’ga moslashtirsin |
 
 ::: warn Diqqat
@@ -133,6 +133,7 @@ Structured output **ko‘p hollarda** sxemaga moslikni kafolatlaydi. Istisnolar:
 |---|---|---|
 | `stop_reason: 'refusal'` | Rad etish matni sxemadan ustun — JSON bo‘lmasligi mumkin; tokenlar baribir to‘lanadi | `stop_details.category` ni loglang, foydalanuvchiga xabar |
 | `stop_reason: 'max_tokens'` | JSON uzilgan (`{"title": "Hiso`) | Parse qilmang; `max_tokens` ni oshirib qayta (thinking ham limitga kiradi!) |
+| `stop_reason: 'schema_enforcement_failed'` (5.6 modellari) | Natijani sxemaga moslab bo‘lmadi | Parse qilmang; bir marta qayta so‘rang, takrorlansa sxemani soddalashtiring |
 | Cheklovlar (`min`, `max`, `pattern`) | Grammatika tekshirmaydi | Zod bilan tekshirish, kerak bo‘lsa qayta so‘rash |
 | Mazmun | Sintaksis to‘g‘ri, qiymat noto‘g‘ri (o‘tgan sana, boshqa ijrochi) | Biznes-validatsiya kodda; foydalanuvchi tasdig‘i |
 
@@ -248,7 +249,7 @@ async draft(@CurrentUser() user: User, @Body() dto: DraftFromTextDto) {
 
 ::: new Structured outputs 2025–2026
 - **GA va yangi joy**: beta `output_format` → `output_config.format`, beta sarlavhasiz; Claude 5 oilasining hamma modellarida.
-- **Strict tool use** — asbob nomi va kirishi uchun kafolat; Opus 5.5, Sonnet 5.5, Fable 5.2 da majburiy `tool_choice` o‘rniga tavsiya etilgan yo‘l.
+- **Strict tool use** — asbob nomi va kirishi uchun kafolat; Opus 5.6, Sonnet 5.6, Fable 5.2 da majburiy `tool_choice` o‘rniga tavsiya etilgan yo‘l.
 - **SDK yordamchilari**: `zodOutputFormat` + `messages.parse()` (TypeScript), Pydantic bilan `parse()` (Python), sxema transformatsiyasi.
 - **Grammatika keshi** 24 soat; limitlar: 20 strict asbob, 24 ixtiyoriy parametr, 16 union.
 :::
@@ -377,13 +378,21 @@ const Invoice = z.object({
 
 ::: q
 1. Structured output erkin matndan JSON qidirishdan nimasi bilan farq qiladi?
+   = Erkin matnda JSON atrofida izoh, markdown yoki yetishmagan maydon bo‘lishi mumkin — regex bilan ajratish ertami-kechmi sinadi. Structured output’da sxema generatsiyaning **o‘zini** cheklaydi: model sxemaga mos kelmaydigan tokenni yoza olmaydi, natija `JSON.parse` dan o‘tadi.
 2. Grammatika nimani kafolatlaydi va nimani kafolatlamaydi?
+   = Kafolatlaydi: to‘g‘ri JSON, sanab o‘tilgan kalitlar, tiplar, `enum` qiymatlari. Kafolatlamaydi: qiymatlar **haqiqatga** mosligini (sana to‘g‘rimi, xulosa to‘g‘rimi), `minLength` kabi cheklovlarni, uzilgan (`max_tokens`) yoki rad etilgan (`refusal`) javobni. Shuning uchun `stop_reason` va biznes tekshiruvi baribir kerak.
 3. SDK transformatsiyasi sxemaga nima qiladi; `minLength` qayerda tekshiriladi?
+   = API qo‘llamaydigan cheklovlarni (`minimum`, `minLength`, `pattern`) sxemadan **olib**, maydon tavsifiga matn qilib qo‘shadi, har obyektga `additionalProperties: false` qo‘yadi. Model cheklovni “ko‘radi”, lekin majburlanmaydi. Haqiqiy tekshiruv — javob kelgach, sizning kodingizdagi Zod’da (`parsed_output`).
 4. Qaysi `stop_reason` larda JSON’ni parse qilmaslik kerak?
+   = `max_tokens` (JSON yarmida uzilgan), `refusal` (o‘rniga rad etish matni), `model_context_window_exceeded` va 5.6 modellaridagi `schema_enforcement_failed`. Avval `stop_reason`, keyin parse — aks holda “JSON xato” degan chalg‘ituvchi xato yoki noto‘g‘ri natija olasiz.
 5. Nima uchun sxemada “bilmayman” uchun joy kerak?
+   = Sxema maydonni majburiy qilsa, model biror narsa yozishga **majbur**: matnda muddat yo‘q bo‘lsa ham sana to‘qiydi. `anyOf` bilan `null` ga ruxsat yoki `enum` ga `'unknown'` qo‘shing va qachon ishlatishni tavsifda yozing. Shunda “topilmadi” xato emas, oddiy natija bo‘ladi.
 6. Ixtiyoriy kalitli lug‘atni sxemada qanday ifodalaysiz?
+   = Lug‘at o‘rniga juftliklar massivi: `labels: [{ key: string, value: string }]`, kodda esa `Object.fromEntries` bilan aylantirasiz. `z.record()` ishlamaydi: `additionalProperties: false` bo‘lgani uchun natija bo‘sh `{}` chiqadi. Kalitlar oldindan ma’lum bo‘lsa — ularni aniq sanab chiqing.
 7. Validatsiya xatosida qayta so‘rash qanday quriladi va nega bir marta?
+   = Noto‘g‘ri javobni `assistant` xabari qilib, keyin `user` xabarida **aniq xato matnini** yuborasiz: “`dueDate` o‘tmishda bo‘lmasin: 2024-01-05”. Ko‘pincha birinchi urinishda tuzaladi. Ikkinchi marta ham xato bo‘lsa — sabab promptda yoki sxemada, tsikl uni tuzatmaydi, faqat pul sarflaydi: xatoni qayd eting va foydalanuvchiga ayting.
 8. Structured output va strict tool use farqi nima?
+   = Structured output — model **yakuniy javobi** ning shakli: ma’lumot ajratish, tasniflash. Strict tool use (`strict: true`) — model **asbobni chaqirgandagi** nomi va argumentlari sxemaga mosligi. Ikkalasi bitta so‘rovda birga ishlaydi: asboblar strict kirish bilan, yakuniy javob JSON.
 :::
 
 ::: src

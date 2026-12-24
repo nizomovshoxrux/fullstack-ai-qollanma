@@ -235,12 +235,22 @@ Ertalab xabar: siz ishlatadigan mashhur npm paketining kecha chiqqan versiyasi z
 
 ::: q
 1. Node.js’ning yangi reliz jadvali nimani o‘zgartiradi va production uchun qaysi versiyalar tanlanadi?
+   = Node 27 dan boshlab yiliga **bitta** major chiqadi (aprel) va **har biri** LTS bo‘ladi (oktabr); toq/juft farqi yo‘qoladi, erta sinov uchun Alpha kanali. Umumiy umr — 36 oy. Production uchun qoida o‘zgarmaydi: faqat LTS, hozir Node 26 (yoki 24); yangi LTS’ga chiqqach 3–6 oy ichida o‘tiladi.
 2. NestJS 12 ning asosiy o‘zgarishlari va mavjud loyihaga ta’siri.
+   = ESM core, Standard Schema validatsiyasi (`@Body({ schema })` — Zod, Valibot, ArkType), `@nestjs/observe`, `nest upgrade` va yangi loyihalarda Vitest. Mavjud CommonJS loyiha Node 20.19+ / 22.12+ da ishlayveradi. Tekshirish kerak: lifecycle hook’lar tartibi, OpenAPI snapshot’lari, eski uchinchi tomon paketlari.
 3. Express 4 nega xavfli bo‘lib qolmoqda?
+   = U faqat xizmat ko‘rsatish (maintenance) bosqichida: yangi imkoniyat yo‘q, 2026-yil oktabrdan keyin xavfsizlik tuzatishlari istalgan payt to‘xtashi mumkin. Bundan tashqari async xatolarni o‘zi ushlamaydi — unutilgan `catch` so‘rovni osib qo‘yadi. Express 5 ga codemod bilan ko‘chish rejasi kerak.
 4. Standard Schema nima va u ekotizimda qanday tarqaldi?
+   = Validatsiya kutubxonalari uchun umumiy interfeys: sxema obyektida `~standard` maydoni bor va u `validate` funksiyasini beradi. Shu tufayli framework qaysi kutubxona ishlatilganini bilishi shart emas: NestJS 12, tRPC, Hono, forma kutubxonalari Zod, Valibot va ArkType’ni bir xil qabul qiladi.
 5. OWASP Top 10:2025 dagi yangi bandlar backend uchun nimani anglatadi?
+   = **A03 Software Supply Chain Failures** — bog‘liqliklar ham sizning hujum yuzangiz: lockfile, install skriptlari, kutish muddati, CI token’lari. **A10 Mishandling of Exceptional Conditions** — xato holatlari: tekshiruv xato bersa ruxsat berib yubormaslik (**fail closed**), ichki tafsilotni oshkor qilmaslik, yarim bajarilgan ishni qaytarish.
 6. 2025–2026 dagi npm hujumlaridan qanday saboqlar olindi?
+   = - Hujum mashhur paketning **o‘g‘irlangan maintainer hisobi** orqali keladi — paket mashhurligi kafolat emas.
+   - Zararli kod ko‘pincha **install skriptida** — ularni o‘chirish va faqat ruxsat etilganlarni ochish.
+   - Nishon — CI va dasturchi **token’lari**: qisqa umrli, eng kam huquqli; almashtirish rejasi tayyor tursin.
+   - Yangi versiyani kutish muddati bilan olish, lockfile’ni qulflash.
 7. Yangiliklarni kuzatish va yangilash strategiyangiz qanday?
+   = Runtime — faqat LTS, eskisi tugashidan kamida 6 oy oldin ko‘chish. Framework major — alohida branch, rasmiy qo‘llanma, e2e va kontrakt testlari, staging. Critical xavfsizlik relizi — 24–72 soat ichida. Patch’lar avtomatik (Renovate), minor’lar oyiga bir. Manbalar: nodejs.org blogi va `nodejs-sec`, GitHub Releases va Advisories, endoflife.date.
 :::
 
 ::: src

@@ -788,12 +788,27 @@ Jamoadoshingiz `expect(wrapper.vm.isOpen).toBe(true)` va 400 qatorli snapshot te
 
 ::: q
 1. Unit, komponent, integratsion va E2E testlar nimasi bilan farq qiladi? Har biriga loyihangizdan misol keltiring.
+   = - **Unit** — bitta sof funksiya: `canMove(task, 'done')`.
+   - **Komponent** — bitta komponent, foydalanuvchi ko‘zi bilan: `TaskForm` bo‘sh nomda xato ko‘rsatadi.
+   - **Integratsion** — bir nechta qism birga: sahifa + composable + soxtalashtirilgan API, ro‘yxat yuklanib filtrlanadi.
+   - **E2E** — haqiqiy brauzer va server: kirish → vazifa yaratish → ro‘yxatda ko‘rish.
+
+   Pastdagilari tez va aniq, yuqoridagilari sekin, lekin ishonchi katta. Shuning uchun unit va komponent ko‘p, E2E — faqat 5–15 ta eng muhim oqim.
 2. `toBe` va `toEqual` farqi nima? `resolves`/`rejects` bilan nega `await` shart?
+   = `toBe` aynan bir xil qiymat yoki **havola**ni tekshiradi (`Object.is`), `toEqual` esa tuzilmani ichigacha solishtiradi: `expect({a: 1}).toBe({a: 1})` yiqiladi, `toEqual` o‘tadi. `resolves` va `rejects` Promise qaytaradi: `await` bo‘lmasa, test tekshiruv tugamasdan yakunlanadi. Vitest 5 buni endi xato deb hisoblaydi.
 3. `vi.fn`, `vi.spyOn` va `vi.mock` qachon ishlatiladi? Nega tarmoq uchun MSW afzal?
+   = `vi.fn()` — noldan yasalgan kuzatiladigan funksiya (callback uchun). `vi.spyOn(obj, 'metod')` — mavjud metodni kuzatish yoki vaqtincha almashtirish. `vi.mock('./modul')` — butun modulni almashtirish. Tarmoq uchun MSW afzal: u `fetch` ning o‘zini emas, **so‘rovni** ushlaydi — kodingiz qaysi HTTP kutubxonasini ishlatishidan qat’i nazar o‘sha test ishlaydi va URL, header, status ham tekshiriladi.
 4. Nega komponentni ichki holat orqali emas, foydalanuvchi ko‘radigan natija orqali testlash kerak?
+   = Ichki `ref` nomi yoki metod — amalga oshirish tafsiloti: refaktoring qilsangiz xatti-harakat o‘zgarmasa ham test sinadi. Matn, rol va label orqali yozilgan test esa foydalanuvchi uchun muhim narsani tekshiradi: “Saqlash” bosildi — ro‘yxatda yangi vazifa chiqdi. Shunda test faqat haqiqiy xatoda yiqiladi.
 5. `mountSuspended` oddiy `mount` dan nimasi bilan farq qiladi?
+   = `mountSuspended` komponentni **Nuxt kontekstida** o‘rnatadi: `useFetch`, `useRoute`, plaginlar va auto-import ishlaydi, `await` li `setup` tugaguncha kutadi, `route` bilan sahifa URL’i beriladi. Oddiy `mount` da bular yo‘q — odatda `useFetch is not defined` yoki kontekst xatosi chiqadi.
 6. Playwright’dagi web-first assertions flaky testlarni qanday kamaytiradi?
+   = `await expect(locator).toBeVisible()` shart bajarilguncha o‘zi qayta-qayta tekshiradi (standart 5 soniya). Shuning uchun `waitForTimeout(1000)` kabi taxminiy kutish kerak emas: sahifa tez bo‘lsa test darhol davom etadi, sekin bo‘lsa — kutadi. Flaky testlarning ko‘pi aynan shu taxminiy pauzalardan paydo bo‘ladi.
 7. Vitest 5 ga o‘tishda qaysi o‘zgarishlar eski testlarni sindirishi mumkin?
+   = - `clearMocks` endi standart yoqilgan: har testdan oldin mock chaqiruvlari tozalanadi — oldingi testdagi chaqiruvga suyangan test yiqiladi.
+   - `await` qilinmagan `resolves` / `rejects` ogohlantirish emas, **xato**.
+   - `vi.mock` faqat faylning yuqori darajasida; fake timer’lar Temporal API’ni ham soxtalashtiradi.
+   - Talab: Node 22.12+ va Vite 6.4+.
 :::
 
 ::: src

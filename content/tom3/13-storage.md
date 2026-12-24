@@ -516,13 +516,25 @@ Umumiy qoida: hamma joyda bir xil **S3 API** — shunda dev’da MinIO, producti
 
 ::: q
 1. Nega foydalanuvchi fayllarini bazada yoki API konteyneri diskida saqlash yomon fikr?
+   = Bazada: jadval va zaxira nusxalar keskin kattalashadi, har o‘qish bazaning qimmat resursini band qiladi. API diskida: konteyner almashsa fayl yo‘qoladi, ikkinchi nusxa uni ko‘rmaydi. Obyekt ombori cheksiz, arzon, HTTP orqali to‘g‘ridan-to‘g‘ri beradi; bazada esa faqat metama’lumot — kalit, nom, hajm, egasi.
 2. Bucket, obyekt, kalit va prefiks nima? Nega obyekt omborida “papka” yo‘q?
+   = **Bucket** — ombordagi eng yuqori “idish” (sozlama va ruxsatlar shu darajada). **Obyekt** — fayl tarkibi va metama’lumot. **Kalit** — uning to‘liq nomi: `org_7/tasks/42/a1b2.pdf`. **Prefiks** — kalitning boshi. Papka yo‘q: `/` oddiy belgi, konsol uni papka qilib ko‘rsatadi, xolos. Shuning uchun “papkani nomlash” — hamma obyektni nusxalab o‘chirish.
 3. MinIO nima, qaysi vazifalar uchun ishlatiladi va qaysi portlarda ishlaydi?
+   = S3 API bilan ishlaydigan, o‘zingiz o‘rnatadigan obyekt ombori. Vazifalari: lokal ishlab chiqish va CI’da bulutsiz haqiqiy S3 API; ma’lumot ichkarida qolishi shart bo‘lgan on-prem tizimlar; zaxira nusxa va data lake. **9000** — S3 API, **9001** — veb konsol; konsol internetga ochilmaydi.
 4. MinIO community versiyasida 2025–2026-yillarda nima o‘zgardi va bu tanlovga qanday ta’sir qiladi?
+   = 2025-yil mayda bepul konsoldan boshqaruv olib tashlandi, oktyabrda tayyor image va binarlar to‘xtadi, dekabrda loyiha faqat texnik xizmat rejimiga o‘tdi, 2026-yilda repo arxivlandi. Yangi production uchun rasmiy community versiya to‘g‘ri tanlov emas. Yo‘llar: boshqariladigan S3 yoki R2; o‘zida bo‘lsa — SeaweedFS, Garage, Ceph; mavjud o‘rnatma uchun — yangilanib turadigan fork. Kod S3 API’ga yozilgani uchun almashtirish — asosan sozlama.
 5. Presigned URL qanday ishlaydi va nimani himoya qiladi? Uning muddati qanday bo‘lishi kerak?
+   = Server maxfiy kalit bilan metod, yo‘l, muddat va header’lardan **imzo** hisoblab URL’ga qo‘shadi. Brauzer faylni omborga to‘g‘ridan-to‘g‘ri yuboradi yoki oladi; URL’dagi biror belgi o‘zgarsa yoki muddat o‘tsa — `403`. Kalitni oshkor qilmaydi, lekin URL kimda bo‘lsa, o‘sha ishlatadi: ruxsatni **berishdan oldin** tekshiring, logga yozmang. Muddat: yuklash 5–15 daqiqa, olish 1–5 daqiqa. [Simulyatsiya](#lab-fayl-yuklash)
 6. Presigned PUT bilan fayl hajmini qanday cheklaysiz?
+   = PUT URL’ning o‘zi hajmni cheklamaydi. Ikki yo‘l: `createPresignedPost` va undagi `content-length-range` sharti — ombor kattasini rad etadi; yoki yuklangandan keyin `HeadObject` bilan haqiqiy hajmni tekshirib, oshiqcha bo‘lsa obyektni o‘chirish. Mijoz aytgan hajmga ishonilmaydi.
 7. TaskFlow’dagi ikki bosqichli yuklash oqimining har bosqichi nima uchun kerak?
+   = 1. **So‘rov** — API ruxsat, hajm va turni tekshiradi, kalitni o‘zi yaratadi, bazaga `PENDING` yozadi, URL beradi.
+   2. **Yuklash** — baytlar to‘g‘ridan-to‘g‘ri omborga: API xotirasi va vaqti sarflanmaydi.
+   3. **Tasdiq** — API `HeadObject` bilan obyekt borligi va hajmini tekshirib, `READY` qiladi.
+
+   Uchinchisisiz bazada “bor”, omborda yo‘q fayllar paydo bo‘ladi.
 8. Yetim obyektlar qanday paydo bo‘ladi va ularni qanday tozalaysiz?
+   = Foydalanuvchi yuklab, tasdiqlamasdan ketadi yoki bazadagi yozuv o‘chib, obyekt qoladi. Kunlik vazifa 24 soatdan eski `PENDING` yozuvlarni topib obyekti bilan o‘chiradi; bazadan o‘chirish esa navbat orqali ombordan ham o‘chirishni chaqiradi. Tugallanmagan multipart yuklashlar uchun bucket’da lifecycle qoidasi.
 :::
 
 ::: src

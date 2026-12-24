@@ -7,7 +7,7 @@ zone: blue
 zonename: Kirish
 roadmap: 26–28-haftalar
 time: 30 daqiqa
-versions: Claude Code 2.1.336 · Agent Skills · Claude Agent SDK · Opus 5.5 / Sonnet 5.5
+versions: Claude Code 2.1.358 · Agent Skills · Claude Agent SDK · Opus 5.6 / Sonnet 5.6
 lead: 4-tomda AI ilovaning ichiga qo‘shildi — TaskFlow model chaqiradigan funksiyalarga ega bo‘ldi. Bu tomda AI **dasturchining qo‘liga** o‘tadi. Kod agentiga vazifa berish, unga loyihani tushuntirish, takrorlanadigan ishlarni skill’ga aylantirish, qoidalarni hook va ruxsatlar bilan majburiy qilish, AI yozgan kodni tekshirish va agentni CI’ga olib chiqish — shularning hammasi Claude Code misolida, lekin tushunchalar boshqa kod agentlariga ham o‘tadi.
 ---
 
@@ -92,7 +92,7 @@ Mashqlar **mexanizmni** o‘rgatadi, ko‘nikmani esa faqat haqiqiy ish beradi. 
 
 | Vosita | Versiya | Nima uchun |
 |---|---|---|
-| Claude Code | 2.1.336 (avtomatik yangilanadi) | Kod agenti: terminal, IDE, desktop, bulut |
+| Claude Code | 2.1.358 (avtomatik yangilanadi) | Kod agenti: terminal, IDE, desktop, bulut |
 | Git | 2.31+ | Agent o‘zgarishlarini ko‘rish, worktree’lar, PR |
 | GitHub CLI (`gh`) | 2.x | Agent PR ochadi va izohlarni o‘qiydi |
 | Node.js | 26 LTS | TaskFlow va hook skriptlari |
@@ -124,7 +124,7 @@ Birinchi haftada agentni **kichik va tekshiriladigan** ishlarda sinang: yiqilgan
 | 14–15 · Yangiliklar, Ilovalar | doimiy | Xronologiya, shpargalkalar, capstone |
 
 ::: note Eslatma
-Claude Code har hafta yangilanadi: buyruqlar, sozlamalar va standart qiymatlar o‘zgarib turadi. Matndagi holat — **2026-yil dekabr** (versiya 2.1.336). Yangi narsalarni `/release-notes` buyrug‘i va rasmiy changelog’da kuzating (14-bob).
+Claude Code har hafta yangilanadi: buyruqlar, sozlamalar va standart qiymatlar o‘zgarib turadi. Matndagi holat — **2026-yil dekabr** (versiya 2.1.358). Yangi narsalarni `/release-notes` buyrug‘i va rasmiy changelog’da kuzating (14-bob).
 :::
 
 ::: src

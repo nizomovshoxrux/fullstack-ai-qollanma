@@ -645,13 +645,29 @@ Login endpoint’i parolni `crypto.scrypt` bilan tekshiradi (har biri ~80 ms). Y
 
 ::: q
 1. Node.js’da “bitta oqim” iborasi aniq nimani anglatadi va nimani anglatmaydi?
+   = Sizning **JavaScript kodingiz** bitta oqimda, ketma-ket bajariladi: ikki handler bir vaqtda ishlamaydi. Bu “Node bitta ishni qiladi” degani emas: tarmoq so‘rovlarini operatsion tizim, fayl va `crypto` ishlarini libuv thread pool parallel bajaradi, garbage collector ham o‘z oqimlarida. Shuning uchun minglab so‘rovni kutish arzon, lekin 200 ms lik hisob **hamma** foydalanuvchini to‘xtatadi. [Simulyatsiya](#lab-node-loop)
 2. Event loop fazalarini sanab bering. `process.nextTick` va Promise microtask’lari qachon bajariladi?
+   = Fazalar aylanma tartibda: **timers** (`setTimeout`, `setInterval`) → pending callbacks → **poll** (I/O natijalari) → **check** (`setImmediate`) → close callbacks. Har callback’dan keyin avval `process.nextTick` navbati, so‘ng Promise microtask’lari **to‘liq** bo‘shaydi, shundan keyingina loop davom etadi. ESM fayl boshida esa kod o‘zi microtask ichida ishlagani uchun Promise’lar `nextTick` dan oldin chiqadi.
 3. Qaysi amallar libuv thread pool’ida, qaysilari OS asinxron I/O’sida bajariladi?
+   = **Thread pool** (standart 4 ta oqim): ko‘pchilik fayl amallari, `dns.lookup`, `crypto.pbkdf2` / `scrypt`, `zlib`. **OS asinxron I/O** (epoll, kqueue, IOCP): TCP/HTTP soketlari — ular uchun oqim kerak emas. Amaliy natija: bir vaqtda 5 ta `scrypt` kelsa beshinchisi navbat kutadi, fayl o‘qish ham u bilan birga sekinlashadi. O‘lcham `UV_THREADPOOL_SIZE` bilan, jarayon boshlanishidan oldin beriladi.
 4. Event loop’ni to‘sadigan beshta tipik kod va ularning muqobillari.
+   = 1. `readFileSync`, `pbkdf2Sync` — async variantlari.
+   2. Juda katta `JSON.parse` / `JSON.stringify` — hajmni cheklash yoki oqimli tahlil.
+   3. Sekin regex (ReDoS) — sodda ifoda, uzunlik chegarasi.
+   4. Katta massiv ustida uzun sikl — bo‘laklab ishlash va orada `setImmediate`.
+   5. Og‘ir hisob (rasm, hisobot, shifrlash) — Worker Threads yoki navbatdagi alohida worker.
 5. CommonJS va ESM farqlari; `require(esm)` qanday cheklovga ega?
+   = CommonJS: `require` — sinxron, istalgan joyda, `module.exports`. ESM: `import` — statik, bajarishdan oldin bog‘lanadi, top-level `await` bor, fayl kengaytmasi majburiy, `__dirname` o‘rniga `import.meta.dirname`. Hozirgi LTS versiyalarda `require()` ESM paketni ham yuklay oladi, faqat uning ichida top-level `await` bo‘lsa `ERR_REQUIRE_ASYNC_MODULE` beradi — unda `await import('paket')`.
 6. Type stripping nima va NestJS loyihasida nega yetarli emas?
+   = Node `.ts` faylni ishga tushirganda tiplarni bo‘sh joyga almashtiradi, xolos: tekshirmaydi, `tsconfig.json` ni o‘qimaydi, yangi kod yaratmaydi. NestJS esa dekoratorlar va konstruktor tiplarining **metadata**siga tayanadi (`emitDecoratorMetadata`), konstruktordagi `private readonly x` ham kod yaratishni talab qiladi — bularni stripping qila olmaydi. Shuning uchun Nest loyihasi build qilinadi; tip tekshiruvi esa har holda alohida `tsc --noEmit`.
 7. Operatsion xato va dasturchi xatosining farqi; har biriga qanday munosabat kerak?
+   = **Operatsion xato** kutiladi: hamkor API 503, baza uzildi, foydalanuvchi noto‘g‘ri ma’lumot yubordi. Ushlanadi: mazmunli javob, kerak bo‘lsa qayta urinish, log. **Dasturchi xatosi** — bug: `undefined.map`, buzilgan invariant. Uni “yutib” davom etish xavfli, chunki holat noaniq bo‘lib qoladi: log yozib, jarayonni toza qayta ishga tushirish va kodni tuzatish kerak.
 8. Graceful shutdown qadamlari va ularning tartibi.
+   = 1. `SIGTERM` keldi — readiness “tayyor emas” bo‘ladi, balanser yangi so‘rov yubormaydi.
+   2. `server.close()` — yangi ulanish qabul qilinmaydi, joriy so‘rovlar tugaydi.
+   3. Worker’lar joriy vazifani tugatib yopiladi.
+   4. Baza va Redis ulanishlari — **oxirida**, chunki ular yuqoridagilarga kerak.
+   5. Hammasiga umumiy taymer: 10 soniyada tugamasa — majburan chiqish.
 :::
 
 ::: src

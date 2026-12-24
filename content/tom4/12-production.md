@@ -37,7 +37,7 @@ app.post('/api/ai/chat', auth, async (req, res) => {
   res.flushHeaders()
   const send = (event: string, data: unknown) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
 
-  const stream = client.messages.stream({ model: 'claude-sonnet-5-5', max_tokens: 4096, system, messages: req.body.messages })
+  const stream = client.messages.stream({ model: 'claude-sonnet-5-6', max_tokens: 4096, system, messages: req.body.messages })
   res.on('close', () => { if (!res.writableEnded) stream.abort() })  // foydalanuvchi ketdi — qolgan tokenlar uchun to‘lamaymiz
   const ping = setInterval(() => res.write(': ping\n\n'), 15_000)  // proksi ulanishni uzmasin
 
@@ -88,14 +88,14 @@ Tarmoq bo‘laklari SSE hodisalari chegarasiga mos kelmaydi: bitta `read()` da y
 
 ## Prompt kesh strategiyasi
 
-**Vazifasi.** So‘rovlar orasida **takrorlanadigan prefiks**ni (asboblar, system prompt, hujjatlar, suhbat boshi) arzon va tez o‘qish. Keshdan o‘qish kirish narxining **10%** i (Opus 5.5 va Sonnet 5.5 da **5%**, Fable 5.2 da 2,5%), yozish — 1,25× (5 daqiqa) yoki 2× (1 soat); kesh o‘qishlari ITPM rate limitiga ham kirmaydi.
+**Vazifasi.** So‘rovlar orasida **takrorlanadigan prefiks**ni (asboblar, system prompt, hujjatlar, suhbat boshi) arzon va tez o‘qish. Keshdan o‘qish kirish narxining **10%** i (Opus 5.6 va Sonnet 5.6 da **5%**, Fable 5.2 da 2,5%), yozish — 1,25× (5 daqiqa) yoki 2× (1 soat); kesh o‘qishlari ITPM rate limitiga ham kirmaydi.
 
 ::: api cache_control: { type: 'ephemeral', ttl?: '5m' | '1h' } ¦ Messages API
 Bloklarga (`tools`, `system`, `messages` dagi kontent) yoki so‘rovning **yuqori darajasiga** (avtomatik kesh — oxirgi keshlanadigan blokka qo‘yiladi va suhbat bilan birga “siljiydi”) qo‘yiladi. Ko‘pi bilan **4** nuqta. Prefiks tartibi: `tools` → `system` → `messages`; nuqtagacha hamma narsa **bayt-baytigacha bir xil** bo‘lsa — keshdan o‘qiladi.
 
 ```ts
 const msg = await client.messages.create({
-  model: 'claude-sonnet-5-5', max_tokens: 1024,
+  model: 'claude-sonnet-5-6', max_tokens: 1024,
   tools,                                                    // o‘zgarmas
   system: [{ type: 'text', text: HELP_CENTER_RULES_AND_DOCS, cache_control: { type: 'ephemeral', ttl: '1h' } }],
   cache_control: { type: 'ephemeral' },                     // suhbat tarixi ham — avtomatik
@@ -172,7 +172,7 @@ Keshni nima buzadi (hujjatga ko‘ra): asbob ta’riflari o‘zgarishi — **ham
 ## Versiyalash, reliz va testlar
 
 - **Model ID va prompt versiyasi — konfiguratsiyada**, kodda emas; o‘zgarish — PR, eval darvozasi (10-bob), keyin bosqichma-bosqich (5% → 50% → 100%) feature flag bilan.
-- **Model hayot sikli**: har modelning “retirement” sanasi bor (Opus 5.5 — kamida 2027-yil 22-sentabrgacha); migratsiya — yangi model bilan eval, prompt moslashtirish, keyin almashtirish. Deprecation e’lonlarini kuzating.
+- **Model hayot sikli**: har modelning “retirement” sanasi bor (Opus 5.6 — kamida 2027-yil 21-dekabrgacha); migratsiya — yangi model bilan eval, prompt moslashtirish, keyin almashtirish. Deprecation e’lonlarini kuzating.
 - **Unit testlar** — mock klient bilan (bu tomdagi sandbox aynan shunday ishlaydi): so‘rov tuzilmasi, xatolarni qayta ishlash, `stop_reason` tarmoqlari, tool sikli. Haqiqiy API kerak emas, tez va bepul.
 - **Shartnoma testlari** — prompt va sxema o‘zgarganini snapshot bilan ko‘rish.
 - **Eval** — sifat (10-bob); **yuklama testi** — yozib olingan javoblar bilan (haqiqiy API’ni yuklama testiga solmang).
@@ -220,7 +220,7 @@ To‘liq mustaqillik qimmat: provayderlar imkoniyatlari (structured output, kesh
 - **Kalitlar** — har muhit uchun alohida, xarajat limiti bilan; rotatsiya rejasi.
 
 ::: new Production 2026
-- **Kesh o‘qish arzonlashdi**: Opus 5.5 va Sonnet 5.5 da 0.05× (oldin 0.1×), Fable 5.2 da 0.025×; minimal keshlanadigan prompt 512 token.
+- **Kesh o‘qish arzonlashdi**: Opus va Sonnet’da (5.5 dan beri) 0.05× (oldin 0.1×), Fable 5.2 da 0.025×; minimal keshlanadigan prompt 512 token.
 - **Avtomatik kesh** — yuqori darajadagi `cache_control`.
 - **Fast mode** — Opus 5.5 ($8 / $40) va Fable 5.2.
 - **SDK’da OpenTelemetry** va `logLevel`; **compaction** (beta) uzun suhbatlar uchun.
@@ -232,14 +232,14 @@ To‘liq mustaqillik qimmat: provayderlar imkoniyatlari (structured output, kesh
 Sandbox’da Express va supertest (2-tom), o‘quv Claude API. Backend o‘quv nusxasi `res.write` bilan oqimni qo‘llaydi — supertest javobni to‘liq matn sifatida oladi.
 
 :::: ex o‘rta | SSE endpoint
-`POST /api/ai/chat` (`app` berilgan): sarlavhalar `Content-Type: text/event-stream`, `Cache-Control: no-cache`; `client.messages.stream` (`claude-sonnet-5-5`, `max_tokens: 1024`, `messages: req.body.messages`); har matn bo‘lagi — `event: delta` va `data: {"text": …}`; oxirida `event: done`, `data: {"stop_reason", "output_tokens"}`; xato bo‘lsa — `event: error`, `data: {"message": "Javob uzildi"}`; har holda `res.end()`. Mijoz ketsa — `res.on('close')` da `stream.abort()`.
+`POST /api/ai/chat` (`app` berilgan): sarlavhalar `Content-Type: text/event-stream`, `Cache-Control: no-cache`; `client.messages.stream` (`claude-sonnet-5-6`, `max_tokens: 1024`, `messages: req.body.messages`); har matn bo‘lagi — `event: delta` va `data: {"text": …}`; oxirida `event: done`, `data: {"stop_reason", "output_tokens"}`; xato bo‘lsa — `event: error`, `data: {"message": "Javob uzildi"}`; har holda `res.end()`. Mijoz ketsa — `res.on('close')` da `stream.abort()`.
 ::: ans
 ```js
 app.post('/api/ai/chat', async (req, res) => {
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
   res.flushHeaders()
   const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-  const stream = client.messages.stream({ model: 'claude-sonnet-5-5', max_tokens: 1024, messages: req.body.messages })
+  const stream = client.messages.stream({ model: 'claude-sonnet-5-6', max_tokens: 1024, messages: req.body.messages })
   res.on('close', () => { if (!res.writableEnded) stream.abort() })
   stream.on('text', text => send('delta', { text }))
   try {
@@ -296,7 +296,7 @@ Starter’dagi `ask(question)` hech qachon keshdan o‘qimaydi. Tuzating: `SYSTE
 ```js
 async function ask(question) {
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 500,
+    model: 'claude-sonnet-5-6', max_tokens: 500,
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: `<now>${nowIso()}</now>\n${question}` }],
   })
@@ -316,7 +316,7 @@ Birinchi so‘rov keshga **yozadi** (1,25× narx), keyingilari 5 daqiqa ichida o
 ::::
 
 :::: ex qiyin | Model kaskadi
-`answer(question)`: 1) `claude-haiku-5-5`, `messages.parse`, `zodOutputFormat(Draft)` (`{ answer, confident }`), `effort: 'low'`, `max_tokens: 800`. `confident: true` bo‘lsa — `{ model: 'claude-haiku-5-5', text: answer }`. 2) Aks holda yoki parse/API xatosida — `claude-sonnet-5-5` (`create`, `max_tokens: 1500`, xuddi shu savol) → `{ model: 'claude-sonnet-5-5', text }`.
+`answer(question)`: 1) `claude-haiku-5-5`, `messages.parse`, `zodOutputFormat(Draft)` (`{ answer, confident }`), `effort: 'low'`, `max_tokens: 800`. `confident: true` bo‘lsa — `{ model: 'claude-haiku-5-5', text: answer }`. 2) Aks holda yoki parse/API xatosida — `claude-sonnet-5-6` (`create`, `max_tokens: 1500`, xuddi shu savol) → `{ model: 'claude-sonnet-5-6', text }`.
 ::: ans
 ```js
 async function answer(question) {
@@ -331,10 +331,10 @@ async function answer(question) {
     // arzon model uddalay olmadi — kuchlisiga
   }
   const m = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1500,
+    model: 'claude-sonnet-5-6', max_tokens: 1500,
     messages: [{ role: 'user', content: question }],
   })
-  return { model: 'claude-sonnet-5-5', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+  return { model: 'claude-sonnet-5-6', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
 }
 ```
 `confident` — modelning o‘z bahosi, kalibrlanmagan (4-bob); kaskad chegarasini eval bilan tekshiring: Haiku “ishonchli” degan javoblarning qanchasi haqiqatan to‘g‘ri?
@@ -400,13 +400,24 @@ Bir nechta servis nusxasi bo‘lsa, holat Redis’da umumiy bo‘lishi mumkin; k
 
 ::: q
 1. Qaysi AI ishlari sinxron, qaysilari oqim, fon yoki Batches orqali bajariladi?
+   = - **Sinxron** — qisqa va tez: toifa, ma’lumot ajratish.
+   - **Oqim (SSE)** — foydalanuvchi o‘qib turadigan uzun javob: chat.
+   - **Fon (navbat)** — daqiqalar davom etadigan: hisobot, agent; progress bilan.
+   - **Batches** — minglab shoshilinch bo‘lmagan so‘rov: 50% arzon, 24 soatgacha.
 2. SSE javobi qanday tuziladi; nginx ortida nimaga e’tibor berish kerak?
+   = `Content-Type: text/event-stream`, har hodisa `event: …` va `data: …` qatorlari, oxirida **bo‘sh qator**; ulanish ochiq qoladi. Nginx javobni to‘plab, bir yo‘la beradi — `proxy_buffering off` (yoki `X-Accel-Buffering: no`), siqishsiz va uzun `proxy_read_timeout`. Jimlikda ulanish uzilmasin deb vaqti-vaqti bilan `: ping`; xato uchun alohida `error` hodisasi.
 3. Brauzerda nega `EventSource` emas, `fetch` + `ReadableStream`; parser nega bufer ushlaydi?
+   = `EventSource` faqat `GET` yuboradi va header qo‘shib bo‘lmaydi — chatga esa POST tanasi va `Authorization` kerak. `ReadableStream` baytlarni **istalgan joydan** bo‘lib beradi: hodisaning yarmi bir bo‘lakda, yarmi keyingisida keladi, hatto bitta harf ham kesilishi mumkin. Parser bo‘sh qator kelguncha buferda ushlab turadi, UTF-8 ni esa `TextDecoderStream` yig‘adi.
 4. Prompt kesh qanday ishlaydi, nimani keshlaymiz va nima uni buzadi?
+   = So‘rovning **boshi** (asboblar → system → xabarlar) oldingisi bilan aynan bir xil bo‘lsa, `cache_control` belgisigacha bo‘lgan qism keshdan o‘qiladi — 10–20 baravar arzon va tezroq. Keshlanadi: yo‘riqnoma, asbob ta’riflari, umumiy hujjatlar, suhbat tarixi. Buzadi: boshdagi sana yoki ism, asboblar ro‘yxati o‘zgarishi, thinking yoki effort sozlamasining almashishi.
 5. Xarajatni kamaytirishning asosiy dastaklari qaysilar?
+   = Ta’siri bo‘yicha: **to‘g‘ri model** (Haiku o‘rniga Opus — o‘nlab baravar farq), **effort**, **prompt kesh**, qisqa chiqish (chiqish 5 baravar qimmat), **Batches** — 50%, kaskad, keraksiz kontekstni kesish, takroriy savollarga javob keshi. Avval xarajatni funksiya bo‘yicha o‘lchang — ko‘pincha bitta joy ko‘p qismini yeydi.
 6. Kaskad qanday ishlaydi va uning sifatini qanday tekshirasiz?
+   = Avval arzon model; u ishonchsizligini bildirsa (`confident: false`), validatsiyadan o‘tmasa yoki “topilmadi” desa — kuchlisiga. So‘rovlarning 80% i birinchisida yopilsa, o‘rtacha narx keskin tushadi. Tekshirish: eval to‘plamida umumiy aniqlik va narxni faqat kuchli model bilan solishtirish, hamda arzon model **ishonch bilan xato** qilgan holatlar ulushi.
 7. Ishonchlilik choralari: qayta urinish, fallback, breaker, kill switch.
+   = **Qayta urinish** — vaqtinchalik xatolarda, jitter bilan (SDK o‘zi qiladi). **Fallback** — boshqa, avvaldan eval qilingan model yoki AI’siz oddiy javob. **Circuit breaker** — ketma-ket xatodan keyin ma’lum vaqt chaqirmaslik: foydalanuvchi 30 soniya kutmaydi. **Kill switch** — funksiyani deploy’siz o‘chirish: narx yoki xavfsizlik muammosida birinchi qadam.
 8. AI funksiyasi uchun qaysi metrikalar va alertlar kerak?
+   = Birinchi token vaqti (TTFT) va jami vaqt (p95), xato va `429` ulushi, `stop_reason` taqsimoti (`max_tokens`, `refusal`), funksiya va tashkilot bo‘yicha token va xarajat, kesh ulushi, sifat signali (👍/👎, namunaga hakam). Alert: xarajat kechagidan 3 baravar, xato ulushi, `refusal` yoki `max_tokens` keskin oshishi, kesh ulushi to‘satdan tushishi.
 :::
 
 ::: src

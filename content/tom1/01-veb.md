@@ -376,10 +376,22 @@ Har qanday sayt (shu jumladan zararli sayt) foydalanuvchi brauzeri orqali uning 
 
 ::: q
 1. URL kiritilgandan to birinchi piksel chizilguncha bo‘lgan bosqichlarni ketma-ket ayting.
+   = 1. Brauzer URL’ni tahlil qiladi va keshini tekshiradi.
+   2. **DNS** domenni IP manzilga aylantiradi.
+   3. **TCP** ulanishi va **TLS** kelishuvi (HTTP/3 da ikkalasi QUIC ichida).
+   4. HTTP so‘rov ketadi, server HTML qaytaradi — birinchi baytgacha bo‘lgan vaqt TTFB.
+   5. HTML’dan DOM, CSS’dan CSSOM quriladi; `defer` siz skript tahlilni to‘xtatib turadi.
+   6. Ikkalasidan render tree, keyin layout → paint → composite: birinchi piksel shu yerda chiqadi.
+
+   Har bosqichni [simulyatsiyada](#lab-url-sahifa) o‘ynatib ko‘ring.
 2. `no-cache` va `no-store` farqi nima?
+   = `no-store` — javob hech qayerda saqlanmaydi: shaxsiy va maxfiy ma’lumot uchun. `no-cache` — saqlanadi, lekin har ishlatishdan oldin serverdan so‘raladi (`ETag` bilan); o‘zgarmagan bo‘lsa `304` keladi va tana qayta yuklanmaydi. Shuning uchun `index.html` ga `no-cache`, hisob ko‘chirmasiga `no-store` mos.
 3. Nega CORS server xavfsizligini ta’minlamaydi?
+   = CORS — **brauzer** qoidasi: begona sahifadagi JavaScript javobni o‘qiy olishini cheklaydi. `curl`, Postman yoki boshqa server uni umuman tekshirmaydi, “oddiy” so‘rovlar esa (masalan, forma yuborish) baribir serverga yetib boradi. Kim nimani qila olishini autentifikatsiya va avtorizatsiya hal qiladi, soxta so‘rovlardan esa SameSite cookie va `Origin` tekshiruvi himoya qiladi. [CORS simulyatsiyasi](#lab-cors)
 4. Qaysi CSS xususiyatlarini animatsiya qilish arzon va nega?
+   = `transform` va `opacity`. Ular layout va paint’ni qayta hisoblatmaydi: element alohida qatlamga chiqadi va uni compositor (odatda GPU) siljitadi, shuning uchun asosiy oqim band bo‘lsa ham harakat silliq qoladi. `width`, `top`, `margin` har kadrda butun joylashuvni, `box-shadow` va `background` esa bo‘yashni qayta hisoblatadi.
 5. INP yomon bo‘lsa, birinchi navbatda nimani tekshirasiz?
+   = Asosiy oqimni to‘sayotgan uzun vazifalarni. DevTools → **Performance** da sekin bosishni yozib oling va 50 ms dan uzun JavaScript ishini toping. Odatdagi sabablar: hodisa ishlovchisidagi og‘ir hisob, bir vaqtda juda ko‘p komponentning qayta chizilishi, uchinchi tomon skriptlari. Yechim — ishni bo‘laklash va oraliqda brauzerga navbat berish, og‘ir hisobni Web Worker’ga chiqarish. Yaxshi qiymat: 200 ms gacha.
 :::
 
 ::: src

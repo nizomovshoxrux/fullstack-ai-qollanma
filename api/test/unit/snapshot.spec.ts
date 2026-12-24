@@ -3,7 +3,7 @@ import { emptySnapshot, merge, sanitize, Snapshot, totalXp } from '../../src/pro
 
 const NOW = Date.UTC(2026, 11, 2, 10)
 const T = Date.UTC(2026, 11, 1)
-const catalog = { exercises: { '2.1': 10, 't2:5.3': 30 }, chapters: ['2', 't2:5'] }
+const catalog = { exercises: { '2.1': 10, 't2:5.3': 30 }, chapters: ['2', 't2:5'], cards: ['q2.1', 't2:q5.3'] }
 const snap = (p: Partial<Snapshot>): Snapshot => ({ ...emptySnapshot(), ...p })
 
 describe('sanitize', () => {
@@ -25,6 +25,23 @@ describe('sanitize', () => {
     const s = sanitize(snap({ ex: { '2.1': { s: 'done' } }, runs: 1e12 }), catalog, NOW)
     expect(s.ex['2.1'].xp).toBe(1)
     expect(s.runs).toBe(10_000_000)
+  })
+})
+
+describe('takrorlash kartalari', () => {
+  const D = 864e5
+  it('sanitize: noma’lum karta, noto‘g‘ri bosqich va vaqtlar tashlanadi', () => {
+    const s = sanitize(snap({ srs: {
+      'q2.1': [3, T + 7 * D, T, 1], 't2:q5.3': [9, T + D, T, 0], 'q99.1': [1, T + D, T, 0],
+    } }), catalog, NOW)
+    expect(s.srs).toEqual({ 'q2.1': [3, T + 7 * D, T, 1] })
+    expect(sanitize(snap({ srs: { 'q2.1': [1, T - 1, T, 0] } }), catalog, NOW).srs).toEqual({})           // keyingi vaqt oxirgisidan oldin
+    expect(sanitize(snap({ srs: { 'q2.1': [7, NOW + 500 * D, T, 0] } }), catalog, NOW).srs).toEqual({})   // juda uzoq
+  })
+  it('merge: keyinroq ko‘rilgan qurilma ustun, bosqich pastroq bo‘lsa ham', () => {
+    const a = snap({ srs: { x: [4, 90, 10, 0], y: [2, 50, 20, 0] } }), b = snap({ srs: { x: [0, 31, 30, 1], z: [1, 5, 4, 0] } })
+    expect(merge(a, b).srs).toEqual({ x: [0, 31, 30, 1], y: [2, 50, 20, 0], z: [1, 5, 4, 0] })
+    expect(merge(a, b)).toEqual(merge(b, a))
   })
 })
 

@@ -652,13 +652,21 @@ Tuzatish: `ALTER TABLE cart ALTER COLUMN price TYPE numeric(12,2) USING round(pr
 
 ::: q
 1. Relyatsion modelda qator qanday aniqlanadi va jadvallar qanday bog‘lanadi?
+   = Qatorni **asosiy kalit** (primary key) aniqlaydi: noyob va `NULL` bo‘lmaydi. Jadvaldagi joyi yoki tartib raqami hech narsani anglatmaydi. Jadvallar qiymat orqali bog‘lanadi: `tasks.project_id` loyihaning `id` sini saqlaydi, **foreign key** esa bunday loyiha haqiqatan borligini kafolatlaydi.
 2. `timestamp` va `timestamptz` farqi nima; hodisa vaqti uchun qaysi biri va nega?
+   = `timestamp` soat mintaqasiz “devordagi soat”ni saqlaydi: `2026-03-01 09:00` — qayerda ekani noma’lum. `timestamptz` aniq **lahzani** saqlaydi (ichkarida UTC, ko‘rsatishda sessiya mintaqasiga o‘giriladi). Hodisa vaqti uchun doim `timestamptz`: server boshqa mintaqaga ko‘chsa ham xato bo‘lmaydi. `timestamp` — “har kuni 09:00 da” kabi mahalliy soat uchun.
 3. Uch qiymatli mantiq nima; `WHERE` `NULL` natijali qatorni nima qiladi? `NOT IN` tuzog‘ini tushuntiring.
+   = SQL’da shart `true`, `false` yoki **`unknown`** bo‘ladi: `NULL` bilan har qanday solishtirish — `unknown`. `WHERE` faqat `true` qatorlarni qoldiradi, `unknown` ham tushib qoladi. `id NOT IN (1, 2, NULL)` — hech qachon `true` emas, natija bo‘sh. Shuning uchun `NOT EXISTS`, bo‘shni tekshirishda esa `IS NULL`.
 4. `count(*)`, `count(ustun)` va `count(DISTINCT ustun)` farqi.
+   = `count(*)` — hamma qator. `count(ustun)` — shu ustuni `NULL` bo‘lmagan qatorlar. `count(DISTINCT ustun)` — nechta **turli** qiymat. `LEFT JOIN` da bu muhim: vazifasi yo‘q loyihada `count(*)` 1 beradi, `count(t.id)` — to‘g‘ri 0.
 5. `WHERE` va `HAVING` farqi; nega `WHERE` da agregat yozib bo‘lmaydi?
+   = `WHERE` qatorlarni **guruhlashdan oldin**, `HAVING` tayyor guruhlarni **keyin** saralaydi. `WHERE` paytida guruhlar hali yo‘q, shuning uchun `WHERE count(*) > 5` ma’nosiz — `HAVING count(*) > 5`. Agregatga bog‘liq bo‘lmagan shartni `WHERE` da yozing: kamroq qator guruhlanadi. [Bosqichma-bosqich ko‘ring](#lab-sql-tartib)
 6. `SELECT` ning mantiqiy bajarilish tartibini ayting.
+   = `FROM` / `JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` (window funksiyalar ham shu yerda) → `DISTINCT` → `ORDER BY` → `LIMIT`. Shu sababli `SELECT` dagi taxallusni `WHERE` da ishlatib bo‘lmaydi, `ORDER BY` da esa bo‘ladi.
 7. `LEFT JOIN` da o‘ng jadval sharti qayerda turishi kerak va nega?
+   = `ON` da. `LEFT JOIN … WHERE t.status = 'done'` mos vazifasi yo‘q loyihalarni ham o‘chiradi: ularda `t.status` — `NULL`, shart esa `unknown`, ya’ni `INNER JOIN` ga aylanib qoladi. `ON t.project_id = p.id AND t.status = 'done'` da barcha loyihalar qoladi. [JOIN turlarini solishtiring](#lab-join)
 8. Parametrlangan so‘rov SQL injection’dan qanday himoya qiladi; nima parametr bo‘la olmaydi?
+   = So‘rov matni va qiymatlar alohida yuboriladi: baza avval `… WHERE email = $1` ni tahlil qiladi, qiymat esa keyin faqat **ma’lumot** sifatida qo‘yiladi — `' OR 1=1 --` ham oddiy satr. Parametr bo‘la olmaydi: jadval va ustun nomlari, `ASC` / `DESC`, kalit so‘zlar — ular uchun ruxsat ro‘yxati.
 :::
 
 ::: src

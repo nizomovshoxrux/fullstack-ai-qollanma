@@ -630,13 +630,26 @@ Ilovani yig‘ish (`createApp(deps)`) va ishga tushirishni (`server.js` da `list
 
 ::: q
 1. Express `node:http` ustiga nimalarni qo‘shadi va nimalarni qo‘shmaydi?
+   = Qo‘shadi: marshrutlash, middleware zanjiri, qulay `req` va `res` (`res.json`, `req.params`), xatolarni bitta joyga yig‘ish. Qo‘shmaydi: validatsiya, autentifikatsiya, baza bilan ishlash, papka tuzilmasi, DI, OpenAPI — bularni o‘zingiz tanlaysiz. Kichik servisda bu erkinlik, katta jamoada esa har loyihaning boshqacha bo‘lib ketishi.
 2. Middleware zanjiri qanday ishlaydi; `next()`, `next(err)`, `next('route')` farqi?
+   = So‘rov middleware’lardan ulangan tartibda o‘tadi: har biri javob beradi yoki keyingisiga uzatadi. `next()` — keyingisiga; `next(err)` — oddiy middleware’larni o‘tkazib, xato ishlovchisiga; `next('route')` — shu route’ning qolgan handler’larini tashlab, keyingi mos route’ga. Ikkalasini ham qilmasangiz, so‘rov osilib qoladi.
 3. Express 5 da async xatolar qanday boshqariladi va Express 4 da nima muammo edi?
+   = Express 5 da `async` handler rad etilgan Promise qaytarsa, xato avtomatik `next(err)` ga boradi. Express 4 buni bilmas edi: xato “unhandled rejection” bo‘lib ketar, mijoz esa javobsiz kutib qolardi — shuning uchun har joyda `try/catch` yoki `express-async-errors` yozilardi.
 4. Xato middleware’i qayerda ulanadi va qanday tanib olinadi?
+   = Hamma route va middleware’lardan **keyin**, eng oxirida. Express uni parametrlar soni bo‘yicha taniydi: aynan **to‘rtta** — `(err, req, res, next)`. `next` ishlatilmasa ham yozilishi shart; uchta bo‘lsa oddiy middleware hisoblanadi va xatolar unga yetmaydi.
 5. Nega `req.query` va `req.body` ni sxema bilan tekshirish shart?
+   = Ular tashqaridan keladi va shakli kafolatlanmagan: `?status=a&status=b` massiv bo‘ladi, `?filter[x]=1` obyekt bo‘lishi mumkin, `body` ga esa `role: 'admin'` qo‘shib yuborish mumkin. Sxema tipni, uzunlikni va ruxsat etilgan maydonlarni tekshiradi — shundan keyingina qiymat TypeScript tipiga haqiqatda mos bo‘ladi.
 6. `trust proxy` va CORS’ning noto‘g‘ri sozlamalari qanday hujumlarga yo‘l ochadi?
+   = `trust proxy: true` — har kim `X-Forwarded-For` ni o‘zi yozib, IP’sini soxtalashtiradi: rate limit va IP bo‘yicha loglar ishlamay qoladi. Aniq hop soni yoki proxy manzili beriladi. CORS’da so‘rovdagi `Origin` ni tekshirmasdan qaytarib, `credentials: true` qo‘shish — istalgan sayt kirgan foydalanuvchi nomidan API javobini o‘qiy oladi. Aniq ro‘yxat kerak.
 7. `app` va `server` ni ajratish nima beradi?
+   = `app` — sozlangan ilova, `server` — tarmoq portini ochgan jarayon. Ajratilsa testda port ochmasdan `request(app)` ishlaydi, testlar parallel yuradi va port to‘qnashuvi bo‘lmaydi; graceful shutdown esa faqat `server.ts` da turadi.
 8. Express 4 → 5 migratsiyasidagi asosiy o‘zgarishlar.
+   = - Async xatolar avtomatik ushlanadi.
+   - Yo‘l sintaksisi yangi (`path-to-regexp` 8): `*` o‘rniga nomlangan `*splat`, ixtiyoriy qism `{/:id}`.
+   - Olib tashlangan metodlar: `req.param()`, `res.send(status)`, `app.del()`, `res.redirect('back')`.
+   - `req.query` — o‘zgartirib bo‘lmaydigan getter, ichma-ich parserni yoqish kerak; Node 18+.
+
+   Rasmiy codemod ko‘pini o‘zi almashtiradi, qolganini testlar ko‘rsatadi.
 :::
 
 ::: src

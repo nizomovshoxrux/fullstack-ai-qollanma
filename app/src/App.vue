@@ -14,17 +14,19 @@ import ExercisesView from './views/ExercisesView.vue'
 import PlaygroundView from './views/PlaygroundView.vue'
 import LeaderboardView from './views/LeaderboardView.vue'
 import LabView from './views/LabView.vue'
+import ReviewView from './review/ReviewView.vue'
 import AccountModal from './components/AccountModal.vue'
 import { BACKEND, auth, initAuth } from './lib/backend.js'
 import { route } from './lib/router.js'
 import { content, contentError, loadVolume, startSync, checkAchievements, profile } from './lib/store.js'
 import { VOLUMES } from './lib/volumes.js'
+import { queue } from './lib/srs.js'
 
 const menu = ref(false)
 const search = ref(false)
 const tryState = reactive({ open: false, code: '', lang: 'js' })
 
-const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, lab: LabView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
+const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, lab: LabView, review: ReviewView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
 const viewKey = computed(() => route.name + (route.name === 'chapter' ? '-' + route.vol + '-' + route.ch : route.name === 'volume' ? '-' + route.vol : route.name === 'lab' ? '-' + (route.sim || '') : ''))
 
 watch(() => [route.name, route.ch, route.vol, route.sim], ([n, , , s], old) => {
@@ -96,7 +98,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
       <button type="button" :class="{ on: route.name === 'chapter' || route.name === 'volume' }" @click="menu = true"><Icon name="book" :size="20" /><span>Tomlar</span></button>
       <a href="#mashqlar" :class="{ on: route.name === 'exercises' }"><Icon name="grid" :size="20" /><span>Mashqlar</span></a>
       <a href="#lab" :class="{ on: route.name === 'lab' }"><Icon name="flask" :size="20" /><span>Lab</span></a>
-      <a href="#konsol" :class="{ on: route.name === 'playground' }"><Icon name="terminal" :size="20" /><span>Konsol</span></a>
+      <a href="#takror" :class="{ on: route.name === 'review' }"><Icon name="cards" :size="20" /><span>Takror</span><em v-if="queue.length">{{ queue.length }}</em></a>
     </nav>
     <SearchPalette :open="search" @close="search = false" />
     <TryDrawer :open="tryState.open" :code="tryState.code" :lang="tryState.lang" @close="tryState.open = false" />

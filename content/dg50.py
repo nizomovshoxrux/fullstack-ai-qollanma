@@ -567,10 +567,10 @@ def cc_timeline():
         o.append(C(cx, y, 4, k))
         o.append(T(cx, {-1: y - 8, 1: y + 15, 2: y + 26}[pos], label, "d-t", 8.4, 600, a="middle"))
     for m, lab, pos in [(0, "3.7 Sonnet", -1), (3, "Claude 4", 1), (7, "Sonnet 4.5", -1), (9, "Opus 4.5", 1),
-                        (12, "Opus 4.6", -1), (16, "Fable 5", 1), (17, "Opus 5", -1), (19, "5.5 oilasi", 1), (21, "Fable 5.2", -1)]:
+                        (12, "Opus 4.6", -1), (16, "Fable 5", 1), (17, "Opus 5", -1), (19, "5.5 oilasi", 1), (21, "Fable 5.2", -1), (22, "5.6", 1)]:
         ev(m, 80, "bB", lab, pos)
     for m, lab, pos in [(0, "preview", -1), (3, "GA", 1), (7, "2.0", -1), (8, "bulut", 1), (10, "Slack", -1),
-                        (14, "routines", 1), (15, "agent view", -1), (21, "2.1.336", 1)]:
+                        (14, "routines", 1), (15, "agent view", -1), (22, "2.1.358", 1)]:
         ev(m, 140, "bT", lab, pos)
     for m, lab, pos in [(4, "hook’lar", -1), (5, "subagent", 1), (8, "plugin+skill", -1), (10, "standart", 1),
                         (12, "xotira", -1), (19, "AGENTS.md", -1), (19, "plugin eval", 1)]:

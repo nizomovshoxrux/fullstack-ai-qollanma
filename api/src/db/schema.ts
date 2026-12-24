@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { bigint, boolean, date, index, integer, pgTable, primaryKey, real, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { bigint, boolean, date, index, integer, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' })
 
@@ -54,6 +54,16 @@ export const achievements = pgTable('achievements', {
   key: text('key').notNull(),
   unlockedAt: ts('unlocked_at').notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.key] })])
+
+/** Takrorlash kartalari: nazorat savolining bosqichi va keyingi chiqish vaqti */
+export const reviewCards = pgTable('review_cards', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  cardId: text('card_id').notNull(),
+  box: smallint('box').notNull(),
+  dueAt: ts('due_at').notNull(),
+  lastAt: ts('last_at').notNull(),
+  lapses: integer('lapses').notNull().default(0),
+}, t => [primaryKey({ columns: [t.userId, t.cardId] })])
 
 export const userStats = pgTable('user_stats', {
   userId: uuid('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),

@@ -82,7 +82,7 @@ const JUDGE = `Sen yordam xizmati javoblarini baholaysan. Rubrika:
 Uzunlik ballga ta’sir qilmasin.`
 
 const v = await client.messages.parse({
-  model: 'claude-sonnet-5-5', max_tokens: 400, system: JUDGE,
+  model: 'claude-sonnet-5-6', max_tokens: 400, system: JUDGE,
   output_config: { format: zodOutputFormat(Verdict), effort: 'low' },
   messages: [{ role: 'user', content: `<question>${q}</question>\n<reference>${ref}</reference>\n<answer>${a}</answer>` }],
 })
@@ -286,7 +286,7 @@ function wilson(successes, n, z = 1.96) {
 ::::
 
 :::: ex qiyin | LLM-hakam
-`judgeAll(cases)`: har holat (`{ id, question, reference, answer }`) uchun `claude-sonnet-5-5` hakam (`messages.parse`, `system: JUDGE`, `zodOutputFormat(Verdict)`, `max_tokens: 400`; `user`: `<question>…</question>\n<reference>…</reference>\n<answer>…</answer>`, qiymatlar escape qilingan). Hakam xatosi (parse yoki API) holatni **yiqitmasin** — `errors` ga `id` tushsin. Natija `{ mean, low, errors }`: `mean` — muvaffaqiyatli baholarning o‘rtachasi, `low` — balli 2 yoki undan past holatlar `id` lari.
+`judgeAll(cases)`: har holat (`{ id, question, reference, answer }`) uchun `claude-sonnet-5-6` hakam (`messages.parse`, `system: JUDGE`, `zodOutputFormat(Verdict)`, `max_tokens: 400`; `user`: `<question>…</question>\n<reference>…</reference>\n<answer>…</answer>`, qiymatlar escape qilingan). Hakam xatosi (parse yoki API) holatni **yiqitmasin** — `errors` ga `id` tushsin. Natija `{ mean, low, errors }`: `mean` — muvaffaqiyatli baholarning o‘rtachasi, `low` — balli 2 yoki undan past holatlar `id` lari.
 ::: ans
 ```js
 async function judgeAll(cases) {
@@ -294,7 +294,7 @@ async function judgeAll(cases) {
   for (const c of cases) {
     try {
       const v = await client.messages.parse({
-        model: 'claude-sonnet-5-5', max_tokens: 400, system: JUDGE,
+        model: 'claude-sonnet-5-6', max_tokens: 400, system: JUDGE,
         output_config: { format: zodOutputFormat(Verdict) },
         messages: [{ role: 'user', content: `<question>${esc(c.question)}</question>\n<reference>${esc(c.reference)}</reference>\n<answer>${esc(c.answer)}</answer>` }],
       })
@@ -341,13 +341,21 @@ function gate(current, baseline, { maxDrop, min = {} }) {
 
 ::: q
 1. Eval unit testdan nimasi bilan farq qiladi?
+   = Unit test bitta to‘g‘ri javobni tekshiradi: o‘tdi yoki yiqildi. LLM javobi har safar boshqacha, shuning uchun eval **ko‘p misolda** o‘lchaydi va natija — foiz: “300 tadan 92% to‘g‘ri”. Maqsad 100% emas, kelishilgan chegara va o‘zgarishdan keyin pasaymaganini bilish.
 2. Yaxshi muvaffaqiyat mezoni qanday bo‘ladi? Misollar keltiring.
+   = Aniq, o‘lchanadigan va biznesga bog‘liq: “toifa aniqligi ≥ 92%”, “shoshilinchlar recall ≥ 98%”, “p95 < 2 s”, “narx < $0.0005”, “injection to‘plamida 0 ta xavfli amal”. “Yaxshi ishlasin” — mezon emas. Qaysi biri **darvoza** (o‘tmasa chiqmaydi), qaysi biri kuzatiladi — oldindan kelishiladi.
 3. Eval to‘plami qayerdan yig‘iladi va qanday saqlanadi?
+   = Haqiqiy loglardan (anonimlashtirib), ataylab yig‘ilgan chegaraviy va adversarial holatlardan, production’da topilgan har xatodan; sintetik misol — faqat bo‘shliqni to‘ldirishga. Repo’da JSONL bo‘lib versiyalanadi, har qatorda kirish, kutilgan natija va manba. Promptdagi misollar bilan kesishmasin, bir qismi faqat yakuniy tekshiruvga saqlansin.
 4. Kod bilan baholash, LLM-hakam va inson baholashi qachon ishlatiladi?
+   = **Kod** — aniq javob bor joyda: toifa, JSON, raqam, manba ID’si; arzon va ishonchli, avval shuni sinang. **LLM-hakam** — mazmun, ohang, manbaga asoslanganlik: aniq rubrika bilan. **Inson** — yangi funksiyaning boshlanishi, hakamni kalibrlash, nizoli holatlar va haftalik namuna.
 5. LLM-hakamning tarafkashliklari va ularga qarshi choralar.
+   = Uzun javobni yaxshi deb biladi — uzunlikni alohida o‘lchang. Birinchi turganini tanlaydi — ikki tartibda baholab o‘rtachasini oling. O‘z uslubini afzal ko‘radi — hakam boshqa model bo‘lsin. Hammaga yuqori baho — 1–10 o‘rniga “ha/yo‘q” savollar. Eng muhimi: 50–100 ta misolda inson bahosi bilan mosligini tekshiring.
 6. Aniqlik nega ba’zan aldaydi; precision, recall va macro-F1 nima beradi?
+   = Xatlarning 90% i `other` bo‘lsa, hammasiga `other` deyish 90% aniqlik beradi va foydasiz. **Precision** — “billing” deganlarimizning qanchasi haqiqatan shunday; **recall** — haqiqiy billing’larning qanchasini topdik; **macro-F1** — toifalar bo‘yicha o‘rtacha, kichik toifa ham teng hisoblanadi. O‘tkazib yuborish qimmat joyda recall, noto‘g‘ri signal qimmat joyda precision muhim.
 7. Kichik namunada natijaga qanchalik ishonish mumkin (Wilson oralig‘i)?
+   = 100 tadan 93 — “93%” emas, 95% ishonch bilan taxminan **86–97%** oralig‘i. Demak 91% → 93% yaxshilanish shovqin bo‘lishi mumkin. Kichik farqni isbotlash uchun ko‘proq misol yoki **bir xil** misollarda juftlab solishtirish kerak: yangi versiya nechtasini tuzatdi va nechtasini buzdi.
 8. CI’dagi sifat darvozasi qanday quriladi?
+   = Prompt, model yoki RAG o‘zgargan PR’da eval ishga tushadi va natija **baza** (main) bilan solishtiriladi: aniqlik 2 foizdan ko‘p tushmasin, muhim recall chegaradan past bo‘lmasin, xavfsizlik to‘plami — 0 xato. PR’da kichik tez to‘plam, tunda to‘liq; natija va buzilgan misollar PR izohida.
 :::
 
 ::: src

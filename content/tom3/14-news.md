@@ -221,14 +221,27 @@ Jamoada taklif: “BullMQ 6 PostgreSQL’da ishlaydi — Redis’dan butunlay vo
 
 ::: q
 1. PostgreSQL 18 va 19 dagi uchta eng foydali yangilik TaskFlow uchun qaysilar va nega?
+   = - **`uuidv7()`** (18) — vaqt bo‘yicha tartiblangan ID: tashqariga chiqarish xavfsiz, indeks esa sochilmaydi.
+   - **`ON CONFLICT DO SELECT`** (19) — “ol yoki yarat” bitta so‘rovda, soxta `UPDATE` siz.
+   - **Asinxron I/O** (18) — katta skanlar tezroq, kodga tegmasdan.
+
+   Yaqin nomzodlar: `RETURNING old.*, new.*` (audit uchun) va `WITHOUT OVERLAPS`.
 2. PostgreSQL minor va major yangilash farqi; `pg_upgrade` va logical replication qachon?
+   = **Minor** (18.6 → 18.7) — faqat tuzatishlar, ma’lumot formati bir xil: yangi image va qayta ishga tushirish, har chorakda. **Major** (17 → 18) — ma’lumotlar papkasi mos emas. `pg_upgrade --link` — bir necha daqiqa to‘xtash bilan, ko‘pchilikka yetadi. Logical replication — yangi versiyali nusxa parallel to‘ldiriladi va deyarli to‘xtamasdan almashtiriladi: katta yoki to‘xtata olmaydigan baza uchun.
 3. Prisma 6 EOL nimani anglatadi va 7 ga o‘tishning asosiy qadamlari?
+   = 2026-yil 19-noyabrdan Prisma 6 ga xavfsizlik tuzatishlari chiqmaydi. O‘tish: Node va TypeScript versiyasini moslash → generatorni `prisma-client` ga almashtirib `output` berish → `prisma.config.ts` → driver adapter (`@prisma/adapter-pg`) → `$use` o‘rniga Client Extensions → import yo‘llarini yangilash → testlar va staging.
 4. BullMQ 6 PostgreSQL backend’i va pg-boss tranzaksiya adapterlari qaysi muammolarni hal qiladi?
+   = BullMQ 6 — Redis’siz loyihada ham o‘sha API: alohida servis ko‘tarish shart emas, keyin Redis’ga o‘tish oson. pg-boss’ning tranzaksiya adapterlari — Prisma, Drizzle yoki Kysely tranzaksiyasi **ichida** vazifa qo‘shish: dual write muammosi va alohida outbox jadvali yo‘qoladi.
 5. Compose v5 va PostgreSQL 18 Docker image’idagi qaysi o‘zgarishlar mavjud konfiguratsiyalarga ta’sir qiladi?
+   = Compose v5 `version:` maydonini e’tiborsiz qoldiradi (ogohlantiradi), build’ni Bake orqali bajaradi. PostgreSQL 18+ image’ida ma’lumot `/var/lib/postgresql/18/docker` da, volume esa `/var/lib/postgresql` ga ulanadi: eski `…/data` mount’i bilan yangi versiya **bo‘sh baza** bilan ko‘tariladi. Major versiyani almashtirishdan oldin zaxira nusxa oling.
 6. `add_header_inherit` qaysi eski muammoni hal qiladi?
+   = Ichki blokdagi bitta `add_header` tashqi blokdagi hamma header’ni bekor qilishini. `add_header_inherit merge;` bilan ular qo‘shiladi: CSP va HSTS’ni `server` darajasida bir marta yozib, `/assets/` ga faqat `Cache-Control` qo‘shsangiz bo‘ladi.
 7. Sertifikat muddatlarining qisqarishi operatsion jihatdan nimani talab qiladi?
+   = Yangilash butunlay avtomatik bo‘lishi (ACME), yangi sertifikat nginx’ga qayta yuklanishi va **yangilanmay qolgani** haqida alert bo‘lishi kerak — 47 kunlik sertifikatda bir marta e’tiborsizlik saytni to‘xtatadi. Qo‘lda o‘rnatilgan joylar (eski server, ichki tizim, mobil ilovadagi pinning) ro‘yxatga olinadi.
 8. GitHub Actions’dagi xavfsizlik o‘zgarishlari (checkout v7, execution protections) qaysi hujumlarga qarshi?
+   = “Pwn request”larga: begona fork PR’i asosiy repo sirlari bilan ishga tushib, kodni bajarishi. `checkout@v7` `pull_request_target` da fork kodini olishni rad etadi, ochiq repolarda bu hodisaning o‘zi standart o‘chirildi, execution protections esa kim va qaysi hodisa workflow’ni boshlashi mumkinligini siyosat bilan cheklaydi.
 9. Yangiliklarni kuzatish uchun qaysi manbalar va avtomatika kerak?
+   = Birlamchi: postgresql.org yangiliklari, GitHub Releases va Security advisories (`prisma`, `bullmq`, `compose`, `nginx`), nginx va Redis blogi. Muddatlar — endoflife.date. Avtomatika: Dependabot yoki Renovate (kutish muddati bilan), image skaneri, CI’da migratsiya va testlar yangi versiyada. Chorakda bir marta bitta odam qisqa sharh qilib, vazifalarga aylantiradi.
 :::
 
 ::: src

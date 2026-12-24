@@ -193,10 +193,15 @@ Birlamchi manbalar: `npm view vue dist-tags` (`latest` qaysi versiya), github.co
 
 ::: q
 1. TypeScript 7.0 nega Vue loyihalarida darhol to‘liq ishlatilmaydi?
+   = TypeScript 7.0 kompilyatori Go’da qayta yozildi, lekin dasturiy API’si 7.1 ga qoldirilgan. Volar va `vue-tsc` aynan shu API’ga tayanadi, shuning uchun ular hozircha 6.0 da ishlaydi (`@typescript/typescript6`). Amalda: `.ts` fayllar uchun `tsc` 7.0, `.vue` uchun `vue-tsc` 6.0 bilan.
 2. Vite 8 dagi asosiy arxitektura o‘zgarishi nima?
+   = esbuild va Rollup o‘rniga bitta Rust asosidagi bundler — **Rolldown** (yonida Oxc). Ilgari dev va build ikki xil asbobda edi va ba’zan har xil natija berardi; endi bitta yadro — build ancha tez va xatti-harakat bir xil.
 3. Nuxt 3 EOL loyihangiz uchun nimani anglatadi?
+   = 2026-yil 31-iyuldan keyin Nuxt 3 ga xavfsizlik tuzatishlari chiqmaydi (oxirgisi — 3.21.11). Yangi topilgan zaiflik loyihangizda ochiq qoladi, shuning uchun Nuxt 4 ga o‘tish — majburiy ish, xohish emas. Asosiy o‘zgarishlar: `app/` papkasi va `useFetch` dagi `shallowRef` hamda `undefined` standart qiymatlari.
 4. 2025–2026-yillardagi supply chain hujumlaridan keyin npm va pnpm qanday standart sozlamalarni o‘zgartirdi?
+   = npm 12 da bog‘liqliklarning install skriptlari, git va URL bog‘liqliklari standart holatda o‘chiq; faqat aniq ruxsat berilgan paketlar istisno. pnpm’da skriptlar `allowBuilds` ro‘yxati bilan ochiladi, `minimumReleaseAge` esa standart 1440 daqiqa: yangi chiqqan versiya bir kun kutadi.
 5. Versiya haqidagi da’voni qaysi birlamchi manbalar orqali tekshirasiz?
+   = Rasmiy bloglar (blog.vuejs.org, nuxt.com/blog, vite.dev/blog, TypeScript blogi), GitHub’dagi **Releases** va **Security advisories** hamda npm sahifasi yoki `npm view <paket> time`. Maqola yoki AI javobi — faqat yo‘llanma: sanani va o‘zgarishni changelog’dan tasdiqlang.
 :::
 
 ::: src

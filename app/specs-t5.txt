@@ -152,7 +152,7 @@ async function runAgent(task, { maxTurns = 10 } = {}) {
   const read = new Set(), log = []
   // TODO: sikl — model chaqiruvi, assistant xabarini tarixga qo‘shish, tool_use → tool_result,
   //       stop_reason !== 'tool_use' yoki maxTurns — tugatish
-  const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2048, system: SYSTEM, tools: TOOLS, messages })
+  const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2048, system: SYSTEM, tools: TOOLS, messages })
   return { text: '', turns: 1, log }
 }
 
@@ -217,7 +217,7 @@ async function runAgent(task, { maxTurns = 10 } = {}) {
   const messages = [{ role: 'user', content: task }]
   const read = new Set(), log = []
   for (let turns = 1; ; turns++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2048, system: SYSTEM, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2048, system: SYSTEM, tools: TOOLS, messages })
     messages.push({ role: 'assistant', content: msg.content })
     const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     if (msg.stop_reason !== 'tool_use' || turns >= maxTurns) return { text, turns, log }
@@ -1572,7 +1572,7 @@ const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).jo
 
 async function writeAndReview(task, { maxRounds = 2 } = {}) {
   // TODO: yozuvchi sikli; reviewer — har safar yangi kontekst, JSON kamchiliklar
-  const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: WRITER_SYSTEM, messages: [{ role: 'user', content: task }] })
+  const w = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2000, system: WRITER_SYSTEM, messages: [{ role: 'user', content: task }] })
   return { code: textOf(w), rounds: 1, findings: [] }
 }
 
@@ -1602,7 +1602,7 @@ test('yozuvchi tarixi va kamchiliklar formati', async () => {
   await writeAndReview('Rate limiter middleware’ini yoz')
   const wr = llm.requests.filter(q => q.system === WRITER_SYSTEM)
   expect(wr.length).toBe(2)
-  expect(wr[0].model).toBe('claude-sonnet-5-5')
+  expect(wr[0].model).toBe('claude-sonnet-5-6')
   expect(wr[1].messages.length).toBe(3)
   expect(wr[1].messages[1].role).toBe('assistant')
   expect(wr[1].messages[2]).toEqual({ role: 'user', content: 'Kamchiliklar:\n- 429 javobida Retry-After sarlavhasi yo‘q' })
@@ -1619,7 +1619,7 @@ const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).jo
 async function writeAndReview(task, { maxRounds = 2 } = {}) {
   const writer = [{ role: 'user', content: task }]
   for (let rounds = 1; ; rounds++) {
-    const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: WRITER_SYSTEM, messages: writer })
+    const w = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2000, system: WRITER_SYSTEM, messages: writer })
     const code = textOf(w)
     writer.push({ role: 'assistant', content: w.content })
     const r = await client.messages.create({
@@ -3241,7 +3241,7 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_args: "--max-turns 15 --model claude-sonnet-5-5"
+          claude_args: "--max-turns 15 --model claude-sonnet-5-6"
 
 === t5:13.2
 mode: code
@@ -3257,13 +3257,13 @@ function parseStream(text) {
 }
 
 const S = [
-  { type: 'system', subtype: 'init', session_id: 's1', model: 'claude-sonnet-5-5', mcp_servers: [] },
+  { type: 'system', subtype: 'init', session_id: 's1', model: 'claude-sonnet-5-6', mcp_servers: [] },
   { type: 'result', subtype: 'success', result: 'Tayyor', total_cost_usd: 0.1, num_turns: 2 },
 ].map(x => JSON.stringify(x)).join('\n')
 console.log(parseStream(S))
 --- tests
 const L = [
-  { type: 'system', subtype: 'init', session_id: 's1', model: 'claude-sonnet-5-5', mcp_servers: [{ name: 'github', status: 'connected' }, { name: 'db', status: 'failed' }] },
+  { type: 'system', subtype: 'init', session_id: 's1', model: 'claude-sonnet-5-6', mcp_servers: [{ name: 'github', status: 'connected' }, { name: 'db', status: 'failed' }] },
   { type: 'assistant', parent_tool_use_id: null, message: { content: [{ type: 'text', text: 'Boshlayman' }, { type: 'tool_use', id: 't1', name: 'Read', input: {} }] } },
   { type: 'user', parent_tool_use_id: null, message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'x' }] } },
   { type: 'system', subtype: 'api_retry', attempt: 1, max_retries: 10 },
@@ -3277,7 +3277,7 @@ const L = [
 const NDJ = a => a.map(x => JSON.stringify(x)).join('\n')
 test('to‘liq oqim', () => {
   expect(parseStream(NDJ(L) + '\n\nnot json\n')).toEqual({
-    sessionId: 's1', model: 'claude-sonnet-5-5', failedMcp: ['db'], tools: ['Read', 'Agent', 'Bash'], subagentTools: 2, errors: 2, retries: 1,
+    sessionId: 's1', model: 'claude-sonnet-5-6', failedMcp: ['db'], tools: ['Read', 'Agent', 'Bash'], subagentTools: 2, errors: 2, retries: 1,
     result: { subtype: 'success', text: 'Tayyor', cost: 0.42, turns: 6 }, denials: ['WebFetch'], bad: 1,
   })
 })
@@ -3315,7 +3315,7 @@ function parseStream(text) {
 }
 
 const S = [
-  { type: 'system', subtype: 'init', session_id: 's1', model: 'claude-sonnet-5-5', mcp_servers: [] },
+  { type: 'system', subtype: 'init', session_id: 's1', model: 'claude-sonnet-5-6', mcp_servers: [] },
   { type: 'result', subtype: 'success', result: 'Tayyor', total_cost_usd: 0.1, num_turns: 2 },
 ].map(x => JSON.stringify(x)).join('\n')
 console.log(parseStream(S))
@@ -3642,7 +3642,7 @@ function migrateWorkflow(wf) {
   return JSON.parse(JSON.stringify(wf).replaceAll('@beta', '@v1'))
 }
 
-const WF = { jobs: { claude: { steps: [{ uses: 'actions/checkout@v6' }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'Review', max_turns: 10, model: 'claude-sonnet-5-5' } }] } } }
+const WF = { jobs: { claude: { steps: [{ uses: 'actions/checkout@v6' }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'Review', max_turns: 10, model: 'claude-sonnet-5-6' } }] } } }
 console.log(JSON.stringify(migrateWorkflow(WF), null, 1))
 --- tests
 const WF = {
@@ -3650,7 +3650,7 @@ const WF = {
   jobs: {
     claude: { steps: [
       { uses: 'actions/checkout@v6' },
-      { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'PR’ni review qil', max_turns: 10, model: 'claude-sonnet-5-5', allowed_tools: 'Read,Grep', custom_instructions: 'Qisqa yoz', anthropic_api_key: '${{ secrets.ANTHROPIC_API_KEY }}' } },
+      { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'PR’ni review qil', max_turns: 10, model: 'claude-sonnet-5-6', allowed_tools: 'Read,Grep', custom_instructions: 'Qisqa yoz', anthropic_api_key: '${{ secrets.ANTHROPIC_API_KEY }}' } },
     ] },
     other: { steps: [{ uses: 'anthropics/claude-code-action@v1', with: { prompt: 'x', max_turns: 3 } }] },
   },
@@ -3659,7 +3659,7 @@ test('to‘liq o‘tkazish', () => {
   const r = migrateWorkflow(WF)
   expect(r.jobs.claude.steps[1]).toEqual({
     uses: 'anthropics/claude-code-action@v1',
-    with: { prompt: 'PR’ni review qil', anthropic_api_key: '${{ secrets.ANTHROPIC_API_KEY }}', claude_args: '--model claude-sonnet-5-5 --max-turns 10 --allowedTools "Read,Grep" --append-system-prompt "Qisqa yoz"' },
+    with: { prompt: 'PR’ni review qil', anthropic_api_key: '${{ secrets.ANTHROPIC_API_KEY }}', claude_args: '--model claude-sonnet-5-6 --max-turns 10 --allowedTools "Read,Grep" --append-system-prompt "Qisqa yoz"' },
   })
   expect(r.jobs.claude.steps[0]).toEqual({ uses: 'actions/checkout@v6' })
   expect(r.jobs.other).toEqual(WF.jobs.other)
@@ -3695,7 +3695,7 @@ function migrateWorkflow(wf) {
   return out
 }
 
-const WF = { jobs: { claude: { steps: [{ uses: 'actions/checkout@v6' }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'Review', max_turns: 10, model: 'claude-sonnet-5-5' } }] } } }
+const WF = { jobs: { claude: { steps: [{ uses: 'actions/checkout@v6' }, { uses: 'anthropics/claude-code-action@beta', with: { mode: 'agent', direct_prompt: 'Review', max_turns: 10, model: 'claude-sonnet-5-6' } }] } } }
 console.log(JSON.stringify(migrateWorkflow(WF), null, 1))
 
 === t5:14.3

@@ -998,15 +998,30 @@ Tartib muhim: avval autentifikatsiya, keyin resurs va a’zolik (404 — begona 
 
 ::: q
 1. SSR va hydration qanday ishlaydi; payload nima uchun kerak?
+   = **SSR** — server komponentlarni bajarib tayyor HTML qaytaradi: kontent JavaScript yuklanmasdan ko‘rinadi. **Hydration** — brauzerda o‘sha komponentlar qayta ishga tushib, mavjud DOM’ga hodisalarni ulaydi; ikki tomonda natija farq qilsa, hydration xatosi chiqadi. **Payload** — serverda yuklangan ma’lumotning HTML ichidagi nusxasi: usiz brauzer hamma so‘rovni qayta yuborar edi. [To‘rt usulni solishtiring](#lab-nuxt-render)
 2. `$fetch`, `useFetch` va `useAsyncData` qachon ishlatiladi? `useFetch` ning qaysi opsiyalari eng ko‘p kerak?
+   = `$fetch` — hodisada (tugma, forma) va server kodida. `useFetch` — sahifa ochilishida URL bo‘yicha ma’lumot: serverda yuklab, payload orqali brauzerga uzatadi. `useAsyncData` — shuning umumiy shakli: istalgan async funksiya yoki bir nechta so‘rov. Eng ko‘p kerak bo‘ladigan opsiyalar: `query` (ref’ning o‘zi bilan, `.value` siz), `key`, `lazy`, `default`, `pick` yoki `transform`, `immediate`, `server`.
 3. `navigateTo` ni middleware’da ishlatganda nimaga e’tibor berish kerak?
+   = Uni **`return`** qilish shart: `return navigateTo('/login')` — aks holda middleware davom etib, sahifa baribir ochiladi. Aylanib qolmaslik uchun `/login` ning o‘zini istisno qiling. Tashqi manzil uchun `{ external: true }` kerak; foydalanuvchidan kelgan `redirect` parametrini esa faqat o‘z yo‘llaringizga cheklang, aks holda open redirect bo‘ladi.
 4. `routeRules` bilan qaysi sahifalarni keshlash mumkin va qaysilarini mumkin emas?
+   = Mumkin: hamma uchun **bir xil** sahifalar — landing (`prerender`), blog va katalog (`swr`, `isr`). Mumkin emas: shaxsiy ma’lumotli sahifalar — kabinet, savat, `/app/**`: bir foydalanuvchining tayyor HTML’i keshga tushib, boshqasiga beriladi. Ularga keshsiz SSR yoki `ssr: false`.
 5. Cross-request state pollution qanday paydo bo‘ladi va `useState` uni qanday hal qiladi?
+   = Modul darajasida `const user = ref(null)` yozilsa, u serverda **bitta** bo‘ladi: Node jarayoni hamma so‘rovga shu bitta moduldan xizmat qiladi va Alining ma’lumoti Valining sahifasiga tushadi. `useState('user', () => null)` holatni har so‘rovning o‘z kontekstida saqlaydi va payload orqali brauzerga uzatadi; Pinia ham shunday ishlaydi.
 6. `useCookie` va `localStorage` SSR nuqtai nazaridan qanday farq qiladi?
+   = Cookie har so‘rov bilan serverga boradi, shuning uchun `useCookie` qiymati SSR paytida ham ma’lum — mavzu yoki til miltillamaydi. `localStorage` serverda yo‘q: natijada hydration farqi yoki miltillash. Lekin cookie kichik (4 KB atrofida) va har so‘rovga yuk qo‘shadi; `HttpOnly` sessiya cookie’sini esa brauzer kodi `useCookie` bilan ham o‘qiy olmaydi.
 7. Server handler’da qaysi to‘rt qadam har doim bo‘lishi kerak?
+   = 1. **Kim?** — sessiya: `requireUserSession` (yo‘q bo‘lsa 401).
+   2. **Kiruvchi ma’lumot** — sxema bilan tekshirish: `getValidatedQuery` / `readValidatedBody` (400).
+   3. **Ruxsat bormi?** — shu foydalanuvchi aynan shu resursga kira oladimi (403).
+   4. **Javob** — faqat kerakli maydonlar.
+
+   `server/api` dagi har fayl internetdan to‘g‘ridan-to‘g‘ri chaqiriladi, “uni faqat bizning sahifa chaqiradi” degan himoya yo‘q.
 8. `runtimeConfig` va `runtimeConfig.public` farqi nima?
+   = `runtimeConfig` dagi qiymat faqat serverda ko‘rinadi: baza paroli, API kaliti; muhitda `NUXT_…` o‘zgaruvchisi bilan beriladi. `runtimeConfig.public` brauzerga ham yuboriladi va uni har kim o‘qiy oladi: API manzili, analytics ID. Sirni `public` ga qo‘yish — uni e’lon qilish bilan barobar.
 9. Nega route middleware API’ni himoya qilmaydi?
+   = Route middleware sahifalar orasidagi navigatsiyada ishlaydi. `/api/*` ga `curl` yoki `fetch` bilan to‘g‘ridan-to‘g‘ri murojaat qilinganda u umuman ishga tushmaydi. Ruxsat har server handler’ning o‘zida tekshiriladi, middleware esa faqat qulay yo‘naltirish.
 10. BFF patterni qanday muammolarni hal qiladi?
+   = Token brauzerga chiqmaydi: sessiya `HttpOnly` cookie’da, backend tokenini Nuxt server o‘zi qo‘shadi. Brauzer bitta domen bilan gaplashgani uchun CORS kerak emas. Bir nechta backend so‘rovini bitta javobga yig‘ish va faqat kerakli maydonlarni qoldirish mumkin. Narxi — yana bitta server qatlami va biroz kechikish.
 :::
 
 ::: src

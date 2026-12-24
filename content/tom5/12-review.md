@@ -7,7 +7,7 @@ zone: navy
 zonename: Sifat va avtomatlashtirish
 roadmap: 28-hafta
 time: 4–5 soat
-versions: Claude Code 2.1.336 · /code-review · /security-review · /verify · Code Review (GitHub)
+versions: Claude Code 2.1.358 · /code-review · /security-review · /verify · Code Review (GitHub)
 lead: Agent bir soatda yozgan kodni o‘qish ko‘pincha uni yozishdan qiyinroq — u ishonarli ko‘rinadi, testlari “o‘tadi” va PR tavsifi “hammasi tayyor” deydi. Lekin merge tugmasini **siz** bosasiz va production’da yiqilsa javobgar ham siz. Bu bobda AI kodidagi tipik xatolar, agentga o‘zini tekshirish imkonini berish, testni oldin yozish (TDD) va testlarni qulflash, `/code-review` va boshqa avtomatik review’lar, GitHub’dagi Code Review xizmati va odam review’ining cheklisti.
 ---
 
@@ -362,13 +362,29 @@ Tirik qolgan mutant — testlar sezmaydigan xatti-harakat o‘zgarishi. `isAdult
 
 ::: q
 1. Nega AI yozgan kod alohida review strategiyasini talab qiladi?
+   = Kod ravon, testlar yashil, izohlar ishonchli — odam xatosining odatdagi belgilari (shoshilinch nom, chala joy) yo‘q, xato esa **mazmunda**: noto‘g‘ri tushunilgan talab, unutilgan chegaraviy holat. Hajm ham katta: agent bir soatda siz bir kunda o‘qiy olmaydigancha yozadi. Uni “hamkasb kodi” emas, “o‘zim yozgan, lekin eslamaydigan kod” deb o‘qing.
 2. AI kodidagi beshta tipik xatoni ayting va har birini qanday ushlaysiz.
+   = - Mavjud bo‘lmagan API yoki paket — typecheck, `npm view`.
+   - Eskirgan sintaksis — versiya `CLAUDE.md` da, lint.
+   - Faqat “baxtli yo‘l” — chegaraviy testlar: bo‘sh, takror, parallel.
+   - Ruxsat tekshiruvi yo‘q — `/security-review`, avtorizatsiya matritsasi.
+   - Testni moslab tuzatish yoki talabdan oshiqcha refaktor — diff’dagi test fayllari va doirani ko‘rish.
 3. Slopsquatting nima va undan qanday himoyalanasiz?
+   = Model mavjud bo‘lmagan, lekin ishonarli paket nomini yozadi, hujumchi esa aynan shu nomni oldindan ro‘yxatdan o‘tkazib, zararli kod qo‘yadi — `npm install` yetarli. Himoya: har **yangi** bog‘liqlikni qo‘lda ko‘rish (yoshi, yuklashlar, repo), install skriptlarini o‘chirish, `minimumReleaseAge`, agentga paket qo‘shishdan oldin so‘rashni buyurish (`ask: Bash(pnpm add *)`).
 4. Agentga “tekshiruv berish”ning qanday usullari bor va ular qanchalik qat’iy?
+   = Yumshoqdan qattiqqa: promptda “testni o‘tkaz va chiqishini ko‘rsat” → `/goal` (alohida model shartni tekshiradi) → `Stop` hook (o‘tmasa tugata olmaydi) → CI va branch himoyasi (hech kim chetlab o‘tolmaydi). Birinchisi — iltimos, oxirgi ikkitasi — majburiyat. Qanchalik muhim bo‘lsa, shuncha pastroq qatlamga qo‘ying.
 5. Agent bilan TDD qadamlari qanday va nega testlarni qulflash kerak?
+   = Testlarni avval yozish (talabdan) → **yiqilishini** ko‘rish → commit → agentga “testlarga tegma, o‘tguncha kodni yoz” → refaktor → review. Qulflanmasa agent eng oson yo‘lni tanlashi mumkin: kodni emas, testni o‘zgartirish. Qulflash: `deny: Edit(tests/**)` yoki `PreToolUse` hook’i, keyin `git diff tests/` bo‘shligini tekshirish.
 6. `/code-review`, `/simplify`, `/security-review` va `/verify` farqi nima?
+   = `/code-review` — xato qidiradi (yangi kontekstda), o‘zgartirmaydi. `/security-review` — shu diff’ni faqat xavfsizlik ko‘zi bilan. `/simplify` — xato qidirmaydi, takrorlanish va ortiqcha murakkablikni **tuzatib** qo‘yadi. `/verify` — ilovani haqiqatan ishga tushirib, o‘zgarish ishlayotganini ko‘radi. Odatdagi tartib: verify → code-review → simplify.
 7. GitHub’dagi Code Review xizmati qanday ishlaydi va nega `REVIEW.md` asosiy branch’dan o‘qiladi?
+   = GitHub App PR ochilganda bir nechta agent bilan diff’ni tekshiradi, topilmalarni qayta tekshirib, takrorlarini olib tashlab, qatorlarga izoh yozadi; o‘zi tasdiqlamaydi va merge’ni to‘xtatmaydi. `REVIEW.md` asosiy branch’dan o‘qiladi, aks holda PR muallifi (yoki zararli PR) shu PR’ning o‘zida qoidani o‘zgartirib, “bularni tekshirma” deb yozib qo‘yardi.
 8. Odam review’i cheklistidagi eng muhim uch band qaysi va nega?
+   = 1. **Talabga mosmi** — SPEC bilan solishtirish: testlar yashil, lekin noto‘g‘ri narsa qurilgan bo‘lishi mumkin.
+   2. **Ruxsat va ma’lumot** — kim, kimning ma’lumotiga: bu xato jim, zarari esa eng katta.
+   3. **Test fayllari va yangi bog‘liqliklar** — o‘zgarganmi va nega.
+
+   Uslubni esa linterga qoldiring: odam vaqti qaytarib bo‘lmaydigan qarorlarga.
 :::
 
 ::: src

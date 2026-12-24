@@ -70,6 +70,14 @@ const PASS = 'qovun anor uzum shaftoli'
     await A.fill('.exv-d .ed-ta', solution(EX) + '\n// 1-qurilmadan')
     await A.waitForTimeout(2500)
 
+    // nazorat savoliga javobni ochib baholaydi — karta takrorlash jadvaliga tushadi
+    await A.goto(BASE + '#bob-2-nazorat')
+    await A.waitForSelector('.qb .qb-q', { timeout: 15000 })
+    await A.locator('.qb .qb-q').first().click()
+    await A.locator('.qb .grd-b').last().click()
+    await A.waitForSelector('.qb .qb-ok')
+    await A.waitForTimeout(3500)
+
     // 2-qurilma: boshqa brauzer konteksti, kirish
     const B = await open()
     await B.goto(BASE)
@@ -87,6 +95,18 @@ const PASS = 'qovun anor uzum shaftoli'
     await B.waitForSelector('.exv-d .ed-ta')
     await B.waitForFunction(() => document.querySelector('.exv-d .ed-ta').value.includes('1-qurilmadan'), null, { timeout: 10000 })
     step('qoralama 2-qurilmaga keldi')
+
+    await B.goto(BASE + '#takror')
+    await B.waitForSelector('.rev-fc', { timeout: 10000 })
+    assert.match(await B.textContent('.rev-fc .card-m'), /^1 ta savol/)
+    step('takrorlash kartasi 2-qurilmaga keldi')
+
+    // laboratoriya: simulyatsiya ochiladi va qadamlaydi
+    await B.goto(BASE + '#lab-cors')
+    await B.waitForSelector('.sim-next', { timeout: 15000 })
+    await B.click('.sim-next')
+    await B.waitForSelector('.sim-ctl .ib:not([disabled])')
+    step('laboratoriya simulyatsiyasi ishlaydi')
 
     await B.goto(BASE + '#reyting')
     await B.waitForSelector('.lb-list', { timeout: 10000 })

@@ -575,12 +575,19 @@ Har variant to‘liq klass nomi bilan map’da — Tailwind ularni topadi. `focu
 
 ::: q
 1. `dependencies` va `devDependencies` farqi nima? `--frozen-lockfile` nima uchun kerak?
+   = `dependencies` — ishlash paytida kerak paketlar, `devDependencies` — faqat ishlab chiqish va build uchun (Vitest, ESLint, tiplar). Farq Docker’da seziladi: `pnpm install --prod` ikkinchisini o‘rnatmaydi. `--frozen-lockfile` lockfile’ni o‘zgartirmaydi, u `package.json` ga mos kelmasa — **to‘xtaydi**. Shunday qilib CI’da aynan siz tekshirgan versiyalar o‘rnatiladi.
 2. `^`, `~` va aniq versiya qanday farq qiladi; haqiqiy o‘rnatiladigan versiyani nima belgilaydi?
+   = `^1.4.2` — 2.0.0 gacha (minor va patch), `~1.4.2` — 1.5.0 gacha (faqat patch), `1.4.2` — aynan shu versiya. `0.x` da `^0.4.2` faqat 0.4.x ichida qoladi. Bular ruxsat etilgan **oraliq**, xolos; haqiqatda o‘rnatiladigan versiyani **lockfile** belgilaydi.
 3. Vite dev serveri va production build qanday farq qiladi?
+   = Dev’da Vite modulni brauzer so‘raganda o‘girib beradi: butun loyihani yig‘ib chiqmaydi, shuning uchun bir zumda ishga tushadi va HMR faqat o‘zgargan modulni almashtiradi. Build’da hammasi birlashtiriladi (Vite 8 da Rolldown bilan): tree-shaking, minifikatsiya, bo‘laklarga ajratish, hash’li nomlar. Ba’zi xatolar faqat build’da chiqadi — `pnpm build && pnpm preview` bilan ham tekshiring.
 4. `VITE_` prefiksli o‘zgaruvchi qayerga tushadi?
+   = Build paytida kodga matn bo‘lib qo‘yiladi, ya’ni brauzerga tushadi va uni har kim ko‘radi. Shuning uchun faqat ochiq qiymatlar: API manzili, analytics ID. Sir uchun prefiks emas, server kerak. Qiymat build’da muhrlanadi — tayyor bundle’dan keyin `.env` ni o‘zgartirish ta’sir qilmaydi.
 5. Flexbox va Grid qachon ishlatiladi? Container query media query’dan nimasi bilan farq qiladi?
+   = Flexbox — bitta o‘q bo‘ylab: tugmalar qatori, header, markazlash; o‘lchamni kontent belgilaydi. Grid — ikki o‘q: sahifa skeleti, kartalar to‘ri; o‘lchamni to‘r belgilaydi. Media query **oyna** kengligiga, container query esa komponent turgan **idish** kengligiga qaraydi: bitta karta keng ustunda gorizontal, tor panelda vertikal bo‘ladi.
 6. Tailwind’da mobile-first variantlar qanday ishlaydi? Nega dinamik klass nomlari ishlamaydi?
+   = Prefikssiz klass — hamma o‘lcham uchun, `md:` — 768px **va undan keng**: `grid-cols-1 md:grid-cols-3` telefondan boshlab kengayadi. Tailwind kodni bajarmaydi, fayllar matnidan to‘liq klass nomlarini qidiradi: `` `bg-${color}-500` `` da bunday nom yo‘q, shuning uchun CSS yaratilmaydi. Yechim — to‘liq nomli jadval: `{ red: 'bg-red-500', green: 'bg-green-500' }`.
 7. Install skriptlarni o‘chirish va `minimumReleaseAge` qaysi hujumlarga qarshi?
+   = Install skriptlarni o‘chirish paket o‘rnatilishi bilanoq token va kalitlarni o‘g‘irlaydigan `postinstall` ga qarshi: Shai-Hulud kabi worm’lar shunday tarqalgan. `minimumReleaseAge` buzilgan akkauntdan chiqarilgan **yangi** zararli versiyaga qarshi: ular odatda bir necha soatda aniqlanib o‘chiriladi, siz esa shu vaqt ichida ularni olmaysiz. Shoshilinch xavfsizlik yangilanishi uchun istisno qo‘shiladi.
 :::
 
 ::: src

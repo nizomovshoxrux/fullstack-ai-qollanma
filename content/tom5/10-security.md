@@ -7,7 +7,7 @@ zone: coral
 zonename: Xavfsizlik va jamoa
 roadmap: 28-hafta
 time: 5–6 soat
-versions: Claude Code 2.1.336 · permissions · sandbox (Seatbelt / bubblewrap) · managed settings
+versions: Claude Code 2.1.358 · permissions · sandbox (Seatbelt / bubblewrap) · managed settings
 lead: Kod agenti — sizning nomingizdan buyruq ishlatadigan, fayl yozadigan va tarmoqqa chiqadigan dastur. U adashishi mumkin (noto‘g‘ri papkani o‘chiradi), uni aldashlari mumkin (issue matnidagi yashirin ko‘rsatma), u ishga tushiradigan kod esa begona bo‘lishi mumkin (repo hook’i, plugin, MCP server). Bu bobda xavfsizlikni **qatlamlar** bilan quramiz: ruxsat qoidalari va ularning aniq sintaksisi, sozlamalar ustuvorligi, OS darajasidagi sandbox, prompt injection va “halokatli uchlik”, begona repo va tashkilot siyosati. Maqsad — agentni qo‘rqib emas, **chegaralarni bilib** ishlatish.
 ---
 
@@ -87,6 +87,7 @@ Har qoida — `Asbob` yoki `Asbob(spetsifikator)`. Baholash tartibi qat’iy: **
 | `WebFetch(domain:example.com)` | Faqat `example.com` (subdomen emas) |
 | `mcp__github__*` yoki `mcp__github` | `github` serverining hamma asboblari |
 | `mcp__github__create_issue` | Bitta MCP asbob |
+| `mcp__github__create_pull_request(repo:acme-private*)` | MCP asbobining bitta parametri — faqat `deny`/`ask` da (v2.1.352+) |
 | `Agent(Explore)` | `Explore` subagentini ishga tushirish |
 | `Agent(model:opus)` | Opus so‘ragan subagent chaqiruvlari (faqat `deny`/`ask`) |
 | `"mcp__*"`, `"*"` | Asbob nomi glob’i — faqat `deny`/`ask` da |
@@ -116,7 +117,7 @@ Uch qoida: `*` o‘z o‘rnidagi istalgan matn; oxirgi ` *` (yagona wildcard bo�
 
 **Murakkab buyruqlar.** Claude Code shell operatorlarini tushunadi: `&&`, `||`, `;`, `|`, `|&`, `&` va yangi qator bo‘yicha buyruqni qismlarga ajratadi. So‘ramay o‘tishi uchun **har bir qism** ruxsat etilgan (`allow` ga mos yoki faqat o‘qish) bo‘lishi kerak — `Bash(safe *)` `safe && rm -rf x` ni ochmaydi. `deny`/`ask` esa **biror** qismga (subshell, `$( … )`, `for` tanasi ichidagiga ham) mos kelsa ishlaydi. “Ha, boshqa so‘rama” murakkab buyruq uchun har qism uchun alohida qoida saqlaydi (ko‘pi bilan 5 ta).
 
-**O‘ramlar.** Moslashtirishdan oldin olib tashlanadi: `timeout`, `time`, `nice`, `nohup`, `stdbuf`, `command`, `builtin`, `noglob` va flag’siz `xargs` — `Bash(npm test *)` `timeout 30 npm test` ga ham mos. Boshdagi `X=y` o‘zgaruvchi: `allow` uchun faqat ma’lum xavfsizlari (`NODE_ENV=test npm test`), `deny`/`ask` uchun **istalgani** olib tashlanadi — `Bash(rm *)` `FOO=bar rm -rf tmp/` ni ham ushlaydi. `watch`, `setsid`, `flock` kabi exec-o‘ramlar va `find -exec/-delete` prefiks qoidasi bilan **hech qachon** avtomatik o‘tmaydi.
+**O‘ramlar.** Moslashtirishdan oldin olib tashlanadi: `timeout`, `time`, `nice`, `nohup`, `stdbuf`, `command`, `builtin`, `noglob` va flag’siz `xargs` — `Bash(npm test *)` `timeout 30 npm test` ga ham mos. Boshdagi `X=y` o‘zgaruvchi: `allow` uchun faqat ma’lum xavfsizlari (`NODE_ENV=test npm test`), `deny`/`ask` uchun **istalgani** olib tashlanadi — `Bash(rm *)` `FOO=bar rm -rf tmp/` ni ham ushlaydi. v2.1.347 dan beri `Bash(rm *)` va `Bash(sed *)` kabi xavfli buyruqlarga berilgan `allow` `xargs` orqali ishga tushganda o‘tmaydi — so‘raladi (`claude -p` da rad etiladi). `watch`, `setsid`, `flock` kabi exec-o‘ramlar va `find -exec/-delete` prefiks qoidasi bilan **hech qachon** avtomatik o‘tmaydi.
 
 **Faqat o‘qish buyruqlari.** `ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd` va git’ning o‘qish shakllari har rejimda so‘ramay o‘tadi; ro‘yxat sozlanmaydi — so‘ratish kerak bo‘lsa `ask` qo‘shing. Istisnolar: yozish flag’li buyruqda qo‘shtirnoqsiz glob (`find *`), `cd` + `git` (boshqa papkaning git hook’lari), 10 000 belgidan uzun yoki tahlil qilinmaydigan buyruq — so‘raladi. Yo‘naltirish (`> out.txt`, `tee`) nishoni `Edit` qoidalari bo‘yicha tekshiriladi.
 
@@ -515,13 +516,21 @@ Asosiy xulosa: model “aldanmasin” deb umid qilish o‘rniga, aldansa ham **z
 
 ::: q
 1. “Halokatli uchlik” nima va uni qanday buzasiz?
+   = Bir sessiyada uch narsa uchrashsa: **maxfiy ma’lumotga** kirish, **ishonchsiz kontent** o‘qish va **tashqariga yuborish** imkoniyati. Shunda begona issue’dagi bitta yashirin gap sirlaringizni olib chiqib ketadi. Bittasini olib tashlash kifoya: tarmoqni sandbox bilan yopish, sirlarni ko‘rinmas qilish yoki begona kontentni alohida, huquqsiz sessiyada o‘qish. [Simulyatsiya](#lab-prompt-injection)
 2. Sozlamalar darajalari qaysi tartibda ustun turadi va ruxsat ro‘yxatlari qanday birlashadi?
+   = Tashkilot (managed) → buyruq qatori bayroqlari → lokal (`settings.local.json`) → loyiha (`settings.json`) → foydalanuvchi. Oddiy qiymatda (`model`) yuqoridagisi yutadi. Ruxsat ro‘yxatlari esa **qo‘shiladi**: hamma darajadagi `allow`, `ask`, `deny` birlashadi va `deny` → `ask` → `allow` tartibida tekshiriladi — biror joydagi `deny` ni hech kim ocholmaydi.
 3. Nega keng `deny` ichida tor `allow` bilan istisno yaratib bo‘lmaydi?
+   = Qoidalar aniqligi bo‘yicha emas, turi bo‘yicha tekshiriladi: avval hamma `deny`. `deny: Bash(aws *)` mos keldi — tamom, `allow: Bash(aws s3 ls)` gacha yetib bormaydi. Istisno kerak bo‘lsa teskarisini qiling: keng `deny` o‘rniga faqat xavflilarini sanang yoki ularni `ask` ga qo‘ying va kerakligini `allow` ga aniq yozing.
 4. `Bash(git *)` va `Bash(git log *)` farqi nima va nega `*` joyi muhim?
+   = Birinchisi **har qanday** git buyrug‘ini ochadi: `git push --force`, hatto `git -c core.fsmonitor=./skript status` — ya’ni istalgan dasturni ishga tushirish. Ikkinchisi faqat tarixni ko‘rishni. `*` subbuyruqdan **keyin** tursin. `npx *`, `docker exec *`, `sh -c *` ham xuddi shunday: ichidagi istalgan narsani ochadi.
 5. Murakkab buyruq (`a && b`) uchun `allow` va `deny` qanday tekshiriladi?
+   = Buyruq `&&`, `||`, `;`, `|` bo‘yicha qismlarga bo‘linadi. So‘ramay o‘tishi uchun **har bir** qism ruxsatli bo‘lishi kerak — `pnpm test && rm -rf x` ikkinchi qismi uchun so‘raydi. `deny` va `ask` ga esa **bitta** qism mos kelsa yetadi, u `$( … )` yoki tsikl ichida bo‘lsa ham.
 6. `Read(/secrets/**)` user va loyiha sozlamasida nimani bloklaydi?
+   = Bitta `/` fayl tizimi ildizi emas, **sozlama faylining joyi**: loyiha sozlamasida — loyihangizdagi `secrets/`, user sozlamasida esa — `~/.claude/secrets/`, ya’ni kutganingiz emas. Absolyut yo‘l — `//etc/**`, uy papkasi — `~/.ssh/**`. Hamma loyihalardagi sirlar uchun `Read(**/.env)` yoki `~/` bilan yozing.
 7. Sandbox nimani himoya qiladi, nimani qilmaydi va uning asosiy cheklovlari qaysilar?
+   = Bash buyruqlari va ularning bola jarayonlari **qayerga yozishi** va **qaysi domenlarga ulanishini** OS darajasida cheklaydi — buyruq qanday yozilganidan qat’i nazar. Himoya qilmaydi: o‘qish standart holatda keng ochiq (sirlarni alohida yoping), fayl asboblari va MCP uning tashqarisida, ruxsat etilgan domen orqali baribir ma’lumot chiqishi mumkin. Standart o‘chiq, Windows’da hozircha yo‘q.
 8. Begona repo’da `claude -p` ishga tushirishdan oldin qanday choralar ko‘rasiz?
+   = `-p` da ishonch oynasi yo‘q: repo’dagi hook va MCP serverlar darhol ishga tushadi. Shuning uchun: `--bare` yoki `--setting-sources user`; `--permission-mode dontAsk` va faqat o‘qish asboblari; konteyner yoki VM ichida, sirlarsiz va cheklangan tarmoq bilan. Undan oldin `.claude/`, `.mcp.json` va `package.json` skriptlarini o‘qib chiqing.
 :::
 
 ::: src

@@ -524,14 +524,26 @@ Uzoq muddat: `idle_in_transaction_session_timeout = '60s'` (rol yoki baza daraja
 
 ::: q
 1. ACID ning har bir harfi PostgreSQL’da qanday ta’minlanadi?
+   = **A** — atomarlik: `COMMIT` bo‘lmagan o‘zgarish hech kimga ko‘rinmaydi, xatoda hammasi bekor. **C** — izchillik: cheklovlar buzilsa tranzaksiya o‘tmaydi. **I** — izolyatsiya: MVCC va qulflar. **D** — mustahkamlik: `COMMIT` javobi o‘zgarish WAL jurnali diskka yozilgandan keyin keladi, elektr o‘chsa ham tiklanadi.
 2. Node.js’da tranzaksiya nega `pool.connect()` bilan yoziladi; `release()` qayerda bo‘ladi?
+   = `BEGIN`, so‘rovlar va `COMMIT` **bitta ulanishda** bo‘lishi shart. `pool.query()` har safar bo‘sh ulanishni oladi — `BEGIN` birida, `UPDATE` boshqasida bajarilib ketadi. `pool.connect()` ulanishni o‘zingizga ajratadi. `release()` — `finally` da: aks holda xatoda ulanish qaytmaydi va havza tugab, ilova osilib qoladi.
 3. MVCC qanday ishlaydi; VACUUM nima uchun kerak va uzoq tranzaksiya unga qanday xalal beradi?
+   = `UPDATE` eski qatorni o‘chirmaydi — yangi **versiya** yozadi; har tranzaksiya o‘z suratiga mos versiyani ko‘radi, shuning uchun o‘qish yozishni, yozish o‘qishni to‘smaydi. Hech kimga kerak bo‘lmay qolgan eski versiyalarni VACUUM tozalaydi. Uzoq ochiq tranzaksiya “men hali eski holatni ko‘rayapman” degani: VACUUM tozalay olmaydi, jadval va indeks shishadi.
 4. Uch izolyatsiya darajasi va har birida qanday anomaliyalar mumkin? `40001` bilan nima qilinadi?
+   = **Read Committed** (standart) — har buyruq yangi surat: takrorlanmaydigan o‘qish va yo‘qolgan yangilanish mumkin. **Repeatable Read** — butun tranzaksiya bitta suratda; write skew mumkin. **Serializable** — go‘yo ketma-ket bajarilgandek. Oxirgi ikkitasida to‘qnashuv `40001` beradi: tranzaksiyani **boshidan**, kichik kechikish bilan qayta bajarasiz. [To‘rt ssenariy](#lab-izolyatsiya)
 5. Read-modify-write poyga holatining to‘rt yechimi va har biri qachon?
+   = 1. **Atomar `UPDATE`** — `SET stock = stock - 1 WHERE stock > 0`: birinchi tanlov, hisoblagichlar uchun.
+   2. **Cheklov** — `CHECK (stock >= 0)`, `UNIQUE`: baza kafolati.
+   3. **Pessimistik** — `SELECT … FOR UPDATE`: mantiq murakkab, to‘qnashuv tez-tez.
+   4. **Optimistik** — `version` ustuni: foydalanuvchi formasi, to‘qnashuv kam; 0 qator — `409`.
 6. `FOR UPDATE SKIP LOCKED` qanday ishlaydi va nima uchun navbatga mos?
+   = `FOR UPDATE` tanlangan qatorni qulflaydi, `SKIP LOCKED` esa boshqa worker qulflaganlarini **kutmasdan** o‘tkazib yuboradi. Natijada 5 ta worker bir vaqtda so‘rasa, har biri boshqa vazifani oladi, hech kim kutmaydi va bitta ish ikki marta bajarilmaydi. Worker yiqilsa tranzaksiya bekor bo‘lib, qator yana bo‘shaydi.
 7. Deadlock qanday paydo bo‘ladi va oldini qanday olasiz?
+   = A 1-qatorni qulflab 2-sini kutadi, B 2-qatorni qulflab 1-sini kutadi — ikkalasi abadiy kutadi. PostgreSQL buni taxminan 1 soniyada sezib, bittasini `40P01` bilan bekor qiladi. Oldini olish: qatorlarni doim **bir xil tartibda** qulflash (masalan, `ORDER BY id`), tranzaksiyani qisqa tutish, `40P01` da qayta urinish.
 8. Tranzaksion outbox qaysi muammoni hal qiladi; nega iste’molchi idempotent bo‘lishi kerak?
+   = “Bazaga yozish” va “hodisa yuborish” ikki xil tizim — orada server yiqilsa bittasi qoladi. Outbox hodisani o‘sha tranzaksiyada jadvalga yozadi, alohida jarayon keyin yetkazadi. U yetkazib, “yuborildi” deb belgilashga ulgurmasdan yiqilsa — qayta yuboradi. Shuning uchun iste’molchi hodisa ID’sini eslab, takrorini o‘tkazib yuborishi shart. [Simulyatsiya](#lab-outbox)
 9. RLS siyosatini havza bilan xavfsiz ishlatish uchun nimalarga e’tibor berasiz?
+   = Tashkilot ID’si `SET LOCAL app.org_id` yoki `set_config(…, true)` bilan **tranzaksiya ichida** beriladi: oddiy `SET` ulanishda qolib, havzadan keyingi foydalanuvchiga o‘tadi. Ilova roli jadval egasi yoki superuser bo‘lmasin (`FORCE ROW LEVEL SECURITY`). O‘zgaruvchi berilmagan bo‘lsa siyosat hech narsa ko‘rsatmasin. Siyosatdagi ustunga indeks kerak.
 :::
 
 ::: src

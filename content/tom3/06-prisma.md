@@ -645,14 +645,34 @@ Uch vaziyat: 1) lokal kompyuterda sxemaga yangi model qo‘shdingiz; 2) GitHub A
 
 ::: q
 1. Xom SQL, query builder va ORM farqi; Prisma qaysi biri va uning modeli qanday?
+   = **Xom SQL** — to‘liq nazorat, tiplar qo‘lda. **Query builder** (Kysely, Drizzle) — SQL’ga yaqin, tipli. **ORM** — obyekt ko‘rinishidagi API, bog‘lanishlar va migratsiyalar. Prisma — ORM: bitta `schema.prisma` fayldan tipli client ham, SQL migratsiyalar ham hosil bo‘ladi, shuning uchun tiplar va baza bir-biridan uzoqlashmaydi.
 2. Prisma 7 da nima o‘zgardi: generator, `prisma.config.ts`, driver adapter, ESM?
+   = - Generator `prisma-client`: kod `node_modules` ga emas, loyihangiz ichiga yaratiladi.
+   - Rust dvigateli yo‘q, client TypeScript’da — bundle kichik, so‘rovlar tez.
+   - Ulanish **driver adapter** orqali (`@prisma/adapter-pg`) — majburiy.
+   - Baza manzili va CLI sozlamalari — `prisma.config.ts` da, sxemada emas; `.env` ni o‘zingiz yuklaysiz.
+   - Paket ESM.
 3. `select`, `include`, `omit` farqi; qaysi biri API uchun xavfsizroq va nega?
+   = `select` — faqat aytilgan maydonlar; `include` — hamma maydon va ustiga bog‘langan yozuvlar; `omit` — hammasi, ko‘rsatilganidan tashqari. API uchun `select` xavfsizroq: jadvalga ertaga `password_hash` yoki ichki maydon qo‘shilsa, u javobga o‘z-o‘zidan chiqmaydi. `omit` esa zaxira himoya — global sozlamada.
 4. Prisma’da keyset sahifalash va optimistic locking qanday yoziladi?
+   = Keyset: `orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 21, cursor: { id }, skip: 1` — 21-qator “yana bormi” degan savolga javob. Optimistic locking: `updateMany({ where: { id, version }, data: { title, version: { increment: 1 } } })` va `count === 0` bo‘lsa — boshqasi oldinroq o‘zgartirgan, `409`.
 5. Interaktiv `$transaction` va batch shakli farqi; callback ichida nimaga e’tibor berasiz?
+   = **Batch** (`$transaction([q1, q2])`) — bir-biriga bog‘liq bo‘lmagan, oldindan ma’lum so‘rovlar. **Interaktiv** (`$transaction(async tx => …)`) — birinchi natijaga qarab ikkinchisini hal qilish. Ichida faqat `tx` ishlating (`prisma` tranzaksiyadan tashqarida bajaradi), HTTP yoki email yubormang: qulflar ushlab turiladi va 5 soniyalik `timeout` tugaydi.
 6. `$queryRaw` va `$queryRawUnsafe` farqi; TypedSQL nima beradi?
+   = `` $queryRaw`… ${id}` `` — qiymat parametr sifatida ketadi, xavfsiz. `$queryRawUnsafe(matn)` — satrni o‘zingiz yig‘asiz, foydalanuvchi matni qo‘shilsa SQL injection. **TypedSQL** — so‘rov `.sql` faylda, `prisma generate --sql` esa uning parametr va natija tiplarini yaratadi: murakkab SQL ham tipli bo‘ladi.
 7. Client Extensions bilan nimalarni qilasiz va ularning chegarasi qayerda?
+   = So‘rovni ushlab o‘zgartirish (`query`: tenant filtri, log), hisoblanadigan maydon (`result`), modelga o‘z metodlaringiz (`model`), client metodlari (`client`). Chegarasi: `$extends` **yangi** client qaytaradi — eskisini ishlatgan kod filtrsiz qoladi; `$queryRaw` ga filtr qo‘shilmaydi. Shuning uchun tenant himoyasi ostida RLS ham bo‘lsin.
 8. `migrate dev`, `migrate deploy`, `db push` qachon? Prisma sxemasida bo‘lmaydigan narsalar qanday migratsiya qilinadi?
+   = `migrate dev` — lokalda: migratsiya faylini yaratib qo‘llaydi. `migrate deploy` — CI va production’da: faqat tayyor fayllarni ketma-ket bajaradi. `db push` — migratsiyasiz tez prototip; production’da emas. Partial indeks, `CHECK`, trigger, RLS kabi narsalar: `migrate dev --create-only` bilan faylni yaratib, SQL’ni qo‘lda yozasiz.
 9. Expand → contract naqshini ustunni qayta nomlash misolida tushuntiring.
+   = `estimate` → `estimate_hours`:
+
+   1. **Expand** — yangi ustun qo‘shiladi, trigger ikkalasini moslab turadi; eski kod ishlayveradi.
+   2. **Backfill** — eski qatorlar bo‘laklab ko‘chiriladi.
+   3. Yangi kod chiqadi: yangisini o‘qiydi, ikkalasiga yozadi.
+   4. **Contract** — bir necha kundan keyin trigger va eski ustun o‘chiriladi.
+
+   Bitta `RENAME` esa deploy lahzasida eski nusxalarni yiqitadi.
 :::
 
 ::: src

@@ -1190,15 +1190,36 @@ Har biri uchun to‘g‘ri API’ni tanlang: (a) bajarilgan vazifalar foizi; (b)
 
 ::: q
 1. Vue komponent qanday yangilanadi: track, trigger, scheduler va patch’ni tushuntiring.
+   = Render funksiyasi reaktiv qiymatni o‘qiganda Vue “kim o‘qidi”ni yozib qo‘yadi — **track**. Qiymat o‘zgarsa, o‘sha kuzatuvchilarga xabar boradi — **trigger**. Komponent darhol chizilmaydi: **scheduler** uni navbatga bir marta qo‘yadi va hammasini bitta microtask’da bajaradi, shuning uchun uchta o‘zgarish ham bitta render beradi. Keyin yangi VNode eskisi bilan solishtirilib, faqat farq DOM’ga yoziladi — **patch**. [Simulyatsiya](#lab-vue-reaktivlik)
 2. `v-if` va `v-show` farqi nima; qaysi biri qachon?
+   = `v-if` shart bajarilmasa elementni umuman yaratmaydi (komponent yo‘q qilinadi, holati ham yo‘qoladi): boshlang‘ich yuk kam, almashtirish qimmat. `v-show` elementni doim DOM’da saqlab `display: none` qo‘yadi: almashtirish arzon. Tez-tez ochilib-yopiladigan panel — `v-show`; kamdan-kam ko‘rinadigan, og‘ir yoki ruxsatga bog‘liq qism — `v-if`.
 3. Nega `v-for` da indeks emas, `id` key bo‘lishi kerak?
+   = `key` Vue’ga “bu — o‘sha element” deb aytadi. Indeks esa element emas, joy raqami: ro‘yxat boshiga bitta qator qo‘shilsa hamma indeks siljiydi va Vue eski DOM’ni — input matni, fokus, checkbox, ichki holat bilan birga — noto‘g‘ri qatorga qoldiradi. Barqaror `id` da faqat yangi element qo‘shiladi, qolganlari joyidan ko‘chiriladi.
 4. `ref` va `reactive` farqi nima; qachon `shallowRef`?
+   = `ref` — istalgan qiymat, `.value` orqali; butunlay almashtirsa ham ishlaydi. `reactive` — faqat obyekt, massiv, `Map`, `Set`; `.value` siz, lekin destructure qilinsa yoki qayta tayinlansa aloqa uziladi. Shuning uchun standart tanlov — `ref`. `shallowRef` faqat `.value` ning almashishini kuzatadi: minglab qatorli ro‘yxat, grafik yoki xarita obyekti kabi ichini kuzatish shart bo‘lmagan narsalar uchun.
 5. `computed`, `watch` va `watchEffect` — har biri qachon?
+   = - `computed` — boshqa holatdan **qiymat** hisoblash: keshlanadi, yon ta’sirsiz. Filtrlangan ro‘yxat.
+   - `watch` — aniq manba o‘zgarganda **amal** bajarish, eski va yangi qiymat bilan. `projectId` o‘zgarsa — so‘rov.
+   - `watchEffect` — darhol ishga tushadi va ichida o‘qilgan hamma narsani o‘zi kuzatadi. Sarlavhani yoki `localStorage` ni moslab turish.
+
+   Qiymat kerak bo‘lsa, uni `watch` bilan boshqa ref’ga yig‘mang — bu `computed` ning ishi.
 6. Reaktivlik yo‘qoladigan to‘rtta holatni ayting.
+   = 1. `reactive` ni destructure qilish: `const { status } = filters` — `toRefs` yoki `ref` kerak.
+   2. Props’ni oddiy o‘zgaruvchiga olish: `const id = props.id` — bir martalik nusxa; `computed(() => props.id)` yozing.
+   3. `reactive` ni butunlay almashtirish: `filters = reactive({…})` — shablon eskisiga bog‘langan; `Object.assign` yoki `ref`.
+   4. `watchEffect` ichida `await` dan keyin o‘qish: undan keyingi o‘qishlar kuzatilmaydi.
 7. Props, emit, `defineModel`, slot va provide/inject — har biri qaysi muloqot uchun?
+   = - **Props** — ota → bola: ma’lumot.
+   - **Emit** — bola → ota: hodisa.
+   - **`defineModel`** — ikki tomonlama bog‘lash, ya’ni o‘z komponentingizda `v-model`.
+   - **Slot** — ota tayyorlagan **razmetkani** bolaning ichiga qo‘yish.
+   - **Provide/inject** — chuqur daraxtga bir narsani (mavzu, forma konteksti) oraliq komponentlarsiz yetkazish.
 8. `onMounted` va `onUnmounted` da odatda nima qilinadi va nega `onMounted` da ma’lumot yuklash SSR’da muammo?
+   = `onMounted` — DOM kerak bo‘lgan ishlar: fokus, o‘lcham, grafik, `window` listener’lari. `onUnmounted` — ularni tozalash: listener, taymer, ulanish, `AbortController`; aks holda o‘chgan komponent ishlayveradi va xotira sizadi. SSR’da `onMounted` serverda umuman ishlamaydi: HTML ma’lumotsiz ketadi, foydalanuvchi ham, qidiruv tizimi ham bo‘sh sahifani ko‘radi. Nuxt’da buning o‘rniga `useFetch`.
 9. Composable, oddiy funksiya va Pinia store o‘rtasida qanday tanlov qilasiz?
+   = Reaktiv holat yo‘qmi — **oddiy funksiya** (`formatDate`). Reaktiv mantiq kerak, lekin har komponentga o‘z nusxasimi — **composable** (`useDebounce`, `usePagination`). Holat bir nechta sahifaga **umumiy** bo‘lib, DevTools va SSR qo‘llovi kerakmi — **Pinia store** (kirgan foydalanuvchi, tanlangan loyiha). Serverdan kelgan ro‘yxat esa store’ga emas, server holati qatlamiga (`useFetch`, Pinia Colada) tegishli.
 10. Vue qaysi holatlarda XSS’dan himoya qila olmaydi?
+   = `{{ }}` va oddiy atributlar avtomatik escape qilinadi; xavf shu himoya chetlab o‘tilgan joylarda: `v-html` ga foydalanuvchi matni, `:href` yoki `:src` ga `javascript:` protokolli URL, foydalanuvchidan kelgan `:style`, shablonni foydalanuvchi matnidan yig‘ish, elementga `innerHTML` yozish. Himoya — DOMPurify, protokol uchun ruxsat ro‘yxati va ustidan CSP. [XSS simulyatsiyasi](#lab-xss)
 :::
 
 ::: src

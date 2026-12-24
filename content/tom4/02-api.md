@@ -48,7 +48,7 @@ export const anthropicProvider = {
 
 | Parametr | Majburiy | Ma’nosi |
 |---|---|---|
-| `model` | ha | `claude-opus-5-5`, `claude-sonnet-5-5`, … |
+| `model` | ha | `claude-opus-5-6`, `claude-sonnet-5-6`, … |
 | `max_tokens` | ha | Chiqish (thinking + javob) uchun **qat’iy** yuqori chegara; 128 000 gacha |
 | `messages` | ha | Suhbat: `{ role: 'user' \| 'assistant', content }` ro‘yxati |
 | `system` | — | Rol, qoidalar, kontekst — satr yoki `text` bloklari |
@@ -66,7 +66,7 @@ export const anthropicProvider = {
 **Prefill yo‘q.** Ilgari javobni boshlab berish mumkin edi (`messages` oxirida `{ role: 'assistant', content: '{' }`) — modellar shu davomidan yozardi. Claude 4.6 va keyingi modellar buni `400` bilan rad etadi. JSON kerak bo‘lsa — structured output (4-bob), uslub kerak bo‘lsa — system prompt.
 :::
 
-**Suhbat o‘rtasidagi system xabarlar.** Opus 5.5 kabi joriy modellar `messages` ichida `{ role: 'system', content }` ham qabul qiladi: suhbat davomida yo‘riqnomani o‘zgartirish (masalan, “endi faqat ingliz tilida javob ber”) boshidagi `system` ni tahrir qilmasdan — bu prompt keshni va thinking bloklarining amal qilishini saqlaydi.
+**Suhbat o‘rtasidagi system xabarlar.** Joriy modellar (Opus 5.5 dan beri) `messages` ichida `{ role: 'system', content }` ham qabul qiladi: suhbat davomida yo‘riqnomani o‘zgartirish (masalan, “endi faqat ingliz tilida javob ber”) boshidagi `system` ni tahrir qilmasdan — bu prompt keshni va thinking bloklarining amal qilishini saqlaydi.
 
 ## Javob tuzilmasi
 
@@ -75,7 +75,7 @@ export const anthropicProvider = {
   "id": "msg_01XF…",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "content": [
     { "type": "thinking", "thinking": "", "signature": "EqQBCkY…" },   // display: omitted
     { "type": "text", "text": "Ertaga soat 10:00 gacha …" }
@@ -88,7 +88,7 @@ export const anthropicProvider = {
 }
 ```
 
-Javob bloklarini **turi bo‘yicha** o‘qing: `thinking` (yoki `redacted_thinking`) boshida bo‘lishi mumkin, asboblar bilan ishlaganda matn va `tool_use` aralash keladi, Opus 5.5 da asbob chaqiruvlari orasidagi izohlar ham `thinking` bloklarida.
+Javob bloklarini **turi bo‘yicha** o‘qing: `thinking` (yoki `redacted_thinking`) boshida bo‘lishi mumkin, asboblar bilan ishlaganda matn va `tool_use` aralash keladi, joriy modellarda asbob chaqiruvlari orasidagi izohlar ham `thinking` bloklarida.
 
 ```ts
 export function textOf(msg: Anthropic.Message) {
@@ -107,6 +107,7 @@ export function textOf(msg: Anthropic.Message) {
 | `pause_turn` | Server asbobi (masalan, web search) uzoq ishini to‘xtatib turdi | Javobni o‘zgartirmasdan qayta yuborib davom ettiring |
 | `refusal` | Model xavfsizlik sababli rad etdi | `stop_details.category` (`cyber`, `bio`, `general_harms`, …) ni loglang, foydalanuvchiga muloyim xabar; qayta urinish yordam bermaydi |
 | `model_context_window_exceeded` | Kontekst oynasi to‘ldi | Tarixni qisqartiring (8-bob) |
+| `schema_enforcement_failed` | 5.6 modellari: structured output yoki strict asbob natijasi sxemaga mos chiqmadi | JSON’ni ishlatmang; `max_tokens` ni tekshirib, bir marta qayta so‘rang (4-bob) |
 
 ::: api client.messages.create(params, options?) ¦ @anthropic-ai/sdk
 Bitta so‘rov. `options` — so‘rov darajasidagi sozlamalar: `{ timeout, maxRetries, signal, headers }`. Natija — `Message`; `msg._request_id` — xatoni Anthropic qo‘llab-quvvatlash xizmatiga yuborishda kerak bo‘ladigan ID.
@@ -116,7 +117,7 @@ const ac = new AbortController()
 req.on('close', () => ac.abort())                    // foydalanuvchi sahifani yopdi — so‘rovni bekor qilamiz
 
 const msg = await client.messages.create({
-  model: 'claude-sonnet-5-5',
+  model: 'claude-sonnet-5-6',
   max_tokens: 2048,
   system: 'Sen TaskFlow yordamchisisan. Qisqa va aniq javob ber.',
   messages,
@@ -164,7 +165,7 @@ Oqimli so‘rov va yordamchi obyekt: hodisalarni yig‘ib `currentMessage` ni ya
 
 ```ts
 const stream = client.messages.stream({
-  model: 'claude-sonnet-5-5', max_tokens: 4096, system, messages,
+  model: 'claude-sonnet-5-6', max_tokens: 4096, system, messages,
 })
 stream.on('text', delta => res.write(`data: ${JSON.stringify({ delta })}\n\n`))   // SSE brauzerga
 req.on('close', () => stream.abort())
@@ -320,13 +321,13 @@ Har chaqiruvda yoziladigan minimal ma’lumot: **funksiya nomi** (`feature`), fo
 Sandbox’da `import Anthropic from '@anthropic-ai/sdk'` — **o‘quv Claude API**. So‘rovlar API kabi tekshiriladi (noto‘g‘ri tuzilma → `BadRequestError`), javobni mashq sozlamasi beradi: `llm.respond(...)`, `llm.queue(...)`, xatolar — `llm.fail(529, { times: 3 })`. `llm.requests` — yuborilgan so‘rovlar, `llm.calls` — HTTP urinishlar soni. Claude 5 modellarida javob `thinking` bloki bilan boshlanadi — xuddi haqiqiy API’dagidek.
 
 :::: ex oson | Matnni to‘g‘ri olish
-`ask(question)`: `claude-opus-5-5`, `max_tokens: 1024`, bitta `user` xabari. Javobdagi **barcha** `text` bloklarini birlashtirib qaytaring.
+`ask(question)`: `claude-opus-5-6`, `max_tokens: 1024`, bitta `user` xabari. Javobdagi **barcha** `text` bloklarini birlashtirib qaytaring.
 ::: ans
 ```js
 const client = new Anthropic()
 async function ask(question) {
   const msg = await client.messages.create({
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     max_tokens: 1024,
     messages: [{ role: 'user', content: question }],
   })
@@ -338,7 +339,7 @@ async function ask(question) {
 ::::
 
 :::: ex o‘rta | Suhbat sinfi
-`new Chat(system)` va `await chat.send(text)` → javob matni. Tarix `chat.messages` da: har `send` — `user` xabari, so‘rov (`claude-sonnet-5-5`, `max_tokens: 1024`, `system`), keyin assistant javobi **bloklari bilan**.
+`new Chat(system)` va `await chat.send(text)` → javob matni. Tarix `chat.messages` da: har `send` — `user` xabari, so‘rov (`claude-sonnet-5-6`, `max_tokens: 1024`, `system`), keyin assistant javobi **bloklari bilan**.
 ::: ans
 ```js
 class Chat {
@@ -349,7 +350,7 @@ class Chat {
   async send(text) {
     this.messages.push({ role: 'user', content: text })
     const msg = await client.messages.create({
-      model: 'claude-sonnet-5-5', max_tokens: 1024, system: this.system, messages: this.messages,
+      model: 'claude-sonnet-5-6', max_tokens: 1024, system: this.system, messages: this.messages,
     })
     this.messages.push({ role: 'assistant', content: msg.content })
     return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
@@ -382,12 +383,12 @@ async function summarize(text) {
 ::::
 
 :::: ex o‘rta | Oqim
-`streamAnswer(question, onText)`: `client.messages.stream` (`claude-sonnet-5-5`, `max_tokens: 1024`); har matn bo‘lagi kelganda `onText(delta)` chaqirilsin. Natija: `{ text, outputTokens }` — yakuniy xabardan.
+`streamAnswer(question, onText)`: `client.messages.stream` (`claude-sonnet-5-6`, `max_tokens: 1024`); har matn bo‘lagi kelganda `onText(delta)` chaqirilsin. Natija: `{ text, outputTokens }` — yakuniy xabardan.
 ::: ans
 ```js
 async function streamAnswer(question, onText) {
   const stream = client.messages.stream({
-    model: 'claude-sonnet-5-5', max_tokens: 1024,
+    model: 'claude-sonnet-5-6', max_tokens: 1024,
     messages: [{ role: 'user', content: question }],
   })
   stream.on('text', delta => onText(delta))
@@ -400,14 +401,14 @@ async function streamAnswer(question, onText) {
 ::::
 
 :::: ex qiyin | Zaxira model
-`askWithFallback(question)`: avval `claude-sonnet-5-5` (SDK’ning standart qayta urinishlari bilan). Natija `OverloadedError` bo‘lsa — **bir marta** `claude-haiku-5-5` bilan. Boshqa xatolar (400, 429, …) — o‘zgarishsiz qayta tashlansin. Natija: `{ model, text }` (`model` — javob bergan model).
+`askWithFallback(question)`: avval `claude-sonnet-5-6` (SDK’ning standart qayta urinishlari bilan). Natija `OverloadedError` bo‘lsa — **bir marta** `claude-haiku-5-5` bilan. Boshqa xatolar (400, 429, …) — o‘zgarishsiz qayta tashlansin. Natija: `{ model, text }` (`model` — javob bergan model).
 ::: ans
 ```js
 async function askWithFallback(question) {
   const params = { max_tokens: 1024, messages: [{ role: 'user', content: question }] }
   let msg
   try {
-    msg = await client.messages.create({ ...params, model: 'claude-sonnet-5-5' })
+    msg = await client.messages.create({ ...params, model: 'claude-sonnet-5-6' })
   } catch (e) {
     if (!(e instanceof Anthropic.OverloadedError)) throw e
     msg = await client.messages.create({ ...params, model: 'claude-haiku-5-5' })
@@ -448,13 +449,27 @@ Ustunlar: `id`, `created_at`, `user_id`, `org_id`, `feature` (`ticket_triage`, `
 
 ::: q
 1. Nima uchun Claude API’ga brauzerdan to‘g‘ridan-to‘g‘ri murojaat qilinmaydi?
+   = API kalit — hisobingizdan pul sarflash huquqi: brauzerga tushgan kalitni har kim DevTools’da ko‘radi va o‘zi ishlatadi. Backend orqali esa kalit yashirin, foydalanuvchi limiti, xarajat hisobi, log, kirish tekshiruvi va kesh bir joyda bo‘ladi. [So‘rov yo‘lini ko‘ring](#lab-claude-oqim)
 2. `messages` qanday tuziladi; prefill nima va nega endi ishlamaydi?
+   = Navbatma-navbat `user` va `assistant` xabarlari, oxirgisi — `user`; `content` satr yoki bloklar ro‘yxati. **Prefill** — `messages` ni yarim yozilgan `assistant` xabari bilan tugatib, modelni shu joydan davom ettirish usuli edi (`{` bilan JSON majburlash). Joriy modellar buni `400` bilan rad etadi; o‘rniga structured output va system prompt.
 3. Javob bloklarini nega turi bo‘yicha o‘qish kerak?
+   = `content` — ro‘yxat, unda birinchi bo‘lib `thinking` bloki kelishi mumkin, asboblar bilan esa `text` va `tool_use` aralash. `content[0].text` shuning uchun `undefined` beradi yoki izohni javob deb oladi. Kerakli turini tanlang: `content.filter(b => b.type === 'text')`; matn bloki umuman bo‘lmasligi ham mumkin.
 4. Har `stop_reason` qiymatida ilova nima qilishi kerak?
+   = - `end_turn` — tayyor javob.
+   - `max_tokens` — uzilgan: to‘liq deb ko‘rsatmang, JSON’ni parse qilmang.
+   - `tool_use` — asbobni bajarib, `tool_result` yuboring.
+   - `pause_turn` — javobni o‘zgartirmasdan qayta yuborib davom ettiring.
+   - `refusal` — `stop_details` ni loglang, muloyim xabar; shu so‘rovni takrorlash foydasiz.
+   - `model_context_window_exceeded` — tarixni qisqartiring.
+   - `schema_enforcement_failed` (5.6 modellari) — natija sxemaga mos kelmadi, qayta so‘rang.
 5. Suhbat tarixiga assistant javobi qanday qo‘shiladi?
+   = Hamma bloklari bilan, **o‘zgarishsiz**: `history.push({ role: 'assistant', content: msg.content })`. Faqat matnini olsangiz, `thinking` va `tool_use` bloklari yo‘qoladi: asboblar bilan keyingi so‘rov `400` beradi, model esa o‘z fikrlash zanjirini unutadi. Tarix faqat oxiriga qo‘shib boriladi, eskisi tahrirlanmaydi.
 6. Oqim qachon kerak va oqim o‘rtasidagi xato qanday ushlanadi?
+   = Javob uzun yoki foydalanuvchi kutayotgan bo‘lsa — matn bir soniyada paydo bo‘ladi; katta `max_tokens` da esa sinxron so‘rov umuman timeout’ga uchraydi. Oqim boshlangach HTTP status `200` bo‘lib bo‘lgan, xato **hodisa** bo‘lib keladi va SDK uni qayta urinmaydi. `for await` ni `try/catch` ga oling va UI’ga alohida `error` hodisasini yuboring — aks holda “yozilmoqda…” abadiy qoladi.
 7. SDK qaysi xatolarni o‘zi qayta urinadi va qanday kutadi?
+   = 408, 409, 429, 5xx va ulanish xatolari — standart 2 marta. Kutish: `retry-after` sarlavhasi bo‘lsa — shuncha; bo‘lmasa 0,5 s → 1 s → 2 s … va tasodifiy qo‘shimcha. 400, 401, 404 — qayta urinilmaydi, chunki natija o‘zgarmaydi. SDK ustiga yana o‘z tsiklingizni qo‘ymang: urinishlar ko‘payib ketadi.
 8. Rate limit qaysi o‘lchovlarda; prompt kesh limitga qanday ta’sir qiladi?
+   = Model sinfi bo‘yicha uchta: daqiqasiga **so‘rovlar** (RPM), **kirish** (ITPM) va **chiqish** (OTPM) tokenlari; token bucket bilan uzluksiz to‘ladi, shuning uchun qisqa portlash ham `429` berishi mumkin. Keshdan o‘qilgan tokenlar ITPM’ga **kirmaydi** — prompt kesh faqat pulni emas, o‘tkazuvchanlikni ham oshiradi.
 :::
 
 ::: src

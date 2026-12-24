@@ -225,7 +225,7 @@ const client = new Anthropic()
 mode: code
 lang: js
 --- note
-<code>ask(question)</code> → barcha <code>text</code> bloklari birlashtirilgan matn. Model <code>claude-opus-5-5</code>, <code>max_tokens: 1024</code>.
+<code>ask(question)</code> → barcha <code>text</code> bloklari birlashtirilgan matn. Model <code>claude-opus-5-6</code>, <code>max_tokens: 1024</code>.
 --- prelude
 llm.respond('Ertaga soat 10:00 gacha.')
 --- starter
@@ -233,7 +233,7 @@ llm.respond('Ertaga soat 10:00 gacha.')
 
 async function ask(question) {
   const msg = await client.messages.create({
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     max_tokens: 1024,
     messages: [{ role: 'user', content: question }],
   })
@@ -253,7 +253,7 @@ test('bir nechta text bloki birlashtiriladi', async () => {
 test('so‘rov parametrlari', async () => {
   llm.reset().respond('ok')
   await ask('Salom')
-  expect(llm.last.model).toBe('claude-opus-5-5')
+  expect(llm.last.model).toBe('claude-opus-5-6')
   expect(llm.last.max_tokens).toBe(1024)
   expect(llm.last.messages).toEqual([{ role: 'user', content: 'Salom' }])
 })
@@ -262,7 +262,7 @@ test('so‘rov parametrlari', async () => {
 
 async function ask(question) {
   const msg = await client.messages.create({
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     max_tokens: 1024,
     messages: [{ role: 'user', content: question }],
   })
@@ -289,7 +289,7 @@ class Chat {
   async send(text) {
     // TODO: tarix, so‘rov, assistant javobini tarixga qo‘shish
     const msg = await client.messages.create({
-      model: 'claude-sonnet-5-5', max_tokens: 1024,
+      model: 'claude-sonnet-5-6', max_tokens: 1024,
       messages: [{ role: 'user', content: text }],
     })
     return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
@@ -308,7 +308,7 @@ test('har send — tarix bilan so‘rov', async () => {
   expect(await chat.send('Yana')).toBe('Javob #2')
   const r = llm.requests[1]
   expect(r.system).toBe('Sen yordamchisan.')
-  expect(r.model).toBe('claude-sonnet-5-5')
+  expect(r.model).toBe('claude-sonnet-5-6')
   expect(r.messages.map(m => m.role)).toEqual(['user', 'assistant', 'user'])
   expect(r.messages[2].content).toBe('Yana')
 })
@@ -339,7 +339,7 @@ class Chat {
   async send(text) {
     this.messages.push({ role: 'user', content: text })
     const msg = await client.messages.create({
-      model: 'claude-sonnet-5-5', max_tokens: 1024, system: this.system, messages: this.messages,
+      model: 'claude-sonnet-5-6', max_tokens: 1024, system: this.system, messages: this.messages,
     })
     this.messages.push({ role: 'assistant', content: msg.content })
     return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
@@ -428,7 +428,7 @@ llm.respond('Vazifani yaratish uchun yuqoridagi “Yangi vazifa” tugmasini bos
 async function streamAnswer(question, onText) {
   // TODO: client.messages.stream(...)
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024,
+    model: 'claude-sonnet-5-6', max_tokens: 1024,
     messages: [{ role: 'user', content: question }],
   })
   const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
@@ -452,7 +452,7 @@ test('so‘rov oqim sifatida yuborilgan', async () => {
   llm.reset().respond('Salom dunyo, bu oqim.')
   await streamAnswer('y', () => {})
   expect(llm.last.stream).toBe(true)
-  expect(llm.last.model).toBe('claude-sonnet-5-5')
+  expect(llm.last.model).toBe('claude-sonnet-5-6')
 })
 test('outputTokens — yakuniy usage’dan', async () => {
   llm.reset().respond('Qisqa javob matni.')
@@ -464,7 +464,7 @@ test('outputTokens — yakuniy usage’dan', async () => {
 
 async function streamAnswer(question, onText) {
   const stream = client.messages.stream({
-    model: 'claude-sonnet-5-5', max_tokens: 1024,
+    model: 'claude-sonnet-5-6', max_tokens: 1024,
     messages: [{ role: 'user', content: question }],
   })
   stream.on('text', delta => onText(delta))
@@ -491,7 +491,7 @@ llm.respond((req) => req.model + ' javob berdi')
 async function askWithFallback(question) {
   const params = { max_tokens: 1024, messages: [{ role: 'user', content: question }] }
   // TODO: OverloadedError bo‘lsa — claude-haiku-5-5
-  const msg = await client.messages.create({ ...params, model: 'claude-sonnet-5-5' })
+  const msg = await client.messages.create({ ...params, model: 'claude-sonnet-5-6' })
   return { model: msg.model, text: msg.content.filter(b => b.type === 'text').map(b => b.text).join('') }
 }
 
@@ -502,11 +502,11 @@ test('529 uch marta → Haiku javob beradi', async () => {
   llm.reset().fail(529, { times: 3 }).respond(req => req.model + ' ok')
   const r = await askWithFallback('a')
   expect(r).toEqual({ model: 'claude-haiku-5-5', text: 'claude-haiku-5-5 ok' })
-  expect(llm.requests.map(q => q.model)).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'])
+  expect(llm.requests.map(q => q.model)).toEqual(['claude-sonnet-5-6', 'claude-sonnet-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5'])
 })
 test('bir marta 529 → SDK o‘zi qayta urinadi, fallback kerak emas', async () => {
   llm.reset().fail(529, { times: 1 }).respond(req => req.model + ' ok')
-  expect((await askWithFallback('b')).model).toBe('claude-sonnet-5-5')
+  expect((await askWithFallback('b')).model).toBe('claude-sonnet-5-6')
 })
 test('400 → fallback yo‘q, xato qayta tashlanadi', async () => {
   llm.reset().fail(400, { message: 'messages: bad' })
@@ -520,7 +520,7 @@ test('429 → fallback yo‘q', async () => {
   let err
   try { await askWithFallback('d') } catch (e) { err = e }
   expect(err instanceof Anthropic.RateLimitError).toBe(true)
-  expect(llm.requests.every(q => q.model === 'claude-sonnet-5-5')).toBe(true)
+  expect(llm.requests.every(q => q.model === 'claude-sonnet-5-6')).toBe(true)
 })
 --- solution
 @include ai
@@ -529,7 +529,7 @@ async function askWithFallback(question) {
   const params = { max_tokens: 1024, messages: [{ role: 'user', content: question }] }
   let msg
   try {
-    msg = await client.messages.create({ ...params, model: 'claude-sonnet-5-5' })
+    msg = await client.messages.create({ ...params, model: 'claude-sonnet-5-6' })
   } catch (e) {
     if (!(e instanceof Anthropic.OverloadedError)) throw e
     msg = await client.messages.create({ ...params, model: 'claude-haiku-5-5' })
@@ -833,7 +833,7 @@ test('ikki so‘rov: avval Haiku, keyin Sonnet', async () => {
   llm.reset().respond(req => req.model === 'claude-haiku-5-5' ? 'FAKTLAR' : 'QORALAMA')
   const r = await triage(T)
   expect(r).toEqual({ facts: 'FAKTLAR', reply: 'QORALAMA' })
-  expect(llm.requests.map(q => q.model)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5'])
+  expect(llm.requests.map(q => q.model)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-6'])
 })
 test('1-qadam: FACTS_PROMPT + escape qilingan xat', async () => {
   llm.reset().respond('f')
@@ -866,7 +866,7 @@ async function triage(ticket) {
   })
   const facts = text(a)
   const b = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 800, system: REPLY_SYSTEM,
+    model: 'claude-sonnet-5-6', max_tokens: 800, system: REPLY_SYSTEM,
     messages: [{ role: 'user', content: `<facts>\n${facts}\n</facts>\n\nMijozga javob qoralamasini yoz.` }],
   })
   return { facts, reply: text(b) }
@@ -1289,7 +1289,7 @@ const SEARCH_TOOL = {
 
 async function firstToolCall(question) {
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [SEARCH_TOOL],
+    model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [SEARCH_TOOL],
     messages: [{ role: 'user', content: question }],
   })
   return msg.content[0]
@@ -1339,7 +1339,7 @@ const SEARCH_TOOL = {
 
 async function firstToolCall(question) {
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [SEARCH_TOOL],
+    model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [SEARCH_TOOL],
     messages: [{ role: 'user', content: question }],
   })
   return msg.content.find(b => b.type === 'tool_use') ?? null
@@ -1375,7 +1375,7 @@ llm.respond((req, ctx) => ctx.toolResults.length ? 'Topildi: ' + JSON.parse(ctx.
 
 async function run(question) {
   const messages = [{ role: 'user', content: question }]
-  const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [SEARCH_TOOL], messages })
+  const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [SEARCH_TOOL], messages })
   // TODO: tool_use bo‘lsa — bajarish va davom ettirish
   return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
 }
@@ -1415,7 +1415,7 @@ test('cheksiz sikl — 5 so‘rovdan keyin xato', async () => {
 async function run(question) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 5; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [SEARCH_TOOL], messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [SEARCH_TOOL], messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const results = []
@@ -1460,7 +1460,7 @@ llm.respond((req, ctx) => ctx.toolResults.length ? ctx.toolResults.length + ' ta
 async function answerParallel(question) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 5; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [GET_TOOL], messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [GET_TOOL], messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     // TODO: parallel va bitta xabarda
@@ -1495,7 +1495,7 @@ test('chaqiruvlar parallel bajariladi', async () => {
 async function answerParallel(question) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 5; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: [GET_TOOL], messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [GET_TOOL], messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const calls = msg.content.filter(b => b.type === 'tool_use')
@@ -1612,7 +1612,7 @@ llm.respond((req, ctx) => {
 async function assistant(question, confirm) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 6; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: TOOLS, messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const results = []
@@ -1668,7 +1668,7 @@ test('qadamlar chegarasi — 6', async () => {
 async function assistant(question, confirm) {
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 6; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: TOOLS, messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const results = []
@@ -2142,7 +2142,7 @@ llm.respond((req, ctx) => 'Javob [1]: ' + (ctx.lastUser.match(/<source>([^<]+)/)
 async function answer(question) {
   // TODO: qidiruv, chegara, prompt
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024, system: RAG_SYSTEM,
+    model: 'claude-sonnet-5-6', max_tokens: 1024, system: RAG_SYSTEM,
     messages: [{ role: 'user', content: question }],
   })
   return { answer: msg.content.filter(b => b.type === 'text').map(b => b.text).join(''), sources: [] }
@@ -2165,7 +2165,7 @@ test('prompt: hujjatlar va savol, system', async () => {
   expect(u.startsWith('<documents>\n<document index="1">\n<source>help/billing/refund.md</source>')).toBe(true)
   expect(u.endsWith('<question>pulimni qaytaring</question>')).toBe(true)
   expect(llm.last.system).toBe(RAG_SYSTEM)
-  expect(llm.last.model).toBe('claude-sonnet-5-5')
+  expect(llm.last.model).toBe('claude-sonnet-5-6')
 })
 test('aloqasiz savol — model chaqirilmaydi', async () => {
   llm.reset().respond('to‘qilgan javob')
@@ -2183,7 +2183,7 @@ async function answer(question) {
     .sort((a, b) => b.score - a.score).slice(0, 3)
   if (!top.length || top[0].score < 0.3) return { answer: NOT_FOUND, sources: [] }
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1024, system: RAG_SYSTEM,
+    model: 'claude-sonnet-5-6', max_tokens: 1024, system: RAG_SYSTEM,
     messages: [{ role: 'user', content: docsPrompt(top, question) }],
   })
   return { answer: msg.content.filter(b => b.type === 'text').map(b => b.text).join(''), sources: top.map(c => c.source) }
@@ -2414,8 +2414,8 @@ console.log(await rerankTop('eksport qilish', [
 @include draft4
 const Route = z.object({ category: z.enum(['billing', 'bug', 'other']) })
 const HANDLERS = {
-  billing: { model: 'claude-sonnet-5-5', system: 'Sen to‘lov bo‘limi operatorisan.' },
-  bug: { model: 'claude-sonnet-5-5', system: 'Sen texnik yordam muhandisisan.' },
+  billing: { model: 'claude-sonnet-5-6', system: 'Sen to‘lov bo‘limi operatorisan.' },
+  bug: { model: 'claude-sonnet-5-6', system: 'Sen texnik yordam muhandisisan.' },
   other: { model: 'claude-haiku-5-5', system: 'Sen umumiy yordam operatorisan.' },
 }
 
@@ -2434,7 +2434,7 @@ llm.respond((req, ctx) => req.output_config?.format
 async function route(ticket) {
   // TODO: 1) tasniflash, 2) toifaga mos handler
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1000,
+    model: 'claude-sonnet-5-6', max_tokens: 1000,
     messages: [{ role: 'user', content: ticket }],
   })
   return { category: 'other', reply: msg.content.filter(b => b.type === 'text').map(b => b.text).join('') }
@@ -2448,7 +2448,7 @@ const R = (req, ctx) => req.output_config?.format
 test('billing → Sonnet, billing prompti', async () => {
   llm.reset().respond(R)
   const r = await route('Kartadan pul yechildi')
-  expect(r).toEqual({ category: 'billing', reply: 'J:claude-sonnet-5-5:' + HANDLERS.billing.system })
+  expect(r).toEqual({ category: 'billing', reply: 'J:claude-sonnet-5-6:' + HANDLERS.billing.system })
 })
 test('other → Haiku', async () => {
   llm.reset().respond(R)
@@ -2556,7 +2556,7 @@ async function runAgent(goal, { maxSteps, maxTokens }) {
   const messages = [{ role: 'user', content: goal }]
   // TODO: tokenlar, byudjet, maxSteps
   for (let step = 1; step <= 50; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2000, tools: TOOLS, messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return { status: 'done', steps: 0, tokens: 0, text: '' }
     messages.push({ role: 'user', content: await executeAll(msg) })
@@ -2596,7 +2596,7 @@ async function runAgent(goal, { maxSteps, maxTokens }) {
   const messages = [{ role: 'user', content: goal }]
   let tokens = 0, text = ''
   for (let step = 1; step <= maxSteps; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 2000, tools: TOOLS, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 2000, tools: TOOLS, messages })
     tokens += msg.usage.input_tokens + msg.usage.output_tokens
     text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     messages.push({ role: 'assistant', content: msg.content })
@@ -2630,7 +2630,7 @@ llm.respond((req, ctx) => req.output_config?.format
 
 async function improve(task) {
   const messages = [{ role: 'user', content: task }]
-  const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1500, system: WRITER, messages })
+  const w = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1500, system: WRITER, messages })
   const draft = w.content.filter(b => b.type === 'text').map(b => b.text).join('')
   // TODO: baholash va qayta yozish
   return { draft, rounds: 1, passed: true }
@@ -2674,7 +2674,7 @@ async function improve(task) {
   const messages = [{ role: 'user', content: task }]
   let draft = ''
   for (let round = 1; round <= 3; round++) {
-    const w = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1500, system: WRITER, messages })
+    const w = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1500, system: WRITER, messages })
     draft = w.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const v = await client.messages.parse({
       model: 'claude-haiku-5-5', max_tokens: 500,
@@ -3052,7 +3052,7 @@ async function ask(question) {
   const tools = await claudeTools(mcp)
   const messages = [{ role: 'user', content: question }]
   for (let step = 0; step < 5; step++) {
-    const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, tools, messages })
+    const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools, messages })
     messages.push({ role: 'assistant', content: msg.content })
     if (msg.stop_reason !== 'tool_use') return msg.content.filter(b => b.type === 'text').map(b => b.text).join('')
     const results = []
@@ -3356,7 +3356,7 @@ test('so‘rov: hakam modeli, system, escape', async () => {
   llm.reset().respond(R)
   await judgeAll(CASES.slice(3))
   const r = llm.last
-  expect(r.model).toBe('claude-sonnet-5-5')
+  expect(r.model).toBe('claude-sonnet-5-6')
   expect(r.system).toBe(JUDGE)
   expect(r.messages[0].content).toBe('<question>Jamoa?</question>\n<reference>Taklif</reference>\n<answer>o‘rtacha &lt;b&gt;javob&lt;/b&gt;</answer>')
   expect(r.output_config.format.type).toBe('json_schema')
@@ -3375,7 +3375,7 @@ async function judgeAll(cases) {
   for (const c of cases) {
     try {
       const v = await client.messages.parse({
-        model: 'claude-sonnet-5-5', max_tokens: 400, system: JUDGE,
+        model: 'claude-sonnet-5-6', max_tokens: 400, system: JUDGE,
         output_config: { format: zodOutputFormat(Verdict) },
         messages: [{ role: 'user', content: `<question>${esc(c.question)}</question>\n<reference>${esc(c.reference)}</reference>\n<answer>${esc(c.answer)}</answer>` }],
       })
@@ -3713,7 +3713,7 @@ llm.respond('Vazifa yaratish uchun yuqoridagi “Yangi vazifa” tugmasini bosin
 --- starter
 app.post('/api/ai/chat', async (req, res) => {
   // TODO: SSE sarlavhalari, flushHeaders, messages.stream, delta / done / error, res.end()
-  const msg = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 1024, messages: req.body.messages })
+  const msg = await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, messages: req.body.messages })
   res.json({ text: msg.content.filter(b => b.type === 'text').map(b => b.text).join('') })
 })
 
@@ -3750,7 +3750,7 @@ test('so‘rov: oqim, model, butun tarix', async () => {
   const msgs = [{ role: 'user', content: 'Salom' }, { role: 'assistant', content: 'Va alaykum assalom' }, { role: 'user', content: 'Yordam kerak' }]
   await post(msgs)
   expect(llm.last.stream).toBe(true)
-  expect(llm.last.model).toBe('claude-sonnet-5-5')
+  expect(llm.last.model).toBe('claude-sonnet-5-6')
   expect(llm.last.max_tokens).toBe(1024)
   expect(llm.last.messages).toEqual(msgs)
 })
@@ -3766,7 +3766,7 @@ app.post('/api/ai/chat', async (req, res) => {
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
   res.flushHeaders()
   const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-  const stream = client.messages.stream({ model: 'claude-sonnet-5-5', max_tokens: 1024, messages: req.body.messages })
+  const stream = client.messages.stream({ model: 'claude-sonnet-5-6', max_tokens: 1024, messages: req.body.messages })
   res.on('close', () => { if (!res.writableEnded) stream.abort() })
   stream.on('text', text => send('delta', { text }))
   try {
@@ -3878,7 +3878,7 @@ llm.respond('Sozlamalar sahifasini oching.')
 --- starter
 async function ask(question) {
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 500,
+    model: 'claude-sonnet-5-6', max_tokens: 500,
     system: `${SYSTEM}\nHozirgi vaqt: ${nowIso()}`,
     messages: [{ role: 'user', content: question }],
   })
@@ -3925,7 +3925,7 @@ test('hitRate formulasi', () => {
 --- solution
 async function ask(question) {
   const msg = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 500,
+    model: 'claude-sonnet-5-6', max_tokens: 500,
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: `<now>${nowIso()}</now>\n${question}` }],
   })
@@ -3959,18 +3959,18 @@ llm.respond(req => req.model === 'claude-haiku-5-5' ? { json: { answer: 'Sozlama
 --- starter
 async function answer(question) {
   // TODO: 1) claude-haiku-5-5 + messages.parse(Draft); confident bo‘lsa — shu javob
-  //       2) aks holda yoki xato bo‘lsa — claude-sonnet-5-5
+  //       2) aks holda yoki xato bo‘lsa — claude-sonnet-5-6
   const m = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1500,
+    model: 'claude-sonnet-5-6', max_tokens: 1500,
     messages: [{ role: 'user', content: question }],
   })
-  return { model: 'claude-sonnet-5-5', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+  return { model: 'claude-sonnet-5-6', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
 }
 
 console.log(await answer('Parolni qanday almashtiraman?'))
 console.log(llm.calls, 'ta chaqiruv')
 --- tests
-const H = 'claude-haiku-5-5', S = 'claude-sonnet-5-5'
+const H = 'claude-haiku-5-5', S = 'claude-sonnet-5-6'
 test('ishonchli javob — Haiku’da yopiladi', async () => {
   llm.reset().respond(req => req.model === H ? { json: { answer: 'Sozlamalar → Parol.', confident: true } } : 'S')
   expect(await answer('Parol?')).toEqual({ model: H, text: 'Sozlamalar → Parol.' })
@@ -4010,10 +4010,10 @@ async function answer(question) {
     // arzon model uddalay olmadi — kuchlisiga
   }
   const m = await client.messages.create({
-    model: 'claude-sonnet-5-5', max_tokens: 1500,
+    model: 'claude-sonnet-5-6', max_tokens: 1500,
     messages: [{ role: 'user', content: question }],
   })
-  return { model: 'claude-sonnet-5-5', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
+  return { model: 'claude-sonnet-5-6', text: m.content.filter(b => b.type === 'text').map(b => b.text).join('') }
 }
 
 console.log(await answer('Parolni qanday almashtiraman?'))
@@ -4027,7 +4027,7 @@ lang: js
 --- prelude
 @include ai
 const PRICES = {
-  'claude-sonnet-5-5': { input: 2, output: 10, write5m: 2.5, write1h: 4, read: 0.1 },
+  'claude-sonnet-5-6': { input: 2, output: 10, write5m: 2.5, write1h: 4, read: 0.1 },
   'claude-haiku-5-5': { input: 0.1, output: 0.5, write5m: 0.125, write1h: 0.2, read: 0.01 },
 }
 llm.respond('Salom! Qanday yordam bera olaman?')
@@ -4049,11 +4049,11 @@ console.log(log)
 test('muvaffaqiyatli chaqiruv yoziladi', async () => {
   llm.reset().respond('Salom! Qanday yordam bera olaman?')
   const log = [], ai = withUsageLog(client, log)
-  const msg = await ai.create({ model: 'claude-sonnet-5-5', max_tokens: 300, messages: [{ role: 'user', content: 'Salom' }] })
+  const msg = await ai.create({ model: 'claude-sonnet-5-6', max_tokens: 300, messages: [{ role: 'user', content: 'Salom' }] })
   expect(msg.content.at(-1).text).toBe('Salom! Qanday yordam bera olaman?')
   expect(log.length).toBe(1)
   const e = log[0], u = msg.usage
-  expect(e).toMatchObject({ model: 'claude-sonnet-5-5', input: u.input_tokens, output: u.output_tokens, cacheRead: 0, cacheWrite: 0, stop: 'end_turn', requestId: msg._request_id })
+  expect(e).toMatchObject({ model: 'claude-sonnet-5-6', input: u.input_tokens, output: u.output_tokens, cacheRead: 0, cacheWrite: 0, stop: 'end_turn', requestId: msg._request_id })
   expect(e.requestId).toMatch(/^req_/)
   expect(e.cost).toBeCloseTo((u.input_tokens * 2 + u.output_tokens * 10) / 1e6, 12)
   expect(Number.isInteger(e.ms)).toBe(true)
@@ -4073,10 +4073,10 @@ test('xato: yoziladi va qayta tashlanadi', async () => {
   llm.reset().fail(400, { message: 'messages: bad' })
   const log = [], ai = withUsageLog(client, log)
   let err
-  try { await ai.create({ model: 'claude-sonnet-5-5', max_tokens: 10, messages: [{ role: 'user', content: 'x' }] }) } catch (e) { err = e }
+  try { await ai.create({ model: 'claude-sonnet-5-6', max_tokens: 10, messages: [{ role: 'user', content: 'x' }] }) } catch (e) { err = e }
   expect(err instanceof Anthropic.BadRequestError).toBe(true)
   expect(log.length).toBe(1)
-  expect(log[0]).toEqual({ model: 'claude-sonnet-5-5', error: 'BadRequestError', ms: log[0].ms })
+  expect(log[0]).toEqual({ model: 'claude-sonnet-5-6', error: 'BadRequestError', ms: log[0].ms })
   expect(Number.isInteger(log[0].ms)).toBe(true)
 })
 --- solution
@@ -4208,10 +4208,10 @@ lang: js
 --- prelude
 @include ai
 const REPLACEMENT = {
-  'claude-sonnet-4-5-20250929': 'claude-sonnet-5-5',
-  'claude-sonnet-4-20250514': 'claude-sonnet-5-5',
-  'claude-opus-4-5-20251101': 'claude-opus-5-5',
-  'claude-opus-4-1-20250805': 'claude-opus-5-5',
+  'claude-sonnet-4-5-20250929': 'claude-sonnet-5-6',
+  'claude-sonnet-4-20250514': 'claude-sonnet-5-6',
+  'claude-opus-4-5-20251101': 'claude-opus-5-6',
+  'claude-opus-4-1-20250805': 'claude-opus-5-6',
   'claude-3-5-haiku-20241022': 'claude-haiku-5-5',
 }
 llm.respond(req => req.output_config?.format ? { json: { title: 'Hisobot' } } : req.tools ? { tool: 'classify', input: { category: 'billing' } } : 'ok')
@@ -4249,7 +4249,7 @@ test('eski so‘rovlar xato beradi, ko‘chirilganlari o‘tadi', async () => {
 })
 test('JSON: model, sampling, format, prefill', () => {
   const p = migrateRequest(OLD.json)
-  expect(p).toEqual({ model: 'claude-sonnet-5-5', max_tokens: 2000, system: 'Faqat JSON.',
+  expect(p).toEqual({ model: 'claude-sonnet-5-6', max_tokens: 2000, system: 'Faqat JSON.',
     messages: [{ role: 'user', content: 'Vazifa qoralamasi: hisobot' }],
     output_config: { format: { type: 'json_schema', schema: SCHEMA } } })
 })
@@ -4266,8 +4266,8 @@ test('disabled, tool_choice, noma’lum model', () => {
   expect(off.output_config).toEqual({ effort: 'low' })
   expect(migrateRequest(OLD.tool).tool_choice).toEqual({ type: 'auto' })
   expect('top_k' in migrateRequest(OLD.tool)).toBe(false)
-  expect(migrateRequest({ model: 'claude-opus-5-5', max_tokens: 10, tool_choice: { type: 'none' }, messages: [] }))
-    .toEqual({ model: 'claude-opus-5-5', max_tokens: 10, tool_choice: { type: 'none' }, messages: [] })
+  expect(migrateRequest({ model: 'claude-opus-5-6', max_tokens: 10, tool_choice: { type: 'none' }, messages: [] }))
+    .toEqual({ model: 'claude-opus-5-6', max_tokens: 10, tool_choice: { type: 'none' }, messages: [] })
 })
 test('kirish o‘zgarmaydi', () => {
   const copy = structuredClone(OLD)
@@ -4465,8 +4465,8 @@ lang: js
 <code>monthlyCost(f, prices)</code> — oylik dollar (30 kun), sentgacha yaxlitlangan; kesh: <code>hitRate</code> ulushi o‘qiladi, qolgani 5m keshga yoziladi; <code>batch</code> — 50%.
 --- prelude
 const PRICES = {
-  'claude-opus-5-5': { in: 4, out: 20, read: 0.2, w5: 5 },
-  'claude-sonnet-5-5': { in: 2, out: 10, read: 0.1, w5: 2.5 },
+  'claude-opus-5-6': { in: 4, out: 20, read: 0.2, w5: 5 },
+  'claude-sonnet-5-6': { in: 2, out: 10, read: 0.1, w5: 2.5 },
   'claude-haiku-5-5': { in: 0.1, out: 0.5, read: 0.01, w5: 0.125 },
 }
 --- starter
@@ -4476,26 +4476,26 @@ function monthlyCost(f, prices) {
   return f.input * p.in / 1e6 * f.perDay * 30
 }
 
-console.log(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES))   // 193.2
+console.log(monthlyCost({ model: 'claude-sonnet-5-6', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES))   // 193.2
 --- tests
 test('kesh bilan chat (Sonnet)', () => {
-  expect(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES)).toBe(193.2)
+  expect(monthlyCost({ model: 'claude-sonnet-5-6', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES)).toBe(193.2)
 })
 test('Batches bilan triage (Haiku)', () => {
   expect(monthlyCost({ model: 'claude-haiku-5-5', perDay: 20000, input: 800, cached: 0, output: 50, batch: true }, PRICES)).toBe(31.5)
 })
 test('keshsiz (cached, hitRate yo‘q)', () => {
-  expect(monthlyCost({ model: 'claude-opus-5-5', perDay: 100, input: 3000, output: 1000 }, PRICES)).toBe(96)
+  expect(monthlyCost({ model: 'claude-opus-5-6', perDay: 100, input: 3000, output: 1000 }, PRICES)).toBe(96)
 })
 test('hitRate 0 — har safar keshga yozish (keshsizdan qimmat)', () => {
-  const base = { model: 'claude-sonnet-5-5', perDay: 1000, input: 200, output: 400 }
+  const base = { model: 'claude-sonnet-5-6', perDay: 1000, input: 200, output: 400 }
   const w = monthlyCost({ ...base, cached: 6000, hitRate: 0 }, PRICES)
   const plain = monthlyCost({ ...base, input: 6200 }, PRICES)
   expect(w).toBe(582)
   expect(w).toBeGreaterThan(plain)
 })
 test('sentgacha yaxlitlash va noma’lum model', () => {
-  expect(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 7, input: 1234, output: 321 }, PRICES)).toBe(1.19)
+  expect(monthlyCost({ model: 'claude-sonnet-5-6', perDay: 7, input: 1234, output: 321 }, PRICES)).toBe(1.19)
   let err
   try { monthlyCost({ model: 'claude-sonnet-4-5-20250929', perDay: 1, input: 1, output: 1 }, PRICES) } catch (e) { err = e }
   expect(err && err.message).toContain('Noma’lum model')
@@ -4510,7 +4510,7 @@ function monthlyCost(f, prices) {
   return Math.round(one * f.perDay * 30 * 100) / 100
 }
 
-console.log(monthlyCost({ model: 'claude-sonnet-5-5', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES))   // 193.2
+console.log(monthlyCost({ model: 'claude-sonnet-5-6', perDay: 1000, input: 200, cached: 6000, hitRate: 0.9, output: 400 }, PRICES))   // 193.2
 
 === t4:14.2
 mode: code
@@ -4518,7 +4518,7 @@ lang: js
 --- note
 <code>lintRequest(params)</code> → muammo kodlari (alifbo tartibida, takrorsiz): <code>sampling</code>, <code>budget-thinking</code>, <code>prefill</code>, <code>dynamic-system</code>, <code>no-cache</code>, <code>forced-tool</code>, <code>dated-model</code>, <code>sync-max-tokens</code>.
 --- prelude
-const NO_FORCED = ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-5']
+const NO_FORCED = ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-sonnet-5-5']
 --- starter
 function lintRequest(p) {
   const out = []
@@ -4534,7 +4534,7 @@ console.log(lintRequest({
 }))
 --- tests
 const LONG = 'Qoidalar: … '.repeat(150)
-const ok = { model: 'claude-sonnet-5-5', max_tokens: 2048, system: [{ type: 'text', text: LONG, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'Salom' }] }
+const ok = { model: 'claude-sonnet-5-6', max_tokens: 2048, system: [{ type: 'text', text: LONG, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'Salom' }] }
 test('toza so‘rov — bo‘sh', () => {
   expect(lintRequest(ok)).toEqual([])
   expect(lintRequest({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }] })).toEqual([])
@@ -4560,7 +4560,7 @@ test('majburiy asbob va sinxron max_tokens', () => {
   const tc = { tools: [{ name: 't', input_schema: { type: 'object' } }], tool_choice: { type: 'any' } }
   expect(lintRequest({ ...ok, ...tc })).toEqual(['forced-tool'])
   expect(lintRequest({ ...ok, ...tc, model: 'claude-haiku-5-5' })).toEqual([])
-  expect(lintRequest({ ...ok, tool_choice: { type: 'tool', name: 't' }, model: 'claude-opus-5-5', max_tokens: 32000 })).toEqual(['forced-tool', 'sync-max-tokens'])
+  expect(lintRequest({ ...ok, tool_choice: { type: 'tool', name: 't' }, model: 'claude-opus-5-6', max_tokens: 32000 })).toEqual(['forced-tool', 'sync-max-tokens'])
   expect(lintRequest({ ...ok, max_tokens: 32000, stream: true })).toEqual([])
 })
 --- solution

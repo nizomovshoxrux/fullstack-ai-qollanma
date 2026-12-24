@@ -428,14 +428,27 @@ Dushanba 09:10 dan beri p95 kechikish 180 ms dan 2,4 s ga ko‘tarildi, 5xx ulus
 
 ::: q
 1. Monitoring va kuzatuv farqi; uchta asosiy signal.
+   = Monitoring oldindan ma’lum savollarga javob beradi: “CPU 80% dan oshdimi?”. Kuzatuv esa **kutilmagan** savolga ham: “nega faqat bitta tashkilotda eksport sekin?” — tizimga qo‘shimcha kod chiqarmasdan. Uch signal: **metrika** (nima bo‘lyapti — raqamlar), **log** (aniq voqea tafsiloti), **treys** (so‘rovning servislar bo‘ylab yo‘li).
 2. Strukturali logning afzalliklari; nimalarni logga yozmaslik kerak?
+   = Har qator — JSON maydonlar: `level`, `requestId`, `userId`, `durationMs`. Matnni regex bilan ajratish o‘rniga maydon bo‘yicha filtrlaysiz: “7-tashkilot, 500, oxirgi soat”. Yozilmaydi: parol, token, cookie, `Authorization`, karta raqami, to‘liq so‘rov tanasi, ortiqcha shaxsiy ma’lumot — `redact` ro‘yxati bilan avtomatik.
 3. Counter, gauge, histogram; nega o‘rtacha kechikish yetarli emas?
+   = **Counter** — faqat o‘sadi (so‘rovlar soni), tezligi `rate()` bilan. **Gauge** — oshib-tushadi (ochiq ulanishlar). **Histogram** — qiymatlar taqsimoti, undan p95, p99 olinadi. O‘rtacha aldaydi: 99 ta 50 ms va 1 ta 10 s — o‘rtacha 150 ms “yaxshi”, lekin har yuzinchi foydalanuvchi 10 soniya kutadi.
 4. Kardinallik nima va u qanday muammo tug‘diradi?
+   = Metrikaning label qiymatlari kombinatsiyalari soni. Har kombinatsiya — alohida vaqt qatori: `userId` yoki to‘liq URL’ni label qilsangiz, millionlab qator hosil bo‘ladi, Prometheus xotirasi tugaydi yoki hisob-kitob narxi keskin oshadi. Label’ga faqat cheklangan qiymatlar: metod, **marshrut shabloni** (`/tasks/:id`), status. Foydalanuvchi ID’si — log va treysga.
 5. Treys, span va kontekst uzatish; namunalash turlari.
+   = **Treys** — bitta so‘rovning butun yo‘li, **span** — undagi bitta qadam (SQL, Redis, tashqi API) vaqti bilan. Servisdan servisga `traceparent` header’i, navbatda esa job ma’lumoti orqali uzatiladi — shunda hammasi bitta daraxt bo‘ladi. **Head sampling** — boshida tasodifiy 10%; **tail sampling** — tugagach qaror: xato va sekinlarning hammasi, qolganidan ozgina saqlanadi.
 6. Liveness va readiness farqi; nega liveness bazaga bog‘lanmaydi?
+   = **Liveness** — “jarayon osilib qolmaganmi”: yiqilsa konteyner qayta ishga tushadi. **Readiness** — “so‘rov bera olamanmi”: yiqilsa trafik berilmaydi, xolos. Liveness bazaga bog‘lansa, baza 30 soniya uzilganda hamma API nusxasi birdan qayta ishga tushadi: muammo hal bo‘lmaydi, ustiga ulanishlar bo‘roni qo‘shiladi.
 7. SLI, SLO, xato byudjeti va burn rate.
+   = **SLI** — o‘lchov: 500 ms dan tez va xatosiz javoblar ulushi. **SLO** — maqsad: 30 kunda 99,5%. **Xato byudjeti** — ruxsat etilgan 0,5%: qolgan bo‘lsa tez chiqaramiz, tugasa barqarorlikka ishlaymiz. **Burn rate** — uning sarflanish tezligi: 1 — aynan 30 kunga yetadi, 14,4 — taxminan ikki kunda tugaydi, darhol uyg‘otishga arziydi.
 8. Yaxshi alertning belgilari.
+   = - Foydalanuvchiga ta’sir qiladigan **belgi** bo‘yicha (xato, sekinlik), sabab bo‘yicha emas (CPU 80%).
+   - Darhol odam harakatini talab qiladi — aks holda tiket yoki dashboard.
+   - Nima qilish kerakligi yozilgan **runbook** havolasi bor.
+   - Qisqa sakrashda jim: ikki oynali burn rate.
+   - Kam: har kuni yolg‘on uyg‘otadigan alertga hech kim qaramay qo‘yadi.
 9. Kuzatuv tizimida qanday xavfsizlik xavflari bor?
+   = Log va treysda token yoki shaxsiy ma’lumot to‘planadi va ularga kirish huquqi odatda kengroq. `/metrics`, Grafana yoki Prometheus internetga ochiq qolsa, ichki tuzilma oshkor bo‘ladi. Foydalanuvchi matni logga ekranlanmasdan tushsa — log injection. Xato xizmatiga (Sentry) ketadigan ma’lumotni tozalash, saqlash muddati va kirishni cheklash kerak.
 :::
 
 ::: src

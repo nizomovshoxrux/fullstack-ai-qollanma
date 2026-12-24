@@ -435,14 +435,32 @@ Planner `status = 'imported'` qatorlarini **1 ta** deb taxmin qilgan, haqiqatda 
 
 ::: q
 1. Indeks qanday ishlaydi va uning narxi nima? Qachon indeks qo‘shmaslik kerak?
+   = Indeks — ustun qiymatlari bo‘yicha tartiblangan alohida tuzilma (ko‘pincha B-tree): million qatordan keraklisini 3–4 qadamda topadi. Narxi: har `INSERT`, `UPDATE`, `DELETE` uni ham yangilaydi, disk va xotira oladi. Qo‘shmang: kichik jadval, kam qiymatli ustun (70% qatorga mos), deyarli o‘qilmaydigan va tez-tez yoziladigan jadval, yoki shu ustun bilan boshlanuvchi indeks allaqachon bo‘lsa. [Simulyatsiya](#lab-indeks)
 2. `EXPLAIN` va `EXPLAIN ANALYZE` farqi; `cost`, `rows`, `loops`, `Buffers` nimani bildiradi?
+   = `EXPLAIN` faqat **reja** va taxminni, `EXPLAIN ANALYZE` esa so‘rovni **haqiqatan bajarib** natijani ham ko‘rsatadi (o‘zgartiruvchi so‘rovni `ROLLBACK` ichida). `cost` — shartli birlikdagi taxminiy narx; `rows` — qatorlar soni (taxmin va haqiqat farqi katta bo‘lsa — statistika eskirgan); `loops` — tugun necha marta bajarilgan, vaqtni shunga ko‘paytiring; `Buffers` — necha sahifa keshdan va diskdan o‘qilgan.
 3. Seq, Index, Index Only va Bitmap skanlar qachon tanlanadi?
+   = - **Seq** — jadvalning katta qismi kerak yoki jadval kichik.
+   - **Index** — kam qator, indeks tartibida.
+   - **Index Only** — hamma kerakli ustun indeksning o‘zida.
+   - **Bitmap** — o‘rtacha son yoki bir nechta indeks: avval manzillar yig‘iladi, keyin sahifalar tartib bilan bir martadan o‘qiladi.
 4. Tarkibiy indeksda ustunlar tartibini qanday tanlaysiz? Skip scan nima?
+   = Tenglik bilan solishtiriladigan ustunlar avval, oraliq va saralash — keyin: `(project_id, status, due_date)`. Indeks chapdan boshlab ishlaydi, faqat `status` bo‘yicha so‘rovga u odatda yordam bermaydi. **Skip scan** (PG 18+) — birinchi ustunda turli qiymat kam bo‘lsa, baza har qiymat uchun indeksga alohida sakrab, shartsiz birinchi ustunni ham “o‘tkazib” o‘qiy oladi; lekin bunga tayanib indeks loyihalamang.
 5. Partial, ifoda va covering (`INCLUDE`) indekslar qanday muammolarni hal qiladi?
+   = **Partial** — faqat kerakli qatorlar: `WHERE status <> 'done'` — indeks bir necha barobar kichik. **Ifoda** — o‘girilgan qiymat bo‘yicha qidiruv: `lower(email)`. **Covering** (`INCLUDE (title)`) — so‘ralgan ustun indeksning o‘zida bo‘ladi va jadvalga borilmaydi (Index Only Scan).
 6. Indeks bor-u ishlatilmasligining 5 sababini ayting.
+   = 1. Ustun ifoda ichida: `created_at::date = …` — oraliq shart yozing.
+   2. Tur mos emas: `text` ustun son bilan.
+   3. Boshida wildcard: `ILIKE '%hisob%'` — trigram.
+   4. Shart qatorlarning ko‘pini qamraydi yoki jadval kichik — bu holda seq scan **to‘g‘ri**.
+   5. Statistika eskirgan — `ANALYZE`.
+
+   Yana biri: `OR` turli ustunlar bo‘yicha.
 7. GIN, GiST va BRIN qachon kerak?
+   = **GIN** — bir qatorda ko‘p qiymat: JSONB, massiv, FTS, trigram. **GiST** — kesishish va yaqinlik: vaqt oraliqlari, geometriya, `EXCLUDE` cheklovi. **BRIN** — juda katta va tabiiy tartibli jadval (loglar vaqt bo‘yicha): har blok uchun faqat min va max saqlaydi, hajmi minglab marta kichik.
 8. N+1 ni qanday aniqlaysiz va tuzatasiz?
+   = Belgisi: bitta ro‘yxat uchun logda 1 + N ta bir xil so‘rov (ORM so‘rov logi, `pg_stat_statements` da `calls` juda katta). Tuzatish: `JOIN` yoki ORM’ning `include` i, `WHERE id = ANY($1)` bilan bitta so‘rovda olish yoki DataLoader. Testda so‘rovlar sonini tekshirib qo‘yish — qaytib kelishining oldini oladi.
 9. Production’da indeksni qanday xavfsiz yaratasiz va sekin so‘rovlarni qanday topasiz?
+   = `CREATE INDEX CONCURRENTLY` — yozishni to‘xtatmaydi, tranzaksiyadan tashqarida bajariladi; yarmida yiqilsa `INVALID` indeks qoladi, uni o‘chirib qayta yarating. Sekin so‘rovlar: `pg_stat_statements` — **jami** vaqti eng ko‘p olgani; `auto_explain` yoki `log_min_duration_statement` — aniq so‘rov va rejasi. 1 ms lik, lekin sekundiga 5000 marta chaqiriladigan so‘rov kamyob 2 soniyalikdan muhimroq.
 :::
 
 ::: src
