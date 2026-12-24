@@ -51,6 +51,7 @@ Outbox nega kerakligi — [simulyatsiya](#lab-outbox), kodi — [3-tom, 8-bob](#
 - **Yupqa** hodisa (faqat id) — iste’molchi qolganini so‘raydi: har doim yangi holat, lekin qo‘shimcha so‘rov. **Boy** hodisa — mustaqil, lekin sxemasi — ochiq shartnoma.
 - O‘zgartirish qoidasi: maydon **qo‘shish** mumkin, nomini o‘zgartirish yoki o‘chirish — yangi versiya.
 - Shaxsiy ma’lumotni solmang: hodisalar yillab saqlanadi, “meni o‘chiring” degan talabni bajarib bo‘lmay qoladi.
+- Iste’molchi ulgurmasa-chi? Navbat o‘sa boshlaydi. Yechim — worker qo‘shish yoki **backpressure**: yuboruvchini sekinlatish, sig‘maganini `429` bilan qaytarish. Cheksiz navbat muammoni yo‘q qilmaydi, faqat kechiktiradi.
 
 ## Navbat yoki jurnal
 

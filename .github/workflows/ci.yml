@@ -38,7 +38,7 @@ jobs:
         run: node app/sim-check.mjs
       - name: Generatsiya qilingan fayllar commit qilinganmi
         run: |
-          if ! git diff --exit-code --stat -- app/public app/src/runner/specs.json app/src/styles api/src/progress/catalog.json; then
+          if ! git diff --exit-code --stat -- app/public app/src/runner/specs.json app/src/styles app/src/lib/glossary.json api/src/progress/catalog.json; then
             echo "::error::Kontent o‘zgargan, lekin JSON’lar yangilanmagan. Lokal: python content/export_app.py && python app/specs2json.py — so‘ng commit qiling."
             exit 1
           fi

@@ -14,6 +14,7 @@ const crumb = computed(() => {
   if (route.name === 'volume') { const v = volByN(route.vol); return v ? `${v.n}-tom · ${v.title}` : 'Tom' }
   if (route.name === 'exercises') return route.ex ? `Mashqlar · ${volByN(exVol(route.ex)).title} · ${exShort(route.ex)}` : 'Mashqlar'
   if (route.name === 'playground') return 'Konsol'
+  if (route.name === 'glossary') return 'Lug‘at'
   if (route.name === 'lab') { const x = route.sim && simById(route.sim); return x ? 'Laboratoriya · ' + x.t : 'Laboratoriya' }
   if (route.name === 'review') return 'Takrorlash'
   if (route.name === 'leaderboard') return 'Reyting'

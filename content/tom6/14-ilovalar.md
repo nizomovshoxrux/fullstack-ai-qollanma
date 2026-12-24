@@ -145,39 +145,39 @@ Baholanadigan narsa — yodlangan sxema emas: savol berasizmi, raqam ishlatasizm
 
 ## F. Lug‘at
 
-| Atama | Ma’nosi |
-|---|---|
-| **ADR** | Bitta arxitektura qarori haqida bir betlik yozuv |
-| **Autoscaling** | Nusxalar sonini yuklamaga qarab avtomatik o‘zgartirish |
-| **Backpressure** | Qabul qiluvchi ulgurmasa, yuboruvchini sekinlatish |
-| **Bounded context** | Atama va model ma’nosi bir xil bo‘lgan chegara |
-| **Bulkhead** | Resursni bo‘lish: bitta qism hammani cho‘ktirmasin |
-| **CAP** | Uzilish paytida izchillik yoki javob berish orasidagi tanlov |
-| **CDC** | Bazadagi o‘zgarishlarni oqim sifatida o‘qish |
-| **Circuit breaker** | Yiqilgan xizmatga vaqtincha umuman murojaat qilmaslik |
-| **CQRS** | O‘qish va yozish uchun alohida model |
-| **CRDT** | Istalgan tartibda birlashtirilsa ham bir xil natija beradigan tuzilma |
-| **Eventual consistency** | Nusxalar oxir-oqibat bir xil bo‘ladi, darhol emas |
-| **Failover** | Asosiy yiqilganda zaxiraga o‘tish |
-| **Fan-out** | Bitta hodisaning ko‘p qabul qiluvchiga tarqalishi |
-| **Fencing token** | Eskirgan egani rad etish uchun o‘suvchi raqam |
-| **Idempotent** | Takror bajarilsa ham natija o‘zgarmaydi |
-| **Kvorum** | Qaror uchun yetarli nusxalar soni |
-| **Load shedding** | To‘lib ketganda kam muhim so‘rovlarni rad etish |
-| **N + 1 (zaxira)** | Bitta nusxa yo‘qolganda ham yetadigan quvvat |
-| **Outbox** | Hodisani ma’lumot bilan bitta tranzaksiyada yozish |
-| **p95 / p99** | So‘rovlarning 95 / 99 % i shundan tez |
-| **Partitioning** | Jadvalni bitta server ichida bo‘laklash |
-| **PITR** | Bazani istalgan lahzaga tiklash |
-| **RPO / RTO** | Yo‘qotish chegarasi / tiklash vaqti |
-| **Saga** | Kompensatsiyali ko‘p qadamli amal |
-| **Sharding** | Ma’lumotni bir nechta serverga bo‘lish |
-| **SLI / SLO / SLA** | O‘lchov / ichki maqsad / shartnoma |
-| **SPOF** | Yiqilsa hammasi to‘xtaydigan yagona nuqta |
-| **Split brain** | Ikki server o‘zini asosiy deb bilishi |
-| **Tail latency** | Eng sekin so‘rovlar (p99) kechikishi |
-| **Tenant** | Umumiy tizimdagi bitta mijoz tashkilot |
-| **Thundering herd** | Hamma mijozning bir lahzada qayta urinishi |
+| Atama | Inglizcha | Ma’nosi | Bob |
+|---|---|---|---|
+| ADR | Architecture Decision Record | Bitta arxitektura qarori haqida bir betlik yozuv | 10 |
+| Autoscaling | autoscaling | Nusxalar sonini yuklamaga qarab avtomatik o‘zgartirish | 2 |
+| Backpressure | backpressure | Qabul qiluvchi ulgurmasa, yuboruvchini sekinlatish | 8 |
+| Bounded context | bounded context | Atama va model ma’nosi bir xil bo‘lgan chegara | 10 |
+| Bulkhead | bulkhead | Resursni bo‘lish: bitta qism hammani cho‘ktirmasin | 9 |
+| CAP | consistency, availability, partition tolerance | Uzilish paytida izchillik yoki javob berish orasidagi tanlov | 7 |
+| CDC | Change Data Capture | Bazadagi o‘zgarishlarni oqim sifatida o‘qish | 4 |
+| Circuit breaker | circuit breaker | Yiqilgan xizmatga vaqtincha umuman murojaat qilmaslik | 9 |
+| CQRS | Command Query Responsibility Segregation | O‘qish va yozish uchun alohida model | 8 |
+| CRDT | Conflict-free Replicated Data Type | Istalgan tartibda birlashtirilsa ham bir xil natija beradigan tuzilma | 7 |
+| Eventual consistency | eventual consistency | Nusxalar oxir-oqibat bir xil bo‘ladi, darhol emas | 7 |
+| Failover | failover | Asosiy yiqilganda zaxiraga o‘tish | 4, 9 |
+| Fan-out | fan-out | Bitta hodisaning ko‘p qabul qiluvchiga tarqalishi | 13 |
+| Fencing token | fencing token | Eskirgan egani rad etish uchun o‘suvchi raqam | 4 |
+| Idempotent | idempotent | Takror bajarilsa ham natija o‘zgarmaydi | 8 |
+| Kvorum | quorum | Qaror uchun yetarli nusxalar soni | 7 |
+| Load shedding | load shedding | To‘lib ketganda kam muhim so‘rovlarni rad etish | 9 |
+| N + 1 (zaxira) | N + 1 redundancy | Bitta nusxa yo‘qolganda ham yetadigan quvvat | 2 |
+| Outbox | transactional outbox | Hodisani ma’lumot bilan bitta tranzaksiyada yozish | 8 |
+| p95 / p99 | 95th / 99th percentile | So‘rovlarning 95 / 99 % i shundan tez | 1 |
+| Partitioning | partitioning | Jadvalni bitta server ichida bo‘laklash | 5 |
+| PITR | point-in-time recovery | Bazani istalgan lahzaga tiklash | 9 |
+| RPO / RTO | recovery point / time objective | Yo‘qotish chegarasi / tiklash vaqti | 9 |
+| Saga | saga | Kompensatsiyali ko‘p qadamli amal | 8 |
+| Sharding | sharding | Ma’lumotni bir nechta serverga bo‘lish | 5 |
+| SLI / SLO / SLA | service level indicator / objective / agreement | O‘lchov / ichki maqsad / shartnoma | 9 |
+| SPOF | single point of failure | Yiqilsa hammasi to‘xtaydigan yagona nuqta | 2 |
+| Split brain | split brain | Ikki server o‘zini asosiy deb bilishi | 4 |
+| Tail latency | tail latency | Eng sekin so‘rovlar (p99) kechikishi | 1 |
+| Tenant | tenant | Umumiy tizimdagi bitta mijoz tashkilot | 11 |
+| Thundering herd | thundering herd | Hamma mijozning bir lahzada qayta urinishi | 9 |
 
 ## G. Keyin nima o‘qiladi
 

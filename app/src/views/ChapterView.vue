@@ -4,6 +4,8 @@ import Icon from '../components/Icon.vue'
 import ExerciseCard from '../components/ExerciseCard.vue'
 import SimBlock from '../sim/SimBlock.vue'
 import QBlock from '../review/QBlock.vue'
+import TermPop from '../components/TermPop.vue'
+import { loadGlossary, markTerms } from '../lib/terms.js'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
 import { volByN, exShort } from '../lib/volumes.js'
 import { SPECS } from '../runner/exercise.js'
@@ -38,7 +40,7 @@ function onClick(e) {
   const a = e.target.closest('a[href^="#"]')
   if (!a) return
   const id = decodeURIComponent(a.getAttribute('href').slice(1))
-  if (!id || /^(bob-|t\d+-bob|tom-|mashqlar|konsol|yutuqlar|lab|takror)/.test(id)) return
+  if (!id || /^(bob-|t\d+-bob|tom-|mashqlar|konsol|yutuqlar|lab|takror|lugat)/.test(id)) return
   e.preventDefault()
   go(chHash(vol, idToCh.value.get(id) ?? num, id))
 }
@@ -53,6 +55,14 @@ function tuneTry() {
     const nodeOnly = /\bfrom ['"](node:|@nestjs|express|rxjs)|require\(|process\.|__dirname|\bfs\.|^\s*@[A-Z]\w*\(/m.test(txt)
     b.hidden = nodeOnly || !((vol === 1 && (chNum === 2 || chNum === 3)) || /console\.(log|table|warn|error)/.test(txt)) || /<template>|^\s*<script/m.test(txt)
   })
+}
+
+// notanish atamalar: matn chizilgach, bo‘sh paytda belgilanadi (ilovalar bobida lug‘atning o‘zi bor)
+async function mark() {
+  if (!body.value || !ch.value || /^Ilova/.test(ch.value.short)) return
+  await loadGlossary()
+  const run = () => { if (body.value) markTerms([...body.value.querySelectorAll(':scope > .blk')], vol, num) }
+  typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 60)
 }
 
 let io
@@ -88,11 +98,11 @@ function place(smooth) {
 }
 
 watch(() => route.sec, () => { if (route.name === 'chapter' && route.ch === num && route.vol === vol) place(true) })
-watch(ch, (c, o) => { if (c && !o) nextTick(() => { tuneTry(); spy(); place(false); onScroll() }) })
+watch(ch, (c, o) => { if (c && !o) nextTick(() => { tuneTry(); spy(); place(false); onScroll(); mark() }) })
 
 onMounted(() => {
   rememberVisit(vol, num, route.sec)
-  tuneTry(); spy(); place(false)
+  tuneTry(); spy(); place(false); mark()
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
 })
@@ -139,6 +149,8 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
           <QBlock v-else-if="b.t === 'q'" :items="b.items" :vol="vol" :ch="ch.num" />
           <ExerciseCard v-else :id="b.id" />
         </template>
+
+        <TermPop v-if="body" :host="body" :vol="vol" />
 
         <section class="chv-end" :class="{ 'is-read': pr.read, pop: justRead }">
           <div class="chv-end-st"><Icon :name="pr.read ? 'check' : 'flag'" :size="22" :stroke="2.6" /></div>

@@ -6,6 +6,7 @@ import html as H
 import pathlib
 
 import build
+import glossary
 
 build.APP['on'] = True
 ROOT = pathlib.Path(__file__).parent
@@ -144,6 +145,7 @@ def main():
         print("catalog.json", len(catalog["exercises"]), "exercises", len(catalog["chapters"]), "chapters", len(catalog["cards"]), "cards")
     if build.QA_MISSING:
         raise SystemExit(f"javobsiz nazorat savollari: {len(build.QA_MISSING)} — {', '.join(build.QA_MISSING[:6])}. Savol ostiga `   = javob` yozing.")
+    glossary.main()
     # styles needed by chapter html: base + code
     st = REPO / "app" / "src" / "styles"
     st.mkdir(parents=True, exist_ok=True)

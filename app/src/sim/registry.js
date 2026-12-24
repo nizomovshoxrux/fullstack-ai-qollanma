@@ -114,7 +114,7 @@ export const SIMS = [
   { id: 'vazifa', kind: 'widget', vol: 5, ch: 3, t: 'Topshiriqda nima yetishmayapti', d: 'Joy, simptom, tayyor mezoni, doira, afzallik: aytilmagan har narsa — agentning taxmini.', load: () => import('./widgets/Vazifa.vue') },
   { id: 'skill-tavsif', kind: 'widget', vol: 5, ch: 6, t: 'Skill tavsifi qachon “uyg‘onadi”', d: 'To‘qqizta so‘rov va sizning tavsifingiz: qayerda topiladi, qayerda o‘tib ketadi, qayerda xalaqit beradi.', load: () => import('./widgets/SkillTavsif.vue') },
   { id: 'review', kind: 'widget', vol: 5, ch: 12, t: 'AI yozgan PR: xatolarni toping', d: 'Backend va frontend diff’lari: soxta paket, yumshatilgan test, yutilgan xato, XSS. Nechtasini ko‘rasiz?', load: () => import('./widgets/Review.vue') },
-]
+].sort((a, b) => a.vol - b.vol || a.ch - b.ch) // ro‘yxat boblar tartibida; bir bob ichida — yozilish tartibi
 
 export const simById = id => SIMS.find(s => s.id === id)
 export const simsOf = (vol, ch) => SIMS.filter(s => s.vol === vol && (ch == null || s.ch === ch))

@@ -38,7 +38,7 @@ Mijoz bu raqamlarni bilmaydi. Shuning uchun variant taklif qiling: “99,9 % —
 :::
 
 - **O‘rtacha** dumni yashiradi: 99 ta 50 ms va bitta 10 soniya — o‘rtacha 150 ms. “Yaxshi” ko‘rinadi, bitta odam esa ketib qoldi.
-- Bitta sahifa 20 ta API so‘rov qilsa, **p95** ga duch kelish ehtimoli 1 − 0,95²⁰ = **64 %**. Ya’ni ko‘pchilik foydalanuvchi har sahifada kamida bitta sekin so‘rovni ko‘radi. Shuning uchun p99 ham muhim.
+- Bitta sahifa 20 ta API so‘rov qilsa, **p95** ga duch kelish ehtimoli 1 − 0,95²⁰ = **64 %**. Ya’ni ko‘pchilik foydalanuvchi har sahifada kamida bitta sekin so‘rovni ko‘radi. Shuning uchun p99 ham muhim — eng sekin so‘rovlar kechikishi **tail latency** (“dum” kechikishi) deyiladi.
 - **p95’larni o‘rtachalab bo‘lmaydi.** Uch serverning p95 i 100, 100 va 900 ms bo‘lsa, umumiysi 367 emas. Gistogrammalarni qo‘shib, keyin persentil olinadi: Prometheus’da `histogram_quantile` shuni qiladi.
 
 ## Yoddan bilish kerak bo‘lgan raqamlar

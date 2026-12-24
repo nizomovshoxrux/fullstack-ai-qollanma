@@ -14,6 +14,7 @@ function parse(raw) {
   if (h === 'lab') return { name: 'lab' }
   if ((m = h.match(/^lab-([a-z0-9-]+)$/))) return { name: 'lab', sim: m[1] }
   if (h === 'takror') return { name: 'review' }
+  if (h === 'lugat') return { name: 'glossary' }
   if ((m = h.match(/^takror-(?:t(\d+)-)?(\d+)$/))) return { name: 'review', vol: Number(m[1] || 1), ch: Number(m[2]) }
   if (h === 'reyting') return { name: 'leaderboard' }
   if (h === 'yutuqlar') return { name: 'home', sec: 'yutuqlar' }

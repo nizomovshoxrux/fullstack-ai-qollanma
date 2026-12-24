@@ -15,6 +15,7 @@ import PlaygroundView from './views/PlaygroundView.vue'
 import LeaderboardView from './views/LeaderboardView.vue'
 import LabView from './views/LabView.vue'
 import ReviewView from './review/ReviewView.vue'
+import GlossaryView from './views/GlossaryView.vue'
 import AccountModal from './components/AccountModal.vue'
 import { BACKEND, auth, initAuth } from './lib/backend.js'
 import { route } from './lib/router.js'
@@ -26,7 +27,7 @@ const menu = ref(false)
 const search = ref(false)
 const tryState = reactive({ open: false, code: '', lang: 'js' })
 
-const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, lab: LabView, review: ReviewView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
+const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, lab: LabView, review: ReviewView, glossary: GlossaryView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
 const viewKey = computed(() => route.name + (route.name === 'chapter' ? '-' + route.vol + '-' + route.ch : route.name === 'volume' ? '-' + route.vol : route.name === 'lab' ? '-' + (route.sim || '') : ''))
 
 watch(() => [route.name, route.ch, route.vol, route.sim], ([n, , , s], old) => {

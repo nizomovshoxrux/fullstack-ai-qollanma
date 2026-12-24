@@ -1,6 +1,6 @@
 # Full-stack + AI qo‘llanma
 
-O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya), javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
+O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
 
 | Tom | Mavzu | Holat |
 |---|---|---|
@@ -44,6 +44,7 @@ content/          Kitob manbasi (Markdown) va generatorlar (Python)
   tom0/ … tom6/    boblar
   dg*.py            SVG diagrammalar
   export_app.py     Markdown → app/public/content*.json + api katalogi
+  glossary.py       ilovalardagi lug‘at jadvallari → app/src/lib/glossary.json (matndagi izohlar, #lugat, qidiruv)
   build.py          statik HTML/PDF (ixtiyoriy)
 app/              Vue 3 ilova (Vite)
   specs.txt         mashqlar testlari va yechimlari → src/runner/specs.json

@@ -52,7 +52,7 @@ Eng xavfli hodisa — kichik xatoning zanjirli ko‘payishi:
 3. AI’ga aloqasi yo‘q so‘rovlar ham rad etila boshladi.
 4. Sog‘liq tekshiruvi javob olmadi → nusxalar “kasal” deb o‘chirildi.
 5. Qolgan nusxalarga yuk ko‘paydi → ular ham yiqildi.
-6. Hamma mijoz bir vaqtda qayta urinmoqda → tiklangan nusxa ham darhol cho‘kadi.
+6. Hamma mijoz bir vaqtda qayta urinmoqda (**thundering herd** — “poda bosib kelishi”) → tiklangan nusxa ham darhol cho‘kadi.
 
 Bu **kaskadli yiqilish**. [Simulyatorning 9-topshirig‘ida](#lab-arxitektura) uni o‘zingiz yaratib, to‘xtatasiz.
 

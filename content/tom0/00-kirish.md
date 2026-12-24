@@ -47,6 +47,8 @@ Butun qo‘llanma bitta aylanaga qurilgan. Undan tashqariga chiqish shart emas:
 2. **Qil.** Mashqlar. Terminal va Git buyruqlari virtual kompyuterda, HTML va CSS haqiqiy brauzer oynasida, JavaScript sandbox’da bajariladi. Testlar javobni darhol tekshiradi.
 3. **Eslab qol.** Bob oxiridagi nazorat savollari [Takrorlash](#takror) bo‘limiga tushadi va 1, 3, 7, 16 kundan keyin qaytadi.
 
+Notanish so‘z uchrasa ham chiqib ketmang: tagiga nuqta chizilgan atamani bosing — izohi va qaysi bobda tushuntirilgani shu yerning o‘zida chiqadi. Hamma atamalar — [Lug‘at](#lugat) sahifasida, hamma simulyatsiyalar — [Laboratoriyada](#lab).
+
 ::: tip Maslahat
 Yechimni ochishdan oldin kamida 10 daqiqa urinib ko‘ring. Xato qilib topilgan javob o‘qib chiqilganidan ancha uzoq esda qoladi.
 :::

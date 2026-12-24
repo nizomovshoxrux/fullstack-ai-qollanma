@@ -5,6 +5,7 @@ import { searchIndex, chapterOf } from '../lib/store.js'
 import { go, exHash, chHash } from '../lib/router.js'
 import { volByN } from '../lib/volumes.js'
 import { SIMS } from '../sim/registry.js'
+import { GLOSSARY, loadGlossary, refHash } from '../lib/terms.js'
 const props = defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
 const q = ref('')
@@ -12,9 +13,9 @@ const sel = ref(0)
 const input = ref(null)
 const list = ref(null)
 const norm = s => s.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'").replace(/\s+/g, ' ')
-const KIND = { c: 'Bob', s: 'Bo‘lim', a: 'API', x: 'Mashq', l: 'Simulyatsiya' }
-const ICON = { c: 'book', s: 'list', a: 'code', x: 'pencil', l: 'flask' }
-const index = computed(() => [...searchIndex.value.map(e => ({ ...e, n: norm(e.t) })), ...SIMS.map(x => ({ k: 'l', v: x.vol, ch: x.ch, id: x.id, t: x.t, n: norm(x.t + ' ' + x.d) }))])
+const KIND = { c: 'Bob', s: 'Bo‘lim', a: 'API', x: 'Mashq', l: 'Simulyatsiya', g: 'Atama' }
+const ICON = { c: 'book', s: 'list', a: 'code', x: 'pencil', l: 'flask', g: 'bulb' }
+const index = computed(() => [...searchIndex.value.map(e => ({ ...e, n: norm(e.t) })), ...SIMS.map(x => ({ k: 'l', v: x.vol, ch: x.ch, id: x.id, t: x.t, n: norm(x.t + ' ' + x.d) })), ...GLOSSARY.value.map((g, i) => ({ k: 'g', v: g.r[0][0], ch: g.r[0][1][0], id: 'g' + i, r: g.r[0], t: g.t, d: g.r[0][2].replace(/[`*]/g, ''), n: norm(g.t + ' ' + g.e) }))])
 const results = computed(() => {
   const s = norm(q.value.trim())
   if (!s) {
@@ -25,17 +26,18 @@ const results = computed(() => {
   for (const e of index.value) {
     if (!words.every(w => e.n.includes(w))) continue
     let score = e.n.startsWith(s) ? 0 : e.n.includes(s) ? 1 : 2
-    score += { c: 0, l: 0.1, a: 0.2, s: 0.4, x: 0.6 }[e.k]
+    score += { g: -0.1, c: 0, l: 0.1, a: 0.2, s: 0.4, x: 0.6 }[e.k]
     out.push({ ...e, score })
   }
   return out.sort((a, b) => a.score - b.score).slice(0, 40)
 })
-watch(() => props.open, o => { if (o) { q.value = ''; sel.value = 0; nextTick(() => input.value && input.value.focus()) } })
+watch(() => props.open, o => { if (o) { loadGlossary(); q.value = ''; sel.value = 0; nextTick(() => input.value && input.value.focus()) } })
 watch(q, () => (sel.value = 0))
 function hashOf(e) {
   if (e.k === 'c') return chHash(e.v, e.ch)
   if (e.k === 'x') return exHash(e.id)
   if (e.k === 'l') return '#lab-' + e.id
+  if (e.k === 'g') return refHash(e.r)
   return chHash(e.v, e.ch, e.id)
 }
 function pick(e) { if (!e) return; emit('close'); go(hashOf(e)) }
@@ -54,13 +56,13 @@ const chName = (v, n) => { const c = chapterOf(v, n); return (v > 1 ? volByN(v).
       <div class="pal" role="dialog" aria-modal="true" aria-label="Qidirish">
         <div class="pal-in">
           <Icon name="search" :size="18" />
-          <input ref="input" v-model="q" type="search" placeholder="Bob, mavzu, API yoki mashq…" aria-label="Qidiruv so‘zi" @keydown="key" />
+          <input ref="input" v-model="q" type="search" placeholder="Bob, atama, API yoki mashq…" aria-label="Qidiruv so‘zi" @keydown="key" />
           <kbd>Esc</kbd>
         </div>
         <ul ref="list" class="pal-list" role="listbox">
           <li v-for="(e, i) in results" :key="e.k + e.ch + e.id + i" role="option" :aria-selected="i === sel" :class="{ 'is-sel': i === sel }" @mousemove="sel = i" @click="pick(e)">
             <span class="pal-ic" :class="'k-' + e.k"><Icon :name="ICON[e.k]" :size="15" /></span>
-            <span class="pal-t">{{ e.t }}</span>
+            <span class="pal-t">{{ e.t }}<small v-if="e.d">{{ e.d }}</small></span>
             <span class="pal-m">{{ KIND[e.k] }}<template v-if="e.k !== 'c'"> · {{ chName(e.v, e.ch) }}</template><template v-else-if="e.v > 1"> · {{ e.v }}-tom</template></span>
           </li>
           <li v-if="!results.length" class="pal-none">“{{ q }}” bo‘yicha hech narsa topilmadi</li>
