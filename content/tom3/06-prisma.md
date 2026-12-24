@@ -224,6 +224,9 @@ if (count === 0) throw new ConflictException('Vazifa boshqa foydalanuvchi tomoni
 
 Prisma `upsert` ko‘pincha `INSERT … ON CONFLICT` ga aylanadi, lekin shart murakkab bo‘lsa “avval o‘qish, keyin yozish” sifatida bajarilishi va parallel so‘rovlarda `P2002` berishi mumkin — kritik joylarda qayta urinish yoki xom SQL (3-bob).
 
+::: sim n1 | Ro‘yxatni uzaytiring, bazani uzoqlashtiring: N+1 qayerda sezila boshlaydi va `Promise.all` nega yechim emas?
+:::
+
 ## Tranzaksiyalar
 
 ::: api prisma.$transaction(async tx => { … }, { isolationLevel, timeout }) ¦ Prisma Client

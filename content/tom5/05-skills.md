@@ -42,6 +42,9 @@ Skill ikki xil bo‘ladi:
 <!--dg:skill_disclosure-->
 :::
 
+::: sim skill-yuklash | Bitta so‘rovda kontekst qancha oshadi? Noaniq tavsif bilan ham sinab ko‘ring.
+:::
+
 | Bosqich | Qachon | Narxi |
 |---|---|---|
 | 1. **Metama’lumot** (`name`, `description`) | Har sessiya boshida, har skill uchun | ~100 token |

@@ -203,6 +203,9 @@ Ustuvorlik: `local` > `project` > `user`. Jamoa uchun loyiha `settings.json`:
 `enabledPlugins` ni commit qilish plugin’ni hamkasblar uchun **yoqadi**, lekin ularning kompyuteriga **yuklamaydi**: har kim bir marta `claude plugin install taskflow-dev@taskflow-plugins --scope project` ishlatishi kerak (yoki ishonch oynasida taklifni qabul qiladi).
 :::
 
+::: sim plugin | O‘rnatish, hamkasbda, yangilash va shubhali plugin: har birida nima qayerga yoziladi?
+:::
+
 ## Versiyalar va yangilanishlar
 
 - **Avto-yangilanish**: rasmiy marketplace’lar va claude.ai’dan qo‘shilganlar uchun **yoqilgan**, qolgan hamma (jamoa, uchinchi tomon, lokal) uchun **o‘chiq**. `/plugin` → Marketplaces → yoqish/o‘chirish.

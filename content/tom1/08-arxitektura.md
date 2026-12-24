@@ -102,6 +102,9 @@ Katta jamoalar uchun standartlashtirilgan metodologiya: kod **qatlamlarga** (lay
 <!--dg:arch_fsd-->
 :::
 
+::: sim import-qoida | Import qiluvchini, keyin import qilinadiganni bosing. Qoida nega aynan pastga yo‘naltirilganini his qiling.
+:::
+
 ```ts
 // ✓ features/task-assign → entities/task, entities/user, shared
 import { TaskCard, type Task } from '@/entities/task'

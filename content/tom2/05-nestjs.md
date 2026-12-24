@@ -182,6 +182,9 @@ Dinamik header (masalan, `ETag`, `Location`) uchun interceptor yoki `@Res({ pass
 <!--dg:nest_di-->
 :::
 
+::: sim nest-di | Konteyner obyektlarni qaysi tartibda yaratadi? Eksport unutilsa va ikki servis bir-birini so‘rasa-chi?
+:::
+
 ::: api @Injectable() va konstruktor orqali injeksiya ¦ @nestjs/common
 Klassni provider qiladi. Konstruktor parametrlari **tipi** bo‘yicha (TypeScript metadata) yoki `@Inject(token)` bo‘yicha qidiriladi va Nest ularni o‘zi uzatadi.
 

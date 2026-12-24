@@ -1,0 +1,42 @@
+<script setup>
+// Avtorizatsiya matritsasi: bitta tekshiruvni o‘chiring — qaysi eshiklar ochilib qoladi
+import { reactive, ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const WHO = [{ id: 'aziz', n: 'Aziz', role: 'owner', org: 'A' }, { id: 'malika', n: 'Malika', role: 'member', org: 'A' }, { id: 'sardor', n: 'Sardor', role: 'viewer', org: 'A' }, { id: 'bek', n: 'Bekzod', role: 'admin', org: 'B' }, { id: 'anon', n: 'Anonim', role: null, org: null }]
+const T = { t_1: { org: 'A', who: 'malika' }, t_2: { org: 'A', who: 'aziz' } }
+const ACT = [['GET', 'read', 't_1'], ['PATCH', 'update', 't_1'], ['PATCH', 'update', 't_2'], ['DELETE', 'delete', 't_1']]
+const CAN = { viewer: ['read'], member: ['read', 'update'], admin: ['read', 'update', 'delete'], owner: ['read', 'update', 'delete'] }
+const on = reactive({ authn: true, tenant: true, role: true, object: true })
+const CH = [['authn', 'Kirganmi?', 'token tekshiruvi', 'API2: autentifikatsiya buzilgan'], ['tenant', 'Shu tashkilotdanmi?', 'WHERE org_id = …', 'API1: BOLA — begona obyekt'], ['role', 'Roli ruxsat beradimi?', 'permissions', 'API5: BFLA — begona amal'], ['object', 'Vazifa unikimi?', 'assignee / creator', 'API1: BOLA — o‘z tashkiloti ichida']]
+function run(u, a, k, c) { // qadamlar: [tekshiruv, natija: ok | no | skip]
+  const t = T[a[2]], st = []; let code = 200
+  const chk = (id, pass, bad) => { if (code !== 200) return; if (!c[id]) { st.push([id, 'gap', pass]); return } st.push([id, pass ? 'ok' : 'no', pass]); if (!pass) code = bad }
+  chk('authn', !!u.role, 401); chk('tenant', u.org === t.org, 404); chk('role', (CAN[u.role] || []).includes(a[1]), 403)
+  chk('object', a[1] !== 'update' || u.role !== 'member' || t.who === u.id, 403)
+  return { code, st }
+}
+const FULL = { authn: true, tenant: true, role: true, object: true }
+const grid = computed(() => WHO.map(u => ACT.map(a => { const r = run(u, a, 0, on), w = run(u, a, 0, FULL); return { ...r, want: w.code, leak: r.code === 200 && w.code !== 200, miss: w.st.find(s => s[1] === 'no') } })))
+const leaks = computed(() => grid.value.flat().filter(x => x.leak).length)
+const sel = ref([1, 2]), cell = computed(() => grid.value[sel.value[0]][sel.value[1]]), su = computed(() => WHO[sel.value[0]]), sa = computed(() => ACT[sel.value[1]])
+const say = computed(() => {
+  const c = cell.value, who = `**${su.value.n}**${su.value.role ? ` (${su.value.role}, ${su.value.org} tashkilot)` : ''} — \`${sa.value[0]} /tasks/${sa.value[2]}\``
+  if (c.leak) { const m = CH.find(x => x[0] === c.miss[0]); return `${who}: **200** qaytdi, aslida ${c.want} bo‘lishi kerak edi. Yo‘l qo‘ygan tekshiruv: “${m[1]}” (${m[3]}).` }
+  const t = { 200: 'ruxsat bor.', 401: '401 — kim ekanini bilmaymiz.', 404: '404 — begona tashkilot vazifasi borligini ham **oshkor qilmaymiz**.', 403: '403 — vazifani ko‘radi, lekin bu amal unga taqiqlangan.' }
+  return `${who}: ${t[c.code]}`
+})
+watch(on, () => emit('finish'))
+</script>
+<template>
+  <WidgetFrame title="Avtorizatsiya: to‘rtta qatlam, bitta teshik" intro="Jadval — kim nima qila oladi. Tekshiruvlardan birini o‘chiring: qizil kataklar — ochilib qolgan eshiklar. Katakni bosing — zanjirni ko‘rasiz." note="`t_1` Malikaga biriktirilgan, `t_2` ni Aziz yaratgan. Ikkalasi ham A tashkilotda.">
+    <div class="waz-c"><label v-for="(c, i) in CH" :key="c[0]" class="wd-ch" :class="{ off: !on[c[0]] }"><input v-model="on[c[0]]" type="checkbox" /><span><b>{{ i + 1 }}. {{ c[1] }}</b><small>{{ c[2] }}</small></span></label></div>
+    <div class="waz-s" :class="{ bad: leaks }"><Icon :name="leaks ? 'flame' : 'shield'" :size="16" /> {{ leaks ? `${leaks} ta eshik ochiq` : 'Hamma eshik joyida' }}</div>
+    <div class="waz-w"><table class="waz"><thead><tr><th></th><th v-for="(a, j) in ACT" :key="j"><b>{{ a[0] }}</b><small>{{ a[2] }}</small></th></tr></thead>
+      <tbody><tr v-for="(u, i) in WHO" :key="u.id"><th><b>{{ u.n }}</b><small>{{ u.role ? `${u.role} · ${u.org}` : 'tokensiz' }}</small></th><td v-for="(a, j) in ACT" :key="j"><button type="button" :class="[grid[i][j].leak ? 'leak' : grid[i][j].code === 200 ? 'yes' : 'non', { on: sel[0] === i && sel[1] === j }]" @click="sel = [i, j]">{{ grid[i][j].code }}<small v-if="grid[i][j].leak">ochiq!</small></button></td></tr></tbody></table></div>
+    <ol class="waz-f"><li v-for="c in CH" :key="c[0]" :class="(cell.st.find(s => s[0] === c[0]) || [0, 'none'])[1]"><Icon :name="{ ok: 'check', no: 'x', gap: 'stepF', none: 'pause' }[(cell.st.find(s => s[0] === c[0]) || [0, 'none'])[1]]" :size="14" :stroke="3" /><span>{{ c[1] }}</span></li><li class="end" :class="cell.leak ? 'no' : cell.code === 200 ? 'ok' : 'no'"><b>{{ cell.code }}</b></li></ol>
+    <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
+  </WidgetFrame>
+</template>

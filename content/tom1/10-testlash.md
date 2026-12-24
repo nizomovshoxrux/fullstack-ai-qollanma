@@ -29,6 +29,9 @@ lead: Test — o‘zgartirishdan qo‘rqmaslik uchun vosita. Yaxshi test to‘pl
 Maqsad — foiz emas, ishonch. Amaliy taqsimot: ko‘p unit va komponent testlar (tez, aniq), kamroq integratsion, eng muhim 5–15 ta foydalanuvchi oqimi uchun E2E. Coverage 100% ga intilish ko‘pincha implementation tafsilotlarini testlashga olib keladi.
 :::
 
+::: sim test-toplam | Sakkizta xato, uch tur test, ikki daqiqa vaqt. Muvozanatni topa olasizmi?
+:::
+
 ## Vitest: asoslar
 
 **Vazifasi:** Vite ustida ishlaydigan test runner — loyihangizning `vite.config` va aliaslarini ishlatadi, TypeScript va ESM’ni sozlamasiz tushunadi, Jest bilan deyarli bir xil API. Test fayllari: `*.test.ts` yoki `*.spec.ts`.

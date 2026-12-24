@@ -113,6 +113,9 @@ Keshni nima buzadi (hujjatga ko‘ra): asbob ta’riflari o‘zgarishi — **ham
 
 **O‘lchash**: kesh samaradorligi = `cache_read / (cache_read + cache_creation + input)`. Kutilgan joyda u past bo‘lsa — prefiksda o‘zgaruvchan narsa bor. Har funksiya uchun dashboard’da (pastda).
 
+::: sim prompt-kesh | Ikkinchi so‘rovda nima o‘zgardi? Qaysi bloklar keshdan o‘qiladi va qancha turadi?
+:::
+
 ## Xarajatni boshqarish
 
 | Dastak | Effekt | Izoh |

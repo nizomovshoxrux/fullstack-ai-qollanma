@@ -133,6 +133,9 @@ function wilson(successes: number, n: number, z = 1.96) {
 
 Amaliy qoidalar: ikki variantni **bir xil holatlarda** solishtiring (juftlashgan solishtirish — qaysi holatlarda biri o‘tdi, ikkinchisi o‘tmadi); model ehtimoliy bo‘lgani uchun muhim qarorlarda har holatni 2–3 marta ishga tushiring; kichik farqlarga qaror qurmang — to‘plamni kattalashtiring.
 
+::: sim eval-farq | 40 ta misolda 5 punkt farq — yutuqmi yoki omad? Sinovni 400 marta takrorlab ko‘ring.
+:::
+
 ## Eval jarayoni va CI
 
 ```ts

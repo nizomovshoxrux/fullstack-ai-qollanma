@@ -29,6 +29,9 @@ Farq — **harakat**: agent o‘z qadamining natijasini ko‘radi va keyingi qad
 <!--dg:agent_harness-->
 :::
 
+::: sim kod-agenti | Bitta vazifa to‘rt xil ketadi: tekshiruv bilan, tekshiruvsiz, asbob xatosi bilan va siz aralashganda.
+:::
+
 Bu 4-tom 5- va 8-boblardagi tool calling sikli — faqat asboblar endi kod bilan ishlaydi. Har qadam:
 
 1. Harness modelga yuboradi: system prompt, `CLAUDE.md`, suhbat tarixi, asbob ta’riflari.

@@ -96,6 +96,9 @@ Har ulangan server kontekstga asbob nomlari va ko‘rsatmalarini qo‘shadi. Cla
 
 Kam ishlatiladigan serverlarni `/mcp` da o‘chirib qo‘ying; `/context all` har bir yuklangan asbob qancha token olishini ko‘rsatadi. Server yozuvida (`.mcp.json`) `alwaysLoad: true` — bir nechta muhim asbob doim ko‘rinsin.
 
+::: sim mcp-ulanish | Ulash, tool search, katta natija va begona matn — to‘rt vaziyatda nima yuz beradi.
+:::
+
 ## Asboblar, resurslar, promptlar
 
 - **Asbob nomi** — `mcp__<server>__<asbob>` (masalan, `mcp__github__create_issue`). Ruxsat qoidalari, hook matcher’lari va subagent `tools` ro‘yxatida shu nom ishlatiladi.

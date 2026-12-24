@@ -16,7 +16,7 @@ css = re.search(r'href="\./(assets/style-[\w-]+\.css)"', idx).group(1)
 css_text = (DIST / css).read_text()
 page = f'''<title>Frontend qo‘llanma</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Full-stack + AI qo‘llanma, 1-tom: interaktiv o‘quv ilovasi — boblar, brauzerda ishlaydigan mashqlar, XP va yutuqlar.">
+<meta name="description" content="Full-stack + AI qo‘llanma: 7 tom, 100 bob, 684 mashq va 110 interaktiv simulyatsiya — hammasi brauzerning o‘zida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">

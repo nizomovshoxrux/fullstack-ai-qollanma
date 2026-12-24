@@ -146,6 +146,9 @@ export default async function setup() {
 
 Testlar orasida izolyatsiya: har test tranzaksiyada va oxirida `ROLLBACK`, yoki jadvallarni `TRUNCATE`, yoki har Vitest ishchisi uchun alohida sxema. To‘liq tafsilot — 3-tomda (Prisma bilan).
 
+::: sim test-baza | Parallel testlar bitta bazani bo‘lishsa nima bo‘ladi — va uni tuzatishning ikki yo‘li.
+:::
+
 ## Tashqi HTTP’ni soxtalashtirish
 
 Testlar **hech qachon** haqiqiy tashqi API’ga bormaydi (sekin, beqaror, pulli, ma’lumot sizishi). Ikki yo‘l: adapter’ni DI orqali almashtirish (unit) yoki tarmoq darajasida ushlash (integratsiya/e2e).

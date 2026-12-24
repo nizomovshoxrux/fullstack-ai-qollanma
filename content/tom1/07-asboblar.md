@@ -101,6 +101,9 @@ Loyihaning buyruqlari bir joyda — har dasturchi va CI bir xil buyruqni ishlata
 <!--dg:tool_vite-->
 :::
 
+::: sim vite | Uchta rejimni almashtiring: dev, HMR va build. Deploy’dan keyingi 404 tuzog‘iga ham e’tibor bering.
+:::
+
 ::: api defineConfig({ plugins, resolve.alias, server.proxy, build }) ¦ Vite 8
 `vite.config.ts` — Vite sozlamalari. Nuxt’da xuddi shu sozlamalar `nuxt.config.ts` dagi `vite: { … }` kaliti ichida yoziladi.
 

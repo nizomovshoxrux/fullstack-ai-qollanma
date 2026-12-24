@@ -212,6 +212,9 @@ Muammolar (**anomaliyalar**): loyiha nomini o‘zgartirish uchun ko‘p qatorni 
 | 2NF | Kalit qismiga emas, butun kalitga bog‘liq | `task_labels(task_id, label_id, label_name)` — nom faqat `label_id` ga bog‘liq |
 | 3NF | Kalit bo‘lmagan ustun boshqa kalit bo‘lmagan ustunga bog‘liq emas | `tasks.project_name` — `project_id` orqali bog‘liq |
 
+::: sim normalizatsiya | Bir xil to‘rt amalni ikkala sxemada bajaring: nechta joy o‘zgaradi, nima yo‘qoladi?
+:::
+
 **Qachon chekinish (denormalizatsiya) to‘g‘ri:**
 
 - **Tarixiy surat** — buyurtma vaqtidagi narx va manzil: `order_items.unit_price` mahsulot narxining nusxasi emas, **o‘sha paytdagi fakt**.

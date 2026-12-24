@@ -29,6 +29,9 @@ Qoidalar:
 - **Tilda izchillik** — jamoa so‘rovlarni o‘zbekcha yozsa, kalit so‘zlar o‘zbekcha; aralash bo‘lsa, ikkala tildagi atamalar (`migratsiya`, `migration`).
 - **Boshqa skill’lardan farqli** — ikki o‘xshash tavsif agentni chalkashtiradi.
 
+::: sim skill-tavsif | Tavsifni o‘zingiz yozib ko‘ring: beshta kerakli so‘rovning hammasida uyg‘onsin, qolganlarida jim tursin.
+:::
+
 ## Tana: faqat agent bilmaydigan narsa
 
 Kontekst — umumiy resurs. Har jumla uchun so‘rang: “Agentga bu tushuntirish haqiqatan kerakmi?” “PDF — bu hujjat formati…” kabi tushuntirish keraksiz; “matn ajratish uchun `pdfplumber` ishlat” — kerak (siz tanlagan kutubxona).

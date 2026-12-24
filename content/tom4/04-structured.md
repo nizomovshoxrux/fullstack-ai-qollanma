@@ -27,6 +27,9 @@ lead: Model javobi ko‘pincha odamga emas, **kodga** kerak: toifa navbatni tanl
 <!--dg:structured_flow-->
 :::
 
+::: sim sxema-token | Tokenma-token yuring. Eng ehtimolli so‘z taqiqlansa, model nima yozadi? Keyin sxemasiz 100 marta sinang.
+:::
+
 ## JSON sxema bilan so‘rov
 
 ::: api output_config: { format: { type: 'json_schema', schema } } ¦ Messages API

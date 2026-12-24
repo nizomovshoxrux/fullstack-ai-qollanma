@@ -168,6 +168,9 @@ Har bir suhbat lokal JSONL faylga yoziladi (`~/.claude/projects/`) va joriy papk
 | Yangidan boshlash | `/clear [nom]` | Bo‘sh kontekst; eskisi nom bilan saqlanadi |
 | Parallel ish | `claude -w feature-auth` | Alohida git worktree’da yangi sessiya |
 
+::: sim sessiya | `/clear`, `/rewind` va `--resume` nimani saqlaydi, nimani o‘chiradi?
+:::
+
 ## Checkpoint’lar va orqaga qaytish
 
 Claude Code agent tahrirlagan fayllarning nusxasini har xabarda saqlaydi. `Esc` `Esc` (bo‘sh qatorda) yoki `/rewind` — oldingi xabarni tanlab, **kodni**, **suhbatni** yoki **ikkalasini** o‘sha holatga qaytarish; yoki suhbatning bir qismini xulosaga almashtirish. Bu jasoratli yondashuvni xavfsiz sinashga imkon beradi: ishlamasa — orqaga.

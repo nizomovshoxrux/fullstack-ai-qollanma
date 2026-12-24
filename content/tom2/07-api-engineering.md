@@ -198,6 +198,9 @@ Sxemaga hujjat ma’lumoti `.meta()` bilan qo‘shiladi: `z.string().meta({ desc
 | Yangi enum qiymati — *agar mijozlar noma’lumini to‘g‘ri boshqarsa* | Status kodini, xato formatini, auth sxemasini o‘zgartirish |
 | Cheklovni yumshatish (`max 100` → `200`) | Cheklovni qattiqlashtirish (`max 200` → `100`) |
 
+::: sim api-ozgarish | Sakkizta o‘zgarish: ikki oy oldin o‘rnatilgan ilova ishlayveradimi? Avval javob bering, keyin ekranni ko‘ring.
+:::
+
 ::: api app.enableVersioning() va @Version() ¦ @nestjs/common
 Nest’da versiyalash turi: `URI` (`/v1/tasks`), `HEADER` (`X-API-Version: 2`), `MEDIA_TYPE` (`Accept: application/json;v=2`) yoki `CUSTOM`.
 

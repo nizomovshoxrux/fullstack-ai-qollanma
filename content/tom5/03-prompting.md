@@ -36,6 +36,9 @@ Yozishdan oldin oddiy test: 1) Agent buni kodni o‘qib topa oladimi? 2) U haqiq
 
 Yaxshi topshiriqning tarkibi: **joy** (fayl, modul, endpoint), **simptom** (nima bo‘lyapti, nima kutilgan), **tayyor mezoni** (qaysi buyruq o‘tishi kerak), **doira** (nimaga tegmaslik, kutubxona qo‘shish mumkinmi), **afzallik** (ikki yo‘l bo‘lsa — qaysi biri). Hammasini har safar yozish shart emas — faqat agent bilmaydiganini.
 
+::: sim vazifa | Bitta jumlada nechta taxmin yashiringan? Qatorlarni qo‘shib, agent savollarini yoping.
+:::
+
 ::: api @fayl · rasm · quvur (pipe) ¦ kontekst berish usullari
 Ta’riflash o‘rniga narsaning o‘zini bering: `@` bilan fayl (mazmuni xabarga qo‘shiladi), buferdan skrinshot yoki maket (`Ctrl+V`), buyruq chiqishi — quvur orqali.
 

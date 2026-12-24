@@ -27,6 +27,9 @@ lead: Vue’ni bilgan dasturchi React’ni bir necha haftada o‘rganadi — tus
 | Rasmiy yechimlar | Router, Pinia, Devtools — rasmiy | Router, holat — jamoa kutubxonalari (React Router, TanStack, Zustand) |
 | Meta-framework | Nuxt | Next.js (shuningdek React Router v7, TanStack Start) |
 
+::: sim rerender | Bitta o‘zgarishdan keyin nechta komponent ishlaydi? React Compiler’ni ham yoqib solishtiring.
+:::
+
 ## Tushunchalar xaritasi
 
 | Vue | React | Izoh |

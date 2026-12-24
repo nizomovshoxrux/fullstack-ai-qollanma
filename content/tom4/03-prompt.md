@@ -46,6 +46,9 @@ Uch qoida:
 **Baqiriq ishlamaydi, aksincha zarar qiladi.** Eski modellar uchun yozilgan “CRITICAL”, “YOU MUST”, “ALWAYS” kabi kuchli so‘zlar joriy modellarda **ortiqcha bajarilishga** olib keladi: “har doim qidiruv asbobini ishlat” — model kerak bo‘lmagan joyda ham qidiradi. Oddiy ohangda yozing: “Foydalanuvchi vazifalar haqida so‘rasa, `search_tasks` dan foydalan.”
 :::
 
+::: sim prompt-qism | Bir jumladan boshlab, qismlarni bittadan qo‘shing: har biri javobdagi qaysi kamchilikni yopadi?
+:::
+
 ## System prompt va rol
 
 **Vazifasi.** `system` — butun suhbat uchun amal qiladigan yo‘riqnoma: **rol**, **kontekst**, **qoidalar** va **chiqish formati**. Bitta jumlali rol ham ohang va bilim sohasini toraytiradi.

@@ -164,6 +164,9 @@ onBeforeRouteUpdate(to => loadTask(to.params.taskId as string))
 | `beforeResolve` | global | Hamma guard’lar o‘tgach, oxirgi tekshiruv |
 | `afterEach` | global | Analytics, fokus boshqaruvi (accessibility) |
 
+::: sim router-guard | Havola bosilgandan sahifa chiqquncha: kim ruxsat beradi, kod qachon yuklanadi, URL qachon o‘zgaradi?
+:::
+
 ::: sec Route guard — UX, xavfsizlik emas
 Brauzerdagi har qanday tekshiruvni foydalanuvchi chetlab o‘tishi mumkin (DevTools, to‘g‘ridan-to‘g‘ri API so‘rovi). Guard faqat keraksiz sahifani ko‘rsatmaslik uchun. Ma’lumotni himoya qilish — **API’dagi avtorizatsiya**. Shuningdek `?next=` parametri bilan yo‘naltirishda faqat ichki yo‘llarga ruxsat bering (ochiq yo‘naltirish, 9-bob).
 :::

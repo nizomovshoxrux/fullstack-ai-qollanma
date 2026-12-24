@@ -141,6 +141,9 @@ ForbiddenError.from(ability).throwUnlessCan('delete', subject('Task', task))
 **Kuchli tomonlari:** shartlar MongoDB so‘rov sintaksisida (`$in`, `$ne`), `@casl/prisma` ning `accessibleBy(ability).Task` qoidalardan Prisma `where` filtrini yasaydi (ro‘yxatlar uchun — 3-tom), qoidalarni JSON qilib frontendga yuborish mumkin (Vue’da tugmalarni yashirish uchun — lekin tekshiruv baribir serverda). **Qachon:** ABAC qoidalari ko‘p va ular ham backendda, ham frontendda kerak bo‘lsa.
 :::
 
+::: sim authz | Tekshiruvlardan birini o‘chiring va qaysi eshiklar ochilib qolganini ko‘ring.
+:::
+
 ## Xususiyat darajasi: BOPLA
 
 API3 ikki yo‘nalishda:

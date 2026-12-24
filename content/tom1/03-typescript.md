@@ -183,6 +183,9 @@ const fetchTask = async (id: string): Promise<Task> => { … }     // async → 
 
 **Union** bilan ishlaganda TypeScript tekshiruvlardan keyin tipni **toraytiradi**: `if` bloki ichida qiymat aniqroq tipga ega bo‘ladi.
 
+::: sim ts-torayish | Har qatorda kompilyator nimani biladi va brauzerda aslida nima bor? `as` va `0` tuzoqlarini ham ko‘ring.
+:::
+
 ::: api typeof · instanceof · in · === · truthiness
 TypeScript tushunadigan tekshiruvlar.
 

@@ -138,6 +138,9 @@ Agregat (`GROUP BY`) qatorlarni bitta qatorga **yig‘adi**. Window funksiya esa
 <!--dg:window_vs_group-->
 :::
 
+::: sim window | Funksiyani tanlab, qatorni bosing: oynaga qaysi qatorlar kirdi? `sum` da teng qatorlar tuzog‘ini toping.
+:::
+
 ::: api funksiya() OVER (PARTITION BY … ORDER BY …) ¦ PostgreSQL
 `PARTITION BY` — oynani guruhlarga bo‘ladi (yo‘q bo‘lsa — butun natija bitta oyna); `ORDER BY` — oyna ichidagi tartib. Asosiy funksiyalar:
 

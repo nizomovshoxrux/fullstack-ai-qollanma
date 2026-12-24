@@ -46,6 +46,9 @@ Uch sabab:
 USENIX Security 2025’dagi tadqiqot 16 model yozgan 576 000 kod namunasida **mavjud bo‘lmagan paket nomlari**ni topgan: tijoriy modellarda o‘rtacha kamida 5,2%, ochiq modellarda 21,7%, jami 205 474 ta noyob “o‘ylab topilgan” nom. Hujumchi shu nomlarni npm/PyPI’da ro‘yxatdan o‘tkazib, zararli kod qo‘yishi mumkin. Har yangi bog‘liqlikni tekshiring: mavjudmi, kim chiqargan, qachondan beri, qancha yuklab olinadi.
 :::
 
+::: sim review | Ikkita haqiqiyga o‘xshash PR. Avval o‘zingiz belgilang, keyin tekshiring.
+:::
+
 ## Agentga tekshiruv bering
 
 **Vazifasi.** “Tayyor ko‘rinadi”ni “tayyor”dan ajratadigan **o‘tdi/yiqildi** signali — shunda agent siklni o‘zi yopadi va siz test to‘plami bo‘lib qolmaysiz.

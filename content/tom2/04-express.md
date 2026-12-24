@@ -184,6 +184,9 @@ Middleware — `(req, res, next)` imzoli funksiya. U so‘rovni o‘qiydi yoki b
 <!--dg:express_mw-->
 :::
 
+::: sim express-zanjir | So‘rovni zanjir bo‘ylab kuzating. `next()` unutilsa, auth rad etsa, baza yiqilsa va tartib buzilsa nima bo‘ladi?
+:::
+
 ::: api app.use([path,] ...middleware) ¦ Express
 Middleware’ni barcha metodlar uchun ulaydi; `path` berilsa — shu prefiks bilan boshlanadigan yo‘llarga (prefiks `req.url` dan olib tashlanadi, `req.baseUrl` da saqlanadi).
 

@@ -1,0 +1,47 @@
+<script setup>
+// Feature-Sliced Design: qaysi modul qaysisini import qila oladi
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const LAYERS = [['app', ['app']], ['pages', ['board', 'login']], ['widgets', ['task-board', 'header']], ['features', ['task-assign', 'task-filter']], ['entities', ['task', 'user']], ['shared', ['ui', 'api']]]
+const WHAT = { app: 'ishga tushirish, router, global stil', pages: 'sahifalar', widgets: 'yirik bloklar', features: 'foydalanuvchi amallari', entities: 'biznes tushunchalar', shared: 'loyihani bilmaydigan kod' }
+const key = (l, s) => l + '/' + s, idx = k => LAYERS.findIndex(x => x[0] === k.split('/')[0])
+const from = ref('widgets/task-board'), to = ref('entities/task'), deep = ref(false), side = ref('to')
+const CASES = [['Doska kartani ko‘rsatadi', 'widgets/task-board', 'entities/task', false], ['Kartada “O‘zimga olish” tugmasi', 'entities/task', 'features/task-assign', false], ['Filtr biriktirishni ishlatmoqchi', 'features/task-filter', 'features/task-assign', false], ['Sahifa ichki faylni oldi', 'pages/board', 'entities/task', true], ['Tugma foydalanuvchini biladi', 'shared/ui', 'entities/user', false]]
+function pick(k) { if (side.value === 'from') { from.value = k; side.value = 'to' } else { to.value = k; side.value = 'from' } }
+function load(c) { [, from.value, to.value, deep.value] = c; side.value = 'from' }
+const v = computed(() => {
+  const f = from.value, t = to.value, i = idx(f), j = idx(t)
+  if (f === t) return { ok: true, t: 'Bir bo‘lak ichida — erkin. Fayllar bir-birini nisbiy yo‘l bilan (`./model`) import qiladi.' }
+  if (j < i) return { ok: false, t: `**Yuqoriga** import. \`${t}\` o‘zi \`${f.split('/')[0]}\` dan foydalanadi — aylana paydo bo‘ladi va \`${f}\` ni boshqa joyda ishlatib bo‘lmay qoladi.`, fix: f === 'entities/task' ? 'Kartaga `#actions` slot qo‘ying, tugmani esa yuqoridagi `widgets/task-board` joylashtiradi.' : f.startsWith('shared') ? '`shared` loyihani bilmaydi: kerakli qiymatni prop sifatida bering (`name`, `avatarUrl`).' : 'Umumiy qismni pastroq qatlamga tushiring yoki natijani yuqoridan prop, slot, hodisa orqali bering.' }
+  if (j === i && !['app', 'shared'].includes(f.split('/')[0])) return { ok: false, t: `Bir qatlamdagi **qo‘shnilar** bir-birini bilmaydi. Aks holda \`${t.split('/')[1]}\` ni o‘chirsangiz, \`${f.split('/')[1]}\` ham sinadi.`, fix: 'Ikkalasini yuqori qatlamda birlashtiring yoki umumiy qismni `entities` / `shared` ga chiqaring.' }
+  if (deep.value && t.split('/')[0] !== 'shared') return { ok: false, t: 'Yo‘nalish to‘g‘ri, lekin **ichki fayl** olindi. Ertaga `task` jamoasi faylni ko‘chirsa, sizning kodingiz sinadi.', fix: `Faqat ochiq eshikdan: \`import { TaskCard } from '@/${t}'\` — \`index.ts\` nimani ko‘rsatishni o‘zi hal qiladi.` }
+  return { ok: true, t: `Import **pastga** ketdi. \`${t}\` ${WHAT[t.split('/')[0]]} — u \`${f}\` haqida hech narsa bilmaydi va bemalol boshqa joyda ham ishlaydi.` }
+})
+const line = computed(() => `import { … } from '@/${to.value}${deep.value ? '/model/internal' : ''}'`)
+const el = ref(null), path = ref('')
+function draw() {
+  if (!el.value) return
+  const R = el.value.getBoundingClientRect(), g = k => { const n = el.value.querySelector(`[data-k="${k}"]`); if (!n) return null; const b = n.getBoundingClientRect(); return { x: b.left - R.left + b.width / 2, y: b.top - R.top, h: b.height, w: b.width } }, a = g(from.value), b = g(to.value)
+  if (!a || !b || from.value === to.value) { path.value = ''; return }
+  if (Math.abs(a.y - b.y) < 4) { const s = b.x > a.x ? 1 : -1; path.value = `M${a.x + s * a.w / 2} ${a.y + a.h / 2}L${b.x - s * (b.w / 2 + 7)} ${b.y + b.h / 2}`; return }
+  const dn = b.y > a.y, y1 = dn ? a.y + a.h : a.y, y2 = dn ? b.y - 7 : b.y + b.h + 7, m = (y1 + y2) / 2; path.value = `M${a.x} ${y1}C${a.x} ${m} ${b.x} ${m} ${b.x} ${y2}`
+}
+let ro
+onMounted(() => { draw(); if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(draw); ro.observe(el.value) } })
+onBeforeUnmount(() => ro && ro.disconnect())
+watch([from, to, deep], () => { nextTick(draw); emit('finish') })
+</script>
+<template>
+  <WidgetFrame title="Kim kimni import qila oladi?" intro="Avval **import qiluvchini**, keyin **import qilinadiganni** bosing. Yoki tayyor vaziyatlardan birini oching." note="Bu — Feature-Sliced Design qoidasi. Loyihada uni odam emas, ESLint tekshiradi: `eslint-plugin-boundaries` yoki `import/no-restricted-paths`.">
+    <div class="cd-p"><button v-for="c in CASES" :key="c[0]" type="button" class="btn btn-sm" :class="{ 'btn-soft': from === c[1] && to === c[2] && deep === c[3] }" @click="load(c)">{{ c[0] }}</button></div>
+    <div ref="el" class="wiq" :class="v.ok ? 'fine' : 'bad'">
+      <svg aria-hidden="true"><defs><marker id="wiq-a" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L8 4L0 8z" /></marker></defs><path v-if="path" :d="path" marker-end="url(#wiq-a)" /></svg>
+      <div v-for="[l, ss] in LAYERS" :key="l" class="wiq-r"><span><b>{{ l }}</b><small>{{ WHAT[l] }}</small></span><div><button v-for="s in ss" :key="s" type="button" :data-k="key(l, s)" :class="{ from: from === key(l, s), to: to === key(l, s) }" @click="pick(key(l, s))">{{ s }}</button></div></div>
+    </div>
+    <div class="wiq-c"><code><i>// src/{{ from }}/…</i>{{ line }}</code><label class="wd-ch"><input v-model="deep" type="checkbox" /> ichki fayldan olish</label></div>
+    <div class="wiq-v" :class="v.ok ? 'fine' : 'bad'"><Icon :name="v.ok ? 'check' : 'x'" :size="18" :stroke="3" /><div><p v-html="fmt(v.t)"></p><p v-if="v.fix" class="wd-hint" v-html="fmt('**Yechim:** ' + v.fix)"></p></div></div>
+  </WidgetFrame>
+</template>

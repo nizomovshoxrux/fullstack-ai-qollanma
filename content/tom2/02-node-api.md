@@ -174,6 +174,9 @@ Stream — ma’lumotni bo‘laklab (chunk) qayta ishlash. Node’da HTTP so‘r
 
 **Backpressure.** Yozuvchi (masalan, sekin mijoz) o‘quvchidan sekin bo‘lsa, ma’lumot xotirada to‘planib qoladi. `writable.write()` `false` qaytarsa — “bufer to‘ldi, kutib tur” degani; o‘quvchi `'drain'` hodisasigacha to‘xtashi kerak. `pipeline()` buni avtomatik qiladi — shuning uchun stream’larni qo‘lda ulamang.
 
+::: sim stream | 2 GB fayl, 512 MB xotira, sekin mijoz. Uch usulni birma-bir ishga tushiring.
+:::
+
 ::: api pipeline(source, ...transforms, destination) ¦ node:stream/promises
 Stream’larni ulaydi, backpressure’ni boshqaradi va **istalgan bosqichda xato bo‘lsa hammasini yopadi**. Hammasi tugaganda resolve bo‘ladi.
 

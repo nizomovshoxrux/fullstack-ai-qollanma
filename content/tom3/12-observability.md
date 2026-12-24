@@ -140,6 +140,9 @@ OTEL_TRACES_SAMPLER_ARG=0.1          # so‘rovlarning 10% i
 - **Namunalash (sampling):** hamma treysni saqlash qimmat. *Head sampling* — so‘rov boshida (10%); *tail sampling* (Collector’da) — tugagach: xatoli va sekin treyslar 100%, qolganlari 5%.
 - **OTel Collector** — ilova va backend orasidagi agent: qabul qiladi, filtrlaydi, maxfiy atributlarni o‘chiradi, namunalaydi va kerakli joylarga yuboradi. Grafana Alloy — Collector’ning distributivi.
 
+::: sim sharshara | Sekin so‘rovning treysi: qaysi chiziq aybdor? Tuzatishlarni yoqib, taxminingizni tekshiring.
+:::
+
 ## Sog‘liq tekshiruvlari
 
 | | **Liveness** (`/health/live`) | **Readiness** (`/health/ready`) |
