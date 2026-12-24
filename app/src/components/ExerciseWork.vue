@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsync
 import CodeEditor from './CodeEditor.vue'
 import ConsoleView from './ConsoleView.vue'
 import Icon from './Icon.vue'
+import TsBar from './TsBar.vue'
 import { runCode, runPredict, comparePredict, runTestsMode } from '../runner/exercise.js'
 import { P, award, markAuto, markRevealed, countRun, xpFor } from '../lib/store.js'
 import { highlight } from '../lib/highlight.js'
@@ -13,11 +14,15 @@ import { pgWarm, pgState } from '../runner/pg.js'
 const props = defineProps({ id: String, spec: Object })
 const emit = defineEmits(['solved'])
 const spec = props.spec
-const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf', sh: 'Terminal · bash', html: 'HTML + CSS' }
+const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', jsx: 'React 19 · JSX', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf', sh: 'Terminal · bash', html: 'HTML + CSS' }
 const CONF = ['dockerfile', 'yaml', 'nginx', 'md', 'json']
 const usesDb = spec.lang === 'sql' || spec.db === 'yes'
 // arxitektura mashqi: YAML yozilishi bilan sxema chiziladi va sinovlar o‘ynatiladi
 const DesignPreview = spec.lang === 'yaml' && (spec.libs || []).includes('sdsim') ? defineAsyncComponent(() => import('../sim/arch/DesignPreview.vue')) : null
+
+// tip mashqi: muharrir ostida haqiqiy TypeScript kompilyatori ishlaydi
+const usesTs = !!spec.types
+const at = ref(null), marks = ref([]), ed = ref(null)
 
 const loadDraft = () => readDraft(props.id)
 const code = ref(spec.mode === 'predict' ? '' : (loadDraft() ?? spec.starter))
@@ -58,7 +63,7 @@ const helperCode = computed(() => spec.prelude || spec.globals || '')
 const schemaCode = computed(() => spec.schema || '')
 const setupHtml = computed(() => highlight(spec.setup || '', 'sh'))
 const isHtml = spec.lang === 'html'
-const testsCode = computed(() => spec.mode === 'code' ? spec.tests : '')
+const testsCode = computed(() => spec.mode === 'code' ? [spec.types, spec.tests].filter(Boolean).join('\n') : '')
 
 async function run() {
   if (running.value) return
@@ -116,6 +121,7 @@ function reset() {
 const testsHtml = computed(() => highlight(testsCode.value || '', 'js'))
 const helperHtml = computed(() => highlight(helperCode.value, 'js'))
 const schemaHtml = computed(() => highlight(schemaCode.value, 'sql'))
+const dtsHtml = computed(() => highlight(spec.dts || '', 'ts'))
 const segs = computed(() => (result.value && result.value.tests ? result.value.tests : []))
 onBeforeUnmount(() => { if (current) current.dispose() })
 </script>
@@ -135,6 +141,11 @@ onBeforeUnmount(() => { if (current) current.dispose() })
     <details v-if="helperCode" class="wk-help">
       <summary><Icon name="code" :size="15" /> Tayyor kod (sandbox’da e’lon qilingan)</summary>
       <pre class="code wk-pre"><code v-html="helperHtml"></code></pre>
+    </details>
+
+    <details v-if="spec.dts" class="wk-help">
+      <summary><Icon name="code" :size="15" /> Tayyor tiplar (e’lon qilingan, qayta yozish shart emas)</summary>
+      <pre class="code wk-pre"><code v-html="dtsHtml"></code></pre>
     </details>
 
     <!-- predict -->
@@ -163,13 +174,14 @@ onBeforeUnmount(() => { if (current) current.dispose() })
     <template v-else>
       <div class="wk-bar">
         <span class="wk-lang">{{ LANG[spec.lang] }}</span>
-        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : spec.lang === 'sh' ? 'Buyruqlarni yozing — virtual kompyuterda bajariladi' : isHtml ? 'Sahifani yozing — natija pastda ko‘rinadi' : CONF.includes(spec.lang) ? 'Faylni yozing — testlar uni tahlil qiladi' : 'Kodni yozing va ishga tushiring' }}</span>
+        <span class="wk-hint">{{ spec.mode === 'tests' ? 'Siz testlarni yozasiz' : usesTs ? 'Kompilyator yozish paytida tekshiradi' : spec.lang === 'sql' ? 'So‘rovni yozing va ishga tushiring' : spec.lang === 'sh' ? 'Buyruqlarni yozing — virtual kompyuterda bajariladi' : isHtml ? 'Sahifani yozing — natija pastda ko‘rinadi' : CONF.includes(spec.lang) ? 'Faylni yozing — testlar uni tahlil qiladi' : 'Kodni yozing va ishga tushiring' }}</span>
         <span v-if="usesDb" class="wk-pg" :class="'pg-' + pgState.state" :title="pgState.version ? 'PostgreSQL ' + pgState.version + ' brauzerda (PGlite)' : 'PostgreSQL brauzerda (PGlite)'">
           <span class="dot" aria-hidden="true"></span>{{ pgState.state === 'ready' ? 'Baza tayyor' : pgState.state === 'loading' ? 'Baza yuklanmoqda…' : pgState.state === 'error' ? 'Baza xatosi' : 'Baza' }}</span>
         <button v-if="testsCode" class="lnk" type="button" :aria-expanded="showTests" @click="showTests = !showTests"><Icon name="flask" :size="14" /> {{ showTests ? 'Testlarni yashirish' : 'Testlarni ko‘rish' }}</button>
       </div>
       <Transition name="fold"><pre v-if="showTests" class="code wk-pre wk-tsrc"><code v-html="testsHtml"></code></pre></Transition>
-      <CodeEditor v-model="code" :lang="spec.lang" :min-lines="8" @run="run" />
+      <CodeEditor ref="ed" v-model="code" :lang="spec.lang" :min-lines="8" :marks="marks" @run="run" @cursor="at = $event" />
+      <TsBar v-if="usesTs" :code="code" :at="at" :prelude="spec.dts" @marks="marks = $event" @goto="(l, c) => ed.goto(l, c)" />
       <component :is="DesignPreview" v-if="DesignPreview" :code="code" :tests="spec.tests" />
       <div class="wk-tools">
         <button class="btn btn-pri" type="button" :disabled="running" @click="run">

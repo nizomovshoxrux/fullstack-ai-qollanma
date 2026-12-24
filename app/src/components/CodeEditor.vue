@@ -8,8 +8,9 @@ const props = defineProps({
   readonly: Boolean,
   label: { type: String, default: 'Kod muharriri' },
   minLines: { type: Number, default: 6 },
+  marks: { type: Array, default: () => [] }, // xatoli qatorlar
 })
-const emit = defineEmits(['update:modelValue', 'run'])
+const emit = defineEmits(['update:modelValue', 'run', 'cursor'])
 const ta = ref(null)
 const pre = ref(null)
 const lines = computed(() => Math.max(props.minLines, props.modelValue.split('\n').length))
@@ -19,6 +20,7 @@ function sync() {
   if (pre.value && ta.value) pre.value.scrollLeft = ta.value.scrollLeft
 }
 function onInput(e) { emit('update:modelValue', e.target.value) }
+function onSel() { if (ta.value) emit('cursor', ta.value.selectionStart) }
 
 function insert(text) {
   const el = ta.value
@@ -79,17 +81,24 @@ function onKey(e) {
     return
   }
 }
-defineExpose({ focus: () => ta.value && ta.value.focus() })
+function goto(line, col = 1) {
+  const el = ta.value, ls = el.value.split('\n')
+  const at = ls.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0) + col - 1
+  el.focus()
+  el.setSelectionRange(at, at)
+  emit('cursor', at)
+}
+defineExpose({ focus: () => ta.value && ta.value.focus(), goto })
 watch(() => props.modelValue, () => nextTick(sync))
 </script>
 
 <template>
   <div class="ed" :class="{ 'is-ro': readonly }" :style="{ '--lines': lines }">
-    <div class="ed-gut" aria-hidden="true"><span v-for="n in lines" :key="n">{{ n }}</span></div>
+    <div class="ed-gut" aria-hidden="true"><span v-for="n in lines" :key="n" :class="{ mk: marks.includes(n) }">{{ n }}</span></div>
     <div class="ed-area">
       <pre ref="pre" class="ed-pre code" aria-hidden="true"><code v-html="html"></code></pre>
       <textarea ref="ta" class="ed-ta" :value="modelValue" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"
-        autocorrect="off" :readonly="readonly" :aria-label="label" @input="onInput" @keydown="onKey" @scroll="sync"></textarea>
+        autocorrect="off" :readonly="readonly" :aria-label="label" @input="onInput" @keydown="onKey" @scroll="sync" @keyup="onSel" @click="onSel"></textarea>
     </div>
   </div>
 </template>

@@ -975,24 +975,33 @@ Til — maxfiy emas, shuning uchun JS o‘qiy oladigan cookie mos. `@nuxtjs/i18n
 :::
 ::::
 
-:::: ex qiyin | Xavfsiz server handler
-`DELETE /api/tasks/:id` handler’ini yozing: login talab qilinsin, vazifa topilmasa 404, foydalanuvchi loyiha a’zosi bo‘lmasa 404 (mavjudlikni oshkor qilmaslik uchun), faqat `owner`/`admin` rollari o‘chira olsin (aks holda 403), muvaffaqiyatda 204.
+:::: ex qiyin | Xavfsiz PATCH handler
+`PATCH /api/tasks/:id` handler’ini yozing. Login yo‘q — 401. Tana sxemaga mos emas yoki begona maydon bor — 400. Vazifa yo‘q yoki foydalanuvchi loyiha a’zosi emas — 404. `viewer` roli — 403. `version` eskirgan — 409. Aks holda vazifa yangilanadi, `version` oshadi, javobda ichki maydonlar bo‘lmaydi.
 ::: ans
-```ts [server/api/tasks/[id].delete.ts]
+```ts [server/api/tasks/[id].patch.ts]
+const Body = z.strictObject({
+  title: z.string().trim().min(1).max(200).optional(),
+  status: z.enum(['todo', 'in_progress', 'done']).optional(),
+  version: z.number().int(),
+})
+
 export default defineEventHandler(async event => {
   const { user } = await requireUserSession(event)
-  const id = getRouterParam(event, 'id')
-  if (!id) throw createError({ statusCode: 400 })
-  const task = await taskRepo.find(id)
-  const member = task && await projectRepo.findMember(task.projectId, user.id)
-  if (!task || !member) throw createError({ statusCode: 404, statusMessage: 'Vazifa topilmadi' })
-  if (!['owner', 'admin'].includes(member.role)) throw createError({ statusCode: 403 })
-  await taskRepo.remove(id)
-  setResponseStatus(event, 204)
-  return null
+  const { version, ...changes } = await readValidatedBody(event, Body.parse)
+
+  const task = await taskRepo.find(getRouterParam(event, 'id')!)
+  const role = task && await projectRepo.memberRole(task.projectId, user.id)
+  if (!task || !role) throw createError({ statusCode: 404, statusMessage: 'Vazifa topilmadi' })
+  if (role === 'viewer') throw createError({ statusCode: 403 })
+  if (task.version !== version) throw createError({ statusCode: 409 })
+
+  const { internalNote, ...saved } = await taskRepo.save({ ...task, ...changes, version: version + 1 })
+  return saved
 })
 ```
-Tartib muhim: avval autentifikatsiya, keyin resurs va a’zolik (404 — begona loyihadagi vazifa borligini bildirmaydi), keyin rol. Middleware’dagi tekshiruv bunga almashtirilmaydi.
+Tartib muhim: avval kim ekani, keyin tana shakli, so‘ng resurs va a’zolik, oxirida rol va versiya. Begona vazifa uchun ham 404: 403 qaytarsangiz, uning borligini aytib qo‘yasiz.
+
+`strictObject` begona maydonni rad etadi. U bo‘lmasa, `{ "projectId": "…" }` yuborib vazifani boshqa loyihaga ko‘chirib olish mumkin (mass assignment).
 :::
 ::::
 

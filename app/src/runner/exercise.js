@@ -1,9 +1,12 @@
 /* Exercise checking on top of the sandbox runner. */
 import { run } from './host.js'
 import SPECS from './specs.json'
+import { tsCheck } from './tsc.js'
+import { typeTests } from './tsc.core.js'
 
 export { SPECS }
 export const isRunnable = id => !!SPECS[id]
+export const isCode = id => !!SPECS[id] && SPECS[id].mode !== 'quiz'
 
 function base(spec, extra) {
   return {
@@ -20,8 +23,34 @@ function base(spec, extra) {
   }
 }
 
+/** Tip testlari bo‘lsa — avval kompilyator, keyin (xato bo‘lmasa) oddiy testlar */
+function runTyped(spec, code, opts) {
+  let inner = null, off = false
+  const done = (async () => {
+    const emit = e => { opts.onEvent && opts.onEvent(e); return e }
+    let r
+    try { r = await tsCheck({ code, prelude: spec.dts, types: typeTests(spec.types) }) } catch (e) {
+      const ev = emit({ type: 'error', message: 'TypeScript yuklanmadi: ' + e.message })
+      return { status: 'error', events: [ev], tests: [], passed: 0, total: 0, ok: false }
+    }
+    const head = r.errors.map(e => emit({ type: 'error', message: `TypeScript (${e.line}-qator): ${e.message}`, hint: e.hint.replace(/`/g, '') }))
+    const typed = r.types.map(t => emit({ type: 'test', name: t.name, ok: t.ok, error: t.message, message: t.message }))
+    const clean = !r.errors.length
+    if (off || !clean || !spec.tests) {
+      const passed = typed.filter(t => t.ok).length
+      return { status: clean ? 'ok' : 'compile', events: [...head, ...typed], tests: typed, passed, total: typed.length, ok: clean && typed.length > 0 && passed === typed.length }
+    }
+    inner = runCode({ ...spec, types: null }, code, opts)
+    const res = await inner.done
+    const tests = [...typed, ...res.tests], passed = tests.filter(t => t.ok).length
+    return { ...res, events: [...typed, ...res.events], tests, passed, total: tests.length, ok: res.ok && passed === tests.length }
+  })()
+  return { done, dispose() { off = true; inner && inner.dispose() }, get iframe() { return inner && inner.iframe } }
+}
+
 /** mode 'code': run user code + hidden tests */
 export function runCode(spec, code, opts = {}) {
+  if (spec.types && !opts.noTests) return runTyped(spec, code, opts)
   const r = run(base(spec, {
     code,
     tests: opts.noTests ? undefined : spec.tests,
@@ -80,6 +109,7 @@ export async function runTestsMode(spec, code, opts = {}) {
       lang: spec.lang,
       libs: spec.libs,
       prelude: v.code,
+      globals: spec.globals,
       code,
       collectTests: true,
       container: opts.container,

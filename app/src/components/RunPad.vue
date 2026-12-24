@@ -2,6 +2,7 @@
 import { ref, computed, onBeforeUnmount, nextTick, watch } from 'vue'
 import CodeEditor from './CodeEditor.vue'
 import ConsoleView from './ConsoleView.vue'
+import TsBar from './TsBar.vue'
 import Icon from './Icon.vue'
 import { run } from '../runner/host.js'
 import { countRun } from '../lib/store.js'
@@ -15,6 +16,7 @@ const running = ref(false)
 const ms = ref(null)
 const host = ref(null)
 const tab = ref('console')
+const at = ref(null), marks = ref([]), ed = ref(null)
 const isVue = computed(() => props.lang === 'vue' || props.lang === 'html') // ko‘rinishi bor tillar
 let cur = null
 
@@ -39,7 +41,7 @@ async function go() {
   if (s && s.total) events.value.push({ type: 'note', text: `${s.passed}/${s.total} test o‘tdi` })
 }
 function clear() { events.value = [] }
-watch(() => props.lang, () => { events.value = []; tab.value = 'console'; if (cur) { cur.dispose(); cur = null } })
+watch(() => props.lang, () => { events.value = []; marks.value = []; at.value = null; tab.value = 'console'; if (cur) { cur.dispose(); cur = null } })
 onBeforeUnmount(() => cur && cur.dispose())
 defineExpose({ run: go })
 </script>
@@ -47,7 +49,8 @@ defineExpose({ run: go })
 <template>
   <div class="pad" :class="'pad-' + layout">
     <div class="pad-ed">
-      <CodeEditor v-model="code" :lang="lang" :min-lines="minLines" @run="go" />
+      <CodeEditor ref="ed" v-model="code" :lang="lang" :min-lines="minLines" :marks="marks" @run="go" @cursor="at = $event" />
+      <TsBar v-if="lang === 'ts'" :code="code" :at="at" soft @marks="marks = $event" @goto="(l, c) => ed.goto(l, c)" />
       <div class="wk-tools">
         <button class="btn btn-pri" type="button" :disabled="running" @click="go"><Icon name="play" :size="15" /> Ishga tushirish</button>
         <kbd class="wk-kbd">Ctrl</kbd><span class="wk-plus">+</span><kbd class="wk-kbd">Enter</kbd>

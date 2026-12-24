@@ -20,3 +20,9 @@ await build({
   bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'src/runner/vendor/mcp.iife.js', legalComments: 'none', platform: 'browser', plugins: [zodGlobal],
 })
 console.log('mcp bundled')
+// React 19 (development: foydali ogohlantirishlari bilan) — 1-tom, 11-bob mashqlari uchun
+await build({
+  stdin: { contents: "import * as React from 'react'; import * as D from 'react-dom'; import { createRoot } from 'react-dom/client'; window.React = React; window.ReactDOM = { ...D, createRoot }; window.__mods = Object.assign(window.__mods || {}, { react: { ...React, default: React }, 'react-dom': { ...D, default: D }, 'react-dom/client': { createRoot } })", resolveDir: '.', loader: 'js' },
+  bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'src/runner/vendor/react.iife.js', legalComments: 'none', define: { 'process.env.NODE_ENV': '"development"' },
+})
+console.log('react bundled')

@@ -1181,10 +1181,14 @@ function toggle() { if (!disabled) on.value = !on.value }
 :::
 ::::
 
-:::: ex oson | `computed` yoki `watch`
-Har biri uchun to‘g‘ri API’ni tanlang: (a) bajarilgan vazifalar foizi; (b) filtr o‘zgarganda URL query’ni yangilash; (c) qidiruv so‘zi o‘zgarganda serverdan natija olish; (d) muddati o‘tgan vazifalar ro‘yxati; (e) forma qoralamasini `localStorage` ga saqlash.
+:::: ex o‘rta | Hosila qiymat `watch` da qolib ketgan
+Komponent qidiruv natijasi va bajarilgan ishlar foizini `watch` bilan hisoblaydi. Sahifa ochilganda ro‘yxat bo‘sh, vazifa belgilansa ham foiz o‘zgarmaydi. Sababini toping va tuzating.
 ::: ans
-(a) `computed` — boshqa holatdan hisoblanadi. (b) `watch` — yon ta’sir (router). (c) `watch` + `onWatcherCleanup` (eski so‘rovni bekor qilish) yoki debounce bilan. (d) `computed`. (e) `watch(draft, save, { deep: true })` yoki `watchEffect` — yon ta’sir; yaxshisi VueUse `useLocalStorage`. Qoida: natija qiymat bo‘lsa — `computed`, natija harakat bo‘lsa — `watch`.
+`watch` boshida ishlamaydi (`immediate` yo‘q), shuning uchun birinchi ko‘rinish bo‘sh. `ref` ichidagi obyekt o‘zgarishini ham `deep: true` siz sezmaydi: foiz shundan qotib qolgan.
+
+`computed` da ikkala muammo ham yo‘q. U birinchi o‘qilganda hisoblanadi va ishlatgan har maydonini o‘zi kuzatadi. `watch` faqat yon ta’sirga qoladi: bu yerda — ro‘yxatni saqlash, `{ deep: true }` bilan.
+
+Qoida: natija qiymat bo‘lsa — `computed`, harakat bo‘lsa — `watch`.
 :::
 ::::
 

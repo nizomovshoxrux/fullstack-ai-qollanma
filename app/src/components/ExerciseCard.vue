@@ -3,11 +3,13 @@ import { ref, computed, watch, onMounted } from 'vue'
 import Icon from './Icon.vue'
 import { loadDraft, saveDraft, pullDraft } from '../lib/drafts.js'
 import ExerciseWork from './ExerciseWork.vue'
+import QuizWork from './QuizWork.vue'
 import { SPECS } from '../runner/exercise.js'
 import { P, exerciseById, xpFor, markRevealed, award, markReview } from '../lib/store.js'
 import { exAnchor } from '../lib/router.js'
 import { exShort } from '../lib/volumes.js'
 import { highlight } from '../lib/highlight.js'
+import { fmt } from '../sim/player.js'
 
 const props = defineProps({ id: String, standalone: Boolean })
 const ex = computed(() => exerciseById(props.id))
@@ -19,7 +21,8 @@ const started = ref(props.standalone)
 const showAnswer = ref(false)
 const confirmReveal = ref(false)
 const justSolved = ref(false)
-const KIND = { code: 'Kod + testlar', predict: 'Natijani toping', tests: 'Test yozish' }
+const KIND = { code: 'Kod + testlar', predict: 'Natijani toping', tests: 'Test yozish', quiz: 'Savollar' }
+const isQuiz = computed(() => !!spec.value && spec.value.mode === 'quiz')
 const LVL = { 'oson': 'o', 'o‘rta': 'm', 'qiyin': 'h' }
 
 // theory answer draft
@@ -66,7 +69,7 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
         <h3 class="exc-t" v-html="ex.title"></h3>
         <div class="exc-meta">
           <span class="lvl" :class="'lvl-' + LVL[ex.lvl]">{{ ex.lvl }}</span>
-          <span class="exc-kind" :class="{ 'is-run': spec }"><Icon :name="spec ? 'terminal' : 'pencil'" :size="13" /> {{ spec ? KIND[spec.mode] : 'Nazariy' }}</span>
+          <span class="exc-kind" :class="{ 'is-run': spec }"><Icon :name="isQuiz ? 'list' : spec ? 'terminal' : 'pencil'" :size="13" /> {{ spec ? KIND[spec.mode] : 'Nazariy' }}</span>
           <span class="exc-xp" :class="{ 'is-got': status === 'done' }"><Icon name="zap" :size="13" />
             {{ status === 'done' ? rec.xp + ' XP olindi' : (rec.rev ? '+' + Math.round(xp / 2) + ' XP (javob ko‘rilgan)' : '+' + xp + ' XP') }}</span>
         </div>
@@ -77,9 +80,12 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
       </span>
     </header>
 
-    <div class="exc-task ch-body" v-html="ex.task"></div>
+    <!-- savol-mashqda shart savollarning o‘zida: to‘liq matn takrorlanmaydi -->
+    <div v-if="isQuiz && spec.intro" class="exc-task ch-body"><p v-for="(p, i) in spec.intro.split(/\n{2,}/)" :key="i" v-html="fmt(p)"></p></div>
+    <div v-else class="exc-task ch-body" v-html="ex.task"></div>
 
-    <ExerciseWork v-if="spec && started" :id="id" :spec="spec" @solved="onSolved" />
+    <QuizWork v-if="isQuiz && started" :key="id" :id="id" :spec="spec" @solved="onSolved" />
+    <ExerciseWork v-else-if="spec && started" :key="'w' + id" :id="id" :spec="spec" @solved="onSolved" />
 
     <div v-if="!spec && !assessed && status !== 'done'" class="th">
       <label class="th-l" :for="'th-' + id">Javobingiz <span>— yozib, keyin namuna bilan solishtiring</span></label>
@@ -88,7 +94,7 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
 
     <div class="exc-act">
       <button v-if="spec && !started" class="btn btn-pri" type="button" @click="started = true">
-        <Icon name="play" :size="15" /> {{ status === 'done' ? 'Qayta yechish' : 'Mashqni boshlash' }}
+        <Icon name="play" :size="15" /> {{ status === 'done' ? 'Qayta yechish' : isQuiz ? 'Javob berish' : 'Mashqni boshlash' }}
       </button>
       <button v-if="!spec && !showAnswer" class="btn btn-pri" type="button" @click="compare">
         <Icon name="eye" :size="15" /> Namuna bilan solishtirish
@@ -96,7 +102,7 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
       <button v-if="spec || showAnswer" class="btn btn-ghost" type="button" :aria-expanded="showAnswer" @click="reveal">
         <Icon name="bulb" :size="15" /> {{ showAnswer ? 'Javobni yashirish' : 'Javobni ko‘rish' }}
       </button>
-      <span v-if="spec && !started" class="exc-hint">Brauzerda ishlaydi · avtomatik tekshiriladi</span>
+      <span v-if="spec && !started" class="exc-hint">{{ isQuiz ? spec.qs.length + ' ta savol · darhol tekshiriladi' : 'Brauzerda ishlaydi · avtomatik tekshiriladi' }}</span>
     </div>
 
     <div v-if="confirmReveal" class="exc-confirm" role="alert">

@@ -297,13 +297,42 @@ def qa_static(m):
     return f'<div class="box box-q"><div class="box-t">Nazorat savollari</div>\n<ol>{li}</ol></div>\n'
 
 
+# Mashq sharti va javobida bitta paragrafga tiqilgan “1) … 2) … 3) …” ro‘yxatga aylanadi.
+# markdown-it aks holda faqat birinchisini band deb oladi, qolganlari matn ichida qoladi.
+def enum_pre(body):
+    out, ex, fence = [], False, False
+    for ln in body.split("\n"):
+        if re.match(r":{4,}\s*ex\b", ln):
+            ex = True
+        elif re.fullmatch(r":{4,}\s*", ln):
+            ex = False
+        if ln.lstrip().startswith("```"):
+            fence = not fence
+        out.append(_enum_line(ln) if ex and not fence and not ln.startswith((":", "|", "#", " ")) else ln)
+    return "\n".join(out)
+
+def _enum_line(ln):
+    plain = re.sub(r"`[^`]*`", lambda m: "\x00" * len(m.group(0)), ln)
+    marks, want = [], 1
+    for m in re.finditer(r"(?:(?<=\s)|^)(\d{1,2})\) ", plain):
+        if int(m.group(1)) == want:
+            marks.append(m)
+            want += 1
+    if len(marks) < 2 or (marks[0].start() > 0 and (len(marks) < 3 or not re.search(r"[:.?*]\s$", plain[:marks[0].start()]))):
+        return ln
+    ends = [m.start() for m in marks[1:]] + [len(ln)]
+    items = [ln[m.end():e].strip() for m, e in zip(marks, ends)]
+    head = ln[:marks[0].start()].strip()
+    return (head + "\n\n" if head else "") + "\n".join(f"{i}. {t}" for i, t in enumerate(items, 1)) + "\n"
+
+
 def render_chapters():
     chapters = []
     for f in sorted(SRC.glob("*.md")):
         meta, body = parse_front(f.read_text(encoding="utf-8"))
         num = int(meta.get("num", "0"))
         env = {"num": num, "sec": 0, "ex": 0, "fig": 0, "ids": set(), "toc": []}
-        body_html = MD.render(qa_pre(body, num, f.name), env)
+        body_html = MD.render(qa_pre(enum_pre(body), num, f.name), env)
         if not APP['on']:
             body_html = re.sub(r"<!--QA ([A-Za-z0-9+/=]+)-->", qa_static, body_html)
         def _dg(m):

@@ -883,12 +883,16 @@ Qaysilarini faqat `type` bilan yozish mumkin? (a) `Task` obyekt shakli; (b) `'to
 ::::
 
 :::: ex qiyin | `infer` bilan tip chiqarish
-`useTasks()` composable `Promise` qaytaradigan `load` funksiyasini o‘z ichiga oladi. `load` resolve bo‘ladigan qiymat tipini composable tipidan chiqaradigan ifodani yozing (kodni import qilmasdan, faqat `typeof useTasks` dan).
+`useTasks()` composable `Promise` qaytaradigan `load` funksiyasini o‘z ichiga oladi. `load` tugaganda beradigan qiymat tipini `typeof useTasks` dan chiqaring. Keyin xuddi shuni istalgan composable uchun qiladigan `LoadOf<F>` tipini `infer` bilan yozing.
 ::: ans
 ```ts
 type LoadResult = Awaited<ReturnType<ReturnType<typeof useTasks>['load']>>
+
+type LoadOf<F> = F extends (...args: any[]) => { load: (...args: any[]) => Promise<infer R> } ? R : never
 ```
-O‘qilishi: `useTasks` qaytaradigan obyekt → uning `load` maydoni → `load` qaytaradigan Promise → `Awaited` bilan ichidagi tip.
+Birinchisi ichkaridan tashqariga o‘qiladi: `useTasks` qaytaradigan obyekt → uning `load` maydoni → `load` qaytaradigan Promise → `Awaited` bilan ichidagi tip.
+
+Ikkinchisi — naqsh: “`F` shunday funksiya bo‘lsaki, natijasida Promise qaytaradigan `load` bo‘lsa, Promise ichidagi tipni `R` deb ol”. Mos kelmasa — `never`.
 :::
 ::::
 

@@ -312,7 +312,11 @@ Nuxt ilovangizda uch turdagi javob bor: (1) `/_nuxt/entry.B7x2k.js`, (2) `/` bos
 ::::
 
 :::: ex o‘rta | CORS xatosini tahlil qiling
-Konsolda: *“Access to fetch at 'https://api.app.uz/tasks' from origin 'https://app.uz' has been blocked by CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response must not be the wildcard '*' when the request's credentials mode is 'include'.”* Muammo nimada va qayerda tuzatiladi?
+Konsolda shunday xato chiqdi:
+
+> Access to fetch at 'https://api.app.uz/tasks' from origin 'https://app.uz' has been blocked by CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response must not be the wildcard `*` when the request's credentials mode is 'include'.
+
+ Muammo nimada va qayerda tuzatiladi?
 ::: ans
 So‘rov `credentials: 'include'` bilan (cookie bilan) yuborilgan, server esa `Access-Control-Allow-Origin: *` qaytargan. Cookie bilan ishlaganda server aniq origin (`https://app.uz`) va `Access-Control-Allow-Credentials: true` qaytarishi shart. Tuzatish — **serverda**, frontendda emas. Muqobil: Nuxt orqali proxy qilib, so‘rovni bitta origin’dan yuborish.
 :::

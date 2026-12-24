@@ -4,7 +4,7 @@ import Icon from '../components/Icon.vue'
 import ExerciseCard from '../components/ExerciseCard.vue'
 import { route, go, exHash, chHash } from '../lib/router.js'
 import { VOLUMES, exVol, exShort } from '../lib/volumes.js'
-import { SPECS } from '../runner/exercise.js'
+import { isCode } from '../runner/exercise.js'
 import { P, vdata, loadVolume, volStudy, volExerciseIds, exerciseById, zoneOf } from '../lib/store.js'
 
 const kind = ref('all')    // all | run | theory
@@ -17,9 +17,9 @@ watch(() => route.vol, v => { if (v != null && !route.ex) vol.value = v })
 watch(vol, v => loadVolume(v), { immediate: true })
 const VOLTABS = VOLUMES.filter(v => v.file)
 const volIds = computed(() => volExerciseIds(vol.value))
-const volSpecs = computed(() => volIds.value.filter(id => SPECS[id]))
+const volSpecs = computed(() => volIds.value.filter(isCode))
 const doneHere = computed(() => volIds.value.filter(isDone).length)
-const KINDS = [['all', 'Hammasi'], ['run', 'Amaliy (kod)'], ['theory', 'Nazariy']]
+const KINDS = [['all', 'Hammasi'], ['run', 'Kod'], ['quiz', 'Savollar']]
 const STATES = [['all', 'Har qanday'], ['todo', 'Bajarilmagan'], ['done', 'Bajarilgan']]
 const LVLS = [['all', 'Barcha darajalar'], ['oson', 'oson'], ['o‘rta', 'o‘rta'], ['qiyin', 'qiyin']]
 
@@ -27,8 +27,8 @@ const isDone = id => !!(P.ex[id] && P.ex[id].s === 'done')
 function match(id) {
   const ex = exerciseById(id)
   if (!ex) return false
-  if (kind.value === 'run' && !SPECS[id]) return false
-  if (kind.value === 'theory' && SPECS[id]) return false
+  if (kind.value === 'run' && !isCode(id)) return false
+  if (kind.value === 'quiz' && isCode(id)) return false
   if (state.value === 'todo' && isDone(id)) return false
   if (state.value === 'done' && !isDone(id)) return false
   if (lvl.value !== 'all' && ex.lvl !== lvl.value) return false
@@ -36,7 +36,7 @@ function match(id) {
 }
 const rows = computed(() => volStudy(vol.value).map(c => ({
   c, z: zoneOf(c),
-  cells: c.exercises.map(id => ({ id, n: exShort(id).split('.')[1], ok: match(id), done: isDone(id), rev: P.ex[id] && P.ex[id].rev, review: P.ex[id] && P.ex[id].s === 'review', run: !!SPECS[id] })),
+  cells: c.exercises.map(id => ({ id, n: exShort(id).split('.')[1], ok: match(id), done: isDone(id), rev: P.ex[id] && P.ex[id].rev, review: P.ex[id] && P.ex[id].s === 'review', run: isCode(id) })),
 })))
 const visible = computed(() => rows.value.flatMap(r => r.cells.filter(c => c.ok).map(c => c.id)))
 const runDone = computed(() => volSpecs.value.filter(isDone).length)
@@ -57,11 +57,11 @@ watch(sel, v => {
     <header class="exv-h">
       <div>
         <h1 class="pg-t">Mashqlar</h1>
-        <p class="pg-lead">{{ vol }}-tomda {{ volIds.length }} ta mashq. <b>{{ volSpecs.length }} tasi amaliy</b> — kodni shu yerda yozasiz, testlar avtomatik tekshiradi. Qolganlari nazariy: javob yozib, namuna bilan solishtirasiz.</p>
+        <p class="pg-lead">{{ vol }}-tomda {{ volIds.length }} ta mashq. <b>{{ volSpecs.length }} tasida</b> kod yoki buyruq yozasiz, qolganlarida savollarga javob berasiz. Hammasi shu yerda tekshiriladi va xatoning sababi aytiladi.</p>
       </div>
       <div class="exv-sum">
         <div><b>{{ doneHere }}</b><span>/{{ volIds.length }} bajarilgan</span></div>
-        <div><b>{{ runDone }}</b><span>/{{ volSpecs.length }} amaliy</span></div>
+        <div><b>{{ runDone }}</b><span>/{{ volSpecs.length }} kod</span></div>
       </div>
     </header>
 
@@ -81,11 +81,11 @@ watch(sel, v => {
           <div class="exr-c">
             <a v-for="c in r.cells" :key="c.id" :href="exHash(c.id)" class="cell"
               :class="{ done: c.done, run: c.run, dim: !c.ok, sel: sel === c.id, review: c.review, rev: c.rev && !c.done }"
-              :title="exShort(c.id) + (c.run ? ' · amaliy' : ' · nazariy') + (c.done ? ' · bajarilgan' : '')" :aria-label="'Mashq ' + exShort(c.id)">{{ c.n }}</a>
+              :title="exShort(c.id) + (c.run ? ' · kod' : ' · savollar') + (c.done ? ' · bajarilgan' : '')" :aria-label="'Mashq ' + exShort(c.id)">{{ c.n }}</a>
           </div>
         </div>
         <div class="exv-lg">
-          <span><i class="cell done"></i> bajarilgan</span><span><i class="cell run"></i> amaliy</span><span><i class="cell"></i> nazariy</span><span><i class="cell review"></i> qayta ko‘rish</span>
+          <span><i class="cell done"></i> bajarilgan</span><span><i class="cell run"></i> kod</span><span><i class="cell"></i> savollar</span><span><i class="cell review"></i> qayta ko‘rish</span>
         </div>
       </section>
 
@@ -102,7 +102,7 @@ watch(sel, v => {
         <div v-else class="exv-empty card">
           <Icon name="target" :size="34" :stroke="1.6" />
           <h2>Mashqni tanlang</h2>
-          <p>Chapdagi xaritadan istalgan katakni bosing. Ko‘k nuqtali kataklar — brauzerda kod yozib tekshiriladigan amaliy mashqlar.</p>
+          <p>Chapdagi xaritadan istalgan katakni bosing. Ko‘k nuqtali kataklarda kod yozasiz, qolganlarida savollarga javob berasiz.</p>
           <button v-if="suggestion" class="btn btn-pri" type="button" @click="go(exHash(suggestion))"><Icon name="play" :size="15" /> Tavsiya: {{ exShort(suggestion) }} — {{ exerciseById(suggestion).title.replace(/<[^>]+>/g, '') }}</button>
         </div>
       </section>

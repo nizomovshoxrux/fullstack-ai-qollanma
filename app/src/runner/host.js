@@ -10,7 +10,7 @@ let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
 // import { a as b, c } from 'vue'  ->  const { a: b, c } = Vue
 // bajarilmaydigan, tahlil qilinadigan fayllar (Dockerfile, nginx.conf, YAML) — conf-tools.js
 export const CONF_LANGS = ['dockerfile', 'nginx', 'yaml', 'md', 'json']
-export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq', '@anthropic-ai/sdk', '@anthropic-ai/sdk/helpers/zod', 'voyageai', '@modelcontextprotocol/server', '@modelcontextprotocol/client']
+export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq', '@anthropic-ai/sdk', '@anthropic-ai/sdk/helpers/zod', 'voyageai', '@modelcontextprotocol/server', '@modelcontextprotocol/client', 'react', 'react-dom', 'react-dom/client']
 export function rewriteModules(code, { files = [], used } = {}) {
   const errors = []
   code = code.replace(/^[ \t]*import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"];?[ \t]*$/gm, (all, what, from) => {
@@ -34,6 +34,7 @@ export function rewriteModules(code, { files = [], used } = {}) {
     return pad
   })
   code = code.replace(/^[ \t]*import\s+['"][^'"]+['"];?[ \t]*$/gm, '')
+  code = code.replace(/^([ \t]*)export\s+default\s+(?=(?:async\s+)?function\s+[A-Z])/gm, '$1') // React: export default function App()
   code = code.replace(/^([ \t]*)export\s+default\s+/gm, '$1const __default = ')
   code = code.replace(/^([ \t]*)export\s+(?=(?:async\s+)?function|const\s|let\s|var\s|class\s|type\s|interface\s|enum\s)/gm, '$1')
   code = code.replace(/^[ \t]*export\s*\{[^}]*\}\s*(from\s+['"][^'"]+['"])?;?[ \t]*$/gm, '')
@@ -111,10 +112,10 @@ export function guardLoops(src) {
 }
 
 let sucrase = null
-async function stripTs(code) {
+async function stripTs(code, jsx) {
   sucrase ||= await import('sucrase')
   const wrapped = 'async function __u(){\n' + code + '\n}'
-  const res = sucrase.transform(wrapped, { transforms: ['typescript'], disableESTransforms: true }).code
+  const res = sucrase.transform(wrapped, { transforms: jsx ? ['jsx', 'typescript'] : ['typescript'], jsxRuntime: 'classic', production: true, disableESTransforms: true }).code
   const start = res.indexOf('{\n')
   const end = res.lastIndexOf('\n}')
   if (start < 0 || end < 0) throw new Error('TS o‘girishda xato')
@@ -206,6 +207,9 @@ const libLoaders = {
   voyage: () => import('./voyage-mock.js?raw'),
   shell: () => import('./shell.js?raw'),
   gitemu: () => import('./git-emu.js?raw'),
+  react: () => import('./vendor/react.iife.js?raw'),
+  reactkit: () => import('./react-kit.js?raw'),
+  nuxt: () => import('./nuxt-kit.js?raw'), // useFetch, useState, SSR + hydration, h3 handler’lar
   sdsim: () => import('./sdsim.js?raw'), // arxitektura simulyatori: __sd.run(config, ssenariy)
 }
 const libCache = {}
@@ -342,7 +346,8 @@ export function run(opts) {
   async function build(o) {
     if (useDb) await prepareDb(o)
     const libs = new Set(o.libs || [])
-    if (o.lang === 'vue') libs.add('vue')
+    if (o.lang === 'vue' || libs.has('nuxt')) libs.add('vue')
+    if (o.lang === 'jsx') { libs.add('react'); libs.add('reactkit') }
     const list = []
     const used = new Set()
     const probe = (o.code || '') + '\n' + (o.prelude || '') + '\n' + (o.tests || '')
@@ -357,7 +362,7 @@ export function run(opts) {
     if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
     if (o.lang === 'sh') { libs.add('shell'); libs.add('gitemu') }
     if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml' || o.lang === 'md') libs.add('yaml') }
-    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim']) {
+    for (const name of ['vue', 'react', 'reactkit', 'nuxt', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))
@@ -394,19 +399,22 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
         + files.map(f => `const ${f.name} = __files.${f.name};\n`).join('')
       user = ''
     } else {
+      data.source = user // testlar kod matnini ko‘rishi uchun: window.__data.source
       const rw = rewriteModules(user)
       if (rw.errors.length) throw new Error(`Sandbox’da faqat 'vue' moduli bor: ${rw.errors.join(', ')} import qilib bo‘lmaydi`)
       user = rw.code
-      if (o.lang === 'ts') {
-        try { user = await stripTs(user) } catch (e) {
+      if (o.lang === 'ts' || o.lang === 'jsx') {
+        try { user = await stripTs(user, o.lang === 'jsx') } catch (e) {
           const l = errLine(e)
-          throw new Error('TypeScript sintaksis xatosi' + (l ? ` (${Math.max(1, l - 1)}-qator)` : '') + ': ' + (e.message || '').replace(/\s*\(\d+:\d+\)\s*$/, ''))
+          throw new Error((o.lang === 'jsx' ? 'JSX' : 'TypeScript') + ' sintaksis xatosi' + (l ? ` (${Math.max(1, l - 1)}-qator)` : '') + ': ' + (e.message || '').replace(/\s*\(\d+:\d+\)\s*$/, ''))
         }
       }
       user = guardLoops(user)
     }
     if (o.globals) list.push(o.globals)
-    const testsJs = o.tests ? `;(() => {\n${vueHead}${rewriteModules(o.tests).code}\n})();\n` : ''
+    let testsSrc = o.tests ? rewriteModules(o.tests).code : ''
+    if (o.lang === 'jsx' && testsSrc) testsSrc = await stripTs(testsSrc, true)
+    const testsJs = o.tests ? `;(() => {\n${vueHead}${testsSrc}\n})();\n` : ''
     const preludeJs = o.prelude ? rewriteModules(o.prelude).code + '\n' : ''
     // sh va html: avval muhit tayyorlanadi, testlar yuqori darajada ham `sh`, `doc` ni ko‘radi
     if (o.lang === 'sh' || o.lang === 'html') { user += '\n' + testsJs }
@@ -415,7 +423,7 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
     userLines = user.split('\n').length
     const tail = o.lang === 'vue' && o.preview !== false
       ? `\n;{ const __app = Vue.createApp(App); for (const k in __files) __app.component(k, __files[k]); __app.config.warnHandler = m => console.warn('[Vue] ' + m); __app.config.errorHandler = e => console.error(e); __app.mount('#app') }`
-      : ''
+      : o.lang === 'jsx' && o.visible ? `\n;if (typeof App === 'function') window.__reactPreview(App)` : ''
     list.push(head + user + tail + '\n}\n//# sourceURL=kod.js')
     const hasTests = !!o.tests || !!o.collectTests
     list.push(`(async function () {

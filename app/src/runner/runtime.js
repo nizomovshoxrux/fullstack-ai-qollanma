@@ -360,6 +360,7 @@
       window.clearInterval = window.clearTimeout
       Date.now = function () { return fake.now }
     },
+    getTimerCount: function () { return fake ? fake.timers.length : 0 },
     advanceTimersByTime: function (ms) {
       var end = fake.now + ms
       for (;;) {

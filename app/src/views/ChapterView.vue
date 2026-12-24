@@ -8,7 +8,7 @@ import TermPop from '../components/TermPop.vue'
 import { loadGlossary, markTerms } from '../lib/terms.js'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
 import { volByN, exShort } from '../lib/volumes.js'
-import { SPECS } from '../runner/exercise.js'
+import { isCode } from '../runner/exercise.js'
 import { vdata, loadVolume, chapterOf, volChapters, chapterProgress, zoneOf, markRead, rememberVisit, P, READ_XP } from '../lib/store.js'
 
 const num = route.ch
@@ -20,7 +20,7 @@ const ch = computed(() => chapterOf(vol, num))
 const zone = computed(() => zoneOf(ch.value))
 const pr = computed(() => (ch.value ? chapterProgress(ch.value) : null))
 const apiCount = computed(() => (data.value ? data.value.api.filter(a => a.ch === num && !/^api0-/.test(a.id)).length : 0))
-const runnable = computed(() => (ch.value ? ch.value.exercises.filter(id => SPECS[id]).length : 0))
+const runnable = computed(() => (ch.value ? ch.value.exercises.filter(isCode).length : 0))
 const list = computed(() => volChapters(vol))
 const idx = computed(() => list.value.findIndex(c => c.num === num))
 const prev = computed(() => list.value[idx.value - 1])
@@ -128,7 +128,7 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
           <span v-if="ch.time"><Icon name="clock" :size="15" /> {{ ch.time }}</span>
           <span v-if="ch.versions"><Icon name="layers" :size="15" /> {{ ch.versions }}</span>
           <span v-if="apiCount"><Icon name="code" :size="15" /> {{ apiCount }} API kartasi</span>
-          <span v-if="ch.exercises.length"><Icon name="pencil" :size="15" /> {{ ch.exercises.length }} mashq<template v-if="runnable"> · {{ runnable }} tasi brauzerda</template></span>
+          <span v-if="ch.exercises.length"><Icon name="pencil" :size="15" /> {{ ch.exercises.length }} mashq<template v-if="runnable"> · {{ runnable }} tasi kod bilan</template></span>
         </div>
         <div v-if="pr" class="chv-pg">
           <span class="bar"><i :style="{ width: Math.round(pr.pct * 100) + '%' }"></i></span>
@@ -183,7 +183,7 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
           <div class="toc-k">Mashqlar</div>
           <div class="toc-cells">
             <a v-for="id in ch.exercises" :key="id" :href="chHash(vol, ch.num, exAnchor(id))" class="cell"
-              :class="{ done: P.ex[id] && P.ex[id].s === 'done', run: SPECS[id] }" :title="exShort(id)">{{ exShort(id).split('.')[1] }}</a>
+              :class="{ done: P.ex[id] && P.ex[id].s === 'done', run: isCode(id) }" :title="exShort(id)">{{ exShort(id).split('.')[1] }}</a>
           </div>
         </div>
       </aside>

@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import Icon from '../components/Icon.vue'
 import RouteMap from '../components/RouteMap.vue'
 import { route, chHash } from '../lib/router.js'
-import { SPECS } from '../runner/exercise.js'
+import { isCode } from '../runner/exercise.js'
 import { volByN, STATUS } from '../lib/volumes.js'
 import { vdata, loadVolume, stationsOf, chapterProgress, zoneOf, volProgress, currentChapter, volExerciseIds } from '../lib/store.js'
 
@@ -14,7 +14,7 @@ const loaded = computed(() => !!vdata[n])
 const st = computed(() => stationsOf(n).map(s => ({ ...s, pr: s.ch ? chapterProgress(s.ch) : null, z: s.ch ? zoneOf(s.ch) : null })))
 const pr = computed(() => (loaded.value ? volProgress(n) : null))
 const exIds = computed(() => volExerciseIds(n))
-const runnable = computed(() => exIds.value.filter(id => SPECS[id]).length)
+const runnable = computed(() => exIds.value.filter(isCode).length)
 const firstCh = computed(() => st.value.find(s => s.ch))
 const cur = computed(() => (currentChapter.value && (currentChapter.value.vol ?? 1) === n ? currentChapter.value : null))
 const cta = computed(() => cur.value ? { href: chHash(n, cur.value.num), label: 'Davom ettirish', sub: cur.value.num + '-bob' }
@@ -32,7 +32,7 @@ const written = computed(() => st.value.filter(s => s.ch).length)
         <p class="vv-lead">{{ v.text }}</p>
         <div class="vv-f">
           <span><Icon name="book" :size="15" /> {{ st.length }} bob<template v-if="v.status === 'writing'"> · {{ written }} tasi tayyor</template></span>
-          <span v-if="exIds.length"><Icon name="pencil" :size="15" /> {{ exIds.length }} mashq<template v-if="runnable"> · {{ runnable }} tasi brauzerda</template></span>
+          <span v-if="exIds.length"><Icon name="pencil" :size="15" /> {{ exIds.length }} mashq<template v-if="runnable"> · {{ runnable }} tasi kod bilan</template></span>
         </div>
         <div v-if="pr && pr.total" class="chv-pg vv-pg">
           <span class="bar"><i :style="{ width: Math.round(pr.pct * 100) + '%' }"></i></span>

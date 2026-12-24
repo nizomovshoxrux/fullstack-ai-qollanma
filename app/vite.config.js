@@ -1,10 +1,18 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
+import { tsLibs } from './tslibs.mjs'
 const nm = p => fileURLToPath(new URL('./node_modules/' + p, import.meta.url))
 
+// tip fayllari (TypeScript, DOM, Vue, Zod) yig‘ish paytida node_modules’dan olinadi
+const tsLibsPlugin = () => ({
+  name: 'ts-libs',
+  resolveId: id => (id === 'virtual:ts-libs' ? '\0ts-libs' : null),
+  load: id => (id === '\0ts-libs' ? 'export default ' + JSON.stringify(tsLibs()) : null),
+})
+
 export default defineConfig(({ mode }) => ({
-  plugins: [vue()],
+  plugins: [vue(), tsLibsPlugin()],
   // mustaqil versiya: /api so‘rovlari lokal backend’ga (npm run dev:web / preview:web)
   server: { proxy: { '/api': { target: process.env.API_PROXY || 'http://localhost:3000', changeOrigin: false } } },
   preview: {
@@ -27,7 +35,7 @@ export default defineConfig(({ mode }) => ({
     { find: /^@lib\/pglite-data(?=\?|$)/, replacement: nm('@electric-sql/pglite/dist/pglite.data') },
   ] },
   optimizeDeps: { exclude: ['@electric-sql/pglite'] },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [tsLibsPlugin()] },
   define: { __VUE_OPTIONS_API__: true, __VUE_PROD_DEVTOOLS__: false, __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false },
   build: {
     outDir: 'dist',

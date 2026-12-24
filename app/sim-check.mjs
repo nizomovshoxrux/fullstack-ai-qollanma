@@ -100,5 +100,40 @@ for (const f of walk(path.join(root, 'src')).filter(f => f.endsWith('.vue'))) {
     for (const n of names) if (!icons.has(n)) errs.push(`${path.relative(root, f)}: ikona “${n}” yo‘q`)
   }
 }
+// savol-mashqlar: to‘g‘ri javob o‘tsin, boshlang‘ich holat o‘tmasin, xato variantlar izohli bo‘lsin
+const { grade, correct, optOrder, emptyAnswer } = await import(pathToFileURL(path.join(root, 'src/runner/quiz.js')))
+const SPECS = JSON.parse(readFileSync(path.join(root, 'src/runner/specs.json'), 'utf8'))
+let quizzes = 0, asks = 0
+for (const sp of Object.values(SPECS).filter(s => s.mode === 'quiz')) {
+  quizzes++
+  if (!sp.qs.length) errs.push(`${sp.id}: savol yo‘q`)
+  if (sp.qs.length > 1 && !sp.intro) errs.push(`${sp.id}: intro yo‘q`)
+  sp.qs.forEach((q, i) => {
+    asks++
+    const e = m => errs.push(`${sp.id} #${i + 1} (${q.k}): ${m}`)
+    try {
+      if (!q.q) e('savol matni yo‘q')
+      for (const t of [q.q, q.n, sp.intro, sp.note, ...(q.o || []).flatMap(o => [o.t, o.w])]) if (t && ((t.match(/`/g) || []).length % 2 || /<\/?[a-z]+>/.test(t.replace(/`[^`]*`/g, '')))) e('juft bo‘lmagan ` yoki kod belgisiz teg: ' + t.slice(0, 60))
+      if (!grade(q, correct(q)).ok) e('namunaviy javob o‘tmadi: ' + grade(q, correct(q)).msg)
+      if (grade(q, emptyAnswer(q, sp.id + '#' + i)).ok) e('hech narsa qilmasdan to‘g‘ri')
+      if (q.k === 'pick' || q.k === 'many') {
+        const ts = q.o.map(o => o.t), ok = q.o.filter(o => o.ok).length
+        if (new Set(ts).size !== ts.length) e('takroriy variant')
+        if (!ok || ok === q.o.length) e(`to‘g‘ri variantlar soni ${ok}/${q.o.length}`)
+        if (q.k === 'pick' && q.o.length < 2) e('variant kam')
+        if (q.k === 'pick' && !q.fix) for (const o of q.o) if (!o.ok && !o.w) e(`izohsiz xato variant: ${o.t}`)
+        if (q.k === 'many') for (const o of q.o) if (!o.w && !o.ok) e(`izohsiz xato variant: ${o.t}`)
+        if (q.k === 'pick' && q.o.filter(o => o.ok).some(o => !o.w) && !q.n) e('to‘g‘ri variantda izoh yo‘q')
+      }
+      if (q.k === 'order' && (q.o.length < 3 || new Set(q.o.map(o => o.r)).size < 2)) e('qadam kam')
+      if (q.k === 'line') { const n = q.code ? q.code.split('\n').length : 0; if (!q.o.some(o => o.ok)) e('to‘g‘ri qator yo‘q'); for (const o of q.o) if (o.l < 1 || o.l > n || !q.code.split('\n')[o.l - 1].trim()) e(`qator ${o.l} yo‘q yoki bo‘sh`) }
+      if (q.k === 'fill') { if (!q.a) e('namuna yo‘q'); if (!(q.need || q.any)) e('shart yo‘q'); for (const r of [...(q.need || []), ...(q.bad || [])]) if (!r[2]) e(`izohsiz shart /${r[0]}/`) }
+      void optOrder
+    } catch (x) { e(x.message) }
+  })
+}
+// ilovadagi har bir mashqning tekshiruvi bormi
+const noCheck = readdirSync(path.join(root, 'public')).filter(f => /^content.*\.json$/.test(f)).flatMap(f => { const x = JSON.parse(readFileSync(path.join(root, 'public', f), 'utf8')).exercises; return (Array.isArray(x) ? x : Object.values(x)).map(y => y.id) }).filter(id => !SPECS[id])
+if (process.env.STRICT !== '0' && noCheck.length) errs.push(`tekshiruvsiz mashqlar (${noCheck.length}): ${noCheck.join(' ')}`)
 if (errs.length) { console.error(errs.join('\n')); process.exit(1) }
-console.log(`${entries.length} simulyatsiya · ${steps} qadam · ${msgs} xabar · ${tasks} terminal topshirig‘i · ${MISSIONS.length} arxitektura topshirig‘i — hammasi joyida`)
+console.log(`${entries.length} simulyatsiya · ${steps} qadam · ${msgs} xabar · ${tasks} terminal topshirig‘i · ${MISSIONS.length} arxitektura topshirig‘i · ${quizzes} savol-mashq (${asks} savol) — hammasi joyida`)
