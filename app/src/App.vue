@@ -74,7 +74,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
   <div class="app" :class="{ 'menu-open': menu }">
     <a class="skip" href="#main" @click.prevent="focusMain">Asosiy qismga o‘tish</a>
     <Sidebar v-if="content" :open="menu" @close="menu = false" />
-    <div v-else class="sb sb-ghost"></div>
+    <div v-else class="sbar sb-ghost"></div>
     <Transition name="fade"><div v-if="menu" class="sb-bg" @click="menu = false"></div></Transition>
     <div class="main">
       <Topbar @menu="menu = !menu" @search="search = true" />

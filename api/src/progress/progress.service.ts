@@ -11,14 +11,13 @@ export class ProgressService {
 
   async load(userId: string, tx: Db = this.db): Promise<Snapshot> {
     const s = emptySnapshot()
-    const [ex, reads, days, ach, stats, cards] = await Promise.all([
-      tx.select().from(exerciseProgress).where(eq(exerciseProgress.userId, userId)),
-      tx.select().from(chapterReads).where(eq(chapterReads.userId, userId)),
-      tx.select().from(activityDays).where(eq(activityDays.userId, userId)),
-      tx.select().from(achievements).where(eq(achievements.userId, userId)),
-      tx.select().from(userStats).where(eq(userStats.userId, userId)),
-      tx.select().from(reviewCards).where(eq(reviewCards.userId, userId)),
-    ])
+    // ketma-ket: tranzaksiyada ulanish bitta, Promise.all foyda bermaydi (pg@9 buni taqiqlaydi), pool’da esa bitta so‘rov oltita ulanishni band qilardi
+    const ex = await tx.select().from(exerciseProgress).where(eq(exerciseProgress.userId, userId))
+    const reads = await tx.select().from(chapterReads).where(eq(chapterReads.userId, userId))
+    const days = await tx.select().from(activityDays).where(eq(activityDays.userId, userId))
+    const ach = await tx.select().from(achievements).where(eq(achievements.userId, userId))
+    const stats = await tx.select().from(userStats).where(eq(userStats.userId, userId))
+    const cards = await tx.select().from(reviewCards).where(eq(reviewCards.userId, userId))
     for (const r of ex) {
       const rec: ExRec = {}
       if (r.status) rec.s = r.status

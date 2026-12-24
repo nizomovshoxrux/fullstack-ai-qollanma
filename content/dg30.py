@@ -370,7 +370,7 @@ def job_lifecycle():
 
 
 @dg
-def outbox():
+def outbox_relay():
     o = [T(0, 14, "Dual write — ikki tizim, ikki xil natija", "d-h", 12, 700), T(360, 14, "Outbox — bitta tranzaksiya", "d-h", 12, 700)]
     o.append(B(0, 28, 90, 40, "bw", "API", [], ts=12, a="middle"))
     o.append(B(170, 24, 140, 40, "bB", "PostgreSQL", ["COMMIT ✓"], ts=11.5, ss=9.6))

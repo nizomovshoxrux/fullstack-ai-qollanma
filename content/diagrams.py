@@ -70,6 +70,9 @@ def C(x, y, r, k="bB", label=None, tc="d-w", size=11):
 
 DG = {}
 def dg(fn):
+    # Bir xil nom boshqa tomdagi rasmni jimgina almashtirib qo‘yadi — shuning uchun xato
+    if fn.__name__ in DG:
+        raise ValueError(f'diagramma nomi takrorlandi: {fn.__name__} ({DG[fn.__name__].__module__} va {fn.__module__})')
     DG[fn.__name__] = fn
     return fn
 

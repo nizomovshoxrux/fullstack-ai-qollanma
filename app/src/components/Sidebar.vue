@@ -31,7 +31,7 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
 </script>
 
 <template>
-  <nav class="sb" :class="{ 'is-open': open }" aria-label="Asosiy menyu" @click="onNav">
+  <nav class="sbar" :class="{ 'is-open': open }" aria-label="Asosiy menyu" @click="onNav">
     <a class="sb-brand" href="#">
       <Logo />
       <span class="sb-bt"><b>Full-stack + AI</b><small>qo‘llanma · {{ VOLUMES.length }} tom</small></span>

@@ -2,9 +2,10 @@
 import re, json, pathlib
 root = pathlib.Path(__file__).parent
 # specs.txt (1–2-tomlar) + specs-t3.txt, … — har tom o‘z faylida
-s = '\n'.join(f.read_text(encoding='utf-8') for f in [root / 'specs.txt', *sorted(root.glob('specs-*.txt'))])
+# birinchi '===' gacha bo‘lgan matn — izoh: har fayl alohida bo‘linadi, aks holda u oldingi faylning oxirgi yechimiga qo‘shilib ketadi
+blocks = [b for f in [root / 'specs.txt', *sorted(root.glob('specs-*.txt'))] for b in re.split(r'^=== ', f.read_text(encoding='utf-8'), flags=re.M)[1:]]
 specs = {}
-for b in re.split(r'^=== ', s, flags=re.M)[1:]:
+for b in blocks:
     head, *secs = re.split(r'^--- ', b, flags=re.M)
     lines = head.strip().split('\n')
     sid = lines[0].strip()
@@ -24,6 +25,8 @@ for b in re.split(r'^=== ', s, flags=re.M)[1:]:
             sp.setdefault('mutants', []).append({'name': name[7:].strip(), 'code': body})
         else:
             sp[name.strip()] = body.strip('\n') if name.strip() == 'note' else body
+    if sid in specs:
+        raise SystemExit(f'takroriy spec: {sid}')
     specs[sid] = sp
 
 # umumiy bo‘laklar: '=== @nom' bloki (--- body), ishlatilishi: alohida qatorda '@include nom'

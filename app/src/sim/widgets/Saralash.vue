@@ -30,7 +30,7 @@ const say = computed(() => ({ near: 'Deyarli saralangan ma’lumotda oddiy **joy
     <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="on ? 'pause' : 'play'" :size="14" /> {{ on ? 'To‘xtatish' : 'Boshlash' }}</button><button type="button" class="btn btn-sm" @click="reset">Boshidan</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in K" :key="k" type="button" :class="{ on: kind === k }" @click="kind = k">{{ v }}</button><button type="button" @click="seed++">Aralashtirish</button></div>
     <div class="wd-c"><label>Elementlar: <b>{{ N }}</b><input v-model.number="N" type="range" min="8" max="60" step="4" /></label><label>Tezlik: <b>{{ sp }}×</b><input v-model.number="sp" type="range" min="0.25" max="6" step="0.25" /></label></div>
-    <div class="sr"><div v-for="r in runs" :key="r.k" class="sr-v" :class="{ end: at(r).end }">
+    <div class="srt"><div v-for="r in runs" :key="r.k" class="sr-v" :class="{ end: at(r).end }">
       <div class="hv-h"><b>{{ r.t }}</b><span>{{ r.d }}</span><em :class="{ on: at(r).end }">{{ at(r).cmp }} solishtirish</em></div>
       <div class="sr-b"><i v-for="(v, i) in at(r).a" :key="i" :style="{ height: v / N * 100 + '%' }" :class="{ c: at(r).ix.includes(i) && !at(r).w, w: at(r).ix.includes(i) && at(r).w, off: at(r).rg && (i < at(r).rg[0] || i >= at(r).rg[1]) }"></i></div>
       <small>{{ r.o }}</small></div></div>

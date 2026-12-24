@@ -222,7 +222,7 @@ Tashqi API’lar uchun — ularning **idempotency key**’i (`Idempotency-Key: j
 ## Transactional outbox
 
 ::: fig Dual write muammosi va outbox: bitta tranzaksiya, keyin relay
-<!--dg:outbox-->
+<!--dg:outbox_relay-->
 :::
 
 ::: sim outbox | Yo‘qolgan email, outbox va qayta urinishlar.

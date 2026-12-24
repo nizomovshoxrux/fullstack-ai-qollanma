@@ -113,7 +113,7 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
           <div class="exc-ans-k">Namuna yechim</div>
           <pre class="code wk-pre"><code v-html="solHtml"></code></pre>
         </template>
-        <div v-if="!spec && status !== 'done' && !assessed" class="sa">
+        <div v-if="!spec && status !== 'done' && !assessed" class="selfa">
           <span class="sa-q">Javobingiz qanday chiqdi?</span>
           <button class="btn btn-sm sa-ok" type="button" @click="assess(1)"><Icon name="check" :size="14" :stroke="3" /> To‘g‘ri</button>
           <button class="btn btn-sm sa-mid" type="button" @click="assess(0.5)">Qisman</button>

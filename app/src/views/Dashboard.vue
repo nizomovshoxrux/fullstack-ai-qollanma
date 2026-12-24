@@ -112,8 +112,8 @@ onMounted(() => {
 
     <section class="card">
       <header class="card-h"><h2>Tomlar</h2><span class="card-m">Har tom — bitta liniya: o‘qish +15 XP, mashqlar 10–30 XP</span></header>
-      <div class="vg">
-        <a v-for="v in vols" :key="v.n" class="vc" :class="'st-' + v.status" :href="volHash(v.n)" :style="{ '--vc': v.color, '--vb': v.bg }">
+      <div class="vgrid">
+        <a v-for="v in vols" :key="v.n" class="vcard" :class="'st-' + v.status" :href="volHash(v.n)" :style="{ '--vc': v.color, '--vb': v.bg }">
           <span class="vc-top">
             <span class="vc-n">{{ v.n }}</span>
             <span class="vc-s">{{ STATUS[v.status] }}<template v-if="v.status === 'writing'"> · {{ v.written }}/{{ v.total }} bob</template></span>
