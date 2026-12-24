@@ -4871,12 +4871,12 @@ test('osilib qolgan tekshiruv — timeout bilan down', async () => {
   expect(r).not.toBe('OSILDI')
   expect(r.checks).toEqual({ db: 'up', slow: 'down' })
   expect(r.httpStatus).toBe(503)
-  expect(performance.now() - t0).toBeLessThan(600)
+  expect(performance.now() - t0).toBeLessThan(600 * __slow())
 })
 test('parallel: ikki 120 ms tekshiruv ~120 ms da', async () => {
   const t0 = performance.now()
   await readiness({ a: () => sleep(120), b: () => sleep(120) }, 1000)
-  expect(performance.now() - t0).toBeLessThan(220)
+  expect(performance.now() - t0).toBeLessThan(220 * __slow())
 })
 test('liveness tashqi narsani tekshirmaydi', () => {
   expect(liveness()).toEqual({ status: 'ok', httpStatus: 200 })

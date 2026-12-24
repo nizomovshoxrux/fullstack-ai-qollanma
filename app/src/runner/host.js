@@ -113,6 +113,8 @@ export function guardLoops(src) {
   return out
 }
 
+const noModule = names => `Brauzerdagi muhitda bu modul yo‘q: ${[...new Set(names)].join(', ')}. Borlari: vue, react, express, zod, @nestjs/*, rxjs, redis, bullmq, @anthropic-ai/sdk, node:crypto, node:path, node:events.`
+
 let sucrase = null
 async function stripTs(code, jsx) {
   sucrase ||= await import('sucrase')
@@ -148,9 +150,27 @@ export function splitFiles(src) {
   return parts
 }
 
-async function compileVue(src) {
+// Matndagi misol: qaysi nomlar tayyor muhitdan kelishi kerak (example-kit.js)
+const VUE_API = /^(ref|reactive|computed|watch|watchEffect|nextTick|shallowRef|triggerRef|toRefs?|toRaw|toValue|markRaw|readonly|isRef|unref|customRef|effectScope|onScopeDispose|onWatcherCleanup)$/
+async function exampleNames(o) {
+  const { freeNames, splitLines } = await import('./values.js')
+  let js = rewriteModules(o.code || '').code
+  try { if (o.lang === 'ts') js = await stripTs(js) } catch { return { names: [], refs: [] } }
+  const names = freeNames(splitLines(js))
+  return { names, refs: names.filter(n => new RegExp(`(?<![\\w$.])${n.replace(/\$/g, '\\$')}\\.value\\b`).test(js)), vue: names.some(n => VUE_API.test(n)) }
+}
+// <script> ham, <template> ham yo‘q: shablon parchasi (<input v-model="title">)
+const isFragment = src => !/^\s*<(script|template|style)\b/m.test(src) && !/<!--\s*(fayl|file)\s*:/.test(src)
+function templateNames(src) {
+  const out = new Set()
+  for (const m of src.matchAll(/\{\{([\s\S]*?)\}\}|\s(?:[:@#]|v-)[\w.:[\]-]*="([^"]*)"/g))
+    for (const x of (m[1] || m[2]).replace(/'[^']*'/g, '').matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*/g)) out.add(x[0])
+  return [...out]
+}
+
+async function compileVue(src, fragment) {
   sfc ||= await import('@lib/compiler-sfc')
-  const files = splitFiles(src)
+  const files = fragment ? [{ name: 'App', code: `<template>${src}\n</template>`, line: 1 }] : splitFiles(src)
   const names = files.map(f => f.name)
   const out = []
   let css = ''
@@ -171,9 +191,10 @@ async function compileVue(src) {
           js += '\n' + t.code.replace(/export function render/, 'function render') + '\n__sfc__.render = render'
         }
       } else {
-        const t = sfc.compileTemplate({ source: descriptor.template ? descriptor.template.content : '', filename, id })
+        const t = sfc.compileTemplate({ source: descriptor.template ? descriptor.template.content : '', filename, id, ...(fragment ? { compilerOptions: { expressionPlugins: ['typescript'] } } : {}) })
         if (t.errors.length) throw t.errors[0]
-        js = 'const __sfc__ = {}\n' + t.code.replace(/export function render/, 'function render') + '\n__sfc__.render = render'
+        js = 'const __sfc__ = {}\n' + t.code.replace(/export function render/, 'function render') + '\n__sfc__.render = render' + (fragment ? '\n__sfc__.setup = window.__tplSetup' : '')
+        if (fragment) js = await stripTs(js)
       }
     } catch (e) { throw fileErr(e, f) }
     if (lang === 'ts') js = await stripTs(js)
@@ -210,6 +231,7 @@ const libLoaders = {
   shell: () => import('./shell.js?raw'),
   gitemu: () => import('./git-emu.js?raw'),
   nest: () => import('./nest-kit.js?raw'), // modullar, DI, guard/pipe/interceptor/filter, RxJS qismi, OpenAPI
+  example: () => import('./example-kit.js?raw'), // matndagi misollar uchun tayyor qiymatlar (values: 'repl')
   react: () => import('./vendor/react.iife.js?raw'),
   reactkit: () => import('./react-kit.js?raw'),
   nuxt: () => import('./nuxt-kit.js?raw'), // useFetch, useState, SSR + hydration, h3 handler’lar
@@ -255,6 +277,7 @@ export function run(opts) {
     window.removeEventListener('message', onMsg)
     resolveDone({ ...res, events })
   }
+  let rows = [] // qator qiymatlari: { line, src }
   let userOffset = 0, userLines = 0, tries = 0, noLines = false // noLines: kod o‘girilgan, qator raqamlari surilgan
 
   const onMsg = e => {
@@ -270,6 +293,7 @@ export function run(opts) {
       if (l > 0 && l <= userLines) d.message += ` (${l}-qator)`
     }
     if (d.type === 'done') { iframe.style.width = ''; finish({ status: d.status, summary: d.summary }); return }
+    if (d.type === 'val') Object.assign(d, rows[d.i])
     emit(d)
   }
 
@@ -365,8 +389,24 @@ export function run(opts) {
     if (used.has('voyageai') || /\btoyEmbed\(/.test(probe)) libs.add('voyage')
     if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
     if (o.lang === 'sh') { libs.add('shell'); libs.add('gitemu') }
+    // matndagi misol: e’lon qilinmagan nomlar tayyor muhitdan keladi
+    const fragment = o.lang === 'vue' && o.values === 'repl' && isFragment(o.code || '')
+    if (o.values === 'repl' && ['js', 'ts', 'vue'].includes(o.lang)) {
+      libs.add('example')
+      if (o.lang === 'vue') Object.assign(data, { names: templateNames(o.code || ''), tpl: true })
+      else {
+        const x = await exampleNames(o)
+        const has = re => x.names.some(n => re.test(n))
+        Object.assign(data, { names: x.names, refs: x.refs, code: o.code || '' })
+        if (x.vue || /from\s+['"]vue['"]/.test(o.code)) libs.add('vue')
+        if (has(/^(app|express|req|res|join|resolve|basename|extname|dirname|createHash|createHmac)$/)) libs.add('backend')
+        if (has(/^(client|anthropic|Anthropic)$/)) libs.add('anthropic')
+        if (has(/^redis$/)) libs.add('redis')
+        if (has(/^z$/)) libs.add('zod')
+      }
+    }
     if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml' || o.lang === 'md') libs.add('yaml') }
-    for (const name of ['vue', 'nest', 'react', 'reactkit', 'nuxt', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim']) {
+    for (const name of ['vue', 'nest', 'react', 'reactkit', 'nuxt', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim', 'example']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))
@@ -397,7 +437,7 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
   throw new Error(window.sqlError ? 'SQL xato bilan tugadi — avval konsoldagi xatoni tuzating' : 'So‘rov jadval qaytarmadi (SELECT yoki … RETURNING kerak)')
 } });`)
     } else if (o.lang === 'vue') {
-      const { files, css } = await compileVue(user)
+      const { files, css } = await compileVue(user, fragment)
       if (css.trim()) list.push(`(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s)})()`)
       filesJs = 'const __files = window.__files = {};\n' + files.map(f => `__files.${f.name} = (function(){\n${f.js}\nreturn __sfc__ })();\n__files.${f.name}.name = __files.${f.name}.name || ${JSON.stringify(f.name)};\n`).join('')
         + files.map(f => `const ${f.name} = __files.${f.name};\n`).join('')
@@ -408,13 +448,21 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
       const nest = o.lang === 'ts' && libs.has('nest')
       if (nest) { user = (await tsCheck({ transpile: user })).js; noLines = true }
       const rw = rewriteModules(user)
-      if (rw.errors.length) throw new Error(`Sandbox’da faqat 'vue' moduli bor: ${rw.errors.join(', ')} import qilib bo‘lmaydi`)
+      if (rw.errors.length) throw new Error(noModule(rw.errors))
       user = rw.code
       if ((o.lang === 'ts' && !nest) || o.lang === 'jsx') {
         try { user = await stripTs(user, o.lang === 'jsx') } catch (e) {
           const l = errLine(e)
           throw new Error((o.lang === 'jsx' ? 'JSX' : 'TypeScript') + ' sintaksis xatosi' + (l ? ` (${Math.max(1, l - 1)}-qator)` : '') + ': ' + (e.message || '').replace(/\s*\(\d+:\d+\)\s*$/, ''))
         }
+      }
+      // o.values: 'repl' — misol (xato qator to‘xtatmaydi), 'script' — oddiy dastur
+      if (o.values && !nest && (o.lang === 'js' || o.lang === 'ts')) {
+        const { withValues, splitLines } = await import('./values.js')
+        const r = o.values === 'repl' ? withValues(splitLines(user), true) : withValues(user)
+        user = r.code
+        rows = r.rows
+        data.repl = o.values === 'repl'
       }
       user = guardLoops(user)
     }
@@ -425,11 +473,12 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
     const preludeJs = o.prelude ? rewriteModules(o.prelude).code + '\n' : ''
     // sh va html: avval muhit tayyorlanadi, testlar yuqori darajada ham `sh`, `doc` ni ko‘radi
     if (o.lang === 'sh' || o.lang === 'html') { user += '\n' + testsJs }
+    if (libs.has('example') && o.lang !== 'vue') user += '\n;await window.__after()'
     const head = `window.__main = async function () {\n'use strict';\n${preludeJs}${o.lang === 'sh' || o.lang === 'html' ? '' : testsJs}${filesJs}`
     userOffset = head.split('\n').length - 1
     userLines = user.split('\n').length
     const tail = o.lang === 'vue' && o.preview !== false
-      ? `\n;{ const __app = Vue.createApp(App); for (const k in __files) __app.component(k, __files[k]); __app.config.warnHandler = m => console.warn('[Vue] ' + m); __app.config.errorHandler = e => console.error(e); __app.mount('#app') }`
+      ? `\n;{ const __app = Vue.createApp(App, window.__tplProps ? window.__tplProps(App) : null); for (const k in window.__tplComps || {}) __app.component(k, window.__tplComps[k]); for (const k in __files) __app.component(k, __files[k]); __app.config.warnHandler = m => console.warn('[Vue] ' + m); __app.config.errorHandler = e => console.error(e); __app.mount('#app') }`
       : o.lang === 'jsx' && o.visible ? `\n;if (typeof App === 'function') window.__reactPreview(App)` : ''
     list.push(head + user + tail + '\n}\n//# sourceURL=kod.js')
     const hasTests = !!o.tests || !!o.collectTests

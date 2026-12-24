@@ -93,6 +93,11 @@ function lowerBound(a, x) {
   return lo
 }
 ```
+<!--try
+lowerBound([1, 3, 5, 7], 5)     // 2 — topildi
+lowerBound([1, 3, 5, 7], 4)     // 2 — qo‘yiladigan joyi
+lowerBound([1, 3, 5, 7], 9)     // 4 — hammasi kichik
+-->
 
 ::: sim saralash | “Deyarli saralangan” ma’lumotda kim yutadi? Teskarisida-chi?
 :::

@@ -297,6 +297,11 @@ export const ListQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 })
 ```
+<!--try
+CreateTask.parse({ title: '  Hisobot ', priority: '1' })
+CreateTask.safeParse({ title: '' }).error.issues[0].message
+ListQuery.parse({ status: 'todo,done' })
+-->
 
 ```js
 // http/validate.js

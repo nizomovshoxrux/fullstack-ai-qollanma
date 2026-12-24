@@ -869,6 +869,13 @@ export function useWindowSize() {
   return { width }
 }
 ```
+<!--try
+const { width } = useWindowSize()
+width.value
+window.innerWidth = 480
+window.dispatchEvent(new Event('resize'))
+width.value   // oyna o‘zgardi, ref ham
+-->
 :::
 
 | Qoidasi | Sababi |

@@ -1,13 +1,12 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import Icon from './Icon.vue'
-import { loadDraft, saveDraft, pullDraft } from '../lib/drafts.js'
 import ExerciseWork from './ExerciseWork.vue'
 import QuizWork from './QuizWork.vue'
-import { SPECS } from '../runner/exercise.js'
-import { P, exerciseById, xpFor, markRevealed, award, markReview } from '../lib/store.js'
+import { SPECS, specState, loadSpecs } from '../lib/specs.js'
+import { P, exerciseById, xpFor, markRevealed } from '../lib/store.js'
 import { exAnchor } from '../lib/router.js'
-import { exShort } from '../lib/volumes.js'
+import { exShort, exVol } from '../lib/volumes.js'
 import { highlight } from '../lib/highlight.js'
 import { fmt } from '../sim/player.js'
 
@@ -22,43 +21,23 @@ const showAnswer = ref(false)
 const confirmReveal = ref(false)
 const justSolved = ref(false)
 const KIND = { code: 'Kod + testlar', predict: 'Natijani toping', tests: 'Test yozish', quiz: 'Savollar' }
+const load = computed(() => specState[exVol(props.id)]) // loading | ready | error
 const isQuiz = computed(() => !!spec.value && spec.value.mode === 'quiz')
 const LVL = { 'oson': 'o', 'o‘rta': 'm', 'qiyin': 'h' }
 
-// theory answer draft
-const mine = ref(loadDraft(props.id) || '')
-let t, typed = false, fromServer = false
-watch(mine, v => {
-  if (fromServer) { fromServer = false; return }
-  typed = true
-  clearTimeout(t)
-  t = setTimeout(() => saveDraft(props.id, v), 400)
-})
-onMounted(() => { pullDraft(props.id).then(c => { if (c != null && !typed) { fromServer = true; mine.value = c } }) })
-const assessed = ref(false)
-
 function reveal() {
   if (showAnswer.value) { showAnswer.value = false; return }
-  if (status.value !== 'done' && !rec.value.rev && !confirmReveal.value && spec.value) { confirmReveal.value = true; return }
+  if (status.value !== 'done' && !rec.value.rev && !confirmReveal.value) { confirmReveal.value = true; return }
   confirmReveal.value = false
   if (status.value !== 'done') markRevealed(props.id)
   showAnswer.value = true
-}
-function compare() {
-  if (status.value !== 'done' && mine.value.trim().length < 15) markRevealed(props.id)
-  showAnswer.value = true
-}
-function assess(q) {
-  assessed.value = true
-  if (q === 0) markReview(props.id)
-  else award(props.id, { quality: q })
 }
 function onSolved() {
   justSolved.value = true
   setTimeout(() => (justSolved.value = false), 1600)
 }
 const solHtml = computed(() => (spec.value && spec.value.solution ? highlight(spec.value.solution, spec.value.lang) : ''))
-watch(() => props.id, () => { started.value = props.standalone; showAnswer.value = false; confirmReveal.value = false; assessed.value = false })
+watch(() => props.id, () => { started.value = props.standalone; showAnswer.value = false; confirmReveal.value = false })
 </script>
 
 <template>
@@ -69,7 +48,7 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
         <h3 class="exc-t" v-html="ex.title"></h3>
         <div class="exc-meta">
           <span class="lvl" :class="'lvl-' + LVL[ex.lvl]">{{ ex.lvl }}</span>
-          <span class="exc-kind" :class="{ 'is-run': spec }"><Icon :name="isQuiz ? 'list' : spec ? 'terminal' : 'pencil'" :size="13" /> {{ spec ? KIND[spec.mode] : 'Nazariy' }}</span>
+          <span v-if="spec" class="exc-kind is-run"><Icon :name="isQuiz ? 'list' : 'terminal'" :size="13" /> {{ KIND[spec.mode] }}</span>
           <span class="exc-xp" :class="{ 'is-got': status === 'done' }"><Icon name="zap" :size="13" />
             {{ status === 'done' ? rec.xp + ' XP olindi' : (rec.rev ? '+' + Math.round(xp / 2) + ' XP (javob ko‘rilgan)' : '+' + xp + ' XP') }}</span>
         </div>
@@ -87,19 +66,13 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
     <QuizWork v-if="isQuiz && started" :key="id" :id="id" :spec="spec" @solved="onSolved" />
     <ExerciseWork v-else-if="spec && started" :key="'w' + id" :id="id" :spec="spec" @solved="onSolved" />
 
-    <div v-if="!spec && !assessed && status !== 'done'" class="th">
-      <label class="th-l" :for="'th-' + id">Javobingiz <span>— yozib, keyin namuna bilan solishtiring</span></label>
-      <textarea :id="'th-' + id" v-model="mine" class="th-ta" rows="4" placeholder="Fikringizni qisqa yozing…"></textarea>
-    </div>
-
     <div class="exc-act">
       <button v-if="spec && !started" class="btn btn-pri" type="button" @click="started = true">
         <Icon name="play" :size="15" /> {{ status === 'done' ? 'Qayta yechish' : isQuiz ? 'Javob berish' : 'Mashqni boshlash' }}
       </button>
-      <button v-if="!spec && !showAnswer" class="btn btn-pri" type="button" @click="compare">
-        <Icon name="eye" :size="15" /> Namuna bilan solishtirish
-      </button>
-      <button v-if="spec || showAnswer" class="btn btn-ghost" type="button" :aria-expanded="showAnswer" @click="reveal">
+      <button v-else-if="!spec && load === 'error'" class="btn" type="button" @click="loadSpecs(exVol(id))"><Icon name="reset" :size="15" /> Mashq yuklanmadi, qayta urinish</button>
+      <button v-else-if="!spec" class="btn btn-pri" type="button" disabled>Yuklanmoqda…</button>
+      <button class="btn btn-ghost" type="button" :aria-expanded="showAnswer" @click="reveal">
         <Icon name="bulb" :size="15" /> {{ showAnswer ? 'Javobni yashirish' : 'Javobni ko‘rish' }}
       </button>
       <span v-if="spec && !started" class="exc-hint">{{ isQuiz ? spec.qs.length + ' ta savol · darhol tekshiriladi' : 'Brauzerda ishlaydi · avtomatik tekshiriladi' }}</span>
@@ -119,12 +92,6 @@ watch(() => props.id, () => { started.value = props.standalone; showAnswer.value
           <div class="exc-ans-k">Namuna yechim</div>
           <pre class="code wk-pre"><code v-html="solHtml"></code></pre>
         </template>
-        <div v-if="!spec && status !== 'done' && !assessed" class="selfa">
-          <span class="sa-q">Javobingiz qanday chiqdi?</span>
-          <button class="btn btn-sm sa-ok" type="button" @click="assess(1)"><Icon name="check" :size="14" :stroke="3" /> To‘g‘ri</button>
-          <button class="btn btn-sm sa-mid" type="button" @click="assess(0.5)">Qisman</button>
-          <button class="btn btn-sm btn-ghost" type="button" @click="assess(0)">Qayta o‘rganaman</button>
-        </div>
       </div>
     </Transition>
   </article>

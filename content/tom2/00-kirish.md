@@ -63,11 +63,14 @@ app.post('/api/tasks', (req, res) => {
 
 ## Mashqlar bu tomda qanday ishlaydi
 
-1-tomdagi kabi mashqlarning bir qismi shu yerning o‘zida, brauzerdagi sandbox’da bajariladi. Backend kodi odatda Node.js’da ishlaydi, shuning uchun sandbox’ga uchta narsa qo‘shilgan:
+1-tomdagi kabi mashqlarning hammasi shu yerning o‘zida, brauzerda tekshiriladi. Backend kodi odatda Node.js’da ishlaydi, shuning uchun sandbox’ga bir nechta narsa qo‘shilgan:
 
 - **`express` — o‘quv versiyasi.** `express()`, `Router()`, `express.json()`, middleware zanjiri, xato middleware’i va Express 5’dagi kabi `async` handler xatolarini ushlash ishlaydi. Tarmoq yo‘q: so‘rov **`request(app).get('/api/tasks')`** bilan yuboriladi — bu `supertest` kutubxonasining soddalashtirilgan nusxasi. Javobda `status`, `body`, `headers` va `text` bor.
-- **Node shim’lari:** `process.env`, `process.exitCode`, `EventEmitter` (`import { EventEmitter } from 'node:events'`), `Buffer`’siz sodda `TextEncoder`, `setImmediate`. Fayl tizimi, haqiqiy tarmoq va thread pool yo‘q — ular kerak bo‘lgan mashqlar nazariy yoki “natijani toping” turida.
+- **Node shim’lari:** `process.env`, `process.exitCode`, `EventEmitter` (`import { EventEmitter } from 'node:events'`), `Buffer`’siz sodda `TextEncoder`, `setImmediate`. Fayl tizimi, haqiqiy tarmoq va thread pool yo‘q — ular kerak bo‘lgan mashqlar savol yoki “natijani toping” turida.
+- **`@nestjs/*` — NestJS’ning o‘quv modeli.** Dekoratorlar, modullar va DI, guard, pipe, interceptor, filter, `Test.createTestingModule`, OpenAPI va JWT ishlaydi, DI xatolari ham asl matnda chiqadi. So‘rov `call(app, 'GET /tasks', { headers })` bilan yuboriladi, TypeScript esa haqiqiy kompilyatorda tekshiriladi.
 - **“Natijani toping” mashqlarida** Node.js’ga xos tartib (masalan, `process.nextTick` va `setImmediate`) brauzerda aniq takrorlanmaydi. Bunday mashqlarda kutilgan natija Node.js 26’da tekshirib yozilgan va sizning javobingiz o‘sha bilan solishtiriladi.
+
+Matndagi Express misollarida **▶ Sinab ko‘rish** tugmasi bor: kod ishga tushadi va yozilgan manzilga so‘rov yuboriladi. Kattaroq narsani [Konsol](#konsol) da yozing: Express va NestJS namunalari tayyor.
 
 ::: tip Maslahat
 Haqiqiy loyihani kompyuteringizda ham yuritib boring: Node.js 26 LTS, `pnpm`, HTTP so‘rovlar uchun [Bruno](https://www.usebruno.com/) yoki VS Code’dagi REST Client. Sandbox — g‘oyani tez sinash uchun, loyiha — qo‘l bilan mustahkamlash uchun.

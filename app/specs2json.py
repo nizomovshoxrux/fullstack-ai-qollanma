@@ -1,4 +1,4 @@
-"""specs.txt -> src/runner/specs.json"""
+"""specs*.txt → public/specs-t0.json … specs-t6.json (har tom alohida: ilova faqat ochilgan tomnikini yuklaydi)"""
 import re, json, pathlib
 root = pathlib.Path(__file__).parent
 # specs.txt (1–2-tomlar) + specs-t3.txt, … — har tom o‘z faylida
@@ -117,5 +117,10 @@ for sp in specs.values():
     for k, v in list(sp.items()):
         if isinstance(v, str) and '@include' in v:
             sp[k] = inc.sub(lambda m: snips[m.group(1)].rstrip('\n'), v)
-(root / 'src' / 'runner' / 'specs.json').write_text(json.dumps(specs, ensure_ascii=False, indent=0), encoding='utf-8')
-print(len(specs), 'specs:', ' '.join(specs))
+vols = {}
+for sid, sp in specs.items():
+    vols.setdefault(int(sid[1:sid.index(':')]) if sid[0] == 't' else 1, {})[sid] = sp
+for n, d in sorted(vols.items()):
+    # U+FFFD xom holda yozilmaydi: claude.ai nashri qabul qilmaydi (export_app.py dagi kabi)
+    (root / 'public' / f'specs-t{n}.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('\ufffd', '\\ufffd'), encoding='utf-8')
+print(len(specs), 'mashq:', ', '.join(f'{n}-tom {len(d)}' for n, d in sorted(vols.items())))

@@ -82,7 +82,7 @@ Claude Code — sizning kompyuteringizdagi dastur; brauzer ichida uni ishga tush
 - **Hook mashqlari** — hook skripti JSON qabul qilib qaror qaytaradi; sandbox’da u JS funksiya sifatida yoziladi va haqiqiy hodisa namunalari bilan sinanadi.
 - **Mexanizm mashqlari** — Claude Code ichidagi qoidalarni o‘zingiz yozasiz: `Edit` asbobining “aynan bir marta” qoidasi, ruxsat qoidalarini moslashtirish, sozlamalarni birlashtirish tartibi. Qoidani yozgan odam uni yaxshiroq tushunadi.
 - **Agent mashqlari** — 4-tomdagi o‘quv Claude API ustida kichik kod agenti va Agent SDK’ga o‘xshash sikl.
-- **Nazariy mashqlar** — avtomatik tekshirib bo‘lmaydigan joyda (prompt sifati, review qarorlari) — namunaviy javob bilan.
+- **Savol-mashqlar** — qaror qabul qilinadigan joyda (keyingi qadam qaysi, nimani majburiy qilish kerak): har variantga nega to‘g‘ri yoki noto‘g‘ri ekani yozilgan.
 
 ::: warn Diqqat
 Mashqlar **mexanizmni** o‘rgatadi, ko‘nikmani esa faqat haqiqiy ish beradi. Har bobda “o‘z loyihangizda sinang” topshirig‘i bor: Claude Code’ni o‘rnating, TaskFlow (yoki o‘z) repo’ngizda oching va bobdagi narsani qo‘llang. Buning uchun Claude obunasi (Pro va yuqori) yoki Console API kaliti kerak.

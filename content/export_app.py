@@ -148,6 +148,12 @@ def main():
     if build.QA_MISSING:
         raise SystemExit(f"javobsiz nazorat savollari: {len(build.QA_MISSING)} — {', '.join(build.QA_MISSING[:6])}. Savol ostiga `   = javob` yozing.")
     glossary.main()
+    # e2e/try-check.cjs shu ro‘yxatni brauzerda bajarib, content/runnable.json ni yangilaydi
+    tmp = REPO / "out"
+    tmp.mkdir(exist_ok=True)
+    (tmp / "blocks.json").write_text(json.dumps(build.BLOCKS, ensure_ascii=False), encoding="utf-8")
+    keys = {b["key"] for b in build.BLOCKS}
+    print("sinab ko‘riladigan misollar:", sum(k in build.RUNNABLE for k in keys), "/", len(keys))
     # styles needed by chapter html: base + code
     st = REPO / "app" / "src" / "styles"
     st.mkdir(parents=True, exist_ok=True)

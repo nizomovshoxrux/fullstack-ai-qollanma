@@ -45,18 +45,6 @@ function onClick(e) {
   go(chHash(vol, idToCh.value.get(id) ?? num, id))
 }
 
-function tuneTry() {
-  if (!body.value) return
-  const chNum = num
-  body.value.querySelectorAll('.code .try').forEach(b => {
-    const pre = b.closest('.code').querySelector('pre')
-    const txt = pre ? pre.textContent : ''
-    const lang = b.dataset.lang
-    const nodeOnly = /\bfrom ['"](node:|@nestjs|express|rxjs)|require\(|process\.|__dirname|\bfs\.|^\s*@[A-Z]\w*\(/m.test(txt)
-    b.hidden = nodeOnly || !((vol === 1 && (chNum === 2 || chNum === 3)) || /console\.(log|table|warn|error)/.test(txt)) || /<template>|^\s*<script/m.test(txt)
-  })
-}
-
 // notanish atamalar: matn chizilgach, bo‘sh paytda belgilanadi (ilovalar bobida lug‘atning o‘zi bor)
 async function mark() {
   if (!body.value || !ch.value || /^Ilova/.test(ch.value.short)) return
@@ -98,11 +86,11 @@ function place(smooth) {
 }
 
 watch(() => route.sec, () => { if (route.name === 'chapter' && route.ch === num && route.vol === vol) place(true) })
-watch(ch, (c, o) => { if (c && !o) nextTick(() => { tuneTry(); spy(); place(false); onScroll(); mark() }) })
+watch(ch, (c, o) => { if (c && !o) nextTick(() => { spy(); place(false); onScroll(); mark() }) })
 
 onMounted(() => {
   rememberVisit(vol, num, route.sec)
-  tuneTry(); spy(); place(false); mark()
+  spy(); place(false); mark()
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
 })

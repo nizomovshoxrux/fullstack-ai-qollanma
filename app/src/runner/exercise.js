@@ -1,10 +1,9 @@
 /* Exercise checking on top of the sandbox runner. */
 import { run } from './host.js'
-import SPECS from './specs.json'
+import { SPECS } from '../lib/specs.js'
 import { tsCheck } from './tsc.js'
 import { typeTests } from './tsc.core.js'
 
-export { SPECS }
 export const isRunnable = id => !!SPECS[id]
 export const isCode = id => !!SPECS[id] && SPECS[id].mode !== 'quiz'
 

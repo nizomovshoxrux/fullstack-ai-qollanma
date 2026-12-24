@@ -3,7 +3,7 @@
    out/frontend-qollanma.html  (interaktiv veb, artifact)
    out/fullstack-qollanma-tom-1-frontend.pdf  (Chrome orqali, 2 bosqichli sahifa raqamlari)
 """
-import re, sys, html, json, base64, pathlib, asyncio
+import re, sys, html, json, base64, hashlib, pathlib, asyncio
 from markdown_it import MarkdownIt
 from mdit_py_plugins.container import container_plugin
 from pygments import highlight
@@ -32,6 +32,13 @@ LANG_LABEL = {"js": "JavaScript", "javascript": "JavaScript", "ts": "TypeScript"
               "vue": "Vue SFC", "sh": "Terminal", "bash": "Terminal", "console": "Terminal", "json": "JSON",
               "css": "CSS", "html": "HTML", "yaml": "YAML", "yml": "YAML", "http": "HTTP", "diff": "Diff",
               "ini": "Config", "tsx": "React TSX", "jsx": "React JSX", "text": "Matn", "txt": "Matn"}
+
+# matndagi kodni shu yerda sinash: til → konsol tili; RUNNABLE — brauzerda tekshirilgan misollar {hash: bazasi}
+TRY_LANG = {"js": "js", "javascript": "js", "ts": "ts", "typescript": "ts", "vue": "vue", "jsx": "jsx", "tsx": "jsx",
+            "html": "html", "sql": "sql", "sh": "sh", "bash": "sh", "console": "sh"}
+BLOCKS = []
+_run = ROOT / "runnable.json"
+RUNNABLE = json.loads(_run.read_text(encoding="utf-8")) if _run.exists() else {}
 
 LEVELS = {"oson": "o", "o‘rta": "m", "o'rta": "m", "qiyin": "h"}
 
@@ -71,10 +78,22 @@ def make_md():
         head = (f'<div class="code-h"><span class="code-l">{label}</span>{badge}{fname}'
                 f'<button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button></div>')
         cls = "code" + (f" code-{kind}" if kind else "")
-        if APP['on']:
-            runnable = lang in ("js", "javascript", "ts", "typescript") and kind != "bad"
-            tryb = (f'<button class="try" type="button" data-lang="{"ts" if lang.startswith("t") else "js"}">▶ Konsolda sinash</button>' if runnable else "")
-            head = head.replace('<button class="copy"', tryb + '<button class="copy"')
+        if APP['on'] and lang in TRY_LANG:
+            # tugma faqat brauzerda haqiqatan ishlagan misollarda (e2e/try-check.cjs → content/runnable.json)
+            # <!--try … --> — kod ostidagi izoh: sinash oynasida misol oxiriga qo‘shiladigan chaqiruvlar
+            nxt = tokens[idx + 1] if idx + 1 < len(tokens) else None
+            more = ""
+            if nxt is not None and nxt.type == "html_block" and nxt.content.startswith("<!--try"):
+                more = nxt.content[7:].split("-->")[0].strip("\n")
+                nxt.content = ""
+            key = hashlib.sha1((TRY_LANG[lang] + "\n" + code + "\n" + more).encode("utf-8")).hexdigest()[:10]
+            BLOCKS.append({"key": key, "lang": TRY_LANG[lang], "code": code, "more": more, "kind": kind, "src": SRC.name, "ch": env.get("num")})
+            how = RUNNABLE.get(key)
+            if how is not None:
+                db = f' data-db="{how}"' if how else ""
+                if more:
+                    db += f' data-more="{html.escape(more)}"'
+                head = head.replace('<button class="copy"', f'<button class="try" type="button" data-lang="{TRY_LANG[lang]}"{db}>▶ Sinab ko‘rish</button><button class="copy"')
         return f'<div class="{cls}">{head}<pre><code>{hl}</code></pre></div>\n'
     md.add_render_rule("fence", fence)
 

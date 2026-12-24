@@ -54,6 +54,17 @@ const PASS = 'qovun anor uzum shaftoli'
     assert.ok(guestXp > 0)
     step(`mehmon mashqni yechdi (XP ${guestXp})`)
 
+    // matndagi misol: “Sinab ko‘rish” oynasida har qatorning qiymati chiqadi
+    await A.goto(BASE + '#bob-2')
+    await A.locator('.code', { hasText: '].flat()' }).locator('.try').first().click({ timeout: 30000 })
+    await A.waitForSelector('.dr .con-val', { timeout: 30000 })
+    assert.match(await A.locator('.dr .con-val').first().textContent(), /1, 2, 3/)
+    await A.keyboard.press('Escape')
+    await A.waitForSelector('.dr', { state: 'detached' })
+    step('matndagi misol shu yerning o‘zida ishladi')
+    await A.goto(BASE + EX_HASH)
+    await A.waitForSelector('.exv-d .ed-ta', { timeout: 15000 })
+
     // ro‘yxatdan o‘tish — mehmon progressi hisobga o‘tadi
     await A.click('.top-acc.out')
     await A.waitForSelector('.acc')

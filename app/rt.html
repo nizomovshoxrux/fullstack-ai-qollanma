@@ -1,9 +1,21 @@
 <!doctype html><html><head><meta charset="utf-8"><title>rt</title></head><body><div id="c"></div>
 <script type="module">
 import { run } from './src/runner/host.js'
-import { SPECS, runCode, runPredict, runTestsMode } from './src/runner/exercise.js'
+import { DEMO_SQL } from './src/runner/demo-db.js'
+import { DEMO_SH } from './src/runner/demo-sh.js'
+import { tsCheck } from './src/runner/tsc.js'
+import { DEMO_TYPES } from './src/runner/demo-types.js'
+import { runnable } from './src/lib/playground.js'
+import { SPECS, loadSpecs } from './src/lib/specs.js'
+import { runCode, runPredict, runTestsMode } from './src/runner/exercise.js'
 const c = document.getElementById('c')
 window.__run = (o) => run({ container: c, ...o }).done
+window.__try = async ({ db, ...o }) => {
+  const extra = o.lang === 'sql' ? { schema: db === 'empty' ? '' : DEMO_SQL } : o.lang === 'sh' && db === 'demo' ? { setup: DEMO_SH } : {}
+  const r = run({ container: c, ...o, ...extra }), d = await r.done; r.dispose(); return { status: d.status, events: d.events }
+}
+window.__types = async code => (await tsCheck({ code, prelude: DEMO_TYPES })).errors
+window.__open = runnable
 window.__check = async (id, which) => {
   const s = SPECS[id]
   const code = which === 'solution' ? s.solution : s.starter
@@ -12,5 +24,6 @@ window.__check = async (id, which) => {
   const r = runCode(s, code, { container: c, visible: s.lang === 'html' }); const res = await r.done; r.dispose()
   return { ok: res.ok, passed: res.passed, total: res.total, status: res.status, fails: res.tests.filter(t => !t.ok).map(t => t.name + ': ' + t.error), errs: res.events.filter(e => e.type === 'error').map(e => e.message), logs: res.events.filter(e => e.type === 'log' || e.type==='warn').slice(0, 4).map(e => e.parts.map(p => p.s).join(' ').slice(0, 160)) }
 }
+await Promise.all([0, 1, 2, 3, 4, 5, 6].map(loadSpecs))
 window.__ids = Object.keys(SPECS)
 </script></body></html>

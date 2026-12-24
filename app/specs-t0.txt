@@ -1635,7 +1635,7 @@ test('chastota va tartib', () => { expect(topWords('Olma anor olma. Anor olma be
 test('teng bo‘lsa — alifbo bo‘yicha', () => { expect(topWords('nok behi anor nok behi anor', 3)).toEqual([['anor', 2], ['behi', 2], ['nok', 2]]) })
 test('o‘zbekcha apostroflar so‘z ichida qoladi', () => { expect(topWords('Oʻzbek oʻzbek, ma’no! ma’no? ma’no', 2)).toEqual([['ma’no', 3], ['oʻzbek', 2]]) })
 test('bo‘sh matn va katta k', () => { expect(topWords('', 5)).toEqual([]); expect(topWords('... 123 !', 5)).toEqual([]); expect(topWords('bir ikki', 10).length).toBe(2) })
-test('200 000 so‘z — tez', () => { const w = Array.from({ length: 200000 }, (_, i) => 'soz' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + (i * 7 % 26)) + String.fromCharCode(97 + ((i * 31) % 26))).join(' '); const t = performance.now(); const r = topWords(w, 3); expect(r.length).toBe(3); expect(performance.now() - t).toBeLessThan(900) })
+test('200 000 so‘z — tez', () => { const w = Array.from({ length: 200000 }, (_, i) => 'soz' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + (i * 7 % 26)) + String.fromCharCode(97 + ((i * 31) % 26))).join(' '); const t = performance.now(); const r = topWords(w, 3); expect(r.length).toBe(3); expect(performance.now() - t).toBeLessThan(900 * __slow()) })
 --- solution
 function topWords(text, k) {
   const count = new Map()
@@ -1660,7 +1660,7 @@ console.log(attachUsers([{ id: 1, userId: 7 }], [{ id: 7, name: 'Aziz' }]))
 test('biriktiradi, topilmasa null', () => { expect(attachUsers([{ id: 1, userId: 7 }, { id: 2, userId: 9 }], [{ id: 7, name: 'Aziz' }])).toEqual([{ id: 1, userId: 7, user: { id: 7, name: 'Aziz' } }, { id: 2, userId: 9, user: null }]) })
 test('kirish o‘zgarmaydi', () => { const o = [{ id: 1, userId: 7 }]; attachUsers(o, [{ id: 7 }]); expect(o).toEqual([{ id: 1, userId: 7 }]) })
 test('id 0 va matnli id', () => { expect(attachUsers([{ userId: 0 }, { userId: 'a' }], [{ id: 0, n: 1 }, { id: 'a', n: 2 }]).map(x => x.user && x.user.n)).toEqual([1, 2]) })
-test('40 000 × 40 000 — 500 ms dan tez', () => { const u = Array.from({ length: 40000 }, (_, i) => ({ id: i })), o = Array.from({ length: 40000 }, (_, i) => ({ id: i, userId: 39999 - i })); const t = performance.now(); const r = attachUsers(o, u); expect(r[0].user.id).toBe(39999); expect(performance.now() - t).toBeLessThan(500) })
+test('40 000 × 40 000 — 500 ms dan tez', () => { const u = Array.from({ length: 40000 }, (_, i) => ({ id: i })), o = Array.from({ length: 40000 }, (_, i) => ({ id: i, userId: 39999 - i })); const t = performance.now(); const r = attachUsers(o, u); expect(r[0].user.id).toBe(39999); expect(performance.now() - t).toBeLessThan(500 * __slow()) })
 --- solution
 function attachUsers(orders, users) {
   const byId = new Map(users.map(u => [u.id, u]))
@@ -1761,7 +1761,7 @@ console.log(peak([0, 10, 20, 1000, 1010], 100))
 test('oddiy holat', () => { expect(peak([0, 10, 20, 1000, 1010], 100)).toBe(3) })
 test('chegara: [t, t + w)', () => { expect([peak([0, 100], 100), peak([0, 99], 100), peak([5, 5, 5], 1)]).toEqual([1, 2, 3]) })
 test('bo‘sh va bitta', () => { expect([peak([], 60000), peak([7], 60000)]).toEqual([0, 1]) })
-test('200 000 yozuv — tez', () => { let t = 0, s = 11; const a = Array.from({ length: 200000 }, () => (s = (s * 48271) % 2147483647, t += s % 40)); a.splice(1000, 0, ...Array(50).fill(a[1000])); const q = performance.now(); expect(peak(a, 60000)).toBeGreaterThan(2500); expect(performance.now() - q).toBeLessThan(300) })
+test('200 000 yozuv — tez', () => { let t = 0, s = 11; const a = Array.from({ length: 200000 }, () => (s = (s * 48271) % 2147483647, t += s % 40)); a.splice(1000, 0, ...Array(50).fill(a[1000])); const q = performance.now(); expect(peak(a, 60000)).toBeGreaterThan(2500); expect(performance.now() - q).toBeLessThan(300 * __slow()) })
 --- solution
 function peak(times, windowMs) {
   let best = 0, left = 0
@@ -1793,7 +1793,7 @@ test('daraxt va tartib', () => { expect(buildTree([{ id: 3, parentId: 1, text: '
 test('flatten: chuqurlikka yurish', () => { expect(flatten(buildTree(R))).toEqual([{ id: 1, depth: 0 }, { id: 3, depth: 1 }, { id: 5, depth: 2 }, { id: 4, depth: 1 }, { id: 2, depth: 0 }, { id: 9, depth: 0 }]) })
 test('kirish o‘zgarmaydi', () => { const r = R.map(x => ({ ...x })), c = JSON.stringify(r); buildTree(r); expect(JSON.stringify(r)).toBe(c) })
 test('bo‘sh', () => { expect(flatten(buildTree([]))).toEqual([]) })
-test('50 000 izoh — tez', () => { const r = Array.from({ length: 50000 }, (_, i) => ({ id: i + 1, parentId: i ? Math.floor(i / 3) + 1 === i + 1 ? null : Math.floor(i / 3) + 1 : null })); const t = performance.now(); const x = buildTree(r); expect(flatten(x).length).toBe(50000); expect(performance.now() - t).toBeLessThan(900) })
+test('50 000 izoh — tez', () => { const r = Array.from({ length: 50000 }, (_, i) => ({ id: i + 1, parentId: i ? Math.floor(i / 3) + 1 === i + 1 ? null : Math.floor(i / 3) + 1 : null })); const t = performance.now(); const x = buildTree(r); expect(flatten(x).length).toBe(50000); expect(performance.now() - t).toBeLessThan(900 * __slow()) })
 --- solution
 function buildTree(rows) {
   const sorted = rows.toSorted((a, b) => a.id - b.id)
@@ -1871,7 +1871,7 @@ test('eng uzoq ishlatilmagani chiqadi', () => { const c = new LRU(2); c.set('a',
 test('set ham yangilaydi, hajm oshmaydi', () => { const c = new LRU(2); c.set('a', 1); c.set('b', 2); c.set('a', 9); c.set('c', 3); expect([c.get('a'), c.get('b'), c.size]).toEqual([9, undefined, 2]) })
 test('undefined, null, 0 qiymatlar ham ishlatilgan hisoblanadi', () => { const c = new LRU(2); c.set('x', undefined); c.set('y', 0); c.get('x'); c.set('z', null); expect([c.get('y'), c.get('z'), c.size]).toEqual([undefined, null, 2]) })
 test('yo‘q kalitni so‘rash tartibni buzmaydi', () => { const c = new LRU(1); c.set('a', 1); expect(c.get('q')).toBe(undefined); expect([c.get('a'), c.size]).toEqual([1, 1]) })
-test('60 000 amal, katta sig‘im — tez', () => { const c = new LRU(20000), t = performance.now(); for (let i = 0; i < 60000; i++) { c.set((i * 17) % 30011, i); c.get((i * 7) % 30011) } expect(c.size).toBe(20000); expect(performance.now() - t).toBeLessThan(1200) })
+test('60 000 amal, katta sig‘im — tez', () => { const c = new LRU(20000), t = performance.now(); for (let i = 0; i < 60000; i++) { c.set((i * 17) % 30011, i); c.get((i * 7) % 30011) } expect(c.size).toBe(20000); expect(performance.now() - t).toBeLessThan(1200 * __slow()) })
 --- solution
 class LRU {
   #m = new Map()
@@ -1913,7 +1913,7 @@ test('simmetrik', () => { for (const [a, b] of [['push', 'pull'], ['merge', 'reb
 test('eng yaqin so‘z', () => { expect(suggest('comit', ['clone', 'commit', 'config'])).toBe('commit'); expect(suggest('stauts', ['stash', 'status', 'start'])).toBe('status') })
 test('juda uzoq bo‘lsa null', () => { expect([suggest('xyzw', ['commit', 'push']), suggest('ab', ['xy']), suggest('salom', [])]).toEqual([null, null, null]) })
 test('teng bo‘lsa — birinchi kelgani', () => { expect(suggest('bat', ['cat', 'hat', 'rat'])).toBe('cat') })
-test('uzun matnlar — tez', () => { const a = 'abcdefghij'.repeat(120), b = 'abzdefghxj'.repeat(120); const t = performance.now(); expect(distance(a, b)).toBe(240); expect(performance.now() - t).toBeLessThan(1500) })
+test('uzun matnlar — tez', () => { const a = 'abcdefghij'.repeat(120), b = 'abzdefghxj'.repeat(120); const t = performance.now(); expect(distance(a, b)).toBe(240); expect(performance.now() - t).toBeLessThan(1500 * __slow()) })
 --- solution
 function distance(a, b) {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j)

@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar.vue'
 import Topbar from './components/Topbar.vue'
 import SearchPalette from './components/SearchPalette.vue'
 import TryDrawer from './components/TryDrawer.vue'
+import { runnable } from './lib/playground.js'
 import Toasts from './components/Toasts.vue'
 import Confetti from './components/Confetti.vue'
 import Icon from './components/Icon.vue'
@@ -25,7 +26,7 @@ import { queue } from './lib/srs.js'
 
 const menu = ref(false)
 const search = ref(false)
-const tryState = reactive({ open: false, code: '', lang: 'js' })
+const tryState = reactive({ open: false, code: '', lang: 'js', db: '' })
 
 const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, lab: LabView, review: ReviewView, glossary: GlossaryView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
 const viewKey = computed(() => route.name + (route.name === 'chapter' ? '-' + route.vol + '-' + route.ch : route.name === 'volume' ? '-' + route.vol : route.name === 'lab' ? '-' + (route.sim || '') : ''))
@@ -51,8 +52,9 @@ function onDocClick(e) {
     const done = ok => { b.textContent = ok ? 'Nusxalandi' : 'Nusxalanmadi'; b.classList.toggle('ok', ok); setTimeout(() => { b.textContent = 'Nusxa'; b.classList.remove('ok') }, 1400) }
     try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)) } catch { done(false) }
   } else {
-    tryState.code = text
     tryState.lang = b.dataset.lang || 'js'
+    tryState.code = runnable(text, tryState.lang) + (b.dataset.more ? '\n\n' + b.dataset.more : '')
+    tryState.db = b.dataset.db || ''
     tryState.open = true
   }
 }
@@ -102,7 +104,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
       <a href="#takror" :class="{ on: route.name === 'review' }"><Icon name="cards" :size="20" /><span>Takror</span><em v-if="queue.length">{{ queue.length }}</em></a>
     </nav>
     <SearchPalette :open="search" @close="search = false" />
-    <TryDrawer :open="tryState.open" :code="tryState.code" :lang="tryState.lang" @close="tryState.open = false" />
+    <TryDrawer :open="tryState.open" :code="tryState.code" :lang="tryState.lang" :db="tryState.db" @close="tryState.open = false" />
     <AccountModal v-if="BACKEND" />
     <Toasts />
     <Confetti />

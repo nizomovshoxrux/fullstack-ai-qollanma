@@ -1,10 +1,10 @@
 // Tip mashqlari: yechim kompilyatordan xatosiz o‘tsin, boshlang‘ich kod esa o‘tmasin. node app/ts-check.mjs
 import ts from 'typescript'
-import { readFileSync } from 'node:fs'
+import { readSpecs } from './specs-read.mjs'
 import { tsLibs } from './tslibs.mjs'
 import { createChecker, typeTests } from './src/runner/tsc.core.js'
 
-const SPECS = JSON.parse(readFileSync(new URL('./src/runner/specs.json', import.meta.url), 'utf8'))
+const SPECS = readSpecs()
 const c = createChecker(ts, tsLibs()), errs = []
 let n = 0, k = 0
 for (const s of Object.values(SPECS).filter(s => s.types)) {

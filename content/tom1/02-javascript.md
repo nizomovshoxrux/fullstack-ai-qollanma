@@ -1022,6 +1022,12 @@ const sql = `
   ko‘p qatorli
   matn`
 ```
+<!--try
+msg
+url
+cls
+sql
+-->
 
 **Tipik xato:** URL ichiga foydalanuvchi kiritgan qiymatni kodlamasdan qo‘yish: `` `/api/tasks?q=${q}` `` — `&`, `#`, bo‘shliq URL’ni buzadi. `encodeURIComponent(q)` yoki `URLSearchParams` (pastda).
 :::
@@ -1433,6 +1439,10 @@ try {
 
 try { JSON.parse(raw) } catch { /* xato obyekti kerak bo‘lmasa (ES2019) */ }
 ```
+<!--try
+form.value
+loading.value
+-->
 
 **Qachon:** xatoni foydalanuvchiga ko‘rsatish, muqobil qiymat berish, resursni tozalash.
 
@@ -1504,6 +1514,10 @@ results.forEach((r, i) => {
   else widgets[i].error = r.reason
 })
 ```
+<!--try
+results
+widgets.map(w => w.data ?? w.error.message)
+-->
 
 **Qachon:** `all` — natijalarning hammasi kerak bo‘lsa (sahifa ma’lumoti). `allSettled` — mustaqil qismlar, biri yiqilsa qolganlari ko‘rinishi kerak (dashboard vidjetlari, ommaviy amallar natijasi).
 
@@ -1567,6 +1581,12 @@ async function search(q) {
   }
 }
 ```
+<!--try
+const birinchi = search('lo')
+const ikkinchi = search('login')      // birinchisi bekor bo‘ladi
+await birinchi                        // null
+await ikkinchi
+-->
 
 **Qachon:** qidiruvda eski so‘rovni bekor qilish (aks holda eski javob yangisidan keyin kelib, noto‘g‘ri natija ko‘rsatadi), timeout, komponent yo‘q qilinganda so‘rovni to‘xtatish.
 
@@ -1899,6 +1919,15 @@ export async function retry(fn, { retries = 3, base = 300 } = {}) {
   }
 }
 ```
+<!--try
+// uch marta tez-tez chaqirildi, bajarilgani — oxirgisi
+const qidir = debounce(q => console.log('qidirilyapti:', q), 100)
+qidir('l'); qidir('lo'); qidir('login')
+await sleep(150)
+
+let n = 0
+await retry(async () => { n++; console.log(n + '-urinish'); if (n < 3) throw new Error('band'); return 'tayyor' }, { base: 20 })
+-->
 
 ```js [utils/collections.js]
 export const uniqueBy = (arr, key) => [...new Map(arr.map(x => [x[key], x])).values()]
@@ -1907,6 +1936,12 @@ export function safeJson(text, fallback = null) {
   try { return JSON.parse(text) } catch { return fallback }
 }
 ```
+<!--try
+uniqueBy([{ id: 1, v: 'a' }, { id: 2, v: 'b' }, { id: 1, v: 'c' }], 'id')
+chunk([1, 2, 3, 4, 5], 2)
+safeJson('{"a":1}')
+safeJson('buzilgan', {})
+-->
 
 | Qachon | `debounce` | `throttle` |
 |---|---|---|
@@ -1947,6 +1982,10 @@ function safeMerge(target, src) {
   return target
 }
 ```
+<!--try
+safeMerge({ theme: { dark: false, size: 14 } }, { theme: { dark: true } })
+safeMerge({}, JSON.parse('{"__proto__": {"isAdmin": true}}')).isAdmin   // undefined — hujum o‘tmadi
+-->
 :::
 
 ::: sec Boshqa JS xavflari

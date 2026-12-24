@@ -43,7 +43,7 @@ for f in sorted((DIST / 'assets').glob('*.js')):
     files['assets/' + f.name] = str(f)
 for f in sorted((DIST / 'assets').glob('*.wasm')):
     files['assets/' + f.name] = str(f)
-for cj in sorted((ROOT.parent / 'app' / 'public').glob('content*.json')):
+for cj in sorted(p for g in ('content*.json', 'specs-t*.json') for p in (ROOT.parent / 'app' / 'public').glob(g)):
     files[cj.name] = str(cj)
 (OUT / 'files.json').write_text(json.dumps(files, indent=1))
 # local test copy wrapped like the host skeleton

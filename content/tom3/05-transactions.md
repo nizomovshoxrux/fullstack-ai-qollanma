@@ -355,7 +355,7 @@ Har PostgreSQL ulanishi — alohida **jarayon** (bir necha MB xotira). `max_conn
 
 ## Mashqlar
 
-Brauzerdagi baza **bitta ulanish** bilan ishlaydi — shuning uchun ikki sessiyali vaziyatlar (qulf kutish, deadlock, izolyatsiya anomaliyalari) nazariy mashqlarda; ularni kompyuteringizda ikki `psql` oynasida takrorlab ko‘ring. SQL mashqlarida buyruqlar psql kabi bajariladi: xatodan keyin ham keyingi buyruqlar davom etadi (tranzaksiya ichida esa `ROLLBACK` gacha rad etiladi).
+Brauzerdagi baza **bitta ulanish** bilan ishlaydi — shuning uchun ikki sessiyali vaziyatlar (qulf kutish, deadlock, izolyatsiya anomaliyalari) yuqoridagi simulyatsiyalarda va savol-mashqlarda; ularni kompyuteringizda ikki `psql` oynasida ham takrorlab ko‘ring. SQL mashqlarida buyruqlar psql kabi bajariladi: xatodan keyin ham keyingi buyruqlar davom etadi (tranzaksiya ichida esa `ROLLBACK` gacha rad etiladi).
 
 :::: ex oson | Pul o‘tkazish
 `accounts (id, owner, balance)` da `balance >= 0` cheklovi bor. 1-hisobdan 2-hisobga 300 o‘tkazing va `transfers (from_id, to_id, amount)` ga yozuv qo‘shing — uchala amal bitta tranzaksiyada.

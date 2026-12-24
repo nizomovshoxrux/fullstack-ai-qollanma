@@ -1,9 +1,10 @@
 <script setup>
 import { ref, watch, nextTick } from 'vue'
 import Icon from './Icon.vue'
-const props = defineProps({ events: { type: Array, default: () => [] }, running: Boolean, empty: { type: String, default: 'Konsol bo‘sh. Kodni ishga tushiring — Ctrl+Enter.' }, ms: Number })
+const props = defineProps({ events: { type: Array, default: () => [] }, running: Boolean, empty: { type: String, default: 'Konsol bo‘sh. Kodni ishga tushiring — Ctrl+Enter.' }, ms: Number, stay: Boolean }) // stay — qator qiymatlari: boshidan o‘qiladi, pastga surilmaydi
+defineEmits(['goto'])
 const box = ref(null)
-watch(() => props.events.length, () => nextTick(() => { if (box.value) box.value.scrollTop = box.value.scrollHeight }))
+watch(() => props.events.length, () => nextTick(() => { if (box.value && !props.stay) box.value.scrollTop = box.value.scrollHeight }))
 </script>
 
 <template>
@@ -14,6 +15,10 @@ watch(() => props.events.length, () => nextTick(() => { if (box.value) box.value
         <span class="con-gl" aria-hidden="true">{{ e.level === 'warn' ? '!' : e.level === 'error' ? '×' : '›' }}</span>
         <span class="con-t"><template v-for="(p, j) in e.parts" :key="j"><span :class="'k-' + p.k">{{ p.s }}</span>{{ j < e.parts.length - 1 ? ' ' : '' }}</template></span>
       </div>
+      <div v-else-if="e.type === 'ctx'" class="con-row con-ctx"><span>Tayyor qiymatlar:</span> <code v-for="[n, v] in e.items" :key="n"><b>{{ n }}</b> = {{ v }}</code></div>
+      <button v-else-if="e.type === 'val'" type="button" class="con-row con-val" :title="e.line + '-qatorga o‘tish'" @click="$emit('goto', e.line)">
+        <span class="con-vl">{{ e.line }}</span><code>{{ e.src }}</code><span class="con-vv" :class="'k-' + e.k">{{ e.k === 'str' ? `'${e.s}'` : e.s }}</span>
+      </button>
       <div v-else-if="e.type === 'error'" class="con-row lv-error">
         <span class="con-gl" aria-hidden="true">×</span><span class="con-t">{{ e.message }}<span v-if="e.hint" class="con-hint">{{ e.hint }}</span></span>
       </div>

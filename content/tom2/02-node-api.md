@@ -131,6 +131,10 @@ export function safeResolve(userPath) {
   return full
 }
 ```
+<!--try
+safeResolve('org1/hisobot.pdf')
+safeResolve('../../etc/passwd')      // Error
+-->
 
 `startsWith(BASE)` yetarli emas: `/srv/app/uploads-old/secret` ham `/srv/app/uploads` bilan boshlanadi — shuning uchun oxiriga ajratgich (`sep`) qo‘shiladi.
 
@@ -380,6 +384,13 @@ export function verifyWebhook(rawBody, signatureHex, secret) {
   return given.length === expected.length && timingSafeEqual(given, expected)
 }
 ```
+<!--try
+const body = '{"event":"paid"}', sir = 'whsec_1'
+const imzo = createHmac('sha256', sir).update(body).digest('hex')
+imzo
+verifyWebhook(body, imzo, sir)
+verifyWebhook('{"event":"refund"}', imzo, sir)   // tana o‘zgargan — false
+-->
 
 **Qachon:** imzo, token, API kalitni solishtirishda. **Qachon emas:** oddiy satrlar uchun shart emas.
 

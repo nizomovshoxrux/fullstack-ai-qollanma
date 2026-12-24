@@ -43,8 +43,8 @@ Har savolga ovoz chiqarib javob bering. Ikkilansangiz — o‘sha bob sizga kera
 
 Butun qo‘llanma bitta aylanaga qurilgan. Undan tashqariga chiqish shart emas:
 
-1. **Ko‘r.** Bob matni va interaktiv simulyatsiya. Simulyatsiyada tugmalarni bosing, sozlamani o‘zgartiring, **buzib ko‘ring**: tushunish aynan shu yerda paydo bo‘ladi.
-2. **Qil.** Mashqlar. Terminal va Git buyruqlari virtual kompyuterda, HTML va CSS haqiqiy brauzer oynasida, JavaScript sandbox’da bajariladi. Testlar javobni darhol tekshiradi.
+1. **Ko‘r.** Bob matni va interaktiv simulyatsiya. Simulyatsiyada tugmalarni bosing, sozlamani o‘zgartiring, **buzib ko‘ring**: tushunish aynan shu yerda paydo bo‘ladi. Kod misolida **▶ Sinab ko‘rish** tugmasi bo‘lsa, uni bosib, kodni shu yerning o‘zida o‘zgartirib ishga tushirasiz.
+2. **Qil.** Mashqlarning hammasi shu yerda tekshiriladi. Ikki turi bor: **Kod** — siz yozasiz, testlar tekshiradi (terminal va Git virtual kompyuterda, HTML va CSS brauzer oynasida, JavaScript, SQL va boshqalar sandbox’da ishlaydi); **Savollar** — variantni tanlaysiz, qadamlarni tartiblaysiz yoki xato qatorni topasiz, har javobga izoh chiqadi.
 3. **Eslab qol.** Bob oxiridagi nazorat savollari [Takrorlash](#takror) bo‘limiga tushadi va 1, 3, 7, 16 kundan keyin qaytadi.
 
 Notanish so‘z uchrasa ham chiqib ketmang: tagiga nuqta chizilgan atamani bosing — izohi va qaysi bobda tushuntirilgani shu yerning o‘zida chiqadi. Hamma atamalar — [Lug‘at](#lugat) sahifasida, hamma simulyatsiyalar — [Laboratoriyada](#lab).

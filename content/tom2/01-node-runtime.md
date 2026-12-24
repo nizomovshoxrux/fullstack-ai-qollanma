@@ -368,6 +368,11 @@ async function getTask(id) {
   }
 }
 ```
+<!--try
+await getTask('t2')
+repo.findById = async () => { throw new Error('ECONNREFUSED 10.0.0.5:5432') }
+try { await getTask('t2') } catch (e) { console.log(e.message, '| sababi:', e.cause.message) }
+-->
 
 **Qachon:** xatoni aniq qayta ishlay oladigan joyda (retry, standart qiymat, mazmunliroq xato). **Qachon emas:** har funksiyada “har ehtimolga” — xatoni yutib yuborish undan ham yomon.
 

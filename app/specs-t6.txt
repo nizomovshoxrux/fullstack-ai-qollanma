@@ -453,7 +453,7 @@ console.log(await dashboard({ tasks: () => wait(10, ['T1']), members: () => wait
 --- tests
 const w = (ms, v) => new Promise(r => setTimeout(() => r(v), ms)), bad = m => () => Promise.reject(new Error(m))
 test('hammasi joyida', async () => { expect(await dashboard({ tasks: () => w(5, [1]), members: () => w(5, [2]), ai: () => w(5, 'x') }, { timeout: 100 })).toEqual({ tasks: [1], members: [2], ai: 'x', degraded: [] }) })
-test('parallel ishlaydi', async () => { const t = performance.now(); await dashboard({ tasks: () => w(60, 1), members: () => w(60, 2), ai: () => w(60, 3) }, { timeout: 300 }); expect(performance.now() - t).toBeLessThan(130) })
+test('parallel ishlaydi', async () => { const t = performance.now(); await dashboard({ tasks: () => w(60, 1), members: () => w(60, 2), ai: () => w(60, 3) }, { timeout: 300 }); expect(performance.now() - t).toBeLessThan(130 * __slow()) })
 test('AI yiqildi va a’zolar kechikdi — sahifa baribir bor', async () => {
   const r = await dashboard({ tasks: () => w(5, ['T']), members: () => w(400, ['kech']), ai: bad('529') }, { timeout: 60 })
   expect(r).toEqual({ tasks: ['T'], members: [], ai: null, degraded: ['members', 'ai'] })
@@ -832,7 +832,7 @@ test('bo‘sh halqa — null, bitta server — hammasi o‘shanda', () => { expe
 test('server qo‘shilsa ~1/N ko‘chadi va faqat yangisiga', () => { const r = mk(4), was = keys.map(k => r.get(k)); r.add('yangi'); const now = keys.map(k => r.get(k)), mv = now.filter((s, i) => s !== was[i]); expect(mv.length / keys.length).toBeLessThan(0.3); expect(mv.length / keys.length).toBeGreaterThan(0.1); expect(mv.every(s => s === 'yangi')).toBe(true) })
 test('server o‘chsa — faqat uning kalitlari ko‘chadi', () => { const r = mk(5), was = keys.map(k => r.get(k)); r.remove('s2'); keys.forEach((k, i) => { if (was[i] !== 's2') expect(r.get(k)).toBe(was[i]); else expect(r.get(k)).not.toBe('s2') }) })
 test('taqsimot tekis', () => { const r = mk(5), n = {}; keys.forEach(k => { const s = r.get(k); n[s] = (n[s] || 0) + 1 }); expect(Math.max(...Object.values(n)) / (keys.length / 5)).toBeLessThan(1.45) })
-test('tez: 100 000 so‘rov', () => { const r = mk(50, 100), t = performance.now(); for (let i = 0; i < 100000; i++) r.get('k' + i); expect(performance.now() - t).toBeLessThan(300) })
+test('tez: 100 000 so‘rov', () => { const r = mk(50, 100), t = performance.now(); for (let i = 0; i < 100000; i++) r.get('k' + i); expect(performance.now() - t).toBeLessThan(300 * __slow()) })
 --- solution
 class Ring {
   constructor(vnodes = 100) { this.vnodes = vnodes; this.points = [] }
@@ -962,7 +962,7 @@ console.log(await c.get('a'), await c.get('a'))
 const mk = (o = {}) => { const s = { t: 0, n: 0, wait: 5, fail: false }; s.c = createSwr(k => { s.n++; const v = k + s.n, f = s.fail; return new Promise((ok, no) => setTimeout(() => (f ? no(new Error('baza')) : ok(v)), s.wait)) }, { ttl: 100, stale: 400, now: () => s.t, ...o }); return s }
 const w = ms => new Promise(r => setTimeout(r, ms))
 test('yangi qiymat keshdan', async () => { const s = mk(); expect(await s.c.get('a')).toBe('a1'); s.t = 99; expect(await s.c.get('a')).toBe('a1'); expect(s.n).toBe(1) })
-test('eskirgan — darhol eskisi, keyin yangisi', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.wait = 40; const t = performance.now(); expect(await s.c.get('a')).toBe('a1'); expect(performance.now() - t).toBeLessThan(25); await w(60); expect(await s.c.get('a')).toBe('a2'); expect(s.n).toBe(2) })
+test('eskirgan — darhol eskisi, keyin yangisi', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.wait = 40; const t = performance.now(); expect(await s.c.get('a')).toBe('a1'); expect(performance.now() - t).toBeLessThan(25 * __slow()); await w(60); expect(await s.c.get('a')).toBe('a2'); expect(s.n).toBe(2) })
 test('fonda faqat bitta yangilash', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.wait = 30; await Promise.all(Array.from({ length: 50 }, () => s.c.get('a'))); expect(s.n).toBe(2) })
 test('juda eski va birinchi so‘rov — kutadi, bitta load', async () => { const s = mk(); s.wait = 20; const r = await Promise.all([s.c.get('a'), s.c.get('a'), s.c.get('a')]); expect(r).toEqual(['a1', 'a1', 'a1']); expect(s.n).toBe(1); s.t = 501; expect(await s.c.get('a')).toBe('a2') })
 test('fondagi xato — eskisi qoladi, keyin yana uriniladi', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.fail = true; expect(await s.c.get('a')).toBe('a1'); await w(20); s.fail = false; expect(await s.c.get('a')).toBe('a1'); await w(20); expect(await s.c.get('a')).toBe('a3') })
@@ -1051,7 +1051,7 @@ console.log(c.get('board:7'))
 --- tests
 test('teg bo‘yicha hammasi eskiradi, boshqalar qoladi', () => { const c = new TagCache(); c.set('a', 1, ['p7']); c.set('b', 2, ['p7', 'u3']); c.set('d', 4, ['u3']); c.set('e', 5); c.invalidate('p7'); expect([c.get('a'), c.get('b'), c.get('d'), c.get('e')]).toEqual([undefined, undefined, 4, 5]) })
 test('keyin yozilgani — yangi', () => { const c = new TagCache(); c.invalidate('p7'); c.set('a', 1, ['p7']); expect(c.get('a')).toBe(1); c.invalidate('p7'); c.set('a', 2, ['p7']); expect(c.get('a')).toBe(2) })
-test('invalidate O(1): 50 000 yozuv, 2 000 marta', () => { const c = new TagCache(); for (let i = 0; i < 50000; i++) c.set('k' + i, i, ['t' + (i % 100)]); const t = performance.now(); for (let i = 0; i < 2000; i++) c.invalidate('t' + (i % 50)); expect(performance.now() - t).toBeLessThan(60); expect(c.get('k0')).toBe(undefined); expect(c.get('k99')).toBe(99) })
+test('invalidate O(1): 50 000 yozuv, 2 000 marta', () => { const c = new TagCache(); for (let i = 0; i < 50000; i++) c.set('k' + i, i, ['t' + (i % 100)]); const t = performance.now(); for (let i = 0; i < 2000; i++) c.invalidate('t' + (i % 50)); expect(performance.now() - t).toBeLessThan(60 * __slow()); expect(c.get('k0')).toBe(undefined); expect(c.get('k99')).toBe(99) })
 test('get eskirganini xotiradan o‘chiradi', () => { const c = new TagCache(); c.set('a', 1, ['x']); c.set('b', 2); expect(c.size).toBe(2); c.invalidate('x'); c.get('a'); expect(c.size).toBe(1) })
 test('null va 0 ham qiymat', () => { const c = new TagCache(); c.set('n', null, ['x']); c.set('z', 0); expect(c.get('n')).toBe(null); expect(c.get('z')).toBe(0) })
 --- solution

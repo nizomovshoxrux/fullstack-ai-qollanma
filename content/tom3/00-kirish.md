@@ -72,9 +72,11 @@ Bu tomning eng katta yangiligi: **SQL mashqlari brauzerdagi haqiqiy PostgreSQL 1
 
 - **SQL mashqlari.** Har mashqda tayyor jadvallar va ma’lumotlar bor (“Tayyor jadvallar” bo‘limida ko‘rinadi). Siz so‘rov yozasiz → baza har safar toza holatdan qayta yaratiladi → buyruqlaringiz psql’dagi kabi bittalab bajariladi → natija jadval ko‘rinishida chiqadi → testlar natijani va bazaning yakuniy holatini tekshiradi. Xato bo‘lsa — PostgreSQL’ning asl xabari, qator raqami va o‘zbekcha izoh.
 - **Nima ishlaydi:** jadvallar va cheklovlar, `JOIN`, CTE, window funksiyalar, JSONB, indekslar va `EXPLAIN ANALYZE`, tranzaksiyalar (`BEGIN`/`COMMIT`/`ROLLBACK`, `SAVEPOINT`), PL/pgSQL funksiyalar va trigger’lar, rollar va Row-Level Security, `uuidv7()`.
-- **Nima ishlamaydi:** baza **bitta ulanish** bilan ishlaydi — ikki parallel sessiya kerak bo‘lgan holatlar (qulf kutish, deadlock, izolyatsiya anomaliyalari) “natijani toping” yoki nazariy mashq ko‘rinishida beriladi. Tezlik raqamlari serverdagidan farq qiladi: `EXPLAIN` da **reja shakli** muhim, millisekundlar emas.
+- **Nima ishlamaydi:** baza **bitta ulanish** bilan ishlaydi — ikki parallel sessiya kerak bo‘lgan holatlar (qulf kutish, deadlock, izolyatsiya anomaliyalari) simulyatsiya va savol ko‘rinishida beriladi. Tezlik raqamlari serverdagidan farq qiladi: `EXPLAIN` da **reja shakli** muhim, millisekundlar emas.
 - **JavaScript + baza mashqlari.** Repository yoki servis yozadigan mashqlarda sandbox’da `db` obyekti bor — node-postgres (`pg`) ga o‘xshash: `await db.query('SELECT … WHERE id = $1', [id])` → `{ rows, rowCount, fields }`; xatoda `err.code` (masalan, `23505` — noyoblik buzildi) va `err.constraint`.
 - **Redis, navbat, Docker, Nginx, CI** brauzerda haqiqiy holda ishlamaydi. Redis mashqlari uchun sandbox’da o‘quv `redis` klienti (asosiy buyruqlar, TTL, soxta soat bilan), qolganlari — konfiguratsiyani o‘qish, xatoni topish va “natijani toping” turida.
+
+Mashqdan tashqari ham erkin so‘rov yozsangiz bo‘ladi: matndagi SQL misollarda **▶ Sinab ko‘rish** tugmasi, [Konsol](#konsol) da esa 15 jadvalli namuna baza bilan **SQL** oynasi bor.
 
 ::: tip Maslahat
 Sandbox — g‘oyani tez sinash uchun. Shu bilan birga kompyuteringizda haqiqiy PostgreSQL ham bo‘lsin: `docker run --name pg -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 -d postgres:19` va `psql` yoki DBeaver bilan ulaning. Ko‘p narsani — ayniqsa ikki sessiyali qulflarni — faqat ikki terminal oynasida ko‘rasiz.

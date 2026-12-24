@@ -71,7 +71,7 @@ Xavfsizlikka oid ma’lumot. Bu qutilar har bobda bor; 9-bob ularni bitta tizimg
 2025–2026-yillarda chiqqan funksiya. Versiya va sana ko‘rsatiladi.
 :::
 
-Kod bloklarida **✕ Noto‘g‘ri** va **✓ To‘g‘ri** belgilari xato va uning tuzatilgan variantini ko‘rsatadi. Mashqlar darajasi: <span class="lvl lvl-o">oson</span> <span class="lvl lvl-m">o‘rta</span> <span class="lvl lvl-h">qiyin</span>. Veb-versiyada har mashqni “Bajarildi” deb belgilash mumkin — progress shu brauzerda saqlanadi.
+Kod bloklarida **✕ Noto‘g‘ri** va **✓ To‘g‘ri** belgilari xato va uning tuzatilgan variantini ko‘rsatadi. Mashqlar darajasi: <span class="lvl lvl-o">oson</span> <span class="lvl lvl-m">o‘rta</span> <span class="lvl lvl-h">qiyin</span>. Mashqni yechsangiz, u o‘zi “bajarildi” bo‘lib belgilanadi, progress shu brauzerda saqlanadi.
 
 ## Versiyalar holati: 2026-yil dekabr
 
@@ -123,8 +123,8 @@ export interface Paginated<T> {
 ## Qanday o‘qish va mashq qilish kerak
 
 1. **Birinchi o‘qish — tez.** Bobning boshidagi diagramma va jadvallarni ko‘ring. Maqsad — xarita, detal emas.
-2. **Ikkinchi o‘qish — kod bilan.** Har kod blokini o‘zingiz yozib ishga tushiring. Nusxa olmang — qo‘lda yozish xotirada qoldiradi.
-3. **Mashqlar — javobga qaramasdan.** Avval o‘zingiz yeching, keyin javobni oching. Javob mos kelmasa, sababini yozib qo‘ying.
+2. **Ikkinchi o‘qish — kod bilan.** Misol ustidagi **▶ Sinab ko‘rish** tugmasini bosing, kodni o‘zgartirib, natija qanday o‘zgarishini oldindan aytib ko‘ring. Yangi narsani [Konsol](#konsol) da qo‘lda yozing: shunda esda qoladi.
+3. **Mashqlar — javobga qaramasdan.** Avval o‘zingiz yeching. Test yiqilsa, xabarini o‘qing: unda nima kutilgani va nima chiqqani yozilgan. Javobni eng oxirida oching.
 4. **Nazorat savollari — ovoz chiqarib.** Har bob oxiridagi savollarga konspektsiz javob bering. Ularni “socratic-tutor” skill bilan ham ishlatish mumkin: “4-bob nazorat savollari bo‘yicha meni sina”.
 
 | Bob | Roadmap haftasi | Capstone’dagi o‘rni |

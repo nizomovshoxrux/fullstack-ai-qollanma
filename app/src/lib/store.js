@@ -1,6 +1,7 @@
 import { reactive, shallowRef, computed, watch, markRaw } from 'vue'
 import { VOLUMES, volByN, exVol, readKey } from './volumes.js'
 import { BACKEND, auth, api } from './backend.js'
+import { loadSpecs } from './specs.js'
 
 /* ---------------- content (one JSON per volume, loaded lazily) ---------------- */
 export const vdata = reactive({})
@@ -9,6 +10,7 @@ export const contentError = shallowRef(null)
 export function loadVolume(n) {
   const v = volByN(n)
   if (!v || !v.file) return Promise.resolve(null)
+  loadSpecs(n) // mashq spetsifikatsiyalari parallel yuklanadi, matn ularni kutmaydi
   if (vdata[n]) return Promise.resolve(vdata[n])
   if (!vload[n]) {
     vload[n] = fetch(v.file).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() }).then(d => {

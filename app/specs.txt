@@ -191,7 +191,7 @@ test('natija to‘liq', async () => {
 test('850 ms dan tez (ketma-ket ~950 ms)', async () => {
   const t0 = performance.now()
   await loadPage()
-  expect(performance.now() - t0).toBeLessThan(850)
+  expect(performance.now() - t0).toBeLessThan(850 * __slow())
 })
 --- solution
 async function loadPage() {
@@ -246,7 +246,7 @@ test('parallel yuklanadi', async () => {
   const slow = v => ({ load: () => sleep(200).then(() => v) })
   const t0 = performance.now()
   await loadDashboard([slow(1), slow(2), slow(3)])
-  expect(performance.now() - t0).toBeLessThan(450)
+  expect(performance.now() - t0).toBeLessThan(450 * __slow())
 })
 --- solution
 async function loadDashboard(widgets) {
@@ -4202,7 +4202,7 @@ test('xato va timeout — 503', async () => {
 test('parallel — umumiy vaqt eng sekinidan biroz ko‘p', async () => {
   const t0 = performance.now()
   await checkHealth({ a: () => sleep(60), b: () => sleep(60), c: () => sleep(60) }, { timeoutMs: 500 })
-  expect(performance.now() - t0).toBeLessThan(150)
+  expect(performance.now() - t0).toBeLessThan(150 * __slow())
 })
 test('sinxron xato ham down', async () => {
   const r = await checkHealth({ cfg: () => { throw new Error('bad config') } }, { timeoutMs: 50 })

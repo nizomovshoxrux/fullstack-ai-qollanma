@@ -7,7 +7,6 @@ import Heatmap from '../components/Heatmap.vue'
 import { SIMS, KINDS, seen, simsOf } from '../sim/registry.js'
 import { queue } from '../lib/srs.js'
 import { route, chHash, exHash, volHash } from '../lib/router.js'
-import { SPECS } from '../runner/exercise.js'
 import { VOLUMES, STATUS, volByN } from '../lib/volumes.js'
 import {
   P, profile, vdata, chapterProgress, currentChapter, lastVisit, xpTotal, level, todayXp, DAILY_GOAL,
@@ -22,8 +21,7 @@ const curVol = computed(() => volByN(cur.value ? cur.value.vol ?? 1 : 1))
 const curPr = computed(() => (cur.value ? chapterProgress(cur.value) : null))
 const nextEx = computed(() => {
   if (!cur.value) return null
-  const ids = cur.value.exercises.filter(id => !isDone(id))
-  return ids.find(id => SPECS[id]) || ids[0] || null
+  return cur.value.exercises.find(id => !isDone(id)) || null
 })
 const fresh = computed(() => !started.value && lastVisit.ch == null) // birinchi marta kelgan
 const contHref = computed(() => {
@@ -32,7 +30,6 @@ const contHref = computed(() => {
   return chHash(v, cur.value.num, lastVisit.vol === v && lastVisit.ch === cur.value.num ? lastVisit.sec : null)
 })
 const goalPct = computed(() => Math.min(1, todayXp.value / DAILY_GOAL))
-const runnableLeft = computed(() => Object.keys(SPECS).filter(id => vdata[id[0] === 't' ? Number(id[1]) : 1] && !isDone(id)).length)
 const vols = computed(() => VOLUMES.map(v => {
   const st = stationsOf(v.n)
   return { ...v, pr: vdata[v.n] ? volProgress(v.n) : null, written: st.filter(s => s.ch).length, total: st.length }
@@ -106,7 +103,7 @@ onMounted(() => {
     <section class="stats">
       <div class="stat"><span class="stat-i s-amber"><Icon name="zap" :size="18" /></span><b>{{ xpTotal }}</b><span>XP jami<template v-if="todayXp"> · bugun +{{ todayXp }}</template></span></div>
       <div class="stat"><span class="stat-i s-blue"><Icon name="sparkle" :size="18" /></span><b>{{ level.n }}-daraja</b><span>{{ level.name }}<template v-if="level.next"> → {{ level.next }} ({{ level.to - level.xp }} XP)</template></span></div>
-      <div class="stat"><span class="stat-i s-teal"><Icon name="check" :size="18" /></span><b>{{ doneCount }}<small>/{{ allExerciseIds.length }}</small></b><span>mashq bajarildi · {{ runnableLeft }} amaliy qoldi</span></div>
+      <div class="stat"><span class="stat-i s-teal"><Icon name="check" :size="18" /></span><b>{{ doneCount }}<small>/{{ allExerciseIds.length }}</small></b><span>mashq bajarildi</span></div>
       <div class="stat"><span class="stat-i s-navy"><Icon name="book" :size="18" /></span><b>{{ readCount }}<small>/{{ allStudy.length }}</small></b><span>bob o‘qildi</span></div>
     </section>
 

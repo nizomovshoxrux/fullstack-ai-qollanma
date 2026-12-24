@@ -446,7 +446,37 @@
 
   /* ---------- module table for import rewriting ---------- */
   var timersP = { setTimeout: function (ms, v, o) { return new Promise(function (res, rej) { var t = setTimeout(function () { res(v) }, ms); if (o && o.signal) o.signal.addEventListener('abort', function () { clearTimeout(t); rej(o.signal.reason) }) }) }, setImmediate: function (v) { return new Promise(function (r) { setImmediate(function () { r(v) }) }) } }
-  var crypto = { timingSafeEqual: function (a, b) { if (a.length !== b.length) throw new RangeError('Input buffers must have the same byte length'); var d = 0; for (var i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0 }, randomBytes: function (n) { var b = new Buffer(n); window.crypto.getRandomValues(b); return b }, randomUUID: function () { return window.crypto.randomUUID() }, webcrypto: window.crypto, subtle: window.crypto.subtle, getRandomValues: function (a) { return window.crypto.getRandomValues(a) } }
+  // SHA-256 (FIPS 180-4) sinxron ko‘rinishda: createHash('sha256').update(…).digest('hex')
+  var K = [], H0 = [];(function () {
+    for (var n = 2, i = 0; i < 64; n++) { for (var p = true, d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break } if (p) { var f = function (x) { return ((x - Math.floor(x)) * 4294967296) | 0 }; if (i < 8) H0[i] = f(Math.sqrt(n)); K[i++] = f(Math.cbrt(n)) } }
+  })()
+  function sha256(m) {
+    var l = m.length, n = ((l + 8) >> 6) + 1, b = new Uint8Array(n * 64), v = new DataView(b.buffer), h = H0.slice(), w = new Int32Array(64)
+    b.set(m); b[l] = 128; v.setUint32(n * 64 - 8, Math.floor(l / 536870912)); v.setUint32(n * 64 - 4, (l * 8) >>> 0)
+    var R = function (x, c) { return (x >>> c) | (x << (32 - c)) }
+    for (var o = 0; o < b.length; o += 64) {
+      for (var i = 0; i < 64; i++) w[i] = i < 16 ? v.getInt32(o + i * 4) : (w[i - 16] + (R(w[i - 15], 7) ^ R(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (R(w[i - 2], 17) ^ R(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0
+      var s = h.slice()
+      for (i = 0; i < 64; i++) {
+        var t1 = (s[7] + (R(s[4], 6) ^ R(s[4], 11) ^ R(s[4], 25)) + ((s[4] & s[5]) ^ (~s[4] & s[6])) + K[i] + w[i]) | 0, t2 = ((R(s[0], 2) ^ R(s[0], 13) ^ R(s[0], 22)) + ((s[0] & s[1]) ^ (s[0] & s[2]) ^ (s[1] & s[2]))) | 0
+        s = [(t1 + t2) | 0, s[0], s[1], s[2], (s[3] + t1) | 0, s[4], s[5], s[6]]
+      }
+      h = h.map(function (x, k) { return (x + s[k]) | 0 })
+    }
+    var out = new Uint8Array(32), dv = new DataView(out.buffer); h.forEach(function (x, k) { dv.setInt32(k * 4, x) }); return out
+  }
+  var hasher = function (alg, fin) {
+    if (!/^sha-?256$/i.test(alg)) throw new Error('Brauzerdagi muhitda faqat sha256 bor (so‘ralgani: ' + alg + ')')
+    var parts = []
+    return { update: function (d) { parts.push(Buffer.from(d)); return this }, digest: function (enc) { var b = Buffer.from(fin(Buffer.concat(parts))); return enc ? b.toString(enc) : b } }
+  }
+  var createHash = function (alg) { return hasher(alg, sha256) }
+  var createHmac = function (alg, key) {
+    var k = Buffer.from(key); if (k.length > 64) k = Buffer.from(sha256(k))
+    var pad = function (x) { var p = Buffer.alloc(64, x); for (var i = 0; i < k.length; i++) p[i] ^= k[i]; return p }
+    return hasher(alg, function (m) { return sha256(Buffer.concat([pad(0x5c), Buffer.from(sha256(Buffer.concat([pad(0x36), m])))])) })
+  }
+  var crypto = { createHash: createHash, createHmac: createHmac, timingSafeEqual: function (a, b) { if (a.length !== b.length) throw new RangeError('Input buffers must have the same byte length'); var d = 0; for (var i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0 }, randomBytes: function (n) { var b = new Buffer(n); window.crypto.getRandomValues(b); return b }, randomUUID: function () { return window.crypto.randomUUID() }, webcrypto: window.crypto, subtle: window.crypto.subtle, getRandomValues: function (a) { return window.crypto.getRandomValues(a) } }
   window.__mods = Object.assign(window.__mods || {}, {
     express: { default: express, Router: express.Router, json: express.json },
     supertest: { default: request },

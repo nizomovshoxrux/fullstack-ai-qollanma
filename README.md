@@ -1,16 +1,16 @@
 # Full-stack + AI qo‘llanma
 
-O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
+O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan 684 ta mashq** (kod va savollar). Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
 
 | Tom | Mavzu | Holat |
 |---|---|---|
-| 0 | Poydevor: terminal va shell, Git va GitHub, tarmoq, baytlar va kodlash, HTML, CSS, algoritmlar | ✅ 9 bob · 63 mashq (58 tasi avtomatik tekshiriladi) · 24 API kartochka |
+| 0 | Poydevor: terminal va shell, Git va GitHub, tarmoq, baytlar va kodlash, HTML, CSS, algoritmlar | ✅ 9 bob · 63 mashq · 24 API kartochka |
 | 1 | Frontend: veb asoslari, JavaScript, TypeScript, Vue 3, Nuxt, asboblar, arxitektura, xavfsizlik, testlash | ✅ 14 bob · 147 mashq · 219 API kartochka |
 | 2 | Backend: Node.js, HTTP/REST, Express 5, NestJS 12, auth, avtorizatsiya, OWASP API, arxitektura, testlash | ✅ 15 bob · 139 mashq · 100 API kartochka |
-| 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv, fayl saqlash (S3 API, MinIO va muqobillari) | ✅ 16 bob · 130 mashq (103 tasi avtomatik tekshiriladi) · 78 API kartochka |
-| 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq (70 tasi avtomatik tekshiriladi) · 24 API kartochka |
-| 5 | AI bilan dasturlash: kod agentlari, Claude Code, vazifa berish, CLAUDE.md va kontekst, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI kodini review, Agent SDK va CI | ✅ 16 bob · 63 mashq (60 tasi avtomatik tekshiriladi) · 22 API kartochka |
-| 6 | System Design: hajm hisobi, masshtablash, API uslublari va real-time, replikatsiya, sharding, kesh, izchillik, hodisalar va Saga, SLO va DR, C4 va ADR, multi-tenancy va deploy, AI tizimlari dizayni, oltita case study | ✅ 15 bob · 60 mashq (54 tasi avtomatik tekshiriladi) · 4 API kartochka |
+| 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv, fayl saqlash (S3 API, MinIO va muqobillari) | ✅ 16 bob · 130 mashq · 78 API kartochka |
+| 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq · 24 API kartochka |
+| 5 | AI bilan dasturlash: kod agentlari, Claude Code, vazifa berish, CLAUDE.md va kontekst, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI kodini review, Agent SDK va CI | ✅ 16 bob · 63 mashq · 22 API kartochka |
+| 6 | System Design: hajm hisobi, masshtablash, API uslublari va real-time, replikatsiya, sharding, kesh, izchillik, hodisalar va Saga, SLO va DR, C4 va ADR, multi-tenancy va deploy, AI tizimlari dizayni, oltita case study | ✅ 15 bob · 60 mashq · 4 API kartochka |
 
 ## Arxitektura
 
@@ -45,11 +45,14 @@ content/          Kitob manbasi (Markdown) va generatorlar (Python)
   dg*.py            SVG diagrammalar
   export_app.py     Markdown → app/public/content*.json + api katalogi
   glossary.py       ilovalardagi lug‘at jadvallari → app/src/lib/glossary.json (matndagi izohlar, #lugat, qidiruv)
-  build.py          statik HTML/PDF (ixtiyoriy)
+  build.py          Markdown → HTML (va ixtiyoriy PDF)
+  runnable.json     brauzerda ishlashi tekshirilgan kod misollari: “Sinab ko‘rish” tugmasi shularda chiqadi (e2e/try-check.cjs)
 app/              Vue 3 ilova (Vite)
-  specs.txt         mashqlar testlari va yechimlari → src/runner/specs.json
-  specs-*.txt       tomlar bo‘yicha qo‘shimcha spetsifikatsiyalar (@include snippet’lar bilan)
-  src/runner/       sandbox: JS/TS/Vue, PGlite (PostgreSQL 19 + pgvector, Web Worker), o‘quv Redis va BullMQ,
+  specs.txt         mashqlar testlari va yechimlari → public/specs-t*.json (har tom alohida)
+  specs-*.txt       tomlar bo‘yicha qo‘shimcha spetsifikatsiyalar (@include snippet’lar bilan); specs-q*.txt — savol-mashqlar
+  sim-check.mjs     simulyatsiya, savol va mashqlar tekshiruvi; ts-check.mjs — TypeScript yechimlari va tip testlari
+  src/runner/       sandbox: JS, Vue, React, haqiqiy TypeScript kompilyatori (tsc.*.js), PGlite (PostgreSQL 19 + pgvector, Web Worker),
+                    NestJS va Nuxt’ning o‘quv modellari (nest-kit.js, nuxt-kit.js), o‘quv Redis va BullMQ,
                     Dockerfile/YAML/nginx/Markdown/JSON tahlilchisi (conf-tools.js), o‘quv Claude API (anthropic-mock.js),
                     o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js),
                     o‘quv terminali (shell.js — bash va coreutils, git-emu.js — Git obyekt modeli), HTML/CSS oynasi
@@ -130,10 +133,18 @@ Boblar `content/tom*/NN-*.md` da, mashq testlari `app/specs.txt` va `app/specs-*
 ```bash
 pip install -r requirements.txt
 python content/export_app.py   # → app/public/content*.json, api/src/progress/catalog.json
-python app/specs2json.py       # → app/src/runner/specs.json
+python app/specs2json.py       # → app/public/specs-t*.json
 ```
 
 Nazorat savollari `::: q` blokida: har savol ostida javobi bo‘ladi (`1. Savol?`, keyingi qatorda `   = Javob`). Javobsiz savol bo‘lsa eksport to‘xtaydi. Ilovada ular bob oxirida ochiladi va **Takrorlash** bo‘limida (1, 3, 7, 16, 35… kun) qayta chiqadi.
+
+Mashq turi `app/specs*.txt` da `mode:` bilan beriladi: `code` (testlar), `tests` (o‘quvchi test yozadi), `predict` (natijani toping), `quiz` (savollar: `--- pick`, `many`, `order`, `line`, `fill`). Har mashqda spetsifikatsiya bo‘lishi shart, `sim-check.mjs` shuni tekshiradi:
+
+```bash
+node app/sim-check.mjs && node app/ts-check.mjs
+```
+
+“Sinab ko‘rish” tugmasi faqat brauzerda ishlashi tekshirilgan kodda chiqadi. Kod misoli o‘zgarsa, ro‘yxatni yangilash tartibi `e2e/try-check.cjs` boshida yozilgan.
 
 Bobga simulyatsiya qo‘shish: ssenariyni `app/src/sim/scenes/` ga yozing, `registry.js` ga qo‘shing va Markdown’da `::: sim <id> | izoh` + `:::` qo‘ying.
 
@@ -142,7 +153,7 @@ Generatsiya qilingan JSON’lar repoda saqlanadi (Docker build Python’siz ishl
 ## Testlar
 
 ```bash
-cd api && npm test                  # 44 ta unit + e2e test, haqiqiy PostgreSQL (TEST_DATABASE_URL)
+cd api && npm test                  # 47 ta unit + e2e test, haqiqiy PostgreSQL (TEST_DATABASE_URL)
 cd api && npm run typecheck
 
 # To‘liq tizim smoke testi: API (3000) va `npm run preview:web` (4173) ishlab turganda
@@ -228,6 +239,7 @@ docker compose exec -T db pg_restore -U qollanma -d qollanma --clean < backup-YY
 - 4-tomdagi Claude API va Voyage — o‘quv nusxalar: SDK bilan bir xil interfeys, validatsiya, xatolar, oqim va prompt kesh simulyatsiyasi, lekin tarmoq so‘rovi yo‘q va javoblarni mashq o‘zi belgilaydi (`llm.respond`). MCP — haqiqiy SDK, xotiradagi transport bilan.
 - 0-tomdagi terminal va Git — brauzerdagi o‘quv nusxalar: asosiy buyruqlar, quvurlar, skriptlar va Git’ning kundalik qismi natijasi haqiqiy bash va Git bilan solishtirib tekshirilgan, lekin hamma buyruq va bayroq yo‘q; `curl`, `dig` va `ssh` haqiqiy tarmoqqa chiqmaydi.
 - 6-tomdagi arxitektura simulyatori (`app/src/runner/sdsim.js`) — deterministik suyuqlik modeli: navbat nazariyasi (M/M/c), kesh isishi, ulanishlar sig‘imi, failover, avtomasshtab kechikishi. Laboratoriyadagi topshiriqlar ham, YAML mashqlar ham, mashq ostidagi jonli sxema ham (`src/sim/arch/DesignPreview.vue`) shu bitta faylni ishlatadi; narx va tezliklar taxminiy.
+- NestJS (2-tom) va Nuxt (1-tom) — o‘quv modellar: dekoratorlar, modullar, DI, guard/pipe/interceptor, `useFetch` va SSR oqimi kabi asosiy xulq bor, hamma imkoniyat emas. TypeScript, Vue, React, PostgreSQL va MCP SDK — haqiqiy paketlar.
 - 3-tomdagi Redis va BullMQ — o‘quv nusxalar (API mos, server yo‘q); Dockerfile, Compose, nginx va workflow mashqlari bajarilmaydi, tahlil qilinadi.
 
 ## Hujjatlar

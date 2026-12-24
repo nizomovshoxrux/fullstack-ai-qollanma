@@ -19,6 +19,7 @@
     if (v instanceof Date) return isNaN(v) ? 'Invalid Date' : v.toISOString()
     if (v instanceof RegExp) return String(v)
     if (typeof Element !== 'undefined' && v instanceof Element) return '<' + v.tagName.toLowerCase() + (v.id ? '#' + v.id : '') + '>'
+    if (v.__v_isRef) return (v.effect || v.fn ? 'computed' : 'ref') + '(' + fmt(v.value, depth + 1, seen) + ')'
     if (depth > 3) return Array.isArray(v) ? '[…]' : '{…}'
     seen = seen.concat([v])
     if (Array.isArray(v)) {
@@ -61,6 +62,20 @@
       post({ type: 'log', level: lvl === 'table' ? 'log' : lvl, parts: args.map(function (a) { return { k: kind(a), s: fmt(a) } }) })
     }
   })
+  // qator qiymatlari (values.js): __v — oddiy ifoda, __vr — ichida await bor ifoda
+  var showVal = function (i, v) { post({ type: 'val', i: i, k: kind(v), s: fmt(v) }) }
+  window.__v = function (i, mute, fn) {
+    var v
+    try { v = fn() } catch (e) {
+      if (!(window.__data && window.__data.repl)) throw e
+      post({ type: 'val', i: i, k: 'err', s: (e && e.name ? e.name + ': ' : '') + ((e && e.message) || String(e)) }) // DevTools konsolidagi kabi: keyingi qator davom etadi
+      return
+    }
+    if (!mute || (v !== undefined && typeof v !== 'function')) showVal(i, v) // app.get(…) zanjir uchun app’ni qaytaradi: ko‘rsatish shart emas
+    return v
+  }
+  window.__t = function (i, fn) { try { fn() } catch (e) { post({ type: 'val', i: i, k: 'err', s: (e && e.name ? e.name + ': ' : '') + ((e && e.message) || String(e)) }) } }
+  window.__vr = function (i, mute, v) { if (v !== undefined || !mute) showVal(i, v); return v }
   window.alert = function (m) { console.warn('alert: ' + m) }
   window.confirm = function (m) { console.warn('confirm: ' + m); return true }
   window.prompt = function (m) { console.warn('prompt: ' + m); return null }
@@ -208,6 +223,13 @@
   window.viewport = function (w) { return new Promise(function (res) { var id = ++vp; var f = function (e) { if (e.data && e.data.type === 'vpres' && e.data.id === id) { removeEventListener('message', f); res() } }; addEventListener('message', f); post({ type: 'viewport', w: w, id: id }) }) }
 
   /* ---------- expect / test / vi ---------- */
+  // Qurilma tezligi: 1 — oddiy kompyuter, sekin telefonda kattaroq. “Tez ishlasin” testlarining chegarasi shunga
+  // ko‘paytiriladi, shunda to‘g‘ri yechim sekin qurilmada yiqilmaydi.
+  window.__slow = function () {
+    var t = performance.now(), m = new Map(), x = 0
+    for (var i = 0; i < 60000; i++) { m.set((i * 17) % 9973, i); x += m.get((i * 7) % 9973) || 0 }
+    return Math.max(1, Math.min(15, (performance.now() - t) / 8))
+  }
   function eq(a, b, strict) {
     if (Object.is(a, b)) return true
     if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
@@ -577,6 +599,7 @@
   window.__realST = realST
   window.__mod = function (name) { var m = (window.__mods || {})[name]; if (!m) throw new Error("Sandbox’da '" + name + "' moduli yo‘q"); return m }
   window.__post = post
+  window.__show = function (v) { return typeof v === 'string' ? "'" + v + "'" : fmt(v) }
   window.__fmt = fmt
   post({ type: 'ready' })
 })()

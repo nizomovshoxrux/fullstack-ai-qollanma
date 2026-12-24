@@ -102,7 +102,7 @@ for (const f of walk(path.join(root, 'src')).filter(f => f.endsWith('.vue'))) {
 }
 // savol-mashqlar: to‘g‘ri javob o‘tsin, boshlang‘ich holat o‘tmasin, xato variantlar izohli bo‘lsin
 const { grade, correct, optOrder, emptyAnswer } = await import(pathToFileURL(path.join(root, 'src/runner/quiz.js')))
-const SPECS = JSON.parse(readFileSync(path.join(root, 'src/runner/specs.json'), 'utf8'))
+const SPECS = (await import('./specs-read.mjs')).readSpecs()
 let quizzes = 0, asks = 0
 for (const sp of Object.values(SPECS).filter(s => s.mode === 'quiz')) {
   quizzes++

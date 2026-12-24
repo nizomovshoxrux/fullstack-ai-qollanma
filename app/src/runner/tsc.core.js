@@ -4,9 +4,10 @@
 const GLOBALS = `
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
 type Expect<T extends true> = T
-interface SandboxTask { id: string; title: string; status: 'todo' | 'in_progress' | 'done'; priority: 'low' | 'medium' | 'high'; assigneeId: string | null; dueDate: string | null; version: number; labels: string[]; [key: string]: unknown }
+interface SandboxTask { id: string; title: string; status: 'todo' | 'in_progress' | 'done'; priority: 1 | 2 | 3; estimate: number; assigneeId: string | null; dueDate: string | null; version: number; labels: string[]; [key: string]: unknown }
 declare const tasks: SandboxTask[]
 declare const users: { id: string; name: string; [key: string]: unknown }[]
+declare function call(app: any, req: string, o?: { body?: unknown; headers?: Record<string, string> }): Promise<{ status: number; body: any; headers: Record<string, string> }>
 declare function sleep(ms: number): Promise<void>
 declare class ApiError extends Error { status: number; constructor(message?: string, status?: number, ...rest: any[]) }
 declare function test(name: string, fn: () => unknown): void
@@ -81,6 +82,7 @@ export function createChecker(ts, libs) {
     moduleDetection: ts.ModuleDetectionKind.Force, lib: ['lib.esnext.d.ts', 'lib.dom.d.ts'], types: [],
     strict: true, noEmit: true, skipLibCheck: true, allowUnreachableCode: true, allowUnusedLabels: true, noImplicitOverride: false,
     exactOptionalPropertyTypes: false, noUncheckedSideEffectImports: false,
+    experimentalDecorators: true, emitDecoratorMetadata: true, // NestJS uslubidagi dekoratorlar (@Param() ham)
   }
   const host = {
     getCompilationSettings: () => options,
@@ -103,8 +105,8 @@ export function createChecker(ts, libs) {
   const lineOf = (text, pos) => { let n = 1; for (let i = 0; i < pos && i < text.length; i++) if (text.charCodeAt(i) === 10) n++; return n }
 
   /**
-   * o: { code, prelude (.d.ts matni), types: [{ name, code, hint }], at (kursor o‘rni) }
-   * → { errors: [{ line, col, code, message, hint, unknownName }], types: [{ name, ok, message }], info }
+   * o: { code, prelude (.d.ts matni), types: [{ name, code, hint }], at (kursor o‘rni), aliases (type X = … ochilgan holda) }
+   * → { errors: [{ line, col, code, message, hint, unknownName }], types: [{ name, ok, message }], info, aliases: [{ line, name, text }] }
    */
   function check(o) {
     const code = (o.code || '').replace(/\r/g, '')
@@ -134,10 +136,30 @@ export function createChecker(ts, libs) {
       }
     }
     const types = marks.map(m => ({ name: m.name, ok: !syntax.length && !bad.has(m), message: syntax.length ? 'Avval sintaksis xatosini tuzating.' : bad.has(m) ? m.hint || plain(bad.get(m)) : '' }))
-    return { errors: errors.sort((x, y) => x.line - y.line), types, info: o.at != null && o.at <= code.length ? quick(o.at) : null }
+    return { errors: errors.sort((x, y) => x.line - y.line), types, info: o.at != null && o.at <= code.length ? quick(o.at) : null, aliases: o.aliases && !syntax.length ? aliasList(code) : [] }
   }
   const plain = m => (/Type 'false' does not satisfy the constraint 'true'/.test(m) ? 'Tip kutilganidek chiqmadi.' : m.split('\n')[0])
 
+  // type Status = Task['status'] → 'todo' | 'in_progress' | 'done': kompilyator hisoblab chiqqan natija
+  function aliasList(code) {
+    const program = service.getProgram(), sf = program.getSourceFile('/main.ts'), ck = program.getTypeChecker(), F = ts.TypeFormatFlags
+    const flags = F.NoTruncation | F.InTypeAlias | F.UseSingleQuotesForStringLiteralType
+    const show = t => ck.typeToString(t, undefined, flags)
+    const open = t => {
+      const own = !t.symbol || !(t.symbol.declarations || []).some(d => program.isSourceFileDefaultLibrary(d.getSourceFile()) && !ts.isMappedTypeNode(d) && !ts.isTypeLiteralNode(d))
+      if (!(t.flags & ts.TypeFlags.Object || t.isIntersection()) || !own || ck.isArrayType(t) || ck.isTupleType(t) || t.getCallSignatures().length || t.getConstructSignatures().length) return show(t)
+      const ps = ck.getPropertiesOfType(t)
+      if (!ps.length || ps.length > 24) return show(t)
+      return `{ ${ps.map(p => { const opt = !!(p.flags & ts.SymbolFlags.Optional), text = show(ck.getTypeOfSymbolAtLocation(p, sf)); return `${p.name}${opt ? '?' : ''}: ${opt ? text.replace(/ \| undefined\b/, '') : text}` }).join('; ')} }`
+    }
+    const out = []
+    for (const n of sf.statements) {
+      if (n.pos >= code.length || !ts.isTypeAliasDeclaration(n) || n.typeParameters) continue
+      const text = open(ck.getTypeAtLocation(n.name)), src = n.type.getText(sf).replace(/\s+/g, ' ')
+      if (text.replace(/["\s]/g, '') !== src.replace(/['"\s]/g, m => (m === "'" ? "'" : ''))) out.push({ line: lineOf(code, n.getStart(sf)), name: n.name.text, text })
+    }
+    return out
+  }
   function quick(at) {
     const q = service.getQuickInfoAtPosition('/main.ts', at) || (at > 0 && service.getQuickInfoAtPosition('/main.ts', at - 1))
     if (!q) return null

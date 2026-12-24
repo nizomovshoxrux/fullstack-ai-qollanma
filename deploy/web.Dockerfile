@@ -1,6 +1,6 @@
 # Qo‘llanma veb-ilovasi (Vue, backend’li rejim) + nginx: statik fayllar va /api → api:3000
 # Build (repo ildizidan):  docker build -f deploy/web.Dockerfile -t qollanma-web .
-# Kontent JSON’lari (app/public/content*.json) repoda saqlanadi — Python bosqichi kerak emas;
+# Kontent va mashq JSON’lari (app/public/*.json) repoda saqlanadi — Python bosqichi kerak emas;
 # ular manbaga mosligini CI tekshiradi (content job).
 
 ARG NODE_VERSION=26
