@@ -156,6 +156,9 @@ TaskFlow’da tarix xotirada emas, bazada: `ai_conversations (id, user_id, title
 <!--dg:stream_events-->
 :::
 
+::: sim claude-oqim | Har hodisa — bitta xabar; foydalanuvchi ketib qolsa-chi?
+:::
+
 ::: api client.messages.stream(params, options?) → MessageStream ¦ @anthropic-ai/sdk
 Oqimli so‘rov va yordamchi obyekt: hodisalarni yig‘ib `currentMessage` ni yangilab boradi. Hodisalar: `text` (bo‘lak, shu paytgacha matn), `inputJson`, `thinking`, `contentBlock`, `message`, `error`, `abort`, `end`. Metodlar: `finalMessage()`, `finalText()`, `done()`, `abort()`; `for await` bilan xom hodisalarni ham o‘qish mumkin.
 

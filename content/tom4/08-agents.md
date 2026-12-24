@@ -58,6 +58,9 @@ Parallel ishlarda **cheklangan parallellik** kerak: 200 ta loyiha uchun bir vaqt
 
 Agent — 5-bobdagi tool calling sikli, lekin uch farq bilan: qadamlar ko‘p, maqsad ochiq va **to‘xtash shartlari** muhandislik qarori.
 
+::: sim agent-sikl | Agent testni tuzatadi; chegarasiz qolsa nima bo‘ladi.
+:::
+
 ```ts
 type Stop = 'done' | 'max_steps' | 'budget' | 'loop' | 'cancelled'
 

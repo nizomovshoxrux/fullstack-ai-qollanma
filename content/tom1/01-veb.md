@@ -18,6 +18,9 @@ Foydalanuvchi `https://app.uz/tasks` manzilini ochganda ikki katta jarayon ketma
 <!--dg:veb_pipeline-->
 :::
 
+::: sim url-sahifa | Birinchi kirish, qayta kirish va CDN — uch ssenariyni solishtiring.
+:::
+
 | Bosqich | Nima sodir bo‘ladi | Frontendchi nimani boshqaradi |
 |---|---|---|
 | DNS | Domen IP manzilga aylantiriladi | `<link rel="dns-prefetch">`, kam domen ishlatish |
@@ -29,6 +32,9 @@ Foydalanuvchi `https://app.uz/tasks` manzilini ochganda ikki katta jarayon ketma
 
 ::: why Nega bu muhim
 SPA rejimidagi Vue ilova birinchi chizishgacha bu zanjirni ikki marta o‘tadi: avval bo‘sh HTML, keyin JS yuklanib API’ga so‘rov. SSR (Nuxt) aynan shu ikkinchi aylanishni qisqartiradi — 6-bobda batafsil.
+:::
+
+::: sim dns | DNS so‘rovini daraxt bo‘ylab kuzating; “Server ko‘chdi” ssenariysi — TTL tuzog‘i.
 :::
 
 ## HTTP: so‘rov va javob anatomiyasi
@@ -174,6 +180,9 @@ Foydalanuvchiga xos sahifa (`/dashboard`) `public` yoki `s-maxage` bilan keshlan
 
 ::: fig CORS preflight: brauzer avval ruxsat so‘raydi, keyin asl so‘rovni yuboradi
 <!--dg:veb_cors-->
+:::
+
+::: sim cors | Bir xil so‘rov to‘rt xil natija: qaysi header nimani hal qiladi.
 :::
 
 Preflight (`OPTIONS`) qachon yuboriladi: metod `GET/HEAD/POST` dan boshqa bo‘lsa, `Content-Type: application/json` bo‘lsa yoki maxsus header (masalan `Authorization`) qo‘shilsa. Ya’ni oddiy JSON API so‘rovlarining deyarli hammasida.

@@ -47,6 +47,9 @@ MCP — JSON-RPC 2.0 ustidagi protokol. **2026-07-28** reviziyasi uni sezilarli 
 
 Natijada MCP server oddiy holatsiz HTTP servis kabi masshtablanadi: load balancer ortida bir nechta nusxa, sessiya “yopishqoqligi” kerak emas (3-tom 10-bob). SDK’lar eski (2025-yil) klientlar bilan ham mos ishlay oladi — versiya muzokara qilinadi.
 
+::: sim mcp | Kashf, asboblar ro‘yxati, chaqiruv va kirish.
+:::
+
 ## TypeScript SDK v2
 
 v1’dagi yagona `@modelcontextprotocol/sdk` o‘rniga v2 alohida paketlar: `@modelcontextprotocol/server`, `@modelcontextprotocol/client`, Node HTTP adapteri `@modelcontextprotocol/node`, freymvork adapterlari (`/express`, `/fastify`, `/hono`). Sxemalar — Zod 4 (yoki boshqa Standard Schema kutubxonasi).

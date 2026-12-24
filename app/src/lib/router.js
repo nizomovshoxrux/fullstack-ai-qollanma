@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 
-export const route = reactive({ name: 'home', vol: null, ch: null, sec: null, ex: null, hash: '' })
+export const route = reactive({ name: 'home', vol: null, ch: null, sec: null, ex: null, sim: null, hash: '' })
 
 function parse(raw) {
   const h = decodeURIComponent((raw || '').replace(/^#/, ''))
@@ -11,6 +11,8 @@ function parse(raw) {
   if ((m = h.match(/^mashqlar-(\d+)-(\d+)$/))) return { name: 'exercises', vol: 1, ex: `${m[1]}.${m[2]}` }
   if ((m = h.match(/^mashqlar-t(\d+)-(\d+)-(\d+)$/))) return { name: 'exercises', vol: Number(m[1]), ex: `t${m[1]}:${m[2]}.${m[3]}` }
   if (h === 'konsol') return { name: 'playground' }
+  if (h === 'lab') return { name: 'lab' }
+  if ((m = h.match(/^lab-([a-z0-9-]+)$/))) return { name: 'lab', sim: m[1] }
   if (h === 'reyting') return { name: 'leaderboard' }
   if (h === 'yutuqlar') return { name: 'home', sec: 'yutuqlar' }
   if ((m = h.match(/^tom-(\d+)$/))) return { name: 'volume', vol: Number(m[1]) }
@@ -20,7 +22,7 @@ function parse(raw) {
 }
 function apply() {
   const r = parse(location.hash)
-  Object.assign(route, { name: 'home', vol: null, ch: null, sec: null, ex: null }, r, { hash: location.hash })
+  Object.assign(route, { name: 'home', vol: null, ch: null, sec: null, ex: null, sim: null }, r, { hash: location.hash })
 }
 apply()
 window.addEventListener('hashchange', apply)

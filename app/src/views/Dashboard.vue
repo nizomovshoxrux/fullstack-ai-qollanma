@@ -4,6 +4,7 @@ import Icon from '../components/Icon.vue'
 import Ring from '../components/Ring.vue'
 import NetworkMap from '../components/NetworkMap.vue'
 import Heatmap from '../components/Heatmap.vue'
+import { SIMS, KINDS, seen, simsOf } from '../sim/registry.js'
 import { route, chHash, exHash, volHash } from '../lib/router.js'
 import { SPECS } from '../runner/exercise.js'
 import { VOLUMES, STATUS, volByN } from '../lib/volumes.js'
@@ -34,6 +35,13 @@ const vols = computed(() => VOLUMES.map(v => {
   const st = stationsOf(v.n)
   return { ...v, pr: vdata[v.n] ? volProgress(v.n) : null, written: st.filter(s => s.ch).length, total: st.length }
 }))
+// joriy bobga mos simulyatsiyalar, keyin ko‘rilmaganlar
+const labPicks = computed(() => {
+  const c = cur.value
+  const near = c ? simsOf(c.vol || 1, c.num).concat(simsOf(c.vol || 1)) : []
+  const rest = ['url-sahifa', 'event-loop', 'load-balancer', 'jwt-refresh', 'indeks', 'rag'].map(id => SIMS.find(s => s.id === id))
+  return [...new Set([...near, ...rest])].sort((a, b) => !!seen[a.id] - !!seen[b.id]).slice(0, 3)
+})
 const achList = computed(() => ACHIEVEMENTS.map(a => ({ ...a, got: !!P.ach[a.id] })))
 const achGot = computed(() => achList.value.filter(a => a.got).length)
 const short = id => (id && id[0] === 't' ? id.slice(id.indexOf(':') + 1) : id)
@@ -55,7 +63,7 @@ onMounted(() => {
           <template v-else>Bugungi maqsad bajarildi — zo‘r!</template>
         </p>
         <p v-else class="dh-lead">
-          To‘rt tom — Frontend, Backend, Ma’lumotlar va DevOps, AI Engineering — bitta metro tarmog‘i: har tom bir liniya, har bob bir bekat.
+          Besh tom — Frontend, Backend, Ma’lumotlar va DevOps, AI Engineering, AI bilan dasturlash — bitta metro tarmog‘i: har tom bir liniya, har bob bir bekat.
           Mashqlarning ko‘pi shu yerning o‘zida kod yozib tekshiriladi, har biri XP beradi.
         </p>
         <div class="dh-cta">
@@ -77,6 +85,18 @@ onMounted(() => {
         <span class="card-m">{{ Math.round(overallPct * 100) }}% bosib o‘tildi · liniya yoki bekatni bosing</span>
       </header>
       <NetworkMap />
+    </section>
+
+    <section class="card lab-pr">
+      <header class="card-h"><h2>Laboratoriya</h2><a class="card-m" href="#lab">Hammasi: {{ SIMS.length }} ta interaktiv simulyatsiya <Icon name="arrowR" :size="13" /></a></header>
+      <p class="lab-pr-t">So‘rov, token, indeks yoki AI agent aslida qanday ishlashini bosqichma-bosqich o‘ynating.</p>
+      <div class="lab-c">
+        <a v-for="s in labPicks" :key="s.id" class="lab-card" :href="'#lab-' + s.id" :style="{ '--vc': volByN(s.vol).color, '--vb': volByN(s.vol).bg }">
+          <span class="lab-ic"><Icon :name="KINDS[s.kind][1]" :size="20" /></span>
+          <span class="lab-k">{{ KINDS[s.kind][0] }}<Icon v-if="seen[s.id]" name="check" :size="13" :stroke="3" /></span>
+          <b>{{ s.t }}</b>
+        </a>
+      </div>
     </section>
 
     <section class="stats">

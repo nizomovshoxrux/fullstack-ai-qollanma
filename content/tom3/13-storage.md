@@ -48,6 +48,9 @@ Amaliy qoida: **bazada — metadata** (kim, qaysi vazifa, nom, hajm, turi, kalit
 <!--dg:storage_upload_flow-->
 :::
 
+::: sim fayl-yuklash | Yuklash oqimi va hajm haqida aldash.
+:::
+
 ## MinIO nima va vazifasi
 
 **Vazifasi.** S3 API’ni **o‘z serveringizda** berish: lokal ishlab chiqish va testlar, internetga chiqmaydigan (on-prem) muhitlar, bulut provayderiga bog‘lanmaslik.

@@ -193,6 +193,19 @@ def make_md():
         return (f'</div><figcaption><b>Rasm {n}.</b> {md.renderInline(cap)}</figcaption></figure>\n')
     container_plugin(md, "fig", render=fig_render)
 
+    # interaktiv simulyatsiya: ::: sim <id> | izoh  (veb ilovada Vue komponent, bosma nusxada — havola)
+    def sim_render(self, tokens, idx, options, env):
+        t = tokens[idx]
+        if t.nesting != 1:
+            return ""
+        sid, _, cap = title_of(t, "sim").partition("|")
+        sid, cap = sid.strip(), cap.strip()
+        env.setdefault("sims", []).append(sid)
+        if APP['on']:
+            return "\n<!--SIM " + json.dumps({"id": sid, "cap": md.renderInline(cap) if cap else ""}, ensure_ascii=False).replace("--", "\\u002d\\u002d") + "-->\n"
+        return f'<p class="sim-static"><b>Simulyatsiya:</b> {md.renderInline(cap) or sid} — veb versiyada “Laboratoriya” bo‘limida ishga tushiring.</p>\n'
+    container_plugin(md, "sim", render=sim_render)
+
     def cols_render(self, tokens, idx, options, env):
         return '<div class="cols">\n' if tokens[idx].nesting == 1 else "</div>\n"
     container_plugin(md, "cols", render=cols_render)

@@ -225,6 +225,9 @@ Tashqi API’lar uchun — ularning **idempotency key**’i (`Idempotency-Key: j
 <!--dg:outbox-->
 :::
 
+::: sim outbox | Yo‘qolgan email, outbox va qayta urinishlar.
+:::
+
 **Dual write muammosi:** “vazifani bazaga yozish” va “navbatga hodisa qo‘shish” — ikki xil tizim. Har qanday tartibda ikkinchisi yiqilishi mumkin: baza `COMMIT` bo‘ldi, `queue.add` — Redis ishlamadi → hodisa yo‘qoldi; yoki avval `add`, keyin tranzaksiya `ROLLBACK` → worker mavjud bo‘lmagan vazifa haqida xabar oladi.
 
 **Outbox:** hodisa navbatga emas, **o‘sha tranzaksiyada** bazadagi `outbox` jadvaliga yoziladi — ikkalasi birga saqlanadi yoki birga bekor bo‘ladi. Alohida **relay** jarayoni `outbox` dan yuborilmaganlarini o‘qiydi, navbatga/brokerga yuboradi va `published_at` ni belgilaydi. Relay yiqilsa — keyingi safar qayta yuboradi (yana at-least-once → iste’molchi idempotent).

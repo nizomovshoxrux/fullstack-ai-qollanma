@@ -50,6 +50,9 @@ Hech bir chora 100% emas. XSS’ga qarshi: framework escaping + xavfli joylardan
 <!--dg:sec_xss-->
 :::
 
+::: sim xss | Bir xil hujum: himoyasiz, `{{ }}` va CSP bilan.
+:::
+
 ### Himoya qatlamlari
 
 **1. Framework escaping.** Vue `{{ }}` va `:attr` ni avtomatik escape qiladi. Xavf faqat bu himoya chetlab o‘tiladigan joylarda: `v-html`, `innerHTML`, `:href` ga foydalanuvchi URL’i, `<component :is>`, runtime template kompilyatsiyasi (4-bob jadvali).
@@ -142,6 +145,9 @@ export default defineNuxtPlugin(() => {
 
 ::: fig CSRF hujumi va SameSite cookie’ning roli
 <!--dg:sec_csrf-->
+:::
+
+::: sim csrf | `SameSite=None`, `Lax` va `Origin` tekshiruvi.
 :::
 
 | Himoya | Qanday ishlaydi | Izoh |

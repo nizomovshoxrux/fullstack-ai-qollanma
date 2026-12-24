@@ -19,6 +19,9 @@ lead: Model o‘zi bazaga kira olmaydi, vaqtni bilmaydi, xat yubora olmaydi va k
 <!--dg:tool_loop-->
 :::
 
+::: sim tool-calling | Bitta, parallel va xato bergan asbob.
+:::
+
 Muhim tamoyil: **model hech narsani bajarmaydi**. U faqat niyat bildiradi; bajarish, ruxsatni tekshirish, cheklovlar va oqibatlar — sizning kodingizda. Shu sababli asbob — xavfsizlik chegarasi ham (11-bob).
 
 | Tur | Kim bajaradi | Misollar |

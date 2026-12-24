@@ -1,5 +1,6 @@
 <script setup>
 import { BACKEND } from '../lib/backend.js'
+import { SIMS } from '../sim/registry.js'
 import { ref, computed, watch } from 'vue'
 import Icon from './Icon.vue'
 import Ring from './Ring.vue'
@@ -37,6 +38,7 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
     <div class="sb-nav">
       <a href="#" :class="{ on: route.name === 'home' && !route.sec }" :aria-current="route.name === 'home' ? 'page' : null" title="Bosh sahifa"><Icon name="home" /><span>Bosh sahifa</span></a>
       <a href="#mashqlar" :class="{ on: route.name === 'exercises' }" :aria-current="route.name === 'exercises' ? 'page' : null" title="Mashqlar"><Icon name="grid" /><span>Mashqlar</span><em>{{ doneCount }}/{{ allExerciseIds.length }}</em></a>
+      <a href="#lab" :class="{ on: route.name === 'lab' }" :aria-current="route.name === 'lab' ? 'page' : null" title="Laboratoriya"><Icon name="flask" /><span>Laboratoriya</span><em>{{ SIMS.length }}</em></a>
       <a href="#konsol" :class="{ on: route.name === 'playground' }" :aria-current="route.name === 'playground' ? 'page' : null" title="Konsol"><Icon name="terminal" /><span>Konsol</span></a>
       <a v-if="BACKEND" href="#reyting" :class="{ on: route.name === 'leaderboard' }" :aria-current="route.name === 'leaderboard' ? 'page' : null" title="Reyting"><Icon name="trophy" /><span>Reyting</span></a>
     </div>

@@ -65,6 +65,9 @@ Har resursning chegarasi bo‘lishi kerak — CPU, xotira, tarmoq, baza ulanishl
 <!--dg:rate_algos-->
 :::
 
+::: sim rate-limit | “Oyna chegarasi” tugmasini bosing: fixed window nega 2 baravar o‘tkazadi.
+:::
+
 | Algoritm | Qanday | Afzallik | Kamchilik |
 |---|---|---|---|
 | **Fixed window** | Har oyna (masalan, daqiqa) uchun hisoblagich | Eng sodda (4-bob mashqi) | Oyna chegarasida 2× portlash |
@@ -252,6 +255,9 @@ async payments(@Req() req: RawBodyRequest<Request>, @Headers('x-signature') sig:
   await this.webhooks.enqueue(req.body)                 // idempotentlik: event.id bo‘yicha
 }
 ```
+:::
+
+::: sim webhook | Haqiqiy, soxta va takrorlangan webhook.
 :::
 
 ## Sirlar va ta’minot zanjiri

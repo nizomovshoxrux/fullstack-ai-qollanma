@@ -154,6 +154,9 @@ Nuxt’da rendering strategiyasi butun ilova uchun emas, **har route uchun** tan
 <!--dg:nuxt_ssr-->
 :::
 
+::: sim nuxt-render | Kontent va interaktivlik vaqtini to‘rt usulda solishtiring.
+:::
+
 | Rejim | HTML qachon yaratiladi | Afzalligi | Kamchiligi | Misol |
 |---|---|---|---|---|
 | **SSR** (universal, standart) | Har so‘rovda serverda | Tez birinchi ko‘rinish, SEO, yangi ma’lumot | Server resursi, hydration narxi | Dashboard, katalog |

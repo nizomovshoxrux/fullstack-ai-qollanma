@@ -1,6 +1,6 @@
 # Full-stack + AI qo‘llanma
 
-O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari va **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
+O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, diagrammalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya) va **brauzerning o‘zida tekshiriladigan mashqlar**. Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
 
 | Tom | Mavzu | Holat |
 |---|---|---|
@@ -50,6 +50,8 @@ app/              Vue 3 ilova (Vite)
                     Dockerfile/YAML/nginx/Markdown/JSON tahlilchisi (conf-tools.js), o‘quv Claude API (anthropic-mock.js),
                     o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js)
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
+  src/sim/          simulyatsiyalar: registry.js (ro‘yxat), scenes/ (oqim va kod ijrosi ssenariylari), widgets/ (sozlanadigan),
+                    FlowSim, TraceSim pleyerlari; tekshirish — node app/sim-check.mjs
 api/              NestJS 12 API (ESM, TypeScript 6)
   src/              auth, users, progress, drafts, leaderboard, health
   drizzle/          SQL migratsiyalar
@@ -125,6 +127,8 @@ pip install -r requirements.txt
 python content/export_app.py   # → app/public/content*.json, api/src/progress/catalog.json
 python app/specs2json.py       # → app/src/runner/specs.json
 ```
+
+Bobga simulyatsiya qo‘shish: ssenariyni `app/src/sim/scenes/` ga yozing, `registry.js` ga qo‘shing va Markdown’da `::: sim <id> | izoh` + `:::` qo‘ying.
 
 Generatsiya qilingan JSON’lar repoda saqlanadi (Docker build Python’siz ishlashi uchun); CI ularning manbaga mosligini tekshiradi. `catalog.json` — server qaysi mashq qancha XP berishini shundan biladi, shuning uchun yangi mashq qo‘shilsa API ham qayta deploy qilinadi.
 

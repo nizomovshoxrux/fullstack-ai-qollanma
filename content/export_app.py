@@ -13,6 +13,7 @@ OUT = REPO / "app" / "public"
 OUT.mkdir(parents=True, exist_ok=True)
 
 TAG = re.compile(r"<[^>]+>")
+SIM_IDS = set(re.findall(r"\{ id: '([a-z0-9-]+)'", (REPO / "app" / "src" / "sim" / "registry.js").read_text(encoding="utf-8")))
 
 
 def text(s):
@@ -60,6 +61,25 @@ def export(vol, src, out_name):
                 continue
             else:
                 merged.append(b)
+        # interaktiv simulyatsiyalar: <!--SIM {...}--> belgisi alohida blokka aylanadi
+        split = []
+        for b in merged:
+            if b["t"] != "h":
+                split.append(b); continue
+            pos2 = 0
+            for sm in re.finditer(r"\n<!--SIM (.*?)-->\n", b["html"], re.S):
+                part = b["html"][pos2:sm.start()]
+                if part.strip():
+                    split.append({"t": "h", "html": part})
+                sim = json.loads(sm.group(1))
+                if sim["id"] not in SIM_IDS:
+                    raise SystemExit(f"{src}: “{sim['id']}” simulyatsiyasi app/src/sim/registry.js da yo‘q")
+                split.append({"t": "s", "id": sim["id"], "cap": sim["cap"]})
+                pos2 = sm.end()
+            rest = b["html"][pos2:]
+            if rest.strip():
+                split.append({"t": "h", "html": rest})
+        merged = split
         toc = [{"id": sid, "n": n, "title": t} for sid, n, t in ch["toc"]]
         # h3 for search
         for hm in re.finditer(r'<h([23]) id="([^"]+)">(.*?)</h\1>', src, re.S):

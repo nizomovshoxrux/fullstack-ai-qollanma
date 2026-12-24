@@ -19,6 +19,9 @@ lead: “`.env` ni hech qachon tahrirlama” deb `CLAUDE.md` ga yozsangiz, agent
 <!--dg:hook_events-->
 :::
 
+::: sim hooklar | Ruxsat, bloklash va Stop hook.
+:::
+
 | Hook | Skill (taqqoslash uchun) |
 |---|---|
 | Hodisada **har doim** ishlaydi | Model tavsifga qarab tanlaydi yoki siz chaqirasiz |

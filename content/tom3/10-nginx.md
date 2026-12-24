@@ -17,6 +17,9 @@ lead: Foydalanuvchi `https://taskflow.uz` ni ochadi. Brauzerga Vue ilovasining f
 <!--dg:reverse_proxy-->
 :::
 
+::: sim nginx-proxy | Odatdagi yo‘l, o‘lik nusxa va `trust proxy` xatosi.
+:::
+
 **Vazifasi.** Reverse proxy — mijoz va ilova orasidagi server: mijoz faqat uni ko‘radi, u esa so‘rovni ichkaridagi servisga uzatadi yoki o‘zi javob beradi.
 
 | Vazifa | Nega proxy’da |
@@ -163,6 +166,9 @@ location /api/events {                           # Server-Sent Events
 ```
 
 Bir nechta API nusxasida WebSocket xabarlari Redis Pub/Sub orqali tarqatiladi (7-bob); nginx’da sessiya yopishqoqligi (`ip_hash` yoki 1.29.6+ dagi `sticky`) faqat kerak bo‘lsa.
+
+::: sim load-balancer | Bitta server sekin bo‘lganda algoritmlarni solishtiring.
+:::
 
 ## HTTPS va sertifikatlar
 

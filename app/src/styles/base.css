@@ -44,6 +44,7 @@ body{margin:0;background:var(--bg);color:var(--body);font:16px/1.62 var(--sans);
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
 b,strong{color:var(--ink);font-weight:600}
+code,pre,kbd,samp{font-variant-ligatures:none}
 code{font-family:var(--mono);font-size:.86em;background:var(--panel2);color:var(--ink);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
 kbd{font-family:var(--mono);font-size:.82em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--panel)}
 hr{border:0;border-top:1px solid var(--line);margin:28px 0}

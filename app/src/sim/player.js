@@ -1,0 +1,96 @@
+// Simulyatsiyalar uchun umumiy “pleyer”: o‘ynatish, qadam, orqaga, tezlik, to‘xtatish.
+// `enter(i, ctx)` — i-qadamni animatsiya bilan bajaradi, `jump(i)` — holatni i-qadam oxiriga darhol keltiradi,
+// `dwell(i)` — avtomatik o‘ynatishda qadam matnini o‘qish uchun kutish (ms), `gate(i)` — savolga javob kutish.
+import { ref, computed, onBeforeUnmount } from 'vue'
+
+export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function usePlayer({ total, enter, jump, dwell = () => 1200, gate = null }) {
+  const idx = ref(-1)          // -1 — umumiy ko‘rinish (hali boshlanmagan)
+  const playing = ref(false)
+  const busy = ref(false)
+  const speed = ref(1)
+  const done = ref(false)
+  let token = 0
+
+  const mkCtx = t => ({
+    alive: () => t === token,
+    speed,
+    // tezlik o‘zgarsa ham to‘g‘ri ishlaydigan kutish
+    sleep(ms) {
+      return new Promise(res => {
+        let left = ms, last = performance.now()
+        const f = () => {
+          if (t !== token) return res(false)
+          const n = performance.now()
+          left -= (n - last) * speed.value
+          last = n
+          if (left <= 0) return res(true)
+          setTimeout(f, Math.min(50, Math.max(8, left)))
+        }
+        f()
+      })
+    },
+  })
+
+  async function step(i, t) {
+    idx.value = i
+    done.value = false
+    busy.value = true
+    const ctx = mkCtx(t)
+    await enter(i, ctx)
+    if (!ctx.alive()) return false
+    busy.value = false
+    return true
+  }
+
+  async function play() {
+    if (playing.value) return pause()
+    const t = ++token
+    playing.value = true
+    if (busy.value) { busy.value = false; if (idx.value >= 0) jump(idx.value) }
+    let i = idx.value + 1
+    if (done.value || i >= total()) { jump(-1); idx.value = -1; done.value = false; i = 0 }
+    for (; i < total(); i++) {
+      if (!(await step(i, t))) return
+      const ctx = mkCtx(t)
+      if (gate) { const ok = await gate(i, ctx); if (!ok) return }
+      if (!(await ctx.sleep(dwell(i)))) return
+    }
+    playing.value = false
+    done.value = true
+  }
+  function pause() { token++; playing.value = false; if (busy.value) { busy.value = false; if (idx.value >= 0) jump(idx.value) } }
+  async function next() {
+    const t = ++token
+    playing.value = false
+    if (busy.value) { busy.value = false; jump(idx.value); return }
+    const i = idx.value + 1
+    if (i >= total()) { done.value = true; return }
+    await step(i, t)
+  }
+  function goTo(i) {
+    token++
+    playing.value = false
+    busy.value = false
+    done.value = false
+    idx.value = Math.max(-1, Math.min(total() - 1, i))
+    jump(idx.value)
+  }
+  const prev = () => goTo(done.value ? idx.value : idx.value - 1)
+  function reset() { goTo(-1) }
+  onBeforeUnmount(() => { token++ })
+  const atEnd = computed(() => idx.value >= total() - 1)
+  return { idx, playing, busy, speed, done, atEnd, play, pause, next, prev, goTo, reset }
+}
+
+// matn: `kod`, **qalin** — xavfsiz HTML
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export function fmt(s) {
+  if (s == null) return ''
+  return esc(s).split(/(`[^`]+`)/).map(p => p[0] === '`' && p.length > 2 ? `<code>${p.slice(1, -1)}</code>` : p.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')).join('')
+}
+export const COLORS = {
+  blue: 'var(--blue)', teal: 'var(--teal)', amber: 'var(--amber)', coral: 'var(--coral)',
+  violet: 'var(--v4)', green: 'var(--v2)', cyan: 'var(--v5)', gray: 'var(--muted)',
+}

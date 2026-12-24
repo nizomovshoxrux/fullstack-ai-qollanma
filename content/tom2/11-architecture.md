@@ -151,6 +151,9 @@ Tashqi bog‘liqlik (to‘lov tizimi, SMS provayder, Telegram API, boshqa servis
 <!--dg:circuit_breaker-->
 :::
 
+::: sim retry | Strategiyani almashtiring: xizmat tiklangach nima bo‘ladi.
+:::
+
 ::: warn Retry bo‘roni
 1000 ta mijoz × 3 urinish × 3 qatlam (frontend → API → hamkor) = 27 000 so‘rov yiqilgan servisga. Qoidalar: **faqat bitta qatlamda** retry qiling (odatda tashqi chaqiruvga eng yaqin), **jitter** qo‘shing (hammasi bir vaqtda qaytmasin), `Retry-After` ga rioya qiling va circuit breaker bilan birga ishlating.
 :::

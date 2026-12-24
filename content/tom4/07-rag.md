@@ -19,6 +19,9 @@ lead: Model TaskFlow’ning yordam markazini, sizning ichki qoidalaringizni va k
 <!--dg:rag_pipeline-->
 :::
 
+::: sim rag | Uch bosqich: indekslash, savol-javob va “topilmadi”.
+:::
+
 | Bosqich | Nima qiladi | Sifat qayerda yo‘qoladi |
 |---|---|---|
 | Indekslash | Bo‘laklash, embedding, saqlash (6-bob) | Fikr ikki bo‘lakka bo‘linib ketgan; kontekstsiz bo‘lak |

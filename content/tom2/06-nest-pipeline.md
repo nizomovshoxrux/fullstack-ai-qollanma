@@ -17,6 +17,9 @@ lead: 5-bobda ilova tuzilmasini qurdik; bu bob so‘rov shu tuzilmadan qanday o�
 <!--dg:nest_pipeline-->
 :::
 
+::: sim nest-pipeline | So‘rovni kuzating; keyin tokensiz, yomon ma’lumotli va mavjud bo‘lmagan vazifali so‘rovni sinang.
+:::
+
 | Qurilma | Savol | Nimani ko‘radi | Natija | Tipik ishlatish |
 |---|---|---|---|---|
 | **Middleware** | So‘rovga umumiy ishlov kerakmi? | `req`, `res`, `next` (qaysi handler’ligini bilmaydi) | `next()` yoki javob | Log, CORS, request id, `helmet`, cookie parser |

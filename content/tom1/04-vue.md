@@ -226,6 +226,9 @@ Vue 3 reaktivligi JavaScript **Proxy** va getter/setter’larga tayanadi. Effekt
 <!--dg:vue_reactivity-->
 :::
 
+::: sim vue-reaktivlik | Ikki marta `count++` — nega bitta render?
+:::
+
 ::: api ref(boshlang‘ich) · r.value
 Istalgan qiymatni (primitiv, obyekt, massiv) reaktiv qiladi. JavaScript’da qiymat `.value` orqali o‘qiladi va yoziladi; template’da `.value` avtomatik ochiladi.
 

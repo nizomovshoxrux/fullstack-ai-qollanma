@@ -13,6 +13,7 @@ import ChapterView from './views/ChapterView.vue'
 import ExercisesView from './views/ExercisesView.vue'
 import PlaygroundView from './views/PlaygroundView.vue'
 import LeaderboardView from './views/LeaderboardView.vue'
+import LabView from './views/LabView.vue'
 import AccountModal from './components/AccountModal.vue'
 import { BACKEND, auth, initAuth } from './lib/backend.js'
 import { route } from './lib/router.js'
@@ -23,12 +24,12 @@ const menu = ref(false)
 const search = ref(false)
 const tryState = reactive({ open: false, code: '', lang: 'js' })
 
-const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
-const viewKey = computed(() => route.name + (route.name === 'chapter' ? '-' + route.vol + '-' + route.ch : route.name === 'volume' ? '-' + route.vol : ''))
+const view = computed(() => ({ chapter: ChapterView, exercises: ExercisesView, playground: PlaygroundView, volume: VolumeView, lab: LabView, ...(BACKEND ? { leaderboard: LeaderboardView } : {}) }[route.name] || Dashboard))
+const viewKey = computed(() => route.name + (route.name === 'chapter' ? '-' + route.vol + '-' + route.ch : route.name === 'volume' ? '-' + route.vol : route.name === 'lab' ? '-' + (route.sim || '') : ''))
 
-watch(() => [route.name, route.ch, route.vol], ([n], old) => {
+watch(() => [route.name, route.ch, route.vol, route.sim], ([n, , , s], old) => {
   menu.value = false
-  if (n !== 'chapter' && !(old && old[0] === n)) window.scrollTo({ top: 0 })
+  if (n !== 'chapter' && !(old && old[0] === n && old[3] === s)) window.scrollTo({ top: 0 })
 })
 
 function focusMain() { const m = document.getElementById('main'); m && m.focus() }
@@ -94,6 +95,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
       <a href="#" :class="{ on: route.name === 'home' }"><Icon name="home" :size="20" /><span>Bosh</span></a>
       <button type="button" :class="{ on: route.name === 'chapter' || route.name === 'volume' }" @click="menu = true"><Icon name="book" :size="20" /><span>Tomlar</span></button>
       <a href="#mashqlar" :class="{ on: route.name === 'exercises' }"><Icon name="grid" :size="20" /><span>Mashqlar</span></a>
+      <a href="#lab" :class="{ on: route.name === 'lab' }"><Icon name="flask" :size="20" /><span>Lab</span></a>
       <a href="#konsol" :class="{ on: route.name === 'playground' }"><Icon name="terminal" :size="20" /><span>Konsol</span></a>
     </nav>
     <SearchPalette :open="search" @close="search = false" />

@@ -43,6 +43,7 @@ export const ZONES = {
   teal: { name: 'Framework', css: 'var(--teal-s)', bg: 'var(--teal-bg)' },
   navy: { name: 'Muhandislik', css: 'var(--navy-z)', bg: 'var(--navy-bg)' },
   coral: { name: 'Xavfsizlik', css: 'var(--coral-s)', bg: 'var(--coral-bg)' },
+  amber: { name: 'DevOps', css: 'var(--amber-z)', bg: 'var(--v3-bg)' },
 }
 export const zoneOf = ch => ZONES[ch && ch.zone] || ZONES.blue
 

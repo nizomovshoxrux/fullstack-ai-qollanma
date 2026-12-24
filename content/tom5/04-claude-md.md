@@ -180,6 +180,9 @@ Kontekst muhandisligi — modelga har qadamda **to‘g‘ri** narsani, **kerakli
 
 **Monorepo:** har paketning o‘z `CLAUDE.md` si (kerak bo‘lganda yuklanadi), umumiy qoidalar — ildizda; boshqa jamoalarning fayllari xalaqit bersa — `claudeMdExcludes` (glob, `settings.local.json` da). `--add-dir` bilan qo‘shilgan papkalarning `CLAUDE.md` si standart bo‘yicha yuklanmaydi.
 
+::: sim kontekst | Harakat qiling va oyna qanday to‘lishini ko‘ring.
+:::
+
 ## Output style
 
 `CLAUDE.md` — agent **nimani bilishi**; output style — **qanday javob berishi**: rol, ohang, format (`/output-style concise`, yoki o‘z uslubingiz `.claude/output-styles/` da). Bir vaqtda bitta; xohlagan payt almashtiriladi. “Qisqaroq javob ber” yoki “har javobda avval diagramma” kabi istaklar — output style; “`pnpm` ishlat” — `CLAUDE.md`.

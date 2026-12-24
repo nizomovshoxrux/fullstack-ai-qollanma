@@ -195,6 +195,9 @@ Amaliy tavsiya: **o‘zgarishlarning ko‘pi buzmaydigan bo‘lsin** — yangi i
 
 Mijoz “Saqlash” ni bosdi, so‘rov serverga yetdi va vazifa yaratildi, lekin javob yo‘lda yo‘qoldi (Wi-Fi uzildi). Mijoz qayta yuboradi — endi **ikkita** vazifa. To‘lovda bu ikki marta pul yechish degani.
 
+::: sim idempotentlik | Javob yo‘qolganda: kalitsiz va `Idempotency-Key` bilan.
+:::
+
 **Yechim — `Idempotency-Key` header’i:** mijoz har mantiqiy amal uchun bitta UUID yaratadi va qayta urinishlarda **o‘sha** kalitni yuboradi. Server kalit bo‘yicha birinchi javobni saqlaydi va takroriy so‘rovga saqlangan javobni qaytaradi.
 
 | Holat | Server javobi |

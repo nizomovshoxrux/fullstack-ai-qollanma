@@ -7,12 +7,14 @@ import { chapterOf, streak, xpTotal, level, bus, todayXp, DAILY_GOAL } from '../
 import { volByN, exVol, exShort } from '../lib/volumes.js'
 import { BACKEND, auth } from '../lib/backend.js'
 import { sync } from '../lib/store.js'
+import { simById } from '../sim/registry.js'
 const emit = defineEmits(['menu', 'search'])
 const crumb = computed(() => {
   if (route.name === 'chapter') { const c = chapterOf(route.vol, route.ch); const v = volByN(route.vol); return (v ? v.title + ' · ' : '') + (c ? `${c.num}-bob · ${c.short}` : `${route.ch}-bob`) }
   if (route.name === 'volume') { const v = volByN(route.vol); return v ? `${v.n}-tom · ${v.title}` : 'Tom' }
   if (route.name === 'exercises') return route.ex ? `Mashqlar · ${volByN(exVol(route.ex)).title} · ${exShort(route.ex)}` : 'Mashqlar'
   if (route.name === 'playground') return 'Konsol'
+  if (route.name === 'lab') { const x = route.sim && simById(route.sim); return x ? 'Laboratoriya · ' + x.t : 'Laboratoriya' }
   if (route.name === 'leaderboard') return 'Reyting'
   return 'Bosh sahifa'
 })

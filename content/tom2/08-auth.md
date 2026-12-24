@@ -169,6 +169,9 @@ const payload = await this.jwt.verifyAsync<AccessPayload>(token)     // xato →
 <!--dg:auth_refresh-->
 :::
 
+::: sim jwt-refresh | “O‘g‘irlangan refresh” ssenariysida kim chiqarib yuborilishini kuzating.
+:::
+
 | | Access token | Refresh token |
 |---|---|---|
 | Format | JWT | Tasodifiy 32 bayt (base64url) — JWT shart emas |
@@ -320,6 +323,9 @@ const { verified: ok, authenticationInfo } = await verifyAuthenticationResponse(
 ```
 
 **Brauzer tomoni** — `@simplewebauthn/browser` (`startRegistration`, `startAuthentication`). **Qachon:** yangi loyihada parolga qo‘shimcha yoki o‘rnini bosuvchi asosiy usul; admin hisoblar uchun majburiy MFA sifatida.
+:::
+
+::: sim passkey | Ro‘yxatdan o‘tish, kirish va soxta sayt.
 :::
 
 ## “Google bilan kirish”: OAuth 2 va OpenID Connect

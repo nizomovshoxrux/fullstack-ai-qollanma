@@ -19,6 +19,9 @@ lead: Subagent — o‘z kontekst oynasida ishlaydigan alohida agent: unga vazif
 <!--dg:subagent_ctx-->
 :::
 
+::: sim subagent | Parallel qidiruv va mustaqil reviewer.
+:::
+
 Subagent nimani **oladi**: o‘z system prompt’i (Claude Code’niki emas), asosiy agent yozgan topshiriq, `CLAUDE.md` (Explore va Plan bundan mustasno), git holati, oldindan yuklangan skill’lar. Nimani **olmaydi**: asosiy suhbat tarixi, output style, asosiy suhbatning avtomatik xotirasi. Shuning uchun topshiriq to‘liq bo‘lishi kerak — subagent siz bilan nima kelishganingizni bilmaydi.
 
 **Qachon foydali:**

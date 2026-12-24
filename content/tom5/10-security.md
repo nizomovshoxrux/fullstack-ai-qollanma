@@ -174,6 +174,9 @@ Agent ishga tushirilgan papka — **asosiy ishchi papka**; fayl asboblari uning 
 <!--dg:perm_eval-->
 :::
 
+::: sim ruxsatlar | Buyruq va rejimni tanlang — qaror qayerda qabul qilinishini ko‘ring.
+:::
+
 ::: api "sandbox": { "enabled": true, "filesystem": {...}, "network": {...} } ¦ settings.json · /sandbox
 macOS’da Seatbelt, Linux va WSL2’da bubblewrap (`bubblewrap` va `socat` o‘rnatilishi kerak); Windows’da hozircha yo‘q. Standart bo‘yicha **o‘chiq**; `/sandbox` paneli yoki sozlama bilan yoqiladi. Ochiq kodli `@anthropic-ai/sandbox-runtime` ustiga qurilgan.
 

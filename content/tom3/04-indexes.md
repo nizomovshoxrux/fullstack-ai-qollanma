@@ -19,6 +19,9 @@ lead: Sekin API’ning sababi ko‘pincha kodda emas — bitta so‘rovda: 50 00
 <!--dg:btree_lookup-->
 :::
 
+::: sim indeks | Jadvalni 100 mln qatorgacha kattalashtiring va PostgreSQL tanlovini kuzating.
+:::
+
 Indeks bepul emas:
 
 | Foyda | Narx |

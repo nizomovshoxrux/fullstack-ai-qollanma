@@ -4,6 +4,7 @@ import Icon from './Icon.vue'
 import { searchIndex, chapterOf } from '../lib/store.js'
 import { go, exHash, chHash } from '../lib/router.js'
 import { volByN } from '../lib/volumes.js'
+import { SIMS } from '../sim/registry.js'
 const props = defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
 const q = ref('')
@@ -11,9 +12,9 @@ const sel = ref(0)
 const input = ref(null)
 const list = ref(null)
 const norm = s => s.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'").replace(/\s+/g, ' ')
-const KIND = { c: 'Bob', s: 'Bo‘lim', a: 'API', x: 'Mashq' }
-const ICON = { c: 'book', s: 'list', a: 'code', x: 'pencil' }
-const index = computed(() => searchIndex.value.map(e => ({ ...e, n: norm(e.t) })))
+const KIND = { c: 'Bob', s: 'Bo‘lim', a: 'API', x: 'Mashq', l: 'Simulyatsiya' }
+const ICON = { c: 'book', s: 'list', a: 'code', x: 'pencil', l: 'flask' }
+const index = computed(() => [...searchIndex.value.map(e => ({ ...e, n: norm(e.t) })), ...SIMS.map(x => ({ k: 'l', v: x.vol, ch: x.ch, id: x.id, t: x.t, n: norm(x.t + ' ' + x.d) }))])
 const results = computed(() => {
   const s = norm(q.value.trim())
   if (!s) {
@@ -24,7 +25,7 @@ const results = computed(() => {
   for (const e of index.value) {
     if (!words.every(w => e.n.includes(w))) continue
     let score = e.n.startsWith(s) ? 0 : e.n.includes(s) ? 1 : 2
-    score += { c: 0, a: 0.2, s: 0.4, x: 0.6 }[e.k]
+    score += { c: 0, l: 0.1, a: 0.2, s: 0.4, x: 0.6 }[e.k]
     out.push({ ...e, score })
   }
   return out.sort((a, b) => a.score - b.score).slice(0, 40)
@@ -34,6 +35,7 @@ watch(q, () => (sel.value = 0))
 function hashOf(e) {
   if (e.k === 'c') return chHash(e.v, e.ch)
   if (e.k === 'x') return exHash(e.id)
+  if (e.k === 'l') return '#lab-' + e.id
   return chHash(e.v, e.ch, e.id)
 }
 function pick(e) { if (!e) return; emit('close'); go(hashOf(e)) }

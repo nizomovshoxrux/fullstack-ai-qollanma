@@ -17,6 +17,9 @@ lead: Hozir TaskFlow’ni chiqarish uchun kimdir noutbukida testlarni ishga tush
 <!--dg:cicd_pipeline-->
 :::
 
+::: sim cicd | Yashil yo‘l, yiqilgan test va avtomatik rollback.
+:::
+
 **Vazifasi.** Kodni birlashtirish va chiqarishni **avtomatik, takrorlanuvchan va tez** qilish:
 
 | Bosqich | Qachon | Nima | Natija |

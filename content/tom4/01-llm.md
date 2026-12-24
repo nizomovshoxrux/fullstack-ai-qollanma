@@ -19,6 +19,9 @@ lead: Model bilan to‘g‘ri ishlash uchun uning ichki matematikasini bilish sh
 <!--dg:llm_loop-->
 :::
 
+::: sim keyingi-token | Tasodifiylikni o‘zgartiring va 100 marta tanlang.
+:::
+
 Bundan kelib chiqadigan muhandislik xulosalari:
 
 | Xossa | Amaldagi oqibati |

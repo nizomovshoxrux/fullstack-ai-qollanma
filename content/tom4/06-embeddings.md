@@ -19,6 +19,9 @@ lead: Foydalanuvchi “hisobimga kira olmayman” deb yozadi, yordam markazidagi
 <!--dg:embedding_space-->
 :::
 
+::: sim vektor | Savol nuqtasini suring yoki “Pitsa retsepti”ni sinang.
+:::
+
 | Vazifa | Qanday |
 |---|---|
 | **Semantik qidiruv** | So‘rov vektoriga eng yaqin hujjat vektorlari |

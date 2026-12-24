@@ -296,6 +296,9 @@ SQL yozilish tartibi va mantiqiy bajarilish tartibi farq qiladi. Buni bilsangiz,
 <!--dg:sql_order-->
 :::
 
+::: sim sql-tartib | So‘rovni o‘zgartiring va har bosqichda qatorlarni kuzating.
+:::
+
 ```sql
 SELECT assignee_id, count(*) AS n FROM tasks WHERE n > 1 GROUP BY assignee_id;
 -- ERROR: column "n" does not exist — WHERE (2-qadam) SELECT’dan (5-qadam) oldin
@@ -314,6 +317,9 @@ Bu — **mantiqiy** tartib. Baza amalda boshqacha bajarishi mumkin (masalan, fil
 
 ::: fig INNER va LEFT JOIN: biriktirilmagan vazifa qayerda yo‘qoladi
 <!--dg:join_basic-->
+:::
+
+::: sim join | To‘rt JOIN turi: qaysi qator yo‘qoladi, qayerda NULL paydo bo‘ladi.
 :::
 
 ```sql

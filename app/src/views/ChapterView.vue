@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import ExerciseCard from '../components/ExerciseCard.vue'
+import SimBlock from '../sim/SimBlock.vue'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
 import { volByN, exShort } from '../lib/volumes.js'
 import { SPECS } from '../runner/exercise.js'
@@ -36,7 +37,7 @@ function onClick(e) {
   const a = e.target.closest('a[href^="#"]')
   if (!a) return
   const id = decodeURIComponent(a.getAttribute('href').slice(1))
-  if (!id || /^(bob-|t\d+-bob|tom-|mashqlar|konsol|yutuqlar)/.test(id)) return
+  if (!id || /^(bob-|t\d+-bob|tom-|mashqlar|konsol|yutuqlar|lab)/.test(id)) return
   e.preventDefault()
   go(chHash(vol, idToCh.value.get(id) ?? num, id))
 }
@@ -133,6 +134,7 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
         </details>
         <template v-for="(b, i) in ch.blocks" :key="ch.num + '-' + i">
           <div v-if="b.t === 'h'" class="blk" v-html="b.html"></div>
+          <SimBlock v-else-if="b.t === 's'" :id="b.id" :cap="b.cap" />
           <ExerciseCard v-else :id="b.id" />
         </template>
 

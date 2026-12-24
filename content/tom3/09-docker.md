@@ -32,6 +32,9 @@ lead: TaskFlow endi to‘rt qismdan iborat — API, worker, PostgreSQL, Redis �
 <!--dg:docker_layers-->
 :::
 
+::: sim docker-qatlam | Bitta harf o‘zgardi — qaysi qatorlar qayta bajariladi?
+:::
+
 Har `RUN`, `COPY`, `ADD` — yangi **qatlam**. BuildKit qatlamni keshdan oladi, agar ko‘rsatma va unga kirgan fayllar o‘zgarmagan bo‘lsa. **Bitta qatlam o‘zgarsa — undan keyingi hammasi qayta quriladi.** Shuning uchun tartib muhim: kamdan-kam o‘zgaradigan narsa (bog‘liqliklar) — yuqorida, tez-tez o‘zgaradigan (kod) — pastda.
 
 ```dockerfile

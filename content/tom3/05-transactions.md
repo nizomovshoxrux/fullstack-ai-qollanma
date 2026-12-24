@@ -158,6 +158,9 @@ Eng ko‘p uchraydigan xato — ilovada **o‘qib, hisoblab, yozish** (read-modi
 <!--dg:lost_update-->
 :::
 
+::: sim izolyatsiya | To‘rt ssenariy: xato, qulf, SERIALIZABLE va deadlock.
+:::
+
 ```js
 // ✗ Poyga holati: ikki parallel so‘rov ikkalasi stock = 1 ni o‘qiydi, ikkalasi sotadi
 const { rows } = await db.query('SELECT stock FROM products WHERE id = $1', [id])

@@ -120,6 +120,9 @@ Yana: **List** (`LPUSH`/`RPOP` — oddiy navbat, “oxirgi 100 ta hodisa” `LTR
 <!--dg:cache_aside-->
 :::
 
+::: sim kesh | Miss → hit, invalidatsiya va stampede.
+:::
+
 **Cache-aside** (lazy loading) — eng keng tarqalgan naqsh: ilova avval keshdan so‘raydi; yo‘q bo‘lsa (**miss**) bazadan o‘qib keshga TTL bilan yozadi; ma’lumot o‘zgarganda kesh kalitini **o‘chiradi**.
 
 ```ts

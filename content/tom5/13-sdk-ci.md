@@ -83,6 +83,9 @@ Avval 3 faylda sinang, promptni tuzating, keyin qolganini. Parallel ishlatsangiz
 <!--dg:ci_flow-->
 :::
 
+::: sim agent-ci | Oddiy review va zararli fork PR.
+:::
+
 **O‘rnatish.** Eng tezi — Claude Code’da `/install-github-app`: Claude GitHub App’ni o‘rnatadi, sirni (`ANTHROPIC_API_KEY` yoki obuna uchun `CLAUDE_CODE_OAUTH_TOKEN`) qo‘shadi va workflow fayllari bilan PR ochadi. Qo‘lda: App’ni o‘rnating, sirni qo‘shing, `examples/claude.yml` ni nusxalang.
 
 **Ikki rejim** — `prompt` kiritmasiga qarab avtomatik:

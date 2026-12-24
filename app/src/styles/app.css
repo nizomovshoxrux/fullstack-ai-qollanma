@@ -25,6 +25,7 @@
   --v5: light-dark(#0e7490, #4fd1e6);
   --v5-bg: light-dark(#e8f7fa, #0d2a31);
   --on-v: light-dark(#ffffff, #0c1424);
+  --amber-z: light-dark(#b45309, #b45f12);
 }
 html { scroll-behavior: auto; }
 body { background: var(--bg); }
@@ -450,7 +451,7 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
 .ed:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 16%, transparent); }
 .ed-gut { padding: 12px 0 20px; background: var(--code-h); border-right: 1px solid var(--line); color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; min-width: 40px; }
 .ed-gut span { display: block; padding: 0 10px 0 8px; height: var(--lh); opacity: .7; font-size: 12px; }
-.ed-area { position: relative; min-width: 0; }
+.ed-area { position: relative; min-width: 0; font-variant-ligatures: none; }
 .ed .ed-pre { position: absolute; inset: 0; margin: 0; padding: 12px 14px; overflow: hidden; white-space: pre; pointer-events: none; border: 0; border-radius: 0; background: none; font: inherit; tab-size: 2; }
 .ed .ed-pre code { font: inherit; background: none; padding: 0; color: var(--ink); white-space: pre; border-radius: 0; overflow-wrap: normal; }
 .ed-ta { display: block; width: 100%; height: calc(var(--lines) * var(--lh) + 32px); margin: 0; padding: 12px 14px 20px; border: 0; outline: 0 !important; resize: none; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--ink); font: inherit; white-space: pre; overflow-x: auto; overflow-y: hidden; tab-size: 2; }
@@ -735,7 +736,7 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
   .chv-end { flex-direction: column; padding: 18px; }
   .pn-a { max-width: none; flex: 1; }
   .pn { flex-direction: column; }
-  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 2px; padding: 8px 0 7px; font: 600 11px var(--sans); color: var(--muted); background: none; border: 0; text-decoration: none !important; cursor: pointer; }
   .tabbar .on { color: var(--blue); }
   .toasts { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(72px + env(safe-area-inset-bottom)); justify-items: stretch; }

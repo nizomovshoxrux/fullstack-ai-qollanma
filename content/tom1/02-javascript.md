@@ -74,6 +74,9 @@ JavaScript’da 7 ta **primitiv** tur (`string`, `number`, `bigint`, `boolean`, 
 <!--dg:js_memory-->
 :::
 
+::: sim havola | Xotirada nima sodir bo‘ladi: `=`, spread va `structuredClone`.
+:::
+
 ```js
 const a = { status: 'todo' }
 const b = a            // havola nusxalandi, obyekt emas
@@ -387,6 +390,9 @@ logError('timeout')                      // [xato] timeout
 
 ::: fig Closure: qaytarilgan funksiya tashqi funksiyaning muhitini saqlab qoladi
 <!--dg:js_closure-->
+:::
+
+::: sim closure | Muhit funksiya bilan birga yashaydi. “var tuzog‘i” ni ham sinang.
 :::
 
 ```js
@@ -1521,6 +1527,9 @@ const fastest = await Promise.any([fetch(cdnA), fetch(cdnB)])   // qaysi biri te
 
 ::: fig Event loop: har task’dan keyin barcha microtask’lar, keyin chizish
 <!--dg:js_eventloop-->
+:::
+
+::: sim event-loop | Chiqish tartibini avval o‘zingiz taxmin qiling, keyin o‘ynating.
 :::
 
 ```js

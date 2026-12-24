@@ -52,6 +52,9 @@ Event loop — Node.js jarayonining yuragi: tayyor bo‘lgan hodisalarni oladi v
 <!--dg:node_loop-->
 :::
 
+::: sim node-loop | Fazalar tartibi, bloklovchi kod va thread pool.
+:::
+
 | Faza | Bu yerda bajariladi |
 |---|---|
 | **timers** | Muddati yetgan `setTimeout` va `setInterval` callback’lari |
