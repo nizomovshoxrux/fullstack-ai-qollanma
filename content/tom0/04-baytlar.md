@@ -76,7 +76,7 @@ JSON.parse('{"id":9007199254740993}')   // { id: 9007199254740992 } — ID jim b
 | JavaScript `length` (UTF-16) | `s.length` | 11 |
 | Bazada, tarmoqda necha bayt | `new TextEncoder().encode(s).length` | 16 |
 
-Emoji’ni `slice` bilan kessangiz, yarmi qoladi (`�`). SMS, push-xabar yoki sarlavha uchun kesishda `Intl.Segmenter` ishlating.
+Emoji’ni `slice` bilan kessangiz, yarmi qoladi va o‘rnida <code>&#xFFFD;</code> (U+FFFD) belgisi chiqadi. SMS, push-xabar yoki sarlavha uchun kesishda `Intl.Segmenter` ishlating.
 
 ### O‘zbekcha matnning maxsus muammosi
 

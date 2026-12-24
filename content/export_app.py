@@ -117,7 +117,9 @@ def export(vol, src, out_name):
         })
         data["search"].append({"k": "c", "ch": num, "id": "", "t": text(build.MD.renderInline(m.get("title", "")))})
     p = OUT / out_name
-    p.write_text(json.dumps({k: v for k, v in data.items() if k != "cards"}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # U+FFFD (buzilgan belgi) faylda \ufffd ko‘rinishida turadi: claude.ai nashri uni xom holda qabul qilmaydi
+    body = json.dumps({k: v for k, v in data.items() if k != "cards"}, ensure_ascii=False, separators=(",", ":"))
+    p.write_text(body.replace("\ufffd", "\\ufffd"), encoding="utf-8")
     print(out_name, round(p.stat().st_size / 1024), "KB",
           "chapters", len(data["chapters"]), "exercises", len(data["exercises"]), "api", len(data["api"]), "cards", len(data["cards"]))
     return data
