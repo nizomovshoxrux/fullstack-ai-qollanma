@@ -86,7 +86,12 @@ function lined(html) {
     return pre + l + '</span>'.repeat(open.length)
   })
 }
-const codeLines = qs.map(q => (q.code && q.k === 'line' ? lined(highlight(q.code, q.lang)) : null))
+// uzun qator o‘raladi va davomi o‘z chekinishidan ichkariroq turadi
+const codeLines = qs.map(q => {
+  if (!q.code || q.k !== 'line') return null
+  const src = q.code.split('\n')
+  return lined(highlight(q.code, q.lang)).map((h, l) => ({ h, in: (/^ */.exec(src[l] || '')[0]).length }))
+})
 </script>
 
 <template>
@@ -107,9 +112,9 @@ const codeLines = qs.map(q => (q.code && q.k === 'line' ? lined(highlight(q.code
         </div>
 
         <div v-else-if="q.k === 'line'" class="qz-c code" role="group" :aria-label="q.q">
-          <button v-for="(h, l) in codeLines[i]" :key="l" type="button" :aria-pressed="ans[i].includes(l + 1)"
+          <button v-for="(c, l) in codeLines[i]" :key="l" type="button" :aria-pressed="ans[i].includes(l + 1)"
             :class="{ on: ans[i].includes(l + 1), good: res[i] && ans[i].includes(l + 1) && !res[i].bad.includes(l + 1), bad: res[i] && res[i].bad.includes(l + 1) }"
-            @click="toggle(i, l + 1)"><i>{{ l + 1 }}</i><code v-html="h || ' '"></code></button>
+            @click="toggle(i, l + 1)"><i>{{ l + 1 }}</i><code :style="{ '--in': c.in }" v-html="c.h || ' '"></code></button>
         </div>
 
         <TransitionGroup v-else-if="q.k === 'order'" name="qzm" tag="ol" class="qz-r">

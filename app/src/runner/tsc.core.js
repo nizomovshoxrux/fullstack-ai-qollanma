@@ -144,7 +144,14 @@ export function createChecker(ts, libs) {
     const s = (q.displayParts || []).map(p => p.text).join('')
     return s.length > 600 ? s.slice(0, 600) + ' …' : s
   }
-  return { check }
+  /** Dekoratorli kodni JS’ga o‘girish (NestJS mashqlari): design:paramtypes metadata’si bilan */
+  function transpile(code) {
+    const r = ts.transpileModule(code, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, experimentalDecorators: true, emitDecoratorMetadata: true, useDefineForClassFields: false, verbatimModuleSyntax: false } })
+    const d = r.diagnostics && r.diagnostics[0]
+    if (d) throw new Error(`TypeScript sintaksis xatosi (${lineOf(code, d.start || 0)}-qator): ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`)
+    return { js: r.outputText.replace(/^export \{\};?\s*$/m, '') }
+  }
+  return { check: o => (o.transpile != null ? transpile(o.transpile) : check(o)) }
 }
 
 /** `--- types` bo‘limi: `//# nom :: izoh` qatori bilan boshlanadigan bo‘laklar */

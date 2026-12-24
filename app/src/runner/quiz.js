@@ -46,10 +46,12 @@ export function grade(q, a) {
   }
   if (q.k === 'line') {
     const right = q.o.filter(o => o.ok).map(o => o.l)
-    if (same(a, right)) return { ok: true, bad: [], msg: q.o.filter(o => o.ok && o.w).map(o => o.w).join(' ') }
-    const bad = a.filter(l => !right.includes(l)), left = right.length - (a.length - bad.length)
-    const why = bad.map(l => q.o.find(o => o.l === l)).filter(o => o && o.w).map(o => o.w)
-    return { ok: false, bad, msg: [...(why.length ? why : bad.length ? ['Belgilangan qatorda muammo yo‘q.'] : []), left ? `Yana ${left} ta qator topilmadi.` : ''].filter(Boolean).join(' ') }
+    // bir nechta izoh bo‘lsa, har biri qaysi qatorniki ekani yoziladi
+    const say = os => os.filter(o => o && o.w).map((o, _, all) => (all.length > 1 ? `**${o.l}-qator.** ` : '') + o.w)
+    if (same(a, right)) return { ok: true, bad: [], msg: say(q.o.filter(o => o.ok)).join('\n') }
+    const bad = a.filter(l => !right.includes(l)).sort((x, y) => x - y), left = right.length - (a.length - bad.length)
+    const why = say(bad.map(l => q.o.find(o => o.l === l)))
+    return { ok: false, bad, msg: [...(why.length ? why : bad.length ? ['Belgilangan qatorda muammo yo‘q.'] : []), left ? `Yana ${left} ta qator topilmadi.` : ''].filter(Boolean).join('\n') }
   }
   if (q.k === 'order') {
     const want = a.map(i => q.o[i].r).sort((x, y) => x - y)

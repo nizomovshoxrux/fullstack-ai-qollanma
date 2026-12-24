@@ -1,0 +1,2284 @@
+2-tom: nazariy mashqlarning tekshiriladigan ko‘rinishi. Nest mashqlari nest-kit.js da haqiqiy dekoratorlar bilan ishlaydi.
+
+=== t2:5.1
+mode: code
+lang: ts
+--- note
+Ishga tushiring va xatoni o‘qing: <code>?</code> qaysi argument topilmaganini, oxiri esa qaysi modulda ekanini aytadi. Modullarni tuzating. Bitta xato tuzalgach, keyingisi chiqadi — uni ham o‘qing.
+--- starter
+import { Inject, Injectable, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+
+const TASKS_REPO = 'TASKS_REPO'
+
+@Injectable()
+class InMemoryTasksRepo {
+  list() { return ['Deploy', 'Hisobot'] }
+}
+
+@Injectable()
+class TasksService {
+  constructor(
+    @Inject(TASKS_REPO) private readonly repo: InMemoryTasksRepo,
+    private readonly config: ConfigService,
+  ) {}
+  all() { return this.repo.list() }
+}
+
+@Module({ providers: [{ provide: TASKS_REPO, useClass: InMemoryTasksRepo }] })
+class RepoModule {}
+
+@Module({ providers: [TasksService] })
+class TasksModule {}
+
+@Module({ imports: [ConfigModule.forRoot(), RepoModule, TasksModule] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(app.get(TasksService).all())
+--- solution
+import { Inject, Injectable, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+
+const TASKS_REPO = 'TASKS_REPO'
+
+@Injectable()
+class InMemoryTasksRepo {
+  list() { return ['Deploy', 'Hisobot'] }
+}
+
+@Injectable()
+class TasksService {
+  constructor(
+    @Inject(TASKS_REPO) private readonly repo: InMemoryTasksRepo,
+    private readonly config: ConfigService,
+  ) {}
+  all() { return this.repo.list() }
+}
+
+@Module({ providers: [{ provide: TASKS_REPO, useClass: InMemoryTasksRepo }], exports: [TASKS_REPO] })
+class RepoModule {}
+
+@Module({ imports: [RepoModule], providers: [TasksService] })
+class TasksModule {}
+
+@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), RepoModule, TasksModule] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(app.get(TasksService).all())
+--- tests
+const { NestFactory: NF } = __mod('@nestjs/core')
+test('ilova ishga tushadi', async () => { await NF.create(AppModule) })
+test('TasksService vazifalarni qaytaradi', async () => { const a = await NF.create(AppModule); expect(a.get(TasksService).all()).toEqual(['Deploy', 'Hisobot']) })
+test('repository bitta joyda e’lon qilingan (nusxasi ko‘paymagan)', async () => { const a = await NF.create(AppModule); const n = a.__top.all.filter(m => m.providers.has(TASKS_REPO)).length; if (n !== 1) throw new Error(`TASKS_REPO ${n} ta modulda e’lon qilingan: har biri o‘z nusxasini yaratadi`) })
+
+=== t2:5.2
+mode: code
+lang: ts
+--- note
+<code>AuthService</code> ham, <code>TasksService</code> ham <code>UsersService</code> dan foydalanadi, <code>ConfigService</code> hamma joyda kerak. To‘rtta modulning <code>imports</code>, <code>providers</code>, <code>exports</code> ini yozing. <code>UsersService</code> bitta nusxada bo‘lsin, <code>UsersRepository</code> esa tashqariga chiqmasin.
+--- starter
+import { Injectable, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+
+@Injectable() class UsersRepository { byId(id: string) { return { id, name: 'Ali' } } }
+@Injectable() class UsersService { constructor(readonly repo: UsersRepository) {} }
+@Injectable() class AuthService { constructor(readonly users: UsersService, readonly config: ConfigService) {} }
+@Injectable() class TasksService { constructor(readonly users: UsersService, readonly config: ConfigService) {} }
+
+@Module({})
+class UsersModule {}
+
+@Module({})
+class AuthModule {}
+
+@Module({})
+class TasksModule {}
+
+@Module({ imports: [] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(app.get(TasksService).users.repo.byId('u1'))
+--- solution
+import { Injectable, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+
+@Injectable() class UsersRepository { byId(id: string) { return { id, name: 'Ali' } } }
+@Injectable() class UsersService { constructor(readonly repo: UsersRepository) {} }
+@Injectable() class AuthService { constructor(readonly users: UsersService, readonly config: ConfigService) {} }
+@Injectable() class TasksService { constructor(readonly users: UsersService, readonly config: ConfigService) {} }
+
+@Module({ providers: [UsersService, UsersRepository], exports: [UsersService] })
+class UsersModule {}
+
+@Module({ imports: [UsersModule], providers: [AuthService] })
+class AuthModule {}
+
+@Module({ imports: [UsersModule], providers: [TasksService] })
+class TasksModule {}
+
+@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), UsersModule, AuthModule, TasksModule] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(app.get(TasksService).users.repo.byId('u1'))
+--- tests
+const { NestFactory: NF } = __mod('@nestjs/core'), make = () => NF.create(AppModule)
+const meta = m => Reflect.getMetadata('module', m) || {}
+test('ilova ishga tushadi, ikkala servis ham bor', async () => { const a = await make(); expect(!!a.get(AuthService) && !!a.get(TasksService)).toBe(true) })
+test('UsersService bitta nusxada', async () => { const a = await make(); if (a.get(AuthService).users !== a.get(TasksService).users) throw new Error('Ikki modulda ikki xil nusxa: UsersService’ni qayta e’lon qilmang, import qiling') })
+test('UsersRepository tashqariga chiqarilmagan', () => { const e = meta(UsersModule).exports || []; expect(e.includes(UsersService)).toBe(true); expect(e.includes(UsersRepository)).toBe(false) })
+test('ConfigModule bir marta, global ulangan', async () => { const a = await make(); const c = a.__top.all.filter(m => m.name === 'ConfigModule'); expect(c.length).toBe(1); expect(c[0].global).toBe(true) })
+
+=== t2:5.4
+mode: quiz
+opts: `useClass` | `useValue` | `useFactory` | `useExisting`
+--- intro
+Har vaziyatga provider shaklini tanlang.
+--- pick
+Testda repository o‘rniga tayyor obyekt berish.
+= `useValue` :: Obyekt allaqachon bor, Nest uni o‘zicha beradi.
+~ `useClass` :: Unda Nest yangi nusxa yaratadi. Sizda esa tayyor obyekt bor.
+--- pick
+`PARTNER_URL` sozlamasiga qarab HTTP klient yaratish.
+= `useFactory` :: `inject: [ConfigService]` bilan: qiymat ishga tushishda o‘qiladi.
+~ `useValue` :: Unda manzil fayl yuklangan paytdayoq qotib qoladi, `ConfigService` hali tayyor emas.
+--- pick
+`TasksRepository` interfeysi uchun xotiradagi implementatsiya.
+= `useClass` :: Token — interfeys o‘rnidagi nom, klassni Nest o‘zi yaratadi.
+--- pick
+Eski `LegacyMailer` nomi bilan yangi `MailService` ni berish.
+= `useExisting` :: Ikkala nom bitta nusxaga olib boradi.
+~ `useClass` :: Ikkinchi nusxa yaratiladi: ulanish ham, holat ham ikkita bo‘ladi.
+--- pick
+Redis ulanishini asinxron ochish.
+= `useFactory` :: `async` bo‘lishi mumkin: Nest Promise tugashini kutadi.
+~ `useValue` :: Ulanish hali ochilmagan bo‘ladi.
+
+=== t2:5.6
+mode: code
+lang: ts
+--- note
+Ikki foydalanuvchi bir vaqtda so‘radi va biri ikkinchisining vazifasini ko‘rdi. Ishga tushirib ko‘ring, keyin servisni holatsiz qiling.
+--- starter
+import { Controller, Get, Injectable, Module, Req } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+
+const all = [{ title: 'Alining maoshi', owner: 'ali' }, { title: 'Valining hisoboti', owner: 'vali' }]
+
+@Injectable()
+class TasksService {
+  currentUser: { id: string }
+
+  async list() {
+    await sleep(10)   // baza javobini kutish
+    return all.filter(t => t.owner === this.currentUser.id)
+  }
+}
+
+@Controller('tasks')
+class TasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  @Get()
+  list(@Req() req) {
+    this.tasks.currentUser = { id: req.headers['x-user'] }
+    return this.tasks.list()
+  }
+}
+
+@Module({ controllers: [TasksController], providers: [TasksService] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+const [a, b] = await Promise.all(['ali', 'vali'].map(u => call(app, 'GET /tasks', { headers: { 'x-user': u } })))
+console.log('Aliga:', a.body)
+console.log('Valiga:', b.body)
+--- solution
+import { Controller, Get, Injectable, Module, Req } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+
+const all = [{ title: 'Alining maoshi', owner: 'ali' }, { title: 'Valining hisoboti', owner: 'vali' }]
+
+@Injectable()
+class TasksService {
+  async list(userId: string) {   // foydalanuvchi — argument, maydon emas
+    await sleep(10)
+    return all.filter(t => t.owner === userId)
+  }
+}
+
+@Controller('tasks')
+class TasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  @Get()
+  list(@Req() req) {
+    return this.tasks.list(req.headers['x-user'])
+  }
+}
+
+@Module({ controllers: [TasksController], providers: [TasksService] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+const [a, b] = await Promise.all(['ali', 'vali'].map(u => call(app, 'GET /tasks', { headers: { 'x-user': u } })))
+console.log('Aliga:', a.body)
+console.log('Valiga:', b.body)
+--- tests
+const { NestFactory: NF } = __mod('@nestjs/core')
+const ask = (app, u) => call(app, 'GET /tasks', { headers: { 'x-user': u } }).then(r => r.body.map(t => t.owner))
+test('parallel so‘rovlarda har kim o‘zinikini ko‘radi', async () => { const app = await NF.create(AppModule); const r = await Promise.all(['ali', 'vali', 'ali', 'vali'].map(u => ask(app, u))); expect(r).toEqual([['ali'], ['vali'], ['ali'], ['vali']]) })
+test('servis hamon singleton (har so‘rovga yangi nusxa emas)', async () => { const app = await NF.create(AppModule); await ask(app, 'ali'); expect(app.get(TasksService)).toBe(app.get(TasksService)) })
+
+=== t2:5.8
+mode: quiz
+opts: `onModuleInit` | `onApplicationBootstrap` | `beforeApplicationShutdown` | `onApplicationShutdown`
+--- intro
+Har ish qaysi hook’da bajariladi?
+--- pick
+Ishga tushishda Redis keshini isitish.
+= `onModuleInit` :: Modul bog‘liqliklari tayyor.
+= `onApplicationBootstrap` :: Bu ham bo‘ladi: hamma modul tayyor bo‘lgach.
+~ `beforeApplicationShutdown` :: Bu — to‘xtash paytida.
+--- pick
+Har 5 soniyada outbox jadvalini tekshiradigan taymerni boshlash.
+= `onApplicationBootstrap` :: Taymer birinchi marta ishlaganda hamma modul tayyor bo‘lishi kerak.
+~ `onModuleInit` :: Boshqa modullar hali tayyor bo‘lmasligi mumkin, taymer esa ularga murojaat qiladi.
+--- pick
+SIGTERM’da navbatdagi joriy ishni tugatish.
+= `beforeApplicationShutdown` :: Ulanishlar hali ochiq, ish bazaga yozib ulguradi.
+~ `onApplicationShutdown` :: Bu — oxirgi bosqich, baza ham shu yerda yopiladi. Tartib buziladi.
+--- pick
+Eng oxirida baza pool’ini yopish.
+= `onApplicationShutdown` :: Undan keyin hech kim bazaga murojaat qilmaydi.
+~ `beforeApplicationShutdown` :: Shu paytda navbatdagi ish hali bazaga yozayotgan bo‘lishi mumkin.
+--- pick
+SIGTERM keldi, lekin hook’lar ishlamadi. Nega?
++ `main.ts` da `app.enableShutdownHooks()` chaqirilmagan :: Busiz Nest signallarni tinglamaydi.
+- Hook’lar faqat controller’larda ishlaydi :: Provider, controller va modulning o‘zida ham ishlaydi.
+- SIGTERM faqat Windows’da bor :: Aksincha: Docker va Kubernetes konteynerni aynan SIGTERM bilan to‘xtatadi.
+
+=== t2:5.9
+mode: code
+lang: ts
+--- note
+<code>ProjectTasksController</code> ni yozing: <code>GET projects/:projectId/tasks</code> (query: <code>status</code>, <code>limit</code>), <code>POST projects/:projectId/tasks</code>, <code>PATCH tasks/:id</code>, <code>DELETE tasks/:id</code> (204). Sxemalar <code>@Body({ schema })</code> va <code>@Query({ schema })</code> ga beriladi. Mantiq servisda tayyor.
+--- starter
+import { Body, Controller, Delete, Get, HttpCode, Injectable, Module, Param, Patch, Post, Query, StandardSchemaValidationPipe } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { z } from 'zod'
+
+const ListQuerySchema = z.object({ status: z.enum(['todo', 'done']).optional(), limit: z.coerce.number().int().min(1).max(100).default(20) })
+const CreateTaskSchema = z.strictObject({ title: z.string().trim().min(1) })
+const UpdateTaskSchema = z.strictObject({ title: z.string().trim().min(1), status: z.enum(['todo', 'done']) }).partial()
+
+@Injectable()
+class TasksService {
+  list(projectId: string, q) { return { projectId, ...q } }
+  create(projectId: string, dto) { return { id: 't1', projectId, ...dto } }
+  update(id: string, dto) { return { id, ...dto } }
+  async remove(id: string) {}
+}
+
+@Controller()
+class ProjectTasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  // TODO: list, create, update, remove
+}
+
+@Module({ controllers: [ProjectTasksController], providers: [TasksService] })
+class AppModule {}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule)
+  app.setGlobalPrefix('api')
+  app.useGlobalPipes(new StandardSchemaValidationPipe())
+  return app
+}
+console.log(await call(await bootstrap(), 'GET /api/projects/p1/tasks?status=done'))
+--- solution
+import { Body, Controller, Delete, Get, HttpCode, Injectable, Module, Param, Patch, Post, Query, StandardSchemaValidationPipe } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { z } from 'zod'
+
+const ListQuerySchema = z.object({ status: z.enum(['todo', 'done']).optional(), limit: z.coerce.number().int().min(1).max(100).default(20) })
+const CreateTaskSchema = z.strictObject({ title: z.string().trim().min(1) })
+const UpdateTaskSchema = z.strictObject({ title: z.string().trim().min(1), status: z.enum(['todo', 'done']) }).partial()
+
+@Injectable()
+class TasksService {
+  list(projectId: string, q) { return { projectId, ...q } }
+  create(projectId: string, dto) { return { id: 't1', projectId, ...dto } }
+  update(id: string, dto) { return { id, ...dto } }
+  async remove(id: string) {}
+}
+
+@Controller()
+class ProjectTasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  @Get('projects/:projectId/tasks')
+  list(@Param('projectId') projectId: string, @Query({ schema: ListQuerySchema }) q) {
+    return this.tasks.list(projectId, q)
+  }
+
+  @Post('projects/:projectId/tasks')
+  create(@Param('projectId') projectId: string, @Body({ schema: CreateTaskSchema }) dto) {
+    return this.tasks.create(projectId, dto)
+  }
+
+  @Patch('tasks/:id')
+  update(@Param('id') id: string, @Body({ schema: UpdateTaskSchema }) dto) {
+    return this.tasks.update(id, dto)
+  }
+
+  @Delete('tasks/:id')
+  @HttpCode(204)
+  async remove(@Param('id') id: string) {
+    await this.tasks.remove(id)
+  }
+}
+
+@Module({ controllers: [ProjectTasksController], providers: [TasksService] })
+class AppModule {}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule)
+  app.setGlobalPrefix('api')
+  app.useGlobalPipes(new StandardSchemaValidationPipe())
+  return app
+}
+console.log(await call(await bootstrap(), 'GET /api/projects/p1/tasks?status=done'))
+--- tests
+const go = async (line, o) => call(await bootstrap(), line, o)
+test('GET ro‘yxat: loyiha, status, limit songa aylangan', async () => { const r = await go('GET /api/projects/p1/tasks?status=done&limit=5'); expect(r.status).toBe(200); expect(r.body).toEqual({ projectId: 'p1', status: 'done', limit: 5 }) })
+test('limit berilmasa 20, 500 bo‘lsa 400', async () => { expect((await go('GET /api/projects/p1/tasks')).body.limit).toBe(20); expect((await go('GET /api/projects/p1/tasks?limit=500')).status).toBe(400) })
+test('POST: 201, bo‘sh sarlavha — 400', async () => { const r = await go('POST /api/projects/p1/tasks', { body: { title: ' Deploy ' } }); expect(r.status).toBe(201); expect(r.body.title).toBe('Deploy'); expect((await go('POST /api/projects/p1/tasks', { body: { title: ' ' } })).status).toBe(400) })
+test('PATCH: qisman yangilash, begona maydon — 400', async () => { expect((await go('PATCH /api/tasks/t7', { body: { status: 'done' } })).body).toEqual({ id: 't7', status: 'done' }); expect((await go('PATCH /api/tasks/t7', { body: { orgId: 'x' } })).status).toBe(400) })
+test('DELETE: 204, tanasiz', async () => { const r = await go('DELETE /api/tasks/t7'); expect(r.status).toBe(204); expect(r.body).toBeUndefined() })
+
+=== t2:5.10
+mode: code
+lang: ts
+--- note
+<code>NotificationsModule.forRoot({ channel, token })</code>: <code>'telegram'</code> — <code>TelegramNotifier</code>, <code>'log'</code> — <code>LogNotifier</code>, ikkalasi ham <code>NOTIFIER</code> token’i bilan. Telegram tanlanib, token berilmasa — xato. <code>forRootAsync()</code> xuddi shuni <code>ConfigService</code> dan o‘qisin: <code>NOTIFY_CHANNEL</code>, <code>TELEGRAM_TOKEN</code>.
+--- starter
+import { DynamicModule, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ConfigService } from '@nestjs/config'
+
+const NOTIFIER = 'NOTIFIER'
+class LogNotifier { kind = 'log' }
+class TelegramNotifier { kind = 'telegram'; constructor(readonly token: string) {} }
+
+@Module({})
+class NotificationsModule {
+  static forRoot(opts: { channel: 'telegram' | 'log'; token?: string }): DynamicModule {
+    return { module: NotificationsModule }
+  }
+  static forRootAsync(): DynamicModule {
+    return { module: NotificationsModule }
+  }
+}
+
+@Module({ imports: [NotificationsModule.forRoot({ channel: 'log' })] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(await app.resolve(NOTIFIER))
+--- solution
+import { DynamicModule, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ConfigService } from '@nestjs/config'
+
+const NOTIFIER = 'NOTIFIER'
+class LogNotifier { kind = 'log' }
+class TelegramNotifier { kind = 'telegram'; constructor(readonly token: string) {} }
+
+@Module({})
+class NotificationsModule {
+  static forRoot(opts: { channel: 'telegram' | 'log'; token?: string }): DynamicModule {
+    if (opts.channel === 'telegram' && !opts.token) throw new Error('NotificationsModule: telegram uchun token majburiy')
+    return {
+      module: NotificationsModule,
+      providers: [{ provide: NOTIFIER, useFactory: () => (opts.channel === 'telegram' ? new TelegramNotifier(opts.token!) : new LogNotifier()) }],
+      exports: [NOTIFIER],
+    }
+  }
+  static forRootAsync(): DynamicModule {
+    return {
+      module: NotificationsModule,
+      providers: [{
+        provide: NOTIFIER,
+        inject: [ConfigService],
+        useFactory: (c: ConfigService) =>
+          c.get('NOTIFY_CHANNEL') === 'telegram' ? new TelegramNotifier(c.getOrThrow('TELEGRAM_TOKEN')) : new LogNotifier(),
+      }],
+      exports: [NOTIFIER],
+    }
+  }
+}
+
+@Module({ imports: [NotificationsModule.forRoot({ channel: 'log' })] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(await app.resolve(NOTIFIER))
+--- tests
+const { Test } = __mod('@nestjs/testing'), { ConfigModule } = __mod('@nestjs/config')
+class Consumer { constructor(n) { this.n = n } }
+Reflect.defineMetadata('inject', { 0: 'NOTIFIER' }, Consumer)
+const boot = async (...imports) => (await Test.createTestingModule({ imports, providers: [Consumer] }).compile()).get(Consumer).n
+const throws = async f => { let e; try { await f() } catch (x) { e = x } if (!e) throw new Error('Xato chiqishi kerak edi'); return e.message }
+beforeEach(() => { delete process.env.NOTIFY_CHANNEL; delete process.env.TELEGRAM_TOKEN })
+test('log kanali, NOTIFIER boshqa modulga ham ko‘rinadi', async () => expect((await boot(NotificationsModule.forRoot({ channel: 'log' }))).kind).toBe('log'))
+test('telegram kanali token bilan', async () => { const n = await boot(NotificationsModule.forRoot({ channel: 'telegram', token: 'T1' })); expect(n.kind).toBe('telegram'); expect(n.token).toBe('T1') })
+test('telegram, lekin token yo‘q — darhol tushunarli xato', async () => expect(await throws(() => boot(NotificationsModule.forRoot({ channel: 'telegram' })))).toMatch(/token/i))
+test('forRootAsync sozlamani ConfigService’dan oladi', async () => { process.env.NOTIFY_CHANNEL = 'telegram'; process.env.TELEGRAM_TOKEN = 'T2'; const n = await boot(ConfigModule.forRoot({ isGlobal: true }), NotificationsModule.forRootAsync()); expect(n.token).toBe('T2') })
+test('forRootAsync: token yo‘q bo‘lsa, ilova ishga tushmaydi', async () => { process.env.NOTIFY_CHANNEL = 'telegram'; await throws(() => boot(ConfigModule.forRoot({ isGlobal: true }), NotificationsModule.forRootAsync())) })
+
+=== t2:5.11
+mode: code
+lang: ts
+--- note
+So‘rov osilib qolyapti: <code>call</code> javob ololmadi. Sababi — <code>@Res()</code>. Handler <code>ETag</code> ni qo‘ysin, javobni esa Nest bersin, shunda interceptor qo‘shadigan <code>requestId</code> ham chiqadi.
+--- starter
+import { Controller, Get, Injectable, Module, Param, Res, UseInterceptors } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { map } from 'rxjs'
+
+@Injectable()
+class RequestIdInterceptor {
+  intercept(ctx, next) { return next.handle().pipe(map(data => ({ ...data, requestId: 'r-1' }))) }
+}
+
+@Controller('tasks')
+@UseInterceptors(RequestIdInterceptor)
+class TasksController {
+  @Get(':id')
+  async get(@Param('id') id: string, @Res() res) {
+    const task = { id, title: 'Deploy', version: 3 }
+    res.setHeader('ETag', `"v${task.version}"`)
+    return task
+  }
+}
+
+@Module({ controllers: [TasksController] })
+class AppModule {}
+
+const r = await call(await NestFactory.create(AppModule), 'GET /tasks/t1')
+console.log(r.hung ? 'Javob kelmadi: so‘rov osilib qoldi' : r)
+--- solution
+import { Controller, Get, Injectable, Module, Param, Res, UseInterceptors } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { map } from 'rxjs'
+
+@Injectable()
+class RequestIdInterceptor {
+  intercept(ctx, next) { return next.handle().pipe(map(data => ({ ...data, requestId: 'r-1' }))) }
+}
+
+@Controller('tasks')
+@UseInterceptors(RequestIdInterceptor)
+class TasksController {
+  @Get(':id')
+  async get(@Param('id') id: string, @Res({ passthrough: true }) res) {
+    const task = { id, title: 'Deploy', version: 3 }
+    res.setHeader('ETag', `"v${task.version}"`)
+    return task   // javobni Nest beradi
+  }
+}
+
+@Module({ controllers: [TasksController] })
+class AppModule {}
+
+const r = await call(await NestFactory.create(AppModule), 'GET /tasks/t1')
+console.log(r.hung ? 'Javob kelmadi: so‘rov osilib qoldi' : r)
+--- tests
+const { NestFactory: NF } = __mod('@nestjs/core'), go = async () => call(await NF.create(AppModule), 'GET /tasks/t1')
+test('javob keladi', async () => { const r = await go(); if (r.hung) throw new Error('So‘rov osilib qoldi'); expect(r.status).toBe(200) })
+test('ETag header’i joyida', async () => expect((await go()).headers.etag).toBe('"v3"'))
+test('interceptor ishlaydi: requestId bor', async () => expect((await go()).body).toEqual({ id: 't1', title: 'Deploy', version: 3, requestId: 'r-1' }))
+
+=== t2:6.7
+mode: code
+lang: ts
+--- note
+1) <code>@CurrentUser()</code> — butun <code>req.user</code>, <code>@CurrentUser('id')</code> — faqat shu maydon. 2) <code>@Auth(...roles)</code> — <code>Roles</code>, <code>ApiBearerAuth()</code> va <code>ApiUnauthorizedResponse()</code> ni bitta dekoratorga yig‘sin.
+--- starter
+import { applyDecorators, Controller, createParamDecorator, Get, Module } from '@nestjs/common'
+import { NestFactory, Reflector } from '@nestjs/core'
+import { ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger'
+
+const Roles = Reflector.createDecorator<string[]>()
+
+const CurrentUser = createParamDecorator((field, ctx) => {
+  return null   // TODO
+})
+
+const Auth = (...roles: string[]) => applyDecorators()   // TODO
+
+@Controller()
+class MeController {
+  @Get('me')
+  me(@CurrentUser() user) { return user }
+
+  @Auth('admin', 'owner')
+  @Get('admin')
+  admin(@CurrentUser('id') id: string) { return { id } }
+}
+
+@Module({ controllers: [MeController] })
+class AppModule {}
+
+async function bootstrap(user) {
+  const app = await NestFactory.create(AppModule)
+  app.use((req, res, next) => { req.user = user; next() })   // odatda buni auth guard qiladi
+  return app
+}
+console.log((await call(await bootstrap({ id: 'u1', name: 'Ali' }), 'GET /me')).body)
+--- solution
+import { applyDecorators, Controller, createParamDecorator, Get, Module } from '@nestjs/common'
+import { NestFactory, Reflector } from '@nestjs/core'
+import { ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger'
+
+const Roles = Reflector.createDecorator<string[]>()
+
+const CurrentUser = createParamDecorator((field, ctx) => {
+  const user = ctx.switchToHttp().getRequest().user
+  return field ? user?.[field] : user
+})
+
+const Auth = (...roles: string[]) => applyDecorators(Roles(roles), ApiBearerAuth(), ApiUnauthorizedResponse())
+
+@Controller()
+class MeController {
+  @Get('me')
+  me(@CurrentUser() user) { return user }
+
+  @Auth('admin', 'owner')
+  @Get('admin')
+  admin(@CurrentUser('id') id: string) { return { id } }
+}
+
+@Module({ controllers: [MeController] })
+class AppModule {}
+
+async function bootstrap(user) {
+  const app = await NestFactory.create(AppModule)
+  app.use((req, res, next) => { req.user = user; next() })   // odatda buni auth guard qiladi
+  return app
+}
+console.log((await call(await bootstrap({ id: 'u1', name: 'Ali' }), 'GET /me')).body)
+--- tests
+const { Reflector: Rf } = __mod('@nestjs/core'), { SwaggerModule, DocumentBuilder } = __mod('@nestjs/swagger')
+test('@CurrentUser() — butun foydalanuvchi', async () => expect((await call(await bootstrap({ id: 'u1', name: 'Ali' }), 'GET /me')).body).toEqual({ id: 'u1', name: 'Ali' }))
+test('@CurrentUser(\'id\') — bitta maydon', async () => expect((await call(await bootstrap({ id: 'u7', name: 'Vali' }), 'GET /admin')).body).toEqual({ id: 'u7' }))
+test('foydalanuvchi yo‘q bo‘lsa ham yiqilmaydi', async () => expect((await call(await bootstrap(undefined), 'GET /admin')).status).toBe(200))
+test('@Auth rollarni metadata’ga yozadi', () => expect(new Rf().get(Roles, MeController.prototype.admin)).toEqual(['admin', 'owner']))
+test('@Auth hujjatga ham tushadi: Bearer va 401', async () => { const op = SwaggerModule.createDocument(await bootstrap({}), new DocumentBuilder().build()).paths['/admin'].get; expect(op.security).toEqual([{ bearer: [] }]); expect(Object.keys(op.responses)).toContain('401') })
+
+=== t2:6.8
+mode: code
+lang: ts
+--- note
+Global guard ichida <code>this.tokens</code> — <code>undefined</code>, chunki guard <code>new</code> bilan DI’dan tashqarida yaratilgan. Uni modulda <code>APP_GUARD</code> bilan ulang va <code>GET /health</code> ni <code>@Public()</code> bilan oching.
+--- starter
+import { CanActivate, Controller, Get, Injectable, Module, SetMetadata, UnauthorizedException } from '@nestjs/common'
+import { APP_GUARD, NestFactory, Reflector } from '@nestjs/core'
+
+const IS_PUBLIC = 'isPublic'
+const Public = () => SetMetadata(IS_PUBLIC, true)
+
+@Injectable()
+class TokenService {
+  verify(token?: string) { if (token !== 'good') throw new UnauthorizedException(); return { id: 'u1' } }
+}
+
+@Injectable()
+class JwtAuthGuard implements CanActivate {
+  constructor(private readonly tokens: TokenService, private readonly reflector: Reflector) {}
+
+  canActivate(ctx) {
+    // TODO: @Public() bo‘lsa — true
+    const req = ctx.switchToHttp().getRequest()
+    req.user = this.tokens.verify(req.headers.authorization?.replace('Bearer ', ''))
+    return true
+  }
+}
+
+@Controller()
+class HealthController {
+  @Get('health') check() { return { ok: true } }
+  @Get('tasks') tasks() { return ['Deploy'] }
+}
+
+@Module({ controllers: [HealthController], providers: [TokenService] })
+class AppModule {}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule)
+  app.useGlobalGuards(new JwtAuthGuard())
+  return app
+}
+console.log(await call(await bootstrap(), 'GET /tasks', { headers: { authorization: 'Bearer good' } }))
+--- solution
+import { CanActivate, Controller, Get, Injectable, Module, SetMetadata, UnauthorizedException } from '@nestjs/common'
+import { APP_GUARD, NestFactory, Reflector } from '@nestjs/core'
+
+const IS_PUBLIC = 'isPublic'
+const Public = () => SetMetadata(IS_PUBLIC, true)
+
+@Injectable()
+class TokenService {
+  verify(token?: string) { if (token !== 'good') throw new UnauthorizedException(); return { id: 'u1' } }
+}
+
+@Injectable()
+class JwtAuthGuard implements CanActivate {
+  constructor(private readonly tokens: TokenService, private readonly reflector: Reflector) {}
+
+  canActivate(ctx) {
+    if (this.reflector.getAllAndOverride(IS_PUBLIC, [ctx.getHandler(), ctx.getClass()])) return true
+    const req = ctx.switchToHttp().getRequest()
+    req.user = this.tokens.verify(req.headers.authorization?.replace('Bearer ', ''))
+    return true
+  }
+}
+
+@Controller()
+class HealthController {
+  @Public()
+  @Get('health') check() { return { ok: true } }
+  @Get('tasks') tasks() { return ['Deploy'] }
+}
+
+@Module({ controllers: [HealthController], providers: [TokenService, { provide: APP_GUARD, useClass: JwtAuthGuard }] })
+class AppModule {}
+
+async function bootstrap() {
+  return NestFactory.create(AppModule)
+}
+console.log(await call(await bootstrap(), 'GET /tasks', { headers: { authorization: 'Bearer good' } }))
+--- tests
+const go = async (line, t) => call(await bootstrap(), line, { headers: t ? { authorization: 'Bearer ' + t } : {} })
+test('to‘g‘ri token — 200', async () => { const r = await go('GET /tasks', 'good'); expect(r.status).toBe(200); expect(r.body).toEqual(['Deploy']) })
+test('tokensiz va noto‘g‘ri token — 401', async () => { expect((await go('GET /tasks')).status).toBe(401); expect((await go('GET /tasks', 'yomon')).status).toBe(401) })
+test('GET /health tokensiz ochiq', async () => expect((await go('GET /health')).status).toBe(200))
+
+=== t2:6.9
+mode: code
+lang: ts
+--- note
+<code>TimeoutInterceptor</code>: standart chegara <code>DEFAULT_MS</code>, <code>@Timeout(ms)</code> bilan endpoint uchun o‘zgaradi. Vaqt tugasa — <code>RequestTimeoutException</code> (408), boshqa xatolar o‘zgarmay o‘tsin. Tez tekshirish uchun bu yerda soniyalar o‘rnida millisekundlar.
+--- starter
+import { CallHandler, Controller, ExecutionContext, Get, Injectable, Module, NestInterceptor, NotFoundException, RequestTimeoutException } from '@nestjs/common'
+import { APP_INTERCEPTOR, NestFactory, Reflector } from '@nestjs/core'
+import { catchError, throwError, timeout, TimeoutError } from 'rxjs'
+
+const DEFAULT_MS = 50   // haqiqiy loyihada 5_000
+const Timeout = Reflector.createDecorator<number>()
+
+@Injectable()
+class TimeoutInterceptor implements NestInterceptor {
+  constructor(private readonly reflector: Reflector) {}
+
+  intercept(ctx: ExecutionContext, next: CallHandler) {
+    return next.handle()   // TODO
+  }
+}
+
+@Controller()
+class DemoController {
+  @Get('fast') async fast() { return 'tez' }
+  @Get('slow') async slow() { await sleep(150); return 'sekin' }
+  @Timeout(400)
+  @Get('export') async export() { await sleep(150); return 'eksport' }
+  @Get('missing') async missing() { throw new NotFoundException('Topilmadi') }
+}
+
+@Module({ controllers: [DemoController], providers: [{ provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor }] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+for (const p of ['fast', 'slow', 'export', 'missing']) console.log(p, (await call(app, 'GET /' + p)).status)
+--- solution
+import { CallHandler, Controller, ExecutionContext, Get, Injectable, Module, NestInterceptor, NotFoundException, RequestTimeoutException } from '@nestjs/common'
+import { APP_INTERCEPTOR, NestFactory, Reflector } from '@nestjs/core'
+import { catchError, throwError, timeout, TimeoutError } from 'rxjs'
+
+const DEFAULT_MS = 50   // haqiqiy loyihada 5_000
+const Timeout = Reflector.createDecorator<number>()
+
+@Injectable()
+class TimeoutInterceptor implements NestInterceptor {
+  constructor(private readonly reflector: Reflector) {}
+
+  intercept(ctx: ExecutionContext, next: CallHandler) {
+    const ms = this.reflector.getAllAndOverride(Timeout, [ctx.getHandler(), ctx.getClass()]) ?? DEFAULT_MS
+    return next.handle().pipe(
+      timeout(ms),
+      catchError(err => throwError(() => (err instanceof TimeoutError ? new RequestTimeoutException() : err))),
+    )
+  }
+}
+
+@Controller()
+class DemoController {
+  @Get('fast') async fast() { return 'tez' }
+  @Get('slow') async slow() { await sleep(150); return 'sekin' }
+  @Timeout(400)
+  @Get('export') async export() { await sleep(150); return 'eksport' }
+  @Get('missing') async missing() { throw new NotFoundException('Topilmadi') }
+}
+
+@Module({ controllers: [DemoController], providers: [{ provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor }] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+for (const p of ['fast', 'slow', 'export', 'missing']) console.log(p, (await call(app, 'GET /' + p)).status)
+--- tests
+const { NestFactory: NF } = __mod('@nestjs/core'), go = async p => call(await NF.create(AppModule), 'GET /' + p)
+test('tez handler — 200', async () => expect((await go('fast')).body).toBe('tez'))
+test('chegaradan oshdi — 408', async () => expect((await go('slow')).status).toBe(408))
+test('@Timeout bilan uzaytirilgan endpoint — 200', async () => expect((await go('export')).status).toBe(200))
+test('boshqa xatolar o‘zgarmaydi — 404', async () => { const r = await go('missing'); expect(r.status).toBe(404); expect(r.body.message).toBe('Topilmadi') })
+
+=== t2:6.10
+mode: quiz
+--- intro
+`CreateTaskSchema = z.strictObject({ title: z.string().trim().min(1), priority: z.coerce.number().int().min(1).max(3).default(2) })`, global `StandardSchemaValidationPipe` yoqilgan. Handler nima oladi yoki mijoz qanday javob ko‘radi?
+--- pick
+`{ "title": " Hisobot " }`
++ O‘tadi: `{ title: 'Hisobot', priority: 2 }` :: `trim` va `default` natijada qo‘llanadi. Handler tozalangan qiymatni oladi.
+- `400`: `priority` yo‘q :: `default(2)` bor: berilmasa, 2 bo‘ladi.
+- O‘tadi: `{ title: ' Hisobot ' }` :: Pipe asl tanani emas, sxema natijasini uzatadi.
+--- pick
+`{ "title": "A", "priority": "3" }`
++ O‘tadi, `priority` — son `3` :: `z.coerce.number()` satrni songa aylantiradi.
+- `400`: satr kutilmagan :: `z.number()` bo‘lganida shunday bo‘lardi, bu yerda `coerce` bor.
+- O‘tadi, `priority` — satr `"3"` :: Aylantirilgan qiymat uzatiladi.
+--- pick
+`{ "title": "A", "role": "admin" }`
++ `400`: `Unrecognized key: "role"` :: `strictObject` noma’lum maydonni rad etadi: mass assignment’dan himoya.
+- O‘tadi, `role` jim tashlanadi :: Oddiy `z.object` shunday qiladi, `strictObject` esa yo‘q.
+- O‘tadi, `role` bilan birga :: Bu — eng xavflisi, faqat `z.looseObject` da bo‘ladi.
+--- pick
+`{ "title": "", "priority": 7 }`
++ `400`, ikkala xato ham birga :: Zod hamma muammoni yig‘ib qaytaradi, mijoz ikkalasini bir martada tuzatadi.
+- `400`, faqat birinchi xato :: Zod birinchi xatoda to‘xtamaydi.
+- `422` :: Kodni pipe belgilaydi. Standart holatda u `BadRequestException`, ya’ni `400`.
+
+=== t2:7.11
+mode: code
+lang: ts
+--- note
+<code>POST projects/:projectId/tasks</code> ni hujjatlang: tag <code>tasks</code>, qisqa tavsif, Bearer, body sxemasi, <code>201</code> (<code>Location</code> header’i bilan) va <code>400</code>, <code>401</code>, <code>403</code>, <code>404</code>. Ishga tushirsangiz, tayyor OpenAPI bo‘lagi chiqadi.
+--- starter
+import { Body, Controller, Module, Param, Post } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse, DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { z } from 'zod'
+
+const CreateTaskSchema = z.strictObject({ title: z.string().min(1).max(200), priority: z.number().int().min(1).max(3).default(2) })
+
+@Controller('projects/:projectId/tasks')
+class ProjectTasksController {
+  @Post()
+  create(@Param('projectId') projectId: string, @Body() dto) { return dto }
+}
+
+@Module({ controllers: [ProjectTasksController] })
+class AppModule {}
+
+const doc = async () => SwaggerModule.createDocument(await NestFactory.create(AppModule), new DocumentBuilder().setTitle('TaskFlow').addBearerAuth().build())
+console.log(JSON.stringify((await doc()).paths, null, 2))
+--- solution
+import { Body, Controller, Module, Param, Post } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse, DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { z } from 'zod'
+
+const CreateTaskSchema = z.strictObject({ title: z.string().min(1).max(200), priority: z.number().int().min(1).max(3).default(2) })
+
+@ApiTags('tasks')
+@ApiBearerAuth()
+@Controller('projects/:projectId/tasks')
+class ProjectTasksController {
+  @Post()
+  @ApiOperation({ summary: 'Loyihada vazifa yaratish' })
+  @ApiParam({ name: 'projectId', example: 'p_8f2k' })
+  @ApiCreatedResponse({ description: 'Yaratildi', headers: { Location: { description: 'Yangi vazifa manzili', schema: { type: 'string' } } } })
+  @ApiBadRequestResponse({ description: 'Validatsiya xatosi (problem+json)' })
+  @ApiUnauthorizedResponse()
+  @ApiForbiddenResponse()
+  @ApiNotFoundResponse({ description: 'Loyiha topilmadi' })
+  create(@Param('projectId') projectId: string, @Body({ schema: CreateTaskSchema }) dto) { return dto }
+}
+
+@Module({ controllers: [ProjectTasksController] })
+class AppModule {}
+
+const doc = async () => SwaggerModule.createDocument(await NestFactory.create(AppModule), new DocumentBuilder().setTitle('TaskFlow').addBearerAuth().build())
+console.log(JSON.stringify((await doc()).paths, null, 2))
+--- tests
+const op = async () => (await doc()).paths['/projects/{projectId}/tasks'].post
+test('tag, tavsif va Bearer', async () => { const o = await op(); expect(o.tags).toEqual(['tasks']); expect((o.summary || '').length).toBeGreaterThan(5); expect(o.security).toEqual([{ bearer: [] }]) })
+test('body sxemasi Zod’dan olingan', async () => { const s = (await op()).requestBody?.content['application/json'].schema; if (!s) throw new Error('@Body({ schema: CreateTaskSchema })'); expect(Object.keys(s.properties)).toEqual(['title', 'priority']); expect(s.required).toEqual(['title']) })
+test('201 va Location header’i', async () => { const r = (await op()).responses[201]; expect(!!r?.headers?.Location).toBe(true) })
+test('400, 401, 403, 404 javoblari', async () => { const k = Object.keys((await op()).responses); for (const c of ['400', '401', '403', '404']) expect(k).toContain(c) })
+test('projectId parametri', async () => expect((await op()).parameters[0]).toMatchObject({ name: 'projectId', in: 'path', required: true }))
+
+=== t2:8.11
+mode: code
+lang: ts
+--- note
+<code>AuthModule</code> ni yig‘ing: <code>JwtModule.registerAsync</code> (sir — <code>ConfigService</code> dagi <code>JWT_SECRET</code>), global <code>JwtAuthGuard</code> (<code>APP_GUARD</code>). Keyin qaysi endpoint’larga <code>@Public()</code> kerakligini o‘ylang: ularda access token hali yo‘q yoki eskirgan bo‘ladi.
+--- prelude
+process.env.JWT_SECRET = 'x'.repeat(32)
+--- starter
+import { Body, Controller, createParamDecorator, Get, Injectable, Module, Post, SetMetadata, UnauthorizedException } from '@nestjs/common'
+import { APP_GUARD, NestFactory, Reflector } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { JwtModule, JwtService } from '@nestjs/jwt'
+
+const Public = () => SetMetadata('isPublic', true)
+const CurrentUser = createParamDecorator((_, ctx) => ctx.switchToHttp().getRequest().user)
+
+@Injectable()
+class JwtAuthGuard {
+  constructor(private readonly jwt: JwtService, private readonly reflector: Reflector) {}
+  async canActivate(ctx) {
+    if (this.reflector.getAllAndOverride('isPublic', [ctx.getHandler(), ctx.getClass()])) return true
+    const req = ctx.switchToHttp().getRequest()
+    try { req.user = await this.jwt.verifyAsync(req.headers.authorization?.split(' ')[1]) } catch { throw new UnauthorizedException() }
+    return true
+  }
+}
+
+@Controller('auth')
+class AuthController {
+  constructor(private readonly jwt: JwtService) {}
+
+  @Post('login') async login(@Body() b) { return { access: await this.jwt.signAsync({ sub: b.email }) } }
+  @Post('refresh') async refresh() { return { access: await this.jwt.signAsync({ sub: 'cookie-dan' }) } }
+  @Post('logout') logout(@CurrentUser() u) { return { bye: u.sub } }
+  @Get('me') me(@CurrentUser() u) { return { email: u.sub } }
+}
+
+@Module({
+  controllers: [AuthController],
+})
+class AuthModule {}
+
+@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), AuthModule] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(await call(app, 'POST /auth/login', { body: { email: 'ali@x.uz' } }))
+--- solution
+import { Body, Controller, createParamDecorator, Get, Injectable, Module, Post, SetMetadata, UnauthorizedException } from '@nestjs/common'
+import { APP_GUARD, NestFactory, Reflector } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { JwtModule, JwtService } from '@nestjs/jwt'
+
+const Public = () => SetMetadata('isPublic', true)
+const CurrentUser = createParamDecorator((_, ctx) => ctx.switchToHttp().getRequest().user)
+
+@Injectable()
+class JwtAuthGuard {
+  constructor(private readonly jwt: JwtService, private readonly reflector: Reflector) {}
+  async canActivate(ctx) {
+    if (this.reflector.getAllAndOverride('isPublic', [ctx.getHandler(), ctx.getClass()])) return true
+    const req = ctx.switchToHttp().getRequest()
+    try { req.user = await this.jwt.verifyAsync(req.headers.authorization?.split(' ')[1]) } catch { throw new UnauthorizedException() }
+    return true
+  }
+}
+
+@Controller('auth')
+class AuthController {
+  constructor(private readonly jwt: JwtService) {}
+
+  @Public() @Post('login') async login(@Body() b) { return { access: await this.jwt.signAsync({ sub: b.email }) } }
+  @Public() @Post('refresh') async refresh() { return { access: await this.jwt.signAsync({ sub: 'cookie-dan' }) } }
+  @Post('logout') logout(@CurrentUser() u) { return { bye: u.sub } }
+  @Get('me') me(@CurrentUser() u) { return { email: u.sub } }
+}
+
+@Module({
+  imports: [JwtModule.registerAsync({ inject: [ConfigService], useFactory: (c: ConfigService) => ({ secret: c.getOrThrow('JWT_SECRET'), signOptions: { expiresIn: '15m' } }) })],
+  controllers: [AuthController],
+  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
+})
+class AuthModule {}
+
+@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), AuthModule] })
+class AppModule {}
+
+const app = await NestFactory.create(AppModule)
+console.log(await call(app, 'POST /auth/login', { body: { email: 'ali@x.uz' } }))
+--- tests
+const { NestFactory: NF } = __mod('@nestjs/core'), boot = () => NF.create(AppModule), h = t => ({ headers: { authorization: 'Bearer ' + t } })
+test('login ochiq va token beradi', async () => { const r = await call(await boot(), 'POST /auth/login', { body: { email: 'ali@x.uz' } }); expect(r.status).toBe(201); expect(r.body.access.split('.').length).toBe(3) })
+test('me: token bilan — 200, tokensiz — 401', async () => { const a = await boot(), t = (await call(a, 'POST /auth/login', { body: { email: 'ali@x.uz' } })).body.access; expect((await call(a, 'GET /auth/me', h(t))).body).toEqual({ email: 'ali@x.uz' }); expect((await call(a, 'GET /auth/me')).status).toBe(401) })
+test('refresh access token’siz ishlaydi (cookie bilan)', async () => expect((await call(await boot(), 'POST /auth/refresh')).status).toBe(201))
+test('logout esa himoyalangan', async () => expect((await call(await boot(), 'POST /auth/logout')).status).toBe(401))
+test('buzilgan token — 401', async () => { const a = await boot(), t = (await call(a, 'POST /auth/login', { body: { email: 'ali@x.uz' } })).body.access; expect((await call(a, 'GET /auth/me', h(t.slice(0, -2) + 'zz'))).status).toBe(401) })
+test('token umri 15 daqiqa', async () => { const t = (await call(await boot(), 'POST /auth/login', { body: { email: 'a' } })).body.access, p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); expect(p.exp - p.iat).toBe(900) })
+
+=== t2:9.9
+mode: code
+lang: ts
+--- note
+<code>@CheckPolicies([(ability) =&gt; ability.can('read', 'Report')])</code> dekoratori va <code>PoliciesGuard</code> ni yozing: hamma shart bajarilsa — ruxsat, dekorator bo‘lmasa — ruxsat. Aniq obyektga bog‘liq tekshiruv esa servisda qolsin: <code>update</code> da faqat ijrochining o‘zi o‘zgartira olsin (403).
+--- prelude
+// CASL’ga o‘xshash kichik model: ability.can(amal, tur yoki { __type, ... })
+class AbilityFactory {
+  createFor(user) {
+    const rules = { admin: () => true, member: (a, s) => (a === 'read' && s === 'Task') || (a === 'update' && s?.__type === 'Task' && s.assigneeId === user.id) }[user?.role] || (() => false)
+    return { can: (a, s) => rules(a, s), cannot: (a, s) => !rules(a, s) }
+  }
+}
+const subject = (type, obj) => ({ ...obj, __type: type })
+--- starter
+import { Controller, ForbiddenException, Get, Injectable, Module, Param, Patch, Req, UseGuards } from '@nestjs/common'
+import { NestFactory, Reflector } from '@nestjs/core'
+
+type PolicyHandler = (ability) => boolean
+const CheckPolicies = Reflector.createDecorator<PolicyHandler[]>()
+
+@Injectable()
+class PoliciesGuard {
+  constructor(private readonly reflector: Reflector, private readonly abilities: AbilityFactory) {}
+  canActivate(ctx) {
+    return true   // TODO
+  }
+}
+
+@Injectable()
+class TasksService {
+  constructor(private readonly abilities: AbilityFactory) {}
+  update(user, id: string) {
+    const task = { id, assigneeId: 'ali' }   // bazadan olindi
+    // TODO: shu vazifani o‘zgartira oladimi?
+    return { ...task, updated: true }
+  }
+}
+
+@Controller()
+@UseGuards(PoliciesGuard)
+class DemoController {
+  constructor(private readonly tasks: TasksService) {}
+
+  @CheckPolicies([a => a.can('read', 'Report')])
+  @Get('reports') reports() { return ['Oylik hisobot'] }
+  @Get('ping') ping() { return 'pong' }
+  @Patch('tasks/:id') update(@Req() req, @Param('id') id: string) { return this.tasks.update(req.user, id) }
+}
+
+@Module({ controllers: [DemoController], providers: [AbilityFactory, TasksService] })
+class AppModule {}
+
+async function bootstrap(user) {
+  const app = await NestFactory.create(AppModule)
+  app.use((req, res, next) => { req.user = user; next() })
+  return app
+}
+console.log('member → /reports:', (await call(await bootstrap({ id: 'vali', role: 'member' }), 'GET /reports')).status)
+--- solution
+import { Controller, ForbiddenException, Get, Injectable, Module, Param, Patch, Req, UseGuards } from '@nestjs/common'
+import { NestFactory, Reflector } from '@nestjs/core'
+
+type PolicyHandler = (ability) => boolean
+const CheckPolicies = Reflector.createDecorator<PolicyHandler[]>()
+
+@Injectable()
+class PoliciesGuard {
+  constructor(private readonly reflector: Reflector, private readonly abilities: AbilityFactory) {}
+  canActivate(ctx) {
+    const handlers = this.reflector.get(CheckPolicies, ctx.getHandler()) ?? []
+    const ability = this.abilities.createFor(ctx.switchToHttp().getRequest().user)
+    return handlers.every(h => h(ability))
+  }
+}
+
+@Injectable()
+class TasksService {
+  constructor(private readonly abilities: AbilityFactory) {}
+  update(user, id: string) {
+    const task = { id, assigneeId: 'ali' }   // bazadan olindi
+    if (this.abilities.createFor(user).cannot('update', subject('Task', task))) throw new ForbiddenException('Faqat ijrochi o‘zgartira oladi')
+    return { ...task, updated: true }
+  }
+}
+
+@Controller()
+@UseGuards(PoliciesGuard)
+class DemoController {
+  constructor(private readonly tasks: TasksService) {}
+
+  @CheckPolicies([a => a.can('read', 'Report')])
+  @Get('reports') reports() { return ['Oylik hisobot'] }
+  @Get('ping') ping() { return 'pong' }
+  @Patch('tasks/:id') update(@Req() req, @Param('id') id: string) { return this.tasks.update(req.user, id) }
+}
+
+@Module({ controllers: [DemoController], providers: [AbilityFactory, TasksService] })
+class AppModule {}
+
+async function bootstrap(user) {
+  const app = await NestFactory.create(AppModule)
+  app.use((req, res, next) => { req.user = user; next() })
+  return app
+}
+console.log('member → /reports:', (await call(await bootstrap({ id: 'vali', role: 'member' }), 'GET /reports')).status)
+--- tests
+const go = async (user, line) => (await call(await bootstrap(user), line)).status
+test('member hisobotni ocholmaydi — 403', async () => expect(await go({ id: 'vali', role: 'member' }, 'GET /reports')).toBe(403))
+test('admin ochadi — 200', async () => expect(await go({ id: 'a', role: 'admin' }, 'GET /reports')).toBe(200))
+test('dekoratorsiz endpoint — ochiq', async () => expect(await go({ id: 'vali', role: 'member' }, 'GET /ping')).toBe(200))
+test('begona vazifa — servisda 403', async () => expect(await go({ id: 'vali', role: 'member' }, 'PATCH /tasks/t1')).toBe(403))
+test('o‘z vazifasi — 200', async () => expect(await go({ id: 'ali', role: 'member' }, 'PATCH /tasks/t1')).toBe(200))
+
+=== t2:12.10
+mode: code
+lang: ts
+--- note
+E2E testlar yashil, production’da esa boshqa yo‘l va boshqa kodlar: sozlamalar ikki joyda ikki xil yozilgan. Hammasini bitta <code>configureApp(app)</code> ga yig‘ing va uni <code>main.ts</code> da ham, testda ham chaqiring.
+--- starter
+import { Body, Controller, Module, Post, StandardSchemaValidationPipe } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { Test } from '@nestjs/testing'
+import { z } from 'zod'
+
+@Controller('tasks')
+class TasksController {
+  @Post() create(@Body({ schema: z.strictObject({ title: z.string().min(1) }) }) dto) { return { id: 't1', title: dto.title.trim() } }
+}
+@Module({ controllers: [TasksController] })
+class AppModule {}
+
+function configureApp(app) {
+  // TODO: prefiks va global pipe
+}
+
+// main.ts
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule)
+  app.setGlobalPrefix('api')
+  return app
+}
+
+// test/app.e2e.ts
+async function createTestApp() {
+  const app = (await Test.createTestingModule({ imports: [AppModule] }).compile()).createNestApplication()
+  app.useGlobalPipes(new StandardSchemaValidationPipe())
+  return app
+}
+
+console.log('test:      ', (await call(await createTestApp(), 'POST /tasks', { body: {} })).status)
+console.log('production:', (await call(await bootstrap(), 'POST /api/tasks', { body: {} })).status)
+--- solution
+import { Body, Controller, Module, Post, StandardSchemaValidationPipe } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { Test } from '@nestjs/testing'
+import { z } from 'zod'
+
+@Controller('tasks')
+class TasksController {
+  @Post() create(@Body({ schema: z.strictObject({ title: z.string().min(1) }) }) dto) { return { id: 't1', title: dto.title.trim() } }
+}
+@Module({ controllers: [TasksController] })
+class AppModule {}
+
+function configureApp(app) {
+  app.setGlobalPrefix('api')
+  app.useGlobalPipes(new StandardSchemaValidationPipe())
+  return app
+}
+
+// main.ts
+async function bootstrap() {
+  return configureApp(await NestFactory.create(AppModule))
+}
+
+// test/app.e2e.ts
+async function createTestApp() {
+  return configureApp((await Test.createTestingModule({ imports: [AppModule] }).compile()).createNestApplication())
+}
+
+console.log('test:      ', (await call(await createTestApp(), 'POST /api/tasks', { body: {} })).status)
+console.log('production:', (await call(await bootstrap(), 'POST /api/tasks', { body: {} })).status)
+--- tests
+const both = async (line, body) => [(await call(await bootstrap(), line, { body })).status, (await call(await createTestApp(), line, { body })).status]
+test('noto‘g‘ri tana: production’da ham, testda ham 400', async () => expect(await both('POST /api/tasks', {})).toEqual([400, 400]))
+test('to‘g‘ri tana: ikkalasida ham 201', async () => expect(await both('POST /api/tasks', { title: 'Deploy' })).toEqual([201, 201]))
+test('prefikssiz yo‘l ikkalasida ham yo‘q', async () => expect(await both('POST /tasks', { title: 'Deploy' })).toEqual([404, 404]))
+test('configureApp o‘zi yetarli', async () => { const app = await __mod('@nestjs/core').NestFactory.create(AppModule); configureApp(app); expect((await call(app, 'POST /api/tasks', { body: {} })).status).toBe(400) })
+
+=== t2:1.2
+mode: quiz
+--- intro
+Ikki qator bir xil: `setTimeout(…, 0)` va `setImmediate(…)`. Farqi — qayerdan chaqirilgani.
+--- pick
+Fayl o‘qib bo‘lingach (`readFile` callback’i ichida) qaysi biri birinchi chiqadi?
+```js
+readFile(import.meta.filename, () => {
+  setTimeout(() => console.log('timeout'), 0)
+  setImmediate(() => console.log('immediate'))
+})
+```
++ Doim `immediate`, keyin `timeout` :: Callback poll fazasida ishlaydi, undan keyin check fazasi (`setImmediate`) keladi. Timers esa — keyingi aylanishda.
+- Doim `timeout`, keyin `immediate` :: Timers fazasi aylananing boshida. Unga yetish uchun avval check fazasidan o‘tiladi.
+- Har safar har xil :: Bunday noaniqlik faqat asosiy modulda bo‘ladi.
+--- pick
+Xuddi shu ikki qator asosiy modulda, I/O’siz bo‘lsa-chi?
++ Tartib kafolatlanmagan :: Aylana boshlanguncha 1 ms o‘tib ulgursa — `timeout`, ulgurmasa — `immediate` birinchi.
+- Doim `timeout` :: `0` aslida kamida 1 ms. Aylana undan tezroq boshlanishi mumkin.
+- Doim `immediate` :: Kompyuter band bo‘lsa, 1 ms o‘tib ketadi va timer tayyor bo‘ladi.
+--- pick
+`process.nextTick` shu callback ichida qayerda turardi?
++ Ikkalasidan ham oldin :: U fazalar orasida emas, joriy callback tugashi bilan ishlaydi.
+- Ikkalasidan keyin :: Aksincha: u eng ustuvor navbat.
+- `setImmediate` bilan bir vaqtda :: `nextTick` — alohida navbat, check fazasiga aloqasi yo‘q.
+
+=== t2:1.3
+mode: quiz
+--- intro
+`/api/report` 50 000 vazifadan sinxron siklda hisobot tuzadi (~400 ms). Shu paytda boshqa foydalanuvchilarning oddiy `GET /api/tasks/1` so‘rovlari ham 400 ms kutadi.
+--- pick
+Nega?
++ JS bitta oqimda ishlaydi: sikl tugamaguncha event loop boshqa callback’ni olmaydi :: So‘rov kelgan, lekin uni o‘qiydigan hech kim yo‘q.
+- Baza band :: Sikl — hisob-kitob, u protsessorni band qiladi, bazani emas.
+- Node bir vaqtda faqat bitta ulanishni qabul qiladi :: Minglab ulanishni ushlay oladi. Faqat ularning JS qismi navbat bilan ishlaydi.
+--- many
+Qaysi yechimlar haqiqatan yordam beradi?
++ Hisobotni navbatga chiqarib, `202 Accepted` qaytarish :: Ish boshqa jarayonda bajariladi, natija keyin olinadi.
++ `worker_threads` da hisoblash :: Alohida oqim: asosiy event loop bo‘sh qoladi.
++ Ishni bo‘laklab, orasida `setImmediate` bilan navbatni bo‘shatish :: Har bo‘lak orasida boshqa so‘rovlar o‘tib oladi.
++ Yig‘indini bazada hisoblash (`GROUP BY`) :: 50 000 qator JS’ga umuman kelmaydi.
+- Funksiyani `async` qilish :: Ichida `await` bo‘lmasa, sikl baribir uzluksiz ishlaydi.
+- `Promise.all` ishlatish :: U ham shu oqimda: hisob-kitob parallel bo‘lib qolmaydi.
+
+=== t2:1.4
+mode: quiz
+opts: Thread pool (4 ta oqim) | Operatsion tizimning tarmoq hodisalari | Event loop fazasi
+--- intro
+Har amal qayerda bajariladi?
+--- pick
+`fetch` bilan HTTP so‘rov.
+= Operatsion tizimning tarmoq hodisalari :: epoll, kqueue yoki IOCP. Oqim band bo‘lmaydi. Faqat domen nomini aniqlash (`dns.lookup`) pool’ga tushadi.
+~ Thread pool (4 ta oqim) :: Tarmoq so‘rovlari pool’ni band qilmaydi, shuning uchun minglab ulanish bo‘lishi mumkin.
+--- pick
+`fs.promises.readFile`
+= Thread pool (4 ta oqim) :: Fayl tizimi uchun hamma platformada ishlaydigan asinxron usul yo‘q.
+~ Operatsion tizimning tarmoq hodisalari :: Bu — tarmoq uchun. Fayllar pool’da o‘qiladi.
+--- pick
+`crypto.scrypt`
+= Thread pool (4 ta oqim) :: Og‘ir hisob-kitob asosiy oqimdan chetga chiqariladi.
+--- pick
+`dns.lookup`
+= Thread pool (4 ta oqim) :: Ichkarida bloklaydigan `getaddrinfo` chaqiriladi.
+~ Operatsion tizimning tarmoq hodisalari :: `dns.resolve` shunday ishlaydi, `lookup` esa yo‘q.
+--- pick
+`setTimeout`
+= Event loop fazasi :: Timers fazasi vaqti kelganlarni chaqiradi, alohida oqim yo‘q.
+--- pick
+TCP serverga kelgan yangi ulanish.
+= Operatsion tizimning tarmoq hodisalari :: Poll fazasida xabar keladi.
+
+=== t2:1.7
+mode: code
+lang: js
+--- note
+<code>forEach</code> asinxron funksiyani kutmaydi: “tayyor” erta chiqadi, <code>'bad'</code> dagi xato esa ushlanmay qoladi (Node’da jarayon yiqiladi). <code>saveAll</code> hamma saqlash tugashini kutsin va xatoni chaqiruvchiga yetkazsin.
+--- prelude
+const saved = []
+async function saveTask(id) { await sleep(10); if (id === 'bad') throw new Error('Saqlanmadi: bad'); saved.push(id) }
+--- starter
+async function saveAll(ids) {
+  ids.forEach(async id => { await saveTask(id) })
+}
+
+await saveAll(['t1', 't2'])
+console.log('tayyor, saqlangani:', saved)
+--- solution
+async function saveAll(ids) {
+  await Promise.all(ids.map(id => saveTask(id)))
+}
+
+await saveAll(['t1', 't2'])
+console.log('tayyor, saqlangani:', saved)
+--- tests
+beforeEach(() => { saved.length = 0 })
+test('saveAll tugaganda hammasi saqlangan', async () => { await saveAll(['a', 'b', 'c']); expect([...saved].sort()).toEqual(['a', 'b', 'c']) })
+test('xato chaqiruvchiga yetib boradi', async () => { let m = ''; try { await saveAll(['a', 'bad']) } catch (e) { m = e.message } expect(m).toContain('bad') })
+test('ushlanmagan rad etish qolmaydi', async () => { let n = 0; const f = e => { n++; e.preventDefault() }; window.addEventListener('unhandledrejection', f); try { await saveAll(['bad', 'x']) } catch {} await sleep(60); window.removeEventListener('unhandledrejection', f); expect(n).toBe(0) })
+
+=== t2:1.8
+mode: quiz
+--- intro
+CommonJS fayl ESM’ga o‘tadi. Har qatorning yangi ko‘rinishini yozing.
+--- fill
+`const { join } = require('path')` :: import …
+= import { join } from 'node:path'
+- /require/ :: ESM’da `require` yo‘q.
+* /^import\s*\{\s*join\s*\}\s*from\s*['"](node:)?path['"];?$/ :: Shakli: `import { nom } from 'modul'`.
+* /node:path/ :: Core modullar `node:` prefiksi bilan yoziladi: npm paketidan farqi darhol ko‘rinadi.
+--- fill
+`const { loadUsers } = require('./users')` :: import …
+= import { loadUsers } from './users.js'
+* /^import\s*\{\s*loadUsers\s*\}\s*from\s*['"]\.\/users/ :: Shakli: `import { loadUsers } from './…'`.
+* /\.\/users\.(js|mjs)['"]/ :: ESM’da nisbiy import’da kengaytma majburiy.
+--- fill
+`join(__dirname, 'templates', 'mail.html')` :: join(…, 'templates', 'mail.html')
+= join(import.meta.dirname, 'templates', 'mail.html')
+- /__dirname/ :: ESM’da `__dirname` yo‘q.
+* /import\.meta\.(dirname|url)/ :: Joriy papka `import.meta` ichida.
+--- fill
+`module.exports = { sendWelcome }` :: export …
+= export { sendWelcome }
+- /module|exports\b/ :: Bu — CommonJS yozuvi.
+* /^export\s*(\{\s*sendWelcome\s*\}|(async\s+)?function\s+sendWelcome|const\s+sendWelcome)/ :: Nomli eksport kerak: `export { … }`.
+--- pick
+Node bu `.js` faylni ESM deb bilishi uchun nima qilinadi?
++ `package.json` ga `"type": "module"` qo‘yiladi :: Yoki faylning o‘zi `.mjs` deb nomlanadi.
+- Hech narsa: Node doim ESM kutadi :: `type` bo‘lmasa, `.js` avval CommonJS deb qaraladi.
+- `node --esm` bilan ishga tushiriladi :: Bunday flag yo‘q.
+
+=== t2:1.9
+mode: quiz
+--- intro
+Kubernetes pod’ga `SIGTERM` yubordi va 30 soniya kutadi. Sizda HTTP server, BullMQ worker’i va Postgres pool’i bor.
+--- order
+To‘xtash qadamlarini tartiblang.
+1. Readiness’ni “tayyor emas” ga o‘tkazish :: Load balancer yangi so‘rov yubormaydi.
+2. `server.close()`: yangi ulanish olinmaydi, joriylari tugaydi
+3. Worker’ni yopish: joriy vazifa tugaydi, yangisi olinmaydi
+4. Baza pool’ini yopish :: Oxirgi yozuvlar tugagandan keyin.
+5. Loglarni yozib bo‘lib, `process.exit(0)`
+--- pick
+Avval baza pool’i yopilsa nima bo‘ladi?
++ Hali tugamagan so‘rovlar va vazifalar xato bilan yiqiladi :: Shuning uchun resurslar ishlatilish tartibiga teskari yopiladi.
+- Hech narsa: Postgres o‘zi kutadi :: Ulanish uzilgach, ilova bazaga yoza olmaydi.
+- Pod darhol o‘ladi :: Pod ishlab turadi, lekin javoblar 500 bo‘ladi.
+--- pick
+Hammasiga umumiy cheklov nega 30 emas, masalan, 25 soniya?
++ 30 da `SIGKILL` keladi: undan oldin o‘zingiz tartibli chiqishingiz kerak :: Osilib qolgan so‘rov bo‘lsa ham loglar yozilib ulguradi.
+- 25 soniya — Node’ning standart qiymati :: Node’da bunday standart yo‘q, uni siz yozasiz.
+- Kubernetes 25 dan katta sonni qabul qilmaydi :: `terminationGracePeriodSeconds` ni o‘zgartirsa bo‘ladi.
+
+=== t2:1.11
+mode: quiz
+--- intro
+Login parolni `crypto.scrypt` bilan tekshiradi (~80 ms). 100 ta parallel login’da javob 2 soniyagacha cho‘zildi, CPU esa atigi 40% band.
+--- pick
+2 soniya qayerdan chiqdi?
++ Pool’da 4 ta oqim bor: 100 / 4 × 80 ms = 2 s :: Qolgan 96 tasi navbatda turadi. CPU band emas, chunki bir vaqtda faqat 4 ta hisob ketyapti.
+- Event loop bloklangan :: `scrypt` ning asinxron shakli asosiy oqimni band qilmaydi.
+- Baza sekin :: 80 ms — hisoblash vaqti, bazaga aloqasi yo‘q.
+--- pick
+Login paytida fayl yuklash ham sekinlashdi. Nega?
++ Fayl amallari va `dns.lookup` ham shu 4 ta oqimdan foydalanadi :: Hammasi bitta navbatda.
+- Disk bandligi oshgan :: `scrypt` diskka tegmaydi.
+- Nginx navbat qilib qo‘ygan :: Navbat Node ichida.
+--- many
+Nima yordam beradi?
++ `UV_THREADPOOL_SIZE` ni yadrolar soniga yaqin oshirish :: Jarayon boshlanishidan oldin beriladi.
++ Servisni bir nechta nusxada yurgizish :: Har nusxaning o‘z pool’i bor.
++ Login’ga rate limit qo‘yish :: Yuklamani ham, parol terishni ham kamaytiradi.
+- `scrypt` ni `scryptSync` ga almashtirish :: Endi har login butun serverni 80 ms to‘xtatadi.
+- Parolni SHA-256 bilan xeshlash :: Tez bo‘ladi, lekin o‘g‘irlangan bazadagi parollar soniyalarda topiladi.
+
+=== t2:2.3
+mode: quiz
+--- intro
+Foydalanuvchi 2 GB lik eksportni yuklab olyapti. Kod: `const data = await readFile(path); res.send(data)`.
+--- many
+Qaysi muammolar bor?
++ Butun fayl xotiraga tushadi: bir nechta odamda jarayon yiqiladi :: 5 kishi — 10 GB RAM.
++ Mijoz sekin bo‘lsa ham hamma ma’lumot xotirada kutib turadi (backpressure yo‘q) :: Oqim bo‘lsa, o‘qish mijoz tezligiga moslashadi.
++ Mijoz ulanishni uzsa ham ish davom etadi :: Bekor qilish signali yo‘q.
+- `readFile` event loop’ni bloklaydi :: `readFile` asinxron: thread pool’da o‘qiydi. Muammo — xotira.
+--- fill
+Uni bitta qatorda oqim bilan yozing: faylni `res` ga ulang, mijoz ketsa to‘xtasin. :: await pipeline(…, res, { signal: req.signal })
+= await pipeline(createReadStream(path), res, { signal: req.signal })
+- /readFile/ :: `readFile` hammasini birdan o‘qiydi.
+* /pipeline\(/ :: `pipe()` xatoda oqimlarni yopmaydi. `node:stream/promises` dagi `pipeline` esa yopadi.
+* /createReadStream\(\s*path\s*\)/ :: Manba — fayldan o‘qiydigan oqim.
+* /,\s*res\b/ :: Ma’lumot qayerga borishini ham yozing.
+* /signal/ :: Mijoz uzilganda to‘xtashi uchun `{ signal: req.signal }`.
+! Endi xotirada bir vaqtda faqat bir necha o‘n kilobayt turadi.
+
+=== t2:2.4
+mode: code
+lang: js
+--- note
+<code>'error'</code> tinglovchisi yo‘q: <code>emit</code> xatoni tashlaydi va keyingi qator ishlamaydi. Xato <code>logger.error</code> ga yozilsin, dastur davom etsin.
+--- prelude
+const errors = [], logger = { error: e => errors.push(e.message ?? String(e)) }
+--- starter
+import { EventEmitter } from 'node:events'
+
+function start() {
+  const bus = new EventEmitter()
+  // TODO
+  bus.emit('error', new Error('baza uzildi'))
+  return 'davom etdi'
+}
+
+console.log(start())
+--- solution
+import { EventEmitter } from 'node:events'
+
+function start() {
+  const bus = new EventEmitter()
+  bus.on('error', err => logger.error(err))
+  bus.emit('error', new Error('baza uzildi'))
+  return 'davom etdi'
+}
+
+console.log(start())
+--- tests
+test('dastur davom etadi', () => expect(start()).toBe('davom etdi'))
+test('xato yo‘qolmadi: logga yozilgan', () => { errors.length = 0; start(); expect(errors).toEqual(['baza uzildi']) })
+
+=== t2:2.9
+mode: quiz
+opts: `randomBytes(32)` | `createHash('sha256')` | `createHmac` + `timingSafeEqual` | Argon2id yoki `scrypt` | `randomUUID()`
+--- intro
+Har vazifaga to‘g‘ri API’ni tanlang.
+--- pick
+Parol tiklash havolasidagi token.
+= `randomBytes(32)` :: 256 bit tasodif, `base64url` ko‘rinishida. Bazada esa uning xeshi saqlanadi.
+~ `randomUUID()` :: 122 bit ham yetarli, lekin UUID — identifikator. Sir uchun ochiq-oydin tasodifiy baytlar olinadi.
+--- pick
+Yuklab olingan fayl buzilmaganini tekshirish.
+= `createHash('sha256')` :: Bir xil fayl — bir xil xesh.
+~ `createHmac` + `timingSafeEqual` :: HMAC uchun ikki tomonda umumiy sir kerak. Bu yerda faqat yaxlitlik tekshiriladi.
+--- pick
+Webhook imzosini tekshirish.
+= `createHmac` + `timingSafeEqual` :: Sir faqat ikki tomonda. Solishtirish vaqti ham hech narsani oshkor qilmaydi.
+~ `createHash('sha256')` :: Oddiy xeshni istalgan odam hisoblay oladi: u kim yuborganini isbotlamaydi.
+--- pick
+Foydalanuvchi parolini saqlash.
+= Argon2id yoki `scrypt` :: Ataylab sekin: o‘g‘irlangan bazani terib chiqish qimmatga tushadi.
+~ `createHash('sha256')` :: Juda tez: videokarta sekundiga milliardlab variantni tekshiradi.
+--- pick
+Yangi vazifaning ID’si.
+= `randomUUID()` :: Yoki baza o‘zi yaratadi (`uuidv7()`).
+
+=== t2:2.10
+mode: quiz
+--- intro
+Servis AWS ALB orqasida (idle timeout — 60 s). Ba’zan mijozlar `502 Bad Gateway` oladi, servis logida esa xato yo‘q.
+--- pick
+Ehtimoliy sabab?
++ Node bo‘sh ulanishni ALB’dan oldin yopadi, ALB esa shu paytda unga so‘rov yuboradi :: `keepAliveTimeout` standart 5 s, ALB’niki 60 s. So‘rov yopilgan ulanishga tushadi, ilova uni ko‘rmaydi ham.
+- Baza sekin javob beryapti :: Unda logda uzoq so‘rov va `504` bo‘lardi.
+- Ilova xato bilan yiqilyapti :: Unda servis logida iz qolardi.
+--- fill
+ALB’dan uzoqroq kutadigan qiymatni yozing. :: server.keepAliveTimeout = …
+= server.keepAliveTimeout = 65_000
+- /=\s*(?:[0-5]?\d|60|6[1-9])\s*;?$/ :: Birlik — millisekund.
+* /^server\.keepAliveTimeout\s*=/ :: Xususiyat nomi: `server.keepAliveTimeout`.
+* /=\s*(?:6[1-9]|[7-9]\d|1\d\d)[_]?\d{3}\b/ :: 60 000 ms dan biroz katta bo‘lsin.
+! `server.headersTimeout` ham undan kattaroq bo‘lishi kerak: masalan, `66_000`.
+
+=== t2:2.11
+mode: code
+lang: js
+--- note
+<code>emit</code> Promise’ni kutmaydi: mailer ishlamay qolsa, rad etish ushlanmaydi va jarayon yiqiladi. <code>register(bus)</code> ni shunday yozingki, xato <code>logger.error</code> ga tushsin.
+--- prelude
+const errors = [], sent = [], logger = { error: e => errors.push(e.message ?? String(e)) }
+const mailer = { down: false, async send(t) { await sleep(5); if (this.down) throw new Error('SMTP javob bermadi'); sent.push(t.id) } }
+--- starter
+import { EventEmitter } from 'node:events'
+
+function register(bus) {
+  bus.on('task.created', async task => { await mailer.send(task) })
+}
+
+const bus = new EventEmitter()
+register(bus)
+bus.emit('task.created', { id: 't1' })
+await sleep(20)
+console.log('yuborildi:', sent)
+--- solution
+import { EventEmitter } from 'node:events'
+
+function register(bus) {
+  bus.on('task.created', async task => {
+    try {
+      await mailer.send(task)
+    } catch (err) {
+      logger.error(err)   // yoki qayta urinish navbatiga qo‘yish
+    }
+  })
+}
+
+const bus = new EventEmitter()
+register(bus)
+bus.emit('task.created', { id: 't1' })
+await sleep(20)
+console.log('yuborildi:', sent)
+--- tests
+const fire = async down => { errors.length = 0; sent.length = 0; mailer.down = down; let n = 0; const f = e => { n++; e.preventDefault() }; window.addEventListener('unhandledrejection', f); const b = new (__mod('node:events').EventEmitter)(); register(b); b.emit('task.created', { id: 't9' }); await sleep(60); window.removeEventListener('unhandledrejection', f); mailer.down = false; return n }
+test('odatda xat ketadi', async () => { await fire(false); expect(sent).toEqual(['t9']) })
+test('mailer yiqilsa, ushlanmagan rad etish qolmaydi', async () => expect(await fire(true)).toBe(0))
+test('xato logga yoziladi', async () => { await fire(true); expect(errors).toEqual(['SMTP javob bermadi']) })
+
+=== t2:3.1
+mode: quiz
+opts: 201 | 202 | 204 | 400 | 401 | 404 | 412 | 422 | 429 | 504
+--- intro
+Har holatga status kod tanlang.
+--- pick
+Vazifa yaratildi.
+= 201 :: `Location` header’ida yangi vazifa manzili.
+~ 202 :: `202` — ish hali boshlanmagan yoki tugamagan.
+--- pick
+`title` bo‘sh.
+= 422 :: JSON to‘g‘ri, qiymat qoidaga mos emas.
+= 400 :: Bo‘ladi, agar butun API’da shunday kelishilgan bo‘lsa.
+--- pick
+Tana buzilgan JSON.
+= 400 :: Uni umuman o‘qib bo‘lmaydi.
+~ 422 :: `422` — o‘qildi, lekin mazmuni noto‘g‘ri.
+--- pick
+Token muddati o‘tgan.
+= 401 :: Mijoz tokenni yangilab, qayta uradi.
+--- pick
+Boshqa tashkilotning loyihasi so‘raldi.
+= 404 :: Uning borligini ham aytmaysiz.
+~ 401 :: Foydalanuvchi kim ekani ma’lum.
+--- pick
+`If-Match` dagi versiya eskirgan.
+= 412 :: Precondition Failed: mijoz qo‘ygan shart bajarilmadi.
+~ 422 :: Qiymatlar to‘g‘ri, faqat eski versiyaga qarab yozilgan.
+--- pick
+Eksport fonda boshlandi.
+= 202 :: Javobda holatni tekshirish manzili bo‘ladi.
+~ 201 :: Fayl hali yaratilmagan.
+--- pick
+Login urinishlari chegaradan oshdi.
+= 429 :: `Retry-After` bilan birga.
+--- pick
+Vazifa o‘chirildi.
+= 204 :: Tana yo‘q.
+--- pick
+Hamkor API 30 soniyada javob bermadi.
+= 504 :: Gateway Timeout: biz oraliqdamiz, orqadagi xizmat ulgurmadi.
+
+=== t2:3.2
+mode: quiz
+--- intro
+REST qoidalari bo‘yicha qayta yozing: metod va yo‘l.
+--- fill
+`GET /api/getAllTasks` :: GET /api/…
+= GET /api/tasks
+* /^GET\s+\/api\/tasks\/?$/i :: Yo‘lda fe’l bo‘lmaydi: amalni metod aytadi. Resurs — ko‘plikda, kichik harfda.
+--- fill
+`POST /api/tasks/42/delete` :: METOD /api/…
+= DELETE /api/tasks/42
+* /^DELETE\s/i :: O‘chirish uchun alohida metod bor.
+* /\/api\/tasks\/42\/?$/ :: Yo‘lda faqat resurs qoladi.
+--- fill
+`GET /api/user/5/tasks/done` :: GET /api/…
+= GET /api/tasks?assigneeId=5&status=done
+* /^GET\s+\/api\/(tasks\?|users\/5\/tasks\?)/i :: Filtr — yo‘lda emas, query’da: `/api/tasks?…` yoki `/api/users/5/tasks?…`.
+* /status=done/ :: “done” — holat bo‘yicha filtr.
+* /(users\/5\/tasks|=5(&|$))/ :: Foydalanuvchi 5 ham ko‘rsatilsin.
+--- fill
+`POST /api/updateTaskStatus` (vazifa 42) :: METOD /api/…
+= PATCH /api/tasks/42
+- /^PUT/i :: `PUT` butun resursni almashtiradi. Bitta maydon uchun boshqa metod bor.
+* /^PATCH\s/i :: Qisman yangilash — `PATCH`.
+* /\/api\/tasks\/42\/?$/ :: Status tanada ketadi: `{ "status": "done" }`.
+--- pick
+`GET /api/Tasks?page_size=1000` da nima o‘zgaradi?
++ Kichik harf, bitta uslubdagi nom va eng katta chegara: `/api/tasks?limit=100` :: Chegara bo‘lmasa, bitta so‘rov butun jadvalni tortib oladi.
+- Faqat `1000` ni `10000` ga oshirish :: Aksincha: chegara kerak.
+- Hech narsa, hammasi to‘g‘ri :: URL registrga sezgir: `/Tasks` va `/tasks` — ikki xil manzil.
+
+=== t2:3.9
+mode: quiz
+--- intro
+Mobil ilova versiyalari 6 oy yangilanmay ishlaydi. `Task.priority` ni `"low" | "medium" | "high"` dan `1 | 2 | 3` ga o‘tkazish kerak.
+--- pick
+Maydon turini shunchaki almashtirsangiz nima bo‘ladi?
++ Eski ilovalar satr kutadi va buziladi :: Ularni majburan yangilay olmaysiz.
+- Hech narsa: JSON turga qaramaydi :: JSON qaramaydi, lekin ilovadagi kod qaraydi: `priority === 'high'` endi doim `false`.
+- Faqat yangi ilovalar buziladi :: Yangi ilova yangi shaklni kutadi, eskisi esa yo‘q.
+--- order
+Eng arzon va xavfsiz yo‘lni tartiblang.
+1. Yangi maydon qo‘shish: `priorityLevel: 1 | 2 | 3`, eskisi ham to‘ldirib boriladi
+2. Hujjatda va `Deprecation` header’ida eski maydon eskirganini aytish
+3. Eski maydondan kim foydalanayotganini o‘lchash
+4. 6+ oydan keyin uni olib tashlash
+--- pick
+`/api/v2` qachon ma’qulroq?
++ O‘zgarish ko‘p va shakl butunlay boshqacha bo‘lsa :: Unda ikki versiya yonma-yon yashaydi, `v1` uchun `Sunset` sanasi e’lon qilinadi.
+- Har bir yangi maydon qo‘shilganda :: Maydon qo‘shish eski mijozlarni buzmaydi, versiya shart emas.
+- Hech qachon :: Katta o‘zgarishda ikki shaklni bitta endpoint’da ushlab turish qiyinlashadi.
+
+=== t2:3.10
+mode: quiz
+--- intro
+Mobil kanban ekraniga bir so‘rovda loyiha, ustunlar, vazifalar, ijrochilar va izohlar soni kerak. Jamoa — 3 kishi, hammasi TypeScript.
+--- pick
+Nimani tanlaysiz?
++ REST’da qolib, shu ekran uchun `GET /api/projects/p1/board` qo‘shish :: Bitta javobda hammasi keladi, HTTP keshi va mavjud vositalar ishlayveradi.
+- GraphQL’ga o‘tish :: Kesh, N+1, so‘rov murakkabligi, maydon darajasidagi ruxsatlar — bitta ekran uchun ko‘p yangi ish.
+- 5 ta alohida so‘rov yuborish :: Sekin tarmoqda ekran bo‘lak-bo‘lak chiziladi.
+--- many
+Qaysi holatda GraphQL’ni qayta ko‘rib chiqasiz?
++ Mijozlar turi ko‘paysa va har biriga boshqa maydonlar kerak bo‘lsa
++ Ommaviy API ochilsa, hamkorlar o‘zlari tanlab olishi kerak bo‘lsa
+- API sekinlashsa :: GraphQL so‘rovni tezlashtirmaydi. Avval indeks va N+1 tekshiriladi.
+- TypeScript tiplari kerak bo‘lsa :: Ularni OpenAPI yoki umumiy Zod sxemalari ham beradi.
+
+=== t2:3.11
+mode: quiz
+--- intro
+Har javob uchun `Cache-Control` qiymatini yozing.
+--- fill
+Login javobi: tanada token bor. :: …
+= no-store
+- /public/i :: Token umumiy keshga tushsa, uni boshqa odam oladi.
+* /no-store/i :: Hech qayerda saqlanmasin: buning uchun alohida direktiva bor.
+--- fill
+Foydalanuvchining vazifalar ro‘yxati. :: private, …
+= private, no-cache
+- /public|s-maxage/i :: Bu shaxsiy ro‘yxat: CDN uni boshqalarga berib yuboradi.
+* /private|no-store/i :: Umumiy kesh saqlamasligi kerak.
+* /no-cache|no-store|max-age=0/i :: Har safar serverdan tekshirilsin, aks holda eski ro‘yxat ko‘rinadi.
+--- fill
+Ommaviy narxlar API’si, soatda bir yangilanadi. :: public, …
+= public, max-age=300, stale-while-revalidate=3600
+- /private|no-store/i :: Bu hammaga bir xil: keshlansa, serverga yuk kamayadi.
+* /max-age=\d+/i :: Qancha saqlash mumkinligini soniyada yozing.
+* /(max-age|s-maxage)=([1-9]\d{1,3})(?!\d)/i :: Bir soatdan oshmasin: 60 dan 3600 gacha.
+--- pick
+`no-cache` va `no-store` farqi?
++ `no-cache` saqlaydi, lekin har safar serverdan so‘raydi; `no-store` umuman saqlamaydi :: `no-cache` + `ETag` — `304` bilan tez va doim yangi.
+- Ikkalasi bir xil :: Nomi o‘xshash, ma’nosi boshqa.
+- `no-cache` umuman saqlamaydi :: Bu — `no-store`. Nomi chalg‘itadi.
+
+=== t2:4.10
+mode: quiz
+--- intro
+Express 4 dan 5 ga. Har qatorning yangi ko‘rinishini yozing.
+--- fill
+`app.get('/files/*', serveFile)` :: app.get('…', serveFile)
+= app.get('/files/*path', serveFile)
+* /['"]\/files\/(\{\/?)?\*\w+\}?['"]/ :: Endi yulduzcha nomlanadi: `*nom`. Qiymati `req.params.nom` da massiv bo‘lib keladi.
+--- fill
+`app.get('/api/tasks/:id?', listOrGet)` :: app.get('…', listOrGet)
+= app.get('/api/tasks{/:id}', listOrGet)
+- /\?/ :: `?` endi ishlamaydi.
+* /\/api\/tasks\{\/:id\}/ :: Ixtiyoriy qism jingalak qavsga olinadi, oldidagi `/` bilan birga.
+--- fill
+`app.del('/api/tasks/:id', remove)` :: app.…
+= app.delete('/api/tasks/:id', remove)
+* /^app\.delete\(/ :: Qisqa nom olib tashlangan, to‘liq nomi qolgan.
+--- fill
+`res.json({ ok: true }, 201)` :: res.…
+= res.status(201).json({ ok: true })
+* /^res\.status\(\s*201\s*\)\.json\(/ :: Avval status, keyin tana.
+--- pick
+`async` handler ichida xato chiqsa nima o‘zgaradi?
++ Express 5 rad etilgan Promise’ni o‘zi error middleware’ga uzatadi :: Express 4 da so‘rov osilib qolardi, shuning uchun har joyda `try/catch` yozilardi.
+- Jarayon yiqiladi :: Bu Express 4 dagi muammoga yaqin. 5 da xato ushlanadi.
+- Hech narsa o‘zgarmaydi :: Aynan shu — o‘tishning eng foydali tomoni.
+
+=== t2:4.11
+mode: code
+lang: js
+--- note
+<code>app.js</code> import qilinishi bilan port ochiladi va bitta umumiy ro‘yxat ishlatiladi. Testlar bir-biriga xalaqit beradi. <code>createApp({ repo })</code> yozing: port ochmasin, ma’lumotni berilgan <code>repo</code> dan olsin.
+--- starter
+import express from 'express'
+
+const tasks = ['Deploy']   // hamma testga umumiy
+
+function createApp() {
+  const app = express()
+  app.use(express.json())
+  app.get('/tasks', (req, res) => res.json(tasks))
+  app.post('/tasks', (req, res) => { tasks.push(req.body.title); res.status(201).json(req.body) })
+  app.listen(3000)
+  return app
+}
+--- solution
+import express from 'express'
+
+// app.js — faqat yig‘adi
+function createApp({ repo }) {
+  const app = express()
+  app.use(express.json())
+  app.get('/tasks', (req, res) => res.json(repo.list()))
+  app.post('/tasks', (req, res) => { repo.add(req.body.title); res.status(201).json(req.body) })
+  return app
+}
+
+// server.js — faqat ishga tushiradi: createApp({ repo: pgRepo }).listen(process.env.PORT)
+--- tests
+import request from 'supertest'
+const fake = (...items) => ({ items, list() { return this.items }, add(t) { this.items.push(t) } })
+test('ma’lumot berilgan repo’dan keladi', async () => { const r = await request(createApp({ repo: fake('A', 'B') })).get('/tasks'); expect(r.body).toEqual(['A', 'B']) })
+test('ikki ilova bir-biriga ta’sir qilmaydi', async () => { const a = createApp({ repo: fake() }), b = createApp({ repo: fake() }); await request(a).post('/tasks').send({ title: 'X' }); expect((await request(b).get('/tasks')).body).toEqual([]) })
+test('POST repo’ga yozadi', async () => { const repo = fake(); const r = await request(createApp({ repo })).post('/tasks').send({ title: 'Yangi' }); expect(r.status).toBe(201); expect(repo.items).toEqual(['Yangi']) })
+test('createApp port ochmaydi', () => { if (/\.listen\s*\(/.test(createApp.toString().replace(/\/\/.*$/gm, ''))) throw new Error('listen() ni server.js ga ko‘chiring') })
+
+=== t2:6.2
+mode: quiz
+opts: Middleware | Guard | Pipe | Interceptor | Exception filter
+--- intro
+Har ishga qaysi qurilma mos?
+--- pick
+`X-Request-Id` header’ini qo‘yish.
+= Middleware :: Eng birinchi ishlaydi, qaysi handler chaqirilishini bilishi shart emas.
+~ Interceptor :: Ishlaydi, lekin guard rad etgan so‘rovlarda header qo‘yilmay qoladi.
+--- pick
+`DELETE /users/:id` ni faqat `admin` chaqira olsin.
+= Guard :: “Kirish mumkinmi?” degan savolga `true` yoki `false` beradi.
+~ Middleware :: U qaysi handler va qaysi `@Roles` ekanini bilmaydi.
+--- pick
+`?limit=abc` — `400`.
+= Pipe :: Argumentni tekshiradi va aylantiradi.
+--- pick
+Har javobni `{ data, meta }` ga o‘rash.
+= Interceptor :: Handler natijasini `map` bilan o‘zgartira oladi.
+~ Exception filter :: U faqat xato bo‘lganda ishlaydi.
+--- pick
+`TaskNotFoundError` → `404` problem javob.
+= Exception filter :: Domen xatosini HTTP javobiga aylantiradi.
+--- pick
+3 soniyadan uzun handler → `408`.
+= Interceptor :: Handler oqimini `timeout` bilan o‘raydi.
+~ Guard :: Guard handler boshlanguncha ishlab bo‘ladi.
+--- pick
+`helmet()` header’lari.
+= Middleware :: Express middleware’i: `app.use(helmet())`.
+--- pick
+`free` tarifda eksport yopiq.
+= Guard :: Bu ham kirish huquqi: `@RequirePlan('pro')` metadata’si bilan.
+
+=== t2:7.1
+mode: quiz
+opts: Code-first | Contract-first | Aralash: har servis OpenAPI chiqaradi, kontrakt testlari bilan
+--- intro
+Qaysi yondashuv mos?
+--- pick
+TaskFlow: bitta jamoa, Vue va Nest bitta monorepo’da.
+= Code-first :: Zod sxema — yagona manba, OpenAPI undan chiqadi va CI’da farqi ko‘riladi.
+~ Contract-first :: Shartnomani qo‘lda yozib, kodni unga moslash bitta jamoa uchun ortiqcha qadam.
+--- pick
+Bank hamkorlarga to‘lov API’si beradi. Hamkorlar backend tayyor bo‘lishidan oldin boshlashi kerak.
+= Contract-first :: OpenAPI kelishiladi, hamkor darhol mock server bilan ishlaydi.
+~ Code-first :: Kod yozilmaguncha hamkorda hech narsa bo‘lmaydi.
+--- pick
+6 ta mikroservis, har biri boshqa jamoada, bir-birini chaqiradi.
+= Aralash: har servis OpenAPI chiqaradi, kontrakt testlari bilan :: Buzadigan o‘zgarish CI’da, iste’molchi testida ko‘rinadi.
+= Contract-first :: Bu ham o‘rinli, ayniqsa gRPC va protobuf bilan.
+~ Code-first :: Testlarsiz bir jamoa o‘zgartirgan maydon boshqasini production’da buzadi.
+
+=== t2:7.2
+mode: quiz
+--- intro
+`Project` resursi: `id`, `orgId`, `name`, `description`, `ownerId`, `archived`, `createdAt`, `internalBillingCode`.
+--- many
+Mijoz yangi loyiha yaratishda nimani yuboradi?
++ `name`
++ `description`
+- `id` :: Server yoki baza yaratadi.
+- `orgId` :: URL yoki tokendagi joriy tashkilotdan olinadi. Mijozdan olsangiz, u begona tashkilotga yozadi.
+- `ownerId` :: Joriy foydalanuvchi. Tanadan olinsa — mass assignment.
+- `internalBillingCode` :: Ichki maydon.
+--- many
+Yangilashda qaysi maydonlar mumkin (hammasi ixtiyoriy)?
++ `name`
++ `description`
++ `archived`
+- `createdAt` :: Tarixni o‘zgartirib bo‘lmaydi.
+- `ownerId` :: Egasini almashtirish — alohida, alohida huquqli amal.
+--- pick
+`internalBillingCode` qaysi sxemada bo‘ladi?
++ Hech qaysisida :: Javob sxemasi — ruxsat ro‘yxati: unda yo‘q maydon tashqariga chiqmaydi.
+- Faqat javobda :: Ichki kod hamkor yoki raqobatchiga kerakli ma’lumot bo‘lishi mumkin.
+- Faqat yaratishda :: Mijoz uni umuman bilmasligi kerak.
+
+=== t2:7.10
+mode: quiz
+opts: `debug` | `info` | `warn` | `error` | `fatal`
+--- intro
+Har voqeaga log darajasini tanlang.
+--- pick
+Server 3000-portda ishga tushdi.
+= `info` :: Oddiy, lekin muhim voqea.
+--- pick
+Telegram API ikkinchi urinishda javob berdi.
+= `warn` :: Ish bajarildi, lekin kuzatib qo‘yish kerak: ko‘paysa, muammo bor.
+~ `error` :: Foydalanuvchi hech narsa yo‘qotmadi. `error` ga alert ulangan bo‘lsa, bekorga uyg‘otadi.
+--- pick
+Baza ulanishi yo‘qoldi, mijoz `500` oldi.
+= `error` :: So‘rov bajarilmadi, odam aralashishi kerak.
+--- pick
+`JWT_SECRET` yo‘q, ilova to‘xtadi.
+= `fatal` :: Jarayon ishlashda davom eta olmaydi.
+--- pick
+SQL so‘rov matni va parametrlari.
+= `debug` :: Production’da o‘chiq: parametrlarda shaxsiy ma’lumot bo‘lishi mumkin.
+~ `info` :: Sekundiga yuzlab qator va shaxsiy ma’lumot — ikkalasi ham kerak emas.
+--- pick
+Mijoz eskirgan `/v1` ni chaqirdi.
+= `warn` :: Kim hali ko‘chmaganini bilib olasiz.
+= `info` :: Metrika bilan birga bo‘lsa, bu ham yetadi.
+--- pick
+Foydalanuvchi parolini xato kiritdi.
+= `info` :: Kundalik hol. Parolning o‘zini yozmang! Ketma-ket ko‘p bo‘lsa — `warn`.
+~ `error` :: Ilova to‘g‘ri ishladi, xato qilgan — odam.
+
+=== t2:8.1
+mode: quiz
+opts: Server sessiyasi (cookie + Redis) | Qisqa access + refresh token | Asimmetrik imzoli JWT + JWKS
+--- intro
+Qaysi yondashuv mosroq?
+--- pick
+Bitta Nest monolit va Vue SPA, bitta domen.
+= Server sessiyasi (cookie + Redis) :: Eng sodda: bekor qilish — bitta yozuvni o‘chirish.
+= Qisqa access + refresh token :: Bu ham ishlaydi, lekin qismlari ko‘proq.
+~ Asimmetrik imzoli JWT + JWKS :: Bitta servis uchun ortiqcha.
+--- pick
+TaskFlow mobil ilovasi, veb va Telegram bot.
+= Qisqa access + refresh token :: Mobil ilova va bot cookie bilan qulay ishlamaydi.
+~ Server sessiyasi (cookie + Redis) :: Brauzerdan tashqarida cookie boshqarish noqulay.
+--- pick
+Internet-bank: “hamma qurilmadan darhol chiqish” majburiy.
+= Server sessiyasi (cookie + Redis) :: Sessiya o‘chirildi — keyingi so‘rovdayoq kuchga kiradi.
+~ Asimmetrik imzoli JWT + JWKS :: Berilgan JWT muddati tugaguncha amal qiladi: darhol bekor bo‘lmaydi.
+--- pick
+5 ta mikroservis, har biri so‘rovni o‘zi tekshiradi.
+= Asimmetrik imzoli JWT + JWKS :: Servislarda faqat ochiq kalit turadi, auth servisga har safar murojaat qilinmaydi.
+~ Server sessiyasi (cookie + Redis) :: Beshala servis har so‘rovda bitta Redis’ga qarab qoladi.
+
+=== t2:8.10
+mode: quiz
+--- intro
+Vue SPA — `app.taskflow.uz`, API — `api.taskflow.uz`.
+--- pick
+Access va refresh token qayerda turadi?
++ Access — JS xotirasida, refresh — `HttpOnly` cookie’da :: XSS bo‘lsa ham uzoq yashaydigan token o‘g‘irlanmaydi.
+- Ikkalasi `localStorage` da :: Bitta zararli skript ikkalasini ham olib ketadi.
+- Access — cookie’da, refresh — `localStorage` da :: Eng qimmatli tokenni eng ochiq joyga qo‘ygan bo‘lasiz.
+--- pick
+Sahifa yangilanganda xotiradagi access yo‘qoladi. Foydalanuvchi qanday tizimda qoladi?
++ Ilova ishga tushganda `POST /api/auth/refresh` yuboriladi, cookie o‘zi qo‘shiladi :: Yangi access keladi, foydalanuvchi hech narsa sezmaydi.
+- Qayta login qilinadi :: Har yangilashda parol so‘ralsa, hech kim ishlatmaydi.
+- Access token URL’ga yozib qo‘yiladi :: URL tarixda, logda va `Referer` da qoladi.
+--- pick
+Ikki tab bir vaqtda `401` oldi, ikkalasi ham refresh yubordi. Nima bo‘ladi?
++ Ikkinchisi eski refresh’ni yuboradi va server uni o‘g‘irlik deb sessiyani yopadi :: Yechim: bitta umumiy refresh Promise, tab’lar orasida `BroadcastChannel`, serverda qisqa imtiyoz oynasi.
+- Hech narsa, server ikkalasini ham qabul qiladi :: Rotatsiya yoqilgan bo‘lsa, eski token ikkinchi marta ishlatilishi — hujum belgisi.
+- Brauzer ularni o‘zi birlashtiradi :: Tab’lar bir-birining so‘rovidan bexabar.
+--- pick
+Cookie `api.taskflow.uz` niki. `SameSite=Strict` ishlaydimi?
++ Ha: ikkalasi bitta sayt — `taskflow.uz` :: `SameSite` origin’ga emas, saytga qaraydi. CORS esa origin’ga qaraydi, uni alohida sozlaysiz.
+- Yo‘q: domenlar har xil :: Origin har xil, sayt esa bitta.
+- Faqat `SameSite=None` ishlaydi :: `None` butunlay boshqa saytlar uchun kerak.
+
+=== t2:9.1
+mode: quiz
+opts: BOLA (API1): begona obyekt | BOPLA (API3): ortiqcha maydon | BFLA (API5): begona funksiya
+--- intro
+Qaysi zaiflik?
+--- pick
+`GET /api/invoices/1043` boshqa tashkilotning hisobini qaytardi.
+= BOLA (API1): begona obyekt :: ID almashtirildi va boshqaning yozuvi ochildi.
+--- pick
+Oddiy foydalanuvchi `POST /api/admin/users/u_5/ban` ni chaqira oldi.
+= BFLA (API5): begona funksiya :: Muammo obyektda emas: bu amalning o‘zi unga taqiqlangan bo‘lishi kerak edi.
+~ BOLA (API1): begona obyekt :: Admin bo‘lsa, istalgan foydalanuvchini bloklashi mumkin. Bu yerda rol tekshirilmagan.
+--- pick
+`PATCH /api/me { "emailVerified": true }` ishladi.
+= BOPLA (API3): ortiqcha maydon :: O‘z obyekti, lekin bu maydonni o‘zgartira olmasligi kerak edi (mass assignment).
+~ BOLA (API1): begona obyekt :: Obyekt o‘ziniki, muammo — maydonda.
+--- pick
+`GET /api/projects/p1/members` a’zolarning telefon raqamlarini ham qaytaradi.
+= BOPLA (API3): ortiqcha maydon :: O‘qishda ham bo‘ladi: javobda keraksiz maydon oshkor bo‘lgan.
+--- pick
+`DELETE /api/tasks/t_9` — boshqa loyihaning vazifasi o‘chib ketdi.
+= BOLA (API1): begona obyekt :: O‘chirish huquqi bor, lekin aynan shu vazifaga emas.
+
+=== t2:9.10
+mode: quiz
+opts: 403 | 404
+--- intro
+Qoida: obyekt borligini bilishi mumkin bo‘lsa — `403`, bilmasligi kerak bo‘lsa — `404`.
+--- pick
+Member boshqa tashkilotning vazifasini so‘radi.
+= 404 :: Bunday vazifa borligining o‘zi ham ma’lumot.
+~ 403 :: `403` “bor, lekin senga mumkin emas” deydi: ID’larni terib, nimalar borligini bilib olish mumkin.
+--- pick
+Member o‘z tashkilotidagi vazifani o‘chirmoqchi, bu esa faqat adminga mumkin.
+= 403 :: Vazifani u baribir ko‘rib turibdi. Aniq sabab foydaliroq.
+~ 404 :: Ekranda turgan vazifa “topilmadi” deyilsa, odam chalkashadi.
+--- pick
+Viewer yangi vazifa yaratmoqchi.
+= 403 :: `POST /tasks` borligi sir emas, faqat roli yetmaydi.
+--- pick
+Mavjud bo‘lmagan vazifa.
+= 404 :: Begona vazifa bilan bir xil javob: farqi bilinmaydi.
+--- pick
+O‘z tashkilotidagi, lekin a’zo bo‘lmagan maxfiy loyiha.
+= 404 :: Maxfiy loyihaning borligi ham sir. Loyihalar ro‘yxati hammaga ochiq bo‘lsa, `403` bo‘lardi.
+
+=== t2:9.11
+mode: quiz
+opts: RBAC + siyosat funksiyalari | ReBAC: ulashish yozuvlari yoki OpenFGA | Alohida siyosat dvigateli (Cerbos, Cedar, OPA) | Umumiy baza + RLS, ayrimlarga alohida baza
+--- intro
+Qaysi yondashuv mos?
+--- pick
+Ichki CRM: 4 ta rol, 20 ta endpoint.
+= RBAC + siyosat funksiyalari :: Eng soddasi yetarli.
+~ Alohida siyosat dvigateli (Cerbos, Cedar, OPA) :: 4 ta rol uchun yangi servis yuritish ortiqcha.
+--- pick
+Vazifani tashkilotdan tashqaridagi mijozga faqat ko‘rish uchun ulashish.
+= ReBAC: ulashish yozuvlari yoki OpenFGA :: Huquq roldan emas, “kim nima bilan bog‘langan” dan kelib chiqadi.
+~ RBAC + siyosat funksiyalari :: Rol butun tashkilotga beriladi, bu yerda esa bitta vazifa kerak.
+--- pick
+Bank: siyosatlarni xavfsizlik bo‘limi koddan alohida tasdiqlaydi va versiyalaydi.
+= Alohida siyosat dvigateli (Cerbos, Cedar, OPA) :: Siyosat alohida repoda, o‘z testlari va review’i bilan.
+--- pick
+300 ta mijoz tashkilot, ba’zi yiriklari “ma’lumotimiz alohida bazada bo‘lsin” deydi.
+= Umumiy baza + RLS, ayrimlarga alohida baza :: Ko‘pchilik arzon yo‘lda, talab qilganlar — shartnoma bo‘yicha.
+
+=== t2:10.1
+mode: quiz
+opts: API4 (resurs sarfi) | API6 (biznes oqimi) | API7 (SSRF) | API8 (noto‘g‘ri sozlama) | API9 (inventarizatsiya) | API10 (tashqi API’ga ishonish)
+--- intro
+OWASP API Top 10 ning qaysi bandi?
+--- pick
+`POST /api/auth/otp` — bitta raqamga daqiqasiga 500 ta SMS.
+= API4 (resurs sarfi) :: Cheklov yo‘q, har SMS esa pul.
+= API6 (biznes oqimi) :: SMS pumping nuqtai nazaridan bu ham to‘g‘ri.
+--- pick
+Avatarni “URL’dan yuklash” `http://169.254.169.254/` ni qabul qildi.
+= API7 (SSRF) :: Server hujumchi o‘rniga ichki manzilga bordi.
+--- pick
+`500` javobida `relation "taskz" does not exist` ko‘rindi.
+= API8 (noto‘g‘ri sozlama) :: Ichki tafsilot tashqariga chiqdi.
+--- pick
+Bot 3 daqiqada 2000 ta bepul hisob ochib, sinov kreditlarini ishlatdi.
+= API6 (biznes oqimi) :: Har so‘rov alohida to‘g‘ri, lekin oqim suiiste’mol qilingan.
+~ API4 (resurs sarfi) :: Muammo server yukida emas, biznes qoidasida.
+--- pick
+To‘lov hamkoridan kelgan `amount` tekshirilmay balansga qo‘shildi.
+= API10 (tashqi API’ga ishonish) :: Hamkor javobi ham kirish ma’lumoti: tekshiriladi.
+--- pick
+`/api/v1` o‘chirilgan deb o‘ylangan, eski server hali ishlayapti.
+= API9 (inventarizatsiya) :: Hech kim eslamaydigan server yangilanmaydi ham.
+
+=== t2:10.10
+mode: quiz
+opts: S — boshqa odam nomidan | T — ma’lumotni almashtirish | R — “men qilmadim” | I — sizib chiqish | D — ishdan chiqarish | E — huquqni oshirish
+--- intro
+TaskFlow’ga “vazifaga fayl biriktirish” qo‘shilyapti. Har himoya STRIDE’ning qaysi toifasiga qarshi?
+--- pick
+Audit log: faylni kim, qachon o‘chirgani yoziladi.
+= R — “men qilmadim” :: Repudiation: keyin rad etib bo‘lmaydi.
+--- pick
+Yuklab olish havolasi 5 daqiqa ishlaydi va har safar loyiha a’zoligi tekshiriladi.
+= I — sizib chiqish :: Information disclosure: havola boshqa odamga tushsa ham tez o‘ladi.
+--- pick
+Hajm chegarasi, tashkilot kvotasi, preview navbatda va timeout bilan.
+= D — ishdan chiqarish :: Denial of service: 10 GB lik fayl yoki minglab yuklash.
+--- pick
+Fayllar alohida domenda, turi mazmuni bo‘yicha tekshiriladi, SVG tozalanadi.
+= E — huquqni oshirish :: HTML yoki SVG ichidagi skript sizning domeningizda foydalanuvchi huquqi bilan ishlamaydi.
+~ I — sizib chiqish :: Asosiy xavf — yuklangan fayl kodga aylanishi.
+--- pick
+`uploadedBy` ni server tokendan oladi, tanadan emas.
+= S — boshqa odam nomidan :: Spoofing: birov nomidan yuklab bo‘lmaydi.
+--- pick
+Obyekt omborida versiyalash va xesh saqlanadi.
+= T — ma’lumotni almashtirish :: Tampering: fayl jimgina almashtirilsa, bilinadi.
+
+=== t2:10.11
+mode: quiz
+--- intro
+Production’dan shunday javob keldi:
+--- line
+Qaysi qatorlarda hujumchi uchun foydali ma’lumot yoki noto‘g‘ri sozlama bor?
+```http
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+{"error":"Access denied for user 'root'@'10.0.3.7'",
+ "stack":"at /srv/app/node_modules/mysql2/lib/connection.js"}
+```
++ 3 :: Texnologiya nomi: `X-Powered-By` o‘chiriladi.
++ 4 :: `*` va `Allow-Credentials` birga — sozlama xato: aniq ro‘yxat kerak.
++ 5 :: Cookie bilan so‘rovga ruxsat faqat aniq saytlarga beriladi.
++ 6 :: Bazaga `root` bilan ulanilgan va ichki IP ko‘rinib qoldi.
++ 7 :: Fayl yo‘li va kutubxona nomi: stack faqat logda qoladi.
+- 2 :: Bu oddiy va kerakli header.
+- 1 :: Statusning o‘zi to‘g‘ri, muammo tanada.
+--- pick
+Mijoz aslida nima ko‘rishi kerak edi?
++ Umumiy matn va `requestId` :: Tafsilot logda shu `requestId` bilan topiladi.
+- Xatoning to‘liq matni, lekin o‘zbekchada :: Tili muhim emas, ichki tafsilot chiqmasligi kerak.
+- `200` va bo‘sh tana :: Mijoz xato bo‘lganini bilmaydi va noto‘g‘ri davom etadi.
+--- pick
+Bazaga ulanishda nimani o‘zgartirasiz?
++ Ilovaga alohida, faqat kerakli jadvallarga huquqi bor foydalanuvchi ochiladi :: Eng kam huquq: injection bo‘lsa ham zarar chegaralanadi.
+- `root` paroli uzunroq qilinadi :: Ilova buzilsa, hujumchi baribir `root` huquqini oladi.
+- Bazaga parolsiz ulaniladi :: Bu bitta himoya qatlamini butunlay olib tashlaydi.
+
+=== t2:11.1
+mode: quiz
+opts: Modulli monolit | Mikroservislar | Monolit + alohida worker | Servislarni qayta birlashtirish
+--- intro
+Qaysi arxitektura?
+--- pick
+2 dasturchi, MVP 2 oyda, CRM.
+= Modulli monolit :: Bitta deploy, bitta baza. Chegaralar kod ichida.
+~ Mikroservislar :: 2 kishi vaqtining yarmini tarmoq, deploy va monitoringga sarflaydi.
+--- pick
+40 dasturchi, 6 jamoa, har jamoa haftasiga bir necha marta mustaqil deploy qilishi kerak.
+= Mikroservislar :: Sabab texnik emas, tashkiliy: jamoalar bir-birini kutmaydi.
+~ Modulli monolit :: 6 jamoa bitta relizga bog‘lanib qoladi.
+--- pick
+Video qayta ishlash qo‘shilyapti: soatlab CPU’ni band qiladi.
+= Monolit + alohida worker :: Ajratish uchun haqiqiy sabab bor: masshtablash boshqacha.
+~ Mikroservislar :: Bitta og‘ir ish uchun hammasini bo‘lish shart emas.
+--- pick
+Kichik jamoada 12 ta servis bor, har reliz hammasini birga deploy qilishni talab qiladi.
+= Servislarni qayta birlashtirish :: Bu “taqsimlangan monolit”: mikroservisning hamma qiyinchiligi bor, foydasi yo‘q.
+~ Mikroservislar :: Mustaqil deploy qilib bo‘lmasa, bu haqiqiy mikroservis emas.
+
+=== t2:11.8
+mode: code
+lang: md
+--- note
+ADR yozing: “Validatsiya uchun Zod + StandardSchemaValidationPipe (class-validator o‘rniga)”. Bo‘limlar: <code>## Holat</code>, <code>## Kontekst</code>, <code>## Qaror</code>, <code>## Muqobillar</code> (kamida ikkita), <code>## Oqibatlar</code> (foyda <code>+</code> va narx <code>−</code>).
+--- starter
+# 0004. Validatsiya
+
+## Holat
+
+## Kontekst
+
+## Qaror
+
+## Muqobillar
+
+## Oqibatlar
+--- solution
+# 0004. Validatsiya: Zod + Standard Schema
+
+## Holat
+Qabul qilindi, 2026-12-24.
+
+## Kontekst
+Frontend Zod ishlatadi. Sxemalar va TypeScript tiplari ikki joyda takrorlanmoqda, OpenAPI hujjati ham kerak. NestJS 12 Standard Schema’ni qo‘llab-quvvatlaydi.
+
+## Qaror
+Hamma kiritma va javob sxemalari — Zod’da, `shared/contracts` paketida. Nest’da global `StandardSchemaValidationPipe`, handler’da `@Body({ schema })`.
+
+## Muqobillar
+- class-validator: Nest hujjatlarida standart, lekin frontend bilan bo‘lishib bo‘lmaydi.
+- Valibot: bundle kichikroq, lekin jamoa Zod’ni biladi.
+
+## Oqibatlar
+- (+) Bitta manba: tip, tekshiruv va hujjat bir joydan chiqadi.
+- (−) Ko‘p misollar class-validator’da, yangi a’zolar moslashishi kerak.
+--- tests
+const sec = n => md.section(n) || '', plain = s => s.replace(/[#*_`>-]/g, ' ').trim(), items = s => s.split('\n').filter(l => /^\s*[-*]\s+\S/.test(l))
+test('beshta bo‘lim bor va bo‘sh emas', () => { for (const s of ['Holat', 'Kontekst', 'Qaror', 'Muqobillar', 'Oqibatlar']) if (plain(sec(s)).length < 8) throw new Error(`“${s}” bo‘limi bo‘sh yoki juda qisqa`) })
+test('Kontekst: qaysi muammo bunga majbur qildi', () => { if (plain(sec('Kontekst')).length < 60) throw new Error('Juda qisqa: nima takrorlanyapti, nima kerak?') })
+test('Qaror: Zod va pipe nomi aytilgan', () => { const q = sec('Qaror'); if (!/zod/i.test(q) || !/pipe/i.test(q)) throw new Error('Nima bilan va qayerda tekshirilishini yozing') })
+test('kamida ikki muqobil, biri class-validator', () => { const m = sec('Muqobillar'); expect(items(m).length).toBeGreaterThan(1); expect(m).toMatch(/class-validator/i) })
+test('Oqibatlar: foyda va narx', () => { const o = sec('Oqibatlar'); if (!/\+/.test(o) || !/[−–-]\s*\)|\(\s*[−–-]/.test(o)) throw new Error('Kamida bitta (+) va bitta (−) band') })
+
+=== t2:11.9
+mode: quiz
+opts: Domen | Ilova (use case) | Infratuzilma | Interfeys (HTTP)
+--- intro
+Kod bo‘lagi qaysi qatlamga tegishli?
+--- pick
+`if (this.status === 'archived') throw new DomainError(…)`
+= Domen :: Biznes qoidasi: baza ham, HTTP ham haqida hech narsa demaydi.
+--- pick
+`@Patch(':id') update(@Body({ schema }) dto)`
+= Interfeys (HTTP) :: So‘rovni ichki chaqiruvga aylantiradi.
+--- pick
+`prisma.task.update({ where: { id, version }, data })`
+= Infratuzilma :: Aniq texnologiya: repository implementatsiyasi.
+--- pick
+Bitta funksiyada: vazifani olish, ruxsatni tekshirish, `task.moveTo()`, saqlash, hodisani outbox’ga yozish.
+= Ilova (use case) :: Qoidani o‘zi bilmaydi, faqat qadamlarni to‘g‘ri tartibda chaqiradi.
+~ Domen :: Domen saqlashni ham, outbox’ni ham bilmaydi.
+--- pick
+Telegram Bot API’ga `sendMessage` so‘rovi.
+= Infratuzilma :: `Notifier` portining tashqi implementatsiyasi.
+--- pick
+`class Email { static parse(s) { … } }`
+= Domen :: Value object: noto‘g‘ri email umuman yaratilmaydi.
+
+=== t2:11.10
+mode: quiz
+opts: So‘rov ichida, javobni kutamiz | Javobdan keyin, navbat orqali
+--- intro
+`POST /api/orders/:id/pay` uchun mobil ilova 15 s kutadi. Ichida: bazadan o‘qish (50 ms), to‘lov provayderi (1–2 s, ba’zan 20 s osiladi), kvitansiya PDF (3 s), e-pochta (1 s).
+--- pick
+Bazadan buyurtmani o‘qish.
+= So‘rov ichida, javobni kutamiz :: Busiz nimaga to‘lashni bilmaymiz. Timeout — 1 s.
+--- pick
+To‘lov provayderiga so‘rov.
+= So‘rov ichida, javobni kutamiz :: Foydalanuvchi natijani shu yerda kutadi. Timeout — taxminan 8 s.
+--- pick
+Kvitansiya PDF.
+= Javobdan keyin, navbat orqali :: To‘lov o‘tdi — bu haqda darhol aytamiz, PDF keyin tayyor bo‘ladi.
+~ So‘rov ichida, javobni kutamiz :: 3 soniya bekorga kutiladi, PDF xatosi esa o‘tgan to‘lovni “yiqitadi”.
+--- pick
+E-pochta yuborish.
+= Javobdan keyin, navbat orqali :: Outbox bilan: xat yo‘qolmaydi va hech kim kutmaydi.
+--- pick
+Provayder 8 soniyada javob bermadi. Nima qaytarasiz?
++ `202` va “tekshirilmoqda”, natija keyin webhook yoki so‘rov bilan aniqlanadi :: Pul yechilgan bo‘lishi ham mumkin. Noma’lum holatni “xato” demang.
+- `500` va “qayta urinib ko‘ring” :: Foydalanuvchi qayta bosadi va ikki marta to‘lashi mumkin.
+- O‘zimiz darhol qayta uramiz :: Idempotentlik kaliti bo‘lmasa, bu ham ikkinchi to‘lov.
+
+=== t2:12.1
+mode: quiz
+opts: Unit | Integratsiya | Kontrakt | E2E | Xossa | Yuklama
+--- intro
+Qaysi test turi bilan tekshirasiz?
+--- pick
+`transition()` status mashinasi.
+= Unit :: Toza funksiya: kirish va chiqish.
+--- pick
+`UNIQUE (org_id, slug)` cheklovi ishlaydi.
+= Integratsiya :: Haqiqiy PostgreSQL kerak (Testcontainers): soxta baza cheklovni bilmaydi.
+~ Unit :: Repository’ni mock qilsangiz, cheklovning o‘zi tekshirilmaydi.
+--- pick
+`GET /tasks` javobi OpenAPI’dagi sxemaga mos.
+= Kontrakt :: Hujjat va haqiqiy javob bir-biridan uzoqlashmaydi.
+--- pick
+Sekundiga 200 so‘rovda p95 < 300 ms.
+= Yuklama :: k6 bilan, production’ga o‘xshash muhitda.
+--- pick
+`parseSort()` istalgan satrda yiqilmaydi va faqat ruxsatli maydonlarni qaytaradi.
+= Xossa :: Minglab tasodifiy satr: siz o‘ylamagan holatni ham topadi.
+~ Unit :: 5–10 ta misolni tekshirasiz, “istalgan satr” ni emas.
+--- pick
+Member boshqa tashkilot vazifasini o‘chira olmaydi.
+= E2E :: HTTP’dan bazagacha: guard, servis va filtr birga ishlashi muhim.
+
+=== t2:12.9
+mode: quiz
+--- intro
+Bu test CI’da goh o‘tadi, goh yiqiladi. Boshqa fayldagi test ham shu jadvalga yozadi, testlar parallel ishlaydi.
+--- line
+Beqarorlikka sabab bo‘ladigan qatorlarni toping.
+```js
+it('eskirgan sessiyani tozalaydi', async () => {
+  await sessions.create({ expiresAt: new Date(Date.now() + 1000) })
+  await sleep(1100)
+  await job.purge()
+  expect(await sessions.count()).toBe(0)
+})
+```
++ 2 :: Haqiqiy soatga bog‘langan: CI sekin bo‘lsa, oraliq o‘zgaradi.
++ 3 :: Haqiqiy kutish: testni sekinlashtiradi va hech narsani kafolatlamaydi.
++ 5 :: Butun jadvalni sanaydi: parallel test qo‘shgan sessiya ham hisobga kiradi.
+- 4 :: Tekshirilayotgan amalning o‘zi, u bo‘lishi kerak.
+--- many
+Qanday tuzatasiz?
++ Soatni tashqaridan berish: `clock.advance(1001)` yoki `vi.setSystemTime` :: Vaqt sizning qo‘lingizda, kutish kerak emas.
++ Faqat o‘z ma’lumotini tekshirish: `count({ userId })` :: Boshqa testlar xalaqit bermaydi.
++ Vaqtning manbai bitta bo‘lsin: yo ilova, yo baza soati :: Ikkalasi aralashsa, farq har mashinada har xil.
+- `sleep(1100)` ni `sleep(5000)` ga oshirish :: Kamroq yiqiladi, lekin sababi joyida va har ishga tushirish 5 soniya uzayadi.
+- `retry: 3` qo‘yish :: Muammoni yashiradi. Haqiqiy xato ham uch urinishdan birida o‘tib ketadi.
+
+=== t2:13.1
+mode: quiz
+--- intro
+Serverda va loyihada nima ishlayotganini bilmoqchisiz. Buyruqlarni yozing.
+--- fill
+Node versiyasi. :: node …
+= node -v
+* /^node\s+(-v|--version)$/ :: Bitta qisqa flag.
+--- fill
+Loyihada o‘rnatilgan `@nestjs/core` versiyasi. :: pnpm …
+= pnpm list @nestjs/core
++ /^(pnpm|npm)\s+(list|ls|why)\s+(.*\s)?@nestjs\/core/ :: `package.json` ga emas, o‘rnatilganiga qarang: `pnpm list …`.
+--- fill
+Reyestrdagi eng so‘nggi `@nestjs/core` teglari. :: npm view …
+= npm view @nestjs/core dist-tags
+* /^(npm|pnpm)\s+(view|info|show)\s+@nestjs\/core/ :: Reyestrdan so‘raydigan buyruq: `npm view …`.
+* /dist-tags|version/ :: Qaysi maydon kerakligini ham yozing.
+--- pick
+Versiyani health endpoint’da hammaga ko‘rsatish kerakmi?
++ Yo‘q: ichki monitoring uchun yetarli, ommaga aniq versiya kerak emas :: Hujumchi zaif versiyani darhol topib oladi.
+- Ha, bu ochiqlik :: Foydalanuvchiga bu raqam hech narsa bermaydi, hujumchiga esa beradi.
+- Farqi yo‘q :: Botlar aynan versiya bo‘yicha qidiradi.
+
+=== t2:13.2
+mode: quiz
+opts: Node 26 (Active LTS) | Node 22’da qolib, 2027-yil boshigacha ko‘chish | Darhol ko‘chish | CI matritsasiga Node 27 Alpha’ni qo‘shish
+--- intro
+Hozir — 2026-yil dekabr.
+--- pick
+Yangi TaskFlow loyihasi.
+= Node 26 (Active LTS) :: Eng uzoq qo‘llab-quvvatlanadigani.
+~ CI matritsasiga Node 27 Alpha’ni qo‘shish :: Alpha production uchun emas.
+--- pick
+Node 22 dagi mavjud servis.
+= Node 22’da qolib, 2027-yil boshigacha ko‘chish :: EOL — 2027-04-30. Shoshilinch emas, lekin reja kerak.
+~ Darhol ko‘chish :: Hali tuzatishlar chiqyapti, tartibli ko‘chishga vaqt bor.
+--- pick
+Node 20 dagi eski servis.
+= Darhol ko‘chish :: EOL bo‘lgan: xavfsizlik tuzatishlari chiqmaydi.
+--- pick
+Kutubxona muallifi o‘z paketini kelajakka tayyorlamoqchi.
+= CI matritsasiga Node 27 Alpha’ni qo‘shish :: Buzadigan o‘zgarishlarni foydalanuvchilardan oldin ko‘radi.
+
+=== t2:13.3
+mode: quiz
+opts: Majburiy | Ixtiyoriy
+--- intro
+TaskFlow Nest 11 da (CommonJS, Jest, class-validator, NATS klienti). Nest 12 ga o‘tishda nima majburiy?
+--- pick
+Node’ni 20.19+ yoki 22.12+ ga yangilash.
+= Majburiy :: Nest 12 paketlari ESM: eski Node ularni `require` qila olmaydi.
+--- pick
+Loyihani ESM’ga o‘tkazish.
+= Ixtiyoriy :: CommonJS loyiha `require(esm)` orqali ishlayveradi.
+~ Majburiy :: Yangi Node ESM paketni CommonJS’dan ham yuklay oladi.
+--- pick
+Jest’dan Vitest’ga o‘tish.
+= Ixtiyoriy :: Keyin, bosqichma-bosqich.
+--- pick
+NATS klientini v3 ga yangilash va integratsiyani qayta sinash.
+= Majburiy :: Nest 12 yangi klient bilan ishlaydi.
+--- pick
+class-validator’dan Standard Schema’ga o‘tish.
+= Ixtiyoriy :: Yangi endpoint’larni Zod bilan yozib, eskilarini asta ko‘chirsa bo‘ladi.
+--- many
+O‘tgandan keyin nimani albatta tekshirasiz?
++ E2E va avtorizatsiya matritsasi :: Global guard va pipe tartibi o‘zgarmaganini ko‘rasiz.
++ OpenAPI farqi (oasdiff) :: Swagger 12 ba’zi maydonlarni boshqacha yozishi mumkin.
++ Hayot sikli hook’lari tartibi :: 12 da ular modul ierarxiyasi bo‘yicha chaqiriladi.
+- Foydalanuvchilar parolini almashtirish :: Framework yangilanishiga aloqasi yo‘q.
+
+=== t2:13.6
+mode: quiz
+--- intro
+Sizga Express 4.21 dagi API topshirildi. Hozir — 2026-yil dekabr.
+--- pick
+Asosiy xavf nima?
++ 4.x faqat qo‘llab-quvvatlash rejimida, EOL esa istalgan payt e’lon qilinishi mumkin :: Kafolat faqat 2026-10-01 gacha edi. Shundan keyin tuzatishsiz qolish mumkin.
+- Express 4 yangi Node’da ishlamaydi :: Ishlaydi. Xavf — tuzatishlar to‘xtashida.
+- Express 5 pullik :: Ikkalasi ham bepul va ochiq.
+--- order
+Ko‘chish rejasini tartiblang.
+1. 4.x ning oxirgi patch’iga o‘tish
+2. Codemod: mexanik o‘zgarishlar (`npx codemod@latest @expressjs/v5-migration-recipe`)
+3. Qolganini qo‘lda: yo‘llar sintaksisi, `req.query`, olib tashlangan metodlar
+4. Testlar va staging
+--- many
+Qaysilari Express 5 da haqiqatan o‘zgargan?
++ `*` endi nomlanadi: `*splat`
++ `:id?` o‘rniga `{/:id}`
++ `req.query` — faqat o‘qish uchun
++ Async handler xatosi o‘zi error middleware’ga boradi
+- `app.use` olib tashlangan :: Joyida, middleware’lar o‘sha-o‘sha.
+- JSON tanasi doim avtomatik o‘qiladi :: `express.json()` baribir kerak, usiz `req.body` — `undefined`.
+
+=== t2:13.7
+mode: quiz
+opts: Node’ni 22.12+ (yaxshisi 26) ga yangilash | O‘sha moduldagi top-level `await` ni olib tashlash yoki `await import()` ishlatish
+--- intro
+CommonJS’dagi loyiha Nest 12 ga yangilandi. Har xatoga yechim tanlang.
+--- pick
+Node 20.18 da: `ERR_REQUIRE_ESM`
+= Node’ni 22.12+ (yaxshisi 26) ga yangilash :: `require(esm)` 20.19 va 22.12 dan boshlab standart holatda ishlaydi, 20.18 da esa yo‘q.
+~ O‘sha moduldagi top-level `await` ni olib tashlash yoki `await import()` ishlatish :: Bu boshqa xatoning yechimi. Bu yerda Node ESM’ni umuman yuklay olmayapti.
+--- pick
+Node 22.14 da, o‘z paketingiz uchun: `ERR_REQUIRE_ASYNC_MODULE`
+= O‘sha moduldagi top-level `await` ni olib tashlash yoki `await import()` ishlatish :: `require` sinxron: ichida kutish bor modulni yuklay olmaydi.
+~ Node’ni 22.12+ (yaxshisi 26) ga yangilash :: Node yetarlicha yangi. Muammo modulning o‘zida.
+
+=== t2:13.8
+mode: quiz
+opts: 9-bob: avtorizatsiya | 10-bob: himoya va hujumlar | 8-bob: autentifikatsiya | 7-bob: loglar | 6-bob va 11-bob: xatolar, timeout
+--- intro
+OWASP Top 10:2025 bandlari shu tomning qaysi bobida yoritilgan?
+--- pick
+A01 Broken Access Control
+= 9-bob: avtorizatsiya :: BOLA, BOPLA, BFLA ham shu yerda.
+--- pick
+A05 Injection
+= 10-bob: himoya va hujumlar :: SQL, buyruq va shablon injection; himoyasi — parametrlar.
+--- pick
+A07 Authentication Failures
+= 8-bob: autentifikatsiya :: Parol, sessiya, token, passkey.
+~ 9-bob: avtorizatsiya :: “Kimsan?” va “nima qila olasan?” — ikki xil savol.
+--- pick
+A09 Security Logging & Alerting Failures
+= 7-bob: loglar :: Xavfsizlik hodisalari 10-bobda ham bor.
+--- pick
+A10 Mishandling of Exceptional Conditions
+= 6-bob va 11-bob: xatolar, timeout :: Exception filter, fail closed, circuit breaker.
+--- pick
+A03 Software Supply Chain Failures
+= 10-bob: himoya va hujumlar :: 1-tomning 7-bobida ham: `minimumReleaseAge`, lockfile.
+
+=== t2:13.9
+mode: quiz
+--- intro
+Taklif: “Bun tezroq, TaskFlow API’ni unga ko‘chiramiz”.
+--- many
+Qaror uchun qaysi savollar muhim?
++ Ishlatayotgan paketlarimiz Bun’da ishlaydimi (NestJS, Prisma, argon2, OpenTelemetry)? :: Bitta mos kelmagan paket hammasini to‘xtatadi.
++ O‘z endpoint’larimizda k6 bilan o‘lchaganda qancha foyda bor? :: Reklamadagi benchmark sizning yuklamangiz emas.
++ Haqiqiy to‘siq runtime’dami yoki bazadami? :: Ko‘pincha vaqt bazada va tarmoqda ketadi.
++ Qo‘llab-quvvatlash muddati va hosting tayyormi? :: LTS siyosati production uchun muhim.
+- Bun logotipi chiroyliroqmi? :: Qarorga aloqasi yo‘q.
+--- pick
+Hozircha eng oqilona qaror?
++ Production API Node LTS’da qoladi, Bun skript yoki kichik servisda sinaladi :: Xavf kichik, tajriba esa haqiqiy. Qaror ADR’da, yarim yildan keyin qayta ko‘riladi.
+- Hammasini darhol ko‘chirish :: Foydasi o‘lchanmagan, xavfi esa butun API’da.
+- Bun’ni umuman sinamaslik :: Unda yarim yildan keyin ham qaror uchun ma’lumot bo‘lmaydi.
+
+=== t2:13.10
+mode: quiz
+--- intro
+Ertalab xabar: siz ishlatadigan paketning kechagi versiyasi zararli, CI token’larini o‘g‘irlaydi.
+--- order
+Birinchi bir soat qadamlarini tartiblang.
+1. O‘rnatilganmi — tekshirish: lockfile, `pnpm why`, CI tarixi
+2. O‘rnatilgan bo‘lsa, o‘sha muhitdagi hamma sirni almashtirish va runner’larni tozalash
+3. Xavfsiz versiyani `overrides` bilan qadab qo‘yish, keshlarni tozalash
+4. Nega himoya ishlamagan: `minimumReleaseAge`, install skriptlari siyosati
+5. Jamoaga (kerak bo‘lsa, mijozlarga) xabar va hodisa hisoboti
+--- pick
+Nega avval paketni o‘chirib, keyin sirlarni almashtirish xato?
++ Token allaqachon o‘g‘irlangan bo‘lishi mumkin: har daqiqa u ishlatilishi mumkin :: Paketni o‘chirish o‘g‘irlangan kalitni qaytarmaydi.
+- Paketni o‘chirib bo‘lmaydi :: Bo‘ladi, lekin bu ikkinchi navbatdagi ish.
+- Farqi yo‘q :: Farqi — hujumchiga qoldirilgan vaqtda.

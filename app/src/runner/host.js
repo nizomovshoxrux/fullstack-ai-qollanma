@@ -1,6 +1,7 @@
 /* Runner host: builds a sandboxed iframe, sends code, collects messages. */
 import runtimeSrc from './runtime.js?raw'
 import { pgCall, pgState, toTable, explainPgError } from './pg.js'
+import { tsCheck } from './tsc.js'
 
 let seq = 0
 let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
@@ -10,7 +11,8 @@ let strategy = 'sandbox' // 'sandbox' | 'same' | 'broken'
 // import { a as b, c } from 'vue'  ->  const { a: b, c } = Vue
 // bajarilmaydigan, tahlil qilinadigan fayllar (Dockerfile, nginx.conf, YAML) — conf-tools.js
 export const CONF_LANGS = ['dockerfile', 'nginx', 'yaml', 'md', 'json']
-export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq', '@anthropic-ai/sdk', '@anthropic-ai/sdk/helpers/zod', 'voyageai', '@modelcontextprotocol/server', '@modelcontextprotocol/client', 'react', 'react-dom', 'react-dom/client']
+export const NODE_MODS = ['express', 'supertest', 'zod', 'node:events', 'events', 'node:timers/promises', 'timers/promises', 'node:process', 'process', 'node:crypto', 'crypto', 'node:path', 'path', 'node:buffer', 'buffer', 'redis', 'bullmq', '@anthropic-ai/sdk', '@anthropic-ai/sdk/helpers/zod', 'voyageai', '@modelcontextprotocol/server', '@modelcontextprotocol/client', 'react', 'react-dom', 'react-dom/client',
+  '@nestjs/common', '@nestjs/core', '@nestjs/testing', '@nestjs/config', '@nestjs/swagger', '@nestjs/jwt', 'rxjs', 'rxjs/operators']
 export function rewriteModules(code, { files = [], used } = {}) {
   const errors = []
   code = code.replace(/^[ \t]*import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"];?[ \t]*$/gm, (all, what, from) => {
@@ -207,6 +209,7 @@ const libLoaders = {
   voyage: () => import('./voyage-mock.js?raw'),
   shell: () => import('./shell.js?raw'),
   gitemu: () => import('./git-emu.js?raw'),
+  nest: () => import('./nest-kit.js?raw'), // modullar, DI, guard/pipe/interceptor/filter, RxJS qismi, OpenAPI
   react: () => import('./vendor/react.iife.js?raw'),
   reactkit: () => import('./react-kit.js?raw'),
   nuxt: () => import('./nuxt-kit.js?raw'), // useFetch, useState, SSR + hydration, h3 handler’lar
@@ -252,7 +255,7 @@ export function run(opts) {
     window.removeEventListener('message', onMsg)
     resolveDone({ ...res, events })
   }
-  let userOffset = 0, userLines = 0, tries = 0
+  let userOffset = 0, userLines = 0, tries = 0, noLines = false // noLines: kod o‘girilgan, qator raqamlari surilgan
 
   const onMsg = e => {
     if (!iframe || e.source !== iframe.contentWindow) return
@@ -262,7 +265,7 @@ export function run(opts) {
     if (d.type === 'db') { dbBridge(d); return }
     // testlar sahifani boshqa kenglikda tekshirishi uchun (responsiv mashqlar)
     if (d.type === 'viewport') { iframe.style.width = d.w ? d.w + 'px' : ''; requestAnimationFrame(() => setTimeout(() => iframe && iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'vpres', rid, id: d.id }, '*'), 40)); return }
-    if (d.type === 'error' && d.line && userOffset) {
+    if (d.type === 'error' && d.line && userOffset && !noLines) {
       const l = d.line - userOffset
       if (l > 0 && l <= userLines) d.message += ` (${l}-qator)`
     }
@@ -354,6 +357,7 @@ export function run(opts) {
     rewriteModules(probe, { used })
     if (/from\s+['"](express|supertest|node:|events|process|crypto|timers|path)/.test(probe) || /\b(express\(|request\(app|process\.(env|nextTick|on|exit)|EventEmitter|setImmediate|Buffer\.)/.test(probe)) libs.add('backend')
     if (used.has('zod') || /\bz\.(object|string|number|enum|array|coerce|boolean|infer)\b/.test(probe)) libs.add('zod')
+    if ([...used].some(m => m.startsWith('@nestjs/') || m.startsWith('rxjs'))) { libs.add('nest'); libs.add('backend') }
     if (used.has('redis') || /\bcreateClient\(/.test(probe)) libs.add('redis')
     if (used.has('bullmq')) libs.add('bullmq')
     if (used.has('@anthropic-ai/sdk') || used.has('@anthropic-ai/sdk/helpers/zod') || /\bllm\.(respond|queue|fail|reset|requests|calls|last|tok)\b/.test(probe)) libs.add('anthropic')
@@ -362,7 +366,7 @@ export function run(opts) {
     if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
     if (o.lang === 'sh') { libs.add('shell'); libs.add('gitemu') }
     if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml' || o.lang === 'md') libs.add('yaml') }
-    for (const name of ['vue', 'react', 'reactkit', 'nuxt', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim']) {
+    for (const name of ['vue', 'nest', 'react', 'reactkit', 'nuxt', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))
@@ -400,10 +404,13 @@ window.result = window.results.filter(function (r) { return r.fields.length }).p
       user = ''
     } else {
       data.source = user // testlar kod matnini ko‘rishi uchun: window.__data.source
+      // dekoratorlar (NestJS) — TypeScript kompilyatorining o‘zi bilan: sucrase ularni qo‘llamaydi
+      const nest = o.lang === 'ts' && libs.has('nest')
+      if (nest) { user = (await tsCheck({ transpile: user })).js; noLines = true }
       const rw = rewriteModules(user)
       if (rw.errors.length) throw new Error(`Sandbox’da faqat 'vue' moduli bor: ${rw.errors.join(', ')} import qilib bo‘lmaydi`)
       user = rw.code
-      if (o.lang === 'ts' || o.lang === 'jsx') {
+      if ((o.lang === 'ts' && !nest) || o.lang === 'jsx') {
         try { user = await stripTs(user, o.lang === 'jsx') } catch (e) {
           const l = errLine(e)
           throw new Error((o.lang === 'jsx' ? 'JSX' : 'TypeScript') + ' sintaksis xatosi' + (l ? ` (${Math.max(1, l - 1)}-qator)` : '') + ': ' + (e.message || '').replace(/\s*\(\d+:\d+\)\s*$/, ''))
