@@ -61,6 +61,17 @@ export const VOLUMES = [
       [10, 'Ruxsatlar va xavfsizlik'], [11, 'Plugin’lar'], [12, 'AI kodini review'], [13, 'Agent SDK va CI'], [14, 'Yangiliklar'], [15, 'Ilovalar'],
     ],
   },
+  {
+    n: 6, key: 'sysdesign', title: 'System Design', long: 'System Design: tizimlarni loyihalash',
+    sub: 'Hisob-kitob · masshtab · izchillik · ishonchlilik · case study’lar', weeks: '1–32-haftalar bilan parallel', file: 'content-t6.json', status: 'ready',
+    color: 'var(--v6)', bg: 'var(--v6-bg)',
+    text: 'Talablardan arxitekturagacha: yuklama va hajm hisobi, masshtablash, API uslublari va real-time, baza tanlash, replikatsiya va sharding, kesh, izchillik, navbat va hodisalar, SLO va falokatdan tiklanish, C4 va ADR, ko‘p mijozli tizimlar, AI tizimlari dizayni va oltita case study. Dizaynlarni simulyatorda yuklama va nosozliklar bilan sinaysiz.',
+    plan: [
+      [0, 'Kirish'], [1, 'Talablar va hisob-kitob'], [2, 'Masshtablash'], [3, 'Aloqa uslublari'], [4, 'Ma’lumotlar'],
+      [5, 'Sharding'], [6, 'Kesh'], [7, 'Izchillik'], [8, 'Hodisalar'], [9, 'Ishonchlilik'],
+      [10, 'Arxitektura va ADR'], [11, 'Xavfsizlik va deploy'], [12, 'AI tizimlari'], [13, 'Case study’lar'], [14, 'Ilovalar'],
+    ],
+  },
 ]
 export const volByN = n => VOLUMES.find(v => v.n === n)
 export const STATUS = { ready: 'Tayyor', writing: 'Yozilmoqda', planned: 'Rejada' }

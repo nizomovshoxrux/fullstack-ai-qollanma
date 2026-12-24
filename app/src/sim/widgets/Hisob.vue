@@ -1,0 +1,58 @@
+<script setup>
+// Hajm hisobi: foydalanuvchilar sonidan serverlar, disk va trafikgacha — har qadam ochiq ko‘rinadi
+import { ref, reactive, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const PRE = [
+  ['TaskFlow', '1000 tashkilot', { dau: 20000, req: 60, peak: 4, wr: 10, kb: 2, resp: 8, mon: 36 }],
+  ['Yangi startap', '500 kishi', { dau: 500, req: 30, peak: 5, wr: 20, kb: 1, resp: 6, mon: 36 }],
+  ['Yangiliklar sayti', 'ko‘p o‘qiladi', { dau: 300000, req: 25, peak: 8, wr: 0.2, kb: 10, resp: 60, mon: 60 }],
+  ['Messenjer', 'ko‘p yoziladi', { dau: 5000000, req: 120, peak: 3, wr: 35, kb: 0.5, resp: 2, mon: 60 }],
+]
+const v = reactive({ ...PRE[0][2] }), on = ref(0)
+const set = i => { on.value = i; Object.assign(v, PRE[i][2]) }
+// logarifmik slayder
+const lg = k => computed({ get: () => Math.log10(v[k]), set: x => { const r = 10 ** x, p = 10 ** Math.floor(Math.log10(r)); v[k] = Math.round(r / p * 10) / 10 * p; on.value = -1; emit('finish') } })
+const dau = lg('dau'), req = lg('req'), wr = lg('wr'), kb = lg('kb'), resp = lg('resp')
+watch(() => [v.peak, v.mon], () => emit('finish'))
+const T = x => { const f = (a, u) => (a >= 100 ? Math.round(a) : a >= 10 ? a.toFixed(0) : a.toFixed(1).replace(/\.0$/, '')).toString().replace('.', ',') + u; return x >= 1e9 ? f(x / 1e9, ' mlrd') : x >= 1e6 ? f(x / 1e6, ' mln') : x >= 1e4 ? f(x / 1e3, ' ming') : x >= 100 ? String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, ' ') : x >= 1 ? f(x, '') : x.toFixed(x >= .1 ? 1 : 2).replace('.', ',') }
+const BY = b => { const U = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']; let i = 0; while (b >= 1000 && i < 5) { b /= 1000; i++ } return (b >= 100 ? Math.round(b) : b.toFixed(1).replace(/\.0$/, '')).toString().replace('.', ',') + ' ' + U[i] }
+const c = computed(() => {
+  const day = v.dau * v.req, avg = day / 86400, peak = avg * v.peak, w = peak * v.wr / 100, addDay = day * v.wr / 100 * v.kb * 1000, total = addDay * 30 * v.mon, net = peak * v.resp * 8000, month = day * 30 * v.resp * 1000, core = peak * 8 / 1000, api = Math.max(1, Math.ceil(core / .65)), hot = Math.min(total, addDay * 30) * .2
+  return { day, avg, peak, w, addDay, total, net, month, core, api, hot }
+})
+const rows = computed(() => { const x = c.value; return [
+  ['So‘rovlar / kun', `${T(v.dau)} × ${T(v.req)}`, T(x.day)],
+  ['O‘rtacha yuklama', `${T(x.day)} ÷ 86 400 s`, T(x.avg) + ' so‘rov/s', `tez hisob: ÷ 100 000 ≈ ${T(x.day / 1e5)}`],
+  ['Cho‘qqi yuklama', `${T(x.avg)} × ${v.peak}`, T(x.peak) + ' so‘rov/s', '', 'k'],
+  ['Shundan yozish', `${T(x.peak)} × ${String(v.wr).replace('.', ',')} %`, T(x.w) + ' yozuv/s', '', 'k'],
+  ['Yangi ma’lumot / kun', `${T(x.day * v.wr / 100)} × ${String(v.kb).replace('.', ',')} KB`, BY(x.addDay)],
+  [`${v.mon} oyda diskda`, `${BY(x.addDay)} × 30 × ${v.mon}`, BY(x.total), `indeks va nusxalar bilan ×3 ≈ ${BY(x.total * 3)}`, 'k'],
+  ['Tarmoq (cho‘qqi)', `${T(x.peak)} × ${v.resp} KB × 8`, x.net >= 1e9 ? T(x.net / 1e9) + ' Gbit/s' : T(x.net / 1e6) + ' Mbit/s', `oyiga ${BY(x.month)}`],
+  ['API nusxalari', `${T(x.peak)} × 8 ms ÷ 65 % band`, `${T(x.api)} + 1 zaxira`, `${x.core < 10 ? x.core.toFixed(1).replace('.', ',') : T(x.core)} yadro ish`, 'k'],
+] })
+const verdict = computed(() => {
+  const x = c.value, o = []
+  o.push(x.w < 1000 && x.total < 5e11 ? ['ok', '**Baza:** bitta PostgreSQL bemalol yetadi. Sharding haqida gapirmang ham.'] : x.w < 8000 && x.total < 5e12 ? ['mid', `**Baza:** bitta server hali ko‘taradi, lekin reja kerak: vaqt bo‘yicha bo‘limlash (partition), o‘qish replikasi, arxiv.`] : ['big', `**Baza:** ${x.w >= 8000 ? T(x.w) + ' yozuv/s' : BY(x.total)} — bitta serverdan oshdi. Sharding yoki shu ishga mo‘ljallangan ombor kerak.`])
+  o.push(x.peak < 300 ? ['ok', '**API:** 2 nusxa — yuklama uchun emas, biri yiqilsa ikkinchisi qolishi uchun.'] : x.peak < 5000 ? ['mid', '**API:** gorizontal masshtab, load balancer, holatsiz servis.'] : ['big', '**API:** avtomasshtab, bir nechta zona, CDN’siz bo‘lmaydi.'])
+  o.push(v.wr > 25 ? ['mid', '**Kesh:** yozish ko‘p — foydasi kam. Navbat va to‘plab yozish ko‘proq beradi.'] : x.peak < 100 ? ['ok', '**Kesh:** hozircha shart emas: to‘g‘ri indeks yetadi.'] : ['mid', `**Kesh:** o‘qish ${Math.round(100 - v.wr)} % — katta foyda. Issiq qism ≈ ${BY(c.value.hot)} RAM.`])
+  o.push(x.month > 5e13 ? ['big', `**Trafik:** oyiga ${BY(x.month)} — bulutda eng katta xarajat shu bo‘lishi mumkin. CDN birinchi navbatda.`] : ['ok', `**Trafik:** oyiga ${BY(x.month)} — muammo emas.`])
+  return o
+})
+const S = [['Kunlik faol foydalanuvchi (DAU)', dau, 2, 8, () => T(v.dau)], ['So‘rov / foydalanuvchi / kun', req, 0, 3, () => T(v.req)], ['Yozish ulushi', wr, -1, 1.9, () => String(v.wr).replace('.', ',') + ' %'], ['Bitta yozuv hajmi', kb, -1, 3.7, () => BY(v.kb * 1000)], ['Bitta javob hajmi', resp, -1, 3.7, () => BY(v.resp * 1000)]]
+</script>
+<template>
+  <WidgetFrame title="Hajm hisobi: necha server, qancha disk?" intro="Slayderlarni suring — hisob qadamma-qadam qayta yoziladi. Aniq son emas, **tartib** muhim: o‘nmi, mingmi yoki yuz mingmi." note="Taxminlar: bitta so‘rovga 8 ms protsessor, server 65 % band. O‘z tizimingizda bu sonni yuklama testidan oling.">
+    <div class="jn-tabs"><button v-for="(p, i) in PRE" :key="p[0]" type="button" :class="{ on: on === i }" @click="set(i)">{{ p[0] }}<small>{{ p[1] }}</small></button></div>
+    <div class="hs">
+      <div class="hs-in wd-c">
+        <label v-for="s in S" :key="s[0]"><span>{{ s[0] }}: <b>{{ s[4]() }}</b></span><input v-model.number="s[1].value" type="range" :min="s[2]" :max="s[3]" step="0.05" /></label>
+        <label><span>Cho‘qqi / o‘rtacha: <b>×{{ v.peak }}</b></span><input v-model.number="v.peak" type="range" min="1" max="15" step="1" @input="on = -1" /></label>
+        <label><span>Saqlash muddati: <b>{{ v.mon }} oy</b></span><input v-model.number="v.mon" type="range" min="1" max="84" step="1" @input="on = -1" /></label>
+      </div>
+      <ol class="hs-r"><li v-for="r in rows" :key="r[0]" :class="r[4]"><span>{{ r[0] }}</span><code>{{ r[1] }}</code><b>{{ r[2] }}</b><small v-if="r[3]">{{ r[3] }}</small></li></ol>
+    </div>
+    <ul class="hs-v"><li v-for="(x, i) in verdict" :key="i" :class="x[0]" v-html="fmt(x[1])"></li></ul>
+  </WidgetFrame>
+</template>

@@ -1,0 +1,2319 @@
+# 6-tom: System Design. Dizayn mashqlari (lang: yaml, libs: sdsim) simulyatorda yuklama va nosozlik bilan sinaladi
+
+=== @sd
+--- body
+const __G = window.__sd
+const __ms = v => (v === null || v === undefined ? 'javob yo‘q' : v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' s' : Math.round(v) + ' ms')
+const __pc = v => (v * 100).toFixed(v > 0 && v < 0.1 ? 2 : 0).replace('.', ',') + ' %'
+const KIND = { cpu: 'protsessor to‘ldi', inflight: 'ochiq so‘rovlar sig‘imi tugadi', conn: 'baza ulanishlari tugadi', down: 'ishlamayapti', external: 'kutish chegarasiga sig‘madi', limit: 'provayder limiti tugadi' }
+const must = (ok, msg) => { if (!ok) throw new Error(msg) }
+const comp = n => { const c = (config && config.components || {})[n]; must(c, `components ichida “${n}” yo‘q`); return typeof c === 'string' ? { type: c } : c }
+const path = n => { const r = (config && config.routes || {})[n]; must(r, `routes ichida “${n}” yo‘q`); return Array.isArray(r) ? r : r.path || [] }
+const share = (n, v) => { const r = config.routes[n]; must(r && Math.abs((r.share ?? NaN) - v) < 0.0051, `${n}: share ${v} bo‘lsin`) }
+const need = o => { must(config && config.components && config.routes, 'components va routes kerak'); for (const [n, t] of Object.entries(o)) must(comp(n).type === t, `${n}: type ${t} bo‘lsin`) }
+const fixed = (n, o) => { const c = comp(n); for (const [k, v] of Object.entries(o)) must(v === undefined ? c[k] === undefined : c[k] === v, v === undefined ? `${n}: “${k}” ni o‘zgartirmang — bu masala sharti` : `${n}: ${k} ${v} bo‘lib qolsin`) }
+const atMost = (n, k, v, d) => must((comp(n)[k] ?? d) <= v, `${n}: ${k} ${v} dan oshmasin`)
+const sim = (name, sc) => {
+  const r = __G.run(config, sc), w = r.why[0], u = r.util[r.bottleneck]
+  console.log(`${name}: p95 ${__ms(r.p95)} · xato ${__pc(r.errors)} · $${r.cost}/oy · eng band: ${r.bottleneck} ${Math.round(u * 100)} %` + (w && r.errors > 0.0005 ? ` · sabab: ${w.node} — ${KIND[w.kind]}` : ''))
+  return r
+}
+const okP95 = (r, ms, route) => { const v = route ? r.routes[route].p95 : r.p95; must(v !== null && v <= ms, `${route ? route + ': ' : ''}p95 ${__ms(v)}, kerak — ${ms} ms gacha. Eng band qism: ${r.bottleneck}`) }
+const okErr = (r, e, route) => { const v = route ? r.routes[route].errors : r.errors; must(v <= e, `${route ? route + ': ' : ''}xato ${__pc(v)}, ruxsat — ${__pc(e)}${r.why[0] ? `. Sabab: ${r.why[0].node} — ${KIND[r.why[0].kind]}` : ''}`) }
+const okCost = (r, c) => must(r.cost <= c, `narx $${r.cost}, byudjet — $${c}`)
+const okSpof = r => must(!r.spof.length, 'yagona nuqta (SPOF): ' + r.spof.join(', '))
+const okLag = (r, s) => must(Object.values(r.lag).every(x => x <= s), 'navbat o‘sib boryapti: kechikish ' + Math.round(Math.max(...Object.values(r.lag))) + ' s')
+
+=== @hash32
+--- body
+function hash(text) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) }
+  h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16
+  return h >>> 0
+}
+
+=== t6:0.1
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+<code>api</code> (<code>service</code>) va <code>db</code> (<code>db</code>), yo‘llar <code>read</code> 0.8 va <code>write</code> 0.2. 100 so‘rov/s, p95 ≤ 100 ms, xatosiz, ≤ $80.
+--- starter
+components:
+  api: { type: service, replicas: 1, size: s }
+
+routes:
+  read:  { path: [api], share: 0.8 }
+--- tests
+@include sd
+test('tuzilishi: api, db, read va write', () => {
+  need({ api: 'service', db: 'db' })
+  must(path('read').includes('db') && path('write').includes('db'), 'ikkala yo‘l ham bazagacha borsin')
+  share('read', 0.8); share('write', 0.2)
+  fixed('api', { ms: undefined, inflight: undefined }); fixed('db', { ms: undefined, wms: undefined })
+})
+test('100 so‘rov/s: p95 100 ms gacha, xatosiz', () => {
+  need({ api: 'service', db: 'db' }); share('write', 0.2)
+  const r = sim('oddiy yuklama', { rps: 100, seconds: 40 })
+  okErr(r, 0); okP95(r, 100)
+})
+test('oyiga $80 gacha', () => { need({ api: 'service', db: 'db' }); okCost(__G.run(config, { rps: 100, seconds: 5 }), 80) })
+--- solution
+components:
+  api: { type: service, replicas: 2, size: s }
+  db:  { type: db, size: s }
+
+routes:
+  read:  { path: [api, db], share: 0.8 }
+  write: { path: [api, db], share: 0.2, write: true }
+
+=== t6:1.1
+mode: code
+lang: js
+--- note
+<code>traffic({ dau, perUser, peak, writeShare })</code> → <code>{ avg, peak, writes }</code>, soniyasiga, yuqoriga yaxlitlangan (faqat oxirida).
+--- starter
+function traffic({ dau, perUser, peak, writeShare }) {
+  const avg = Math.ceil((dau * perUser) / 86400)
+  return { avg, peak: avg * peak, writes: avg * peak * writeShare }
+}
+
+console.log(traffic({ dau: 20000, perUser: 60, peak: 4, writeShare: 0.1 }))
+--- tests
+test('TaskFlow: 1000 tashkilot', () => { expect(traffic({ dau: 20000, perUser: 60, peak: 4, writeShare: 0.1 })).toEqual({ avg: 14, peak: 56, writes: 6 }) })
+test('oraliq natija yaxlitlanmaydi', () => { expect(traffic({ dau: 1000, perUser: 20, peak: 5, writeShare: 0.5 })).toEqual({ avg: 1, peak: 2, writes: 1 }) })
+test('katta sonlar', () => { expect(traffic({ dau: 5e6, perUser: 120, peak: 3, writeShare: 0.35 })).toEqual({ avg: 6945, peak: 20834, writes: 7292 }) })
+--- solution
+function traffic({ dau, perUser, peak, writeShare }) {
+  const avg = (dau * perUser) / 86_400
+  return { avg: Math.ceil(avg), peak: Math.ceil(avg * peak), writes: Math.ceil(avg * peak * writeShare) }
+}
+
+console.log(traffic({ dau: 20000, perUser: 60, peak: 4, writeShare: 0.1 }))
+
+=== t6:1.2
+mode: code
+lang: js
+--- note
+<code>storage(…)</code> — oylik o‘sish bilan jami bayt; <code>human(bytes)</code> — <code>"1.5 KB"</code>, <code>"240 MB"</code>.
+--- starter
+function storage({ perDay, bytes, months, growth = 0, copies = 1 }) {
+  return perDay * 30 * months * bytes
+}
+function human(bytes) {
+  return bytes / 1000 + ' KB'
+}
+
+console.log(human(storage({ perDay: 120000, bytes: 2000, months: 36 })))
+--- tests
+test('o‘sishsiz', () => { expect(storage({ perDay: 120000, bytes: 2000, months: 36 })).toBe(259200000000) })
+test('nusxalar', () => { expect(storage({ perDay: 10, bytes: 100, months: 1, copies: 3 })).toBe(90000) })
+test('oyiga 10 % o‘sish — chiziqli emas', () => {
+  expect(storage({ perDay: 1000, bytes: 1000, months: 3, growth: 0.1 })).toBe(99300000)
+  const y = storage({ perDay: 1000, bytes: 1000, months: 24, growth: 0.1 }); expect(y > 2.6e9 && y < 2.7e9).toBe(true)
+})
+test('human: birliklar va kasr', () => { expect([999, 1500, 240000000, 259200000000, 1e15, 0].map(human)).toEqual(['999 B', '1.5 KB', '240 MB', '259.2 GB', '1 PB', '0 B']) })
+test('human: PB dan kattasi ham ishlaydi', () => { expect(human(5e18)).toBe('5000 PB') })
+--- solution
+function storage({ perDay, bytes, months, growth = 0, copies = 1 }) {
+  let total = 0, day = perDay
+  for (let m = 0; m < months; m++) { total += day * 30 * bytes; day *= 1 + growth }
+  return Math.round(total * copies)
+}
+function human(bytes) {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+  let i = 0
+  while (bytes >= 1000 && i < units.length - 1) { bytes /= 1000; i++ }
+  return Number(bytes.toFixed(1)) + ' ' + units[i]
+}
+
+console.log(human(storage({ perDay: 120000, bytes: 2000, months: 36 })))
+
+=== t6:1.3
+mode: code
+lang: js
+--- note
+<code>inFlight(rps, ms)</code>, <code>maxRps(pool, ms)</code>, <code>poolSize({ rps, ms, instances, target = 0.7 })</code> — har nusxaga, kamida 1.
+--- starter
+const inFlight = (rps, ms) => rps * ms
+const maxRps = (pool, ms) => pool / ms
+const poolSize = ({ rps, ms, instances, target = 0.7 }) => 100
+
+console.log(inFlight(200, 10), maxRps(20, 50), poolSize({ rps: 2000, ms: 5, instances: 5 }))
+--- tests
+test('inFlight', () => { expect(inFlight(200, 10)).toBe(2); expect(inFlight(50, 4000)).toBe(200) })
+test('maxRps', () => { expect(maxRps(20, 50)).toBe(400); expect(maxRps(10, 2000)).toBe(5) })
+test('poolSize: har nusxaga, yuqoriga', () => { expect(poolSize({ rps: 2000, ms: 5, instances: 5 })).toBe(3); expect(poolSize({ rps: 1000, ms: 20, instances: 4, target: 0.5 })).toBe(10) })
+test('poolSize: kamida 1', () => { expect(poolSize({ rps: 1, ms: 1, instances: 10 })).toBe(1) })
+--- solution
+const inFlight = (rps, ms) => (rps * ms) / 1000
+const maxRps = (pool, ms) => (pool * 1000) / ms
+const poolSize = ({ rps, ms, instances, target = 0.7 }) =>
+  Math.max(1, Math.ceil(inFlight(rps, ms) / target / instances))
+
+console.log(inFlight(200, 10), maxRps(20, 50), poolSize({ rps: 2000, ms: 5, instances: 5 }))
+
+=== t6:1.4
+mode: predict
+lang: js
+--- code
+const t = [40, 45, 50, 50, 55, 60, 60, 65, 70, 4000]
+const sorted = [...t].sort((a, b) => a - b)
+const p = q => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]
+console.log(t.reduce((a, b) => a + b) / t.length)
+console.log(p(0.5), p(0.95))
+console.log(Math.round((1 - 0.95 ** 20) * 100) + '%')
+
+=== t6:1.5
+mode: code
+lang: yaml
+--- note
+400 klinika × 150 bemor × 12 so‘rov; 30 % i ikki soatda. Oyiga ≤ 30 daqiqa uzilish, ≤ 1 daqiqa yo‘qotish, 30 daqiqada tiklanish.
+--- starter
+talablar:
+  dau: 0
+  peak_rps: 0
+  availability: 99
+  rpo_min: 60
+  rto_min: 60
+  p95_ms: 5000
+--- tests
+const t = () => (config && config.talablar) || {}
+const must = (ok, m) => { if (!ok) throw new Error(m) }
+test('dau: 400 × 150', () => { must(t().dau === 60000, 'kuniga nechta bemor? Hozir: ' + t().dau) })
+test('peak_rps: ikki soatdagi o‘rtacha', () => { must(Number.isInteger(t().peak_rps), 'butun son bo‘lsin'); must(t().peak_rps === 30, `jami so‘rovning 30 % i 7 200 soniyaga bo‘linadi. Hozir: ${t().peak_rps}`) })
+test('availability: yarim soatga sig‘adigan eng yaqin daraja', () => { const m = (1 - t().availability / 100) * 43200; must([99, 99.9, 99.95, 99.99].includes(t().availability), 'standart darajalardan birini oling'); must(m <= 30, `${t().availability} % — oyiga ${Math.round(m)} daqiqa, ko‘p`); must(t().availability === 99.95, 'bundan bo‘shrog‘i ham yetadi: ortiqcha to‘qqiz — ortiqcha pul') })
+test('RPO va RTO', () => { must(t().rpo_min === 1, 'yo‘qotish — ko‘pi bilan 1 daqiqa'); must(t().rto_min === 30, 'tiklanish — yarim soat') })
+test('p95: odam sezmaydigan chegara', () => { must(t().p95_ms >= 50 && t().p95_ms <= 500, '50…500 ms oralig‘ida tanlang: undan sekini seziladi, undan tezi — ortiqcha talab') })
+--- solution
+talablar:
+  dau: 60000          # 400 × 150
+  peak_rps: 30        # 60 000 × 12 × 0,3 ÷ 7 200 s
+  availability: 99.95 # oyiga 22 daqiqa
+  rpo_min: 1
+  rto_min: 30
+  p95_ms: 300
+
+=== t6:2.1
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+800 so‘rov/s, 20-soniyada bitta API nusxasi yiqiladi: xato ≤ 1 %, p95 ≤ 250 ms, ≤ $260.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 7, size: s }
+  db:  { type: db, size: s }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.95 }
+  write: { path: [lb, api, db], share: 0.05, write: true }
+--- tests
+@include sd
+const guard = () => { need({ lb: 'lb', api: 'service', db: 'db' }); share('read', 0.95); share('write', 0.05); fixed('api', { ms: undefined }); fixed('db', { ms: undefined, wms: undefined }); must(path('read').includes('db') && path('write').includes('db'), 'yo‘llar bazagacha borsin') }
+test('nusxa yiqilganda ham: xato 1 % gacha, p95 250 ms gacha', () => { guard(); const r = sim('nusxa yiqildi', { rps: 800, seconds: 80, events: [{ at: 20, kill: 'api' }] }); okErr(r, 0.01); okP95(r, 250) })
+test('oddiy kunda API 80 % dan kam band', () => { guard(); const r = sim('oddiy kun', { rps: 800, seconds: 40 }); must(r.util.api < 0.8, `API ${Math.round(r.util.api * 100)} % band — zaxira yo‘q`) })
+test('byudjet $260', () => { guard(); okCost(__G.run(config, { rps: 800, seconds: 5 }), 260) })
+--- solution
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 9, size: s }
+  db:  { type: db, size: m }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.95 }
+  write: { path: [lb, api, db], share: 0.05, write: true }
+
+=== t6:2.2
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+200 so‘rov/s, 30-soniyada ×8 (60 s). <code>delay: 45</code>, CDN <code>hit: 0.7</code>. Xato ≤ 2 %, p95 ≤ 800 ms, ≤ $240.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, size: s, autoscale: { min: 3, max: 16, target: 0.6, delay: 45 } }
+  db:  { type: db, size: m }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.95 }
+  write: { path: [lb, api, db], share: 0.05, write: true }
+--- tests
+@include sd
+const guard = () => {
+  need({ lb: 'lb', api: 'service', db: 'db' }); share('read', 0.95); share('write', 0.05)
+  must(comp('api').autoscale, 'api: autoscale qolsin'); must(comp('api').autoscale.delay === 45, 'delay 45 bo‘lib qolsin: nusxa shuncha vaqtda tayyor bo‘ladi')
+  fixed('api', { ms: undefined }); fixed('db', { ms: undefined, wms: undefined })
+  if (config.components.cdn) { atMost('cdn', 'hit', 0.7, 0.6); must(!path('write').includes('cdn'), 'yozish CDN’dan o‘tmaydi') }
+}
+test('zarba: xato 2 % gacha, p95 800 ms gacha', () => { guard(); const r = sim('reklama', { rps: 200, seconds: 110, events: [{ at: 30, spike: 8, for: 60 }] }); okErr(r, 0.02); okP95(r, 800) })
+test('odatdagi oylik narx $240 gacha', () => { guard(); okCost(__G.run(config, { rps: 200, seconds: 5 }), 240) })
+--- solution
+components:
+  cdn: { type: cdn, hit: 0.7 }
+  lb:  { type: lb, managed: true }
+  api: { type: service, size: s, autoscale: { min: 6, max: 16, target: 0.6, delay: 45 } }
+  db:  { type: db, size: m }
+
+routes:
+  read:  { path: [cdn, lb, api, db], share: 0.95 }
+  write: { path: [lb, api, db], share: 0.05, write: true }
+
+=== t6:2.3
+mode: code
+lang: js
+--- note
+<code>Balancer</code>: <code>pick()</code> — ikki tasodifiydan bo‘shrog‘i; <code>done(name, ok)</code> — 3 ketma-ket xato chiqaradi; <code>heal(name)</code>.
+--- starter
+class Balancer {
+  constructor(servers, random = Math.random) {
+    this.servers = servers
+    this.random = random
+  }
+  pick() {
+    // TODO: ikkita har xil tasodifiy server, faol so‘rovi kamini tanlash
+    return this.servers[Math.floor(this.random() * this.servers.length)]
+  }
+  done(name, ok) {}
+  heal(name) {}
+}
+
+const b = new Balancer(['a', 'b', 'c'])
+console.log(b.pick(), b.pick(), b.pick())
+--- tests
+const seq = (...v) => { let i = 0; return () => v[i++ % v.length] }
+test('ikkitadan bo‘shrog‘i, tengida birinchisi', () => {
+  const b = new Balancer(['a', 'b', 'c'], seq(0, 0))   // har doim i=0 (a), j=0→1 (b)
+  expect([b.pick(), b.pick(), b.pick(), b.pick()]).toEqual(['a', 'b', 'a', 'b'])
+})
+test('done faol sonni kamaytiradi', () => {
+  const b = new Balancer(['a', 'b'], seq(0, 0))
+  expect(b.pick()).toBe('a'); b.done('a', true); expect(b.pick()).toBe('a'); expect(b.pick()).toBe('b')
+})
+test('3 ketma-ket xato — chiqariladi; muvaffaqiyat hisobni tozalaydi', () => {
+  const b = new Balancer(['a', 'b'], seq(0, 0))
+  b.done('a', false); b.done('a', false); b.done('a', true); b.done('a', false); b.done('a', false)
+  expect(b.pick()).toBe('a'); b.done('a', false)
+  expect([b.pick(), b.pick(), b.pick()]).toEqual(['b', 'b', 'b'])
+})
+test('hech kim qolmasa null, heal qaytaradi', () => {
+  const b = new Balancer(['x'], seq(0)); for (let i = 0; i < 3; i++) b.done('x', false)
+  expect(b.pick()).toBe(null); b.heal('x'); expect(b.pick()).toBe('x')
+  b.done('x', false); expect(b.pick()).toBe('x')
+})
+test('taqsimot: 10 server, 1000 so‘rov — farq kichik', () => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
+  const names = Array.from({ length: 10 }, (_, i) => 's' + i), b = new Balancer(names, rnd), n = Object.fromEntries(names.map(x => [x, 0]))
+  for (let i = 0; i < 1000; i++) n[b.pick()]++
+  const v = Object.values(n); expect(Math.max(...v) - Math.min(...v)).toBeLessThan(8)
+})
+--- solution
+class Balancer {
+  constructor(servers, random = Math.random) {
+    this.random = random
+    this.s = new Map(servers.map(n => [n, { active: 0, fails: 0, up: true }]))
+  }
+  pick() {
+    const up = [...this.s].filter(([, x]) => x.up)
+    if (!up.length) return null
+    let chosen = up[0]
+    if (up.length > 1) {
+      const i = Math.floor(this.random() * up.length)
+      let j = Math.floor(this.random() * (up.length - 1))
+      if (j >= i) j++
+      chosen = up[j][1].active < up[i][1].active ? up[j] : up[i]
+    }
+    chosen[1].active++
+    return chosen[0]
+  }
+  done(name, ok) {
+    const x = this.s.get(name)
+    if (!x) return
+    x.active = Math.max(0, x.active - 1)
+    x.fails = ok ? 0 : x.fails + 1
+    if (x.fails >= 3) x.up = false
+  }
+  heal(name) {
+    const x = this.s.get(name)
+    if (x) Object.assign(x, { up: true, fails: 0 })
+  }
+}
+
+const b = new Balancer(['a', 'b', 'c'])
+console.log(b.pick(), b.pick(), b.pick())
+
+=== t6:2.4
+mode: code
+lang: js
+--- note
+<code>createScaler({ min, max, target, tolerance = 0.1, stabilize = 300 })</code> → <code>scaler(current, metric, now)</code>. Oshirish darhol, kamaytirish — oxirgi oynadagi eng katta tavsiyagacha.
+--- starter
+function createScaler({ min, max, target, tolerance = 0.1, stabilize = 300 }) {
+  return function scaler(current, metric, now) {
+    // TODO: bardoshlik, chegaralar, sekin kamaytirish, metrika yo‘qolishi
+    return Math.ceil(current * (metric / target))
+  }
+}
+
+const scale = createScaler({ min: 2, max: 10, target: 0.6 })
+console.log(scale(4, 0.9, 0))
+--- tests
+const mk = o => createScaler({ min: 2, max: 10, target: 0.6, ...o })
+test('oshirish: ⌈n × metrika ÷ nishon⌉', () => { expect(mk()(4, 0.9, 0)).toBe(6); expect(mk()(5, 0.72, 0)).toBe(6) })
+test('bardoshlik ichida — o‘zgarmaydi', () => { expect(mk()(4, 0.65, 0)).toBe(4); expect(mk()(4, 0.55, 0)).toBe(4) })
+test('min va max', () => { expect(mk()(8, 3, 0)).toBe(10); expect(mk({ stabilize: 1 })(3, 0.01, 0)).toBe(2) })
+test('kamaytirish oynani kutadi', () => {
+  const s = mk({ stabilize: 300 })
+  expect(s(4, 1.2, 0)).toBe(8)
+  expect(s(8, 0.3, 60)).toBe(8)
+  expect(s(8, 0.3, 299)).toBe(8)
+  expect(s(8, 0.3, 301)).toBe(4)
+})
+test('oynadagi eng katta tavsiya: pog‘onama-pog‘ona', () => {
+  const s = mk({ stabilize: 100 })
+  s(8, 0.45, 0)                    // 6
+  expect(s(8, 0.15, 50)).toBe(6)   // max(6, 2)
+  expect(s(6, 0.15, 120)).toBe(2)
+})
+test('metrika yo‘q — hozirgi son', () => { const s = mk({ stabilize: 1 }); expect(s(7, null, 0)).toBe(7); expect(s(7, NaN, 5)).toBe(7) })
+test('oshirish kamaytirish oynasiga bog‘liq emas', () => { const s = mk(); s(2, 0.1, 0); expect(s(2, 1.2, 10)).toBe(4) })
+--- solution
+function createScaler({ min, max, target, tolerance = 0.1, stabilize = 300 }) {
+  let history = []
+  return function scaler(current, metric, now) {
+    if (metric === null || !Number.isFinite(metric)) return current
+    const ratio = metric / target
+    const raw = Math.abs(ratio - 1) <= tolerance ? current : Math.ceil(current * ratio)
+    const want = Math.min(max, Math.max(min, raw))
+    history = [...history.filter(h => now - h.t < stabilize), { t: now, n: want }]
+    if (want >= current) return want
+    return Math.min(current, Math.max(...history.map(h => h.n)))
+  }
+}
+
+const scale = createScaler({ min: 2, max: 10, target: 0.6 })
+console.log(scale(4, 0.9, 0))
+
+=== t6:2.5
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+5 000 so‘rov/s (96 % o‘qish), CDN <code>hit</code> ≤ 0.6, kesh <code>hit</code> ≤ 0.85. Uch sinov, SPOF yo‘q, ≤ $1 000.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 10, size: m }
+  db:  { type: db, size: l }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.96 }
+  write: { path: [lb, api, db], share: 0.04, write: true }
+--- tests
+@include sd
+const guard = () => {
+  need({ cdn: 'cdn', lb: 'lb', api: 'service', cache: 'cache', db: 'db' }); share('read', 0.96); share('write', 0.04)
+  atMost('cdn', 'hit', 0.6, 0.6); atMost('cache', 'hit', 0.85, 0.8); fixed('api', { ms: undefined, inflight: undefined }); fixed('db', { ms: undefined, wms: undefined }); fixed('cache', { ms: undefined })
+  must(!path('write').includes('cdn'), 'yozish CDN’dan o‘tmaydi'); must(path('read').includes('db') && path('write').includes('db'), 'ikkala yo‘l bazagacha borsin')
+}
+test('oddiy yuklama: p95 150 ms gacha, xatosiz', () => { guard(); const r = sim('oddiy', { rps: 5000, seconds: 40 }); okErr(r, 0.0005); okP95(r, 150) })
+test('API nusxasi yiqildi — xato 1 % gacha', () => { guard(); okErr(sim('api nusxasi yiqildi', { rps: 5000, seconds: 70, events: [{ at: 20, kill: 'api' }] }), 0.01) })
+test('kesh nusxasi yiqildi — xato 1 % gacha', () => { guard(); okErr(sim('kesh nusxasi yiqildi', { rps: 5000, seconds: 70, events: [{ at: 20, kill: 'cache' }] }), 0.01) })
+test('SPOF yo‘q, narx $1 000 gacha', () => { guard(); const r = __G.run(config, { rps: 5000, seconds: 5 }); okSpof(r); okCost(r, 1000) })
+--- solution
+components:
+  cdn:   { type: cdn, hit: 0.6 }
+  lb:    { type: lb, managed: true }
+  api:   { type: service, replicas: 14, size: m, zones: 2 }
+  cache: { type: cache, hit: 0.85, size: s, replicas: 2 }
+  db:    { type: db, size: l, standby: true, pooler: true }
+
+routes:
+  read:  { path: [cdn, lb, api, cache, db], share: 0.96 }
+  write: { path: [lb, api, db], share: 0.04, write: true }
+
+=== t6:3.1
+mode: code
+lang: js
+--- note
+<code>dashboard({ tasks, members, ai }, { timeout })</code>: parallel; <code>tasks</code> majburiy, qolgani yo‘q bo‘lsa — <code>[]</code>/<code>null</code> va <code>degraded</code> ro‘yxatida.
+--- starter
+async function dashboard(deps, { timeout }) {
+  const tasks = await deps.tasks()
+  const members = await deps.members()
+  const ai = await deps.ai()
+  return { tasks, members, ai, degraded: [] }
+}
+
+const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms))
+console.log(await dashboard({ tasks: () => wait(10, ['T1']), members: () => wait(10, ['Aziz']), ai: () => wait(10, 'maslahat') }, { timeout: 100 }))
+--- tests
+const w = (ms, v) => new Promise(r => setTimeout(() => r(v), ms)), bad = m => () => Promise.reject(new Error(m))
+test('hammasi joyida', async () => { expect(await dashboard({ tasks: () => w(5, [1]), members: () => w(5, [2]), ai: () => w(5, 'x') }, { timeout: 100 })).toEqual({ tasks: [1], members: [2], ai: 'x', degraded: [] }) })
+test('parallel ishlaydi', async () => { const t = performance.now(); await dashboard({ tasks: () => w(60, 1), members: () => w(60, 2), ai: () => w(60, 3) }, { timeout: 300 }); expect(performance.now() - t).toBeLessThan(130) })
+test('AI yiqildi va a’zolar kechikdi — sahifa baribir bor', async () => {
+  const r = await dashboard({ tasks: () => w(5, ['T']), members: () => w(400, ['kech']), ai: bad('529') }, { timeout: 60 })
+  expect(r).toEqual({ tasks: ['T'], members: [], ai: null, degraded: ['members', 'ai'] })
+})
+test('vazifalar yo‘q — sahifa ham yo‘q', async () => {
+  await expect(dashboard({ tasks: bad('db'), members: () => w(1, []), ai: () => w(1, '') }, { timeout: 50 })).rejects.toThrow('db')
+  await expect(dashboard({ tasks: () => w(300, []), members: () => w(1, []), ai: () => w(1, '') }, { timeout: 40 })).rejects.toThrow()
+})
+test('sinxron xato ham ushlanadi', async () => { const r = await dashboard({ tasks: () => w(1, []), members: () => { throw new Error('sinxron') }, ai: () => w(1, 'ok') }, { timeout: 50 }); expect(r.degraded).toEqual(['members']) })
+--- solution
+const withTimeout = (p, ms) => {
+  let t
+  return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms) })]).finally(() => clearTimeout(t))
+}
+async function dashboard(deps, { timeout }) {
+  const call = name => withTimeout(Promise.resolve().then(deps[name]), timeout)
+  const [tasks, members, ai] = await Promise.allSettled([call('tasks'), call('members'), call('ai')])
+  if (tasks.status === 'rejected') throw tasks.reason
+  const degraded = []
+  const or = (r, name, fallback) => { if (r.status === 'fulfilled') return r.value; degraded.push(name); return fallback }
+  return { tasks: tasks.value, members: or(members, 'members', []), ai: or(ai, 'ai', null), degraded }
+}
+
+const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms))
+console.log(await dashboard({ tasks: () => wait(10, ['T1']), members: () => wait(10, ['Aziz']), ai: () => wait(10, 'maslahat') }, { timeout: 100 }))
+
+=== t6:3.2
+mode: code
+lang: js
+--- note
+<code>EventLog(capacity)</code>: <code>append(data)</code>, <code>since(lastId)</code> → <code>{ reset, events }</code>.
+--- starter
+class EventLog {
+  constructor(capacity) { this.capacity = capacity; this.items = []; this.last = 0 }
+  append(data) {
+    const e = { id: ++this.last, data }
+    this.items.push(e)
+    return e
+  }
+  since(lastId) {
+    return { reset: false, events: this.items.filter(e => e.id > lastId) }
+  }
+}
+
+const log = new EventLog(3)
+for (const x of 'abcde') log.append(x)
+console.log(log.since(3), log.since(1))
+--- tests
+const fill = (cap, n) => { const l = new EventLog(cap); for (let i = 1; i <= n; i++) l.append('e' + i); return l }
+test('append raqam beradi', () => { const l = new EventLog(5); expect(l.append('a')).toEqual({ id: 1, data: 'a' }); expect(l.append('b').id).toBe(2) })
+test('oradagilar bor — faqat ular', () => { expect(fill(10, 5).since(3)).toEqual({ reset: false, events: [{ id: 4, data: 'e4' }, { id: 5, data: 'e5' }] }) })
+test('hech narsa o‘tkazib yuborilmagan', () => { expect(fill(3, 5).since(5)).toEqual({ reset: false, events: [] }) })
+test('chegara: eng eskisi 3 — since(2) bo‘ladi, since(1) yo‘q', () => { const l = fill(3, 5); expect(l.since(2).events.map(e => e.id)).toEqual([3, 4, 5]); expect(l.since(1)).toEqual({ reset: true, events: [] }) })
+test('yangi mijoz va qayta ishga tushgan server', () => { expect(fill(3, 5).since(null)).toEqual({ reset: true, events: [] }); expect(fill(3, 2).since(99)).toEqual({ reset: true, events: [] }) })
+test('bo‘sh jurnal: since(0) — hammasi ko‘rilgan', () => { expect(new EventLog(3).since(0)).toEqual({ reset: false, events: [] }) })
+test('xotira cheklangan', () => { const l = fill(100, 5000); expect(JSON.stringify(l).length).toBeLessThan(6000); expect(l.since(4999).events.length).toBe(1) })
+--- solution
+class EventLog {
+  constructor(capacity) { this.capacity = capacity; this.items = []; this.last = 0 }
+  append(data) {
+    const e = { id: ++this.last, data }
+    this.items.push(e)
+    if (this.items.length > this.capacity) this.items.shift()
+    return e
+  }
+  since(lastId) {
+    if (lastId === null || lastId === undefined || lastId > this.last) return { reset: true, events: [] }
+    const oldest = this.items.length ? this.items[0].id : this.last + 1
+    if (lastId < oldest - 1) return { reset: true, events: [] }
+    return { reset: false, events: this.items.filter(e => e.id > lastId) }
+  }
+}
+
+const log = new EventLog(3)
+for (const x of 'abcde') log.append(x)
+console.log(log.since(3), log.since(1))
+
+=== t6:3.3
+mode: code
+lang: js
+--- note
+<code>createBroadcaster(send, ms)</code> → <code>push(key, value)</code>, <code>flush()</code>, <code>stop()</code>. Har <code>ms</code> da bitta xabar, har kalitning oxirgi qiymati.
+--- starter
+function createBroadcaster(send, ms) {
+  let batch = {}, timer = null
+  return {
+    push(key, value) {
+      batch[key] = value
+      clearTimeout(timer)
+      timer = setTimeout(() => { send(batch); batch = {} }, ms)
+    },
+    flush() {},
+    stop() {},
+  }
+}
+
+const b = createBroadcaster(m => console.log(m), 30)
+b.push('aziz', 10); b.push('aziz', 25); b.push('malika', 7)
+await new Promise(r => setTimeout(r, 60))
+--- tests
+const w = ms => new Promise(r => setTimeout(r, ms))
+test('oxirgi qiymatlar bitta xabarda', async () => { const out = [], b = createBroadcaster(m => out.push(m), 25); b.push('a', 1); b.push('a', 2); b.push('b', 9); expect(out.length).toBe(0); await w(60); expect(out).toEqual([{ a: 2, b: 9 }]) })
+test('to‘xtovsiz oqimda ham muntazam yuboradi (debounce emas)', async () => { const out = [], b = createBroadcaster(m => out.push(m), 30); for (let i = 0; i < 20; i++) { b.push('x', i); await w(10) } b.stop(); expect(out.length).toBeGreaterThan(3); expect(out.length).toBeLessThan(9) })
+test('jim turganda hech narsa yubormaydi', async () => { const out = [], b = createBroadcaster(m => out.push(m), 15); b.push('a', 1); await w(80); expect(out.length).toBe(1) })
+test('flush darhol, bo‘sh flush — hech narsa', async () => { const out = [], b = createBroadcaster(m => out.push(m), 20); b.flush(); expect(out.length).toBe(0); b.push('a', 1); b.flush(); expect(out).toEqual([{ a: 1 }]); await w(50); expect(out.length).toBe(1) })
+test('stop tashlab yuboradi, keyin yana ishlaydi', async () => { const out = [], b = createBroadcaster(m => out.push(m), 15); b.push('a', 1); b.stop(); await w(40); expect(out.length).toBe(0); b.push('b', 2); await w(40); expect(out).toEqual([{ b: 2 }]) })
+--- solution
+function createBroadcaster(send, ms) {
+  let batch = null, timer = null
+  const flush = () => {
+    clearTimeout(timer); timer = null
+    if (!batch) return
+    const out = Object.fromEntries(batch); batch = null
+    send(out)
+  }
+  return {
+    push(key, value) {
+      batch ??= new Map()
+      batch.set(key, value)
+      timer ??= setTimeout(flush, ms)
+    },
+    flush,
+    stop() { clearTimeout(timer); timer = null; batch = null },
+  }
+}
+
+const b = createBroadcaster(m => console.log(m), 30)
+b.push('aziz', 10); b.push('aziz', 25); b.push('malika', 7)
+await new Promise(r => setTimeout(r, 60))
+
+=== t6:4.1
+mode: code
+lang: js
+--- note
+<code>Router.lsn('0/3A0F')</code> → <code>BigInt</code>; <code>wrote(user, lsn)</code>; <code>read(user)</code> — yetib olgan replikalardan navbatma-navbat yoki <code>'primary'</code>.
+--- starter
+class Router {
+  static lsn(text) {
+    return text
+  }
+  constructor(replicas) { this.replicas = replicas; this.seen = new Map() }
+  wrote(user, lsn) { this.seen.set(user, lsn) }
+  read(user) {
+    return this.replicas[0].name
+  }
+}
+
+const r = new Router([{ name: 'r1', replayed: '0/9', up: true }, { name: 'r2', replayed: '0/20', up: true }])
+r.wrote('aziz', '0/10')
+console.log(r.read('aziz'), r.read('malika'))
+--- tests
+const mk = () => new Router([{ name: 'r1', replayed: '0/9', up: true }, { name: 'r2', replayed: '0/20', up: true }, { name: 'r3', replayed: '1/0', up: true }])
+test('lsn: ikki yarmi, o‘n oltilik, BigInt', () => { expect(Router.lsn('0/3A0F') === 14863n).toBe(true); expect(Router.lsn('1/0') === 4294967296n).toBe(true); expect(Router.lsn('FFFFFFFF/FFFFFFFF') === 18446744073709551615n).toBe(true) })
+test('yozmagan foydalanuvchi — hamma replikadan navbat bilan', () => { const r = mk(); expect([r.read('m'), r.read('m'), r.read('m'), r.read('m')]).toEqual(['r1', 'r2', 'r3', 'r1']) })
+test('yozgan foydalanuvchi — faqat yetib olganlardan', () => { const r = mk(); r.wrote('aziz', '0/10'); const got = new Set([r.read('aziz'), r.read('aziz'), r.read('aziz')]); expect([...got].sort()).toEqual(['r2', 'r3']) })
+test('hech kim yetmagan — primary; o‘chgan replika hisobga olinmaydi', () => { const r = mk(); r.wrote('aziz', '2/0'); expect(r.read('aziz')).toBe('primary'); const q = new Router([{ name: 'r1', replayed: '9/0', up: false }]); expect(q.read('x')).toBe('primary') })
+test('replika yetib olsa — qaytadi; wrote orqaga siljimaydi', () => { const rs = [{ name: 'r1', replayed: '0/5', up: true }], r = new Router(rs); r.wrote('a', '0/A'); r.wrote('a', '0/3'); expect(r.read('a')).toBe('primary'); rs[0].replayed = '0/A'; expect(r.read('a')).toBe('r1') })
+--- solution
+class Router {
+  static lsn(text) {
+    const [hi, lo] = text.split('/')
+    return (BigInt('0x' + hi) << 32n) + BigInt('0x' + lo)
+  }
+  constructor(replicas) { this.replicas = replicas; this.seen = new Map(); this.i = 0 }
+  wrote(user, lsn) {
+    const v = Router.lsn(lsn)
+    if (v > (this.seen.get(user) ?? 0n)) this.seen.set(user, v)
+  }
+  read(user) {
+    const need = this.seen.get(user) ?? 0n
+    const ok = this.replicas.filter(r => r.up && Router.lsn(r.replayed) >= need)
+    if (!ok.length) return 'primary'
+    return ok[this.i++ % ok.length].name
+  }
+}
+
+const r = new Router([{ name: 'r1', replayed: '0/9', up: true }, { name: 'r2', replayed: '0/20', up: true }])
+r.wrote('aziz', '0/10')
+console.log(r.read('aziz'), r.read('malika'))
+
+=== t6:4.2
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+1 600 so‘rov/s, 97 % o‘qish, kesh yordam bermaydi, <code>db.size: m</code>. p95 ≤ 120 ms, xato ≤ 1 %, ≤ $520.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 8, size: m }
+  db:  { type: db, size: m }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.97 }
+  write: { path: [lb, api, db], share: 0.03, write: true }
+--- tests
+@include sd
+const guard = () => { need({ lb: 'lb', api: 'service', db: 'db' }); share('read', 0.97); share('write', 0.03); must(!Object.values(config.components).some(c => (c.type || c) === 'cache' || (c.type || c) === 'cdn'), 'bu masalada kesh va CDN yordam bermaydi: har kim o‘z ma’lumotini o‘qiydi'); must(comp('db').size === 'm', 'db: size m bo‘lib qolsin'); fixed('db', { ms: undefined, wms: undefined, shards: undefined }); fixed('api', { ms: undefined }); must(path('read').includes('db'), 'read bazagacha borsin') }
+test('p95 120 ms gacha, xato 1 % gacha', () => { guard(); const r = sim('1 600 so‘rov/s', { rps: 1600, seconds: 50 }); okErr(r, 0.01); okP95(r, 120) })
+test('asosiy baza yozishga bo‘sh', () => { guard(); must((comp('db').replicas || 0) >= 1, 'o‘qish replikasi yo‘q: hamma so‘rov asosiyga tushyapti') })
+test('byudjet $520', () => { guard(); okCost(__G.run(config, { rps: 1600, seconds: 5 }), 520) })
+--- solution
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 8, size: m }
+  db:  { type: db, size: m, replicas: 2 }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.97 }
+  write: { path: [lb, api, db], share: 0.03, write: true }
+
+=== t6:4.3
+mode: code
+lang: js
+--- note
+<code>LeaseService(now, ttl)</code>: <code>acquire()</code>, <code>renew(token)</code>; <code>Store</code>: eskirgan token — <code>Error('stale token')</code>.
+--- starter
+class LeaseService {
+  constructor(now, ttl) { this.now = now; this.ttl = ttl; this.expires = 0 }
+  acquire() {
+    if (this.now() < this.expires) return null
+    this.expires = this.now() + this.ttl
+    return { token: 1, expires: this.expires }
+  }
+  renew(token) { this.expires = this.now() + this.ttl; return true }
+}
+class Store {
+  write(token, value) { this.value = value }
+}
+
+let t = 0
+const lease = new LeaseService(() => t, 1000)
+console.log(lease.acquire('A'), lease.acquire('B'))
+--- tests
+const mk = () => { const c = { t: 0 }; return { c, l: new LeaseService(() => c.t, 1000) } }
+test('band ijara berilmaydi, muddati o‘tsa — yangi token', () => { const { c, l } = mk(); expect(l.acquire('A')).toEqual({ token: 1, expires: 1000 }); expect(l.acquire('B')).toBe(null); expect(l.acquire('A')).toBe(null); c.t = 1000; expect(l.acquire('B')).toEqual({ token: 2, expires: 2000 }) })
+test('renew: faqat hozirgi va tirik egasi', () => { const { c, l } = mk(); l.acquire('A'); c.t = 900; expect(l.renew(1)).toBe(true); c.t = 1800; expect(l.acquire('B')).toBe(null); c.t = 1900; expect(l.renew(1)).toBe(false); l.acquire('B'); expect(l.renew(1)).toBe(false); expect(l.renew(2)).toBe(true) })
+test('uyg‘ongan eski egasi yoza olmaydi', () => {
+  const { c, l } = mk(), s = new Store(), a = l.acquire('A'); s.write(a.token, 'A: qoralama')
+  c.t = 5000; const b = l.acquire('B'); s.write(b.token, 'B: yakuniy')
+  expect(() => s.write(a.token, 'A: eski')).toThrow('stale token'); expect(s.value).toBe('B: yakuniy')
+  s.write(b.token, 'B: yana'); expect(s.value).toBe('B: yana')
+})
+test('B hali yozmagan bo‘lsa, A ning yozuvi o‘tadi (himoya omborda)', () => { const s = new Store(); s.write(1, 'x'); s.write(1, 'y'); expect(s.value).toBe('y') })
+--- solution
+class LeaseService {
+  constructor(now, ttl) { this.now = now; this.ttl = ttl; this.token = 0; this.expires = -Infinity }
+  acquire() {
+    if (this.now() < this.expires) return null
+    this.token++
+    this.expires = this.now() + this.ttl
+    return { token: this.token, expires: this.expires }
+  }
+  renew(token) {
+    if (token !== this.token || this.now() >= this.expires) return false
+    this.expires = this.now() + this.ttl
+    return true
+  }
+}
+class Store {
+  constructor() { this.max = 0; this.value = undefined }
+  write(token, value) {
+    if (token < this.max) throw new Error('stale token')
+    this.max = token
+    this.value = value
+  }
+}
+
+let t = 0
+const lease = new LeaseService(() => t, 1000)
+console.log(lease.acquire('A'), lease.acquire('B'))
+
+=== t6:5.1
+mode: code
+lang: sql
+--- note
+<code>activity_logs</code>: <code>at</code> bo‘yicha oylik RANGE, bo‘laklar <code>_2026_11</code>, <code>_2026_12</code>, <code>_2027_01</code>, <code>_default</code>; asosiy kalit va <code>(tenant_id, at DESC)</code> indeks.
+--- starter
+CREATE TABLE activity_logs (
+  id        bigint      NOT NULL PRIMARY KEY,
+  tenant_id bigint      NOT NULL,
+  at        timestamptz NOT NULL,
+  action    text        NOT NULL
+);
+--- tests
+const parts = async () => (await db.query(`SELECT c.relname AS n, pg_get_expr(c.relpartbound, c.oid) AS b FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid JOIN pg_class p ON p.oid = i.inhparent WHERE p.relname = 'activity_logs' ORDER BY 1`)).rows
+test('at bo‘yicha RANGE bilan bo‘lingan', async () => { const r = await db.query(`SELECT pg_get_partkeydef('activity_logs'::regclass) AS k`); expect(r.rows[0].k).toBe('RANGE (at)') })
+test('to‘rtta bo‘lak, chegaralari oylik', async () => {
+  const p = await parts(); expect(p.map(x => x.n)).toEqual(['activity_logs_2026_11', 'activity_logs_2026_12', 'activity_logs_2027_01', 'activity_logs_default'])
+  expect(p[3].b).toBe('DEFAULT')
+})
+test('qatorlar to‘g‘ri bo‘lakka tushadi (chegara kunlari ham)', async () => {
+  await db.exec(`INSERT INTO activity_logs (id, tenant_id, at, action) VALUES (1,1,'2026-11-01 00:00+00','a'),(2,1,'2026-11-30 12:00+00','b'),(3,2,'2026-12-01 12:00+00','c'),(4,2,'2026-12-31 12:00+00','d'),(5,1,'2027-01-31 12:00+00','e'),(6,1,'2027-02-10 00:00+00','f'),(7,1,'2025-01-01 00:00+00','g')`)
+  const r = await db.query(`SELECT id::int AS id, tableoid::regclass::text AS t FROM activity_logs ORDER BY id`)
+  expect(r.rows.map(x => x.t.replace('activity_logs_', ''))).toEqual(['2026_11', '2026_11', '2026_12', '2026_12', '2027_01', 'default', 'default'])
+})
+test('pruning: dekabr so‘rovi bitta bo‘lakni o‘qiydi', async () => {
+  const r = await db.query(`EXPLAIN SELECT * FROM activity_logs WHERE at >= '2026-12-05 00:00+00' AND at < '2026-12-20 00:00+00'`), t = r.rows.map(x => x['QUERY PLAN']).join('\n')
+  expect(t).toMatch(/2026_12/); expect(t).not.toMatch(/2026_11|2027_01/)
+})
+test('asosiy kalit va (tenant_id, at DESC) indeksi', async () => {
+  const pk = await db.query(`SELECT count(*)::int AS n FROM pg_constraint WHERE conrelid = 'activity_logs'::regclass AND contype = 'p'`); expect(pk.rows[0].n).toBe(1)
+  const ix = await db.query(`SELECT indexdef FROM pg_indexes WHERE tablename = 'activity_logs'`); expect(ix.rows.some(x => /\(tenant_id, at DESC\)/.test(x.indexdef))).toBe(true)
+})
+--- solution
+CREATE TABLE activity_logs (
+  id        bigint      NOT NULL,
+  tenant_id bigint      NOT NULL,
+  at        timestamptz NOT NULL,
+  action    text        NOT NULL,
+  PRIMARY KEY (id, at)
+) PARTITION BY RANGE (at);
+
+CREATE TABLE activity_logs_2026_11 PARTITION OF activity_logs FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+CREATE TABLE activity_logs_2026_12 PARTITION OF activity_logs FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+CREATE TABLE activity_logs_2027_01 PARTITION OF activity_logs FOR VALUES FROM ('2027-01-01') TO ('2027-02-01');
+CREATE TABLE activity_logs_default PARTITION OF activity_logs DEFAULT;
+
+CREATE INDEX ON activity_logs (tenant_id, at DESC);
+
+=== t6:5.2
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+2 000 so‘rov/s, 90 % yozish, <code>size</code> ≤ <code>l</code>, <code>hot: 0.35</code>. p95 ≤ 200 ms, xato ≤ 1 %, ≤ $950.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 24, size: s }
+  db:  { type: db, size: l, shards: 1, hot: 0.35 }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.1 }
+  write: { path: [lb, api, db], share: 0.9, write: true }
+--- tests
+@include sd
+const guard = () => { need({ lb: 'lb', api: 'service', db: 'db' }); share('read', 0.1); share('write', 0.9); must(['s', 'm', 'l'].includes(comp('db').size), 'db: size l dan katta bo‘lmasin'); must(comp('db').hot === 0.35, 'hot 0.35 bo‘lib qolsin — bu mijozning xatti-harakati'); fixed('db', { ms: undefined, wms: undefined }); fixed('api', { ms: undefined }); must(!Object.values(config.components).some(c => c.type === 'queue'), 'bu masalada navbatsiz yeching') }
+test('p95 200 ms gacha, xato 1 % gacha', () => { guard(); const r = sim(`${comp('db').shards || 1} shard`, { rps: 2000, seconds: 50 }); okErr(r, 0.01); okP95(r, 200) })
+test('byudjet $950', () => { guard(); okCost(__G.run(config, { rps: 2000, seconds: 5 }), 950) })
+--- solution
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 24, size: s }
+  db:  { type: db, size: l, shards: 3, hot: 0.35 }
+
+routes:
+  read:  { path: [lb, api, db], share: 0.1 }
+  write: { path: [lb, api, db], share: 0.9, write: true }
+
+=== t6:5.3
+mode: code
+lang: js
+--- note
+<code>Ring(vnodes)</code>: <code>add</code>, <code>remove</code>, <code>get(key)</code>. <code>hash(text)</code> tayyor.
+--- prelude
+@include hash32
+--- starter
+class Ring {
+  constructor(vnodes = 100) { this.servers = [] }
+  add(server) { this.servers.push(server) }
+  remove(server) { this.servers = this.servers.filter(s => s !== server) }
+  get(key) {
+    return this.servers[hash(key) % this.servers.length] ?? null
+  }
+}
+
+const ring = new Ring(100)
+for (const s of ['a', 'b', 'c']) ring.add(s)
+console.log(ring.get('user:1'), ring.get('user:2'), ring.get('user:3'))
+--- tests
+const keys = Array.from({ length: 3000 }, (_, i) => 'k' + i), mk = (n, v = 100) => { const r = new Ring(v); for (let i = 0; i < n; i++) r.add('s' + i); return r }
+const slow = (servers, v, key) => { const p = servers.flatMap(s => Array.from({ length: v }, (_, i) => [hash(s + '#' + i), s])).sort((a, b) => a[0] - b[0]), h = hash(key); return (p.find(x => x[0] >= h) || p[0])[1] }
+test('soat mili bo‘yicha birinchi nuqta', () => { const r = mk(3, 5), S = ['s0', 's1', 's2']; for (const k of keys.slice(0, 200)) expect(r.get(k)).toBe(slow(S, 5, k)) })
+test('bo‘sh halqa — null, bitta server — hammasi o‘shanda', () => { expect(new Ring(10).get('x')).toBe(null); const r = mk(1); expect(new Set(keys.map(k => r.get(k))).size).toBe(1) })
+test('server qo‘shilsa ~1/N ko‘chadi va faqat yangisiga', () => { const r = mk(4), was = keys.map(k => r.get(k)); r.add('yangi'); const now = keys.map(k => r.get(k)), mv = now.filter((s, i) => s !== was[i]); expect(mv.length / keys.length).toBeLessThan(0.3); expect(mv.length / keys.length).toBeGreaterThan(0.1); expect(mv.every(s => s === 'yangi')).toBe(true) })
+test('server o‘chsa — faqat uning kalitlari ko‘chadi', () => { const r = mk(5), was = keys.map(k => r.get(k)); r.remove('s2'); keys.forEach((k, i) => { if (was[i] !== 's2') expect(r.get(k)).toBe(was[i]); else expect(r.get(k)).not.toBe('s2') }) })
+test('taqsimot tekis', () => { const r = mk(5), n = {}; keys.forEach(k => { const s = r.get(k); n[s] = (n[s] || 0) + 1 }); expect(Math.max(...Object.values(n)) / (keys.length / 5)).toBeLessThan(1.45) })
+test('tez: 100 000 so‘rov', () => { const r = mk(50, 100), t = performance.now(); for (let i = 0; i < 100000; i++) r.get('k' + i); expect(performance.now() - t).toBeLessThan(300) })
+--- solution
+class Ring {
+  constructor(vnodes = 100) { this.vnodes = vnodes; this.points = [] }
+  add(server) {
+    for (let i = 0; i < this.vnodes; i++) this.points.push({ h: hash(`${server}#${i}`), server })
+    this.points.sort((a, b) => a.h - b.h)
+  }
+  remove(server) { this.points = this.points.filter(p => p.server !== server) }
+  get(key) {
+    const p = this.points
+    if (!p.length) return null
+    const h = hash(key)
+    let lo = 0, hi = p.length
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if (p[mid].h < h) lo = mid + 1
+      else hi = mid
+    }
+    return p[lo === p.length ? 0 : lo].server
+  }
+}
+
+const ring = new Ring(100)
+for (const s of ['a', 'b', 'c']) ring.add(s)
+console.log(ring.get('user:1'), ring.get('user:2'), ring.get('user:3'))
+
+=== t6:5.4
+mode: code
+lang: js
+--- note
+<code>rate(rows, keys, shards)</code> → <code>[{ key, hottest, distinct }]</code>, eng tekisi birinchi. <code>hash(text)</code> tayyor.
+--- prelude
+@include hash32
+--- starter
+function rate(rows, keys, shards) {
+  return keys.map(key => ({ key, hottest: 1, distinct: 0 }))
+}
+
+const rows = Array.from({ length: 1000 }, (_, i) => ({ tenant_id: i % 40, user_id: i % 700, country: i % 10 ? 'UZ' : 'KZ', created_day: '2026-12-24' }))
+console.log(rate(rows, ['tenant_id', 'user_id', 'country', 'created_day'], 4))
+--- tests
+const R = Array.from({ length: 4000 }, (_, i) => ({ tenant_id: 't' + (i * 7919 % 90), user_id: 'u' + (i * 104729 % 2500), country: i % 10 ? 'UZ' : 'KZ', created_day: '2026-12-24' }))
+test('bugungi sana — hammasi bitta shardda', () => { const r = rate(R, ['created_day'], 4); expect(r).toEqual([{ key: 'created_day', hottest: 1, distinct: 1 }]) })
+test('mamlakat: 90 % yoki ko‘proq bir joyda', () => { const [c] = rate(R, ['country'], 4); expect(c.hottest).toBeGreaterThanOrEqual(0.9); expect(c.distinct).toBe(2) })
+test('tartib: eng tekisi birinchi', () => { const r = rate(R, ['created_day', 'country', 'tenant_id', 'user_id'], 4); expect(r.map(x => x.key).slice(2)).toEqual(['country', 'created_day']); expect(r[0].hottest).toBeLessThan(0.4); expect(r[0].hottest <= r[1].hottest).toBe(true) })
+test('sonlar uch xonagacha va hash bo‘yicha', () => { const one = [{ a: 1 }, { a: 1 }, { a: 1 }, { a: 2 }, { a: 3 }, { a: 4 }, { a: 5 }], load = [0, 0, 0]; one.forEach(x => load[hash(String(x.a)) % 3]++); expect(rate(one, ['a'], 3)[0]).toEqual({ key: 'a', hottest: Number((Math.max(...load) / 7).toFixed(3)), distinct: 5 }) })
+test('tengida distinct ko‘pi oldin', () => { const q = [{ a: 'x', b: 'p' }, { a: 'x', b: 'q' }]; const r = rate(q, ['a', 'b'], 1); expect(r.map(x => x.key)).toEqual(['b', 'a']) })
+--- solution
+function rate(rows, keys, shards) {
+  return keys.map(key => {
+    const load = new Array(shards).fill(0), seen = new Set()
+    for (const r of rows) { load[hash(String(r[key])) % shards]++; seen.add(r[key]) }
+    return { key, hottest: Number((Math.max(...load) / rows.length).toFixed(3)), distinct: seen.size }
+  }).sort((a, b) => a.hottest - b.hottest || b.distinct - a.distinct)
+}
+
+const rows = Array.from({ length: 1000 }, (_, i) => ({ tenant_id: i % 40, user_id: i % 700, country: i % 10 ? 'UZ' : 'KZ', created_day: '2026-12-24' }))
+console.log(rate(rows, ['tenant_id', 'user_id', 'country', 'created_day'], 4))
+
+=== t6:5.5
+mode: code
+lang: js
+--- note
+<code>createSnowflake({ node, epoch, now })</code> → <code>() => BigInt</code>; <code>parse(id, epoch)</code> → <code>{ ms, node, seq }</code>. 41 bit vaqt, 10 bit server, 12 bit hisoblagich.
+--- starter
+function createSnowflake({ node, epoch = 0, now = Date.now }) {
+  let seq = 0
+  return () => {
+    const t = now() - epoch
+    return (BigInt(t) << 22n) | (BigInt(node) << 12n) | BigInt(seq++)
+  }
+}
+const parse = (id, epoch = 0) => ({ ms: 0, node: 0, seq: 0 })
+
+const next = createSnowflake({ node: 5, epoch: 1767225600000 })
+console.log(String(next()), String(next()))
+--- tests
+const E = 1767225600000
+test('tuzilishi', () => { const f = createSnowflake({ node: 5, epoch: E, now: () => E + 1000 }), a = f(); expect(a === (1000n << 22n | 5n << 12n)).toBe(true); expect(parse(f(), E)).toEqual({ ms: E + 1000, node: 5, seq: 1 }) })
+test('yangi millisoniya — hisoblagich noldan', () => { let t = E + 1; const f = createSnowflake({ node: 1, epoch: E, now: () => t }); f(); f(); t++; expect(parse(f(), E)).toEqual({ ms: E + 2, node: 1, seq: 0 }) })
+test('4096 dan oshsa — keyingi millisoniyaga', () => { const f = createSnowflake({ node: 1, epoch: E, now: () => E + 7 }); let last = 0n; const seen = new Set(); for (let i = 0; i < 9000; i++) { const x = f(); if (x <= last) throw new Error(i + '-ID o‘smadi'); last = x; seen.add(x) } expect(seen.size).toBe(9000); expect(parse(last, E).ms).toBe(E + 9) })
+test('soat orqaga ketdi — baribir o‘sadi, takror yo‘q', () => { let t = E + 100; const f = createSnowflake({ node: 2, epoch: E, now: () => t }), a = f(); t = E + 40; const b = f(), c = f(); expect(a < b && b < c).toBe(true); t = E + 101; expect(parse(f(), E)).toEqual({ ms: E + 101, node: 2, seq: 0 }) })
+test('node chegarasi', () => { for (const n of [-1, 1024, 1.5]) { let e = null; try { createSnowflake({ node: n }) } catch (x) { e = x } if (!(e instanceof RangeError)) throw new Error(`node: ${n} — RangeError kerak`) } expect(parse(createSnowflake({ node: 1023, now: () => 5 })()).node).toBe(1023) })
+--- solution
+function createSnowflake({ node, epoch = 0, now = Date.now }) {
+  if (!Number.isInteger(node) || node < 0 || node > 1023) throw new RangeError('node: 0…1023')
+  let last = -1, seq = 0
+  return () => {
+    const t = now() - epoch
+    if (t > last) { last = t; seq = 0 }
+    else if (++seq > 4095) { last++; seq = 0 }
+    return (BigInt(last) << 22n) | (BigInt(node) << 12n) | BigInt(seq)
+  }
+}
+const parse = (id, epoch = 0) => ({
+  ms: Number(id >> 22n) + epoch,
+  node: Number((id >> 12n) & 1023n),
+  seq: Number(id & 4095n),
+})
+
+const next = createSnowflake({ node: 5, epoch: 1767225600000 })
+console.log(String(next()), String(next()))
+
+=== t6:6.1
+mode: code
+lang: js
+--- note
+<code>createSwr(load, { ttl, stale, now })</code> → <code>{ get(key) }</code>: yangi — keshdan; eskirgan — darhol eskisi + fonda bitta yangilash; juda eski — kutadi.
+--- starter
+function createSwr(load, { ttl, stale, now = Date.now }) {
+  const data = new Map()
+  return {
+    async get(key) {
+      const hit = data.get(key)
+      if (hit && now() - hit.at < ttl) return hit.value
+      const value = await load(key)
+      data.set(key, { value, at: now() })
+      return value
+    },
+  }
+}
+
+let n = 0
+const c = createSwr(async k => k + ':' + ++n, { ttl: 1000, stale: 5000 })
+console.log(await c.get('a'), await c.get('a'))
+--- tests
+const mk = (o = {}) => { const s = { t: 0, n: 0, wait: 5, fail: false }; s.c = createSwr(k => { s.n++; const v = k + s.n, f = s.fail; return new Promise((ok, no) => setTimeout(() => (f ? no(new Error('baza')) : ok(v)), s.wait)) }, { ttl: 100, stale: 400, now: () => s.t, ...o }); return s }
+const w = ms => new Promise(r => setTimeout(r, ms))
+test('yangi qiymat keshdan', async () => { const s = mk(); expect(await s.c.get('a')).toBe('a1'); s.t = 99; expect(await s.c.get('a')).toBe('a1'); expect(s.n).toBe(1) })
+test('eskirgan — darhol eskisi, keyin yangisi', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.wait = 40; const t = performance.now(); expect(await s.c.get('a')).toBe('a1'); expect(performance.now() - t).toBeLessThan(25); await w(60); expect(await s.c.get('a')).toBe('a2'); expect(s.n).toBe(2) })
+test('fonda faqat bitta yangilash', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.wait = 30; await Promise.all(Array.from({ length: 50 }, () => s.c.get('a'))); expect(s.n).toBe(2) })
+test('juda eski va birinchi so‘rov — kutadi, bitta load', async () => { const s = mk(); s.wait = 20; const r = await Promise.all([s.c.get('a'), s.c.get('a'), s.c.get('a')]); expect(r).toEqual(['a1', 'a1', 'a1']); expect(s.n).toBe(1); s.t = 501; expect(await s.c.get('a')).toBe('a2') })
+test('fondagi xato — eskisi qoladi, keyin yana uriniladi', async () => { const s = mk(); await s.c.get('a'); s.t = 150; s.fail = true; expect(await s.c.get('a')).toBe('a1'); await w(20); s.fail = false; expect(await s.c.get('a')).toBe('a1'); await w(20); expect(await s.c.get('a')).toBe('a3') })
+test('kutilgan load xatosi tashqariga chiqadi va keshlanmaydi', async () => { const s = mk(); s.fail = true; await expect(s.c.get('a')).rejects.toThrow('baza'); s.fail = false; expect(await s.c.get('a')).toBe('a2') })
+--- solution
+function createSwr(load, { ttl, stale, now = Date.now }) {
+  const data = new Map(), flying = new Map()
+  const refresh = key => {
+    if (!flying.has(key)) {
+      flying.set(key, Promise.resolve().then(() => load(key))
+        .then(value => { data.set(key, { value, at: now() }); return value })
+        .finally(() => flying.delete(key)))
+    }
+    return flying.get(key)
+  }
+  return {
+    async get(key) {
+      const hit = data.get(key), age = hit ? now() - hit.at : Infinity
+      if (age < ttl) return hit.value
+      if (age < ttl + stale) { refresh(key).catch(() => {}); return hit.value }
+      return refresh(key)
+    },
+  }
+}
+
+let n = 0
+const c = createSwr(async k => k + ':' + ++n, { ttl: 1000, stale: 5000 })
+console.log(await c.get('a'), await c.get('a'))
+
+=== t6:6.2
+mode: code
+lang: js
+--- note
+<code>cacheKey({ method, path, query, tenant, locale })</code> → <code>'tenant|locale|/yo‘l?a=1&amp;b=2'</code> yoki <code>null</code>.
+--- starter
+function cacheKey({ method, path, query = {}, tenant, locale = 'uz' }) {
+  const q = new URLSearchParams(query).toString()
+  return path + (q ? '?' + q : '')
+}
+
+console.log(cacheKey({ method: 'GET', path: '/tasks', query: { page: 2, utm_source: 'tg' }, tenant: 'anhor' }))
+--- tests
+const g = o => cacheKey({ method: 'GET', path: '/tasks', tenant: 'anhor', ...o })
+test('asosiy ko‘rinish', () => { expect(g({ query: { page: 2, sort: 'due' } })).toBe('anhor|uz|/tasks?page=2&sort=due'); expect(g({})).toBe('anhor|uz|/tasks') })
+test('tartib va kuzatuv parametrlari ta’sir qilmaydi', () => { expect(g({ query: { b: 1, a: 2, utm_source: 'tg', fbclid: 'x', gclid: 'y' } })).toBe(g({ query: { a: 2, b: 1 } })); expect(g({ query: { utm_medium: 'x' } })).toBe('anhor|uz|/tasks') })
+test('bo‘sh qiymatlar tashlanadi, 0 va false qoladi', () => { expect(g({ query: { a: '', b: null, c: undefined, d: 0, e: false } })).toBe('anhor|uz|/tasks?d=0&e=false') })
+test('POST va tenant’siz — keshlanmaydi; HEAD = GET', () => { expect(g({ method: 'POST' })).toBe(null); expect(g({ tenant: undefined })).toBe(null); expect(g({ tenant: '' })).toBe(null); expect(g({ method: 'HEAD' })).toBe(g({})) })
+test('tenant va til ajratadi', () => { expect(g({ tenant: 'zar' })).not.toBe(g({})); expect(g({ locale: 'ru' })).toBe('anhor|ru|/tasks') })
+test('qiymat ichidagi & va = adashtirmaydi', () => { expect(g({ query: { q: '1&b=2' } })).not.toBe(g({ query: { q: 1, b: 2 } })); expect(g({ tenant: 'a|en', path: '/x' })).not.toBe(cacheKey({ method: 'GET', path: '/x', tenant: 'a', locale: 'en|uz' })) })
+test('oxiridagi / olib tashlanadi, ildiz qoladi', () => { expect(g({ path: '/tasks/' })).toBe(g({})); expect(g({ path: '/' })).toBe('anhor|uz|/') })
+--- solution
+const TRACK = /^(utm_|fbclid$|gclid$)/
+function cacheKey({ method, path, query = {}, tenant, locale = 'uz' }) {
+  if (!['GET', 'HEAD'].includes(method) || !tenant) return null
+  const p = path.length > 1 ? path.replace(/\/+$/, '') || '/' : path
+  const q = Object.keys(query)
+    .filter(k => !TRACK.test(k) && query[k] !== '' && query[k] !== null && query[k] !== undefined)
+    .sort()
+    .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`)
+    .join('&')
+  return `${encodeURIComponent(tenant)}|${locale}|${p}${q ? '?' + q : ''}`
+}
+
+console.log(cacheKey({ method: 'GET', path: '/tasks', query: { page: 2, utm_source: 'tg' }, tenant: 'anhor' }))
+
+=== t6:6.3
+mode: code
+lang: js
+--- note
+<code>TagCache</code>: <code>set(key, value, tags)</code>, <code>get(key)</code>, <code>invalidate(tag)</code> — O(1), <code>size</code>.
+--- starter
+class TagCache {
+  constructor() { this.data = new Map() }
+  set(key, value, tags = []) { this.data.set(key, { value, tags }) }
+  get(key) { return this.data.get(key)?.value }
+  invalidate(tag) {
+    for (const [k, e] of this.data) if (e.tags.includes(tag)) this.data.delete(k)
+  }
+  get size() { return this.data.size }
+}
+
+const c = new TagCache()
+c.set('board:7', 'doska', ['project:7'])
+c.invalidate('project:7')
+console.log(c.get('board:7'))
+--- tests
+test('teg bo‘yicha hammasi eskiradi, boshqalar qoladi', () => { const c = new TagCache(); c.set('a', 1, ['p7']); c.set('b', 2, ['p7', 'u3']); c.set('d', 4, ['u3']); c.set('e', 5); c.invalidate('p7'); expect([c.get('a'), c.get('b'), c.get('d'), c.get('e')]).toEqual([undefined, undefined, 4, 5]) })
+test('keyin yozilgani — yangi', () => { const c = new TagCache(); c.invalidate('p7'); c.set('a', 1, ['p7']); expect(c.get('a')).toBe(1); c.invalidate('p7'); c.set('a', 2, ['p7']); expect(c.get('a')).toBe(2) })
+test('invalidate O(1): 50 000 yozuv, 2 000 marta', () => { const c = new TagCache(); for (let i = 0; i < 50000; i++) c.set('k' + i, i, ['t' + (i % 100)]); const t = performance.now(); for (let i = 0; i < 2000; i++) c.invalidate('t' + (i % 50)); expect(performance.now() - t).toBeLessThan(60); expect(c.get('k0')).toBe(undefined); expect(c.get('k99')).toBe(99) })
+test('get eskirganini xotiradan o‘chiradi', () => { const c = new TagCache(); c.set('a', 1, ['x']); c.set('b', 2); expect(c.size).toBe(2); c.invalidate('x'); c.get('a'); expect(c.size).toBe(1) })
+test('null va 0 ham qiymat', () => { const c = new TagCache(); c.set('n', null, ['x']); c.set('z', 0); expect(c.get('n')).toBe(null); expect(c.get('z')).toBe(0) })
+--- solution
+class TagCache {
+  constructor() { this.data = new Map(); this.versions = new Map() }
+  #v(tag) { return this.versions.get(tag) ?? 0 }
+  set(key, value, tags = []) {
+    this.data.set(key, { value, tags: tags.map(t => [t, this.#v(t)]) })
+  }
+  get(key) {
+    const e = this.data.get(key)
+    if (!e) return undefined
+    if (e.tags.some(([t, v]) => this.#v(t) !== v)) { this.data.delete(key); return undefined }
+    return e.value
+  }
+  invalidate(tag) { this.versions.set(tag, this.#v(tag) + 1) }
+  get size() { return this.data.size }
+}
+
+const c = new TagCache()
+c.set('board:7', 'doska', ['project:7'])
+c.invalidate('project:7')
+console.log(c.get('board:7'))
+
+=== t6:6.4
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+900 so‘rov/s, 95 % o‘qish, <code>hit: 0.9</code>. Ikki sinov: kesh nusxasi yiqildi; kesh tozalandi. Xato ≤ 1 %, p95 ≤ 400 ms, ≤ $430.
+--- starter
+components:
+  lb:    { type: lb, managed: true }
+  api:   { type: service, replicas: 5, size: m }
+  cache: { type: cache, hit: 0.9, replicas: 1 }
+  db:    { type: db, size: s }
+
+routes:
+  read:  { path: [lb, api, cache, db], share: 0.95 }
+  write: { path: [lb, api, db], share: 0.05, write: true }
+--- tests
+@include sd
+const guard = () => { need({ lb: 'lb', api: 'service', cache: 'cache', db: 'db' }); share('read', 0.95); share('write', 0.05); atMost('cache', 'hit', 0.9, 0.8); fixed('api', { ms: undefined }); fixed('db', { ms: undefined, wms: undefined }); fixed('cache', { ms: undefined }); must(path('read').includes('db'), 'read bazagacha borsin') }
+test('kesh nusxasi yiqildi', () => { guard(); const r = sim('nusxa yiqildi', { rps: 900, seconds: 80, events: [{ at: 20, kill: 'cache' }] }); okErr(r, 0.01); okP95(r, 400) })
+test('kesh butunlay tozalandi', () => { guard(); const r = sim('kesh tozalandi', { rps: 900, seconds: 80, events: [{ at: 20, flush: 'cache' }] }); okErr(r, 0.01); okP95(r, 400); must(Math.max(...r.series.slice(20, 40).map(x => x.p95 ?? 1e9)) <= 400, 'tozalangandan keyingi soniyalarda p95 400 ms dan oshib ketdi: baza hamma o‘qishni o‘zi ko‘tarishi kerak') })
+test('byudjet $430', () => { guard(); okCost(__G.run(config, { rps: 900, seconds: 5 }), 430) })
+--- solution
+components:
+  lb:    { type: lb, managed: true }
+  api:   { type: service, replicas: 5, size: m }
+  cache: { type: cache, hit: 0.9, replicas: 2 }
+  db:    { type: db, size: l }
+
+routes:
+  read:  { path: [lb, api, cache, db], share: 0.95 }
+  write: { path: [lb, api, db], share: 0.05, write: true }
+
+=== t6:7.1
+mode: code
+lang: js
+--- note
+<code>quorumRead(replies, R)</code> → <code>{ value, version, repair }</code>; tirik javob kam bo‘lsa — <code>Error('quorum')</code>.
+--- starter
+function quorumRead(replies, R) {
+  return replies[0]
+}
+
+console.log(quorumRead([{ node: 'a', version: 3, value: 'eski' }, null, { node: 'c', version: 4, value: 'yangi' }], 2))
+--- tests
+test('eng katta versiya va davolash ro‘yxati', () => { expect(quorumRead([{ node: 'a', version: 3, value: 'eski' }, { node: 'b', version: 4, value: 'yangi' }, { node: 'c', version: 1, value: 'juda eski' }], 2)).toEqual({ value: 'yangi', version: 4, repair: ['a', 'c'] }) })
+test('javob bermagan nusxa', () => { expect(quorumRead([null, { node: 'b', version: 2, value: 'x' }, { node: 'c', version: 2, value: 'x' }], 2)).toEqual({ value: 'x', version: 2, repair: [] }) })
+test('kvorum yetmadi', () => { expect(() => quorumRead([null, null, { node: 'c', version: 2, value: 'x' }], 2)).toThrow('quorum'); expect(quorumRead([null, null, { node: 'c', version: 2, value: 'x' }], 1).value).toBe('x') })
+test('qiymat bo‘sh bo‘lsa ham', () => { expect(quorumRead([{ node: 'a', version: 1, value: 5 }, { node: 'b', version: 2, value: null }], 2)).toEqual({ value: null, version: 2, repair: ['a'] }) })
+--- solution
+function quorumRead(replies, R) {
+  const live = replies.filter(Boolean)
+  if (live.length < R) throw new Error('quorum')
+  const best = live.reduce((a, b) => (b.version > a.version ? b : a))
+  return { value: best.value, version: best.version, repair: live.filter(r => r.version < best.version).map(r => r.node) }
+}
+
+console.log(quorumRead([{ node: 'a', version: 3, value: 'eski' }, null, { node: 'c', version: 4, value: 'yangi' }], 2))
+
+=== t6:7.2
+mode: code
+lang: js
+--- note
+<code>PNCounter(id)</code>: <code>inc</code>, <code>dec</code>, <code>value</code>, <code>state()</code>, <code>merge(state)</code>. Tartib va takror natijani o‘zgartirmasin.
+--- starter
+class PNCounter {
+  constructor(id) { this.id = id; this.n = 0 }
+  inc(k = 1) { this.n += k }
+  dec(k = 1) { this.n -= k }
+  get value() { return this.n }
+  state() { return { n: this.n } }
+  merge(s) { this.n += s.n }
+}
+
+const a = new PNCounter('telefon'), b = new PNCounter('noutbuk')
+a.inc(3); b.inc(2); b.dec()
+a.merge(b.state()); a.merge(b.state())
+console.log(a.value)
+--- tests
+const mk = (id, i, d) => { const c = new PNCounter(id); if (i) c.inc(i); if (d) c.dec(d); return c }
+test('mahalliy sanash', () => { const c = new PNCounter('a'); c.inc(); c.inc(4); c.dec(2); expect(c.value).toBe(3); c.dec(10); expect(c.value).toBe(-7) })
+test('birlashtirish va takror', () => { const a = mk('a', 3), b = mk('b', 2, 1); a.merge(b.state()); expect(a.value).toBe(4); a.merge(b.state()); a.merge(a.state()); expect(a.value).toBe(4) })
+test('tartib ahamiyatsiz: uch qurilma', () => { const S = [mk('a', 5, 1), mk('b', 0, 4), mk('c', 7)].map(c => c.state()); const run = o => { const x = new PNCounter('z'); o.forEach(i => x.merge(S[i])); return x.value }; expect([[0, 1, 2], [2, 1, 0], [1, 0, 2, 1, 1]].map(run)).toEqual([7, 7, 7]) })
+test('ikki tomon almashsa — bir xil', () => { const a = mk('a', 3), b = mk('b', 2); a.merge(b.state()); b.merge(a.state()); a.dec(1); b.inc(5); a.merge(b.state()); b.merge(a.state()); expect([a.value, b.value]).toEqual([9, 9]) })
+test('holat JSON orqali o‘tadi va nusxa bo‘ladi', () => { const a = mk('a', 1), s = a.state(); a.inc(5); const x = new PNCounter('z'); x.merge(JSON.parse(JSON.stringify(s))); expect(x.value).toBe(1) })
+--- solution
+class PNCounter {
+  constructor(id) { this.id = id; this.p = {}; this.n = {} }
+  inc(k = 1) { this.p[this.id] = (this.p[this.id] ?? 0) + k }
+  dec(k = 1) { this.n[this.id] = (this.n[this.id] ?? 0) + k }
+  get value() {
+    const sum = o => Object.values(o).reduce((a, b) => a + b, 0)
+    return sum(this.p) - sum(this.n)
+  }
+  state() { return { p: { ...this.p }, n: { ...this.n } } }
+  merge({ p, n }) {
+    for (const [k, v] of Object.entries(p)) this.p[k] = Math.max(this.p[k] ?? 0, v)
+    for (const [k, v] of Object.entries(n)) this.n[k] = Math.max(this.n[k] ?? 0, v)
+  }
+}
+
+const a = new PNCounter('telefon'), b = new PNCounter('noutbuk')
+a.inc(3); b.inc(2); b.dec()
+a.merge(b.state()); a.merge(b.state())
+console.log(a.value)
+
+=== t6:7.3
+mode: predict
+lang: js
+--- code
+const lww = (a, b) => (b.ts > a.ts ? b : a)
+
+const real = [
+  { at: 1000, server: 'A', skew: 0, value: 'eski narx' },
+  { at: 1050, server: 'B', skew: -80, value: 'yangi narx' },
+]
+const stored = real.map(w => ({ value: w.value, ts: w.at + w.skew }))
+console.log(stored.reduce(lww).value)
+console.log(stored.map(s => s.ts).join(' '))
+
+=== t6:7.4
+mode: code
+lang: js
+--- note
+<code>between(a, b)</code>: <code>a &lt; k &lt; b</code>, faqat <code>a…z</code>, <code>k</code> <code>a</code> bilan tugamaydi, 100 marta oxiriga qo‘yishda ≤ 30 belgi.
+--- starter
+function between(a, b) {
+  if (a === null) return 'm'
+  return a + 'm'
+}
+
+console.log(between(null, null), between('b', 'c'), between('b', null))
+--- tests
+const ok = (a, b) => { const k = between(a, b); if (typeof k !== 'string' || !/^[a-z]+$/.test(k)) throw new Error(`between(${a}, ${b}) = ${k}: faqat a…z`); if (k.endsWith('a')) throw new Error(`${k} — “a” bilan tugadi: undan oldinga joy qolmaydi`); if (a !== null && !(a < k)) throw new Error(`${k} ≤ ${a}`); if (b !== null && !(k < b)) throw new Error(`${k} ≥ ${b}`); return k }
+test('oddiy holatlar', () => { for (const [a, b] of [[null, null], ['b', null], [null, 'n'], ['b', 'n'], ['b', 'c'], ['b', 'bb'], ['bz', 'c'], [null, 'b'], [null, 'ab'], ['z', null], ['zz', null], ['an', 'b']]) ok(a, b) })
+test('300 ta tasodifiy qo‘yish — tartib buzilmaydi', () => { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const L = []; for (let n = 0; n < 300; n++) { const i = Math.floor(rnd() * (L.length + 1)); L.splice(i, 0, ok(i ? L[i - 1] : null, i < L.length ? L[i] : null)) } expect([...L].sort()).toEqual(L); expect(new Set(L).size).toBe(300) })
+test('oxiriga 100 marta — 30 belgidan qisqa', () => { let k = null, m = 0; for (let i = 0; i < 100; i++) { k = ok(k, null); m = Math.max(m, k.length) } expect(m).toBeLessThanOrEqual(30) })
+test('boshiga 60 marta', () => { let k = null; for (let i = 0; i < 60; i++) k = ok(null, k); expect(k.length).toBeLessThan(40) })
+--- solution
+function between(a, b) {
+  const lo = a ?? '', digit = c => c.charCodeAt(0) - 97, letter = d => String.fromCharCode(97 + d)
+  let out = '', tight = b !== null                   // tight — hozircha b bilan bir xil boshlanyapmiz
+  for (let i = 0; ; i++) {
+    const x = i < lo.length ? digit(lo[i]) : 0       // pastki chegara
+    const y = tight ? digit(b[i]) : 26               // yuqori chegara (kirmaydi)
+    if (y - x > 1) {
+      const append = b === null && (i > 0 || a !== null)
+      return out + letter(append ? x + 1 : Math.floor((x + y) / 2))
+    }
+    out += letter(x)
+    if (x < y) tight = false
+  }
+}
+
+console.log(between(null, null), between('b', 'c'), between('b', null))
+
+=== t6:8.1
+mode: code
+lang: js
+--- note
+<code>createProjection()</code>: <code>apply({ id, seq, patch })</code> → <code>'ok' | 'dup' | 'held'</code>, <code>view(id)</code>, <code>gaps()</code>.
+--- starter
+function createProjection() {
+  const views = new Map()
+  return {
+    apply({ id, seq, patch }) {
+      views.set(id, { ...views.get(id), ...patch })
+      return 'ok'
+    },
+    view: id => views.get(id),
+    gaps: () => [],
+  }
+}
+
+const p = createProjection()
+p.apply({ id: 't1', seq: 2, patch: { status: 'done' } })
+p.apply({ id: 't1', seq: 1, patch: { title: 'Hisobot', status: 'todo' } })
+console.log(p.view('t1'))
+--- tests
+const E = [{ id: 't', seq: 1, patch: { title: 'A', status: 'todo' } }, { id: 't', seq: 2, patch: { status: 'doing' } }, { id: 't', seq: 3, patch: { title: 'B' } }, { id: 't', seq: 4, patch: { status: 'done' } }]
+const run = o => { const p = createProjection(); const r = o.map(i => p.apply(E[i])); return [p, r] }
+test('tartibli', () => { const [p, r] = run([0, 1, 2, 3]); expect(r).toEqual(['ok', 'ok', 'ok', 'ok']); expect(p.view('t')).toEqual({ title: 'B', status: 'done' }) })
+test('takrorlar e’tiborsiz', () => { const [p, r] = run([0, 1, 0, 1, 1]); expect(r).toEqual(['ok', 'ok', 'dup', 'dup', 'dup']); expect(p.view('t')).toEqual({ title: 'A', status: 'doing' }) })
+test('oldinga o‘tgani kutadi, keyin hammasi qo‘llanadi', () => { const [p, r] = run([0, 3, 2, 3]); expect(r).toEqual(['ok', 'held', 'held', 'dup']); expect(p.view('t')).toEqual({ title: 'A', status: 'todo' }); expect(p.gaps()).toEqual([{ id: 't', need: 2 }]); expect(p.apply(E[1])).toBe('ok'); expect(p.view('t')).toEqual({ title: 'B', status: 'done' }); expect(p.gaps()).toEqual([]) })
+test('har obyekt alohida', () => { const p = createProjection(); expect(p.apply({ id: 'a', seq: 1, patch: { x: 1 } })).toBe('ok'); expect(p.apply({ id: 'b', seq: 2, patch: { x: 2 } })).toBe('held'); expect(p.view('b')).toBe(undefined); expect(p.view('yo‘q')).toBe(undefined); expect(p.gaps()).toEqual([{ id: 'b', need: 1 }]) })
+test('istalgan tartib — bir xil natija', () => { for (const o of [[3, 2, 1, 0], [1, 0, 3, 2], [2, 0, 1, 3], [0, 2, 1, 3]]) expect(run(o)[0].view('t')).toEqual({ title: 'B', status: 'done' }) })
+--- solution
+function createProjection() {
+  const items = new Map()
+  const at = id => { if (!items.has(id)) items.set(id, { seq: 0, view: undefined, held: new Map() }); return items.get(id) }
+  return {
+    apply({ id, seq, patch }) {
+      const it = at(id)
+      if (seq <= it.seq || it.held.has(seq)) return 'dup'
+      if (seq > it.seq + 1) { it.held.set(seq, patch); return 'held' }
+      let next = patch
+      while (next !== undefined) {
+        it.view = Object.assign(it.view ?? {}, next)
+        it.seq++
+        next = it.held.get(it.seq + 1)
+        it.held.delete(it.seq + 1)
+      }
+      return 'ok'
+    },
+    view: id => items.get(id)?.view,
+    gaps: () => [...items].filter(([, it]) => it.held.size).map(([id, it]) => ({ id, need: it.seq + 1 })),
+  }
+}
+
+const p = createProjection()
+p.apply({ id: 't1', seq: 2, patch: { status: 'done' } })
+p.apply({ id: 't1', seq: 1, patch: { title: 'Hisobot', status: 'todo' } })
+console.log(p.view('t1'))
+
+=== t6:8.2
+mode: code
+lang: js
+--- note
+<code>runSaga(steps, ctx, journal)</code>: <code>started → done</code>; xato — <code>failed</code>, teskari tartibda <code>undo</code> → <code>undone</code> yoki <code>stuck</code> (3 urinish). Jurnaldan davom ettiradi.
+--- starter
+async function runSaga(steps, ctx, journal) {
+  for (const s of steps) {
+    await s.run(ctx)
+    journal.push({ step: s.name, status: 'done' })
+  }
+  return { ok: true }
+}
+
+const journal = []
+const steps = [
+  { name: 'ombor', run: async () => console.log('band qilindi'), undo: async () => console.log('band yechildi') },
+  { name: 'to‘lov', run: async () => { throw new Error('karta rad etildi') } },
+]
+console.log(await runSaga(steps, {}, journal).catch(e => 'ushlanmagan xato: ' + e.message))
+--- tests
+const mk = (fail = {}, undoFail = {}) => { const log = []; const S = ['a', 'b', 'c'].map(n => ({ name: n, async run() { log.push('+' + n); if (fail[n]) throw new Error(n + ' yiqildi') }, async undo() { log.push('-' + n); if (undoFail[n] > 0) { undoFail[n]--; throw new Error('undo') } } })); return { S, log } }
+const st = j => j.map(x => x.step + ':' + x.status)
+test('hammasi o‘tdi', async () => { const { S, log } = mk(), j = []; expect(await runSaga(S, {}, j)).toEqual({ ok: true }); expect(log).toEqual(['+a', '+b', '+c']); expect(st(j)).toEqual(['a:started', 'a:done', 'b:started', 'b:done', 'c:started', 'c:done']) })
+test('xato — teskari tartibda qaytarish', async () => { const { S, log } = mk({ c: 1 }), j = [], r = await runSaga(S, {}, j); expect(r.ok).toBe(false); expect(r.error.message).toBe('c yiqildi'); expect(r.stuck).toEqual([]); expect(log).toEqual(['+a', '+b', '+c', '-b', '-a']); expect(st(j).slice(4)).toEqual(['c:started', 'c:failed', 'b:undone', 'a:undone']) })
+test('yiqilgandan keyin davom: done qayta bajarilmaydi, started — qaytadan', async () => { const { S, log } = mk(), j = [{ step: 'a', status: 'started' }, { step: 'a', status: 'done' }, { step: 'b', status: 'started' }]; expect(await runSaga(S, {}, j)).toEqual({ ok: true }); expect(log).toEqual(['+b', '+c']) })
+test('undo 3 marta uriniladi', async () => { const { S, log } = mk({ c: 1 }, { b: 2 }), r = await runSaga(S, {}, []); expect(r.stuck).toEqual([]); expect(log.filter(x => x === '-b').length).toBe(3); expect(log[log.length - 1]).toBe('-a') })
+test('undo bo‘lmadi — stuck, qolganlari davom etadi', async () => { const { S, log } = mk({ c: 1 }, { b: 9 }), j = [], r = await runSaga(S, {}, j); expect(r.stuck).toEqual(['b']); expect(log.filter(x => x === '-b').length).toBe(3); expect(log).toContain('-a'); expect(st(j)).toContain('b:stuck') })
+test('jurnalda failed bor — oldinga yurmaydi, qaytarishni tugatadi', async () => { const { S, log } = mk(), j = [{ step: 'a', status: 'done' }, { step: 'b', status: 'done' }, { step: 'c', status: 'failed' }, { step: 'b', status: 'undone' }]; expect(await runSaga(S, {}, j)).toEqual({ ok: false, error: null, stuck: [] }); expect(log).toEqual(['-a']) })
+test('undo yo‘q qadam to‘siq bo‘lmaydi', async () => { const log = [], r = await runSaga([{ name: 'x', run: async () => log.push('x') }, { name: 'y', run: async () => { throw new Error('y') } }], {}, []); expect(r.ok).toBe(false); expect(r.stuck).toEqual([]) })
+--- solution
+async function runSaga(steps, ctx, journal) {
+  const has = (step, status) => journal.some(j => j.step === step && j.status === status)
+  const log = (step, status) => journal.push({ step, status })
+  let error = null, failed = journal.some(j => j.status === 'failed')
+  if (!failed) {
+    for (const s of steps) {
+      if (has(s.name, 'done')) continue
+      log(s.name, 'started')
+      try { await s.run(ctx); log(s.name, 'done') }
+      catch (e) { log(s.name, 'failed'); error = e; failed = true; break }
+    }
+  }
+  if (!failed) return { ok: true }
+  const stuck = []
+  for (const s of [...steps].reverse()) {
+    if (!has(s.name, 'done') || has(s.name, 'undone')) continue
+    let ok = !s.undo
+    for (let i = 0; i < 3 && !ok; i++) { try { await s.undo(ctx); ok = true } catch { /* qayta uriniladi */ } }
+    log(s.name, ok ? 'undone' : 'stuck')
+    if (!ok) stuck.push(s.name)
+  }
+  return { ok: false, error, stuck }
+}
+
+const journal = []
+const steps = [
+  { name: 'ombor', run: async () => console.log('band qilindi'), undo: async () => console.log('band yechildi') },
+  { name: 'to‘lov', run: async () => { throw new Error('karta rad etildi') } },
+]
+console.log(await runSaga(steps, {}, journal).catch(e => 'ushlanmagan xato: ' + e.message))
+
+=== t6:8.3
+mode: code
+lang: sql
+--- note
+Bitta so‘rov: <code>task_id, title, status, changes</code>; o‘chirilganlar chiqmaydi, tartib — <code>task_id</code>.
+--- schema
+CREATE TABLE task_events (id serial PRIMARY KEY, task_id int NOT NULL, seq int NOT NULL, type text NOT NULL, data jsonb NOT NULL DEFAULT '{}', at timestamptz NOT NULL DEFAULT now(), UNIQUE (task_id, seq));
+INSERT INTO task_events (task_id, seq, type, data) VALUES
+ (1, 1, 'created', '{"title":"Landing","status":"todo"}'), (2, 1, 'created', '{"title":"API","status":"todo"}'),
+ (1, 2, 'moved', '{"status":"doing"}'), (3, 1, 'created', '{"title":"Eski","status":"todo"}'),
+ (1, 4, 'moved', '{"status":"done"}'), (1, 3, 'renamed', '{"title":"Landing sahifa"}'),
+ (3, 2, 'deleted', '{}'), (4, 1, 'created', '{"title":"Dizayn","status":"todo"}'), (4, 2, 'renamed', '{"title":"Dizayn tizimi"}'), (4, 3, 'renamed', '{"title":"Dizayn tizimi v2"}');
+--- starter
+SELECT task_id, data->>'title' AS title, data->>'status' AS status, 1 AS changes
+FROM task_events
+WHERE type = 'created'
+ORDER BY task_id;
+--- tests
+test('ustunlar', () => { expect(result.fields).toEqual(['task_id', 'title', 'status', 'changes']) })
+test('hozirgi holat: nom va status turli hodisalardan', () => { expect(result.rows.map(r => [r.task_id, r.title, r.status])).toEqual([[1, 'Landing sahifa', 'done'], [2, 'API', 'todo'], [4, 'Dizayn tizimi v2', 'todo']]) })
+test('changes — hodisalar soni', () => { expect(result.rows.map(r => Number(r.changes))).toEqual([4, 1, 3]) })
+--- solution
+SELECT task_id,
+       (array_agg(data->>'title'  ORDER BY seq DESC) FILTER (WHERE data ? 'title'))[1]  AS title,
+       (array_agg(data->>'status' ORDER BY seq DESC) FILTER (WHERE data ? 'status'))[1] AS status,
+       count(*)::int AS changes
+FROM task_events
+GROUP BY task_id
+HAVING NOT bool_or(type = 'deleted')
+ORDER BY task_id;
+
+=== t6:8.4
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+150 so‘rov/s, 5 % import (800 ms). Navbat va worker orqali: <code>read</code> p95 ≤ 150 ms, xatosiz, navbat o‘smasin, ≤ $260.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 3, size: s }
+  db:  { type: db, size: s }
+
+routes:
+  read:   { path: [lb, api, db], share: 0.95 }
+  import: { path: [lb, api, db], share: 0.05, write: true, ms: { api: 800, db: 10 } }
+--- tests
+@include sd
+const guard = () => {
+  need({ lb: 'lb', api: 'service', db: 'db' }); share('read', 0.95); share('import', 0.05); const p = path('import'), T = n => comp(n).type
+  const q = p.findIndex(n => T(n) === 'queue'), w = p.findIndex(n => T(n) === 'worker'); must(q > 0, 'import yo‘lida navbat (queue) yo‘q'); must(w > q, 'worker navbatdan keyin bo‘lsin'); must(p.indexOf('api') < q && p.indexOf('api') >= 0, 'API navbatdan oldin')
+  const ms = config.routes.import.ms || {}, W = p[w]; must((ms.api ?? 8) >= 4, 'API’da kamida 4 ms'); must((ms[W] ?? comp(W).ms ?? 100) === 800, `${W}: bitta import 800 ms oladi`); fixed('api', { ms: undefined }); fixed('db', { ms: undefined, wms: undefined })
+}
+test('import navbat orqali fonda', guard)
+test('oddiy sahifalar tez, xatosiz', () => { guard(); const r = sim('150 so‘rov/s', { rps: 150, seconds: 90 }); okErr(r, 0); okP95(r, 150, 'read') })
+test('navbat o‘smaydi', () => { guard(); const r = __G.run(config, { rps: 150, seconds: 120 }); okLag(r, 5); must(Math.max(...Object.keys(r.lag).map(n => r.util[n])) < 1, 'worker 100 % band: birinchi zarbada navbat hech qachon bo‘shamaydi') })
+test('byudjet $260', () => { guard(); okCost(__G.run(config, { rps: 150, seconds: 5 }), 260) })
+--- solution
+components:
+  lb:     { type: lb, managed: true }
+  api:    { type: service, replicas: 3, size: s }
+  jobs:   { type: queue }
+  worker: { type: worker, replicas: 8, size: s, ms: 800 }
+  db:     { type: db, size: s }
+
+routes:
+  read:   { path: [lb, api, db], share: 0.95 }
+  import: { path: [lb, api, jobs, worker, db], share: 0.05, write: true, ms: { api: 4, worker: 800, db: 10 } }
+
+=== t6:9.1
+mode: code
+lang: js
+--- note
+<code>serial(list)</code>, <code>parallel(a, n)</code>, <code>downtime(a, days)</code> va <code>system(parts, days)</code> → <code>{ availability, minutes, worst }</code>.
+--- starter
+const serial = list => Math.min(...list)
+const parallel = (a, n) => a * n
+const downtime = (a, days) => 0
+function system(parts, days) {
+  return { availability: serial(parts.map(p => p.a)), minutes: 0, worst: 0 }
+}
+
+console.log(system([{ a: 0.999 }, { a: 0.995, n: 2 }, { a: 0.99, optional: true }], 30))
+--- tests
+const near = (x, y, e = 1e-9) => { if (Math.abs(x - y) > e) throw new Error(`${x} ≠ ${y}`) }
+test('serial va parallel', () => { near(serial([0.999, 0.999, 0.999, 0.999, 0.999]), 0.995009990004999); near(serial([]), 1); near(parallel(0.99, 2), 0.9999); near(parallel(0.9, 1), 0.9) })
+test('downtime daqiqalarda', () => { expect(downtime(0.999, 30)).toBe(43.2); expect(downtime(0.9995, 30)).toBe(21.6); expect(downtime(1, 30)).toBe(0) })
+test('system: nusxalar va ixtiyoriy qismlar', () => { const r = system([{ a: 0.999 }, { a: 0.995, n: 2 }, { a: 0.9, optional: true }], 30); near(r.availability, 0.999 * (1 - 0.005 ** 2)); expect(r.minutes).toBe(44.3); expect(r.worst).toBe(0) })
+test('worst — majburiylar orasidan, asl indeks', () => { expect(system([{ a: 0.5, optional: true }, { a: 0.9999 }, { a: 0.99 }, { a: 0.98, n: 2 }], 30).worst).toBe(2) })
+test('hammasi ixtiyoriy', () => { expect(system([{ a: 0.5, optional: true }], 30)).toEqual({ availability: 1, minutes: 0, worst: -1 }) })
+--- solution
+const serial = list => list.reduce((p, a) => p * a, 1)
+const parallel = (a, n) => 1 - (1 - a) ** n
+const downtime = (a, days) => Math.round((1 - a) * days * 1440 * 10) / 10
+function system(parts, days) {
+  const eff = parts.map(p => (p.optional ? null : parallel(p.a, p.n ?? 1)))
+  const need = eff.filter(a => a !== null)
+  const availability = serial(need)
+  const worst = need.length ? eff.indexOf(Math.min(...need)) : -1
+  return { availability, minutes: downtime(availability, days), worst }
+}
+
+console.log(system([{ a: 0.999 }, { a: 0.995, n: 2 }, { a: 0.99, optional: true }], 30))
+
+=== t6:9.2
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+400 so‘rov/s, 6 % AI (2,5 s). 20-soniyada AI jim qoladi: <code>read</code> xatosi ≤ 0,5 %, umumiy ≤ 1 %, oxirida <code>ask</code> ≤ 2 s, API ≤ 6 nusxa.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 5, size: s, inflight: 100 }
+  db:  { type: db, size: m }
+  ai:  { type: external, latency: 2500 }
+
+routes:
+  read: { path: [lb, api, db], share: 0.94 }
+  ask:  { path: [lb, api, db, ai], share: 0.06 }
+--- tests
+@include sd
+const guard = () => { need({ lb: 'lb', api: 'service', db: 'db', ai: 'external' }); share('read', 0.94); share('ask', 0.06); fixed('api', { ms: undefined, inflight: 100, autoscale: undefined }); must(comp('api').size === 's' || !comp('api').size, 'api: size s qolsin'); atMost('api', 'replicas', 6, 1); must(comp('ai').latency === 2500, 'ai: latency 2500 bo‘lib qolsin'); must(path('ask').includes('ai'), 'ask yo‘li AI’ga borsin'); fixed('db', { ms: undefined, wms: undefined }) }
+const down = () => { guard(); return __G.run(config, { rps: 400, seconds: 100, events: [{ at: 20, kill: 'ai' }] }) }
+test('AI ishlayotganda javob beradi', () => { guard(); const r = sim('oddiy kun', { rps: 400, seconds: 40 }); okErr(r, 0.01); must(r.degraded < 0.02, 'timeout juda qisqa: AI ishlab turganda ham javoblar kesilyapti') })
+test('AI jim: oddiy sahifalar yiqilmaydi', () => { guard(); const r = sim('AI jim qoldi', { rps: 400, seconds: 100, events: [{ at: 20, kill: 'ai' }] }); okErr(r, 0.005, 'read') })
+test('AI jim: umumiy xato 1 % gacha', () => okErr(down(), 0.01))
+test('oxirida ask ham tez javob beradi', () => { const r = down(), v = Math.max(...r.series.slice(-20).map(x => x.routes.ask.p95 || 0)); must(v <= 2000, `oxirgi 20 soniyada ask p95 — ${__ms(v)}: har so‘rov hali ham kutyapti`) })
+--- solution
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 5, size: s, inflight: 100 }
+  db:  { type: db, size: m }
+  ai:  { type: external, latency: 2500, timeout: 8000, breaker: true, fallback: true }
+
+routes:
+  read: { path: [lb, api, db], share: 0.94 }
+  ask:  { path: [lb, api, db, ai], share: 0.06 }
+
+=== t6:9.3
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+300 so‘rov/s, 90 % o‘qish. Oddiy kun, zona o‘chishi (xato ≤ 10 %, uzilish ≤ 30 s), nusxa yiqilishi (≤ 1 %). SPOF yo‘q, ≤ $215.
+--- starter
+components:
+  lb:    { type: lb, managed: true }
+  api:   { type: service, replicas: 4, size: s }
+  cache: { type: cache, hit: 0.8 }
+  db:    { type: db, size: s }
+
+routes:
+  read:  { path: [lb, api, cache, db], share: 0.9 }
+  write: { path: [lb, api, db], share: 0.1, write: true }
+--- tests
+@include sd
+const guard = () => { need({ lb: 'lb', api: 'service', cache: 'cache', db: 'db' }); share('read', 0.9); share('write', 0.1); atMost('cache', 'hit', 0.8, 0.8); fixed('api', { ms: undefined, inflight: undefined }); fixed('db', { ms: undefined, wms: undefined }); must(path('read').includes('db') && path('write').includes('db'), 'yo‘llar bazagacha borsin') }
+test('oddiy kun: p95 150 ms gacha, xatosiz', () => { guard(); const r = sim('oddiy kun', { rps: 300, seconds: 40 }); okErr(r, 0); okP95(r, 150) })
+test('zona o‘chdi: xato 10 % gacha, uzilish 30 s gacha', () => { guard(); const r = sim('zona o‘chdi', { rps: 300, seconds: 120, events: [{ at: 25, zone: 'a' }] }); okErr(r, 0.1); must(r.downSeconds <= 30, `uzilish ${r.downSeconds} soniya`) })
+test('API nusxasi yiqildi: xato 1 % gacha', () => { guard(); okErr(sim('nusxa yiqildi', { rps: 300, seconds: 80, events: [{ at: 25, kill: 'api' }] }), 0.01) })
+test('SPOF yo‘q, byudjet $215', () => { guard(); const r = __G.run(config, { rps: 300, seconds: 5 }); okSpof(r); okCost(r, 215) })
+--- solution
+components:
+  lb:    { type: lb, managed: true }
+  api:   { type: service, replicas: 6, size: s, zones: 3 }
+  cache: { type: cache, hit: 0.8, replicas: 2, zones: 2 }
+  db:    { type: db, size: s, standby: true }
+
+routes:
+  read:  { path: [lb, api, cache, db], share: 0.9 }
+  write: { path: [lb, api, db], share: 0.1, write: true }
+
+=== t6:9.4
+mode: code
+lang: js
+--- note
+<code>createShedder({ capacity })</code>: <code>background</code> &lt; 60 %, <code>normal</code> &lt; 85 %, <code>critical</code> — to‘lguncha. <code>enter(p)</code> → <code>{ ok, leave }</code> yoki <code>{ ok: false, status, retryAfter }</code>.
+--- starter
+function createShedder({ capacity }) {
+  let active = 0
+  return {
+    enter(priority) {
+      if (active >= capacity) return { ok: false, status: 503, retryAfter: 1 }
+      active++
+      return { ok: true, leave() { active-- } }
+    },
+    stats: () => ({ active, rejected: { critical: 0, normal: 0, background: 0 } }),
+  }
+}
+
+const s = createShedder({ capacity: 10 })
+for (let i = 0; i < 7; i++) s.enter('normal')
+console.log(s.enter('background'), s.enter('critical').ok)
+--- tests
+const fill = (s, p, n) => Array.from({ length: n }, () => s.enter(p))
+test('chegaralar: 60 / 85 / 100 %', () => { const s = createShedder({ capacity: 20 }); expect(fill(s, 'background', 15).filter(x => x.ok).length).toBe(12); expect(fill(s, 'normal', 10).filter(x => x.ok).length).toBe(5); expect(fill(s, 'critical', 10).filter(x => x.ok).length).toBe(3); expect(s.stats()).toEqual({ active: 20, rejected: { critical: 7, normal: 5, background: 3 } }) })
+test('rad etish javobi', () => { const s = createShedder({ capacity: 1 }); s.enter('critical'); expect(s.enter('background')).toEqual({ ok: false, status: 503, retryAfter: 30 }); expect(s.enter('normal').retryAfter).toBe(5); expect(s.enter('critical').retryAfter).toBe(1) })
+test('leave joyni bo‘shatadi, ikki marta emas', () => { const s = createShedder({ capacity: 10 }), a = fill(s, 'critical', 10); a[0].leave(); a[0].leave(); expect(s.stats().active).toBe(9); expect(s.enter('critical').ok).toBe(true); expect(s.enter('critical').ok).toBe(false) })
+test('noma’lum muhimlik — normal', () => { const s = createShedder({ capacity: 10 }); fill(s, 'critical', 9); const r = s.enter('constructor'); expect(r.ok).toBe(false); expect(r.retryAfter).toBe(5); expect(s.enter(undefined).ok).toBe(false); expect(s.stats().rejected.normal).toBe(2) })
+test('stats tashqaridan buzilmaydi', () => { const s = createShedder({ capacity: 1 }); s.stats().rejected.normal = 99; expect(s.stats().rejected.normal).toBe(0) })
+--- solution
+function createShedder({ capacity }) {
+  const LIMIT = { critical: 1, normal: 0.85, background: 0.6 }, WAIT = { critical: 1, normal: 5, background: 30 }
+  let active = 0
+  const rejected = { critical: 0, normal: 0, background: 0 }
+  return {
+    enter(priority) {
+      const p = Object.hasOwn(LIMIT, priority) ? priority : 'normal'
+      if (active >= capacity * LIMIT[p]) { rejected[p]++; return { ok: false, status: 503, retryAfter: WAIT[p] } }
+      active++
+      let left = false
+      return { ok: true, leave() { if (!left) { left = true; active-- } } }
+    },
+    stats: () => ({ active, rejected: { ...rejected } }),
+  }
+}
+
+const s = createShedder({ capacity: 10 })
+for (let i = 0; i < 7; i++) s.enter('normal')
+console.log(s.enter('background'), s.enter('critical').ok)
+
+=== t6:10.1
+mode: code
+lang: js
+--- note
+<code>analyze(graph)</code> → <code>{ cycle, order }</code>: aylana bo‘lsa <code>['a','b','a']</code> va <code>order: null</code>, aks holda bog‘liqliklari oldin turadigan tartib (tengida alifbo).
+--- starter
+function analyze(graph) {
+  return { cycle: null, order: Object.keys(graph) }
+}
+
+console.log(analyze({ tasks: ['auth', 'events'], notifications: ['events'], events: [], auth: [] }))
+--- tests
+const okCycle = (g, c) => { if (!Array.isArray(c) || c.length < 2 || c[0] !== c[c.length - 1]) throw new Error('aylana ko‘rinishi: ' + JSON.stringify(c)); for (let i = 1; i < c.length; i++) if (!(g[c[i - 1]] || []).includes(c[i])) throw new Error(`${c[i - 1]} → ${c[i]} bog‘liqligi yo‘q`); if (new Set(c.slice(1)).size !== c.length - 1) throw new Error('aylanada ortiqcha modul: ' + c.join(' → ')) }
+test('tartib: bog‘liqliklar oldin, tengida alifbo', () => { expect(analyze({ tasks: ['auth', 'events'], notifications: ['events'], events: [], auth: [] })).toEqual({ cycle: null, order: ['auth', 'events', 'notifications', 'tasks'] }) })
+test('alifbo bog‘liqlikdan ustun emas', () => { expect(analyze({ a: ['z'], b: [], z: [] }).order).toEqual(['b', 'z', 'a']) })
+test('kalit bo‘lmagan modul ham hisobga olinadi', () => { expect(analyze({ api: ['zod', 'core'], core: ['zod'] }).order).toEqual(['zod', 'core', 'api']) })
+test('aylana', () => { const g = { tasks: ['notifications'], notifications: ['users'], users: ['tasks'], auth: [] }, r = analyze(g); okCycle(g, r.cycle); expect(r.cycle.length).toBe(4); expect(r.order).toBe(null) })
+test('aylanaga olib boradigan yo‘l aylanaga kirmaydi', () => { const g = { app: ['a'], a: ['b'], b: ['a'] }, r = analyze(g); okCycle(g, r.cycle); expect(r.cycle).not.toContain('app') })
+test('o‘zini import qilish va romb', () => { const g = { x: ['x'] }, r = analyze(g); expect(r.cycle).toEqual(['x', 'x']); expect(analyze({ d: ['b', 'c'], b: ['a'], c: ['a'], a: [] })).toEqual({ cycle: null, order: ['a', 'b', 'c', 'd'] }) })
+test('bo‘sh graf', () => { expect(analyze({})).toEqual({ cycle: null, order: [] }) })
+--- solution
+function analyze(graph) {
+  const nodes = [...new Set([...Object.keys(graph), ...Object.values(graph).flat()])].sort()
+  const deps = n => [...(graph[n] ?? [])].sort()
+  const state = new Map(), path = []
+  let cycle = null
+  const visit = n => {
+    if (cycle || state.get(n) === 'done') return
+    if (state.get(n) === 'open') { cycle = [...path.slice(path.indexOf(n)), n]; return }
+    state.set(n, 'open'); path.push(n)
+    for (const d of deps(n)) visit(d)
+    path.pop(); state.set(n, 'done')
+  }
+  nodes.forEach(visit)
+  if (cycle) return { cycle, order: null }
+  const left = new Map(nodes.map(n => [n, new Set(deps(n))])), order = []
+  while (left.size) {
+    const next = [...left.keys()].filter(n => left.get(n).size === 0).sort()[0]
+    order.push(next); left.delete(next)
+    for (const s of left.values()) s.delete(next)
+  }
+  return { cycle: null, order }
+}
+
+console.log(analyze({ tasks: ['auth', 'events'], notifications: ['events'], events: [], auth: [] }))
+
+=== t6:10.2
+mode: code
+lang: yaml
+--- note
+<code>people</code>, <code>containers</code> (web, api, worker, db, redis — <code>tech</code> va ≥ 15 belgilik <code>does</code>), <code>external</code> (≥ 2), <code>relations</code> (<code>from, to, what, how</code>).
+--- starter
+system: TaskFlow
+people:
+  user: { name: Jamoa a’zosi, does: Vazifalarni yaratadi }
+containers:
+  web: { name: Web ilova, tech: Nuxt 4, does: Sahifalar }
+  api: { name: API }
+  db:  { name: Baza, tech: PostgreSQL 19 }
+external: {}
+relations:
+  - { from: user, to: web, what: ishlatadi, how: HTTPS }
+  - { from: web, to: db, what: o‘qiydi, how: SQL }
+--- tests
+const must = (ok, m) => { if (!ok) throw new Error(m) }
+const C = () => (config && config.containers) || {}, X = () => (config && config.external) || {}, P = () => (config && config.people) || {}, R = () => (config && config.relations) || []
+test('konteynerlar: web, api, worker, db, redis', () => { for (const n of ['web', 'api', 'worker', 'db', 'redis']) must(C()[n], `containers.${n} yo‘q`) })
+test('har konteynerda name, tech va tushunarli does', () => { for (const [n, c] of Object.entries(C())) { must(c && c.name, `${n}: name yo‘q`); must(c.tech, `${n}: tech yo‘q`); must(String(c.does || '').length >= 15, `${n}: does juda qisqa — bir jumlada vazifasini yozing`) } })
+test('kamida bitta odam va ikkita tashqi tizim', () => { must(Object.keys(P()).length >= 1, 'people bo‘sh'); must(Object.keys(X()).length >= 2, 'external: kamida ikkita'); for (const [n, c] of Object.entries(X())) must(c && c.name && c.does, `external.${n}: name va does`) })
+test('aloqalar: mavjud nomlar, what va how', () => { const all = { ...P(), ...C(), ...X() }; must(R().length >= 6, 'aloqalar kam'); R().forEach((r, i) => { must(all[r.from], `${i + 1}-aloqa: from “${r.from}” yo‘q`); must(all[r.to], `${i + 1}-aloqa: to “${r.to}” yo‘q`); must(r.what && r.how, `${i + 1}-aloqa (${r.from} → ${r.to}): what va how kerak`) }) })
+test('yetim quti yo‘q', () => { const used = new Set(R().flatMap(r => [r.from, r.to])); for (const n of Object.keys({ ...P(), ...C(), ...X() })) must(used.has(n), `${n} — hech narsa bilan bog‘lanmagan`) })
+test('brauzer bazaga va AI’ga to‘g‘ridan-to‘g‘ri ulanmaydi', () => { for (const r of R()) if (r.from === 'web') must(!['db', 'redis'].includes(r.to) && !X()[r.to], `web → ${r.to}: kalit va qoidalar serverda bo‘lishi kerak`); must(R().some(r => r.from === 'web' && r.to === 'api'), 'web → api aloqasi yo‘q') })
+--- solution
+system: TaskFlow
+people:
+  user: { name: Jamoa a’zosi, does: Vazifalarni yaratadi va kuzatadi }
+containers:
+  web:    { name: Web ilova, tech: Nuxt 4, does: Sahifalarni SSR bilan chizadi }
+  api:    { name: API, tech: NestJS, does: Biznes qoidalar va ruxsatlar }
+  worker: { name: Worker, tech: Node.js + BullMQ, does: Email va embedding’ni fonda bajaradi }
+  db:     { name: Baza, tech: PostgreSQL 19, does: "Vazifalar, outbox va vektorlar" }
+  redis:  { name: Redis, tech: Redis 8, does: "Kesh, navbat va pub/sub" }
+external:
+  claude: { name: Claude API, does: Xulosa va savol-javob }
+  mail:   { name: Email xizmati, does: Bildirishnoma xatlari }
+relations:
+  - { from: user, to: web, what: ishlatadi, how: HTTPS }
+  - { from: web, to: api, what: ma’lumot so‘raydi, how: JSON/HTTPS }
+  - { from: api, to: db, what: o‘qiydi va yozadi, how: SQL }
+  - { from: api, to: redis, what: kesh va navbatga qo‘yish, how: RESP }
+  - { from: worker, to: redis, what: vazifalarni oladi, how: RESP }
+  - { from: worker, to: db, what: natijani yozadi, how: SQL }
+  - { from: worker, to: claude, what: xulosa so‘raydi, how: HTTPS }
+  - { from: worker, to: mail, what: xat yuboradi, how: HTTPS }
+
+=== t6:10.3
+mode: code
+lang: md
+--- note
+<code># ADR-…</code>, bo‘limlar: <code>Kontekst</code>, <code>Qaror</code>, <code>Muqobillar</code> (≥ 2 band), <code>Oqibatlar</code> (<code>+</code> va <code>−</code>), <code>Qayta ko‘rish sharti</code> (o‘lchanadigan). ≤ 60 qator.
+--- starter
+# Kesh
+
+Doska sekin, Redis qo‘shamiz. Hamma shunday qiladi.
+--- tests
+const must = (ok, m) => { if (!ok) throw new Error(m) }
+const sec = n => { const q = n.toLowerCase().replace(/[’'`ʻ]/g, '‘'), i = md.headings.findIndex(h => h.level === 2 && h.text.toLowerCase().replace(/[’'`ʻ]/g, '‘').startsWith(q)); must(i >= 0, `“## ${n}” bo‘limi yo‘q`); const L = md.body.split('\n'), at = L.findIndex(l => /^##\s/.test(l) && l.slice(2).trim() === md.headings[i].text.trim()); let e = L.findIndex((l, k) => k > at && /^##?\s/.test(l)); if (e < 0) e = L.length; return L.slice(at + 1, e).join('\n').trim() }
+test('sarlavha va bo‘limlar', () => { must(md.headings[0] && md.headings[0].level === 1 && /^ADR-\d+/.test(md.headings[0].text), 'birinchi sarlavha “# ADR-008 · …” ko‘rinishida bo‘lsin'); for (const s of ['Kontekst', 'Qaror', 'Muqobillar', 'Oqibatlar', 'Qayta ko‘rish sharti']) must(sec(s).length > 0, `“${s}” bo‘sh`) })
+test('kontekstda o‘lchov bor', () => { must((sec('Kontekst').match(/\d+/g) || []).length >= 2, 'Kontekstda kamida ikkita raqam: hozirgi holat va maqsad') })
+test('qaror sababga mos: indeks', () => { must(/indeks|index/i.test(sec('Qaror')), 'Vaqtning 85 % i indekssiz so‘rovda — qaror aynan shuni hal qilsin'); must(/kesh|redis/i.test(md.body), 'Kesh taklifi ko‘rib chiqilgani yozilsin') })
+test('kamida ikki muqobil, sababi bilan', () => { const it = sec('Muqobillar').split('\n').filter(l => /^\s*[-*]\s/.test(l)); must(it.length >= 2, 'Muqobillar — kamida ikki band'); it.forEach(l => must(l.length >= 35, `sababsiz muqobil: “${l.trim()}”`)) })
+test('oqibatlar: yutuq va narx', () => { const s = sec('Oqibatlar').split('\n').map(l => l.replace(/^\s*[-*]\s+(?=[+−–-])/, '').trim()); must(s.some(l => /^\+/.test(l)), '“+” bilan boshlanadigan qator yo‘q'); must(s.some(l => /^[−–-]\s?\S/.test(l)), '“−” bilan boshlanadigan qator yo‘q: har qarorning narxi bor') })
+test('qayta ko‘rish sharti o‘lchanadi; hujjat qisqa', () => { must(/\d/.test(sec('Qayta ko‘rish sharti')), '“Sekin bo‘lsa” — o‘lchab bo‘lmaydi. Son yozing'); must(md.lineCount <= 60, `${md.lineCount} qator — bir betga sig‘dirsin`) })
+--- solution
+# ADR-008 · Doska sahifasi: avval indeks, kesh emas
+Holat: qabul qilindi · 2026-12-24
+
+## Kontekst
+Doska sahifasining p95 i 480 ms, maqsad — 200 ms. Trace bo‘yicha vaqtning 85 % i bitta so‘rovda: `tasks` jadvali `project_id` bo‘yicha ketma-ket o‘qiladi. Yuklama — 30 so‘rov/s, baza 25 % band.
+
+## Qaror
+`(project_id, status, position)` indeksini `CONCURRENTLY` bilan qo‘shamiz. Kesh qo‘shmaymiz.
+
+## Muqobillar
+- Redis kesh — hit’da tez, lekin har miss baribir 400 ms, invalidatsiya va yangi nosozlik nuqtasi qo‘shiladi.
+- Kattaroq baza serveri — oyiga +$105, sabab esa yo‘qolmaydi.
+
+## Oqibatlar
++ kod o‘zgarmaydi, p95 ~60 ms kutilmoqda
++ yangi komponent yo‘q
+− har yozuvda indeks yangilanadi, diskda ~120 MB
+
+## Qayta ko‘rish sharti
+Indeksdan keyin ham p95 200 ms dan oshsa yoki baza 60 % dan ortiq band bo‘lsa.
+
+=== t6:11.1
+mode: code
+lang: js
+--- note
+<code>isOn({ name, percent, allow, deny }, userId)</code>; <code>hash(text)</code> tayyor: 0…2³²−1.
+--- prelude
+@include hash32
+--- starter
+function isOn({ name, percent, allow = [], deny = [] }, userId) {
+  return Math.random() * 100 < percent
+}
+
+console.log(['u1', 'u2', 'u3'].map(u => isOn({ name: 'yangi-doska', percent: 50 }, u)))
+--- tests
+const U = Array.from({ length: 5000 }, (_, i) => 'user-' + i), on = (f, l = U) => l.filter(u => isOn(f, u))
+test('barqaror: har safar bir xil', () => { const f = { name: 'x', percent: 30 }; expect(on(f)).toEqual(on(f)) })
+test('foiz taxminan to‘g‘ri', () => { for (const p of [5, 20, 50]) { const r = on({ name: 'x', percent: p }).length / 50; expect(r).toBeGreaterThan(p * 0.8); expect(r).toBeLessThan(p * 1.2) } })
+test('foiz oshsa — avvalgilar qoladi', () => { const a = on({ name: 'x', percent: 5 }), b = new Set(on({ name: 'x', percent: 20 })); expect(a.length).toBeGreaterThan(100); expect(a.every(u => b.has(u))).toBe(true) })
+test('0 va 100', () => { expect(on({ name: 'x', percent: 0 }).length).toBe(0); expect(on({ name: 'x', percent: 100 }).length).toBe(5000) })
+test('allow va deny', () => { expect(isOn({ name: 'x', percent: 0, allow: ['a'] }, 'a')).toBe(true); expect(isOn({ name: 'x', percent: 100, deny: ['a'] }, 'a')).toBe(false); expect(isOn({ name: 'x', percent: 100, allow: ['a'], deny: ['a'] }, 'a')).toBe(false) })
+test('turli flag — turli odamlar', () => { const a = new Set(on({ name: 'a', percent: 20 })), b = on({ name: 'b', percent: 20 }); const both = b.filter(u => a.has(u)).length / b.length; expect(both).toBeLessThan(0.3) })
+--- solution
+function isOn({ name, percent, allow = [], deny = [] }, userId) {
+  if (deny.includes(userId)) return false
+  if (allow.includes(userId)) return true
+  return (hash(`${name}:${userId}`) / 2 ** 32) * 100 < percent
+}
+
+console.log(['u1', 'u2', 'u3'].map(u => isOn({ name: 'yangi-doska', percent: 50 }, u)))
+
+=== t6:11.2
+mode: code
+lang: js
+--- note
+<code>decide({ base, canary }, rules)</code> → <code>{ action: 'promote' | 'rollback' | 'wait', reason }</code>. Sabablar: <code>hard, traffic, baseline, errors, latency, ok</code>.
+--- starter
+function decide({ base, canary }, rules = {}) {
+  if (canary.errors > base.errors) return { action: 'rollback', reason: 'errors' }
+  return { action: 'promote', reason: 'ok' }
+}
+
+console.log(decide({ base: { requests: 19000, errors: 57, p95: 120 }, canary: { requests: 1000, errors: 4, p95: 125 } }))
+--- tests
+const B = { requests: 19000, errors: 57, p95: 120 }, d = (c, b = B, r) => { const x = decide({ base: b, canary: { requests: 1000, errors: 3, p95: 120, ...c } }, r); return x.action + ':' + x.reason }
+test('hammasi joyida', () => { expect(d({})).toBe('promote:ok'); expect(d({ errors: 12 })).toBe('promote:ok') })
+test('ulush solishtiriladi, son emas', () => { expect(d({ requests: 40000, errors: 120 })).toBe('promote:ok') })
+test('xato yoki kechikish oshdi', () => { expect(d({ errors: 14 })).toBe('rollback:errors'); expect(d({ p95: 145 })).toBe('rollback:latency'); expect(d({ p95: 144 })).toBe('promote:ok') })
+test('trafik kam — kutadi', () => { expect(d({ requests: 499, errors: 0 })).toBe('wait:traffic'); expect(d({ requests: 0, errors: 0 })).toBe('wait:traffic') })
+test('qo‘pol xatoda kutmaydi', () => { expect(d({ requests: 50, errors: 6 })).toBe('rollback:hard'); expect(d({ requests: 49, errors: 40 })).toBe('wait:traffic') })
+test('solishtirish uchun baza yo‘q', () => { expect(d({}, { requests: 0, errors: 0, p95: 0 })).toBe('wait:baseline') })
+test('hamma joyda xato — yangi versiya aybdor emas', () => { expect(d({ errors: 60 }, { requests: 19000, errors: 1100, p95: 120 })).toBe('promote:ok') })
+test('qoidalar sozlanadi', () => { expect(d({ requests: 200, errors: 1 }, B, { minRequests: 100 })).toBe('promote:ok'); expect(d({ p95: 170 }, B, { maxLatencyRatio: 1.5 })).toBe('promote:ok') })
+--- solution
+function decide({ base, canary }, rules = {}) {
+  const { minRequests = 500, maxErrorDelta = 0.01, maxLatencyRatio = 1.2, hardErrorRate = 0.1 } = rules
+  const rate = s => (s.requests ? s.errors / s.requests : 0)
+  if (canary.requests >= 50 && rate(canary) > hardErrorRate) return { action: 'rollback', reason: 'hard' }
+  if (canary.requests < minRequests) return { action: 'wait', reason: 'traffic' }
+  if (!base.requests) return { action: 'wait', reason: 'baseline' }
+  if (rate(canary) - rate(base) > maxErrorDelta) return { action: 'rollback', reason: 'errors' }
+  if (canary.p95 > base.p95 * maxLatencyRatio) return { action: 'rollback', reason: 'latency' }
+  return { action: 'promote', reason: 'ok' }
+}
+
+console.log(decide({ base: { requests: 19000, errors: 57, p95: 120 }, canary: { requests: 1000, errors: 4, p95: 125 } }))
+
+=== t6:11.3
+mode: code
+lang: js
+--- note
+<code>FairQueue({ perTenant })</code>: <code>push(tenant, job)</code>, <code>next()</code> → <code>{ tenant, job } | null</code>, <code>done(tenant)</code>, <code>size</code>.
+--- starter
+class FairQueue {
+  constructor({ perTenant = Infinity } = {}) { this.jobs = [] }
+  push(tenant, job) { this.jobs.push({ tenant, job }) }
+  next() { return this.jobs.shift() ?? null }
+  done(tenant) {}
+  get size() { return this.jobs.length }
+}
+
+const q = new FairQueue()
+for (let i = 0; i < 4; i++) q.push('katta', 'import-' + i)
+q.push('kichik', 'email')
+console.log(q.next(), q.next(), q.next())
+--- tests
+const drain = (q, n) => { const o = []; for (let i = 0; i < n; i++) { const x = q.next(); if (!x) break; o.push(x.tenant + x.job) } return o }
+test('navbatma-navbat', () => { const q = new FairQueue(); for (let i = 1; i <= 4; i++) q.push('A', i); q.push('B', 1); q.push('B', 2); q.push('C', 1); expect(drain(q, 20)).toEqual(['A1', 'B1', 'C1', 'A2', 'B2', 'A3', 'A4']); expect(q.next()).toBe(null) })
+test('10 000 ishdan keyin kelgan bitta ish — darhol', () => { const q = new FairQueue(); for (let i = 0; i < 10000; i++) q.push('A', i); expect(q.next().tenant).toBe('A'); q.push('B', 'x'); const two = [q.next().tenant, q.next().tenant]; expect(two).toContain('B') })
+test('perTenant chegarasi va done', () => { const q = new FairQueue({ perTenant: 2 }); for (let i = 1; i <= 5; i++) q.push('A', i); q.push('B', 1); expect(drain(q, 9)).toEqual(['A1', 'B1', 'A2']); expect(q.next()).toBe(null); expect(q.size).toBe(3); q.done('A'); expect(q.next()).toEqual({ tenant: 'A', job: 3 }); expect(q.next()).toBe(null) })
+test('size va bo‘sh navbat', () => { const q = new FairQueue(); expect(q.size).toBe(0); expect(q.next()).toBe(null); q.push('A', 1); expect(q.size).toBe(1); q.next(); expect(q.size).toBe(0); q.done('yo‘q'); q.push('A', 2); expect(q.next()).toEqual({ tenant: 'A', job: 2 }) })
+test('job null yoki 0 bo‘lsa ham', () => { const q = new FairQueue(); q.push('A', 0); q.push('A', null); expect(q.next()).toEqual({ tenant: 'A', job: 0 }); expect(q.next()).toEqual({ tenant: 'A', job: null }) })
+--- solution
+class FairQueue {
+  constructor({ perTenant = Infinity } = {}) { this.perTenant = perTenant; this.q = new Map(); this.running = new Map(); this.size = 0 }
+  push(tenant, job) {
+    if (!this.q.has(tenant)) this.q.set(tenant, [])
+    this.q.get(tenant).push(job)
+    this.size++
+  }
+  next() {
+    for (const [tenant, jobs] of this.q) {
+      if ((this.running.get(tenant) ?? 0) >= this.perTenant) continue
+      const job = jobs.shift()
+      this.q.delete(tenant)                       // aylananing oxiriga o‘tadi
+      if (jobs.length) this.q.set(tenant, jobs)
+      this.running.set(tenant, (this.running.get(tenant) ?? 0) + 1)
+      this.size--
+      return { tenant, job }
+    }
+    return null
+  }
+  done(tenant) {
+    const n = (this.running.get(tenant) ?? 0) - 1
+    if (n > 0) this.running.set(tenant, n)
+    else this.running.delete(tenant)
+  }
+}
+
+const q = new FairQueue()
+for (let i = 0; i < 4; i++) q.push('katta', 'import-' + i)
+q.push('kichik', 'email')
+console.log(q.next(), q.next(), q.next())
+
+=== t6:12.1
+mode: code
+lang: js
+--- note
+<code>createLimiter({ rpm, tpm, now })</code>: <code>reserve(tokens)</code> → <code>{ ok, id }</code> yoki <code>{ ok: false, waitMs }</code>; <code>settle(id, actual)</code>. Siljuvchi 60 s.
+--- starter
+function createLimiter({ rpm, tpm, now }) {
+  let count = 0
+  return {
+    reserve(tokens) {
+      if (count >= rpm) return { ok: false, waitMs: 60000 }
+      return { ok: true, id: ++count }
+    },
+    settle(id, actual) {},
+  }
+}
+
+let t = 0
+const lim = createLimiter({ rpm: 2, tpm: 1000, now: () => t })
+console.log(lim.reserve(400), lim.reserve(400), lim.reserve(100))
+--- tests
+const mk = o => { const c = { t: 0 }; return { c, l: createLimiter({ rpm: 3, tpm: 1000, now: () => c.t, ...o }) } }
+test('so‘rov limiti va kutish vaqti', () => { const { c, l } = mk(); l.reserve(1); c.t = 10000; l.reserve(1); l.reserve(1); c.t = 20000; expect(l.reserve(1)).toEqual({ ok: false, waitMs: 40000 }); c.t = 59999; expect(l.reserve(1).ok).toBe(false); c.t = 60000; expect(l.reserve(1).ok).toBe(true) })
+test('token limiti', () => { const { c, l } = mk(); expect(l.reserve(600).ok).toBe(true); c.t = 5000; expect(l.reserve(500)).toEqual({ ok: false, waitMs: 55000 }); expect(l.reserve(400).ok).toBe(true) })
+test('bir nechta yozuv bo‘shashi kerak bo‘lsa', () => { const { c, l } = mk({ rpm: 10 }); l.reserve(300); c.t = 10000; l.reserve(300); c.t = 20000; l.reserve(300); c.t = 30000; expect(l.reserve(700)).toEqual({ ok: false, waitMs: 40000 }) })
+test('settle bo‘shatadi yoki oshiradi', () => { const { l } = mk({ rpm: 10 }), a = l.reserve(900); expect(l.reserve(300).ok).toBe(false); l.settle(a.id, 200); expect(l.reserve(300).ok).toBe(true); const b = l.reserve(100); l.settle(b.id, 600); expect(l.reserve(1).ok).toBe(false) })
+test('hech qachon sig‘maydigan so‘rov', () => { const { l } = mk(); expect(l.reserve(1001)).toEqual({ ok: false, waitMs: Infinity }) })
+test('rad etilgan so‘rov joy olmaydi; id takrorlanmaydi', () => { const { l } = mk(); const a = l.reserve(900); l.reserve(500); l.reserve(500); const b = l.reserve(50), c = l.reserve(50); expect(b.ok && c.ok).toBe(true); expect(new Set([a.id, b.id, c.id]).size).toBe(3); expect(l.reserve(1).ok).toBe(false) })
+--- solution
+function createLimiter({ rpm, tpm, now }) {
+  let log = [], seq = 0
+  return {
+    reserve(tokens) {
+      const t = now()
+      log = log.filter(e => t - e.at < 60_000)
+      if (tokens > tpm) return { ok: false, waitMs: Infinity }
+      let n = log.length, used = log.reduce((s, e) => s + e.tokens, 0), wait = 0
+      for (const e of log) {                       // eng eskisidan boshlab bo‘shatib ko‘ramiz
+        if (n < rpm && used + tokens <= tpm) break
+        n--; used -= e.tokens
+        wait = e.at + 60_000 - t
+      }
+      if (wait > 0) return { ok: false, waitMs: wait }
+      const e = { id: ++seq, at: t, tokens }
+      log.push(e)
+      return { ok: true, id: e.id }
+    },
+    settle(id, actual) { const e = log.find(x => x.id === id); if (e) e.tokens = actual },
+  }
+}
+
+let t = 0
+const lim = createLimiter({ rpm: 2, tpm: 1000, now: () => t })
+console.log(lim.reserve(400), lim.reserve(400), lim.reserve(100))
+
+=== t6:12.2
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+200 so‘rov/s, 3 % tahlil (AI ~4 s, limit 8/s). Yo‘l: <code>lb → api → jobs → worker → db → ai</code>, worker 250 ms. <code>read</code> ≤ 120 ms, <code>analyze</code> ≤ 200 ms, AI yiqilsa ham xatosiz, ≤ $220.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 3, size: s }
+  db:  { type: db, size: m }
+  ai:  { type: external, latency: 4000, limit: 8 }
+
+routes:
+  read:    { path: [lb, api, db], share: 0.97 }
+  analyze: { path: [lb, api, db, ai], share: 0.03, write: true }
+--- tests
+@include sd
+const guard = () => {
+  need({ lb: 'lb', api: 'service', db: 'db', ai: 'external' }); share('read', 0.97); share('analyze', 0.03); must(comp('ai').latency === 4000 && comp('ai').limit === 8, 'ai: latency 4000 va limit 8 o‘zgarmaydi'); fixed('api', { ms: undefined, inflight: undefined }); fixed('db', { ms: undefined, wms: undefined })
+  const p = path('analyze'), T = n => comp(n).type, q = p.findIndex(n => T(n) === 'queue'), w = p.findIndex(n => T(n) === 'worker'); must(q >= 0, 'analyze yo‘lida navbat yo‘q'); must(w > q && p.indexOf('ai') > w, 'tartib: navbat → worker → ai'); must(p.indexOf('api') < q, 'API navbatdan oldin'); const W = p[w]; must((((config.routes.analyze.ms || {})[W]) ?? comp(W).ms ?? 100) === 250, `${W}: bitta tahlil 250 ms`)
+}
+test('tahlil navbat orqali', guard)
+test('sahifalar 120 ms, tahlil qabul qilinishi 200 ms gacha', () => { guard(); const r = sim('oddiy kun', { rps: 200, seconds: 60 }); okErr(r, 0); okP95(r, 120, 'read'); okP95(r, 200, 'analyze') })
+test('navbat o‘smaydi, AI limitiga sig‘adi', () => { guard(); const r = __G.run(config, { rps: 200, seconds: 120 }); okLag(r, 5); must(Math.max(...Object.keys(r.lag).map(n => r.util[n])) < 1, 'worker 100 % band'); must(200 * 0.03 <= 8, '') })
+test('AI yiqilganda ham xatosiz', () => { guard(); okErr(sim('AI yiqildi', { rps: 200, seconds: 80, events: [{ at: 15, kill: 'ai' }] }), 0.0005) })
+test('byudjet $220', () => { guard(); okCost(__G.run(config, { rps: 200, seconds: 5 }), 220) })
+--- solution
+components:
+  lb:     { type: lb, managed: true }
+  api:    { type: service, replicas: 3, size: s }
+  jobs:   { type: queue }
+  worker: { type: worker, replicas: 3, size: s, ms: 250 }
+  db:     { type: db, size: m }
+  ai:     { type: external, latency: 4000, limit: 8, timeout: 30000, breaker: true }
+
+routes:
+  read:    { path: [lb, api, db], share: 0.97 }
+  analyze: { path: [lb, api, jobs, worker, db, ai], share: 0.03, write: true, ms: { api: 4, worker: 250 } }
+
+=== t6:12.3
+mode: code
+lang: js
+--- note
+<code>SemanticCache({ threshold, max })</code>: <code>set(scope, vector, answer)</code>, <code>get(scope, vector)</code>; <code>scope = { tenant, version }</code>. LRU, eng o‘xshashi, chegaradan past — <code>null</code>.
+--- starter
+class SemanticCache {
+  constructor({ threshold = 0.95, max = 1000 }) { this.threshold = threshold; this.items = [] }
+  set(scope, vector, answer) { this.items.push({ vector, answer }) }
+  get(scope, vector) {
+    for (const e of this.items) {
+      const dot = e.vector.reduce((s, x, i) => s + x * vector[i], 0)
+      if (dot > this.threshold) return e.answer
+    }
+    return null
+  }
+}
+
+const c = new SemanticCache({ threshold: 0.9 })
+c.set({ tenant: 'anhor', version: 1 }, [1, 0, 0], 'Obuna — Sozlamalar → To‘lov')
+console.log(c.get({ tenant: 'anhor', version: 1 }, [0.99, 0.1, 0]), c.get({ tenant: 'zarafshon', version: 1 }, [1, 0, 0]))
+--- tests
+const S = { tenant: 'a', version: 1 }, v = d => [Math.cos(d * Math.PI / 180), Math.sin(d * Math.PI / 180)]
+test('eng o‘xshashi, chegaradan yuqori bo‘lsa', () => { const c = new SemanticCache({ threshold: 0.9 }); c.set(S, v(0), 'nol'); c.set(S, v(20), 'yigirma'); expect(c.get(S, v(17))).toBe('yigirma'); expect(c.get(S, v(4))).toBe('nol'); expect(c.get(S, v(70))).toBe(null) })
+test('vektor uzunligi (moduli) ahamiyatsiz', () => { const c = new SemanticCache({ threshold: 0.99 }); c.set(S, [10, 0], 'x'); expect(c.get(S, [0.001, 0])).toBe('x'); c.set(S, [0, 0.01], 'kichik'); expect(c.get(S, [0, 5])).toBe('kichik') })
+test('tenant va versiya aralashmaydi', () => { const c = new SemanticCache({ threshold: 0.5 }); c.set(S, v(0), 'sir'); expect(c.get({ tenant: 'b', version: 1 }, v(0))).toBe(null); expect(c.get({ tenant: 'a', version: 2 }, v(0))).toBe(null); c.set({ tenant: 'a|1', version: 2 }, v(0), 'y'); expect(c.get({ tenant: 'a', version: '1|2' }, v(0))).toBe(null) })
+test('LRU: ishlatilgani qoladi', () => { const c = new SemanticCache({ threshold: 0.99, max: 2 }); c.set(S, v(0), 'A'); c.set(S, v(45), 'B'); expect(c.get(S, v(0))).toBe('A'); c.set(S, v(90), 'C'); expect(c.get(S, v(45))).toBe(null); expect(c.get(S, v(0))).toBe('A'); expect(c.get(S, v(90))).toBe('C') })
+test('nol va noto‘g‘ri uzunlik', () => { const c = new SemanticCache({ threshold: 0.1 }); c.set(S, [0, 0], 'nol'); c.set(S, [1, 0, 0], 'uch'); expect(c.get(S, [1, 0])).toBe(null); expect(c.get(S, [0, 0])).toBe(null) })
+--- solution
+class SemanticCache {
+  constructor({ threshold = 0.95, max = 1000 }) { this.threshold = threshold; this.max = max; this.items = [] }
+  static cos(a, b) {
+    if (a.length !== b.length) return 0
+    let d = 0, x = 0, y = 0
+    for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; x += a[i] ** 2; y += b[i] ** 2 }
+    return x && y ? d / Math.sqrt(x * y) : 0
+  }
+  #key({ tenant, version }) { return JSON.stringify([tenant, version]) }
+  set(scope, vector, answer) {
+    this.items.push({ key: this.#key(scope), vector, answer })
+    if (this.items.length > this.max) this.items.shift()
+  }
+  get(scope, vector) {
+    const key = this.#key(scope)
+    let best = -1, sim = -1
+    this.items.forEach((e, i) => {
+      if (e.key !== key) return
+      const s = SemanticCache.cos(e.vector, vector)
+      if (s > sim) { sim = s; best = i }
+    })
+    if (best < 0 || sim < this.threshold) return null
+    const [hit] = this.items.splice(best, 1)
+    this.items.push(hit)
+    return hit.answer
+  }
+}
+
+const c = new SemanticCache({ threshold: 0.9 })
+c.set({ tenant: 'anhor', version: 1 }, [1, 0, 0], 'Obuna — Sozlamalar → To‘lov')
+console.log(c.get({ tenant: 'anhor', version: 1 }, [0.99, 0.1, 0]), c.get({ tenant: 'zarafshon', version: 1 }, [1, 0, 0]))
+
+=== t6:13.1
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+12 000 so‘rov/s, 99,5 % yo‘naltirish (API 2 ms). CDN <code>hit</code> ≤ 0.5, kesh <code>hit</code> ≤ 0.9. Uch sinov, SPOF yo‘q, ≤ $560.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 6, size: m }
+  db:  { type: db, size: xl }
+
+routes:
+  redirect: { path: [lb, api, db], share: 0.995, ms: { api: 2 } }
+  create:   { path: [lb, api, db], share: 0.005, write: true }
+--- tests
+@include sd
+const guard = () => {
+  need({ cdn: 'cdn', lb: 'lb', api: 'service', cache: 'cache', db: 'db' }); share('redirect', 0.995); share('create', 0.005); atMost('cdn', 'hit', 0.5, 0.6); atMost('cache', 'hit', 0.9, 0.8)
+  must((config.routes.redirect.ms || {}).api === 2, 'redirect: ms { api: 2 } qolsin'); must(Object.keys(config.routes.redirect.ms).length === 1, 'redirect: faqat api vaqti berilgan'); fixed('api', { ms: undefined, inflight: undefined }); fixed('db', { ms: undefined, wms: undefined }); fixed('cache', { ms: undefined })
+  must(path('redirect').includes('db') && path('create').includes('db'), 'yo‘llar bazagacha borsin'); must(!path('create').includes('cdn'), 'yaratish CDN’dan o‘tmaydi')
+}
+test('oddiy kun: p95 100 ms gacha, xatosiz', () => { guard(); const r = sim('oddiy kun', { rps: 12000, seconds: 40 }); okErr(r, 0.0005); okP95(r, 100) })
+test('API nusxasi yiqildi', () => { guard(); okErr(sim('api yiqildi', { rps: 12000, seconds: 70, events: [{ at: 20, kill: 'api' }] }), 0.01) })
+test('kesh nusxasi yiqildi', () => { guard(); okErr(sim('kesh yiqildi', { rps: 12000, seconds: 70, events: [{ at: 20, kill: 'cache' }] }), 0.01) })
+test('SPOF yo‘q, byudjet $560', () => { guard(); const r = __G.run(config, { rps: 12000, seconds: 5 }); okSpof(r); okCost(r, 560) })
+--- solution
+components:
+  cdn:   { type: cdn, hit: 0.5 }
+  lb:    { type: lb, managed: true }
+  api:   { type: service, replicas: 10, size: m, zones: 2 }
+  cache: { type: cache, hit: 0.9, replicas: 2 }
+  db:    { type: db, size: m, standby: true }
+
+routes:
+  redirect: { path: [cdn, lb, api, cache, db], share: 0.995, ms: { api: 2 } }
+  create:   { path: [lb, api, db], share: 0.005, write: true }
+
+=== t6:13.2
+mode: code
+lang: js
+--- note
+<code>encode(id)</code> → 7 belgi, <code>decode(code)</code> → <code>BigInt | null</code>. <code>x = id × K mod 62⁷</code>, alifbo <code>0-9A-Za-z</code>.
+--- starter
+const ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+const M = 62n ** 7n, K = 1580030173n
+
+function encode(id) {
+  // hozir: ketma-ket raqamlar o‘xshash kod beradi
+  let x = id, s = ''
+  while (x) { s = ABC[Number(x % 62n)] + s; x /= 62n }
+  return s.padStart(7, '0')
+}
+function decode(code) {
+  return null
+}
+
+console.log(encode(1n), encode(2n), encode(3n))
+--- tests
+const AB = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', MM = 62n ** 7n
+const ref = id => { let x = id * 1580030173n % MM, s = ''; for (let i = 0; i < 7; i++) { s = AB[Number(x % 62n)] + s; x /= 62n } return s }
+test('7 belgi, formula bo‘yicha', () => { for (const id of [0n, 1n, 2n, 1000000n, MM - 1n]) expect(encode(id)).toBe(ref(id)) })
+test('ketma-ket raqamlar o‘xshamaydi', () => { const a = encode(1001n), b = encode(1002n); expect([...a].filter((c, i) => c === b[i]).length).toBeLessThan(4) })
+test('to‘qnashuv yo‘q (20 000)', () => { const s = new Set(); for (let i = 0n; i < 20000n; i++) s.add(encode(i)); expect(s.size).toBe(20000) })
+test('decode — teskarisi', () => { for (const id of [0n, 1n, 62n, 987654321n, 3500000000000n, MM - 1n]) if (decode(encode(id)) !== id) throw new Error(`decode(encode(${id})) = ${decode(encode(id))}`) })
+test('noto‘g‘ri kod — null', () => { for (const c of ['abc', 'abcdefgh', 'abc-efg', 'abc efg', '', null, 1234567]) expect(decode(c)).toBe(null) })
+--- solution
+const ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+const M = 62n ** 7n, K = 1580030173n
+
+function inverse(a, m) {                 // kengaytirilgan Evklid
+  let [r0, r1, t0, t1] = [m, a % m, 0n, 1n]
+  while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [t0, t1] = [t1, t0 - q * t1] }
+  return ((t0 % m) + m) % m
+}
+const INV = inverse(K, M)
+
+function encode(id) {
+  let x = (id * K) % M, s = ''
+  while (x) { s = ABC[Number(x % 62n)] + s; x /= 62n }
+  return s.padStart(7, '0')
+}
+function decode(code) {
+  if (typeof code !== 'string' || !/^[0-9A-Za-z]{7}$/.test(code)) return null
+  let x = 0n
+  for (const c of code) x = x * 62n + BigInt(ABC.indexOf(c))
+  return (x * INV) % M
+}
+
+console.log(encode(1n), encode(2n), encode(3n))
+
+=== t6:13.3
+mode: code
+lang: js
+--- note
+<code>createFeed({ celebrity })</code>: <code>follow(user, author)</code>, <code>post(author, id, at)</code>, <code>feed(user, limit)</code>, <code>writes</code>. Obunachi &lt; <code>celebrity</code> — push, aks holda pull.
+--- starter
+function createFeed({ celebrity }) {
+  const posts = [], follows = new Map()
+  return {
+    writes: 0,
+    follow(user, author) { follows.set(user, [...(follows.get(user) ?? []), author]) },
+    post(author, id, at) { posts.push({ author, id, at }) },
+    feed(user, limit) {
+      return posts.filter(p => (follows.get(user) ?? []).includes(p.author)).map(p => p.id)
+    },
+  }
+}
+
+const f = createFeed({ celebrity: 3 })
+f.follow('men', 'aziz')
+f.post('aziz', 'p1', 1); f.post('aziz', 'p2', 2)
+console.log(f.feed('men', 10), f.writes)
+--- tests
+const mk = () => { const f = createFeed({ celebrity: 3 }); for (const u of ['u1', 'u2', 'u3', 'u4']) f.follow(u, 'yulduz'); f.follow('u1', 'aziz'); f.follow('u2', 'aziz'); return f }
+test('oddiy muallif — push, mashhur — pull', () => { const f = mk(); f.post('aziz', 'a1', 1); expect(f.writes).toBe(2); f.post('yulduz', 'y1', 2); f.post('yulduz', 'y2', 3); expect(f.writes).toBe(2) })
+test('lenta birlashadi, yangisidan', () => { const f = mk(); f.post('aziz', 'a1', 1); f.post('yulduz', 'y1', 2); f.post('aziz', 'a2', 3); f.post('yulduz', 'y2', 4); expect(f.feed('u1', 10)).toEqual(['y2', 'a2', 'y1', 'a1']); expect(f.feed('u3', 10)).toEqual(['y2', 'y1']); expect(f.feed('begona', 10)).toEqual([]) })
+test('limit va teng vaqtda id tartibi', () => { const f = mk(); f.post('aziz', 'b', 5); f.post('yulduz', 'a', 5); f.post('aziz', 'c', 9); expect(f.feed('u1', 2)).toEqual(['c', 'a']) })
+test('mashhurlashgan muallif: eski postlar bor va ikki marta emas', () => { const f = createFeed({ celebrity: 2 }); f.follow('u1', 'z'); f.post('z', 'eski', 1); f.follow('u2', 'z'); f.post('z', 'yangi', 2); expect(f.feed('u1', 10)).toEqual(['yangi', 'eski']); expect(f.writes).toBe(1) })
+test('takroriy follow — bitta obuna', () => { const f = createFeed({ celebrity: 3 }); f.follow('u', 'a'); f.follow('u', 'a'); f.follow('u', 'a'); f.post('a', 'p', 1); expect(f.writes).toBe(1); expect(f.feed('u', 5)).toEqual(['p']) })
+--- solution
+function createFeed({ celebrity }) {
+  const followers = new Map(), follows = new Map(), inbox = new Map(), own = new Map()
+  const at = (m, k, make) => { if (!m.has(k)) m.set(k, make()); return m.get(k) }
+  const set = () => new Set(), list = () => []
+  return {
+    writes: 0,
+    follow(user, author) { at(followers, author, set).add(user); at(follows, user, set).add(author) },
+    post(author, id, time) {
+      const p = { id, at: time }
+      at(own, author, list).push(p)
+      const fans = at(followers, author, set)
+      if (fans.size < celebrity) for (const f of fans) { at(inbox, f, list).push(p); this.writes++ }
+    },
+    feed(user, limit) {
+      const seen = new Map(at(inbox, user, list).map(p => [p.id, p]))
+      for (const a of at(follows, user, set)) if (at(followers, a, set).size >= celebrity) for (const p of at(own, a, list)) seen.set(p.id, p)
+      return [...seen.values()].sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1)).slice(0, limit).map(p => p.id)
+    },
+  }
+}
+
+const f = createFeed({ celebrity: 3 })
+f.follow('men', 'aziz')
+f.post('aziz', 'p1', 1); f.post('aziz', 'p2', 2)
+console.log(f.feed('men', 10), f.writes)
+
+=== t6:13.4
+mode: code
+lang: sql
+--- note
+1-tadbir, 12 va 13-o‘rinlar, <code>'aziz'</code>, 10 daqiqa. Ikkalasi bo‘sh (yoki muddati o‘tgan) bo‘lsa — ikkalasi, aks holda hech biri. <code>id</code> lar qaytsin.
+--- schema
+CREATE TABLE seats (id int PRIMARY KEY, event_id int NOT NULL, status text NOT NULL DEFAULT 'free' CHECK (status IN ('free', 'held', 'sold')), held_by text, held_until timestamptz);
+INSERT INTO seats VALUES (11, 1, 'sold', NULL, NULL), (12, 1, 'free', NULL, NULL), (13, 1, 'held', 'malika', now() - interval '1 minute'), (14, 1, 'free', NULL, NULL), (15, 2, 'free', NULL, NULL);
+--- starter
+UPDATE seats
+SET status = 'held', held_by = 'aziz', held_until = now() + interval '10 minutes'
+WHERE id IN (12, 13)
+RETURNING id;
+--- tests
+const source = result && result.sql
+const st = async () => (await db.query(`SELECT id, status, held_by FROM seats ORDER BY id`)).rows.map(r => [r.id, r.status, r.held_by].join(':'))
+const reset = (a, b) => db.exec(`UPDATE seats SET status='free', held_by=NULL, held_until=NULL WHERE id IN (12,13); UPDATE seats SET ${a} WHERE id=12; UPDATE seats SET ${b} WHERE id=13`)
+test('ikkalasi ham band qilindi', async () => { expect(result.rows.map(r => r.id).sort()).toEqual([12, 13]); expect(await st()).toEqual(['11:sold:', '12:held:aziz', '13:held:aziz', '14:free:', '15:free:']); const r = await db.query(`SELECT extract(epoch FROM min(held_until) - now()) AS s FROM seats WHERE held_by='aziz'`); const s = Number(r.rows[0].s); expect(s > 540 && s <= 601).toBe(true) })
+test('bittasi boshqada band — hech biri o‘zgarmaydi', async () => { await reset(`status='free'`, `status='held', held_by='malika', held_until=now() + interval '5 minutes'`); const r = await db.query(source); expect(r.rows.length).toBe(0); expect((await st()).slice(1, 3)).toEqual(['12:free:', '13:held:malika']) })
+test('bittasi sotilgan — hech biri', async () => { await reset(`status='sold'`, `status='free'`); const r = await db.query(source); expect(r.rows.length).toBe(0); expect((await st()).slice(1, 3)).toEqual(['12:sold:', '13:free:']) })
+--- solution
+WITH free AS (
+  SELECT id FROM seats
+  WHERE event_id = 1 AND id IN (12, 13)
+    AND (status = 'free' OR (status = 'held' AND held_until < now()))
+  ORDER BY id
+  FOR UPDATE
+)
+UPDATE seats s
+SET status = 'held', held_by = 'aziz', held_until = now() + interval '10 minutes'
+FROM free
+WHERE s.id = free.id AND (SELECT count(*) FROM free) = 2
+RETURNING s.id;
+
+=== t6:13.5
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+200 so‘rov/s: <code>watch</code> 0.6, <code>page</code> 0.39, <code>uploaded</code> 0.01 (worker’da 4 000 ms). <code>watch</code> API va bazaga tegmaydi, <code>page</code> ≤ 100 ms, ≤ $340.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, replicas: 8, size: m }
+  s3:  { type: storage }
+  db:  { type: db, size: s }
+
+routes:
+  watch:    { path: [lb, api, s3], share: 0.6, ms: { api: 30 } }
+  page:     { path: [lb, api, db], share: 0.39 }
+  uploaded: { path: [lb, api, s3], share: 0.01, write: true, ms: { api: 4000 } }
+--- tests
+@include sd
+const guard = () => {
+  need({ cdn: 'cdn', s3: 'storage', lb: 'lb', api: 'service', jobs: 'queue', worker: 'worker', db: 'db' }); share('watch', 0.6); share('page', 0.39); share('uploaded', 0.01); atMost('cdn', 'hit', 0.9, 0.6); fixed('api', { ms: undefined }); fixed('db', { ms: undefined, wms: undefined })
+  const w = path('watch'); must(w.includes('cdn') && w.includes('s3'), 'watch: cdn → s3'); must(!w.includes('api') && !w.includes('db'), 'watch API yoki bazadan o‘tyapti: gigabaytlar shu yerdan oqadi')
+  const u = path('uploaded'); must(u.indexOf('api') < u.indexOf('jobs') && u.indexOf('jobs') < u.indexOf('worker') && u.includes('api') && u.includes('jobs'), 'uploaded: api → jobs → worker'); const ms = config.routes.uploaded.ms || {}; must((ms.worker ?? comp('worker').ms) === 4000, 'worker: bitta video 4 000 ms'); must((ms.api ?? 8) >= 4, 'API’da kamida 4 ms')
+}
+test('yo‘llar to‘g‘ri', guard)
+test('sahifalar 100 ms gacha, xatosiz', () => { guard(); const r = sim('200 so‘rov/s', { rps: 200, seconds: 60 }); okErr(r, 0); okP95(r, 100, 'page') })
+test('kodlash navbati o‘smaydi', () => { guard(); const r = __G.run(config, { rps: 200, seconds: 150 }); okLag(r, 5); must(r.util.worker < 1, 'worker 100 % band') })
+test('byudjet $340', () => { guard(); okCost(__G.run(config, { rps: 200, seconds: 5 }), 340) })
+--- solution
+components:
+  cdn:    { type: cdn, hit: 0.9 }
+  s3:     { type: storage }
+  lb:     { type: lb, managed: true }
+  api:    { type: service, replicas: 3, size: s }
+  jobs:   { type: queue }
+  worker: { type: worker, replicas: 6, size: m, ms: 4000 }
+  db:     { type: db, size: s }
+
+routes:
+  watch:    { path: [cdn, s3], share: 0.6 }
+  page:     { path: [lb, api, db], share: 0.39 }
+  uploaded: { path: [lb, api, jobs, worker, s3], share: 0.01, write: true, ms: { api: 4, worker: 4000 } }
+
+=== t6:13.6
+mode: code
+lang: js
+--- note
+<code>createChat()</code>: <code>send(chat, from, clientId, text)</code> → <code>{ seq, from, text }</code> (takror — o‘sha xabar), <code>sync(chat, after, limit)</code>, <code>read(user, chat, seq)</code>, <code>unread(user, chat)</code>.
+--- starter
+function createChat() {
+  const log = []
+  return {
+    send(chat, from, clientId, text) { const m = { seq: log.length + 1, from, text }; log.push(m); return m },
+    sync(chat, after, limit = 50) { return { messages: log.filter(m => m.seq > after), more: false } },
+    read(user, chat, seq) {},
+    unread(user, chat) { return log.length },
+  }
+}
+
+const c = createChat()
+c.send('jamoa', 'aziz', 'x1', 'Salom'); c.send('jamoa', 'aziz', 'x1', 'Salom')
+console.log(c.sync('jamoa', 0))
+--- tests
+const mk = () => { const c = createChat(); for (let i = 1; i <= 5; i++) c.send('g', i % 2 ? 'aziz' : 'malika', 'c' + i, 'm' + i); return c }
+test('seq har chatda alohida', () => { const c = createChat(); expect(c.send('a', 'x', '1', 'p')).toEqual({ seq: 1, from: 'x', text: 'p' }); expect(c.send('b', 'x', '2', 'q').seq).toBe(1); expect(c.send('a', 'y', '3', 'r').seq).toBe(2) })
+test('takror — o‘sha xabar', () => { const c = createChat(); c.send('a', 'x', '1', 'p'); expect(c.send('a', 'x', '1', 'p').seq).toBe(1); expect(c.send('a', 'y', '1', 'boshqa odam').seq).toBe(2); expect(c.send('b', 'x', '1', 'boshqa chat').seq).toBe(1); expect(c.sync('a', 0).messages.length).toBe(2) })
+test('sync: bo‘shliqdan keyin quvib olish', () => { const c = mk(); expect(c.sync('g', 3)).toEqual({ messages: [{ seq: 4, from: 'malika', text: 'm4' }, { seq: 5, from: 'aziz', text: 'm5' }], more: false }); expect(c.sync('g', 5)).toEqual({ messages: [], more: false }); expect(c.sync('yangi', 0)).toEqual({ messages: [], more: false }) })
+test('sync: limit va more', () => { const c = mk(), a = c.sync('g', 0, 2); expect(a.messages.map(m => m.seq)).toEqual([1, 2]); expect(a.more).toBe(true); expect(c.sync('g', 3, 2).more).toBe(false) })
+test('o‘qilmaganlar: o‘ziniki hisoblanmaydi', () => { const c = mk(); expect(c.unread('malika', 'g')).toBe(3); expect(c.unread('aziz', 'g')).toBe(2); c.read('malika', 'g', 3); expect(c.unread('malika', 'g')).toBe(1) })
+test('read faqat oldinga va oxirigacha', () => { const c = mk(); c.read('malika', 'g', 4); c.read('malika', 'g', 1); expect(c.unread('malika', 'g')).toBe(1); c.read('malika', 'g', 999); expect(c.unread('malika', 'g')).toBe(0); c.send('g', 'aziz', 'c6', 'yangi'); expect(c.unread('malika', 'g')).toBe(1) })
+--- solution
+function createChat() {
+  const chats = new Map()
+  const at = id => { if (!chats.has(id)) chats.set(id, { log: [], sent: new Map(), read: new Map() }); return chats.get(id) }
+  return {
+    send(chat, from, clientId, text) {
+      const c = at(chat), key = JSON.stringify([from, clientId])
+      if (!c.sent.has(key)) {
+        const m = { seq: c.log.length + 1, from, text }
+        c.log.push(m); c.sent.set(key, m)
+      }
+      return c.sent.get(key)
+    },
+    sync(chat, after, limit = 50) {
+      const rest = at(chat).log.slice(Math.max(0, after))
+      return { messages: rest.slice(0, limit), more: rest.length > limit }
+    },
+    read(user, chat, seq) {
+      const c = at(chat)
+      c.read.set(user, Math.max(c.read.get(user) ?? 0, Math.min(seq, c.log.length)))
+    },
+    unread(user, chat) {
+      const c = at(chat)
+      return c.log.slice(c.read.get(user) ?? 0).filter(m => m.from !== user).length
+    },
+  }
+}
+
+const c = createChat()
+c.send('jamoa', 'aziz', 'x1', 'Salom'); c.send('jamoa', 'aziz', 'x1', 'Salom')
+console.log(c.sync('jamoa', 0))
+
+=== t6:13.7
+mode: code
+lang: yaml
+libs: sdsim
+--- note
+300 so‘rov/s: read 0.85, write 0.1, report 0.02 (worker 500 ms), ask 0.03 (AI 2,5 s). To‘rt sinov: oddiy kun, ×5 zarba, AI jim, zona o‘chdi. SPOF yo‘q, ≤ $480.
+--- starter
+components:
+  lb:  { type: lb, managed: true }
+  api: { type: service, size: s, replicas: 4 }
+  db:  { type: db, size: m }
+  ai:  { type: external, latency: 2500 }
+
+routes:
+  read:   { path: [lb, api, db], share: 0.85 }
+  write:  { path: [lb, api, db], share: 0.1, write: true }
+  report: { path: [lb, api, db], share: 0.02, write: true, ms: { api: 500 } }
+  ask:    { path: [lb, api, db, ai], share: 0.03 }
+--- tests
+@include sd
+const guard = () => {
+  need({ cdn: 'cdn', lb: 'lb', api: 'service', cache: 'cache', db: 'db', jobs: 'queue', worker: 'worker', ai: 'external' }); share('read', 0.85); share('write', 0.1); share('report', 0.02); share('ask', 0.03)
+  atMost('cdn', 'hit', 0.5, 0.6); atMost('cache', 'hit', 0.8, 0.8); fixed('db', { ms: undefined, wms: undefined }); fixed('api', { ms: undefined }); must(comp('ai').latency === 2500, 'ai: latency 2500'); const a = comp('api').autoscale; if (a) must((a.delay ?? 60) >= 40, 'yangi nusxa 40 soniyadan tez tayyor bo‘lmaydi')
+  const p = path('report'); must(p.indexOf('jobs') > p.indexOf('api') && p.indexOf('worker') > p.indexOf('jobs'), 'report: api → jobs → worker'); must((((config.routes.report.ms || {}).worker) ?? comp('worker').ms) === 500, 'worker: bitta hisobot 500 ms'); must(path('ask').includes('ai'), 'ask AI’ga borsin'); for (const n of ['write', 'report', 'ask']) must(!path(n).includes('cdn'), n + ' CDN’dan o‘tmaydi')
+}
+test('1. Oddiy kun', () => { guard(); const r = sim('oddiy kun', { rps: 300, seconds: 50 }); okErr(r, 0.0005); okP95(r, 200, 'read'); okLag(r, 5) })
+test('2. Besh baravar zarba', () => { guard(); okErr(sim('zarba ×5', { rps: 300, seconds: 120, events: [{ at: 30, spike: 5, for: 60 }] }), 0.02) })
+test('3. AI jim qoldi', () => { guard(); okErr(sim('AI jim', { rps: 300, seconds: 90, events: [{ at: 20, kill: 'ai' }] }), 0.005) })
+test('4. Zona o‘chdi', () => { guard(); const r = sim('zona o‘chdi', { rps: 300, seconds: 120, events: [{ at: 25, zone: 'a' }] }); okErr(r, 0.08); must(r.downSeconds <= 30, `uzilish ${r.downSeconds} soniya`) })
+test('SPOF yo‘q, byudjet $480', () => { guard(); const r = __G.run(config, { rps: 300, seconds: 5 }); okSpof(r); okCost(r, 480) })
+--- solution
+components:
+  cdn:    { type: cdn, hit: 0.5 }
+  lb:     { type: lb, managed: true }
+  api:    { type: service, size: s, zones: 3, autoscale: { min: 9, max: 16, target: 0.6, delay: 40 } }
+  cache:  { type: cache, hit: 0.8, replicas: 2, zones: 2 }
+  db:     { type: db, size: m, standby: true }
+  jobs:   { type: queue }
+  worker: { type: worker, replicas: 6, size: s, ms: 500, zones: 3 }
+  ai:     { type: external, latency: 2500, timeout: 8000, breaker: true, fallback: true }
+
+routes:
+  read:   { path: [cdn, lb, api, cache, db], share: 0.85 }
+  write:  { path: [lb, api, db], share: 0.1, write: true }
+  report: { path: [lb, api, jobs, worker, db], share: 0.02, write: true, ms: { api: 4, worker: 500 } }
+  ask:    { path: [lb, api, db, ai], share: 0.03 }

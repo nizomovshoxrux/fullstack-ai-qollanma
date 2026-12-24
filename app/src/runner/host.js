@@ -206,6 +206,7 @@ const libLoaders = {
   voyage: () => import('./voyage-mock.js?raw'),
   shell: () => import('./shell.js?raw'),
   gitemu: () => import('./git-emu.js?raw'),
+  sdsim: () => import('./sdsim.js?raw'), // arxitektura simulyatori: __sd.run(config, ssenariy)
 }
 const libCache = {}
 async function lib(name) {
@@ -356,7 +357,7 @@ export function run(opts) {
     if (used.has('@modelcontextprotocol/server') || used.has('@modelcontextprotocol/client')) { libs.add('zod'); libs.add('mcp') }
     if (o.lang === 'sh') { libs.add('shell'); libs.add('gitemu') }
     if (CONF_LANGS.includes(o.lang)) { libs.add('conf'); if (o.lang === 'yaml' || o.lang === 'md') libs.add('yaml') }
-    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu']) {
+    for (const name of ['vue', 'marked', 'dompurify', 'tailwind', 'backend', 'zod', 'redis', 'bullmq', 'yaml', 'conf', 'mcp', 'anthropic', 'voyage', 'shell', 'gitemu', 'sdsim']) {
       if (!libs.has(name)) continue
       if (name === 'tailwind') list.push('window.__cw = console.warn; console.warn = function () {}')
       list.push(await lib(name))

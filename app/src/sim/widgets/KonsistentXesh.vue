@@ -1,0 +1,47 @@
+<script setup>
+// Konsistent xesh: server qo‘shilganda nechta kalit ko‘chadi — oddiy qoldiq va halqa
+import { ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const COL = ['var(--blue)', 'var(--teal)', 'var(--amber)', 'var(--coral)', 'var(--v4)', 'var(--v5)', 'var(--v6)', 'var(--v2)']
+const K = 120, mode = ref('mod'), vn = ref(1), srv = ref([0, 1, 2]), moved = ref(new Set()), last = ref(null)
+const h32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return h >>> 0 }
+const MAX = 2 ** 32, keys = Array.from({ length: K }, (_, i) => { const h = h32('user:' + (1000 + i * 37)); return { i, h, a: h / MAX * 360 } })
+const ring = computed(() => srv.value.flatMap(s => Array.from({ length: vn.value }, (_, k) => ({ s, h: h32(`server-${s}#${k}`) }))).sort((a, b) => a.h - b.h).map(p => ({ ...p, a: p.h / MAX * 360 })))
+const place = (m, S, R) => keys.map(k => (m === 'mod' ? S[k.h % S.length] : (R.find(p => p.h >= k.h) || R[0]).s))
+const own = computed(() => place(mode.value, srv.value, ring.value))
+const cnt = computed(() => srv.value.map(s => ({ s, n: own.value.filter(o => o === s).length })))
+function change(f) { const was = own.value; f(); const now = own.value, m = new Set(keys.filter((k, i) => was[i] !== now[i]).map(k => k.i)); moved.value = m; last.value = { n: m.size, need: Math.round(K / Math.max(srv.value.length, was.length ? new Set(was).size : 1)) }; emit('finish') }
+const add = () => change(() => { const id = [0, 1, 2, 3, 4, 5, 6, 7].find(x => !srv.value.includes(x)); srv.value = [...srv.value, id] })
+const del = () => change(() => { srv.value = srv.value.slice(0, -1) })
+watch([mode, vn], () => { moved.value = new Set(); last.value = null })
+const P = (a, r) => [180 + r * Math.sin(a * Math.PI / 180), 180 - r * Math.cos(a * Math.PI / 180)]
+const arcs = computed(() => { const R = ring.value; if (mode.value === 'mod' || R.length < 2) return []; return R.map((p, i) => { const q = R[(i - 1 + R.length) % R.length]; let a0 = q.a, a1 = p.a; if (a1 <= a0) a1 += 360; const [x0, y0] = P(a0, 128), [x1, y1] = P(a1, 128); return { s: p.s, d: `M${x0.toFixed(1)} ${y0.toFixed(1)}A128 128 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}` } }) })
+const spread = computed(() => { const n = cnt.value.map(c => c.n); return [Math.min(...n), Math.max(...n)] })
+const say = computed(() => {
+  if (last.value) { const p = Math.round(last.value.n / K * 100); return mode.value === 'mod' ? `**${last.value.n} ta kalit (${p} %)** joyini o‘zgartirdi. Bo‘luvchi \`N\` o‘zgargani uchun deyarli hammaning qoldig‘i boshqa. Kesh bo‘lsa — birdan bo‘shab qoldi va hamma so‘rov bazaga ketdi.` : `Faqat **${last.value.n} ta kalit (${p} %)** ko‘chdi — ideali ~${last.value.need} ta. Qolganlar o‘z joyida: yangi server halqaning o‘ziga tegishli bo‘lagini oldi, xolos.` }
+  return mode.value === 'mod' ? 'Kalit qaysi serverda? `xesh(kalit) % N`. Oddiy va teng taqsimlaydi. Endi **server qo‘shing**.' : vn.value < 8 ? `Server va kalitlar bitta halqada. Kalit soat mili bo‘yicha **birinchi uchragan** serverniki. Lekin taqsimot notekis: eng kam ${spread.value[0]}, eng ko‘p ${spread.value[1]}. Virtual nuqtalarni ko‘paytiring.` : `Har server halqada **${vn.value} ta** nuqtaga ega — bo‘laklar aralashib, yuk tekislandi: ${spread.value[0]}…${spread.value[1]}.`
+})
+</script>
+<template>
+  <WidgetFrame title="Server qo‘shildi — nechta kalit ko‘chadi?" :intro="`${K} ta kalit serverlarga bo‘lingan. Ikki usulni solishtiring: server qo‘shing yoki olib tashlang.`" note="Shu g‘oya Cassandra, DynamoDB, CDN va kesh klasterlarida ishlaydi. Redis Cluster esa 16 384 ta **slot** ishlatadi: slot raqami doimiy, serverlarga slotlar ko‘chiriladi.">
+    <div class="jn-tabs"><button type="button" :class="{ on: mode === 'mod' }" @click="mode = 'mod'">Qoldiq<small>xesh % N</small></button><button type="button" :class="{ on: mode === 'ring' }" @click="mode = 'ring'">Halqa<small>konsistent xesh</small></button></div>
+    <div class="hq">
+      <svg viewBox="0 0 360 360" role="img" aria-label="Kalitlar va serverlar halqasi">
+        <circle cx="180" cy="180" r="128" class="hq-o" /><path v-for="(a, i) in arcs" :key="i" :d="a.d" class="hq-a" :style="{ stroke: COL[a.s] }" />
+        <template v-if="mode === 'ring'"><g v-for="p in ring" :key="p.s + '-' + p.h"><circle :cx="P(p.a, 128)[0]" :cy="P(p.a, 128)[1]" :r="vn > 8 ? 4.5 : 10" :style="{ fill: COL[p.s] }" class="hq-s" /><text v-if="vn <= 8" :x="P(p.a, 128)[0]" :y="P(p.a, 128)[1] + 4" text-anchor="middle" class="hq-t">{{ p.s + 1 }}</text></g></template>
+        <circle v-for="k in keys" :key="k.i" :cx="P(k.a, mode === 'ring' ? 152 : 152)[0]" :cy="P(k.a, 152)[1]" :r="moved.has(k.i) ? 5.5 : 3.6" :style="{ fill: COL[own[k.i]] }" :class="{ mv: moved.has(k.i) }" class="hq-k" />
+        <text x="180" y="172" text-anchor="middle" class="hq-b">{{ last ? Math.round(last.n / K * 100) + ' %' : srv.length + ' server' }}</text><text x="180" y="196" text-anchor="middle" class="hq-c">{{ last ? 'kalit ko‘chdi' : K + ' kalit' }}</text>
+      </svg>
+      <div class="hq-r">
+        <div class="cd-p"><button type="button" class="btn btn-pri btn-sm" :disabled="srv.length >= 8" @click="add">+ Server</button><button type="button" class="btn btn-sm" :disabled="srv.length <= 2" @click="del">− Server</button></div>
+        <div v-if="mode === 'ring'" class="wd-c"><label><span>Virtual nuqtalar: <b>{{ vn }}</b></span><input v-model.number="vn" type="range" min="1" max="60" /></label></div>
+        <ul class="hq-l"><li v-for="x in cnt" :key="x.s"><i :style="{ background: COL[x.s] }"></i>Server {{ x.s + 1 }}<span class="bo-b"><i :style="{ width: x.n / K * 100 * Math.min(2, srv.length / 1.6) + '%', background: COL[x.s] }"></i></span><b>{{ x.n }}</b></li></ul>
+        <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
+      </div>
+    </div>
+    <p v-if="mode === 'ring'" class="wd-hint"><Icon name="bulb" :size="14" /> Katta nuqtalar — ko‘chgan kalitlar.</p>
+  </WidgetFrame>
+</template>

@@ -10,6 +10,7 @@ O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar
 | 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv, fayl saqlash (S3 API, MinIO va muqobillari) | ✅ 16 bob · 130 mashq (103 tasi avtomatik tekshiriladi) · 78 API kartochka |
 | 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq (70 tasi avtomatik tekshiriladi) · 24 API kartochka |
 | 5 | AI bilan dasturlash: kod agentlari, Claude Code, vazifa berish, CLAUDE.md va kontekst, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI kodini review, Agent SDK va CI | ✅ 16 bob · 63 mashq (60 tasi avtomatik tekshiriladi) · 22 API kartochka |
+| 6 | System Design: hajm hisobi, masshtablash, API uslublari va real-time, replikatsiya, sharding, kesh, izchillik, hodisalar va Saga, SLO va DR, C4 va ADR, multi-tenancy va deploy, AI tizimlari dizayni, oltita case study | ✅ 15 bob · 60 mashq (54 tasi avtomatik tekshiriladi) · 4 API kartochka |
 
 ## Arxitektura
 
@@ -40,7 +41,7 @@ Batafsil qarorlar: [docs/adr](docs/adr/).
 
 ```
 content/          Kitob manbasi (Markdown) va generatorlar (Python)
-  tom0/ … tom5/    boblar
+  tom0/ … tom6/    boblar
   dg*.py            SVG diagrammalar
   export_app.py     Markdown → app/public/content*.json + api katalogi
   build.py          statik HTML/PDF (ixtiyoriy)
@@ -225,6 +226,7 @@ docker compose exec -T db pg_restore -U qollanma -d qollanma --clean < backup-YY
 - Parolni email orqali tiklash va email tasdiqlash hali yo‘q (SMTP provayder tanlanishi kerak).
 - 4-tomdagi Claude API va Voyage — o‘quv nusxalar: SDK bilan bir xil interfeys, validatsiya, xatolar, oqim va prompt kesh simulyatsiyasi, lekin tarmoq so‘rovi yo‘q va javoblarni mashq o‘zi belgilaydi (`llm.respond`). MCP — haqiqiy SDK, xotiradagi transport bilan.
 - 0-tomdagi terminal va Git — brauzerdagi o‘quv nusxalar: asosiy buyruqlar, quvurlar, skriptlar va Git’ning kundalik qismi natijasi haqiqiy bash va Git bilan solishtirib tekshirilgan, lekin hamma buyruq va bayroq yo‘q; `curl`, `dig` va `ssh` haqiqiy tarmoqqa chiqmaydi.
+- 6-tomdagi arxitektura simulyatori (`app/src/runner/sdsim.js`) — deterministik suyuqlik modeli: navbat nazariyasi (M/M/c), kesh isishi, ulanishlar sig‘imi, failover, avtomasshtab kechikishi. Laboratoriyadagi topshiriqlar ham, YAML mashqlar ham, mashq ostidagi jonli sxema ham (`src/sim/arch/DesignPreview.vue`) shu bitta faylni ishlatadi; narx va tezliklar taxminiy.
 - 3-tomdagi Redis va BullMQ — o‘quv nusxalar (API mos, server yo‘q); Dockerfile, Compose, nginx va workflow mashqlari bajarilmaydi, tahlil qilinadi.
 
 ## Hujjatlar

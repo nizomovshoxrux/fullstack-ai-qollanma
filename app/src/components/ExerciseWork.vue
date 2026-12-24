@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue'
 import CodeEditor from './CodeEditor.vue'
 import ConsoleView from './ConsoleView.vue'
 import Icon from './Icon.vue'
@@ -16,6 +16,8 @@ const spec = props.spec
 const LANG = { js: 'JavaScript', ts: 'TypeScript', vue: 'Vue SFC', sql: 'SQL · PostgreSQL 19', dockerfile: 'Dockerfile', yaml: 'YAML', nginx: 'nginx.conf', sh: 'Terminal · bash', html: 'HTML + CSS' }
 const CONF = ['dockerfile', 'yaml', 'nginx', 'md', 'json']
 const usesDb = spec.lang === 'sql' || spec.db === 'yes'
+// arxitektura mashqi: YAML yozilishi bilan sxema chiziladi va sinovlar o‘ynatiladi
+const DesignPreview = spec.lang === 'yaml' && (spec.libs || []).includes('sdsim') ? defineAsyncComponent(() => import('../sim/arch/DesignPreview.vue')) : null
 
 const loadDraft = () => readDraft(props.id)
 const code = ref(spec.mode === 'predict' ? '' : (loadDraft() ?? spec.starter))
@@ -168,6 +170,7 @@ onBeforeUnmount(() => { if (current) current.dispose() })
       </div>
       <Transition name="fold"><pre v-if="showTests" class="code wk-pre wk-tsrc"><code v-html="testsHtml"></code></pre></Transition>
       <CodeEditor v-model="code" :lang="spec.lang" :min-lines="8" @run="run" />
+      <component :is="DesignPreview" v-if="DesignPreview" :code="code" :tests="spec.tests" />
       <div class="wk-tools">
         <button class="btn btn-pri" type="button" :disabled="running" @click="run">
           <Icon name="play" :size="15" /> {{ spec.mode === 'tests' ? 'Testlarni tekshirish' : 'Ishga tushirish' }}

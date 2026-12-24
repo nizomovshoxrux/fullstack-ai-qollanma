@@ -392,7 +392,7 @@
       })
     } else if (lang === 'yaml') {
       window.config = parseYaml(src)
-      console.log(window.config)
+      if (!window.__sd) console.log(window.config) // arxitektura mashqida sxema bor — ro‘yxat ortiqcha
     } else if (lang === 'md') {
       var d = window.md = window.doc = window.config = parseMd(src)
       if (d.frontmatter) console.log('Frontmatter:', d.frontmatter)

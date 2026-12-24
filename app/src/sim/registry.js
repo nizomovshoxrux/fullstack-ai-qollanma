@@ -72,6 +72,20 @@ export const SIMS = [
   { id: 'vektor', kind: 'widget', vol: 4, ch: 6, t: 'Vektor qidiruv: ma’no xaritasi', d: 'Savol nuqtasini suring: top-k va chegara qaysi hujjatlarni tanlaydi.', load: () => import('./widgets/Vektor.vue') },
   { id: 'kontekst', kind: 'widget', vol: 5, ch: 4, t: 'Kontekst oynasi nimaga ketadi', d: 'Fayllar, loglar, MCP va suhbat: oyna qanday to‘ladi va /compact nima qiladi.', load: () => import('./widgets/Kontekst.vue') },
   { id: 'ruxsatlar', kind: 'widget', vol: 5, ch: 10, t: 'Ruxsatlar: deny → ask → allow → rejim', d: 'Buyruq va qoidalarni o‘zgartiring, qaror qayerda qabul qilinishini ko‘ring.', load: () => import('./widgets/Ruxsat.vue') },
+  { id: 'hisob', kind: 'widget', vol: 6, ch: 1, t: 'Hajm hisobi: necha server, qancha disk', d: 'Foydalanuvchi sonini suring: RPS, disk, trafik va nusxalar soni qadamma-qadam hisoblanadi.', load: () => import('./widgets/Hisob.vue') },
+  { id: 'arxitektura', kind: 'widget', vol: 6, ch: 2, t: 'Arxitektura simulyatori', d: '10 ta voqea: yuklama o‘sdi, kesh o‘chdi, AI jim qoldi, zona uzildi. Dizaynni o‘zgartiring — p95, xato va narx darhol ko‘rinadi.', load: () => import('./widgets/Arxitektura.vue') },
+  { id: 'navbat', kind: 'widget', vol: 6, ch: 2, t: 'Bandlik va kutish: nega 90 % — xavfli', d: 'Jonli navbat va egri chiziq: bandlik 70 dan 90 ga o‘tsa, kutish necha baravar o‘sadi.', load: () => import('./widgets/Navbat.vue') },
+  { id: 'realtime', kind: 'flow', vol: 6, ch: 3, t: 'Real-time: polling, long polling, SSE, WebSocket', d: 'Bir xil voqea to‘rt usulda: kechikish va behuda so‘rovlar farqi.', load: () => import('./scenes/realtime.js') },
+  { id: 'replikatsiya', kind: 'flow', vol: 6, ch: 4, t: 'Replikatsiya: yozdim, lekin ko‘rinmayapti', d: 'Kechikish, o‘z yozuvini o‘qish, asosiy baza yiqilganda nima yo‘qoladi va sinxron replika narxi.', load: () => import('./scenes/replikatsiya.js') },
+  { id: 'konsistent-xesh', kind: 'widget', vol: 6, ch: 5, t: 'Server qo‘shildi — nechta kalit ko‘chadi?', d: '`xesh % N` va konsistent xesh halqasi: 75 % va 25 % farqini o‘z ko‘zingiz bilan ko‘ring.', load: () => import('./widgets/KonsistentXesh.vue') },
+  { id: 'kesh-hajmi', kind: 'widget', vol: 6, ch: 6, t: 'Kesh qancha bo‘lsin?', d: 'Hajm, ommaboplik va LRU/FIFO: 20 % xotira nega 80 % so‘rovni yopadi.', load: () => import('./widgets/KeshHajmi.vue') },
+  { id: 'kvorum', kind: 'widget', vol: 6, ch: 7, t: 'Kvorum: nechta nusxa “ha” desa yetadi?', d: 'N, W, R ni sozlang, nusxalarni uzing: eskirgan javob va rad etish orasidagi tanlov.', load: () => import('./widgets/Kvorum.vue') },
+  { id: 'saga', kind: 'flow', vol: 6, ch: 8, t: 'Saga: yarmi bajarilgan amal', d: 'Ombor, to‘lov, yetkazish: xato bo‘lsa kompensatsiya, orkestrator yiqilsa — davom ettirish.', load: () => import('./scenes/saga.js') },
+  { id: 'mavjudlik', kind: 'widget', vol: 6, ch: 9, t: 'Mavjudlik: “to‘qqizlar” qanday ko‘paytiriladi', d: 'Ketma-ket qismlar, parallel nusxalar, SLO va xato budjeti.', load: () => import('./widgets/Mavjudlik.vue') },
+  { id: 'c4', kind: 'widget', vol: 6, ch: 10, t: 'C4: arxitekturani xaritadek yaqinlashtirish', d: 'Context → Container → Component → Code: qutini bosib, ichiga kiring.', load: () => import('./widgets/C4.vue') },
+  { id: 'tenant', kind: 'flow', vol: 6, ch: 11, t: 'Multi-tenancy: begona tashkilot vazifasi', d: 'Unutilgan filtr, ilova qatlamidagi himoya va PostgreSQL RLS.', load: () => import('./scenes/tenant.js') },
+  { id: 'deploy', kind: 'widget', vol: 6, ch: 11, t: 'Deploy: recreate, rolling, blue-green, canary', d: 'v2 da xato bor: qaysi strategiyada nechta odam buni ko‘radi va qancha tez qaytasiz.', load: () => import('./widgets/Deploy.vue') },
+  { id: 'ai-xarajat', kind: 'widget', vol: 6, ch: 12, t: 'AI xususiyati oyiga qancha turadi?', d: 'Token taqsimoti va to‘rt tejash usuli: prompt kesh, marshrutlash, ixcham kontekst, javob keshi.', load: () => import('./widgets/AiXarajat.vue') },
 ]
 
 export const simById = id => SIMS.find(s => s.id === id)

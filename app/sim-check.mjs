@@ -71,7 +71,34 @@ for (const [, id, kind, , , dir, file] of entries) {
   if (S.nodes) for (const [k, n] of Object.entries(S.nodes)) { if (!icons.has(n.icon)) e(`${k}: ikona ${n.icon}`); if (n.c && !COLORS.includes(n.c)) e(`${k}: rang ${n.c}`) }
   if (S.kinds) for (const [k, v] of Object.entries(S.kinds)) if (!COLORS.includes(v[1])) e(`tur ${k}: rang ${v[1]}`)
 }
+// arxitektura topshiriqlari: boshlang‘ich dizayn o‘tmasin, yechim o‘tsin, `best` — haqiqatan eng arzon narx
+await import(pathToFileURL(path.join(root, 'src/runner/sdsim.js')))
+const { MISSIONS, FREE, startOf, designOf, check } = await import(pathToFileURL(path.join(root, 'src/sim/arch/missions.js')))
+for (const m of MISSIONS) {
+  const e = x => errs.push(`arxitektura/${m.id}: ${x}`), go = st => { const r = globalThis.__sd.run(designOf(m, st), m.sc); return { r, ok: check(m, r).every(g => g.ok) } }
+  for (const k of ['t', 'd', 'hint', 'done', 'best']) if (!m[k]) e(k + ' yo‘q')
+  if (go(startOf(m)).ok) e('hech narsa qilmasdan bajarilgan')
+  if (!go({ ...startOf(m), ...m.sol }).ok) e('yechim o‘tmadi: ' + check(m, go({ ...startOf(m), ...m.sol }).r).filter(g => !g.ok).map(g => g.t + ' → ' + g.v).join('; '))
+  let all = [{}]; for (const [n, f, v] of m.ctl) all = all.flatMap(o => (v || [true, false]).map(x => ({ ...o, [n + '.' + f]: x })))
+  const best = Math.min(...all.map(go).filter(x => x.ok).map(x => x.r.cost))
+  if (best !== m.best) e(`eng arzon yechim ${best}, yozilgani ${m.best}`)
+}
+globalThis.__sd.run(designOf(FREE, startOf(FREE)), { rps: 300, seconds: 30 })
 const files = readdirSync(path.join(root, 'src/sim/scenes')).filter(f => f.endsWith('.js')).map(f => f.replace('.js', ''))
 for (const f of files) if (!entries.some(e => e[6] === f)) errs.push(`${f}.js registry’da yo‘q`)
+// kod ranglash (Pygments) token sinflari ilova sinflari bilan to‘qnashmasin: `.sb` — ham yon panel, ham shablon satri edi
+const TOKENS = 'c c1 ch cm cp cpf cs dl err esc g gd ge gh gi go gp gr gs gt gu il k kc kd kn kp kr kt l ld m mb mf mh mi mo mx n na nb nc nd ne nf ni nl nn nt nv nx o ow p pi py s s1 s2 sa sb sc sd se sh si sr ss sx vc vg vi vm w x'.split(' ')
+for (const f of readdirSync(path.join(root, 'src/styles')).filter(f => f.endsWith('.css') && f !== 'code.css')) {
+  const css = readFileSync(path.join(root, 'src/styles', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const m of css.matchAll(/(?:^|[}{;,])\s*\.([a-z0-9]+)(?=[\s,{:.>\[])/g)) if (TOKENS.includes(m[1])) errs.push(`${f}: “.${m[1]}” — kod ranglash tokeni bilan bir xil nom, sinfni qayta nomlang`)
+}
+// yo‘q ikona nomi jimgina bo‘sh joy qoldiradi: shablonlardagi <Icon name="…"> larni ham tekshiramiz
+const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]))
+for (const f of walk(path.join(root, 'src')).filter(f => f.endsWith('.vue'))) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/<Icon\s[^>]*?(:?)\bname="([^"]+)"/g)) {
+    const names = m[1] ? [...m[2].matchAll(/[?:]\s*'([a-zA-Z]+)'/g)].map(x => x[1]) : [m[2]]
+    for (const n of names) if (!icons.has(n)) errs.push(`${path.relative(root, f)}: ikona “${n}” yo‘q`)
+  }
+}
 if (errs.length) { console.error(errs.join('\n')); process.exit(1) }
-console.log(`${entries.length} simulyatsiya · ${steps} qadam · ${msgs} xabar · ${tasks} terminal topshirig‘i — hammasi joyida`)
+console.log(`${entries.length} simulyatsiya · ${steps} qadam · ${msgs} xabar · ${tasks} terminal topshirig‘i · ${MISSIONS.length} arxitektura topshirig‘i — hammasi joyida`)

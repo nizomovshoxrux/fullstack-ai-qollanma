@@ -1,0 +1,38 @@
+<script setup>
+// AI xususiyatining oylik narxi: token nimaga ketadi va qaysi usul qancha tejaydi
+import { reactive, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+// $ / 1M token: kirish, chiqish, keshdan o‘qish, keshga yozish (5 daqiqa) — 2026-dekabr
+const M = { haiku: ['Haiku 5.5', .1, .5, .01, .125], sonnet: ['Sonnet 5.6', 2, 10, .1, 2.5], opus: ['Opus 5.6', 4, 20, .2, 5] }
+const v = reactive({ users: 2000, q: 5, sys: 4000, rag: 6000, hist: 3000, out: 500, model: 'opus', cache: false, route: false, trim: false, sem: false })
+const PRE = [['Hujjatlardan savol-javob', { users: 2000, q: 5, sys: 4000, rag: 6000, hist: 3000, out: 500 }], ['Vazifa xulosasi', { users: 5000, q: 2, sys: 1500, rag: 3000, hist: 0, out: 250 }], ['Agent (ko‘p qadam)', { users: 300, q: 4, sys: 12000, rag: 60000, hist: 40000, out: 6000 }]]
+watch(v, () => emit('finish'))
+function cost(o) {
+  const n = o.users * o.q * 30 * (o.sem ? .8 : 1), rag = o.trim ? o.rag * .5 : o.rag, hist = o.trim ? o.hist * .5 : o.hist
+  const one = k => { const p = M[k], fix = o.sys, hit = .9; return { sys: fix * (o.cache ? hit * p[3] + (1 - hit) * p[4] : p[1]) / 1e6, rag: rag * p[1] / 1e6, hist: hist * (o.cache ? .8 * p[3] + .2 * p[4] : p[1]) / 1e6, out: o.out * p[2] / 1e6 } }
+  const a = one(o.model), b = o.route ? one('haiku') : null, mix = k => (b ? a[k] * .3 + b[k] * .7 : a[k]), r = { sys: mix('sys') * n, rag: mix('rag') * n, hist: mix('hist') * n, out: mix('out') * n }
+  r.total = r.sys + r.rag + r.hist + r.out; r.n = n; r.one = r.total / n; return r
+}
+const c = computed(() => cost(v))
+const OPT = [['cache', 'Prompt kesh', 'takrorlanuvchi tizim matni va suhbat keshdan'], ['route', 'Marshrutlash', 'oddiy 70 % — Haiku’ga'], ['trim', 'Ixcham kontekst', '10 ta emas, 5 ta bo‘lak; suhbat qisqartiriladi'], ['sem', 'Javob keshi', 'bir xil savolga tayyor javob (20 %)']]
+const save = computed(() => OPT.map(([k]) => { const w = cost({ ...v, [k]: true }).total, wo = cost({ ...v, [k]: false }).total; return (wo - w) / wo }))
+const $ = x => (x >= 100 ? '$' + Math.round(x).toString().replace(/\B(?=(\d{3})+$)/g, ' ') : x >= 1 ? '$' + x.toFixed(1).replace('.', ',') : x >= .01 ? '$' + x.toFixed(3).replace('.', ',') : '$' + x.toFixed(5).replace('.', ','))
+const PARTS = [['sys', 'tizim matni va asboblar', 'var(--blue)'], ['rag', 'topilgan hujjatlar', 'var(--teal)'], ['hist', 'suhbat tarixi', 'var(--amber)'], ['out', 'javob', 'var(--coral)']]
+const say = computed(() => { const big = PARTS.map(p => [p[1], c.value[p[0]] / c.value.total]).sort((a, b) => b[1] - a[1])[0], b = save.value.map((s, i) => [OPT[i][1], v[OPT[i][0]] ? -1 : s]).sort((a, x) => x[1] - a[1])[0]; return `Pulning **${Math.round(big[1] * 100)} %** i — ${big[0]}. Bitta savol — ${$(c.value.one)}, bitta foydalanuvchi oyiga — ${$(c.value.total / v.users)}. ${b[1] > .03 ? `Hozir eng katta tejash: **${b[0]}** (−${Math.round(b[1] * 100)} %).` : 'Asosiy usullar ishlatildi — endi sifatni eval bilan tekshiring.'}` })
+const S = [['users', 'Faol foydalanuvchi', 100, 20000, 100], ['q', 'Savol / kun / kishi', 1, 30, 1], ['sys', 'Tizim matni va asboblar, token', 500, 20000, 500], ['rag', 'Topilgan hujjatlar, token', 0, 80000, 500], ['hist', 'Suhbat tarixi, token', 0, 60000, 500], ['out', 'Javob, token', 50, 8000, 50]]
+const T = x => (x >= 1000 ? (x / 1000).toFixed(x % 1000 ? 1 : 0).replace('.', ',') + ' ming' : x)
+</script>
+<template>
+  <WidgetFrame title="AI xususiyati oyiga qancha turadi?" intro="Token — pul. Slayderlarni o‘z holatingizga moslang, so‘ng pastdagi to‘rt usulni bittadan yoqing." note="Narxlar 2026-dekabr holati ($ / 1M token), kesh uchun 90 % va 80 % moslik taxmin qilingan. Qaror qilishdan oldin rasmiy narxlar sahifasini tekshiring.">
+    <div class="jn-tabs"><button v-for="p in PRE" :key="p[0]" type="button" @click="Object.assign(v, p[1])">{{ p[0] }}</button></div>
+    <div class="nv-s"><span>Model</span><span class="ar-sg"><button v-for="(m, k) in M" :key="k" type="button" :class="{ on: v.model === k }" @click="v.model = k">{{ m[0] }}</button></span></div>
+    <div class="wd-c"><label v-for="s in S" :key="s[0]"><span>{{ s[1] }}: <b>{{ T(v[s[0]]) }}</b></span><input v-model.number="v[s[0]]" type="range" :min="s[2]" :max="s[3]" :step="s[4]" /></label></div>
+    <div class="ax-t"><b>{{ $(c.total) }}</b><span>oyiga · {{ T(Math.round(c.n)) }} so‘rov</span></div>
+    <div class="ax-b" role="img" aria-label="Xarajat tarkibi"><i v-for="p in PARTS" :key="p[0]" :style="{ width: c[p[0]] / c.total * 100 + '%', background: p[2] }"></i></div>
+    <div class="cd-lg"><span v-for="p in PARTS" :key="p[0]"><i :style="{ background: p[2], borderColor: p[2] }"></i>{{ p[1] }} — {{ $(c[p[0]]) }}</span></div>
+    <div class="ax-o"><label v-for="(o, i) in OPT" :key="o[0]" class="wd-ch" :class="{ on: v[o[0]] }"><input v-model="v[o[0]]" type="checkbox" /><span><b>{{ o[1] }}</b><small>{{ o[2] }}</small></span><em>−{{ Math.max(0, Math.round(save[i] * 100)) }} %</em></label></div>
+    <p class="wd-say" v-html="fmt(say)"></p>
+  </WidgetFrame>
+</template>

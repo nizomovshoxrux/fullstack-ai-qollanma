@@ -1,0 +1,73 @@
+<script setup>
+// Navbat nazariyasi: bandlik oshsa, kutish nega birdan portlaydi
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt, reduced } from '../player.js'
+const emit = defineEmits(['finish'])
+const rho = ref(70), c = ref(2), vary = ref(true), run = ref(false), root = ref(null), tick = ref(0)
+const S = 0.7 // o‘rtacha xizmat vaqti (ekrandagi soniya)
+const W = (r, n) => (r >= 1 ? Infinity : Math.pow(r, Math.sqrt(2 * (n + 1)) - 1) / (n * (1 - r))) // Sakasegava: kutish / xizmat vaqti
+const x0 = 44, y0 = 168, wx = 356, hy = 150, MX = 12
+const px = r => x0 + r * wx, py = w => y0 - Math.min(MX, w) / MX * hy
+const curve = n => { let d = '', on = false; for (let r = 0; r <= .995; r += .005) { const w = W(r, n); if (w > MX) { d += `L${px(r).toFixed(1)} ${py(MX).toFixed(1)}`; break } d += `${on ? 'L' : 'M'}${px(r).toFixed(1)} ${py(w).toFixed(1)}`; on = true } return d }
+const curves = [1, 2, 4, 8].map(n => [n, curve(n)])
+const th = computed(() => (vary.value ? W(rho.value / 100, c.value) : 0))
+const say = computed(() => { const w = th.value, r = rho.value; const a = `So‘rovning o‘zi 10 ms olsa, navbatda yana **~${w < .05 ? 0 : w < 10 ? (w * 10).toFixed(w < 1 ? 1 : 0).replace('.', ',') : Math.round(w * 10)} ms** kutadi.`; return !vary.value ? 'Hamma bir tekis kelsa va ish vaqti bir xil bo‘lsa, 100 % gacha navbat yo‘q. Navbatni **notekislik** yaratadi: odamlar bir vaqtda bosadi, bitta so‘rov 5 ms, boshqasi 200 ms oladi.' : r < 60 ? a + ' Zaxira bor, zarbani yutadi.' : r < 80 ? a + ' Ko‘pchilik tizimlar shu oraliqda ushlanadi — 60–75 %.' : r < 92 ? a + ' Bandlik 10 % oshgani bilan kutish bir necha baravar o‘sdi.' : a + ' Bu nuqtada kichik zarba ham navbatni daqiqalab tiqib qo‘yadi.' })
+// 250 000 so‘rovlik tez simulyatsiya (urug‘li tasodif — natija har safar bir xil)
+const meas = computed(() => {
+  let a = 42; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+  const ex = () => (vary.value ? -Math.log(1 - rnd()) : 1), n = c.value, gap = 1 / (n * rho.value / 100), free = new Array(n).fill(0), H = new Uint32Array(1200); let now = 0, sum = 0, cnt = 0
+  for (let i = 0; i < 250000; i++) { now += ex() * gap; let k = 0; for (let j = 1; j < n; j++) if (free[j] < free[k]) k = j; const s = Math.max(now, free[k]); if (i > 9000) { const w = s - now; sum += w; cnt++; H[Math.min(1199, Math.floor(w * 5))]++ } free[k] = s + ex() }
+  let q = 0, i = 0; while (i < 1199 && (q += H[i]) < cnt * .95) i++; return { m: sum / cnt, p95: i / 5 }
+})
+// jonli navbat
+const Q = reactive({ q: [], s: [] })
+let raf = 0, last = 0, next = 0, ids = 0, io
+const exp = m => -Math.log(1 - Math.random()) * m
+function loop(ts) {
+  if (!run.value) return
+  const dt = Math.min(.05, (ts - last) / 1000); last = ts
+  next -= dt
+  while (next <= 0) { const g = S / (c.value * rho.value / 100); next += vary.value ? exp(g) : g; if (Q.q.length < 60) Q.q.push({ id: ++ids, w: 0, s: vary.value ? Math.max(.08, exp(S)) : S }) }
+  for (const r of Q.q) r.w += dt
+  for (let i = 0; i < c.value; i++) { let r = Q.s[i]; if (r) { r.left -= dt; if (r.left <= 0) Q.s[i] = r = null } if (!r && Q.q.length) { const n = Q.q.shift(); Q.s[i] = { id: n.id, left: n.s, tot: n.s } } }
+  tick.value++
+  raf = requestAnimationFrame(loop)
+}
+const start = () => { if (run.value) return; run.value = true; last = performance.now(); raf = requestAnimationFrame(loop) }
+const stop = () => { run.value = false; cancelAnimationFrame(raf) }
+const clear = () => { const L = Math.min(24, Math.round(c.value * rho.value / 100 * Math.min(12, th.value))); Q.q = Array.from({ length: L }, () => ({ id: ++ids, w: 0, s: vary.value ? Math.max(.08, exp(S)) : S })); Q.s = Array(c.value).fill(null); next = 0; tick.value++ }
+watch([c, vary, rho], () => { clear(); emit('finish') })
+onMounted(() => { clear(); if (reduced()) return; io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())); io.observe(root.value) })
+onBeforeUnmount(() => { stop(); io && io.disconnect() })
+const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => ({ id: r.id, x: 262 - (i % 12) * 20, y: i < 12 ? 40 : 62 })) })
+</script>
+<template>
+  <div ref="root">
+    <WidgetFrame title="Bandlik va kutish: nega 90 % — xavfli" intro="Server 90 % band bo‘lsa, “yana 10 % joy bor” degani emas. Bandlikni suring va navbatga qarang." note="Formula: M/M/c navbati (Sakasegava yaqinlashuvi). Little qonuni ham shu yerda: **tizimdagi so‘rovlar = kelish tezligi × o‘tkazilgan vaqt**.">
+      <template #actions><button type="button" class="btn btn-sm" @click="run ? stop() : start()"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : 'Davom' }}</button></template>
+      <div class="wd-c"><label><span>Bandlik: <b>{{ rho }} %</b></span><input v-model.number="rho" type="range" min="10" max="98" /></label>
+        <div class="nv-s"><span>Serverlar</span><span class="ar-sg"><button v-for="n in [1, 2, 4, 8]" :key="n" type="button" :class="{ on: c === n }" @click="c = n">{{ n }}</button></span></div>
+        <label class="wd-ch"><input v-model="vary" type="checkbox" /> Notekis yuklama (haqiqiy hayot)</label></div>
+      <div class="nvq">
+        <svg viewBox="0 0 420 206" role="img" aria-label="Bandlik oshganda kutish vaqti egri chizig‘i">
+          <line v-for="g in [0, 4, 8, 12]" :key="g" :x1="x0" :x2="x0 + wx" :y1="py(g)" :y2="py(g)" class="nv-g" /><text v-for="g in [0, 4, 8, 12]" :key="'t' + g" :x="x0 - 7" :y="py(g) + 4" text-anchor="end" class="nv-t">{{ g }}×</text>
+          <text v-for="g in [0, 25, 50, 75, 100]" :key="'x' + g" :x="px(g / 100)" y="186" text-anchor="middle" class="nv-t">{{ g }} %</text><text :x="x0 + wx / 2" y="202" text-anchor="middle" class="nv-t">bandlik</text>
+          <text :x="x0" y="11" class="nv-t">kutish ÷ xizmat vaqti</text>
+          <path v-for="k in curves" :key="k[0]" :d="k[1]" class="nv-c" :class="{ on: k[0] === c, off: !vary }" />
+          <line :x1="px(rho / 100)" :x2="px(rho / 100)" :y1="py(MX)" :y2="y0" class="nv-l" /><circle :cx="px(rho / 100)" :cy="py(th)" r="6.5" class="nv-p" :class="{ bad: th > 3 }" />
+        </svg>
+        <div class="nv-q">
+          <svg viewBox="0 0 420 100" role="img" aria-label="Jonli navbat">
+            <text x="10" y="14" class="nv-t">navbat: {{ Q.q.length }} ta</text>
+            <circle v-for="d in dots" :key="d.id" :cx="d.x" :cy="d.y" r="7" class="nv-d" />
+            <g v-for="i in c" :key="i"><rect :x="292 + ((i - 1) % 4) * 31" :y="c > 4 ? 26 + Math.floor((i - 1) / 4) * 32 : 38" width="26" height="26" rx="7" class="nv-r" :class="{ on: Q.s[i - 1] }" /><rect v-if="Q.s[i - 1]" :x="292 + ((i - 1) % 4) * 31" :y="(c > 4 ? 26 + Math.floor((i - 1) / 4) * 32 : 38) + 26 * Math.min(1, Q.s[i - 1].left / Q.s[i - 1].tot)" width="26" :height="26 * (1 - Math.min(1, Q.s[i - 1].left / Q.s[i - 1].tot))" rx="6" class="nv-f" /></g>
+          </svg>
+          <dl class="cd-f"><div><dt>Kutish, formula</dt><dd>{{ th === Infinity ? '∞' : th.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>250 000 so‘rovda o‘lchandi</dt><dd>{{ meas.m.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>Eng omadsiz 5 %</dt><dd>{{ meas.p95.toFixed(1).replace('.', ',') }}×</dd></div></dl>
+        </div>
+      </div>
+      <p class="wd-say" v-html="fmt(say)"></p>
+    </WidgetFrame>
+  </div>
+</template>
