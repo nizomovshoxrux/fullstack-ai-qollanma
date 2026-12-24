@@ -7,8 +7,8 @@ Hamkasbingiz uchta savol bilan keldi.
 --- pick
 `sort natija.txt > natija.txt` dan keyin fayl bo‘shab qoldi. Nega?
 + Shell `>` ni ko‘rib, faylni `sort` boshlanishidan oldin bo‘shatadi :: `sort` bo‘sh faylni o‘qiydi va bo‘sh natija yozadi.
-- `sort` faqat ekranga chiqara oladi :: Uning natijasini istalgan faylga yo‘naltirsa bo‘ladi, faqat o‘ziga emas.
-- Faylga yozish huquqi yo‘q edi :: Unda “Permission denied” chiqardi va fayl joyida qolardi.
+- `sort` natijani faqat ekranga chiqara oladi, hech qanday faylga yoza olmaydi :: Uning natijasini istalgan faylga yo‘naltirsa bo‘ladi, faqat o‘ziga emas.
+- Faylga yozish huquqi yo‘q edi, shuning uchun shell uni bo‘shatib qo‘ydi :: Unda “Permission denied” chiqardi va fayl joyida qolardi.
 --- fill
 Shu faylni joyida qanday saralaysiz? :: sort …
 = sort -o natija.txt natija.txt
@@ -18,13 +18,13 @@ Shu faylni joyida qanday saralaysiz? :: sort …
 --- pick
 `kir.sh` ichida `cd build` bor. Skript ishladi, lekin terminal papkasi o‘zgarmadi. Nega?
 + Skript alohida jarayonda ishlaydi: papkani u o‘zida o‘zgartirdi va tugadi :: Shu terminalda bajarish uchun: `source kir.sh`.
-- `cd` skript ichida ishlamaydi :: Ishlaydi, faqat o‘sha jarayon ichida.
-- `build` papkasi yo‘q :: Unda xato chiqardi.
+- `cd` — shell’ning ichki buyrug‘i, skript ichida u umuman ishlamaydi :: Ishlaydi, faqat o‘sha jarayon ichida.
+- `build` papkasi yo‘q, shuning uchun `cd` jim o‘tib ketdi :: Unda xato chiqardi.
 --- pick
 `for f in $(ls); do rm "$f"; done` nega “yillik hisobot.pdf” ni o‘chirmadi?
 + `$(ls)` natijasi bo‘shliqda bo‘linib, ikkita nom bo‘lib qoldi :: `yillik` va `hisobot.pdf`. To‘g‘risi: `for f in *; do rm -- "$f"; done`.
-- `rm` PDF fayllarni o‘chirmaydi :: `rm` fayl turiga qaramaydi.
-- `"$f"` dagi qo‘shtirnoq ortiqcha :: Aksincha, u kerak. Nomlar undan oldin bo‘linib bo‘lgan.
+- `rm` PDF kabi ikkilik (binar) fayllarni `-f` bayrog‘isiz o‘chirmaydi :: `rm` fayl turiga qaramaydi.
+- `"$f"` dagi qo‘shtirnoq ortiqcha: `rm $f` deb yozilsa, ishlar edi :: Aksincha, u kerak. Nomlar undan oldin bo‘linib bo‘lgan.
 
 === t0:3.7
 mode: quiz
@@ -32,19 +32,19 @@ mode: quiz
 Muammo qaysi qatlamda va birinchi nima qilasiz?
 --- pick
 Sayt telefonda ochiladi, noutbukda — `ERR_NAME_NOT_RESOLVED`.
-+ DNS, faqat shu noutbukda: `dig sayt +short` va `dig @1.1.1.1 sayt +short` natijasini solishtirasiz :: Farq qilsa — resolver, VPN yoki `/etc/hosts`.
-- Server o‘chgan, uni qayta ishga tushirasiz :: Telefonda ochilyapti, demak server ishlayapti.
-- Sertifikat eskirgan :: Unda boshqa xato chiqardi: `ERR_CERT_DATE_INVALID`.
++ Shu noutbukdagi DNS: `dig sayt +short` va `dig @1.1.1.1 sayt +short` ni solishtirasiz :: Farq qilsa — resolver, VPN yoki `/etc/hosts`.
+- Server o‘chgan: SSH bilan kirib, jarayonni va nginx’ni qayta ishga tushirasiz :: Telefonda ochilyapti, demak server ishlayapti.
+- Sertifikat eskirgan: noutbukdagi soatni tekshirib, uni yangilaysiz :: Unda boshqa xato chiqardi: `ERR_CERT_DATE_INVALID`.
 --- pick
 Docker’dagi API: `docker ps` da `0.0.0.0:3000->3000`, lekin `curl localhost:3000` — `Connection reset by peer`.
 + Konteyner ichida server `127.0.0.1` ni tinglayapti: `listen(3000, '0.0.0.0')` kerak :: Port ochiq, lekin ichkarida uni tashqaridan kelgan ulanish topa olmaydi.
-- Port ochilmagan, `-p 3000:3000` qo‘shasiz :: `docker ps` port ochiqligini ko‘rsatib turibdi.
-- DNS ishlamayapti :: `localhost` uchun DNS kerak emas.
+- Port tashqariga ochilmagan: konteynerni `-p 3000:3000` bilan qayta ishga tushirasiz :: `docker ps` port ochiqligini ko‘rsatib turibdi.
+- DNS `localhost` nomini topa olmayapti :: `localhost` uchun DNS kerak emas.
 --- pick
 Production’da baza `ETIMEDOUT`, lokalda hammasi joyida.
-+ Firewall paketni jim tashlayapti: baza qoidasida API serverining manzili bormi — shuni tekshirasiz :: Rad etilsa `ECONNREFUSED` bo‘lardi. Timeout — javob umuman kelmadi.
-- Baza portini butun internetga ochasiz :: Ishlab ketadi, lekin bir soat ichida botlar parol tera boshlaydi.
-- Parol noto‘g‘ri :: Unda baza darhol “password authentication failed” deb javob berardi.
++ Firewall paketni jim tashlayapti: baza qoidasida API serverining manzili borligini tekshirasiz :: Rad etilsa `ECONNREFUSED` bo‘lardi. Timeout — javob umuman kelmadi.
+- Baza portini `0.0.0.0/0` ga, ya’ni butun internetga ochasiz: shunda albatta ulanadi :: Ishlab ketadi, lekin bir soat ichida botlar parol tera boshlaydi.
+- Production’dagi parol noto‘g‘ri: `DATABASE_URL` ni lokaldagisi bilan solishtirasiz :: Unda baza darhol “password authentication failed” deb javob berardi.
 
 === t0:5.8
 mode: quiz
@@ -80,19 +80,19 @@ Uchta “g‘alati” holat. Sababini toping.
 --- pick
 `h1` ga `margin-top: 40px` berdim, u esa butun `.page` ni pastga surdi.
 + Birinchi bolaning ustki margini otasi bilan qo‘shilib ketadi :: Yechim: otaga `padding-top` yoki `display: flow-root`.
-- `h1` da margin ishlamaydi :: Ishladi, faqat otasidan “chiqib ketdi”.
-- `.page` da `position: relative` yo‘q :: Pozitsiyaning margin’larga aloqasi yo‘q.
+- `h1` blok element emas, shuning uchun unda ustki margin umuman ishlamaydi :: Ishladi, faqat otasidan “chiqib ketdi”.
+- `.page` da `position: relative` yo‘q: margin nimaga nisbatan hisoblanishini bilmaydi :: Pozitsiyaning margin’larga aloqasi yo‘q.
 --- many
 `aside { position: sticky }` yopishmayapti. Qaysi sabablar bo‘lishi mumkin?
 + `top` berilmagan :: Qayerda yopishishni brauzer bilmaydi.
 + Ota elementlardan birida `overflow: hidden` yoki `auto` :: Sticky o‘sha quti ichida qolib ketadi.
 + Grid katagi cho‘zilgan, siljishga joy qolmagan :: `align-self: start` qo‘shiladi.
-- `z-index` berilmagan :: U faqat ustma-ust tushganda kim ustida turishini hal qiladi.
+- `z-index` berilmagan, shuning uchun element oqimda qolib ketadi :: U faqat ustma-ust tushganda kim ustida turishini hal qiladi.
 --- pick
 Telefonda `height: 100vh` li sahifaning pastki tugmasi manzil satri ostida qolyapti.
 + `100vh` — manzil satri yashiringan paytdagi balandlik :: `min-height: 100dvh` yoki `100svh` yozing.
-- Tugma `position: fixed` bo‘lishi kerak :: Sababi balandlikda. `fixed` ham o‘sha satr ostida qolishi mumkin.
-- `viewport` meta tegi ortiqcha :: Aksincha, usiz telefon sahifani kichraytirib ko‘rsatadi.
+- Tugmaga `position: fixed` va `bottom: 0` berilmagan, shuning uchun siljiyapti :: Sababi balandlikda. `fixed` ham o‘sha satr ostida qolishi mumkin.
+- `viewport` meta tegi ortiqcha: uni o‘chirsa, balandlik to‘g‘rilanadi :: Aksincha, usiz telefon sahifani kichraytirib ko‘rsatadi.
 
 === t0:7.10
 mode: quiz
@@ -197,8 +197,8 @@ mode: quiz
 --- pick
 `ALTER TABLE tasks ADD COLUMN org_id uuid NOT NULL` nega ishlamaydi?
 + Mavjud 40 million qatorda qiymat yo‘q: shart darhol buziladi :: `DEFAULT` ham yordam bermaydi: har tashkilotniki har xil.
-- `uuid` turi `NOT NULL` bo‘la olmaydi :: Bo‘la oladi, birlamchi kalitlar shunday.
-- Jadval juda katta, `ALTER` umuman mumkin emas :: `NULL` li ustun qo‘shish bir zumda bajariladi.
+- `uuid` turi standart qiymatsiz `NOT NULL` bo‘la olmaydi, `bigint` kerak :: Bo‘la oladi, birlamchi kalitlar shunday.
+- Jadval juda katta: 40 million qatorli jadvalda `ALTER TABLE` umuman mumkin emas :: `NULL` li ustun qo‘shish bir zumda bajariladi.
 --- order
 Xavfsiz qadamlarni tartiblang (har biri alohida migratsiya yoki deploy).
 1. `ADD COLUMN org_id uuid` — `NOT NULL` siz :: Bir zumda.
@@ -230,8 +230,8 @@ Nested Loop  (cost=0.71..16.75 rows=1) (actual time=0.05..2812.4 rows=48210 loop
 --- pick
 Nega planner nested loop tanlagan?
 + 1 qator uchun eng arzon usul shu deb o‘ylagan :: 48 210 qator bo‘lsa, hash join ancha tez bo‘lardi.
-- `projects` da indeks yo‘q :: Bor: `projects_pkey`, faqat 48 210 marta ishlatilgan.
-- PostgreSQL hash join’ni bilmaydi :: Biladi va to‘g‘ri taxminda o‘shani tanlaydi.
+- `projects` da indeks yo‘q, hash join esa indeks talab qiladi :: Bor: `projects_pkey`, faqat 48 210 marta ishlatilgan.
+- PostgreSQL hash join’ni faqat kichik jadvallarda ishlatadi :: Aksincha, u aynan ko‘p qatorda foydali: taxmin to‘g‘ri bo‘lsa, planner o‘shani tanlardi.
 --- fill
 Birinchi navbatda qaysi buyruqni berasiz? :: … tasks;
 = ANALYZE tasks;
@@ -278,8 +278,8 @@ Read Committed. Qoldiq `stock = 5`. A 1 dona, B 2 dona sotadi. Ikkalasi avval `S
 --- pick
 Yakuniy qiymat va bo‘lishi kerak bo‘lgani?
 + 3 bo‘ladi, 2 bo‘lishi kerak edi :: B A’ning yozganini ustidan yozdi: bitta sotuv yo‘qoldi (lost update).
-- 2, hammasi to‘g‘ri :: Baza qatorni qulflaydi, lekin B yozadigan `3` eski o‘qishdan hisoblangan.
-- 4 :: Oxirgi yozgan — B.
+- 2 bo‘ladi: baza ikkala sotuvni ham hisobga oladi :: Baza qatorni qulflaydi, lekin B yozadigan `3` eski o‘qishdan hisoblangan.
+- 4 bo‘ladi, 2 bo‘lishi kerak edi: ikkala yozuv ham yo‘qoladi :: Oxirgi yozgan — B.
 --- many
 Qaysi yechimlar to‘g‘ri ishlaydi?
 + `SET stock = stock - 2 WHERE id = $1 AND stock >= 2` :: Hisob bazada, yangi qiymat ustida bajariladi.
@@ -301,13 +301,13 @@ Nima bo‘lishini tartiblang.
 --- pick
 Kodni qanday o‘zgartirsangiz, deadlock umuman bo‘lmaydi?
 + Doim kichik `id` li hisobni birinchi qulflash :: `SELECT … WHERE id IN ($1, $2) ORDER BY id FOR UPDATE`. T2 T1 tugashini kutadi, aylana hosil bo‘lmaydi.
-- `deadlock_timeout` ni oshirish :: Faqat kechroq topiladi: foydalanuvchi uzoqroq kutadi.
-- Qulflarni umuman olib tashlash :: `UPDATE` baribir qulflaydi. Aks holda pul yo‘qoladi.
+- `deadlock_timeout` ni 1 soniyadan 30 soniyaga oshirish :: Faqat kechroq topiladi: foydalanuvchi uzoqroq kutadi.
+- Hamma qulflarni olib tashlab, faqat `UPDATE` ni qoldirish :: `UPDATE` baribir qulflaydi. Aks holda pul yo‘qoladi.
 --- pick
 Shunga qaramay ilovada nima bo‘lishi kerak?
 + `40P01` va `40001` da tranzaksiyani boshidan qayta urinish :: Boshqa joydagi kod boshqa tartibda qulflashi mumkin.
-- Hech narsa, endi bunday xato chiqmaydi :: Kichik ehtimol qoladi, qayta urinish arzon sug‘urta.
-- Xatoni yutib, “muvaffaqiyatli” deyish :: Pul o‘tmagan bo‘ladi.
+- Hech narsa: tartib bir xil bo‘lgach, bunday xato endi hech qachon chiqmaydi :: Kichik ehtimol qoladi, qayta urinish arzon sug‘urta.
+- Xatoni yutib, foydalanuvchiga “muvaffaqiyatli” deb javob qaytarish :: Pul o‘tmagan bo‘ladi.
 
 === t3:5.11
 mode: quiz
@@ -315,9 +315,9 @@ mode: quiz
 `tasks` 3 kunda 2 GB dan 14 GB ga o‘sdi. Autovacuum ishlayapti, lekin hech narsani tozalamayapti. `pg_stat_activity` da bitta ulanish 3 kundan beri `idle in transaction`.
 --- pick
 Bog‘liqlik nimada?
-+ Ochiq tranzaksiya eski qator versiyalarini ko‘rishi mumkin, shuning uchun ularni tozalab bo‘lmaydi :: Har `UPDATE` yangi versiya qo‘shadi, eskilari yig‘ilaveradi.
-- Ochiq ulanish diskka log yozayapti :: U hech narsa qilmayapti, muammo ham shunda: tugamagan.
-- Autovacuum o‘chib qolgan :: Ishlayapti, faqat o‘chirishga haqqi yo‘q.
++ Ochiq tranzaksiya eski qator versiyalarini ko‘rishi mumkin: ularni tozalab bo‘lmaydi :: Har `UPDATE` yangi versiya qo‘shadi, eskilari yig‘ilaveradi.
+- Ochiq ulanish uch kundan beri diskka log yozayapti, jadval hajmi shundan oshgan :: U hech narsa qilmayapti, muammo ham shunda: tugamagan.
+- Autovacuum o‘chib qolgan: ochiq tranzaksiya bo‘lsa, u umuman ishga tushmaydi :: Ishlayapti, faqat o‘chirishga haqqi yo‘q.
 --- order
 Nima qilasiz?
 1. Ulanish kimniki ekanini aniqlab, `pg_terminate_backend(pid)` bilan uzish
@@ -327,7 +327,7 @@ Nima qilasiz?
 --- pick
 Kodda buning odatdagi sababi nima?
 + Tranzaksiya ichida tashqi API kutilgan yoki `release()` `finally` da emas :: Xato bo‘lsa, ulanish ochiq holda pool’da qolib ketadi.
-- Juda ko‘p `SELECT` :: O‘qishlar soni emas, tugamagan tranzaksiya muammo.
+- Juda ko‘p `SELECT`: har biri o‘qib bo‘lgach tranzaksiyani ochiq qoldiradi :: O‘qishlar soni emas, tugamagan tranzaksiya muammo.
 - Indekslar ko‘pligi :: Yozishni sekinlashtiradi, lekin tranzaksiyani ochiq qoldirmaydi.
 
 === t3:6.1
@@ -356,8 +356,8 @@ Vazifa o‘chsa, izohlari ham o‘chsin: `task` bog‘lanishi. :: task …
 * /@db\.Timestamptz/ :: Zonali vaqt: `@db.Timestamptz(6)`.
 --- pick
 Izohga javob ham izoh: `parent Comment?` va `replies Comment[]`. Nega ikkalasiga `@relation("Replies")` nomi kerak?
-+ Model o‘ziga o‘zi bog‘langan: Prisma qaysi ikki tomon bitta bog‘lanish ekanini nomdan biladi :: Nom bo‘lmasa, sxema tekshiruvdan o‘tmaydi.
-- Nom bazadagi jadval nomini belgilaydi :: Buni `@@map` qiladi.
++ Model o‘ziga bog‘langan: Prisma qaysi ikki tomon bitta bog‘lanish ekanini nomdan biladi :: Nom bo‘lmasa, sxema tekshiruvdan o‘tmaydi.
+- Nom bazadagi `comments` jadvalining nomini belgilaydi, usiz u `Comment` bo‘lib qoladi :: Buni `@@map` qiladi.
 - Bu shunchaki izoh :: Usiz `prisma generate` xato beradi.
 
 === t3:6.2
@@ -374,13 +374,13 @@ Qaysi birini API javobiga to‘g‘ridan-to‘g‘ri berish xavfli?
 --- pick
 Ertaga `users` ga `phone` ustuni qo‘shilsa nima bo‘ladi?
 + `a` javobida o‘zi paydo bo‘ladi, `b` da yo‘q :: `select` — ruxsat ro‘yxati.
-- Ikkalasida ham paydo bo‘ladi :: `b` faqat aytilganini oladi.
+- Ikkalasida ham paydo bo‘ladi: Prisma Client qayta yaratilgach :: `b` faqat aytilganini oladi.
 - Hech birida :: `include` hamma oddiy ustunni qaytaradi.
 --- pick
 Bazaga odatda nechta so‘rov ketadi?
 + Ikkita: foydalanuvchi va uning a’zoliklari :: `relationLoadStrategy: 'join'` bilan bitta so‘rovga aylanadi.
-- Har a’zolik uchun bittadan :: Prisma `WHERE user_id IN (…)` bilan birdan oladi.
-- Bitta ham emas: keshdan :: Prisma’da standart kesh yo‘q.
+- N + 1: foydalanuvchi va har a’zolik uchun bittadan :: Prisma `WHERE user_id IN (…)` bilan birdan oladi.
+- Bitta ham emas: Prisma natijani keshdan beradi :: Prisma’da standart kesh yo‘q.
 
 === t3:6.5
 mode: quiz
@@ -403,11 +403,11 @@ const rows = await prisma.$queryRawUnsafe(
 `q` ni qanday uzatish kerak?
 + Parametr qilib: teglangan `$queryRaw` shablonida `ILIKE ${pattern}` :: Teglangan shablonda `${}` matnga qo‘shilmaydi, alohida parametr bo‘lib ketadi.
 - Qo‘shtirnoqlarni olib tashlab :: `O'zbekiston` ham buziladi, chetlab o‘tish yo‘llari esa ko‘p.
-- `encodeURIComponent` bilan :: Bu URL uchun, SQL uchun emas.
+- `encodeURIComponent(q)` bilan: maxsus belgilar `%27` kabi xavfsiz ko‘rinishga o‘tadi :: Bu URL uchun, SQL uchun emas.
 --- pick
 Ustun nomini parametr qilib bo‘lmaydi. `sort` ni qanday himoyalaysiz?
 + Ruxsat etilgan variantlar ro‘yxati: kalit → tayyor SQL bo‘lagi :: Ro‘yxatda yo‘q kalit standart tartibga tushadi.
-- Uzunligini 20 belgi bilan cheklash :: Qisqa hujum ham bor.
+- Uzunligini 20 belgi bilan cheklab, bo‘shliqlarni olib tashlash :: Qisqa hujum ham bor.
 - Katta harfga o‘tkazish :: SQL registrga qaramaydi.
 
 === t3:6.6
@@ -485,8 +485,8 @@ E2E testlar har safar bo‘sh bazani tayyorlaydi va migratsiyalarning o‘zi ham
 --- pick
 Deploy’da migratsiya qachon ishlaydi?
 + Yangi kod ishga tushishidan oldin, alohida qadamda :: Migratsiya eski kodga ham mos bo‘lsin (expand → contract), chunki bir muddat ikkalasi birga ishlaydi.
-- Har API nusxasi ishga tushganda :: Uch nusxa bir vaqtda migratsiya boshlaydi.
-- Yangi kod ishga tushgandan keyin :: Yangi kod hali yo‘q ustunni so‘rab, xato beradi.
+- Har API nusxasi ishga tushganda, `main.ts` ning boshida :: Uch nusxa bir vaqtda migratsiya boshlaydi.
+- Yangi kod ishga tushib, health check’dan o‘tgandan keyin :: Yangi kod hali yo‘q ustunni so‘rab, xato beradi.
 
 === t3:7.9
 mode: quiz
@@ -512,7 +512,7 @@ TaskFlow’da har endpoint uchun kesh qarori.
 --- pick
 `GET /api/me` — foydalanuvchi va rollari. Nimaga ehtiyot bo‘lasiz?
 + Rollar ruxsatga ta’sir qiladi: kesh qisqa bo‘lsin va rol o‘zgarganda o‘chirilsin :: Aks holda huquqi olingan odam yana bir muddat admin bo‘lib turadi.
-- Hech nimaga, istalgan TTL bo‘laveradi :: Bir soatlik kesh — bir soatlik noto‘g‘ri huquq.
+- Hech nimaga: foydalanuvchi ma’lumoti kam o‘zgaradi, bir soatlik TTL ham bo‘laveradi :: Bir soatlik kesh — bir soatlik noto‘g‘ri huquq.
 - CDN’ga qo‘yish kerak :: Shaxsiy javob umumiy keshga tushmaydi.
 
 === t3:7.10
@@ -535,7 +535,7 @@ Email yuborish navbati: `queue.add()` xato berdi.
 --- pick
 Bularning hammasi uchun kodda nima umumiy?
 + Har Redis chaqiruvida qisqa timeout va aniq yozilgan qaror :: Aks holda Redis kutilib, butun API osilib qoladi.
-- `try/catch` ichida bo‘sh blok :: Xato yo‘qoladi, qaror esa tasodifga qoladi.
+- `try/catch` va bo‘sh `catch` bloki: ilova hech qachon yiqilmasin :: Xato yo‘qoladi, qaror esa tasodifga qoladi.
 - Redis’ni ikki marta chaqirish :: Ishlamayotgan xizmatga ikki baravar yuk.
 
 === t3:8.8
@@ -558,9 +558,9 @@ Har kecha muddati o‘tgan vazifalar xulosasi.
 = Jadval bo‘yicha (scheduler) :: Vaqt zonasi bilan: `tz: 'Asia/Tashkent'`.
 --- pick
 To‘lov provayderidan `payment.succeeded` webhook’i keldi.
-+ So‘rov ichida imzo tekshiriladi, `event.id` saqlanib `200` qaytariladi, og‘ir ish — navbatda :: Provayder kutib qolmaydi, takror kelsa — `event.id` bo‘yicha o‘tkazib yuboriladi.
-- Hammasi so‘rov ichida bajariladi :: Sekin bo‘lsa, provayder timeout deb qayta yuboradi va ish ikki marta bajariladi.
-- Tekshirmasdan navbatga qo‘yiladi :: Soxta webhook ham navbatga tushadi.
++ Imzo tekshiriladi, `event.id` saqlanadi, `200` qaytadi, og‘ir ish esa navbatga tushadi :: Provayder kutib qolmaydi, takror kelsa — `event.id` bo‘yicha o‘tkazib yuboriladi.
+- Hammasi so‘rov ichida bajariladi: chek, email va hisobot tayyor bo‘lgach `200` qaytadi :: Sekin bo‘lsa, provayder timeout deb qayta yuboradi va ish ikki marta bajariladi.
+- Tekshirmasdan navbatga qo‘yiladi, imzoni worker keyinroq ko‘rib chiqadi :: Soxta webhook ham navbatga tushadi.
 
 === t3:8.9
 mode: quiz
@@ -569,12 +569,12 @@ Har deploy’dan keyin ba’zi odam bir xil taklifni ikki marta oladi, ba’zisi
 --- pick
 Nega ikki marta?
 + Xat ketgan, lekin worker “bajarildi” deb belgilashga ulgurmay o‘ldirilgan :: 10 soniyadan keyin `SIGKILL`. Qulf muddati tugagach, vazifa qaytadan beriladi.
-- Foydalanuvchi ikki marta bosgan :: Unda bu deploy vaqtiga bog‘liq bo‘lmasdi.
+- Foydalanuvchi sahifa sekinlashgani uchun “Taklif qilish”ni ikki marta bosgan :: Unda bu deploy vaqtiga bog‘liq bo‘lmasdi.
 - SMTP server nusxalaydi :: Takror aynan deploy’dan keyin chiqyapti.
 --- pick
 Nega ba’zida umuman kelmaydi?
-+ `queue.add` tranzaksiya ichida: worker hali saqlanmagan (yoki bekor bo‘lgan) taklifni qidiradi va topmaydi :: Navbat baza tranzaksiyasini bilmaydi.
-- Redis xatlarni o‘chirib tashlaydi :: Redis vazifani saqlaydi, muammo — vaqtida.
++ `queue.add` tranzaksiya ichida: worker hali saqlanmagan taklifni qidiradi va topmaydi :: Navbat baza tranzaksiyasini bilmaydi: u bekor bo‘lsa ham, vazifa navbatda qoladi.
+- Redis qayta ishga tushganda navbatdagi xatlarni o‘chirib tashlaydi, ular tiklanmaydi :: Redis vazifani saqlaydi, muammo — vaqtida.
 - Worker juda tez ishlaydi, bu yaxshi :: Tezligi aynan shu xatoni ko‘proq chiqaradi.
 --- many
 Qaysi tuzatishlar kerak?
@@ -582,8 +582,8 @@ Qaysi tuzatishlar kerak?
 + `stop_grace_period` eng uzun vazifadan katta bo‘lsin
 + Handler idempotent: `UPDATE … WHERE sent_at IS NULL RETURNING` :: Ikkinchi urinish 0 qator oladi va xat yubormaydi.
 + Outbox: hodisa tranzaksiya bilan birga saqlanadi, keyin navbatga ko‘chiriladi
-- Urinishlar sonini 0 ga tushirish :: Endi vaqtinchalik xatoda ham xat yo‘qoladi.
-- Deploy’ni faqat kechasi qilish :: Muammo kamroq seziladi, lekin qoladi.
+- Ikki marta ketmasin deb, urinishlar sonini 0 ga tushirish :: Endi vaqtinchalik xatoda ham xat yo‘qoladi.
+- Deploy’ni faqat kechasi, foydalanuvchi kam paytda qilish :: Muammo kamroq seziladi, lekin qoladi.
 
 === t3:9.6
 mode: quiz
@@ -591,23 +591,23 @@ mode: quiz
 To‘rt holat: har biriga sabab va tuzatish.
 --- pick
 API konteynerida: `connect ECONNREFUSED 127.0.0.1:5432`
-+ Konteyner ichida `localhost` — API’ning o‘zi. Host nomi `db` (servis nomi) bo‘lsin :: Compose tarmog‘ida servislar bir-birini nomi bilan topadi.
-- Baza paroli xato :: Unda “password authentication failed” chiqardi.
-- 5432 portini tashqariga ochish kerak :: Konteynerlar orasidagi aloqa uchun port ochish shart emas.
++ Konteyner ichida `localhost` — API’ning o‘zi: host sifatida servis nomi `db` yoziladi :: Compose tarmog‘ida servislar bir-birini nomi bilan topadi.
+- Baza paroli xato: `.env` dagi parol bilan `POSTGRES_PASSWORD` har xil :: Unda “password authentication failed” chiqardi.
+- `db` servisida 5432 porti tashqariga ochilmagan: `ports: ['5432:5432']` qo‘shiladi :: Konteynerlar orasidagi aloqa uchun port ochish shart emas.
 --- pick
 `docker compose up` dan keyin API bir necha marta qayta ishga tushadi, keyin ishlab ketadi.
 + Baza hali tayyor emas: `db` ga healthcheck va `depends_on: condition: service_healthy` :: Oddiy `depends_on` faqat konteyner boshlanganini kutadi.
-- Xotira yetmayapti :: Unda oxirida ham ishlamasdi.
-- `restart: always` ni olib tashlash kerak :: Unda API birinchi xatodayoq to‘xtab qoladi.
+- Xotira yetmayapti: konteyner bir necha marta o‘chib-yonib, keyin o‘ziga joy topadi :: Unda oxirida ham ishlamasdi.
+- `restart: always` ni olib tashlash kerak: API’ni aynan shu qayta-qayta o‘chiryapti :: Unda API birinchi xatodayoq to‘xtab qoladi.
 --- pick
 Apple Silicon noutbukda yig‘ilgan image serverda: `exec format error`
 + Image `arm64` uchun, server esa `amd64`: `docker buildx build --platform linux/amd64` :: Yaxshisi — image’larni CI’da yig‘ish.
-- Fayl buzilgan, qayta yuklash kerak :: Fayl butun, protsessor arxitekturasi boshqa.
+- Image registry’ga yuklanayotganda buzilgan: `docker push` va `pull` ni qaytarish kerak :: Fayl butun, protsessor arxitekturasi boshqa.
 - Dockerfile’da `CMD` yo‘q :: Bu boshqa xato beradi.
 --- pick
 Yuklangan rasmlar har deploy’dan keyin yo‘qoladi.
 + Ular konteynerning o‘z diskida edi. Volume yoki obyekt ombori kerak :: API bir nechta nusxada bo‘lsa — faqat ombor: ular bitta diskni bo‘lisha olmaydi.
-- Baza ularni o‘chiradi :: Bazada faqat yo‘li turadi.
+- Baza har deploy’da bog‘lanmagan fayllarni avtomatik o‘chirib tashlaydi :: Bazada faqat yo‘li turadi.
 - `.dockerignore` da `uploads` yozilgan :: Bu yig‘ishga ta’sir qiladi, ishlayotgan konteynerga emas.
 
 === t3:9.7
@@ -640,8 +640,8 @@ Yaxshi Dockerfile’da birinchi bosqich qanday tartibda bo‘ladi?
 --- pick
 Yakuniy bosqichda nima qoladi?
 + `dist` va `npm ci --omit=dev` natijasi :: TypeScript, testlar, ESLint image’ga kirmaydi: 1,4 GB o‘rniga 200 MB atrofida.
-- Butun loyiha, faqat testlarsiz :: Dev paketlar va manba kodi serverda kerak emas.
-- Faqat `dist` :: NestJS ishlashi uchun production paketlari ham kerak.
+- Butun loyiha: `src`, `dist`, `node_modules`, faqat testlarsiz :: Dev paketlar va manba kodi serverda kerak emas.
+- Faqat `dist`: qolgan hammasi kod ichiga yig‘ilgan :: NestJS ishlashi uchun production paketlari ham kerak.
 
 === t3:10.6
 mode: quiz
@@ -650,22 +650,22 @@ Production’dagi to‘rt holat.
 --- pick
 Deploy’dan keyin bir necha soniya `502 Bad Gateway`.
 + API qayta ishga tushayotganda nginx orqasida tirik server yo‘q: rolling deploy kerak :: Yangi nusxa sog‘lom bo‘lgach, eskisi o‘chiriladi.
-- Nginx sozlamasi buzilgan :: Unda bir necha soniya emas, doim ishlamasdi.
-- `proxy_read_timeout` kichik :: U `504` beradi.
+- Nginx sozlamasi buzilgan: `upstream` blokidagi port har deploy’da o‘zgarib ketadi :: Unda bir necha soniya emas, doim ishlamasdi.
+- `proxy_read_timeout` kichik: yangi versiya birinchi so‘rovga sekin javob beradi :: U `504` beradi.
 --- pick
 Eksport roppa-rosa 60 soniyada `504 Gateway Timeout`.
 + `proxy_read_timeout` standart 60 s. Lekin yechim — ishni navbatga ko‘chirish :: Timeout’ni oshirsangiz, foydalanuvchi 5 daqiqa oq ekran oldida kutadi.
-- Baza o‘chgan :: Unda xato darhol chiqardi.
-- `client_max_body_size` kichik :: U yuklash hajmiga tegishli va `413` beradi.
+- Baza o‘chib qolgan: ilova unga ulanishni bir daqiqa kutib, oxiri xato qaytaryapti :: Unda xato darhol chiqardi (`ECONNREFUSED`) va boshqa sahifalar ham ishlamasdi.
+- `client_max_body_size` kichik: eksport fayli nginx ruxsat bergan hajmdan oshib ketgan :: U yuklash hajmiga tegishli va `413` beradi.
 --- pick
 3 MB lik rasm yuklashda `413`.
 + `client_max_body_size` standart 1 MB: shu yo‘l uchun oshiriladi :: Ilovaning o‘zida ham chegara bo‘lsin.
-- Disk to‘lgan :: Bu `500` yoki `507` bo‘lardi.
+- Serverda disk to‘lgan: vaqtinchalik faylni yozishga joy yo‘q :: Bu `500` yoki `507` bo‘lardi.
 - Rasm formati noto‘g‘ri :: `415` bo‘lardi.
 --- pick
 Deploy’dan keyin ba’zi odamlarda oq ekran: `Failed to fetch dynamically imported module /assets/ProjectView-8c1f.js`
 + Eski `index.html` ochiq qolgan, u so‘ragan fayl esa yangi deploy’da o‘chgan :: `index.html` ga `no-cache`, eski `assets` bir necha deploy saqlansin, import xatosida sahifa bir marta yangilansin.
-- JavaScript’da sintaksis xatosi bor :: Unda hamma odamda bo‘lardi.
+- Yangi versiyaning JavaScript’ida sintaksis xatosi bor, u faqat ba’zi sahifalarda chiqadi :: Unda hamma odamda bo‘lardi.
 - CORS noto‘g‘ri :: Fayl o‘sha domendan so‘ralyapti.
 
 === t3:11.6
@@ -675,12 +675,12 @@ Rolling deploy ketyapti. Migratsiya `tasks.due_date` ni `due_at` ga qayta nomlad
 --- pick
 Oldingi versiyaga qaytish (eski SHA) nega yordam bermaydi?
 + Baza allaqachon yangi sxemada: eski kod o‘z ustunini topa olmaydi :: Kodni qaytarish oson, bazani esa yo‘q.
-- Docker eski image’larni saqlamaydi :: Registry’da ular turadi.
+- Docker eski image’larni saqlamaydi: SHA bo‘yicha ularni topib bo‘lmaydi :: Registry’da ular turadi.
 - Yordam beradi, shunday qilish kerak :: Eski kod aynan `due_date` ni qidiradi, u esa endi yo‘q.
 --- pick
 Eng tez xavfsiz yo‘l qaysi?
-+ Oldinga tuzatish: ikkala nom ham ishlaydigan qilib (masalan, eski nomdagi ustunni qaytarib) qo‘yish :: Zaxiradan tiklash — oxirgi chora: deploy’dan keyingi yozuvlar yo‘qoladi.
-- Darhol zaxiradan tiklash :: Oxirgi soatdagi hamma vazifa yo‘qoladi.
++ Oldinga tuzatish: eski nomdagi ustunni qaytarib, ikkala nom ham ishlaydigan qilish :: Zaxiradan tiklash — oxirgi chora: deploy’dan keyingi yozuvlar yo‘qoladi.
+- Bir soat oldingi zaxiradan bazani darhol tiklab, keyin eski kodni qo‘yish :: Oxirgi soatdagi hamma vazifa yo‘qoladi.
 - Kutish: o‘zi tuzaladi :: Eski nusxalar xato berishda davom etadi.
 --- order
 Nomini almashtirishning xavfsiz yo‘li (expand → contract).
@@ -691,7 +691,7 @@ Nomini almashtirishning xavfsiz yo‘li (expand → contract).
 --- pick
 Buni kelajakda nima ushlaydi?
 + CI’da migratsiya linteri (masalan, Squawk) `RENAME` va `DROP COLUMN` ni to‘xtatadi :: Odam unutadi, robot unutmaydi.
-- Migratsiyalarni qo‘lda bajarish :: Xato ehtimoli yanada oshadi.
+- Migratsiyalarni qo‘lda, ikki kishi birga o‘tirib, `psql` orqali bajarish tartibi :: Xato ehtimoli yanada oshadi.
 - Deploy’ni kechasi qilish :: Xato o‘sha-o‘sha, faqat uyqusiz tun qo‘shiladi.
 
 === t3:12.7
@@ -709,7 +709,7 @@ Qidiruvni tartiblang: umumiydan aniqqa.
 Treysda span’lar orasida katta bo‘sh joylar bor, SQL’ning o‘zi tez. Bu nimani anglatadi?
 + Kutish: event loop band yoki ulanishlar pulida navbat :: So‘rov ishlamayapti, o‘z navbatini kutyapti.
 - Tarmoq uzilgan :: Unda xatolar ko‘payardi.
-- Treys noto‘g‘ri yozilgan :: Bo‘sh joyning o‘zi — foydali belgi.
+- Treys noto‘g‘ri yozilgan: bo‘sh joyni hisobga olmasa ham bo‘ladi :: Bo‘sh joyning o‘zi — foydali belgi.
 --- pick
 Treysda bitta so‘rov ichida 200 ta mayda SQL bor. Bu nima?
 + N+1 :: Ro‘yxat ko‘payganda sezila boshlaydi: dushanba ertalab aynan shunday bo‘ladi.
@@ -737,7 +737,7 @@ Dasturchi kompyuteri va CI testlari.
 --- pick
 Nega yangi production uchun MinIO’ning bepul versiyasi ehtiyotkorlik bilan tanlanadi?
 + U faqat saqlash rejimida: rasmiy image’lar va yangi imkoniyatlar chiqmayapti :: Xavfsizlik tuzatishlari qachon to‘xtashini siz hal qilmaysiz.
-- S3 API’ni qo‘llamaydi :: Qo‘llaydi, shuning uchun lokal muhitda qulay.
+- S3 API’ni qo‘llamaydi: ilovadagi hamma so‘rovni qayta yozish kerak bo‘ladi :: Qo‘llaydi, shuning uchun lokal muhitda qulay.
 - Faqat Windows’da ishlaydi :: Linux konteynerida ishlaydi.
 
 === t3:14.5
@@ -759,7 +759,7 @@ Reja.
 --- pick
 `--link` ning qaysi narxini oldindan bilish kerak?
 + Yangi klaster ishga tushgach, eskisiga qaytib bo‘lmaydi: faqat zaxiradan tiklash :: Ikkalasi bir xil fayllarga qaraydi. Qaytish muhim bo‘lsa, `--clone` yoki `--copy`.
-- Ikki baravar joy kerak bo‘ladi :: Aynan `--copy` da shunday, `--link` da esa yo‘q.
+- Ikki baravar joy kerak bo‘ladi: har fayl yangi klaster papkasiga to‘liq ko‘chiriladi :: Aynan `--copy` da shunday, `--link` da esa yo‘q.
 - Baza sekinroq ishlaydi :: Tezlikka ta’siri yo‘q.
 
 === t3:14.6
@@ -789,22 +789,22 @@ Taklif: “BullMQ 6 PostgreSQL’da ishlaydi, Redis’dan voz kechamiz”. TaskF
 --- pick
 Birinchi savol nima bo‘lishi kerak?
 + Redis faqat navbat uchunmi? :: Yo‘q: kesh, limit va qora ro‘yxat ham unda. Redis baribir qolsa, ko‘chirishdan foyda kam.
-- Qaysi biri zamonaviyroq? :: Zamonaviylik — muammo emas, yechim ham emas.
-- PostgreSQL logotipi nega fil? :: Qiziq savol, lekin qarorga aloqasi yo‘q.
+- Qaysi biri zamonaviyroq va ko‘proq ishlatiladi? :: Zamonaviylik — muammo emas, yechim ham emas.
+- Redis’ni qaysi bulutda arzonroq topamiz? :: Avval u umuman kerakmi — shuni bilish kerak. Narx keyingi savol.
 --- pick
 Kuniga 200 ming vazifa — PostgreSQL uchun ko‘pmi?
 + Yo‘q: sekundiga 2–3 ta, cho‘qqida 20–50 :: Hajm to‘siq emas. Baza allaqachon asosiy yukni ko‘tarayotgani muhimroq.
-- Ha, juda ko‘p :: 200 000 / 86 400 ≈ 2,3.
-- Hisoblab bo‘lmaydi :: Kunlik sonni 86 400 ga bo‘ling.
+- Ha, juda ko‘p: sekundiga 200 ga yaqin yozuv :: 200 000 / 86 400 ≈ 2,3.
+- Hisoblab bo‘lmaydi: kunlik sonning o‘zi yetarli emas :: Kunlik sonni 86 400 ga bo‘ling.
 --- pick
 PostgreSQL’dagi BullMQ outbox muammosini hal qiladimi?
 + Yo‘q: u biznes tranzaksiyamizga qo‘shilmaydi, ulanishi alohida :: Buni pg-boss qila oladi: `send` ni o‘sha tranzaksiya ichida chaqiradi.
-- Ha: ikkalasi bitta bazada :: Bitta baza — bitta tranzaksiya degani emas.
+- Ha: ikkalasi bitta bazada, demak bitta tranzaksiyada ham bo‘ladi :: Bitta baza — bitta tranzaksiya degani emas.
 - Outbox endi umuman kerak emas :: “Yozdim, lekin yubormadim” muammosi joyida.
 --- pick
 Hozircha tavsiyangiz?
 + Redis’da qolish, qarorni o‘lchov bilan ADR’ga yozish :: Kichik yangi servis yoki Redis’siz mijoz muhiti uchun PostgreSQL varianti yaxshi.
-- Darhol hammasini ko‘chirish :: To‘rt vazifani birdan ko‘chirasiz, foydasi esa bitta servis kamayishi.
+- Darhol hammasini ko‘chirish: bitta servis kamroq bo‘ladi :: To‘rt vazifani birdan ko‘chirasiz, foydasi esa bitta servis kamayishi.
 - Navbatdan voz kechish :: Email va eksport so‘rov ichiga qaytadi.
 
 === t4:1.5
@@ -864,16 +864,16 @@ Foydalanuvchi so‘radi: “Vazifani Jira’ga qanday eksport qilaman?” Bot ba
 --- pick
 Nega shunday bo‘ldi?
 + Model TaskFlow’ni bilmaydi va eng ehtimolli davomni yozdi :: O‘xshash mahsulotlar hujjatida shunday bo‘limlar ko‘p, javob shuning uchun ishonarli chiqdi.
-- Model yolg‘on gapirishni xohlagan :: Unda niyat yo‘q: u matnning ehtimolli davomini tanlaydi.
-- `temperature` juda past edi :: Past qiymat javobni barqaror qiladi, lekin yo‘q bilimni bermaydi.
+- Model javobni bilmasligini yashirib, ataylab yolg‘on gapirgan :: Unda niyat yo‘q: u matnning ehtimolli davomini tanlaydi.
+- `temperature` juda past edi, shuning uchun u bitta javobga yopishib qoldi :: Past qiymat javobni barqaror qiladi, lekin yo‘q bilimni bermaydi.
 --- many
 Arxitekturada nimani o‘zgartirasiz?
 + RAG: javob faqat yordam markazi hujjatlaridan olinadi :: Hujjatda yo‘q narsa javobda ham bo‘lmaydi.
 + System prompt: “hujjatda bo‘lmasa, bilmasligingni ayt”, javobda manba havolasi :: Foydalanuvchi o‘zi tekshira oladi.
 + Eval to‘plamiga mavjud bo‘lmagan funksiyalar haqidagi savollarni qo‘shish :: Xato qaytalansa, test darhol ko‘rsatadi.
 + “Javob foydali bo‘ldimi?” tugmasi :: Production’dagi xatolar shu yerdan bilinadi.
-- “Hech qachon xato qilma” deb yozish :: Model xato qilayotganini bilmaydi, bu gap hech narsani o‘zgartirmaydi.
-- Kattaroq kontekst oynasi :: Ichida to‘g‘ri hujjat bo‘lmasa, foydasi yo‘q.
+- System promptga “hech qachon xato qilma, faqat rostini ayt” deb yozish :: Model xato qilayotganini bilmaydi, bu gap hech narsani o‘zgartirmaydi.
+- Kontekst oynasi kattaroq modelga o‘tish :: Ichida to‘g‘ri hujjat bo‘lmasa, foydasi yo‘q.
 
 === t4:2.7
 mode: quiz
@@ -885,18 +885,18 @@ Qaysi ustunlar kerak?
 + `model`, `prompt_version` :: O‘zgarishdan keyin sifat yoki narx nega o‘zgarganini bilish uchun.
 + `input_tokens`, `output_tokens`, `cache_read_tokens` :: Narx shulardan chiqadi.
 + `stop_reason`, `latency_ms`, `request_id` :: Kesilgan javoblar, sekinlik va muammo bo‘lsa provayderga yuborish uchun.
-- To‘liq prompt va javob matni :: Shaxsiy ma’lumot va katta hajm. Kerak bo‘lsa — alohida, qisqa muddatli, kirishi cheklangan joyda.
-- API kaliti :: Hech qachon logga yozilmaydi.
+- To‘liq prompt va javob matni, qidirish qulay bo‘lsin deb :: Shaxsiy ma’lumot va katta hajm. Kerak bo‘lsa — alohida, qisqa muddatli, kirishi cheklangan joyda.
+- So‘rov yuborilgan API kaliti :: Hech qachon logga yozilmaydi.
 --- pick
 `cost_usd` ni nega yozish paytida hisoblab saqlaysiz?
 + Narxlar keyin o‘zgaradi: eski xarajat eski narxda qolishi kerak :: Aks holda o‘tgan oy hisoboti bugun boshqa raqam ko‘rsatadi.
-- Baza keyin hisoblay olmaydi :: Hisoblay oladi, lekin bugungi narx bilan.
+- Baza keyin hisoblay olmaydi: token soni va narx har xil turda saqlanadi :: Hisoblay oladi, lekin bugungi narx bilan.
 - Provayder shuni talab qiladi :: Bu sizning hisobingiz.
 --- pick
 “Tashkilot bo‘yicha oylik sarf” hisoboti uchun qaysi indeks kerak?
 + `(org_id, created_at)` :: Avval tenglik, keyin oraliq.
-- `(created_at)` :: Oyning hamma qatori o‘qiladi, keyin tashkilot bo‘yicha saralanadi.
-- `(cost_usd)` :: Hisobot narx bo‘yicha qidirmaydi.
+- `(created_at, org_id, feature)` :: Oyning hamma qatori o‘qiladi, keyin tashkilot bo‘yicha saralanadi.
+- `(cost_usd, created_at)` :: Hisobot narx bo‘yicha qidirmaydi.
 
 === t4:3.7
 mode: code
@@ -1051,23 +1051,23 @@ mode: quiz
 Yordam markazi: 300 maqola (o‘zbek va rus tilida), har biri ~1200 so‘z, haftasiga 10–20 tasi tahrirlanadi. Tashkilotlar o‘z wiki’sini ham qo‘shadi.
 --- pick
 Umumiy maqolalar va tashkilot wiki’si bitta jadvalda. Begona wiki chiqib qolmasligi uchun nima qilasiz?
-+ `org_id` ustuni (umumiylarida `NULL`) va qidiruvda `WHERE org_id IS NULL OR org_id = $org` :: Filtr SQL’ning o‘zida: model begona bo‘lakni umuman ko‘rmaydi.
-- Promptda “boshqa tashkilot haqida gapirma” deb yozish :: Bo‘lak kontekstga tushib bo‘lgan: model uni oshkor qilishi mumkin.
-- Har tashkilotga alohida embedding modeli :: Ajratish uchun emas, narxni oshirish uchun.
++ `org_id` ustuni va qidiruvda `WHERE org_id IS NULL OR org_id = $org` :: Umumiy maqolalarda `org_id` — `NULL`. Filtr SQL’ning o‘zida: model begona bo‘lakni umuman ko‘rmaydi.
+- Promptda “boshqa tashkilot hujjatlari haqida hech qachon gapirma” deb yozish :: Bo‘lak kontekstga tushib bo‘lgan: model uni oshkor qilishi mumkin.
+- Har tashkilotga alohida embedding modeli: vektorlar bir-biriga o‘xshamaydi :: Umumiy maqolalarni har model uchun qayta hisoblashga to‘g‘ri keladi. SQL’dagi filtr ancha sodda va ishonchli.
 --- pick
 Maqolani qanday bo‘laklaysiz?
 + Sarlavhalar bo‘yicha, ~300–400 so‘zdan, boshiga “Maqola › Bo‘lim” qo‘shib :: Bo‘lak o‘zi tushunarli bo‘lishi kerak: “Bu tugma…” kabi gap yolg‘iz qolsa, topilmaydi.
-- Har maqola — bitta bo‘lak :: 1200 so‘zning o‘rtacha ma’nosi noaniq, aniq savolga mos kelmaydi.
+- Har maqola — bitta bo‘lak: 1200 so‘z modelning kontekstiga bemalol sig‘adi :: 1200 so‘zning o‘rtacha ma’nosi noaniq, aniq savolga mos kelmaydi.
 - Har gap — bitta bo‘lak :: Topiladi, lekin javob uchun kontekst yetmaydi.
 --- pick
 Maqola tahrirlandi. Nimani qayta hisoblaysiz?
 + Faqat `content_sha` o‘zgargan bo‘laklarni, bitta tranzaksiyada almashtirib :: Qolganlarining embedding’i o‘sha-o‘sha.
-- Butun bazani :: Haftasiga 20 maqola uchun 300 tasini qayta hisoblash — ortiqcha pul.
+- Butun bazani: bitta maqola o‘zgarsa, qolgan vektorlar ham eskirib qoladi :: Haftasiga 20 maqola uchun 300 tasini qayta hisoblash — ortiqcha pul.
 - Hech narsani, keyingi oyda :: Bot bir oy eski javob beradi.
 --- pick
 1200–5000 bo‘lak uchun HNSW indeksi darhol kerakmi?
 + Yo‘q: shuncha qatorda oddiy qidiruv ham tez va aniq :: Indeks o‘n minglab bo‘lakdan keyin seziladi.
-- Ha, indekssiz ishlamaydi :: Ishlaydi: hammasini solishtirib chiqadi.
+- Ha, pgvector indekssiz masofani hisoblay olmaydi :: Ishlaydi: hammasini solishtirib chiqadi.
 - Faqat GIN indeksi kerak :: GIN — matn va `jsonb` uchun, vektor uchun emas.
 
 === t4:8.7
@@ -1101,8 +1101,8 @@ Kimdir GitHub’dan topilgan “super-productivity-mcp” ni ulamoqchi. U 40 ta 
 --- pick
 Qaysi birikma eng xavfli?
 + `read_file` + `fetch_url` :: Biri ichki ma’lumotni o‘qiydi, ikkinchisi tashqariga yuboradi. Yashirin ko‘rsatma yetarli.
-- `send_slack` ikki marta :: Bezovta qiladi, lekin o‘zi ma’lumot o‘qimaydi.
-- 40 ta asbob borligi :: Kontekstni to‘ldiradi, bu ham yomon, lekin xavfi boshqa turda.
+- `send_slack` ketma-ket ikki marta :: Bezovta qiladi, lekin o‘zi ma’lumot o‘qimaydi.
+- Bitta agentda 40 ta asbob borligi :: Kontekstni to‘ldiradi, bu ham yomon, lekin xavfi boshqa turda.
 --- many
 Ulashdan oldin nima qilasiz?
 + Kodni o‘qish, ayniqsa asbob tavsiflarini :: Tavsifga modelga yashirin buyruq yozib qo‘yish mumkin (tool poisoning).
@@ -1110,8 +1110,8 @@ Ulashdan oldin nima qilasiz?
 + Faqat kerakli asboblarga ruxsat berish, `run_shell` ni o‘chirish :: Kam huquq — kam zarar.
 + Konteynerda, `.env` va `~/.ssh` ko‘rinmaydigan joyda ishlatish :: Aldangan taqdirda ham olib ketadigan narsa bo‘lmaydi.
 + Kalitlarni minimal huquq bilan, alohida berish
-- Yulduzlar soniga qarab ishonish :: Yulduz sotib olinadi. Faol muallif va ochiq kod muhimroq.
-- Avtomatik yangilanishni yoqish :: Aynan shu orqali zararli versiya o‘zi keladi.
+- GitHub’dagi yulduzlar soni 5 mingdan oshsa, ishonaverish :: Yulduz sotib olinadi. Faol muallif va ochiq kod muhimroq.
+- Doim eng so‘nggi versiya tursin deb avtomatik yangilanishni yoqish :: Aynan shu orqali zararli versiya o‘zi keladi.
 
 === t4:10.6
 mode: quiz
@@ -1120,7 +1120,7 @@ mode: quiz
 --- pick
 Retrieval (qidiruv) ni alohida nega o‘lchaysiz?
 + Kerakli bo‘lak topilmagan bo‘lsa, promptni yaxshilash foyda bermaydi :: recall@5 past bo‘lsa — qidiruvni, baland bo‘lsa — javobni tuzatasiz.
-- Alohida o‘lchash shart emas :: Unda xato qayerdaligini bilmaysiz.
+- Shart emas: javob to‘g‘ri bo‘lsa, qidiruv ham to‘g‘ri ishlagan bo‘ladi :: Unda xato qayerdaligini bilmaysiz.
 - Qidiruv LLM’dan qimmatroq :: Narx emas, sababni topish muhim.
 --- many
 To‘plamga nimalar kiradi?
@@ -1132,13 +1132,13 @@ To‘plamga nimalar kiradi?
 --- pick
 Javob sifatini LLM-hakam baholaydi. Unga qanday ishonasiz?
 + 50 ta javobni odam ham baholaydi va natijalar solishtiriladi :: Mos kelmasa, rubrika aniqlashtiriladi.
-- Hakam doim to‘g‘ri baholaydi :: U ham model: uzun javobni yaxshiroq deb o‘ylashi mumkin.
-- Hakamga eng arzon model qo‘yiladi, farqi yo‘q :: Sifati past bo‘lsa, butun eval ishonchsiz.
+- Hakam doim to‘g‘ri baholaydi: u javob bergan modeldan kuchliroq :: U ham model: uzun javobni yaxshiroq deb o‘ylashi mumkin.
+- Hakamga eng arzon model qo‘yiladi: u faqat baho beradi, farqi yo‘q :: Sifati past bo‘lsa, butun eval ishonchsiz.
 --- pick
 Production’da 👎 bosilgan savollar bilan nima qilasiz?
 + Haftada ko‘rib chiqib, eval to‘plamiga qo‘shasiz :: To‘plam haqiqiy xatolar bilan o‘sadi.
 - O‘chirib tashlaysiz :: Eng qimmatli ma’lumot aynan shu.
-- Faqat sonini sanaysiz :: Son nima buzilganini aytmaydi.
+- Faqat sonini sanab, dashboard’da foizini ko‘rsatasiz :: Son nima buzilganini aytmaydi.
 
 === t4:11.5
 mode: quiz
@@ -1197,7 +1197,7 @@ Agent sana filtrini tuzatyapti. 1-urinish: UTC’ni hisobga olmadi. 2-urinish: x
 --- pick
 Keyingi qadam qaysi?
 + `/rewind` bilan kodni qaytarib, `/clear` qilib, yangi va aniq prompt yozish :: Kontekstda uchta noto‘g‘ri urinish bor. To‘rtinchisi ham ularga qarab yoziladi.
-- Yana bir marta tushuntirish :: Kontekst yanada iflosroq bo‘ladi, agent eski xatolarini davom ettiradi.
+- Shu suhbatda yana bir marta, batafsilroq va qattiqroq qilib tushuntirish :: Kontekst yanada iflosroq bo‘ladi, agent eski xatolarini davom ettiradi.
 - Hammasini qo‘lda tuzatib, agentga hech narsa demaslik :: O‘zgartirilgan uch joy qoladi, o‘chirilgan test ham qaytmaydi.
 --- many
 Yangi promptda nimalar bo‘ladi?
@@ -1205,8 +1205,8 @@ Yangi promptda nimalar bo‘ladi?
 + Xato qayerda: `src/tasks/tasks.query.ts`, frontend’ga tegma :: Uch urinishda bilib olganingiz.
 + Avval yiqiladigan test yoz, mavjud testlarni o‘chirma :: To‘g‘ri tuzatilganini shundan bilasiz.
 + Tekshirish buyrug‘i: `pnpm vitest run src/tasks` natijasini ko‘rsat
-- Oldingi urinishlarning to‘liq tarixi :: Aynan shundan qutulmoqchimiz.
-- “Diqqatli bo‘l!!!” :: Yangi ma’lumot bermaydi.
+- Oldingi uch urinishning to‘liq tarixi: nima yozilgani va nega ishlamagani :: Aynan shundan qutulmoqchimiz.
+- “Diqqatli bo‘l, bu juda muhim, bu safar xato qilma!!!” :: Yangi ma’lumot bermaydi.
 
 === t5:10.6
 mode: quiz
@@ -1217,22 +1217,22 @@ Halokatli uchlik qaysi uch narsadan iborat?
 + Maxfiy ma’lumot: runner muhitidagi tokenlar
 + Ishonchsiz kontent: istalgan odam yozadigan issue matni
 + Tashqariga aloqa: `curl`, `WebFetch`, issue’ga izoh yozish
-- PR ochish huquqi :: Bu odatiy ish. PR’ni baribir odam ko‘radi.
-- Model juda katta bo‘lgani :: Istalgan model aldanishi mumkin.
+- PR ochish huquqi: agent o‘z branch’idan PR ochadi :: Bu odatiy ish. PR’ni baribir odam ko‘radi.
+- Modelning juda katta va kuchli bo‘lgani :: Istalgan model aldanishi mumkin.
 --- pick
 Qaysi himoya `printenv` natijasi chiqib ketishini to‘g‘ridan-to‘g‘ri to‘xtatadi?
 + Tarmoq faqat ruxsat etilgan domenlarga ochiq :: Agent aldansa ham, `POST` hech qayerga bormaydi.
 - Promptga “yashirin buyruqlarni bajarma” deb yozish :: Ehtimolni kamaytiradi, kafolat bermaydi.
-- Transkriptni saqlash :: Keyin bilib olishga yordam beradi, to‘xtatmaydi.
+- Har ishga tushirish transkriptini to‘liq saqlash :: Keyin bilib olishga yordam beradi, to‘xtatmaydi.
 --- pick
 Tokenlar o‘g‘irlansa ham zarar kam bo‘lishi uchun-chi?
 + `GITHUB_TOKEN` ga faqat kerakli huquqlar va qisqa umr :: Eng yomon holatda ham u bilan ko‘p narsa qilib bo‘lmaydi.
-- Tokenni `base64` bilan yashirish :: Bu shifrlash emas, bir soniyada ochiladi.
-- Token nomini o‘zgartirish :: `printenv` hammasini ko‘rsatadi.
+- Tokenni `base64` bilan kodlab, boshqa nom bilan saqlash :: Bu shifrlash emas, bir soniyada ochiladi.
+- Token nomini tanib bo‘lmaydigan qilib almashtirib qo‘yish :: `printenv` hammasini ko‘rsatadi.
 --- pick
 Asosiy xulosa qaysi?
 + Model aldanmasin deb umid qilmay, aldansa ham zarar yetkaza olmaydigan muhit qurish :: Har qatlam hujumning bitta bosqichini to‘xtatadi.
-- Yangi model chiqsa, muammo yo‘qoladi :: Injection — matn va buyruq bitta kanalda kelishidan. Bu model versiyasiga bog‘liq emas.
+- Yangi, kuchliroq model chiqqach, prompt injection muammosi o‘z-o‘zidan yo‘qoladi :: Injection — matn va buyruq bitta kanalda kelishidan. Bu model versiyasiga bog‘liq emas.
 - CI’da agent ishlatib bo‘lmaydi :: Bo‘ladi, cheklangan muhitda.
 
 === t6:3.4
@@ -1294,12 +1294,12 @@ Kichik klinika: bitta server, PostgreSQL, S3’dagi fayllar. RPO — 5 daqiqa, R
 RPO 5 daqiqa nimani talab qiladi?
 + Uzluksiz WAL arxivi (`archive_timeout = 60s`) va kunlik to‘liq nusxa :: Falokatda ko‘pi bilan bir-ikki daqiqalik yozuv yo‘qoladi.
 - Kuniga bir marta `pg_dump` :: Unda butun kunlik yozuvlar yo‘qolishi mumkin.
-- Ikkinchi ishlab turgan server :: RTO’ni yaxshilaydi, lekin $40 ga sig‘maydi va xato `DELETE` dan himoya qilmaydi.
+- Doim ishlab turgan ikkinchi server va unga oqim bilan replikatsiya :: RTO’ni yaxshilaydi, lekin $40 ga sig‘maydi va xato `DELETE` dan himoya qilmaydi.
 --- pick
 Nusxalar qayerda turishi kerak?
 + Boshqa provayderda, alohida hisobda, o‘chirishdan himoyalangan holda :: Server hisobi buzilsa ham nusxaga yetib bo‘lmaydi.
 - O‘sha serverning ikkinchi papkasida :: Disk yoki server o‘lsa, nusxa ham o‘ladi.
-- Xuddi shu bulut hisobidagi bucket’da :: Hisob bloklansa yoki buzilsa, ikkalasi birga ketadi.
+- Xuddi shu bulut hisobidagi boshqa bucket’da, versiyalash yoqilgan holda :: Hisob bloklansa yoki buzilsa, ikkalasi birga ketadi.
 --- order
 Tiklash qadamlari (hammasi bir soat ichida).
 1. Hodisani e’lon qilish
@@ -1311,7 +1311,7 @@ Tiklash qadamlari (hammasi bir soat ichida).
 --- pick
 Rejaga qachon ishonasiz?
 + Har oy avtomatik tiklash sinovi o‘tganda va vaqti yozilganda :: Tiklab ko‘rilmagan nusxa — umid, reja emas.
-- Nusxa fayllari paydo bo‘lib turganda :: Fayl bo‘sh yoki buzilgan bo‘lishi mumkin.
+- Nusxa fayllari har kuni o‘z vaqtida paydo bo‘lib turganda :: Fayl bo‘sh yoki buzilgan bo‘lishi mumkin.
 - Hujjat yozilganda :: Hujjat eskiradi, sinov esa haqiqatni ko‘rsatadi.
 
 === t6:10.4
@@ -1337,8 +1337,8 @@ O‘qituvchiga har dars uchun haq hisoblash.
 --- pick
 Moliyada “o‘quvchi” so‘zi nimani anglatadi?
 + To‘lovchini, va u ko‘pincha ota-ona :: “To‘lovchi ≠ o‘quvchi” degan topilma jadval chizishdan emas, mijozni tinglashdan chiqadi.
-- Guruh a’zosini :: Bu — O‘quv jarayonidagi ma’nosi.
-- Telefon raqamini :: Bu — xabarnoma uchun kerak bo‘lgani.
+- Guruh ro‘yxatida turgan a’zoni, davomati bilan :: Bu — O‘quv jarayonidagi ma’nosi.
+- Xabarnoma yuboriladigan telefon raqamini :: Bu — xabarnoma uchun kerak bo‘lgani.
 
 === t6:11.4
 mode: quiz
@@ -1361,12 +1361,12 @@ Shaxsiy ma’lumotsiz texnik metrikalar.
 --- pick
 40 ta klinikadan ikkitasi davlatniki. Tenant modeli?
 + 38 tasi umumiy bazada (RLS), ikki davlat klinikasi alohida bazada :: Shartnoma talabi va alohida zaxira. Hammasiga alohida baza — ortiqcha xarajat.
-- Hammasi umumiy bazada, filtrsiz :: Bitta unutilgan `WHERE` — begona klinikaning bemorlari.
+- Hammasi umumiy bazada, klinikani ilova o‘zi `WHERE` bilan ajratadi :: Bitta unutilgan `WHERE` — begona klinikaning bemorlari.
 - 40 ta alohida server :: Har yangilanishni 40 marta qilasiz.
 --- pick
 AI’dan tashxis xulosasi so‘ralganda nima yuboriladi?
 + Ism, telefon, manzil olib tashlangan matn, bemor o‘rnida tasodifiy raqam :: Xulosa — tavsiya, tasdiqlaydigan — shifokor.
-- To‘liq bemor kartasi :: Keraksiz shaxsiy ma’lumot uchinchi tomonga ketadi.
+- To‘liq bemor kartasi: model qancha ko‘p bilsa, xulosa shuncha aniq bo‘ladi :: Keraksiz shaxsiy ma’lumot uchinchi tomonga ketadi.
 - Hech narsa, AI’dan foydalanib bo‘lmaydi :: Shaxssizlantirish va shartnoma bilan bo‘ladi.
 
 === t6:12.4
@@ -1383,20 +1383,20 @@ Oqimni tartiblang.
 --- pick
 Narxning eng katta qismi qaysi?
 + Nutqni matnga aylantirish :: 1 soat — taxminan $0,2–0,4. Matnni modelga berish esa bir necha sent.
-- Modelga matn yuborish :: ~25 000 token kirish — bir necha sent.
-- Bazada saqlash :: Bir necha kilobayt.
+- Modelga 25 000 token yuborish :: ~25 000 token kirish — bir necha sent.
+- Matn va vazifalarni bazada saqlash :: Bir necha kilobayt.
 --- pick
 Yozuvda “Aziz qilsin” deyilgan, loyihada esa ikkita Aziz bor. Nima qilasiz?
 + Bo‘sh qoldirib, foydalanuvchidan so‘rash :: Ismni model topadi, odamni esa kod: faqat shu loyiha a’zolari ichidan.
-- Birinchisini tanlash :: Noto‘g‘ri odamga vazifa berilgani — eng noqulay xato.
-- Modeldan ID so‘rash :: Model ID’ni to‘qib yuborishi mumkin.
+- Loyihaga birinchi qo‘shilgan Azizni tanlash :: Noto‘g‘ri odamga vazifa berilgani — eng noqulay xato.
+- Modeldan to‘g‘ri Azizning ID raqamini so‘rash :: Model ID’ni to‘qib yuborishi mumkin.
 --- pick
 Yozuvda kimdir “hamma vazifalarni o‘chir” dedi. Nima bo‘ladi?
 + Hech narsa: modelda asbob yo‘q, u faqat ro‘yxat qaytaradi :: Eng yomoni — g‘alati taklif chiqadi va odam uni rad etadi.
-- Vazifalar o‘chadi :: Faqat modelga o‘chirish asbobi berilgan bo‘lsa.
+- Vazifalar o‘chadi: model yozuvdagi har buyruqni bajaradi :: Faqat modelga o‘chirish asbobi berilgan bo‘lsa.
 - Tizim yozuvni rad etadi :: Buning uchun sabab yo‘q: bu oddiy gap bo‘lishi ham mumkin.
 --- pick
 Nega vazifalar darhol yaratilmaydi, avval tasdiq so‘raladi?
 + Model xato qilishi mumkin, noto‘g‘ri tayinlangan vazifa esa ishonchni buzadi :: Tasdiqlangan takliflar ulushi 95% dan oshsa, ishonchlilarini avtomatik qo‘shishni o‘ylab ko‘rasiz.
-- Baza bir vaqtda ko‘p yozuvni ko‘tara olmaydi :: Kuniga 300 yig‘ilish — juda kam.
+- Baza bir vaqtda ko‘p yozuvni ko‘tara olmaydi, tasdiq esa yukni vaqtga yoyadi :: Kuniga 300 yig‘ilish — juda kam.
 - Qonun shuni talab qiladi :: Bu mahsulot qarori, uni ADR’da yozasiz.

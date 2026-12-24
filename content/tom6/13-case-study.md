@@ -76,6 +76,9 @@ Har case’ning sarlavhasida o‘sha qiyin joy yozilgan. Uni topish — dizayner
 <!--dg:case_chat-->
 :::
 
+::: sim chat-seq | Avval “Faqat WebSocket”ni oxirigacha ko‘ring: telefon nechta xabarni yo‘qotdi? Keyin “seq + clientId” xuddi shu uzilishlardan qanday o‘tishini kuzating.
+:::
+
 **Qiyin joyi — tartib va yetkazish.**
 
 - Har chatda o‘suvchi **`seq`** — tartibni soat emas, server beradi. Kalit: `(chat_id, seq)`.
@@ -120,6 +123,9 @@ RETURNING id;     -- qator qaytmadi → “kimdir sizdan oldin tanladi”
 ```
 
 Bitta atomar `UPDATE`: qulf, Redis yoki taqsimlangan tranzaksiya kerak emas. “Muddati o‘tgan” sharti so‘rovning o‘zida — tozalovchi vazifa kechiksa ham to‘g‘ri ishlaydi.
+
+::: sim chipta | To‘rt usulni ketma-ket bosing va pastdagi to‘rt sonni solishtiring. Keyin “Muddatli band”da muddatni 3 va 20 daqiqa qilib ko‘ring.
+:::
 
 **To‘lov** — tashqi va sekin. Webhook 11-daqiqada kelsa-chi? O‘rin hali bo‘sh bo‘lsa — sotiladi, band bo‘lsa — pul avtomatik qaytadi. Bu holat **albatta** bo‘ladi, dizaynda yozilgan bo‘lsin.
 

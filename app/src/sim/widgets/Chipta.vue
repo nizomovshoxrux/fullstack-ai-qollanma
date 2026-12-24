@@ -1,0 +1,71 @@
+<script setup>
+// Chipta sotish: bitta zal, bir xil xaridorlar — to‘rt usul. Hisob: ../chipta.js
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Icon from '../../components/Icon.vue'
+import { fmt, reduced } from '../player.js'
+import { simulate, hall, SEATS, COLS, END } from '../chipta.js'
+const emit = defineEmits(['finish'])
+const M = {
+  naive: ['Tekshir, keyin yoz', 'SELECT → to‘lov → UPDATE', "SELECT status FROM seats WHERE id = $1;      -- 'free'\n-- … karta kiritiladi, bir necha daqiqa o‘tadi …\nUPDATE seats SET status = 'sold' WHERE id = $1;"],
+  late: ['To‘lovda tekshirish', 'atomar, lekin kech', "-- pul yechilgandan keyin:\nUPDATE seats SET status = 'sold'\nWHERE id = $1 AND status = 'free';           -- 0 qator → pulni qaytaramiz"],
+  hold: ['Muddatsiz band', 'tanlashda held', "-- o‘rin tanlanganda:\nUPDATE seats SET status = 'held', held_by = $2\nWHERE id = $1 AND status = 'free';           -- 0 qator → “boshqa joy tanlang”"],
+  ttl: ['Muddatli band', 'held + held_until', "UPDATE seats SET status = 'held', held_by = $2, held_until = now() + $3\nWHERE id = $1 AND (status = 'free'\n   OR (status = 'held' AND held_until < now()));"],
+}
+const mode = ref('naive'), n = ref(240), ttl = ref(10), t = ref(0), run = ref(false), pickd = ref(null), seen = ref(new Set())
+const ev = computed(() => simulate(mode.value, n.value, ttl.value * 60))
+const now = computed(() => hall(ev.value, t.value, mode.value, ttl.value * 60))
+const end = computed(() => hall(ev.value, END, mode.value, ttl.value * 60).m)
+const clock = s => `10:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const place = i => `${Math.floor(i / COLS) + 1}-qator, ${i % COLS + 1}-o‘rin`
+const cls = x => (x.n > 1 ? 'dup' : x.s === 'sold' ? 'sold' : x.s === 'held' ? (x.gone && mode.value === 'hold' ? 'dead' : 'held') : x.busy ? 'busy' : '')
+const txt = x => (x.n > 1 ? '×' + x.n : x.s === 'sold' ? '✓' : x.s === 'held' ? '' : x.busy > 1 ? x.busy : '')
+const word = x => (x.n > 1 ? `${x.n} marta sotilgan` : x.s === 'sold' ? 'sotilgan' : x.s === 'held' ? (x.gone && mode.value === 'hold' ? 'band, egasi ketgan' : 'band') : x.busy ? `bo‘sh ko‘rinyapti, ${x.busy} kishi to‘layapti` : 'bo‘sh')
+// eng ko‘p voqea bo‘lgan o‘rin — tarixi o‘zi ochiladi
+const hot = computed(() => { const c = {}; for (const e of ev.value) if (e.seat >= 0) c[e.seat] = (c[e.seat] || 0) + ({ dup: 6, refund: 6, expire: 5, quit: mode.value === 'hold' ? 9 : 2, sold: 3 }[e.k] || .02); return +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] })
+const cur = computed(() => pickd.value ?? hot.value)
+const SAY = { pick: ['tanladi: sxemada bo‘sh ko‘rinadi', ''], hold: ['tanladi — o‘rin **unga band qilindi**', 'old'], sold: ['to‘ladi — **sotildi**', 'ok'], dup: ['ham to‘ladi — **yana sotildi!**', 'no'], refund: ['to‘ladi, lekin o‘rin endi boshqaniki — **pul qaytadi**', 'no'], expire: ['ulgurmadi: muddat tugadi, o‘rin bo‘shadi', ''], quit: ['sahifani yopib ketdi', ''] }
+const story = computed(() => {
+  const L = []
+  for (const e of ev.value) {
+    if (e.t > t.value) break
+    if (e.seat !== cur.value) continue
+    const p = L[L.length - 1]
+    if (e.k === 'taken') { if (p && p.k === 'taken') { p.c++; p.t = e.t } else L.push({ k: 'taken', c: 1, t: e.t }) } else L.push({ ...e })
+  }
+  return L.map((e, i) => ({ key: i + e.k, t: clock(e.t), c: e.k === 'taken' ? '' : SAY[e.k][1], x: e.k === 'taken' ? `${e.c} kishiga “band” deyildi — boshqa joy qidiradi` : `**${e.who}-xaridor** ${SAY[e.k][0]}` })).reverse()
+})
+let raf = 0, last = 0
+const stop = () => { run.value = false; cancelAnimationFrame(raf) }
+const ended = () => { stop(); seen.value.add(mode.value); emit('finish') }
+function loop(ts) { if (!run.value) return; const v = t.value < 420 ? 48 : 130; t.value = Math.min(END, t.value + Math.min(.05, (ts - last) / 1000) * v); last = ts; if (t.value >= END) return ended(); raf = requestAnimationFrame(loop) }
+function play() { if (run.value) return stop(); if (t.value >= END) t.value = 0; if (reduced()) { t.value = END; return ended() } run.value = true; last = performance.now(); raf = requestAnimationFrame(loop) }
+watch(mode, () => { stop(); pickd.value = null; t.value = 0; play() })
+watch([n, ttl], () => { stop(); pickd.value = null; t.value = END; emit('finish') })
+onBeforeUnmount(stop)
+const say = computed(() => ({
+  naive: `Tekshirish bilan yozish orasida bir necha daqiqa bor: shu vaqt ichida hamma o‘sha o‘rinni **bo‘sh** ko‘radi. Natija — ${end.value.sold} o‘ringa **${end.value.dup} ta ortiqcha** chipta. \`UPDATE\` dagi shart yo‘qligi shu xatoni ko‘rinmas qiladi.`,
+  late: `Endi bitta o‘rin ikki kishiga sotilmaydi: shart so‘rovning o‘zida. Lekin **${end.value.refund} kishi** pul to‘lab, joysiz qoldi. Tekshiruv to‘g‘ri, faqat juda kech.`,
+  hold: `Tanlagan zahoti band: talash bir lahzada tugaydi, ortiqcha to‘lov yo‘q. Lekin **${end.value.dead} ta o‘rin** egasi sahifani yopib ketgan — ular konsertgacha bo‘sh turadi.`,
+  ttl: ttl.value < 7 ? `Muddat juda qisqa: **${end.value.refund} kishining** to‘lovi kechikib keldi va puli qaytarildi. Karta kiritish va bank tasdig‘i esa 1–6 daqiqa oladi.` : ttl.value > 13 ? `Kech kelgan to‘lov deyarli yo‘q (${end.value.refund} ta), lekin tashlab ketilgan o‘rin ${ttl.value} daqiqa bekor turadi: navbatdagilar kutadi. 30 daqiqada ${end.value.sold} ta o‘rin sotildi.` : `Tashlab ketilgan o‘rin o‘zi bo‘shaydi: **${end.value.sold} / ${SEATS}** sotildi. ${end.value.refund ? `${end.value.refund} kishining to‘lovi muddatdan keyin keldi — puli qaytadi. Bu holat **albatta** bo‘ladi, uni oldindan yozib qo‘ying.` : 'Kech kelgan to‘lov ham bo‘lmadi.'}`,
+}[mode.value]))
+</script>
+<template>
+  <WidgetFrame title="Bitta o‘rin, minglab xaridor" intro="Soat 10:00, savdo ochildi. Hamma yaxshi joylarga talashadi: sxemaga qaraydi, tanlaydi va bir necha daqiqa to‘laydi. Shu orada o‘rin kimniki? To‘rt usulni ketma-ket sinang — **xaridorlar har safar bir xil**." note="Modelda 16 % xaridor tashlab ketadi, 10 % ining to‘lovi 10 daqiqadan oshadi. Haqiqiy savdoda bazadan oldin yana **kutish xonasi** turadi: 300 000 kishi tizimga birdan kirmaydi.">
+    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : t >= END ? 'Qayta' : 'Boshlash' }}</button></template>
+    <div class="jn-tabs"><button v-for="(v, k) in M" :key="k" type="button" :class="{ on: mode === k }" @click="mode = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
+    <pre class="c4-code cz-q"><code>{{ M[mode][2] }}</code></pre>
+    <div class="wd-c"><div class="nv-s"><span>Xaridorlar</span><span class="ar-sg"><button v-for="x in [120, 240, 480]" :key="x" type="button" :class="{ on: n === x }" @click="n = x">{{ x }}</button></span></div><label v-if="mode === 'ttl'"><span>Band muddati: <b>{{ ttl }} daqiqa</b></span><input v-model.number="ttl" type="range" min="2" max="20" /></label></div>
+    <div class="cz">
+      <div class="cz-l">
+        <div class="cz-s">Sahna</div>
+        <div class="cz-g" role="group" aria-label="Zal sxemasi"><button v-for="(x, i) in now.seats" :key="i" type="button" :class="[cls(x), { me: i === cur }]" :aria-label="`${place(i)}: ${word(x)}`" :aria-pressed="i === cur" @click="pickd = i">{{ txt(x) }}</button></div>
+        <input v-model.number="t" type="range" min="0" :max="END" step="5" aria-label="Vaqt" @input="stop" />
+        <p class="cz-k"><b>{{ clock(t) }}</b><span><i></i>bo‘sh</span><span v-if="mode === 'naive' || mode === 'late'"><i class="busy"></i>bo‘sh ko‘rinadi, lekin to‘lanyapti (son — necha kishi)</span><span v-if="mode === 'hold' || mode === 'ttl'"><i class="held"></i>band</span><span v-if="mode === 'hold'"><i class="dead"></i>egasi ketgan</span><span><i class="sold"></i>sotilgan</span><span v-if="mode === 'naive'"><i class="dup"></i>ko‘p marta sotilgan</span></p>
+      </div>
+      <div class="cz-r"><b class="cz-h">{{ place(cur) }}</b><ul class="kv-g" aria-live="off"><li v-for="s in story.slice(0, 6)" :key="s.key" :class="s.c"><small>{{ s.t }}</small> <span v-html="fmt(s.x)"></span></li><li v-if="!story.length" class="wd-hint">Hali hech kim tanlamadi. “Boshlash”ni bosing yoki boshqa o‘rinni tanlang.</li></ul></div>
+    </div>
+    <dl class="cd-f"><div><dt>Sotilgan o‘rin</dt><dd>{{ now.m.sold }} / {{ SEATS }}</dd></div><div><dt>Ortiqcha chipta</dt><dd :class="{ bad: now.m.dup }">{{ now.m.dup }}</dd></div><div><dt>To‘lab, joysiz qolgan</dt><dd :class="{ bad: now.m.refund > 20 }">{{ now.m.refund }}</dd></div><div><dt>Bekor band turgan</dt><dd :class="{ bad: mode === 'hold' && now.m.dead }">{{ now.m.dead }}</dd></div></dl>
+    <p class="wd-say" v-html="fmt(say)"></p>
+  </WidgetFrame>
+</template>

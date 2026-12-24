@@ -100,6 +100,20 @@ for (const f of walk(path.join(root, 'src')).filter(f => f.endsWith('.vue'))) {
     for (const n of names) if (!icons.has(n)) errs.push(`${path.relative(root, f)}: ikona “${n}” yo‘q`)
   }
 }
+// chipta zali: har usul o‘z xatosini ko‘rsatsin, atomar usullarda bitta o‘rin ikki marta sotilmasin
+{
+  const { simulate, hall, SEATS, END } = await import(pathToFileURL(path.join(root, 'src/sim/chipta.js')))
+  for (const n of [120, 240, 480]) {
+    const r = (m, h = 600) => { const ev = simulate(m, n, h), x = hall(ev, END, m, h).m, twice = ev.filter(e => e.k === 'sold').length !== new Set(ev.filter(e => e.k === 'sold').map(e => e.seat)).size; return { ...x, twice } }
+    const a = r('naive'), b = r('late'), c = r('hold'), d = r('ttl'), short = r('ttl', 180), e = m => errs.push(`chipta/${n}: ${m}`)
+    if (!(a.dup > 20)) e('“tekshir, keyin yoz” ortiqcha chipta bermadi')
+    if (b.dup || c.dup || d.dup || b.twice || c.twice || d.twice) e('atomar usulda o‘rin ikki marta sotildi')
+    if (b.refund !== a.dup) e('to‘lovda tekshirish: qaytarilgan pul ortiqcha chiptalar soniga teng emas')
+    if (!(c.dead > 5) || c.sold + c.dead > SEATS) e('muddatsiz band: egasiz o‘rinlar soni noto‘g‘ri')
+    if (!(d.sold > c.sold && d.dead <= 2)) e('muddatli band o‘rinlarni qaytarmadi')
+    if (!(short.refund > d.refund)) e('qisqa muddat ko‘proq kechikkan to‘lov bermadi')
+  }
+}
 // savol-mashqlar: to‘g‘ri javob o‘tsin, boshlang‘ich holat o‘tmasin, xato variantlar izohli bo‘lsin
 const { grade, correct, optOrder, emptyAnswer } = await import(pathToFileURL(path.join(root, 'src/runner/quiz.js')))
 const SPECS = (await import('./specs-read.mjs')).readSpecs()
@@ -132,8 +146,20 @@ for (const sp of Object.values(SPECS).filter(s => s.mode === 'quiz')) {
     } catch (x) { e(x.message) }
   })
 }
+// uzunlik ishora bo‘lmasin: “eng uzuni to‘g‘ri” (yoki eng qisqasi) deb topib bo‘ladigan savollar ko‘payib ketmasin
+const own = Object.values(SPECS).filter(s => s.mode === 'quiz').flatMap(s => s.qs.map((q, i) => ({ id: `${s.id} #${i + 1}`, q }))).filter(x => x.q.k === 'pick' && !x.q.fix)
+const rank = { uzun: 0, qisqa: 0 }, place = [0, 0, 0]
+for (const { id, q } of own) {
+  const right = q.o.find(o => o.ok).t.length, wrong = q.o.filter(o => !o.ok).map(o => o.t.length)
+  if (right > Math.max(...wrong)) rank.uzun++
+  if (right < Math.min(...wrong)) rank.qisqa++
+  if (right > 40 && right > 1.6 * Math.max(...wrong)) errs.push(`${id}: to‘g‘ri variant uzunligidan bilinib turadi (${right} va ${Math.max(...wrong)})`)
+}
+for (const s of Object.values(SPECS).filter(x => x.mode === 'quiz')) s.qs.forEach((q, i) => { if (q.k === 'pick' && !q.fix && q.o.length === 3) place[optOrder(q, s.id + '#' + i).findIndex(j => q.o[j].ok)]++ })
+for (const [k, n] of Object.entries(rank)) if (n > own.length / 2) errs.push(`to‘g‘ri javob ${n}/${own.length} savolda eng ${k} variant: uzunligiga qarab topsa bo‘ladi`)
+if (Math.max(...place) > own.length / 2) errs.push(`to‘g‘ri javob ko‘pincha bir xil o‘rinda: ${place.join('/')}`)
 // ilovadagi har bir mashqning tekshiruvi bormi
 const noCheck = readdirSync(path.join(root, 'public')).filter(f => /^content.*\.json$/.test(f)).flatMap(f => { const x = JSON.parse(readFileSync(path.join(root, 'public', f), 'utf8')).exercises; return (Array.isArray(x) ? x : Object.values(x)).map(y => y.id) }).filter(id => !SPECS[id])
 if (process.env.STRICT !== '0' && noCheck.length) errs.push(`tekshiruvsiz mashqlar (${noCheck.length}): ${noCheck.join(' ')}`)
 if (errs.length) { console.error(errs.join('\n')); process.exit(1) }
-console.log(`${entries.length} simulyatsiya · ${steps} qadam · ${msgs} xabar · ${tasks} terminal topshirig‘i · ${MISSIONS.length} arxitektura topshirig‘i · ${quizzes} savol-mashq (${asks} savol) — hammasi joyida`)
+console.log(`${entries.length} simulyatsiya · ${steps} qadam · ${msgs} xabar · ${tasks} terminal topshirig‘i · ${MISSIONS.length} arxitektura topshirig‘i · ${quizzes} savol-mashq (${asks} savol) — hammasi joyida\nvariantlar: to‘g‘risi eng uzun ${rank.uzun}, eng qisqa ${rank.qisqa} / ${own.length} savolda; o‘rni ${place.join('/')}`)

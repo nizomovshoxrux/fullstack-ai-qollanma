@@ -262,8 +262,8 @@ Eng oxirida baza pool’ini yopish.
 --- pick
 SIGTERM keldi, lekin hook’lar ishlamadi. Nega?
 + `main.ts` da `app.enableShutdownHooks()` chaqirilmagan :: Busiz Nest signallarni tinglamaydi.
-- Hook’lar faqat controller’larda ishlaydi :: Provider, controller va modulning o‘zida ham ishlaydi.
-- SIGTERM faqat Windows’da bor :: Aksincha: Docker va Kubernetes konteynerni aynan SIGTERM bilan to‘xtatadi.
+- Hook’lar faqat controller’larda ishlaydi, servis va modullarda emas :: Provider, controller va modulning o‘zida ham ishlaydi.
+- SIGTERM faqat Windows’da ishlaydi, konteynerda esa e’tiborsiz qoldiriladi :: Aksincha: Docker va Kubernetes konteynerni aynan SIGTERM bilan to‘xtatadi.
 
 === t2:5.9
 mode: code
@@ -759,23 +759,23 @@ mode: quiz
 --- pick
 `{ "title": " Hisobot " }`
 + O‘tadi: `{ title: 'Hisobot', priority: 2 }` :: `trim` va `default` natijada qo‘llanadi. Handler tozalangan qiymatni oladi.
-- `400`: `priority` yo‘q :: `default(2)` bor: berilmasa, 2 bo‘ladi.
-- O‘tadi: `{ title: ' Hisobot ' }` :: Pipe asl tanani emas, sxema natijasini uzatadi.
+- `400`: `priority` majburiy, so‘rovda esa u yo‘q :: `default(2)` bor: berilmasa, 2 bo‘ladi.
+- O‘tadi, yuborilgani o‘zgarmaydi: `{ title: ' Hisobot ' }` :: Pipe asl tanani emas, sxema natijasini uzatadi.
 --- pick
 `{ "title": "A", "priority": "3" }`
 + O‘tadi, `priority` — son `3` :: `z.coerce.number()` satrni songa aylantiradi.
-- `400`: satr kutilmagan :: `z.number()` bo‘lganida shunday bo‘lardi, bu yerda `coerce` bor.
+- `400`: `priority` satr bo‘lgani uchun :: `z.number()` bo‘lganida shunday bo‘lardi, bu yerda `coerce` bor.
 - O‘tadi, `priority` — satr `"3"` :: Aylantirilgan qiymat uzatiladi.
 --- pick
 `{ "title": "A", "role": "admin" }`
 + `400`: `Unrecognized key: "role"` :: `strictObject` noma’lum maydonni rad etadi: mass assignment’dan himoya.
-- O‘tadi, `role` jim tashlanadi :: Oddiy `z.object` shunday qiladi, `strictObject` esa yo‘q.
-- O‘tadi, `role` bilan birga :: Bu — eng xavflisi, faqat `z.looseObject` da bo‘ladi.
+- O‘tadi: noma’lum `role` maydoni jim olib tashlanadi :: Oddiy `z.object` shunday qiladi, `strictObject` esa yo‘q.
+- O‘tadi, `role` ham bazaga yozib qo‘yiladi :: Bu — eng xavflisi, faqat `z.looseObject` da bo‘ladi.
 --- pick
 `{ "title": "", "priority": 7 }`
 + `400`, ikkala xato ham birga :: Zod hamma muammoni yig‘ib qaytaradi, mijoz ikkalasini bir martada tuzatadi.
-- `400`, faqat birinchi xato :: Zod birinchi xatoda to‘xtamaydi.
-- `422` :: Kodni pipe belgilaydi. Standart holatda u `BadRequestException`, ya’ni `400`.
+- `400`, faqat birinchi xato: `title` :: Zod birinchi xatoda to‘xtamaydi.
+- `422` va ikkala maydon uchun alohida xabar :: Kodni pipe belgilaydi. Standart holatda u `BadRequestException`, ya’ni `400`.
 
 === t2:7.11
 mode: code
@@ -1143,12 +1143,12 @@ readFile(import.meta.filename, () => {
 --- pick
 Xuddi shu ikki qator asosiy modulda, I/O’siz bo‘lsa-chi?
 + Tartib kafolatlanmagan :: Aylana boshlanguncha 1 ms o‘tib ulgursa — `timeout`, ulgurmasa — `immediate` birinchi.
-- Doim `timeout` :: `0` aslida kamida 1 ms. Aylana undan tezroq boshlanishi mumkin.
-- Doim `immediate` :: Kompyuter band bo‘lsa, 1 ms o‘tib ketadi va timer tayyor bo‘ladi.
+- Doim avval `timeout`, keyin `immediate` :: `0` aslida kamida 1 ms. Aylana undan tezroq boshlanishi mumkin.
+- Doim avval `immediate`, keyin `timeout` :: Kompyuter band bo‘lsa, 1 ms o‘tib ketadi va timer tayyor bo‘ladi.
 --- pick
 `process.nextTick` shu callback ichida qayerda turardi?
 + Ikkalasidan ham oldin :: U fazalar orasida emas, joriy callback tugashi bilan ishlaydi.
-- Ikkalasidan keyin :: Aksincha: u eng ustuvor navbat.
+- Ikkalasidan keyin, eng oxirida :: Aksincha: u eng ustuvor navbat.
 - `setImmediate` bilan bir vaqtda :: `nextTick` — alohida navbat, check fazasiga aloqasi yo‘q.
 
 === t2:1.3
@@ -1158,16 +1158,16 @@ mode: quiz
 --- pick
 Nega?
 + JS bitta oqimda ishlaydi: sikl tugamaguncha event loop boshqa callback’ni olmaydi :: So‘rov kelgan, lekin uni o‘qiydigan hech kim yo‘q.
-- Baza band :: Sikl — hisob-kitob, u protsessorni band qiladi, bazani emas.
-- Node bir vaqtda faqat bitta ulanishni qabul qiladi :: Minglab ulanishni ushlay oladi. Faqat ularning JS qismi navbat bilan ishlaydi.
+- Baza band: hisobot so‘rovi tufayli hamma so‘rov bitta ulanish bo‘shashini kutib turibdi :: Sikl — hisob-kitob, u protsessorni band qiladi, bazani emas.
+- Node bir vaqtda faqat bitta TCP ulanishni qabul qiladi, qolganlari navbatda turadi :: Minglab ulanishni ushlay oladi. Faqat ularning JS qismi navbat bilan ishlaydi.
 --- many
 Qaysi yechimlar haqiqatan yordam beradi?
 + Hisobotni navbatga chiqarib, `202 Accepted` qaytarish :: Ish boshqa jarayonda bajariladi, natija keyin olinadi.
 + `worker_threads` da hisoblash :: Alohida oqim: asosiy event loop bo‘sh qoladi.
 + Ishni bo‘laklab, orasida `setImmediate` bilan navbatni bo‘shatish :: Har bo‘lak orasida boshqa so‘rovlar o‘tib oladi.
 + Yig‘indini bazada hisoblash (`GROUP BY`) :: 50 000 qator JS’ga umuman kelmaydi.
-- Funksiyani `async` qilish :: Ichida `await` bo‘lmasa, sikl baribir uzluksiz ishlaydi.
-- `Promise.all` ishlatish :: U ham shu oqimda: hisob-kitob parallel bo‘lib qolmaydi.
+- Hisoblash funksiyasini `async` qilib, uni `await` bilan chaqirish :: Ichida `await` bo‘lmasa, sikl baribir uzluksiz ishlaydi.
+- Yig‘indilarni `Promise.all` bilan parallel hisoblash :: U ham shu oqimda: hisob-kitob parallel bo‘lib qolmaydi.
 
 === t2:1.4
 mode: quiz
@@ -1252,8 +1252,8 @@ CommonJS fayl ESM’ga o‘tadi. Har qatorning yangi ko‘rinishini yozing.
 --- pick
 Node bu `.js` faylni ESM deb bilishi uchun nima qilinadi?
 + `package.json` ga `"type": "module"` qo‘yiladi :: Yoki faylning o‘zi `.mjs` deb nomlanadi.
-- Hech narsa: Node doim ESM kutadi :: `type` bo‘lmasa, `.js` avval CommonJS deb qaraladi.
-- `node --esm` bilan ishga tushiriladi :: Bunday flag yo‘q.
+- Hech narsa: yangi Node har `.js` faylni ESM deb o‘qiydi :: `type` bo‘lmasa, `.js` avval CommonJS deb qaraladi.
+- `node --esm app.js` deb, alohida bayroq bilan ishga tushiriladi :: Bunday flag yo‘q.
 
 === t2:1.9
 mode: quiz
@@ -1269,13 +1269,13 @@ To‘xtash qadamlarini tartiblang.
 --- pick
 Avval baza pool’i yopilsa nima bo‘ladi?
 + Hali tugamagan so‘rovlar va vazifalar xato bilan yiqiladi :: Shuning uchun resurslar ishlatilish tartibiga teskari yopiladi.
-- Hech narsa: Postgres o‘zi kutadi :: Ulanish uzilgach, ilova bazaga yoza olmaydi.
+- Hech narsa: Postgres qolgan so‘rovlar tugashini o‘zi kutib turadi :: Ulanish uzilgach, ilova bazaga yoza olmaydi.
 - Pod darhol o‘ladi :: Pod ishlab turadi, lekin javoblar 500 bo‘ladi.
 --- pick
 Hammasiga umumiy cheklov nega 30 emas, masalan, 25 soniya?
 + 30 da `SIGKILL` keladi: undan oldin o‘zingiz tartibli chiqishingiz kerak :: Osilib qolgan so‘rov bo‘lsa ham loglar yozilib ulguradi.
 - 25 soniya — Node’ning standart qiymati :: Node’da bunday standart yo‘q, uni siz yozasiz.
-- Kubernetes 25 dan katta sonni qabul qilmaydi :: `terminationGracePeriodSeconds` ni o‘zgartirsa bo‘ladi.
+- Kubernetes `terminationGracePeriodSeconds` uchun 25 dan katta sonni qabul qilmaydi :: `terminationGracePeriodSeconds` ni o‘zgartirsa bo‘ladi.
 
 === t2:1.11
 mode: quiz
@@ -1284,12 +1284,12 @@ Login parolni `crypto.scrypt` bilan tekshiradi (~80 ms). 100 ta parallel login�
 --- pick
 2 soniya qayerdan chiqdi?
 + Pool’da 4 ta oqim bor: 100 / 4 × 80 ms = 2 s :: Qolgan 96 tasi navbatda turadi. CPU band emas, chunki bir vaqtda faqat 4 ta hisob ketyapti.
-- Event loop bloklangan :: `scrypt` ning asinxron shakli asosiy oqimni band qilmaydi.
+- Event loop 2 soniya davomida xesh hisobi bilan bloklangan :: `scrypt` ning asinxron shakli asosiy oqimni band qilmaydi.
 - Baza sekin :: 80 ms — hisoblash vaqti, bazaga aloqasi yo‘q.
 --- pick
 Login paytida fayl yuklash ham sekinlashdi. Nega?
 + Fayl amallari va `dns.lookup` ham shu 4 ta oqimdan foydalanadi :: Hammasi bitta navbatda.
-- Disk bandligi oshgan :: `scrypt` diskka tegmaydi.
+- Login so‘rovlari diskni band qilib, fayl yozishga joy qoldirmagan :: `scrypt` diskka tegmaydi.
 - Nginx navbat qilib qo‘ygan :: Navbat Node ichida.
 --- many
 Nima yordam beradi?
@@ -1308,7 +1308,7 @@ Qaysi muammolar bor?
 + Butun fayl xotiraga tushadi: bir nechta odamda jarayon yiqiladi :: 5 kishi — 10 GB RAM.
 + Mijoz sekin bo‘lsa ham hamma ma’lumot xotirada kutib turadi (backpressure yo‘q) :: Oqim bo‘lsa, o‘qish mijoz tezligiga moslashadi.
 + Mijoz ulanishni uzsa ham ish davom etadi :: Bekor qilish signali yo‘q.
-- `readFile` event loop’ni bloklaydi :: `readFile` asinxron: thread pool’da o‘qiydi. Muammo — xotira.
+- `readFile` fayl o‘qib bo‘linguncha event loop’ni to‘liq bloklaydi :: `readFile` asinxron: thread pool’da o‘qiydi. Muammo — xotira.
 --- fill
 Uni bitta qatorda oqim bilan yozing: faylni `res` ga ulang, mijoz ketsa to‘xtasin. :: await pipeline(…, res, { signal: req.signal })
 = await pipeline(createReadStream(path), res, { signal: req.signal })
@@ -1384,8 +1384,8 @@ Servis AWS ALB orqasida (idle timeout — 60 s). Ba’zan mijozlar `502 Bad Gate
 --- pick
 Ehtimoliy sabab?
 + Node bo‘sh ulanishni ALB’dan oldin yopadi, ALB esa shu paytda unga so‘rov yuboradi :: `keepAliveTimeout` standart 5 s, ALB’niki 60 s. So‘rov yopilgan ulanishga tushadi, ilova uni ko‘rmaydi ham.
-- Baza sekin javob beryapti :: Unda logda uzoq so‘rov va `504` bo‘lardi.
-- Ilova xato bilan yiqilyapti :: Unda servis logida iz qolardi.
+- Baza sekin javob beryapti, ALB esa 60 soniyadan keyin kutishni to‘xtatyapti :: Unda logda uzoq so‘rov va `504` bo‘lardi.
+- Ilova tutilmagan xato bilan yiqilib, konteyner qaytadan ishga tushyapti :: Unda servis logida iz qolardi.
 --- fill
 ALB’dan uzoqroq kutadigan qiymatni yozing. :: server.keepAliveTimeout = …
 = server.keepAliveTimeout = 65_000
@@ -1508,7 +1508,7 @@ REST qoidalari bo‘yicha qayta yozing: metod va yo‘l.
 --- pick
 `GET /api/Tasks?page_size=1000` da nima o‘zgaradi?
 + Kichik harf, bitta uslubdagi nom va eng katta chegara: `/api/tasks?limit=100` :: Chegara bo‘lmasa, bitta so‘rov butun jadvalni tortib oladi.
-- Faqat `1000` ni `10000` ga oshirish :: Aksincha: chegara kerak.
+- Faqat chegara: bitta so‘rovda ko‘proq ma’lumot kelsin deb `page_size=10000` qilinadi :: Aksincha: chegara kerak.
 - Hech narsa, hammasi to‘g‘ri :: URL registrga sezgir: `/Tasks` va `/tasks` — ikki xil manzil.
 
 === t2:3.9
@@ -1518,8 +1518,8 @@ Mobil ilova versiyalari 6 oy yangilanmay ishlaydi. `Task.priority` ni `"low" | "
 --- pick
 Maydon turini shunchaki almashtirsangiz nima bo‘ladi?
 + Eski ilovalar satr kutadi va buziladi :: Ularni majburan yangilay olmaysiz.
-- Hech narsa: JSON turga qaramaydi :: JSON qaramaydi, lekin ilovadagi kod qaraydi: `priority === 'high'` endi doim `false`.
-- Faqat yangi ilovalar buziladi :: Yangi ilova yangi shaklni kutadi, eskisi esa yo‘q.
+- Hech narsa: JSON turga qaramaydi, mijoz o‘zi o‘giradi :: JSON qaramaydi, lekin ilovadagi kod qaraydi: `priority === 'high'` endi doim `false`.
+- Faqat yangi ilovalar buziladi, eskisi ishlayveradi :: Yangi ilova yangi shaklni kutadi, eskisi esa yo‘q.
 --- order
 Eng arzon va xavfsiz yo‘lni tartiblang.
 1. Yangi maydon qo‘shish: `priorityLevel: 1 | 2 | 3`, eskisi ham to‘ldirib boriladi
@@ -1529,7 +1529,7 @@ Eng arzon va xavfsiz yo‘lni tartiblang.
 --- pick
 `/api/v2` qachon ma’qulroq?
 + O‘zgarish ko‘p va shakl butunlay boshqacha bo‘lsa :: Unda ikki versiya yonma-yon yashaydi, `v1` uchun `Sunset` sanasi e’lon qilinadi.
-- Har bir yangi maydon qo‘shilganda :: Maydon qo‘shish eski mijozlarni buzmaydi, versiya shart emas.
+- Har bir yangi ixtiyoriy maydon qo‘shilganda, tartib uchun :: Maydon qo‘shish eski mijozlarni buzmaydi, versiya shart emas.
 - Hech qachon :: Katta o‘zgarishda ikki shaklni bitta endpoint’da ushlab turish qiyinlashadi.
 
 === t2:3.10
@@ -1539,14 +1539,14 @@ Mobil kanban ekraniga bir so‘rovda loyiha, ustunlar, vazifalar, ijrochilar va 
 --- pick
 Nimani tanlaysiz?
 + REST’da qolib, shu ekran uchun `GET /api/projects/p1/board` qo‘shish :: Bitta javobda hammasi keladi, HTTP keshi va mavjud vositalar ishlayveradi.
-- GraphQL’ga o‘tish :: Kesh, N+1, so‘rov murakkabligi, maydon darajasidagi ruxsatlar — bitta ekran uchun ko‘p yangi ish.
+- Butun API’ni GraphQL’ga o‘tkazish: mijoz kerakli maydonni o‘zi so‘raydi :: Kesh, N+1, so‘rov murakkabligi, maydon darajasidagi ruxsatlar — bitta ekran uchun ko‘p yangi ish.
 - 5 ta alohida so‘rov yuborish :: Sekin tarmoqda ekran bo‘lak-bo‘lak chiziladi.
 --- many
 Qaysi holatda GraphQL’ni qayta ko‘rib chiqasiz?
 + Mijozlar turi ko‘paysa va har biriga boshqa maydonlar kerak bo‘lsa
 + Ommaviy API ochilsa, hamkorlar o‘zlari tanlab olishi kerak bo‘lsa
-- API sekinlashsa :: GraphQL so‘rovni tezlashtirmaydi. Avval indeks va N+1 tekshiriladi.
-- TypeScript tiplari kerak bo‘lsa :: Ularni OpenAPI yoki umumiy Zod sxemalari ham beradi.
+- API sekinlashsa: GraphQL kam maydon so‘rab, uni tezlashtiradi :: GraphQL so‘rovni tezlashtirmaydi. Avval indeks va N+1 tekshiriladi.
+- Frontend’ga API javoblarining TypeScript tiplari kerak bo‘lsa :: Ularni OpenAPI yoki umumiy Zod sxemalari ham beradi.
 
 === t2:3.11
 mode: quiz
@@ -1572,8 +1572,8 @@ Ommaviy narxlar API’si, soatda bir yangilanadi. :: public, …
 --- pick
 `no-cache` va `no-store` farqi?
 + `no-cache` saqlaydi, lekin har safar serverdan so‘raydi; `no-store` umuman saqlamaydi :: `no-cache` + `ETag` — `304` bilan tez va doim yangi.
-- Ikkalasi bir xil :: Nomi o‘xshash, ma’nosi boshqa.
-- `no-cache` umuman saqlamaydi :: Bu — `no-store`. Nomi chalg‘itadi.
+- Ikkalasi bir xil: biri HTTP/1.0 uchun, ikkinchisi HTTP/1.1 va undan keyingilar uchun :: Nomi o‘xshash, ma’nosi boshqa.
+- `no-cache` umuman saqlamaydi, `no-store` esa faqat brauzerga saqlashga ruxsat beradi :: Bu — `no-store`. Nomi chalg‘itadi.
 
 === t2:4.10
 mode: quiz
@@ -1599,8 +1599,8 @@ Express 4 dan 5 ga. Har qatorning yangi ko‘rinishini yozing.
 --- pick
 `async` handler ichida xato chiqsa nima o‘zgaradi?
 + Express 5 rad etilgan Promise’ni o‘zi error middleware’ga uzatadi :: Express 4 da so‘rov osilib qolardi, shuning uchun har joyda `try/catch` yozilardi.
-- Jarayon yiqiladi :: Bu Express 4 dagi muammoga yaqin. 5 da xato ushlanadi.
-- Hech narsa o‘zgarmaydi :: Aynan shu — o‘tishning eng foydali tomoni.
+- Butun jarayon yiqiladi: rad etilgan Promise’ni Express ushlay olmaydi :: Bu Express 4 dagi muammoga yaqin. 5 da xato ushlanadi.
+- Hech narsa: har handler’ni `try/catch` yoki `asyncHandler` ga o‘rash shart :: Endi shart emas. Aynan shu — o‘tishning eng foydali tomoni.
 
 === t2:4.11
 mode: code
@@ -1716,7 +1716,7 @@ Yangilashda qaysi maydonlar mumkin (hammasi ixtiyoriy)?
 --- pick
 `internalBillingCode` qaysi sxemada bo‘ladi?
 + Hech qaysisida :: Javob sxemasi — ruxsat ro‘yxati: unda yo‘q maydon tashqariga chiqmaydi.
-- Faqat javobda :: Ichki kod hamkor yoki raqobatchiga kerakli ma’lumot bo‘lishi mumkin.
+- Faqat javobda, hamkorlar uchun :: Ichki kod hamkor yoki raqobatchiga kerakli ma’lumot bo‘lishi mumkin.
 - Faqat yaratishda :: Mijoz uni umuman bilmasligi kerak.
 
 === t2:7.10
@@ -1780,23 +1780,23 @@ Vue SPA — `app.taskflow.uz`, API — `api.taskflow.uz`.
 --- pick
 Access va refresh token qayerda turadi?
 + Access — JS xotirasida, refresh — `HttpOnly` cookie’da :: XSS bo‘lsa ham uzoq yashaydigan token o‘g‘irlanmaydi.
-- Ikkalasi `localStorage` da :: Bitta zararli skript ikkalasini ham olib ketadi.
-- Access — cookie’da, refresh — `localStorage` da :: Eng qimmatli tokenni eng ochiq joyga qo‘ygan bo‘lasiz.
+- Ikkalasi ham `localStorage` da, faqat har xil kalit ostida :: Bitta zararli skript ikkalasini ham olib ketadi.
+- Access — `HttpOnly` cookie’da, refresh — `localStorage` da :: Eng qimmatli tokenni eng ochiq joyga qo‘ygan bo‘lasiz.
 --- pick
 Sahifa yangilanganda xotiradagi access yo‘qoladi. Foydalanuvchi qanday tizimda qoladi?
 + Ilova ishga tushganda `POST /api/auth/refresh` yuboriladi, cookie o‘zi qo‘shiladi :: Yangi access keladi, foydalanuvchi hech narsa sezmaydi.
-- Qayta login qilinadi :: Har yangilashda parol so‘ralsa, hech kim ishlatmaydi.
-- Access token URL’ga yozib qo‘yiladi :: URL tarixda, logda va `Referer` da qoladi.
+- Qolmaydi: sahifa har yangilanganda qayta login qilinadi, xavfsizlik shuni talab qiladi :: Har yangilashda parol so‘ralsa, hech kim ishlatmaydi.
+- Access token yangilashdan oldin URL’ga yozib qo‘yiladi va keyin o‘sha yerdan o‘qiladi :: URL tarixda, logda va `Referer` da qoladi.
 --- pick
 Ikki tab bir vaqtda `401` oldi, ikkalasi ham refresh yubordi. Nima bo‘ladi?
 + Ikkinchisi eski refresh’ni yuboradi va server uni o‘g‘irlik deb sessiyani yopadi :: Yechim: bitta umumiy refresh Promise, tab’lar orasida `BroadcastChannel`, serverda qisqa imtiyoz oynasi.
-- Hech narsa, server ikkalasini ham qabul qiladi :: Rotatsiya yoqilgan bo‘lsa, eski token ikkinchi marta ishlatilishi — hujum belgisi.
+- Hech narsa: refresh token qayta-qayta ishlatiladi, server ikkalasini ham qabul qiladi :: Rotatsiya yoqilgan bo‘lsa, eski token ikkinchi marta ishlatilishi — hujum belgisi.
 - Brauzer ularni o‘zi birlashtiradi :: Tab’lar bir-birining so‘rovidan bexabar.
 --- pick
 Cookie `api.taskflow.uz` niki. `SameSite=Strict` ishlaydimi?
 + Ha: ikkalasi bitta sayt — `taskflow.uz` :: `SameSite` origin’ga emas, saytga qaraydi. CORS esa origin’ga qaraydi, uni alohida sozlaysiz.
-- Yo‘q: domenlar har xil :: Origin har xil, sayt esa bitta.
-- Faqat `SameSite=None` ishlaydi :: `None` butunlay boshqa saytlar uchun kerak.
+- Yo‘q: `api.` bilan boshlangan domen — begona sayt :: Origin har xil, sayt esa bitta.
+- Yo‘q, boshqa subdomen uchun `SameSite=None` kerak :: `None` butunlay boshqa saytlar uchun kerak.
 
 === t2:9.1
 mode: quiz
@@ -1941,11 +1941,11 @@ Access-Control-Allow-Credentials: true
 Mijoz aslida nima ko‘rishi kerak edi?
 + Umumiy matn va `requestId` :: Tafsilot logda shu `requestId` bilan topiladi.
 - Xatoning to‘liq matni, lekin o‘zbekchada :: Tili muhim emas, ichki tafsilot chiqmasligi kerak.
-- `200` va bo‘sh tana :: Mijoz xato bo‘lganini bilmaydi va noto‘g‘ri davom etadi.
+- `200` va bo‘sh tana, xato sezilmasin :: Mijoz xato bo‘lganini bilmaydi va noto‘g‘ri davom etadi.
 --- pick
 Bazaga ulanishda nimani o‘zgartirasiz?
 + Ilovaga alohida, faqat kerakli jadvallarga huquqi bor foydalanuvchi ochiladi :: Eng kam huquq: injection bo‘lsa ham zarar chegaralanadi.
-- `root` paroli uzunroq qilinadi :: Ilova buzilsa, hujumchi baribir `root` huquqini oladi.
+- `root` paroli uzunroq qilinadi va har oyda almashtiriladigan qilib qo‘yiladi :: Ilova buzilsa, hujumchi baribir `root` huquqini oladi.
 - Bazaga parolsiz ulaniladi :: Bu bitta himoya qatlamini butunlay olib tashlaydi.
 
 === t2:11.1
@@ -2060,8 +2060,8 @@ E-pochta yuborish.
 --- pick
 Provayder 8 soniyada javob bermadi. Nima qaytarasiz?
 + `202` va “tekshirilmoqda”, natija keyin webhook yoki so‘rov bilan aniqlanadi :: Pul yechilgan bo‘lishi ham mumkin. Noma’lum holatni “xato” demang.
-- `500` va “qayta urinib ko‘ring” :: Foydalanuvchi qayta bosadi va ikki marta to‘lashi mumkin.
-- O‘zimiz darhol qayta uramiz :: Idempotentlik kaliti bo‘lmasa, bu ham ikkinchi to‘lov.
+- `500` va “qayta urinib ko‘ring”: foydalanuvchi tugmani yana bir marta bosadi :: Foydalanuvchi qayta bosadi va ikki marta to‘lashi mumkin.
+- O‘zimiz darhol, hech narsani tekshirmasdan, yangi to‘lov so‘rovini yuboramiz :: Idempotentlik kaliti bo‘lmasa, bu ham ikkinchi to‘lov.
 
 === t2:12.1
 mode: quiz
@@ -2113,7 +2113,7 @@ Qanday tuzatasiz?
 + Faqat o‘z ma’lumotini tekshirish: `count({ userId })` :: Boshqa testlar xalaqit bermaydi.
 + Vaqtning manbai bitta bo‘lsin: yo ilova, yo baza soati :: Ikkalasi aralashsa, farq har mashinada har xil.
 - `sleep(1100)` ni `sleep(5000)` ga oshirish :: Kamroq yiqiladi, lekin sababi joyida va har ishga tushirish 5 soniya uzayadi.
-- `retry: 3` qo‘yish :: Muammoni yashiradi. Haqiqiy xato ham uch urinishdan birida o‘tib ketadi.
+- Beqaror testlarga `retry: 3` qo‘yib, uch urinishdan birini yetarli deyish :: Muammoni yashiradi. Haqiqiy xato ham uch urinishdan birida o‘tib ketadi.
 
 === t2:13.1
 mode: quiz
@@ -2135,7 +2135,7 @@ Reyestrdagi eng so‘nggi `@nestjs/core` teglari. :: npm view …
 --- pick
 Versiyani health endpoint’da hammaga ko‘rsatish kerakmi?
 + Yo‘q: ichki monitoring uchun yetarli, ommaga aniq versiya kerak emas :: Hujumchi zaif versiyani darhol topib oladi.
-- Ha, bu ochiqlik :: Foydalanuvchiga bu raqam hech narsa bermaydi, hujumchiga esa beradi.
+- Ha: ochiqlik ishonchni oshiradi, mijozlar ham versiyani bilib turadi :: Foydalanuvchiga bu raqam hech narsa bermaydi, hujumchiga esa beradi.
 - Farqi yo‘q :: Botlar aynan versiya bo‘yicha qidiradi.
 
 === t2:13.2
@@ -2192,8 +2192,8 @@ mode: quiz
 Sizga Express 4.21 dagi API topshirildi. Hozir — 2026-yil dekabr.
 --- pick
 Asosiy xavf nima?
-+ 4.x faqat qo‘llab-quvvatlash rejimida, EOL esa istalgan payt e’lon qilinishi mumkin :: Kafolat faqat 2026-10-01 gacha edi. Shundan keyin tuzatishsiz qolish mumkin.
-- Express 4 yangi Node’da ishlamaydi :: Ishlaydi. Xavf — tuzatishlar to‘xtashida.
++ 4.x faqat qo‘llab-quvvatlash rejimida, EOL istalgan payt e’lon qilinishi mumkin :: Kafolat faqat 2026-10-01 gacha edi. Shundan keyin tuzatishsiz qolish mumkin.
+- Express 4 yangi Node versiyalarida ishlamaydi: `npm install` uni darhol rad etadi :: Ishlaydi. Xavf — tuzatishlar to‘xtashida.
 - Express 5 pullik :: Ikkalasi ham bepul va ochiq.
 --- order
 Ko‘chish rejasini tartiblang.
@@ -2259,11 +2259,11 @@ Qaror uchun qaysi savollar muhim?
 + O‘z endpoint’larimizda k6 bilan o‘lchaganda qancha foyda bor? :: Reklamadagi benchmark sizning yuklamangiz emas.
 + Haqiqiy to‘siq runtime’dami yoki bazadami? :: Ko‘pincha vaqt bazada va tarmoqda ketadi.
 + Qo‘llab-quvvatlash muddati va hosting tayyormi? :: LTS siyosati production uchun muhim.
-- Bun logotipi chiroyliroqmi? :: Qarorga aloqasi yo‘q.
+- Bun haqida oxirgi oyda qancha maqola va video chiqqan? :: Shov-shuv sizning yuklamangiz haqida hech narsa demaydi.
 --- pick
 Hozircha eng oqilona qaror?
 + Production API Node LTS’da qoladi, Bun skript yoki kichik servisda sinaladi :: Xavf kichik, tajriba esa haqiqiy. Qaror ADR’da, yarim yildan keyin qayta ko‘riladi.
-- Hammasini darhol ko‘chirish :: Foydasi o‘lchanmagan, xavfi esa butun API’da.
+- Hammasini darhol ko‘chirish: testlar tez ishlasa, API ham shuncha tez bo‘ladi :: Foydasi o‘lchanmagan, xavfi esa butun API’da.
 - Bun’ni umuman sinamaslik :: Unda yarim yildan keyin ham qaror uchun ma’lumot bo‘lmaydi.
 
 === t2:13.10
@@ -2279,6 +2279,6 @@ Birinchi bir soat qadamlarini tartiblang.
 5. Jamoaga (kerak bo‘lsa, mijozlarga) xabar va hodisa hisoboti
 --- pick
 Nega avval paketni o‘chirib, keyin sirlarni almashtirish xato?
-+ Token allaqachon o‘g‘irlangan bo‘lishi mumkin: har daqiqa u ishlatilishi mumkin :: Paketni o‘chirish o‘g‘irlangan kalitni qaytarmaydi.
-- Paketni o‘chirib bo‘lmaydi :: Bo‘ladi, lekin bu ikkinchi navbatdagi ish.
++ Token allaqachon o‘g‘irlangan bo‘lishi va har daqiqada ishlatilishi mumkin :: Paketni o‘chirish o‘g‘irlangan kalitni qaytarmaydi.
+- Paketni o‘chirib bo‘lmaydi: avval hamma bog‘liqliklarni yangilash kerak bo‘ladi :: Bo‘ladi, lekin bu ikkinchi navbatdagi ish.
 - Farqi yo‘q :: Farqi — hujumchiga qoldirilgan vaqtda.

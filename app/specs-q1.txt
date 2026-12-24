@@ -49,12 +49,12 @@ Qaysi so‘rovlarni avtomatik qayta yuborish xavfsiz?
 --- pick
 “Idempotent” nimani anglatadi?
 + Bir marta yoki besh marta bajarilsa ham, serverdagi yakuniy holat bir xil :: Javob kodi farq qilishi mumkin, holat esa yo‘q.
-- Har safar bir xil javob qaytadi :: `DELETE` birinchi marta `204`, keyin `404` qaytarishi mumkin, u baribir idempotent.
+- Har safar server aynan bir xil status va bir xil javob tanasini qaytaradi :: `DELETE` birinchi marta `204`, keyin `404` qaytarishi mumkin, u baribir idempotent.
 - Serverda hech narsani o‘zgartirmaydi :: Bu “safe” metod ta’rifi (`GET`, `HEAD`). `PUT` va `DELETE` o‘zgartiradi, lekin idempotent.
 --- pick
 `POST /tasks` ni ham xavfsiz qayta yuborish uchun nima kerak?
 + Mijoz `Idempotency-Key` yuboradi, server esa shu kalit bo‘yicha natijani eslab qoladi :: Qayta kelgan so‘rovga server yangi vazifa yaratmay, birinchi natijani qaytaradi (2-tom).
-- Qayta yuborishdan oldin 5 soniya kutish :: Kutish hech narsani hal qilmaydi: birinchi so‘rov allaqachon bajarilgan bo‘lishi mumkin.
+- Qayta yuborishdan oldin kamida 5 soniya kutish: shu vaqtda server birinchisini tugatadi :: Kutish hech narsani hal qilmaydi: birinchi so‘rov allaqachon bajarilgan bo‘lishi mumkin.
 - `POST` o‘rniga `GET` ishlatish :: `GET` yozish uchun emas: uni brauzer, proksi va qidiruv robotlari o‘zi yuboraveradi.
 
 === 1.3
@@ -93,9 +93,9 @@ Konsolda shunday xato chiqdi:
 --- pick
 Nima bo‘lgan?
 + So‘rov cookie bilan ketgan, server esa `Access-Control-Allow-Origin: *` qaytargan :: Cookie bilan kelgan javobga brauzer `*` ni qabul qilmaydi: ruxsat aniq bitta saytga berilishi kerak.
-- Server so‘rovni rad etgan :: So‘rov yetib borgan va javob ham kelgan. Uni sahifaga bermagan — brauzer.
+- Server so‘rovni umuman rad etgan va unga `403 Forbidden` bilan javob bergan :: So‘rov yetib borgan va javob ham kelgan. Uni sahifaga bermagan — brauzer.
 - `https` va `http` aralashib ketgan :: Ikkala manzil ham `https`. Xatoda bu haqda gap yo‘q.
-- Foydalanuvchi tizimga kirmagan :: Unda `401` bo‘lardi. Bu — CORS header’i haqidagi xato.
+- Foydalanuvchi tizimga kirmagan, shuning uchun brauzer cookie’ni yubormagan :: Unda `401` bo‘lardi. Bu — CORS header’i haqidagi xato.
 --- pick
 Qayerda tuzatiladi?
 + Serverda (API) :: CORS — serverning brauzerga bergan ruxsati. Frontend uni o‘ziga o‘zi bera olmaydi.
@@ -181,7 +181,7 @@ Choralarni foydasi kattasidan boshlab tartiblang.
 Banner rasmiga `loading="lazy"` qo‘yish LCP’ga qanday ta’sir qiladi?
 + Yomonlashtiradi :: Brauzer rasmni yuklashni keyinga suradi. Birinchi ekrandagi rasm teskarisiga ustuvor bo‘lishi kerak.
 - Yaxshilaydi: rasm keyin yuklanadi :: LCP aynan shu rasm chizilgan vaqtni o‘lchaydi. Keyinga surilsa, LCP ham kechikadi.
-- Ta’sir qilmaydi :: LCP elementi shu rasm, uning yuklanish vaqti to‘g‘ridan-to‘g‘ri natijaga kiradi.
+- Ta’sir qilmaydi: LCP faqat matnni o‘lchaydi :: LCP elementi shu rasm, uning yuklanish vaqti to‘g‘ridan-to‘g‘ri natijaga kiradi.
 
 === 1.10
 mode: quiz
@@ -211,8 +211,8 @@ Jamoadoshingiz taklif qildi: “`Access-Control-Allow-Origin` ga so‘rovdagi `O
 --- pick
 Bu nimaga olib keladi?
 + Istalgan sayt foydalanuvchining cookie’si bilan API’dan ma’lumot o‘qiy oladi :: `evil.com` ham o‘z `Origin` ini yuboradi va ruxsat oladi. Himoya umuman qolmaydi.
-- Brauzer bunday javobni rad etadi :: `*` bilan rad etardi. Aniq origin qaytganda esa hammasi “to‘g‘ri” ko‘rinadi, xavfi ham shunda.
-- Faqat o‘zimizning saytlar ishlaydi :: Server hech kimni tekshirmayapti: kim so‘rasa, o‘shaga ruxsat beradi.
+- Brauzer bunday javobni xavfli deb topadi va so‘rovni har doim rad etadi :: `*` bilan rad etardi. Aniq origin qaytganda esa hammasi “to‘g‘ri” ko‘rinadi, xavfi ham shunda.
+- Faqat o‘zimizning saytlar ishlaydi, begona saytlarga esa ruxsat berilmaydi :: Server hech kimni tekshirmayapti: kim so‘rasa, o‘shaga ruxsat beradi.
 --- line
 To‘g‘ri yechimdagi asosiy qatorni toping: begona origin aynan qayerda to‘xtaydi?
 ```js
@@ -231,7 +231,7 @@ function cors(req, res) {
 --- pick
 7-qatordagi `Vary: Origin` nega kerak?
 + CDN bir saytga berilgan ruxsatni boshqasiga bermasligi uchun :: Javob `Origin` ga bog‘liq. CDN har origin uchun alohida nusxa saqlaydi.
-- Brauzer usiz CORS’ni umuman qabul qilmaydi :: Qabul qiladi. Muammo keshda: bir origin uchun berilgan javob boshqasiga ketib qoladi.
+- Brauzer `Vary` sarlavhasisiz CORS javobini umuman qabul qilmaydi :: Qabul qiladi. Muammo keshda: bir origin uchun berilgan javob boshqasiga ketib qoladi.
 - Bu ortiqcha qator :: CDN yoki proksi bo‘lsa, usiz ba’zi saytlarda kutilmagan CORS xatolari chiqadi.
 
 === 3.1
@@ -554,8 +554,8 @@ mode: quiz
 Jamoa rahbari: “TypeScript 7 chiqdi, 10 baravar tez. Nuxt loyihamizni bugun o‘tkazamiz.”
 --- pick
 Asosiy to‘siq nima?
-+ Vue vositalari (`vue-tsc`, Volar) kompilyatorning dasturiy API’siga tayanadi, 7.0 da esa u barqaror emas :: `.vue` fayllarni tekshirish shu API orqali ishlaydi. U tayyor bo‘lmaguncha vositalar 6.0 da qoladi.
-- TypeScript 7 da tiplar boshqacha yoziladi :: Til deyarli o‘sha: asosiy farq — kompilyator Go’da qayta yozilgan.
++ `vue-tsc` va Volar kompilyatorning dasturiy API’siga tayanadi, 7.0 da esa u barqaror emas :: `.vue` fayllarni tekshirish shu API orqali ishlaydi. U tayyor bo‘lmaguncha vositalar 6.0 da qoladi.
+- TypeScript 7 da tiplar boshqacha yoziladi: hamma interfeysni qo‘lda ko‘chirish kerak bo‘ladi :: Til deyarli o‘sha: asosiy farq — kompilyator Go’da qayta yozilgan.
 - Nuxt TypeScript’ni umuman ishlatmaydi :: Ishlatadi: `nuxt typecheck` va editor yordamchisi shunga tayanadi.
 --- order
 Xavfsiz yo‘lni tartiblang.
@@ -721,17 +721,17 @@ Kanban doskasida 2000 ta vazifa bor. Sudrab ko‘chirish paytida vazifa id bo‘
 Vazifalarni qaysi tuzilmada saqlaysiz?
 + `Map<id, Task>` :: `get` va `set` — O(1), qo‘shilish tartibi saqlanadi, tez-tez o‘chirish va qo‘shishga mo‘ljallangan.
 - `Task[]` va `tasks.find(...)` :: Har harakatda 2000 tagacha elementni aylanadi. Sudrash paytida bu sekundiga o‘nlab marta takrorlanadi.
-- `Set<Task>` :: `Set` obyektni havola bo‘yicha saqlaydi, id bo‘yicha topib bermaydi.
+- `Set<Task>`: takrorlanmaydi :: `Set` obyektni havola bo‘yicha saqlaydi, id bo‘yicha topib bermaydi.
 --- pick
 Id kalit bo‘lsa, oddiy obyekt `{}` dan ko‘ra `Map` nimasi bilan yaxshi?
-+ `size` bor, istalgan kalit turi mumkin, meros kalitlar (`toString`) bilan to‘qnashmaydi :: Ko‘p qo‘shib-o‘chirishda ham tezroq.
-- `Map` avtomatik JSON’ga aylanadi :: Aksincha: `JSON.stringify(new Map())` — `{}`. Yuborishdan oldin massivga aylantirish kerak.
-- `Map` doim kam xotira oladi :: Bu shart emas. Farqi — xatti-harakatida, xotirada emas.
++ Kalit istalgan turda bo‘ladi va meros kalitlar (`toString`) bilan to‘qnashmaydi :: Ko‘p qo‘shib-o‘chirishda ham tezroq.
+- `Map` `JSON.stringify` bilan avtomatik JSON’ga aylanadi, oddiy obyekt esa yo‘q :: Aksincha: `JSON.stringify(new Map())` — `{}`. Yuborishdan oldin massivga aylantirish kerak.
+- `Map` har doim oddiy obyektdan kam xotira oladi va tezroq yaratiladi :: Bu shart emas. Farqi — xatti-harakatida, xotirada emas.
 --- pick
 Ustunlardagi tartibni qayerda saqlaysiz?
 + Alohida: `Record<Status, string[]>` — har ustun uchun faqat id’lar ro‘yxati :: Ko‘chirish — ikki kichik massivni o‘zgartirish. Vazifaning o‘zi bitta joyda qoladi.
-- Har ustunda vazifalarning to‘liq nusxasi :: Bitta vazifa ikki joyda bo‘lsa, ulardan biri albatta eskiradi.
-- `Map` ichidagi tartibga tayanib :: `Map` tartibi — qo‘shilish tartibi. Uni o‘rtadan o‘zgartirib bo‘lmaydi.
+- Har ustunda vazifalarning to‘liq nusxasi: ustunni chizishda qidirish kerak bo‘lmaydi :: Bitta vazifa ikki joyda bo‘lsa, ulardan biri albatta eskiradi.
+- `Map` ichidagi tartibga tayanib: u elementlarning qo‘shilish tartibini eslab qoladi :: `Map` tartibi — qo‘shilish tartibi. Uni o‘rtadan o‘zgartirib bo‘lmaydi.
 
 === 4.1
 mode: quiz
@@ -961,8 +961,8 @@ Qaysi qatorlar xavfli?
 --- pick
 1-qatorni nima himoya qiladi?
 + Faqat `http:` va `https:` bilan boshlangan manzilni o‘tkazadigan `safeUrl()` :: Sxemani tekshirish kerak, qolgani — oddiy matn.
-- `encodeURI(website)` :: `javascript:alert(1)` ichida kodlanadigan belgi yo‘q, u o‘zgarmay o‘tadi.
-- `target="_blank"` qo‘shish :: Bu faqat qayerda ochilishini o‘zgartiradi.
+- `encodeURI(website)`: barcha maxsus belgilarni xavfsiz `%` ko‘rinishiga o‘tkazadi :: `javascript:alert(1)` ichida kodlanadigan belgi yo‘q, u o‘zgarmay o‘tadi.
+- `target="_blank"` va `rel="noopener"`: havola yangi tabda, bizdan ajralgan holda ochiladi :: Bu faqat qayerda ochilishini o‘zgartiradi.
 --- pick
 2-qatorni qanday tuzatasiz?
 + `v-html="DOMPurify.sanitize(marked(comment.body))"` :: Avval Markdown → HTML, keyin tozalash. Teskarisi noto‘g‘ri: tozalangandan keyin yana HTML paydo bo‘ladi.
@@ -1051,8 +1051,8 @@ Qaysi o‘zgarishlar haqiqatan yordam beradi?
 --- pick
 Birinchi qadam nima?
 + Vue DevTools yoki Performance panelida o‘lchash :: Qaysi qism 400 ms olayotganini bilmasdan tuzatish — taxmin. Tuzatgandan keyin yana o‘lchanadi.
-- Hamma o‘zgarishni birdan qilish :: Qaysi biri yordam berganini bilmay qolasiz.
-- Boshqa framework’ga o‘tish :: Muammo ma’lumot hajmi va ortiqcha ishda, framework’da emas.
+- Hamma taklifni birdan qo‘llab, natijani oxirida ko‘rish :: Qaysi biri yordam berganini bilmay qolasiz.
+- Ro‘yxatlarni tezroq chizadigan framework’ga o‘tish :: Muammo ma’lumot hajmi va ortiqcha ishda, framework’da emas.
 
 === 4.14
 mode: code
@@ -1753,13 +1753,13 @@ Fayl qanday manzilni ochadi? Parametrni `:id` ko‘rinishida yozing.
 --- pick
 `pages/[...slug].vue` qachon ochiladi?
 + Boshqa hech bir sahifa mos kelmaganda :: Shuning uchun u ko‘pincha 404 sahifasi yoki CMS sahifalari uchun ishlatiladi.
-- Faqat `/slug` manzilida :: `slug` — parametr nomi. Uch nuqta “qolgan hamma bo‘lak” degani.
-- Har sahifadan oldin :: Bunday vazifani middleware bajaradi.
+- Faqat `/slug` manzilida, chunki fayl nomi shunday :: `slug` — parametr nomi. Uch nuqta “qolgan hamma bo‘lak” degani.
+- Har sahifadan oldin, kirishni tekshirish uchun :: Bunday vazifani middleware bajaradi.
 --- pick
 `[id].vue` ichida `<NuxtPage />` bo‘lsa, `/projects/7/settings` qanday chiziladi?
 + `[id].vue` ochiladi, `settings.vue` esa uning ichida :: Bola sahifa `<NuxtPage />` o‘rniga tushadi: umumiy sarlavha va tablar bir marta yoziladi.
-- Faqat `settings.vue` ochiladi :: `[id].vue` va `[id]/` papkasi birga bo‘lsa, ular ota va bola bo‘ladi.
-- Xato: bitta manzilga ikki fayl :: Bu Nuxt’ning ichma-ich sahifalar qoidasi, xato emas.
+- Faqat `settings.vue` ochiladi, `[id].vue` esa butunlay almashadi :: `[id].vue` va `[id]/` papkasi birga bo‘lsa, ular ota va bola bo‘ladi.
+- Xato chiqadi: bitta manzilga ikkita fayl to‘g‘ri kelib qolgan :: Bu Nuxt’ning ichma-ich sahifalar qoidasi, xato emas.
 
 === 6.10
 mode: code
@@ -1855,7 +1855,7 @@ Qadamlarni tartiblang.
 Nega yangilash va deploy’ning o‘zi yetmaydi?
 + CDN eski javoblarni hali ham tarqatib turadi :: Kesh tozalanmasa, tuzatilgan kod ishlab turgan bo‘lsa ham begona ma’lumot ko‘rinaveradi.
 - Nuxt yangilanishi faqat brauzerga ta’sir qiladi :: Payload serverda yaratiladi, yangilanish serverga ham tegishli.
-- Lockfile yangilanmaydi :: Yangilanadi, commit qilish kerak. Lekin asosiy xavf — keshda.
+- Lockfile yangilanmaydi va deploy eskisini o‘rnatadi :: Yangilanadi, commit qilish kerak. Lekin asosiy xavf — keshda.
 
 === 6.13
 mode: code
@@ -2167,8 +2167,8 @@ Ota komponent `TaskCard` ichidagi `UiBadge` ning `.badge` elementi rangini faqat
 --- pick
 Bundan yaxshiroq yo‘l qaysi?
 + `UiBadge` ga `variant` prop’i qo‘shish :: Ota komponent bolaning ichki tuzilmasiga bog‘lanib qolmaydi: `.badge` nomi o‘zgarsa ham hech narsa buzilmaydi.
-- `scoped` ni olib tashlash :: Unda uslub butun ilovadagi `.badge` larga tegadi.
-- `!important` qo‘shish :: Muammo ustuvorlikda emas: `scoped` selektor bolaga umuman yetib bormaydi.
+- `scoped` ni olib tashlab, klassni global qilish :: Unda uslub butun ilovadagi `.badge` larga tegadi.
+- `.badge` qoidalariga `!important` qo‘shib chiqish :: Muammo ustuvorlikda emas: `scoped` selektor bolaga umuman yetib bormaydi.
 
 === 7.10
 mode: quiz
@@ -2282,9 +2282,9 @@ Bosqichlarni tartiblang.
 5. Qolgan feature’larni sprint bo‘yicha bittadan ko‘chirish
 --- pick
 Nega hammasini bitta PR’da ko‘chirmaysiz?
-+ 100 dan ortiq fayl o‘zgarsa, review ham, boshqa branch’lar bilan birlashtirish ham amalda mumkin emas :: Kichik qadamdan keyin testlar o‘tadi, xato bo‘lsa sababi aniq.
++ 100 dan ortiq faylni review qilib ham, boshqa branch’lar bilan birlashtirib ham bo‘lmaydi :: Kichik qadamdan keyin testlar o‘tadi, xato bo‘lsa sababi aniq.
 - Nuxt bir vaqtda faqat bitta feature’ni qo‘llaydi :: Bunday cheklov yo‘q.
-- TypeScript katta ko‘chirishni kompilyatsiya qila olmaydi :: Qiladi. Muammo odamlarda va jarayonda.
+- TypeScript bir vaqtda bunchalik ko‘p fayl ko‘chirilganini kompilyatsiya qila olmaydi :: Qiladi. Muammo odamlarda va jarayonda.
 
 === 8.4
 mode: quiz
@@ -2293,12 +2293,12 @@ FSD qatlamlari pastdan yuqoriga: shared → entities → features → widgets �
 --- pick
 Nega `TaskCard` ichida `AssignButton` ni import qilib bo‘lmaydi?
 + Entity quyi qatlam: u yuqoridagi feature’ni bilmasligi kerak :: Aks holda feature entity’ga, entity feature’ga tayanadi: aylana hosil bo‘ladi.
-- Ikki fayl har xil papkada :: Papka muammo emas, import yo‘nalishi muhim.
-- Feature komponentini faqat bir marta ishlatish mumkin :: Bunday qoida yo‘q.
+- Ikki fayl har xil papkada, Vite esa papkalararo importni qo‘llamaydi :: Papka muammo emas, import yo‘nalishi muhim.
+- Feature komponentini butun ilovada faqat bir marta ishlatish mumkin :: Bunday qoida yo‘q.
 --- pick
 To‘g‘ri yechim qaysi?
 + `TaskCard` ga `#actions` sloti qo‘shiladi, tugmani esa widget yoki page qo‘yadi :: Entity faqat “bu yerda amallar bo‘ladi” deydi. Qaysi amal ekanini yuqori qatlam hal qiladi.
-- `AssignButton` ni `entities/task` ga ko‘chirish :: Unda entity ichida biznes amali paydo bo‘ladi, keyingi tugmada yana o‘sha savol chiqadi.
+- `AssignButton` ni `entities/task` ga ko‘chirish: shunda ikkalasi bitta qatlamda bo‘ladi :: Unda entity ichida biznes amali paydo bo‘ladi, keyingi tugmada yana o‘sha savol chiqadi.
 - `TaskCard` ni `features/` ga ko‘chirish :: Uni ishlatadigan boshqa feature’lar endi bir-birini import qilishga majbur bo‘ladi.
 
 === 8.5
@@ -2329,7 +2329,7 @@ mode: quiz
 --- pick
 Himoya bo‘lmasa nima bo‘ladi?
 + Oxirgi yozuv qoladi, birinchi odam esa eskirgan holatni ko‘rib turadi :: Ali o‘z ekranida “Bajarildi” ni ko‘radi, bazada esa “Jarayonda”.
-- Server ikkalasini ham rad etadi :: Server versiyani tekshirmasa, to‘qnashuvni umuman bilmaydi.
+- Server ikkala so‘rovni ham rad etadi va ikkalasi qaytadan urinishi kerak bo‘ladi :: Server versiyani tekshirmasa, to‘qnashuvni umuman bilmaydi.
 - Baza deadlock beradi :: Bitta qatorni ketma-ket yangilash deadlock emas.
 --- order
 To‘g‘ri yechimda qadamlar qanday ketadi?
@@ -2347,7 +2347,7 @@ Jamoa: 4 dasturchi. Mahsulot: Nuxt mijoz ilovasi, Nuxt admin panel, NestJS API. 
 Qaysi tuzilma mos?
 + pnpm workspaces monorepo :: Umumiy kod bitta joyda, o‘zgarish bitta PR’da hamma ilovaga tegadi.
 - Uchta alohida repo va npm’da umumiy paket :: Sxemadagi bitta maydon uchun: paketni chiqarish, versiyani oshirish, uchta PR.
-- Micro-frontend :: Bitta jamoa va umumiy reliz bor. Mustaqil deploy kerak emas, murakkabligi esa katta.
+- Micro-frontend: har ilova alohida deploy :: Bitta jamoa va umumiy reliz bor. Mustaqil deploy kerak emas, murakkabligi esa katta.
 --- many
 Qaysi papkalar bo‘ladi?
 + `apps/web`, `apps/admin`, `apps/api` :: Har ilova alohida deploy qilinadi.
@@ -2378,8 +2378,8 @@ Qismlar turli texnologiyada yozilishi mumkin.
 --- pick
 Tavsiyangiz qaysi?
 + Modulli monolit (feature yoki FSD) va Nuxt Layers, qaror ADR’da :: “Jamoalar soni 3 dan oshsa, qayta ko‘ramiz” degan shart bilan.
-- Micro-frontend: keyin baribir kerak bo‘ladi :: Hozirgi 6 kishi bugundan uning narxini to‘laydi, foydasi esa bo‘lmasligi mumkin.
-- Qaror qilmaslik, har kim o‘zi bilganicha yozsin :: Chegarasiz monolit ham tez chigallashadi.
+- Micro-frontend: keyin baribir kerak bo‘ladi, hozirdan o‘tgan ma’qul :: Hozirgi 6 kishi bugundan uning narxini to‘laydi, foydasi esa bo‘lmasligi mumkin.
+- Hozircha qaror qilmaslik: har kim o‘z bo‘limini o‘zi bilganicha yozsin :: Chegarasiz monolit ham tez chigallashadi.
 
 === 8.9
 mode: quiz
@@ -2510,19 +2510,19 @@ Jamoa JWT’ni `localStorage` da saqlaydi va har so‘rovga `Authorization` head
 --- pick
 Asosiy xavf nima?
 + Sahifadagi istalgan zararli skript tokenni o‘qib, tashqariga yuboradi :: XSS yoki buzilgan npm paket yetarli. Hujumchi keyin sahifasiz ham siz nomingizdan ishlaydi.
-- CSRF :: Aksincha: header’ni brauzer o‘zi qo‘shmaydi, shuning uchun bu usul CSRF’ga chidamli.
+- CSRF: begona sayt so‘rov yuborsa, brauzer tokenni o‘zi qo‘shib beradi :: Aksincha: header’ni brauzer o‘zi qo‘shmaydi, shuning uchun bu usul CSRF’ga chidamli.
 - Token juda uzun bo‘lib ketadi :: Hajm muammo bo‘lishi mumkin, lekin xavfsizlik xavfi emas.
 --- pick
 Qanday arxitekturaga o‘tishni tavsiya qilasiz?
 + BFF: token serverda, brauzerda faqat `HttpOnly` sessiya cookie’si :: JS o‘qiy olmaydigan joyda nima borligini zararli skript ham bilmaydi.
-- Tokenni `sessionStorage` ga ko‘chirish :: Uni ham istalgan skript o‘qiydi. Faqat tab yopilganda yo‘qoladi.
-- Tokenni shifrlab `localStorage` ga yozish :: Kalit ham shu brauzerda bo‘ladi: ochadigan kodni hujumchi ham chaqira oladi.
+- Tokenni `sessionStorage` ga ko‘chirish: tab yopilsa, u ham o‘chib ketadi :: Uni ham istalgan skript o‘qiydi. Faqat tab yopilganda yo‘qoladi.
+- Tokenni shifrlab `localStorage` ga yozish, kalitni esa JS kodida saqlash :: Kalit ham shu brauzerda bo‘ladi: ochadigan kodni hujumchi ham chaqira oladi.
 --- many
 Cookie’ga o‘tgach, CSRF’dan nima himoya qiladi?
 + `SameSite=Lax` yoki `Strict` :: Begona saytdan kelgan `POST` ga cookie qo‘shilmaydi.
 + Serverda `Sec-Fetch-Site` yoki `Origin` ni tekshirish :: Ikkinchi qatlam: begona manbadan kelgan yozish so‘rovi rad etiladi.
-- `HttpOnly` :: U XSS’dan himoya qiladi: JS cookie’ni o‘qiy olmaydi. So‘rovga esa cookie baribir qo‘shiladi.
-- HTTPS :: Zarur, lekin CSRF so‘rovi ham HTTPS orqali ketaveradi.
+- `HttpOnly`: JS cookie’ni o‘qiy olmaydi :: Bu XSS’da token o‘g‘irlanishidan saqlaydi. So‘rovga esa cookie baribir qo‘shiladi.
+- HTTPS: so‘rov yo‘lda shifrlanadi va o‘qib bo‘lmaydi :: Zarur, lekin CSRF so‘rovi ham HTTPS orqali ketaveradi.
 
 === 9.4
 mode: code
@@ -2795,8 +2795,8 @@ Qaysi header’lar bo‘lishi shart?
 --- pick
 Header’lar keyin ham yo‘qolib qolmasligini nima kafolatlaydi?
 + E2E testda `response.headers()` ni tekshirish :: Kimdir sozlamani buzsa, CI darhol yiqiladi.
-- Yiliga bir marta qo‘lda qarab chiqish :: Oradagi oylarda himoyasiz qolganingizni bilmaysiz.
-- Header’larni README’ga yozib qo‘yish :: Hujjat eskiradi, test esa har deploy’da ishlaydi.
+- Yiliga bir marta DevTools’da qo‘lda qarab chiqish :: Oradagi oylarda himoyasiz qolganingizni bilmaysiz.
+- Kerakli header’lar ro‘yxatini README’ga yozib qo‘yish :: Hujjat eskiradi, test esa har deploy’da ishlaydi.
 
 === 10.1
 mode: quiz
@@ -3101,12 +3101,12 @@ Playwright’da har test login sahifasidan o‘tmasin: bir marta kirib, holatni 
 `playwright.config.ts` da nima yoziladi?
 + `dependencies: ['setup']` :: Avval login loyihasi ishlaydi.
 + `use: { storageState: 'test/.auth/user.json' }` :: Har test tayyor sessiya bilan boshlanadi.
-- `retries: 10` :: Bu flaky testni yashiradi, login’ga aloqasi yo‘q.
+- `retries: 10`: login yiqilsa, qayta-qayta urinib ko‘riladi :: Bu flaky testni yashiradi, login’ga aloqasi yo‘q.
 --- many
 Nima repo’ga tushmasligi kerak?
 + `test/.auth/user.json` :: Unda haqiqiy sessiya cookie’si bor: `.gitignore` ga qo‘shiladi.
 + Test foydalanuvchisining paroli :: CI secret’ida turadi.
-- `auth.setup.ts` :: Bu oddiy kod, u repo’da bo‘ladi.
+- `auth.setup.ts`: u login qiladigan fayl :: Bu oddiy kod, u repo’da bo‘ladi.
 
 === 10.10
 mode: quiz
@@ -3115,23 +3115,23 @@ Jamoadoshingiz ikki test yozdi: `expect(wrapper.vm.isOpen).toBe(true)` va 400 qa
 --- pick
 Birinchi testning muammosi nima?
 + Ichki holatni tekshiradi: nomi o‘zgarsa, ilova ishlab turgan bo‘lsa ham test yiqiladi :: Foydalanuvchi `isOpen` ni ko‘rmaydi, u oynani ko‘radi.
-- `toBe` o‘rniga `toEqual` kerak edi :: Boolean uchun ikkalasi bir xil.
-- Vue’da `vm` ga murojaat qilib bo‘lmaydi :: Bo‘ladi, shuning uchun bu xato tez-tez uchraydi.
+- `toBe` o‘rniga `toEqual` kerak edi: mantiqiy qiymatlar ham chuqur solishtiriladi :: Boolean uchun ikkalasi bir xil.
+- Vue’da `vm` ga murojaat qilib bo‘lmaydi, shuning uchun test doim yiqiladi :: Bo‘ladi, shuning uchun bu xato tez-tez uchraydi.
 --- pick
 Uni qanday yozish kerak?
 + `expect(wrapper.find('[role="dialog"]').exists()).toBe(true)` :: Foydalanuvchi ko‘radigan natija: oyna ekranda.
-- `expect(wrapper.vm.$data.isOpen).toBe(true)` :: Baribir ichki holat.
-- `expect(wrapper.html()).toContain('isOpen')` :: O‘zgaruvchi nomi HTML’ga tushmaydi.
+- `expect(wrapper.vm.$data.isOpen && wrapper.vm.isVisible).toBe(true)` :: Baribir ichki holat.
+- `expect(wrapper.html({ raw: true })).toContain('isOpen: true')` :: O‘zgaruvchi nomi HTML’ga tushmaydi.
 --- pick
 400 qatorli snapshot nega yomon?
 + Uni hech kim o‘qimaydi, yiqilsa o‘ylamasdan yangilab qo‘yishadi :: Test o‘tadi, lekin hech narsani himoya qilmaydi.
-- Snapshot’lar sekin ishlaydi :: Tez ishlaydi. Muammo ma’nosida.
+- Snapshot’lar juda sekin: 400 qatorni solishtirish testni daqiqalarga cho‘zadi :: Tez ishlaydi. Muammo ma’nosida.
 - Snapshot faqat React’da ishlaydi :: Vitest’da ham bor.
 --- pick
 Snapshot qachon o‘rinli?
 + Kichik va barqaror natijada: `toMatchInlineSnapshot` :: Kutilgan qiymat testning o‘zida, bir qarashda ko‘rinadi.
 - Butun sahifa HTML’ida :: Har o‘zgarish uni buzadi.
-- Tasodifiy yoki vaqtga bog‘liq natijada :: Har ishga tushirishda boshqacha chiqadi.
+- Tasodifiy yoki vaqtga bog‘liq natijada: farqi darhol ko‘rinadi :: Har ishga tushirishda boshqacha chiqadi.
 
 === 11.1
 mode: quiz
@@ -3371,8 +3371,8 @@ Sahifa fayli qayerda bo‘ladi? :: app/…
 --- pick
 Ma’lumot qayerda yuklanadi?
 + `async` Server Component ichida: `const project = await getProject(id)` :: Kod faqat serverda ishlaydi. Ruxsatni `getProject` ichida tekshirasiz.
-- `useEffect` ichida `fetch` bilan :: Ishlaydi, lekin brauzer avval bo‘sh sahifani oladi, keyin so‘raydi.
-- `getServerSideProps` da :: Bu — eski Pages Router usuli.
+- `useEffect` ichida `fetch` bilan so‘raladi, natija esa `useState` ga yoziladi :: Ishlaydi, lekin brauzer avval bo‘sh sahifani oladi, keyin so‘raydi.
+- `getServerSideProps` da, sahifaga props qilib uzatiladi: App Router’da ham shunday :: Bu — eski Pages Router usuli.
 --- pick
 Interaktiv qism (masalan, forma) qanday yoziladi?
 + Alohida faylda, boshida `'use client'` bilan :: Faqat shu qismning JS’i brauzerga ketadi.
@@ -3382,7 +3382,7 @@ Interaktiv qism (masalan, forma) qanday yoziladi?
 Yuklanish holatini qaysi fayl ko‘rsatadi?
 + `loading.tsx` :: Xato uchun esa `error.tsx`.
 - `suspense.tsx` :: Bunday maxsus fayl yo‘q, lekin `loading.tsx` ichkarida `<Suspense>` ga aylanadi.
-- `app.vue` :: Bu Nuxt’ning ildiz fayli.
+- `app.vue` ning o‘zi :: Bu Nuxt’ning ildiz fayli.
 
 === 11.7
 mode: code
@@ -3476,12 +3476,12 @@ Qaysi dalillar shu vaziyatda Nuxt foydasiga?
 + Jamoaning ko‘pchiligi Vue biladi :: O‘rganishga ketadigan vaqt tejaladi.
 + Nitro’ning Node preset’i Docker’da sodda ishlaydi :: Hech qaysi platformaga bog‘lanib qolmaysiz.
 + `routeRules` bilan `/app/**` ni SSR’siz qoldirsa bo‘ladi :: CRM login ortida, SEO kerak emas.
-- Vue React’dan mashhurroq :: Unday emas. Mashhurlik bu yerda dalil ham emas.
-- Next.js o‘z serverida ishlamaydi :: Ishlaydi (`output: 'standalone'`). Dalil noto‘g‘ri faktga tayanmasin.
+- Vue React’dan mashhurroq, demak mutaxassis topish ham osonroq :: Unday emas. Mashhurlik bu yerda dalil ham emas.
+- Next.js o‘z serverimizda ishlamaydi, faqat Vercel’da :: Ishlaydi (`output: 'standalone'`). Dalil noto‘g‘ri faktga tayanmasin.
 --- pick
 Qaysi xavfni ADR’da qayd etasiz?
 + React dasturchisini topish osonroq: kelajakda yollash qiyinlashishi mumkin :: Qarorning narxini ham yozish kerak, faqat foydasini emas.
-- Nuxt’da TypeScript yo‘q :: Bor va standart holatda yoqilgan.
+- Nuxt’da TypeScript yo‘q: tiplarni yo‘qotamiz va xatolar ko‘payadi :: Bor va standart holatda yoqilgan.
 - Hech qanday xavf yo‘q :: Har qarorning narxi bor. ADR’da uni yashirsangiz, keyingi odam sababini tushunmaydi.
 
 === 11.10
@@ -3581,8 +3581,8 @@ mode: quiz
 Sizga Nuxt 3.20 dagi loyiha topshirildi. Hozir — 2026-yil dekabr.
 --- pick
 Asosiy xavf nima?
-+ Nuxt 3 ning qo‘llab-quvvatlashi 2026-07-31 da tugagan, 3.20 esa undan oldingi zaifliklarni ham tuzatmagan :: 2026-yil may va iyul advisory’lari faqat 3.21.x da yopilgan.
-- Nuxt 3 ilovalari ishlashdan to‘xtagan :: Ishlayveradi. Xavfi — yangi zaifliklar endi tuzatilmaydi.
++ Nuxt 3 2026-07-31 dan beri qo‘llanmaydi, 3.20 da esa ma’lum zaifliklar ham qolgan :: 2026-yil may va iyul advisory’lari faqat 3.21.x da yopilgan.
+- Nuxt 3 ilovalari 2026-07-31 dan keyin ishlashdan to‘xtagan: server ishga tushmaydi :: Ishlayveradi. Xavfi — yangi zaifliklar endi tuzatilmaydi.
 - npm Nuxt 3 ni o‘chirib tashlagan :: Paketlar joyida turadi.
 --- order
 Yangilash rejasini tartiblang.
@@ -3599,14 +3599,14 @@ Jamoadoshingiz `typescript` ni 7.0 ga yangiladi va `vue-tsc` ishlamay qoldi.
 --- pick
 Sababi nima?
 + `vue-tsc` TypeScript’ning dasturiy API’siga tayanadi, 7.0 da esa u hali yo‘q :: Go’da qayta yozilgan kompilyator avval buyruq sifatida chiqdi, barqaror API 7.1 ga rejalashtirilgan.
-- Vue TypeScript’ni qo‘llashni to‘xtatgan :: Aksincha, Vue’ning o‘zi ham TypeScript’da yozilgan.
+- Vue 3.5 dan boshlab TypeScript’ni qo‘llashni to‘xtatgan, `vue-tsc` esa eskirgan :: Aksincha, Vue’ning o‘zi ham TypeScript’da yozilgan.
 - `tsconfig.json` formati o‘zgargan :: Asosiy to‘siq bu emas: `.ts` fayllarda `tsc` ishlayapti.
 --- many
 Qaysi yechimlar to‘g‘ri?
 + `vue-tsc` uchun TypeScript 6 ni qoldirish, `.ts` fayllarga `tsc` 7.0 :: Rasmiy `@typescript/typescript6` paketi ikkalasini yonma-yon ishlatishga imkon beradi.
 + Butun loyihada 7.x API’si va Vue vositalari tayyor bo‘lguncha 6.0 da qolish :: Eng sodda yo‘l.
-- `vue-tsc` tekshiruvini CI’dan olib tashlash :: `.vue` fayllardagi tip xatolari production’ga o‘tib ketadi.
-- `// @ts-ignore` larni qo‘shib chiqish :: Muammo koddagi tiplarda emas, vositaning o‘zida.
+- `vue-tsc` tekshiruvini CI’dan olib tashlab, faqat `.ts` fayllarni tekshirish :: `.vue` fayllardagi tip xatolari production’ga o‘tib ketadi.
+- Xato chiqqan har qatorga `// @ts-ignore` qo‘shib chiqish :: Muammo koddagi tiplarda emas, vositaning o‘zida.
 
 === 12.5
 mode: quiz
@@ -3621,7 +3621,7 @@ Qadamlarni tartiblang.
 --- pick
 `package.json` da `"nuxt": "^4.4.0"` turibdi. Shu yetarli dalilmi?
 + Yo‘q: aniq versiyani lockfile aytadi :: `^4.4.0` ostida 4.4.2 ham, 4.7.1 ham o‘rnatilgan bo‘lishi mumkin.
-- Ha: 4.4.0 ro‘yxatda bor :: Bu diapazonning boshi, o‘rnatilgani esa boshqa bo‘lishi mumkin.
+- Ha: 4.4.0 xavfsiz versiyalar ro‘yxatida bor :: Bu diapazonning boshi, o‘rnatilgani esa boshqa bo‘lishi mumkin.
 - Ha: `^` eng yangisini beradi, demak xavfsiz :: Lockfile bo‘lsa, eski versiya qolaveradi.
 
 === 12.6
@@ -3677,12 +3677,12 @@ Nimalarni tekshirish kerak?
 + `rollupOptions`, `esbuild` sozlamalari va maxsus plaginlar :: Ichkarida endi Rolldown va Oxc ishlaydi: ko‘pi o‘zi o‘giriladi, maxsuslari esa yo‘q.
 + Vitest va `@vitejs/plugin-vue` versiyalari mosligi :: Eski plagin yangi Vite bilan o‘rnatilmasligi mumkin.
 + Build natijasi: hajm va chunk’lar soni :: Bundler almashdi, bo‘linish ham boshqacha bo‘lishi mumkin.
-- Hamma `.vue` fayllarni qayta yozish :: Komponentlar sintaksisi o‘zgarmaydi.
-- Bazani migratsiya qilish :: Vite faqat frontend yig‘uvchisi.
+- Hamma `.vue` fayllarni yangi sintaksisda qayta yozish :: Komponentlar sintaksisi o‘zgarmaydi.
+- Baza sxemasini Vite 8 ga moslab migratsiya qilish :: Vite faqat frontend yig‘uvchisi.
 --- pick
 Qaysi yo‘l xavfsizroq?
 + Alohida branch’da yangilab, build, testlar va preview’ni solishtirish :: Farqni production’dan oldin ko‘rasiz.
-- `main` da yangilab, shikoyat kutish :: Ba’zi xatolar faqat ma’lum sahifada chiqadi, ularni foydalanuvchi topadi.
+- `main` da yangilab, foydalanuvchilardan shikoyat kelsa, orqaga qaytarish :: Ba’zi xatolar faqat ma’lum sahifada chiqadi, ularni foydalanuvchi topadi.
 - `--force` bilan o‘rnatish :: Mos kelmagan bog‘liqliklar ogohlantirishini yashiradi, xolos.
 
 === 12.9
@@ -3708,8 +3708,8 @@ Vue 3.6 (`rc`).
 --- pick
 Radar qarorlari qayerda yoziladi?
 + ADR sifatida repo’da, `docs/adr/` da :: Sababi bilan. Yarim yildan keyin “nega?” degan savolga javob tayyor turadi.
-- Navbatchining shaxsiy eslatmasida :: U ta’tilga chiqsa, qaror ham yo‘qoladi.
-- Faqat yig‘ilishda og‘zaki :: Bir oydan keyin har kim boshqacha eslaydi.
+- Navbatchi dasturchining shaxsiy eslatmasida :: U ta’tilga chiqsa, qaror ham yo‘qoladi.
+- Yig‘ilishda og‘zaki kelishiladi, hamma eshitadi :: Bir oydan keyin har kim boshqacha eslaydi.
 
 === 12.10
 mode: quiz
@@ -3724,7 +3724,7 @@ Buni bitta buyruq bilan qanday tekshirasiz? :: npm …
 Natija: `latest: 3.5.46`, `rc: 3.6.0-rc.17`. Xulosa?
 + Da’vo noto‘g‘ri: 3.6 hali RC :: Maqolalar beta yoki RC’ni ko‘pincha “reliz” deb yozadi.
 - Da’vo to‘g‘ri: 3.6 raqami bor :: `rc` — nomzod, `latest` esa hali 3.5.
-- Reyestr eskirgan :: Aksincha, reyestr — birlamchi manba, maqola esa ikkilamchi.
+- Reyestr eskirgan, maqola esa yangiroq :: Aksincha, reyestr — birlamchi manba, maqola esa ikkilamchi.
 --- many
 Yana qaysi manbalar birlamchi?
 + `github.com/vuejs/core/releases` :: Rasmiy relizlar ro‘yxati.
