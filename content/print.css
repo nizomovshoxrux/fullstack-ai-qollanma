@@ -74,10 +74,6 @@ body.print{font-size:9.3pt;line-height:1.5;-webkit-print-color-adjust:exact;prin
 .print .box-t{font-size:9.2pt;margin-bottom:1.2mm}
 .print .box-tag{font-size:7pt}
 .print .cols{gap:3.5mm;margin:1mm 0 4mm}
-.print .fig{margin:2mm 0 5mm;break-inside:avoid}
-.print .fig-s{padding:3mm;border-radius:2mm;overflow:visible}
-.print .fig-s svg{min-width:0}
-.print .fig figcaption{font-size:7.8pt;margin-top:1.5mm}
 .print .code{margin:1.5mm 0 4mm;border-radius:2mm;break-inside:avoid}
 .print .code-h{min-height:0;padding:1.6mm 3mm;font-size:7.2pt}
 .print .code-f,.print .code-k{font-size:7.2pt}

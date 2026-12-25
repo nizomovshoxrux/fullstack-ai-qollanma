@@ -56,8 +56,7 @@ Eng xavfli hodisa — kichik xatoning zanjirli ko‘payishi:
 
 Bu **kaskadli yiqilish**. [Simulyatorning 9-topshirig‘ida](#lab-arxitektura) uni o‘zingiz yaratib, to‘xtatasiz.
 
-::: fig Himoya qatlamlari
-<!--dg:defense_chain-->
+::: sim himoya-zanjiri | Uch vaziyat: bir lahzalik xato, yiqilgan va sekinlashgan hamkor — har birini boshqa qavat ushlaydi.
 :::
 
 Har birining kodi — [2-tom, 11-bob](#t2-bob-11). Bu yerda dizayn qoidalari:
@@ -83,8 +82,7 @@ Har qator uchun oldindan javob bo‘lsin va **sinab ko‘rilgan** bo‘lsin. Sin
 
 ## Falokatdan tiklanish (DR)
 
-::: fig RPO — orqaga, RTO — oldinga
-<!--dg:rpo_rto-->
+::: sim tiklanish | Strategiyani almashtiring, baza hajmini suring va “mashq qilinadi” belgisini olib tashlab ko‘ring.
 :::
 
 | Strategiya | RPO | RTO | Narx | Nima |

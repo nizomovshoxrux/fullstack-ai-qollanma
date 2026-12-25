@@ -79,10 +79,6 @@ Avval 3 faylda sinang, promptni tuzating, keyin qolganini. Parallel ishlatsangiz
 
 **Vazifasi.** Claude Code’ni repo hodisalariga ulash: `@claude` izohi, yangi PR, yangi issue, jadval.
 
-::: fig GitHub hodisasidan PR’gacha: claude-code-action qanday ishlaydi
-<!--dg:ci_flow-->
-:::
-
 ::: sim agent-ci | Oddiy review va zararli fork PR.
 :::
 
@@ -165,8 +161,7 @@ jobs:
 
 **Vazifasi.** Claude Code’ning sikli, asboblari, kontekst boshqaruvi, ruxsatlari va hook’larini **o‘z dasturingiz ichida** ishlatish — CLI’ni parse qilmasdan, tipli xabarlar va callback’lar bilan.
 
-::: fig Agent SDK: sizning kodingiz, query() va Claude Code sikli
-<!--dg:sdk_arch-->
+::: sim sdk-tuzilma | Oddiy ish va ruxsat so‘rovi: ilovangiz qaysi paytda qaror qabul qiladi?
 :::
 
 ::: api query({ prompt, options }) → AsyncGenerator<SDKMessage> ¦ @anthropic-ai/claude-agent-sdk

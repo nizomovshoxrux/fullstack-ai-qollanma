@@ -121,8 +121,7 @@ Ko‘p qatorli buyruqlar — ```` ```! ```` bilan ochilgan kod bloki ichida. Nat
 
 ## Sinash va baholash
 
-::: fig Skill baholash sikli: holatlar → skill bilan va skill’siz → baholash → tavsif va tanani tuzatish
-<!--dg:skill_eval-->
+::: sim skill-sinov | Bir xil vazifalar skill bilan va skill’siz; keyin uyg‘onmayotgan tavsifni tuzating.
 :::
 
 Ikki narsani o‘lchang: 1) agent skill’ni **to‘g‘ri so‘rovlarda** chaqiradimi (va noto‘g‘rilarida chaqirmaydimi); 2) chaqirganda **natija to‘g‘rimi**.

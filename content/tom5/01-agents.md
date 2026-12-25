@@ -25,10 +25,6 @@ Farq — **harakat**: agent o‘z qadamining natijasini ko‘radi va keyingi qad
 
 **Vazifasi.** Bitta so‘rovni ko‘p qadamli ishga aylantirish: kontekst yig‘ish → harakat → natijani tekshirish, maqsadga yetguncha.
 
-::: fig Agent sikli va harness: model qaror qiladi, harness asboblarni bajaradi, ruxsat va kontekstni boshqaradi
-<!--dg:agent_harness-->
-:::
-
 ::: sim kod-agenti | Bitta vazifa to‘rt xil ketadi: tekshiruv bilan, tekshiruvsiz, asbob xatosi bilan va siz aralashganda.
 :::
 

@@ -1,0 +1,20 @@
+export default {
+  kind: 'choose', title: 'Qaysi baza?', root: 'a',
+  intro: 'Bazani mashhurligiga qarab emas, ma’lumot **qanday so‘ralishiga** qarab tanlaymiz. Eng ko‘p ishlatiladigan so‘rovingizni o‘ylang.',
+  tree: {
+    a: { s: 'Asosiy so‘rov?', q: 'Eng ko‘p uchraydigan so‘rov qanday?', o: [['Bog‘langan yozuvlar, filtr, hisobot', 'b'], ['Faqat **kalit** bo‘yicha: “shu ID ni ber”', 'c'], ['Matn yoki ma’no bo‘yicha qidiruv', 'd'], ['Vaqt bo‘yicha millionlab o‘lchov', 'e']] },
+    b: { s: 'Tuzilishi?', q: 'Yozuvlar tuzilishi bir xilmi?', o: [['Ha, deyarli', 'pg'], ['Yo‘q, har mijozda boshqacha maydonlar', 'json']] },
+    c: { s: 'Yo‘qolsa?', q: 'Ma’lumot yo‘qolsa, qayta tiklash mumkinmi?', o: [['Ha: kesh, sessiya, hisoblagich', 'redis'], ['Yo‘q, va yuklama juda katta', 'dyn']] },
+    d: { s: 'Hajmi?', q: 'Necha million hujjat?', o: [['10 milliongacha', 'fts'], ['Undan ko‘p yoki murakkab reyting', 'es']] },
+    e: { s: 'Qancha?', q: 'Kuniga qancha qator?', o: [['O‘n millionlargacha', 'ts'], ['Yuz millionlab va undan ko‘p', 'ch']] },
+    pg: { r: 'PostgreSQL', c: 'blue', t: 'PostgreSQL — standart tanlov', d: 'JOIN, tranzaksiya, cheklovlar. Kutilmagan yangi savolga ham javob beradi: oldindan “qanday so‘raladi”ni bilish shart emas.', kv: [['Chegarasi', 'yozadigan server bitta']] },
+    json: { r: 'PostgreSQL jsonb', c: 'teal', t: 'PostgreSQL + jsonb ustuni', d: 'Umumiy maydonlar — ustunda, har xillari — `jsonb` da, GIN indeks bilan. Tranzaksiya saqlanib qoladi. MongoDB’dan oldin shuni sinang.', kv: [['MongoDB qachon', 'hujjat doim **butunligicha** o‘qiladi va JOIN umuman yo‘q']] },
+    redis: { r: 'Redis', c: 'coral', t: 'Redis yoki Valkey', d: 'Xotirada, millisekunddan tez. Kesh, sessiya, rate limit, navbat.', kv: [['Ehtiyot', 'asosiy ombor emas: haqiqat manbai baza bo‘lsin']] },
+    dyn: { r: 'DynamoDB', c: 'amber', t: 'DynamoDB, Cassandra', d: 'Cheksiz kengayadi, kechikish barqaror. Lekin **faqat oldindan o‘ylangan** so‘rovlar: yangi hisobot — yangi jadval.', kv: [['Kimga kerak', 'soniyasiga o‘n minglab yozuv']] },
+    fts: { r: 'PG + pgvector', c: 'green', t: 'PostgreSQL: FTS va pgvector', d: 'So‘z bo‘yicha — `tsvector`, ma’no bo‘yicha — vektor. Ma’lumot bitta joyda, sinxronlash muammosi yo‘q.', kv: [['O‘zbekcha uchun', '`pg_trgm`: imlo xatosiga chidamli']] },
+    es: { r: 'Elasticsearch', c: 'violet', t: 'Elasticsearch, OpenSearch', d: 'Kuchli reyting, yaqin so‘zlar, facet’lar. Asosiy bazadan **hodisa** bilan yangilanadi — demak biroz kechikadi.', kv: [['Narxi', 'yana bitta klaster, zaxira va monitoring']] },
+    ts: { r: 'TimescaleDB', c: 'cyan', t: 'PostgreSQL partition yoki TimescaleDB', d: 'O‘sha SQL, oy bo‘yicha bo‘lingan jadval. Eskisini o‘chirish — bir zumda.', kv: [['Boshlanish', 'oddiy partitioning ko‘pincha yetadi']] },
+    ch: { r: 'ClickHouse', c: 'amber', t: 'ClickHouse', d: 'Ustunli ombor: milliard qatorda agregat — soniyadan kam. Bitta qatorni yangilash esa — og‘ir.', kv: [['Vazifasi', 'analitika va loglar; asosiy ilova bazasi emas']] },
+  },
+  note: 'Ikkilansangiz — PostgreSQL. Ikkinchi ombor faqat **o‘lchangan** muammo bilan: u yana bitta backup, monitoring va tunda uyg‘onish.',
+}

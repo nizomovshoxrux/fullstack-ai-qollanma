@@ -24,8 +24,7 @@ lead: Qismlar bir-biri bilan qanday gaplashadi — so‘rab kutadimi, xabar qold
 
 Sinxron zanjirning narxi ko‘rinmaydi: A → B → C → D, har biri 99,9 % ishlasa, zanjir 99,6 %. Har qo‘shimcha sinxron chaqiruv mavjudlikni pasaytiradi, kechikishni oshiradi.
 
-::: fig Bitta tizimda bir nechta uslub birga yashaydi
-<!--dg:api_styles-->
+::: sim aloqa-uslubi | TaskFlow’dagi bitta aloqani o‘ylang (masalan, API va AI servisi) va savollarga javob bering.
 :::
 
 ## REST, GraphQL, gRPC, tRPC

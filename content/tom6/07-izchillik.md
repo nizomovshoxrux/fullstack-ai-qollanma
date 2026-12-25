@@ -15,8 +15,7 @@ lead: Bitta serverda “hozirgi qiymat” degan gap aniq. Ikki nusxada — endi 
 
 **Vazifasi.** “O‘qiganimda nimani ko‘raman?” degan savolga aniq va’da.
 
-::: fig Chapdan o‘ngga: kafolat kamayadi, tezlik va chidamlilik oshadi
-<!--dg:consistency_line-->
+::: sim izchillik | To‘rt va’da, to‘rt xil ekran. Har birida o‘quvchi nechta izohni ko‘rganiga qarang.
 :::
 
 | Kafolat | Kundalik misol | Buzilsa |
@@ -37,8 +36,7 @@ Eng foydali savol “strong yoki eventual” emas, **“shu ekranda, shu odamga 
 - **A** — har so‘rov javob oladi (xato emas), eng yangisi bo‘lishi shart emas.
 - **P** — nusxalar orasidagi aloqa uzilsa ham ishlash.
 
-::: fig Oxirgi bitta mahsulot, ikki xaridor, aloqa uzilgan
-<!--dg:cap_split-->
+::: sim cap | Uzilish paytida CP va AP nima qilishini solishtiring: kim xizmatsiz qoldi, kimdan uzr so‘raldi?
 :::
 
 “Uchtadan ikkitasini tanla” degan ta’rif chalg‘itadi: tarmoq uzilishi sizdan ruxsat so‘ramaydi, ya’ni P — berilgan. Haqiqiy tanlov: **uzilish paytida** rad etamizmi (CP) yoki eskirgan bo‘lsa ham javob beramizmi (AP).

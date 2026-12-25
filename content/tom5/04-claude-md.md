@@ -26,8 +26,7 @@ Muhim nuqta: `CLAUDE.md` — **kontekst, konfiguratsiya emas**. U system prompt�
 
 ## Qayerda turadi va qanday yuklanadi
 
-::: fig CLAUDE.md qatlamlari: nima ishga tushganda yuklanadi, nima — kerak bo‘lganda
-<!--dg:memory_layers-->
+::: sim xotira-qatlam | Ishga tushish, ziddiyat va ixchamlash: har birida kontekstda nima qoladi.
 :::
 
 | Ko‘lam | Joyi | Kim uchun |

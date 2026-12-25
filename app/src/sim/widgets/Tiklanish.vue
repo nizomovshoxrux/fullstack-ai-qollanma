@@ -1,0 +1,25 @@
+<script setup>
+// RPO va RTO: nusxa qanchalik tez-tez, tiklash qancha davom etadi
+import { ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const S = [['Kunlik nusxa', 1440, 0, 0], ['Nusxa + WAL', 5, 0, 1], ['Pilot light', 1, 25, 2], ['Warm standby', .1, 4, 3], ['Active-active', 0, .5, 4]], st = ref(1), size = ref(200), drill = ref(true), seen = ref(8), eph = ref(120)
+const cur = computed(() => S[st.value]), rpo = computed(() => cur.value[1]), warm = computed(() => cur.value[2] > 0)
+// tiklash: sezish + qaror (mashq qilinmagan bo‘lsa uzoqroq) + nusxani yuklab olish va qo‘yish
+const parts = computed(() => (warm.value ? [['sezish', seen.value, 'amber'], ['almashtirish', cur.value[2] * (drill.value ? 1 : 3), 'teal']] : [['sezish', seen.value, 'amber'], ['qaror va kirish', drill.value ? 10 : 75, 'violet'], ['nusxani yuklash', size.value / 12, 'blue'], ['WAL qo‘llash', cur.value[1] < 60 ? 6 + size.value / 60 : 0, 'cyan'], ['tekshirish', drill.value ? 6 : 25, 'teal']]).filter(p => p[1] > 0)), rto = computed(() => parts.value.reduce((a, p) => a + p[1], 0))
+const T = m => (m === 0 ? '0' : m < 1 ? Math.round(m * 60) + ' soniya' : m < 90 ? Math.round(m) + ' daqiqa' : (m / 60).toFixed(1).replace('.', ',') + ' soat'), lost = computed(() => Math.round(rpo.value * eph.value)), LG = m => Math.min(4.6, Math.log10(1 + m) * 1.42)
+const items = computed(() => { const o = [], a = LG(rpo.value), tot = rto.value || 1, w = LG(rto.value) * 1.25 + .4; o.push({ id: 'road', p: [(w - a) / 2, 0, 0], z: [a + w + 2.4, .14, 1.9], c: 'night' }, { id: 'boom', s: 'model', m: 'bug', p: [0, .14, 0], z: .95, c: 'coral', l: 'falokat', lc: 'bad', la: 1.1 }); if (a > .06) o.push({ id: 'rpo', p: [-a / 2 - .45, .14, 0], z: [a, .85, 1.3], c: 'coral', g: .15, l: 'yo‘qolgan ma’lumot', ls: T(rpo.value), lc: 'bad', la: 1 }); o.push({ id: 'bk', s: 'model', m: 'database', p: [-a - 1.05, .14, 0], z: .75, c: 'green', l: 'oxirgi nusxa', lc: 'ok', la: 0, lz: 1.3 }); let x = .55; parts.value.forEach(([l, m, c], i) => { const q = Math.max(.24, m / tot * w); o.push({ id: 'p' + l, p: [x + q / 2, .14, 0], z: [q - .04, .55, 1.3], c, l: q > .7 ? l : null, ls: q > .7 ? T(m) : null, lc: 'sm', la: i % 2 ? 1 : 1, k: 4 }); x += q }); o.push({ id: 'up', s: 'model', m: 'check', p: [x + .55, .14, 0], z: .8, c: 'green', l: 'yana ishlayapti', lc: 'ok', la: 0, lz: 1.3 }); return o })
+const say = computed(() => (!drill.value ? '**Tiklash hech qachon sinalmagan**: parolni qidirish, noto‘g‘ri nusxa, eskirgan yo‘riqnoma — odatda bir-ikki soat aynan shu yerda ketadi. Sinalmagan nusxa — nusxa emas, umid.' : st.value === 0 ? `Eng yomon holatda **bir kunlik** ish yo‘qoladi — ${lost.value.toLocaleString('ru')} ta yozuv. Uzluksiz WAL arxivi buni bir necha daqiqaga tushiradi va deyarli tekin.` : st.value === 1 ? `Ko‘pchilik mahsulotga shu yetadi: ${T(rpo.value)} ma’lumot, ${T(rto.value)} uzilish. Baza kattalashsa, tiklash vaqti ham o‘sadi — hajmni suring.` : st.value < 4 ? 'Tayyor turgan replika: nusxani yuklab olish yo‘q, faqat almashtirish. Narxi — doim yoniq ikkinchi baza.' : 'Ikki region birga ishlaydi. Uzilish deyarli yo‘q, lekin endi **izchillik muammosi** har kuni siz bilan. Kamdan-kam mahsulotga kerak.'))
+watch([st, size, drill, seen, eph], () => emit('finish'))
+</script>
+<template>
+  <WidgetFrame title="RPO va RTO: nima yo‘qoladi, qancha to‘xtaymiz" intro="Falokatdan **chapdagi** qizil blok — yo‘qolgan ma’lumot (RPO), **o‘ngdagisi** — ishlamay turgan vaqt (RTO). Strategiyani almashtiring va ikkalasi qanday o‘zgarishini kuzating." note="Ikki savolga mahsulot egasi javob beradi: “qancha ma’lumotni yo‘qotsak chidaymiz?” va “qancha to‘xtab tursak chidaymiz?”. Muhandis esa narxini aytadi.">
+    <div class="cd-p"><button v-for="(s, i) in S" :key="s[0]" type="button" class="btn btn-sm" :class="{ 'btn-soft': st === i }" @click="st = i">{{ s[0] }}</button><label class="wd-ch"><input v-model="drill" type="checkbox" /> tiklash har chorakda mashq qilinadi</label></div>
+    <div class="wd-c"><label>Baza hajmi: <b>{{ size }} GB</b><input v-model.number="size" type="range" min="10" max="2000" step="10" :disabled="warm" /></label><label>Qachon sezildi: <b>{{ T(seen) }}</b><input v-model.number="seen" type="range" min="1" max="120" /></label><label>Daqiqasiga yozuv: <b>{{ eph }}</b><input v-model.number="eph" type="range" min="10" max="2000" step="10" /></label></div>
+    <Blocks3D :items="items" :h="340" :az="-.24" :el=".5" :floor="false" :pad="{ x: 34, t: 34, b: 34 }" label="Falokat vaqt o‘qi" />
+    <div class="wd-st"><div :class="{ bad: rpo > 60 }"><b>{{ T(rpo) }}</b><small>RPO — ma’lumot yo‘qotish chegarasi</small></div><div :class="{ bad: rto > 240 }"><b>{{ T(rto) }}</b><small>RTO — tiklanish vaqti</small></div><div><b>{{ lost.toLocaleString('ru') }}</b><small>yozuv qaytadan kiritiladi</small></div><div><b>{{ ['$', '$', '$$', '$$$', '$$$$$'][st] }}</b><small>oylik narxi</small></div></div>
+    <p class="wd-say" v-html="fmt(say)"></p>
+  </WidgetFrame>
+</template>

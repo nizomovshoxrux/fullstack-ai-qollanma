@@ -32,8 +32,7 @@ Har case’ning sarlavhasida o‘sha qiyin joy yozilgan. Uni topish — dizayner
 
 **Hisob.** O‘tish: 500 mln ÷ 86 400 ≈ 5 800/s, cho‘qqida ~12 000. Yaratish: 12/s. Hajm: 1 mln × 365 × 5 × 500 B ≈ 0,9 TB. O‘qish yozishdan 500 baravar ko‘p.
 
-::: fig Yo‘naltirish tez yo‘lda, hisoblagich — chetda
-<!--dg:case_url-->
+::: sim url-qisqa | Issiq va sovuq havola, keyin kod yasashning ikki yo‘li.
 :::
 
 **Qiyin joyi — kod yasash.** Uch yo‘l:
@@ -56,8 +55,7 @@ Har case’ning sarlavhasida o‘sha qiyin joy yozilgan. Uni topish — dizayner
 
 **Talab.** Obuna bo‘lgan odamlarning postlari yangisidan. 10 mln kunlik foydalanuvchi, o‘rtacha 200 obunachi, lekin ayrimlarida — 5 mln. Lenta p95 < 200 ms, post 10 soniyada ko‘rinsa bo‘ladi.
 
-::: fig Ikki chekka usul
-<!--dg:case_feed-->
+::: sim lenta | “Yulduz post yozdi” qadamigacha boring, keyin gibridga o‘ting.
 :::
 
 **Qiyin joyi — tarqatish (fan-out).** Push’da o‘qish bir zumda, lekin mashhur odamning bitta posti — 5 million yozuv. Pull’da yozish arzon, lekin 500 kishiga obuna bo‘lgan odamning lentasi — 500 ta so‘rov.
@@ -71,10 +69,6 @@ Har case’ning sarlavhasida o‘sha qiyin joy yozilgan. Uni topish — dizayner
 ## 3. Chat — xabar yo‘qolmasin, tartibi buzilmasin
 
 **Talab.** 1:1 va 500 kishigacha guruh. Yetkazish < 500 ms. Bir nechta qurilma. Oflayn bo‘lsa — qaytganda hammasi. 5 mln kunlik foydalanuvchi, kuniga 40 xabardan: ~2 300 xabar/s, cho‘qqida 7 000.
-
-::: fig Avval saqlash, keyin tarqatish
-<!--dg:case_chat-->
-:::
 
 ::: sim chat-seq | Avval “Faqat WebSocket”ni oxirigacha ko‘ring: telefon nechta xabarni yo‘qotdi? Keyin “seq + clientId” xuddi shu uzilishlardan qanday o‘tishini kuzating.
 :::
@@ -94,8 +88,7 @@ Har case’ning sarlavhasida o‘sha qiyin joy yozilgan. Uni topish — dizayner
 
 **Talab.** 1 GB gacha video, 5 daqiqada tayyor, telefonda ham silliq ko‘rilsin. Kuniga 20 000 yuklash, 2 mln ko‘rish.
 
-::: fig Baytlar API’dan o‘tmaydi
-<!--dg:case_video-->
+::: sim video-yol | Yuklash, yiqilgan bo‘lak va tomosha.
 :::
 
 **Hisob.** Yuklash: 20 000 × 300 MB = 6 TB/kun. Ko‘rish: 2 mln × 60 MB = 120 TB/kun ≈ 11 Gbit/s o‘rtacha. Demak asosiy xarajat — **chiquvchi trafik**, server emas. CDN tanlovi (egress narxi) butun biznesni belgilaydi.

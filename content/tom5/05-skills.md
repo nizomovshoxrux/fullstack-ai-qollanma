@@ -38,10 +38,6 @@ Skill ikki xil bo‘ladi:
 
 ## Bosqichma-bosqich yuklanish
 
-::: fig Skill uch bosqichda yuklanadi: tavsif doim, matn — ishlatilganda, fayllar — kerak bo‘lganda
-<!--dg:skill_disclosure-->
-:::
-
 ::: sim skill-yuklash | Bitta so‘rovda kontekst qancha oshadi? Noaniq tavsif bilan ham sinab ko‘ring.
 :::
 

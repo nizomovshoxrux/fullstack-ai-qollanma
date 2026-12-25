@@ -89,8 +89,7 @@ Qaysi usulni tanlasangiz ham, agentdan **dalil** so‘rang: ishga tushirilgan bu
 
 ## O‘rganish → reja → kod → tekshiruv
 
-::: fig Katta vazifa tartibi: har bosqichda nima qilinadi va qayerda to‘xtab tekshirasiz
-<!--dg:task_flow-->
+::: sim vazifa-yoli | To‘liq yo‘l va “darhol kodga”: xato qaysi bosqichda topildi va qanchaga tushdi?
 :::
 
 1. **O‘rganish.** Reja rejimida (`/plan` yoki `Shift+Tab`) agent kodni o‘qiydi, tahrirlamaydi: “Vazifalarni arxivlash qanday ishlaydi? Qaysi joylar `status` maydoniga tayanadi?”

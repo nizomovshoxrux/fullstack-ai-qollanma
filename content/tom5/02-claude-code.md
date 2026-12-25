@@ -121,8 +121,7 @@ Faqat bitta xabar uchun chuqurroq o‘ylash kerak bo‘lsa — xabarga `ultrathi
 
 **Vazifasi.** Agent nimani **so‘ramay** bajarishini belgilash — xavfsizlik va tezlik o‘rtasidagi muvozanat.
 
-::: fig Ruxsat rejimlari: har biri nimani so‘ramay bajaradi
-<!--dg:perm_modes-->
+::: sim rejimlar | Rejimni almashtiring: qaysi amal o‘tadi, qaysisi so‘raydi, qaysisi rad etiladi.
 :::
 
 | Rejim | So‘ramay bajaradi | Qachon |

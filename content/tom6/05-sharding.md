@@ -13,8 +13,7 @@ lead: `activity_logs` jadvali 400 millionga yetdi, eski yozuvlarni o‘chirish b
 
 ## Ikkisini adashtirmang
 
-::: fig Partitioning — bitta server ichida, sharding — serverlar orasida
-<!--dg:partition_shard-->
+::: sim bolish-turi | Ikkalasini ham oxirigacha o‘ynating: hisobot so‘rovi qayerda bitta, qayerda uchta serverga boradi?
 :::
 
 | | Partitioning | Sharding |

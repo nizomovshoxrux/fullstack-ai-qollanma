@@ -34,4 +34,10 @@ export const THUMB = {
   'nginx-location': ['road:green', 'search:amber'], kuzatuv: ['gauge:coral', 'bars:violet', 'list:amber'], 'xato-byudjeti': ['gauge:green', 'clock:coral'], sigv4: ['key:amber', 'bucket', 'lock:green'], 'yangilik-data': ['road:violet', 'flag:coral'],
   'api-kontekst': ['stack:violet', 'hourglass:blue'], 'kalit-qayerda': ['key:violet', 'shield:teal'], 'sxema-yoli': ['braces:blue', 'sparkle:violet', 'box:green'], 'agent-naqsh': ['bot:violet', 'branch:violet'], 'eval-sikl': ['scales:teal', 'bot', 'shield:amber'], 'ai-qatlam': ['layersS:violet', 'sparkle'],
   'yangilik-ai': ['road:violet', 'sparkle:blue'],
+  'agent-xarita': ['layersS:violet', 'bot'], rejimlar: ['toggle:green', 'shield'], 'vazifa-yoli': ['road:violet', 'list', 'code:teal'], 'xotira-qatlam': ['book:blue', 'layersS:teal'], 'skill-sinov': ['scales:teal', 'book:violet'], 'himoya-qatlam': ['shield:coral', 'layersS:amber'],
+  'plugin-ichi': ['puzzle:violet', 'folder:amber'], 'tekshiruv-qatlam': ['eye:cyan', 'shield:green', 'bot'], 'tdd-sikl': ['flask:coral', 'bot:violet', 'shield:amber'], 'sdk-tuzilma': ['loop:violet', 'server:blue', 'shield:amber'], 'yangilik-cc': ['road:teal', 'terminal'],
+  'dizayn-usuli': ['road:blue', 'flag:green'], persentil: ['curve:amber', 'bars:green'], kechikish: ['steps:coral', 'clock'], 'masshtab-yoli': ['server:teal', 'scales:violet', 'database'], holatsiz: ['server', 'zap:coral', 'user'], 'aloqa-uslubi': ['pipe:teal', 'chat', 'queue:amber'],
+  'baza-tanlov': ['database:blue', 'scales'], 'bolish-turi': ['tiles:teal', 'database:violet'], 'kesh-qatlam': ['layersS:amber', 'zap:coral'], izchillik: ['database:teal', 'eye:violet', 'clock'], cap: ['database', 'seats:coral', 'database:violet'], 'hodisa-uslubi': ['queue:amber', 'road:green'],
+  cqrs: ['shield:teal', 'table:violet', 'eye:violet'], 'himoya-zanjiri': ['layersS:coral', 'shield:green'], tiklanish: ['database:green', 'clock:coral'], 'ishonch-chegara': ['shield:teal', 'queue:amber', 'sparkle'], 'url-qisqa': ['browser', 'zap:coral', 'queue'], lenta: ['phone:green', 'list:coral', 'sparkle:amber'],
+  'video-yol': ['bucket:amber', 'cog:violet', 'cloud:cyan'],
 }

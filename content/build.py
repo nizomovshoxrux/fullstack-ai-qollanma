@@ -10,7 +10,6 @@ from pygments import highlight
 from pygments.lexers import get_lexer_by_name
 from pygments.formatters import HtmlFormatter
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import diagrams
 
 ROOT = pathlib.Path(__file__).parent
 SRC, OUT = ROOT / "tom1", ROOT.parent / "out"
@@ -201,17 +200,6 @@ def make_md():
         return "</div></details>\n"
     container_plugin(md, "ans", render=ans_render)
 
-    def fig_render(self, tokens, idx, options, env):
-        t = tokens[idx]
-        if t.nesting == 1:
-            env["fig"] += 1
-            env.setdefault("figcap", []).append(title_of(t, "fig"))
-            return '<figure class="fig"><div class="fig-s">\n'
-        cap = env["figcap"].pop()
-        n = f"{env['num']}.{env['fig']}"
-        return (f'</div><figcaption><b>Rasm {n}.</b> {md.renderInline(cap)}</figcaption></figure>\n')
-    container_plugin(md, "fig", render=fig_render)
-
     # interaktiv simulyatsiya: ::: sim <id> | izoh  (veb ilovada Vue komponent, bosma nusxada — havola)
     def sim_render(self, tokens, idx, options, env):
         t = tokens[idx]
@@ -298,7 +286,7 @@ def qa_pre(body, num, fname):
         out = []
         for it in parse_qa(m.group(1)):
             n += 1
-            env = {"num": num, "sec": 0, "ex": 0, "fig": 0, "ids": set(), "toc": []}
+            env = {"num": num, "sec": 0, "ex": 0, "ids": set(), "toc": []}
             ans = "\n".join(it["a"]).strip()
             out.append({"id": f"q{num}.{n}", "q": LBL.sub(r'<strong class="lbl">\1</strong>', MD.renderInline(" ".join(it["q"]))),
                         "a": LBL.sub(r'<strong class="lbl">\1</strong>', MD.render(ans, env)).strip() if ans else ""})
@@ -350,16 +338,10 @@ def render_chapters():
     for f in sorted(SRC.glob("*.md")):
         meta, body = parse_front(f.read_text(encoding="utf-8"))
         num = int(meta.get("num", "0"))
-        env = {"num": num, "sec": 0, "ex": 0, "fig": 0, "ids": set(), "toc": []}
+        env = {"num": num, "sec": 0, "ex": 0, "ids": set(), "toc": []}
         body_html = MD.render(qa_pre(enum_pre(body), num, f.name), env)
         if not APP['on']:
             body_html = re.sub(r"<!--QA ([A-Za-z0-9+/=]+)-->", qa_static, body_html)
-        def _dg(m):
-            fn = diagrams.DG.get(m.group(1))
-            if not fn:
-                print("  !! diagram topilmadi:", m.group(1)); return ""
-            return fn()
-        body_html = re.sub(r"<!--dg:(\w+)-->", _dg, body_html)
         body_html = re.sub(r"<strong>([^<]{2,34}:)</strong>", r'<strong class="lbl">\1</strong>', body_html)
         chapters.append({"num": num, "meta": meta, "html": body_html, "toc": env["toc"],
                          "ex": env["ex"], "api": env.get("api", 0), "file": f.name})
@@ -431,7 +413,6 @@ def build_web(chapters):
 {css}
 </style>
 <div class="top" id="top"><button class="menu" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Mundarija</button><a class="top-t" href="#ch-0">Frontend qo‘llanma <span>· 1-tom</span></a><span class="top-p" id="topProg"></span></div>
-{diagrams.MARKERS}
 <div class="shell">
 <aside class="side" id="side" aria-label="Mundarija">
   <div class="side-h"><a href="#hero" class="brand">Full-stack + AI<br><b>Qo‘llanma · 1-tom</b></a></div>
@@ -491,7 +472,6 @@ def build_print(chapters, pages=None):
 <title>Full-stack + AI qo‘llanma — 1-tom: Frontend</title>
 <style>{fonts}
 {css}</style></head><body class="print">
-{diagrams.MARKERS}
 {cover}
 {''.join(toc)}
 {assemble_body(chapters, "print")}

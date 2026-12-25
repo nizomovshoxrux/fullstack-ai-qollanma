@@ -26,8 +26,7 @@ lead: AI — tizimdagi eng g‘alati komponent: javobi har safar boshqacha, baza
 
 **Vazifasi.** Butun ilova AI bilan faqat bitta modul orqali gaplashsin. Kalit, limit, kesh, log — bitta joyda; model almashsa — bitta fayl.
 
-::: fig AI modul ichidagi qatlamlar
-<!--dg:ai_arch-->
+::: sim ai-qatlam | So‘rov qavatma-qavat tushadi. Claude band bo‘lsa va byudjet tugasa, qayerda to‘xtaydi?
 :::
 
 Chegaralar qoidasi (roadmap’ning 30-haftalik mashqi):

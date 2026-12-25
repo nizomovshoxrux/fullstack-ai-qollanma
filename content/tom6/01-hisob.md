@@ -33,8 +33,7 @@ Mijoz bu raqamlarni bilmaydi. Shuning uchun variant taklif qiling: “99,9 % —
 
 **Vazifasi.** p95 = 180 ms degani — so‘rovlarning 95 % i 180 ms dan tez, har yigirmanchisi sekinroq.
 
-::: fig Javob vaqtlari: o‘ng tomonda uzun dum
-<!--dg:p95_hist-->
+::: sim persentil | Sekin so‘rovlar ulushini 0 dan 6 % ga suring: qaysi bayroqcha birinchi sakraydi, qaysisi oxirgi?
 :::
 
 - **O‘rtacha** dumni yashiradi: 99 ta 50 ms va bitta 10 soniya — o‘rtacha 150 ms. “Yaxshi” ko‘rinadi, bitta odam esa ketib qoldi.
@@ -43,8 +42,7 @@ Mijoz bu raqamlarni bilmaydi. Shuning uchun variant taklif qiling: “99,9 % —
 
 ## Yoddan bilish kerak bo‘lgan raqamlar
 
-::: fig Bitta amal qancha vaqt oladi
-<!--dg:latency_scale-->
+::: sim kechikish | Sakkiz zina. Har birini bosing: 1 nanosoniya 1 soniya bo‘lsa, qolganlari qancha bo‘lardi?
 :::
 
 Bu jadvaldan uch xulosa:

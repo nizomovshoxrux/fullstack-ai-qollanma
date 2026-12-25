@@ -30,8 +30,7 @@ Eng xavflisi — uchta narsa **bir sessiyada** uchrashganda. Simon Willison buni
 
 Uchtasi birga bo‘lsa, ishonchsiz matndagi ko‘rsatma agentni maxfiy ma’lumotni tashqariga chiqarishga “ko‘ndirishi” mumkin. Himoyaning eng ishonchli yo‘li — modelni “aqlliroq” qilish emas, **uchlikdan bitta oyoqni kesish**: ishonchsiz kontent bilan ishlaganda tarmoqni yoping yoki maxfiy ma’lumotni ko‘rinmas qiling.
 
-::: fig Himoya qatlamlari: har biri boshqasi o‘tkazib yuborganini ushlaydi
-<!--dg:sec_layers-->
+::: sim himoya-qatlam | Xavfli buyruq va yashirin ko‘rsatma: qaysi qatlam adashdi, qaysisi ushladi?
 :::
 
 ## Sozlamalar fayllari va ustuvorlik
@@ -170,10 +169,6 @@ Agent ishga tushirilgan papka — **asosiy ishchi papka**; fayl asboblari uning 
 ## Sandbox
 
 **Vazifasi.** Buyruq matnidan qat’i nazar, **operatsion tizim darajasida** Bash buyruqlari va ularning bola jarayonlari qayerga yozishi va qayerga ulanishini cheklash.
-
-::: fig Ruxsat qarori: hook, qoidalar, rejim — va bajarilishda sandbox
-<!--dg:perm_eval-->
-:::
 
 ::: sim ruxsatlar | Buyruq va rejimni tanlang — qaror qayerda qabul qilinishini ko‘ring.
 :::

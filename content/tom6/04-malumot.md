@@ -15,8 +15,7 @@ lead: Servisni besh daqiqada almashtirsa bo‘ladi, bazani — yillar davomida h
 
 **Vazifasi.** Bazani mashhurligiga emas, ma’lumot **qanday so‘ralishiga** qarab tanlash.
 
-::: fig Qaror daraxti
-<!--dg:db_choose-->
+::: sim baza-tanlov | Eng ko‘p ishlatiladigan so‘rovingizdan boshlang.
 :::
 
 Yetti savol bering:

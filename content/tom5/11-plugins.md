@@ -25,8 +25,7 @@ lead: 6–9-boblarda TaskFlow uchun skill’lar, reviewer subagent, hook’lar v
 
 Qoida: avval `.claude/` da yozing va sinang; ikkinchi joyda kerak bo‘lganda — plugin’ga ko‘chiring.
 
-::: fig Plugin anatomiyasi: papka → komponentlar → Claude Code
-<!--dg:plugin_anatomy-->
+::: sim plugin-ichi | Har fayl va papkani bosing: nima vazifasi bor va qanday xato qilinadi.
 :::
 
 ## Tuzilma
@@ -122,10 +121,6 @@ claude plugin details taskflow-dev               # har sessiyaga qancha token qo
 ## Marketplace
 
 **Vazifasi.** Plugin’lar katalogi: qaysi plugin’lar bor va ularni **qayerdan** olish kerak.
-
-::: fig Muallifdan foydalanuvchigacha: marketplace, o‘rnatish ko‘lami, yangilanish
-<!--dg:plugin_flow-->
-:::
 
 ::: api .claude-plugin/marketplace.json ¦ marketplace manifest
 Marketplace repo’sining `.claude-plugin/marketplace.json` fayli. Majburiy: `name`, `owner.name`, `plugins` (har yozuvda `name` va `source`).

@@ -15,8 +15,7 @@ lead: Ikki savol butun dizaynga ta’sir qiladi: kimga ishonamiz va yangi versiy
 
 **Vazifasi.** Diagrammada “shu chiziqdan o‘tgan har narsa tekshiriladi” degan joylarni belgilash.
 
-::: fig TaskFlow’dagi chegaralar: qizil strelka — tekshiruv shart
-<!--dg:trust_zones-->
+::: sim ishonch-chegara | Tashqaridan kelgan so‘rov, navbat ortidagi worker va AI javobi.
 :::
 
 Har chegarada to‘rt savol:
@@ -108,8 +107,7 @@ Flag’larning ham umri bor: har birida egasi va o‘chirish sanasi. Ikki yillik
 
 Rolling’da v1 va v2 **bir vaqtda** ishlaydi, demak baza ikkalasiga ham mos bo‘lishi shart. `RENAME COLUMN` — v1 ni shu zahoti yiqitadi.
 
-::: fig Ustunni to‘xtovsiz qayta nomlash
-<!--dg:column_rename-->
+::: sim expand-contract | Avval bitta `RENAME`, keyin to‘rt bosqich: har qadamda v1 ishlayaptimi?
 :::
 
 Qoidalar: har qadam — alohida deploy; `DROP` — kamida bir hafta keyin; katta jadvalga indeks — `CONCURRENTLY`; to‘ldirish — bo‘laklab, orada pauza bilan. Kod rollback bo‘lsa ham migratsiya **qaytmaydi** — u oldinga mos bo‘lgani uchun qaytarish shart ham emas. Kodi — [3-tom, 6-bob](#t3-bob-6).

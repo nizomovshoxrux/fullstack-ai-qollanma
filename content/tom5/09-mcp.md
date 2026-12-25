@@ -19,10 +19,6 @@ lead: Agent ko‘rmaydigan narsalarning ko‘pi boshqa tizimda yashaydi: issue t
 | **MCP server** | CLI yo‘q yoki noqulay (Notion, Figma, Sentry, Linear); OAuth bilan kirish; strukturali asboblar |
 | **Skill + MCP** | MCP ulanishni beradi, skill undan **qanday** foydalanishni o‘rgatadi (sxema, so‘rov naqshlari) |
 
-::: fig Claude Code MCP klienti sifatida: ko‘lamlar, kechiktirilgan sxemalar va natija chegaralari
-<!--dg:mcp_cc-->
-:::
-
 ## Server qo‘shish
 
 ::: api claude mcp add [--transport http|stdio] [--scope local|project|user] <nom> … ¦ Claude Code CLI

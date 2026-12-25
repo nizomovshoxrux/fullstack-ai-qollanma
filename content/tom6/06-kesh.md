@@ -15,8 +15,7 @@ lead: Kesh qo‘shish — bir soatlik ish, uni to‘g‘ri tozalash — bir umrl
 
 **Vazifasi.** Bir marta bajarilgan ishning natijasini foydalanuvchiga yaqinroq joyda saqlash.
 
-::: fig Bitta so‘rov yo‘lidagi besh qatlam
-<!--dg:cache_layers-->
+::: sim kesh-qatlam | Avval “Qayerda topildi”, keyin “Tozalash”: qaysi nusxani qaytarib olib bo‘lmaydi?
 :::
 
 Har qatlam oldidan uch savol:

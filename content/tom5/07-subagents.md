@@ -15,10 +15,6 @@ lead: Subagent — o‘z kontekst oynasida ishlaydigan alohida agent: unga vazif
 
 **Vazifasi.** Yon vazifani alohida kontekstda bajarish va asosiy suhbatga faqat natijani qaytarish.
 
-::: fig Asosiy suhbat va subagent: subagent toza kontekst bilan boshlanadi, faqat xulosa qaytaradi; fork esa suhbat nusxasini oladi
-<!--dg:subagent_ctx-->
-:::
-
 ::: sim subagent | Parallel qidiruv va mustaqil reviewer.
 :::
 

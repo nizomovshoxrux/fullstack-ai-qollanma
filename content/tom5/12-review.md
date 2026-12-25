@@ -23,8 +23,7 @@ Uch sabab:
 
 “Agent yozdi” — sabab emas. Diff’ni tushunmasangiz, merge qilmang.
 
-::: fig Tekshiruv qatlamlari: arzon va tezdan — qimmat va ishonchligacha
-<!--dg:review_layers-->
+::: sim tekshiruv-qatlam | Uch xil xato besh elakdan o‘tadi. Har biri qayerda ushlanadi?
 :::
 
 ## AI kodidagi tipik xatolar
@@ -71,8 +70,7 @@ Qaysi birini tanlasangiz ham — **dalil** so‘rang: ishga tushirilgan buyruq v
 
 **Vazifasi.** Agentga aniq, o‘zgarmas nishon berish: testlar **spetsifikatsiya**, kod — ularni qondirish.
 
-::: fig Agent bilan TDD: testlar qulflanadi, agent faqat kodni o‘zgartiradi
-<!--dg:tdd_cycle-->
+::: sim tdd-sikl | Nishon qulflangan holat va agent nishonni surib yuborgani.
 :::
 
 1. **Qizil.** Spec bo‘yicha testlarni yozing (o‘zingiz yoki agent bilan) — implementatsiyasiz. Ishga tushiring: **yiqilishi** kerak, va to‘g‘ri sabab bilan (`fetchUser is not a function` emas, assertion).

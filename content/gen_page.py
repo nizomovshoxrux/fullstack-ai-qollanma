@@ -1,7 +1,5 @@
 """Build the artifact page (content-only HTML) from the Vite build + a local test copy."""
-import re, json, shutil, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import diagrams
+import re, json, shutil, pathlib
 ROOT = pathlib.Path(__file__).parent
 DIST = ROOT.parent / 'app' / 'dist'
 OUT = ROOT.parent / 'out'
@@ -23,7 +21,6 @@ page = f'''<title>Frontend qo‘llanma</title>
 <style>
 {css_text}
 </style>
-{diagrams.MARKERS}
 <div id="app"></div>
 <script type="module" src="{js}"></script>
 '''

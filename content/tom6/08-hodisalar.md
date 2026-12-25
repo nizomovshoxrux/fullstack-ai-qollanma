@@ -80,8 +80,7 @@ Kafka’ni “zamonaviy” deb olmang: uni ekspluatatsiya qilish alohida mutaxas
 ::: sim saga | Uch holat. Ikkinchisida savolga javob bering, uchinchisida orkestrator nega boshidan boshlamaganiga e’tibor bering.
 :::
 
-::: fig Boshqarishning ikki usuli
-<!--dg:event_styles-->
+::: sim hodisa-uslubi | Bir xil buyurtma ikki uslubda. “Nega to‘xtab qoldi?” degan savolga qayerda javob topiladi?
 :::
 
 Qoidalar:
@@ -104,8 +103,7 @@ AI agentning ko‘p qadamli amali ham Saga: “loyiha yarat → 5 vazifa qo‘sh
 
 **Vazifasi.** O‘qish va yozish uchun **alohida model**: yozish — qoidalar va normallashgan jadvallar, o‘qish — ekranga tayyor ko‘rinish.
 
-::: fig Yozish bazasidan o‘qish jadvaliga — hodisalar orqali
-<!--dg:cqrs_flow-->
+::: sim cqrs | Buyruq va so‘rov ikki alohida yo‘ldan yuradi. Keyin kechikish paytida ekranni ko‘ring.
 :::
 
 Darajalari bor, hammasi bir zumda kerak emas:

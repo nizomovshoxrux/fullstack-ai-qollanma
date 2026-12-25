@@ -17,8 +17,7 @@ lead: Hozirgacha qismlar orasidagi savol bor edi: nechta server, qaysi baza. End
 
 Tekshiruv savollari: “To‘lov provayderini almashtirsak, nechta fayl o‘zgaradi?”, “Vazifa qoidalarini bazasiz test qila olamanmi?”, “Yangi odam birinchi haftada foydali ish qila oladimi?”. Javob yomon bo‘lsa — muammo papkalar nomida emas, **bog‘liqliklar yo‘nalishida**.
 
-::: fig Uch uslub: qatlamlar, port-adapter, modullar
-<!--dg:arch_styles-->
+::: sim arxitektura-uslub | Uch uslubning har birida “o‘zgardi” qadamini oching: nechta blok qizardi?
 :::
 
 | Uslub | G‘oya | Qachon |

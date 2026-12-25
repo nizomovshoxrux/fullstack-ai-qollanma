@@ -104,49 +104,6 @@ td code,th code{font-size:.84em;white-space:nowrap}
 .col-t{font-weight:650;color:var(--head);font-size:14.5px;margin-bottom:6px}
 .col .code{margin-bottom:0}
 
-/* ---------- figures (inline SVG diagrams) ---------- */
-.fig{margin:8px 0 24px}
-.fig-s{overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
-.fig-s svg{display:block;width:100%;height:auto;min-width:620px;font-family:var(--sans)}
-.fig figcaption{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.45}
-.fig figcaption b{color:var(--head)}
-.d-b{fill:var(--panel);stroke:var(--line)}
-.d-bb{fill:var(--blue-bg);stroke:var(--blue-ln)}
-.d-bt{fill:var(--teal-bg);stroke:var(--teal-ln)}
-.d-bc{fill:var(--coral-bg);stroke:var(--coral-ln)}
-.d-ba{fill:var(--amber-bg);stroke:var(--amber-ln)}
-.d-bn{fill:var(--navy);stroke:var(--navy)}
-.d-bw{fill:var(--bg);stroke:var(--line)}
-.d-bB{fill:var(--blue-s);stroke:var(--blue-s)}
-.d-bT{fill:var(--teal-s);stroke:var(--teal-s)}
-.d-bC{fill:var(--coral-s);stroke:var(--coral-s)}
-.d-z{fill:var(--panel);stroke:none}
-.d-zb{fill:var(--blue-bg);stroke:none}
-.d-zt{fill:var(--teal-bg);stroke:none}
-.d-zc{fill:var(--coral-bg);stroke:none}
-.d-za{fill:var(--amber-bg);stroke:none}
-.d-t{fill:var(--ink)}
-.d-h{fill:var(--head)}
-.d-m{fill:var(--muted)}
-.d-w{fill:#fff}
-.d-wm{fill:#fff;fill-opacity:.8}
-.d-tb{fill:var(--blue)}
-.d-tt{fill:var(--teal)}
-.d-tc{fill:var(--coral)}
-.d-ta{fill:var(--amber)}
-.d-l{stroke:var(--muted);fill:none;stroke-width:1.3}
-.d-lb{stroke:var(--blue);fill:none;stroke-width:1.7}
-.d-lt{stroke:var(--teal);fill:none;stroke-width:1.7}
-.d-lc{stroke:var(--coral);fill:none;stroke-width:1.7}
-.d-lg{stroke:var(--line);fill:none;stroke-width:1}
-.d-dash{stroke-dasharray:4 3}
-.d-fb{fill:var(--blue)}
-.d-ft{fill:var(--teal)}
-.d-fc{fill:var(--coral)}
-.d-fm{fill:var(--muted)}
-.d-fn{fill:var(--navy)}
-.d-mono{font-family:var(--mono)}
-
 /* ---------- exercises ---------- */
 .ex{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;background:var(--bg);overflow:hidden}
 .ex-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}

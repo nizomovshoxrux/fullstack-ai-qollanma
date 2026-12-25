@@ -1,0 +1,22 @@
+export default {
+  kind: 'time', title: 'Claude Code: 2025-fevral — 2026-dekabr', cats: { m: ['Modellar', 'blue'], c: ['Claude Code', 'teal'], k: ['Kengaytmalar', 'amber'], x: ['Xavfsizlik', 'coral'], r: ['CI va review', 'violet'] },
+  intro: 'Terminaldagi sinov dasturidan jamoa platformasigacha: ikki yildagi burilish nuqtalari.',
+  events: [
+    { t: 'Birinchi sinov versiyasi', w: '2025-02', c: 'c', d: 'Claude 3.7 Sonnet bilan birga: terminalda fayl o‘qiydigan, tahrirlaydigan va buyruq bajaradigan agent.' },
+    { t: 'Hamma uchun ochildi', w: '2025-05', c: 'c', d: 'Claude 4, IDE integratsiyalari, **GitHub Actions** va SDK.' },
+    { t: 'Hook’lar', w: '2025-06', c: 'k', d: '“Har doim formatla” endi iltimos emas, qoida. Masofaviy MCP (URL va OAuth) ham shu oyda.' },
+    { t: 'Subagentlar', w: '2025-07', c: 'k', d: '`/agents`: alohida kontekst, alohida vazifa, mustaqil tekshiruvchi.' },
+    { t: 'Claude Code 2.0', w: '2025-09', c: 'c', d: 'Checkpoint’lar — agent ishini orqaga qaytarish. SDK **Agent SDK** deb nomlandi.' },
+    { t: 'Plugin, Skill, sandbox', w: '2025-10', c: 'k', d: 'Bitta oyda uchta asosiy tushuncha. Bulutda ishlaydigan Claude Code ham.' },
+    { t: 'Agent Skills — ochiq standart', w: '2025-12', c: 'k', d: 'Bir marta yozilgan skill boshqa asboblarda ham ishlaydi.' },
+    { t: 'Avtomatik xotira', w: '2026-02', c: 'c', d: '`MEMORY.md`: agent o‘rganganini o‘zi yozib boradi. Opus 4.6.' },
+    { t: 'Auto rejim (sinov)', w: '2026-03', c: 'x', d: 'Har amalni so‘rash o‘rniga — klassifikator. Iyulda hamma uchun ochildi.' },
+    { t: 'Routines', w: '2026-04', c: 'c', d: 'Bulutdagi jadvalli vazifalar. Mayda — `claude agents` va `/goal`.' },
+    { t: 'Fable 5 · Sonnet 5', w: '2026-06', c: 'm', d: 'Beshinchi avlod. Uzoq, ko‘p qadamli vazifalarda sezilarli farq.' },
+    { t: 'AGENTS.md va plugin eval', w: '2026-09', c: 'k', d: 'Boshqa agentlar bilan umumiy ko‘rsatma fayli. Auto — interaktiv sessiyalarda **standart** bo‘ldi.' },
+    { t: 'Code Review — GA', w: '2026-10', c: 'r', d: 'Va muhim o‘zgarish: `-p` va SDK endi **Manual** rejimda. Eski skriptlar ruxsat so‘rab, to‘xtab qolishi mumkin — `--allowedTools` va `dontAsk`.' },
+    { t: 'Fable 5.2', w: '2026-11', c: 'm', d: 'Plugin’da `engines`: qaysi versiya bilan ishlashini e’lon qilish.' },
+    { t: 'Opus 5.6 va Sonnet 5.6', w: '2026-12', c: 'm', d: 'Standart modellar. Uy papkasini `rm` qilish bloklanadi, `/code-review --stack`, 64 tagacha parallel subagent.' },
+  ],
+  end: { t: 'Uch yo‘nalish', d: 'So‘rovdan — klassifikatorga. Suhbatdan — ish oqimiga. Shaxsiy sozlamadan — jamoaning tekshirilgan to‘plamiga.' },
+}

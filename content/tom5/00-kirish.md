@@ -48,8 +48,7 @@ Misollar **Claude Code**’da — Anthropic’ning kod agenti. U terminalda, VS 
 - `AGENTS.md` — boshqa kod agentlari o‘qiydigan fayl; Claude Code ham uni `CLAUDE.md` o‘rnida o‘qiy oladi.
 - Ruxsatlar, sandbox, hook’lar, subagentlar — boshqa vositalarda nomlari farq qiladi, g‘oyasi o‘sha.
 
-::: fig Tom xaritasi: vazifadan CI’gacha — qaysi bob qaysi qatlamni o‘rgatadi
-<!--dg:aidev_map-->
+::: sim agent-xarita | Sakkiz qavatni o‘ynating yoki keragini bosing: qaysi bob nima haqida.
 :::
 
 ## Har mavzu bitta shablon bo‘yicha

@@ -13,8 +13,7 @@ lead: Claude Code 2025-yil fevralida terminal uchun “tadqiqot preview” sifat
 
 ## Xronologiya
 
-::: fig 2025-fevral — 2026-dekabr: Claude Code’dagi asosiy voqealar
-<!--dg:cc_timeline-->
+::: sim yangilik-cc | O‘n besh bekat: terminaldagi sinovdan jamoa platformasigacha.
 :::
 
 ## 2025: terminaldan platformagacha

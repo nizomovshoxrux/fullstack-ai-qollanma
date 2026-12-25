@@ -27,8 +27,7 @@ Kod yozishdan farqi — bitta to‘g‘ri javob yo‘q. Har qaror **savdo**: tez
 
 Har dizayn mashqi shu tuzilmada bajariladi. Suhbatda ham, ishdagi hujjatda ham tartib bir xil.
 
-::: fig Dizaynning majburiy to‘qqiz qismi
-<!--dg:sd_method-->
+::: sim dizayn-usuli | To‘qqiz bekat bo‘ylab yuring: har birida bitta misol — “izoh yozilsa, xabar borsin”.
 :::
 
 ### Kichik misol: vazifaga izoh yozilsa, xabar borsin

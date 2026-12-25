@@ -15,10 +15,6 @@ lead: “`.env` ni hech qachon tahrirlama” deb `CLAUDE.md` ga yozsangiz, agent
 
 **Vazifasi.** Har safar va istisnosiz bajarilishi kerak bo‘lgan amalni agentning “xotirasi”ga emas, harness’ga topshirish.
 
-::: fig Hook hodisalari agent siklida: qayerda ishlaydi va qaysilari bloklay oladi
-<!--dg:hook_events-->
-:::
-
 ::: sim hooklar | Ruxsat, bloklash va Stop hook.
 :::
 

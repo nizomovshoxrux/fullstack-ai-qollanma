@@ -23,8 +23,7 @@ lead: Yuklama 10 baravar oshsa nima qilasiz? Katta server olasizmi, ko‘p kichi
 
 Vertikal yo‘lni kamsitmang: bulutda 5 daqiqalik ish, kod o‘zgarmaydi. Baza uchun u deyarli har doim birinchi qadam. API uchun esa ikkinchi nusxa yuklamadan emas, **ishonchlilikdan** kerak: bitta nusxa — har deploy’da uzilish.
 
-::: fig Odatdagi yo‘l: har qadam bitta muammoni yechadi
-<!--dg:scale_path-->
+::: sim masshtab-yoli | Bitta serverdan boshlang va tizim har og‘riqdan keyin qanday o‘sishini ko‘ring.
 :::
 
 Qadamlarni sakrab o‘tmang. 50 so‘rov/s da sharding qilgan jamoa mahsulot o‘rniga infratuzilma yozadi.
@@ -33,8 +32,7 @@ Qadamlarni sakrab o‘tmang. 50 so‘rov/s da sharding qilgan jamoa mahsulot o�
 
 **Vazifasi.** Istalgan so‘rovga istalgan nusxa javob bera olsin — shunda nusxani qo‘shish, o‘chirish va almashtirish bemalol.
 
-::: fig Sessiya va fayl server ichida bo‘lsa — nusxalar bir-birini tanimaydi
-<!--dg:stateless-->
+::: sim holatsiz | Sessiya xotirada va Redis’da: ikkinchi so‘rov boshqa nusxaga tushganda nima bo‘ladi.
 :::
 
 | Holat | Qayerda bo‘lmasin | Qayerda bo‘lsin |
