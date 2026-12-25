@@ -1,5 +1,5 @@
 ---
-num: 13
+num: 14
 title: Ilovalar: lug‘at, cheat sheet’lar va capstone ro‘yxati
 short: Ilovalar
 en: Appendix
@@ -17,7 +17,8 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 |---|---|---|---|
 | ADR | Architecture Decision Record | Arxitektura qarori va uning sababi yozilgan qisqa hujjat | 8 |
 | Auto-import | Auto-import | Nuxt komponent, composable va util’larni `import`siz ishlatish imkoniyati | 6 |
-| Baseline | Baseline | Barcha asosiy brauzerlarda mavjud veb imkoniyat (web.dev belgilaydi) | 12 |
+| Aylanuvchi tabindex | Roving tabindex | Guruhda faqat bitta element Tab navbatida turadi, ichida strelkalar yuritadi | 12 |
+| Baseline | Baseline | Barcha asosiy brauzerlarda mavjud veb imkoniyat (web.dev belgilaydi) | 13 |
 | BFF | Backend for Frontend | Frontend uchun maxsus server qatlami: sessiya, token, ma’lumotni moslash | 6, 8 |
 | Bundler | Bundler | Modullarni brauzer uchun optimallashtirilgan fayllarga yig‘uvchi vosita (Rolldown) | 7 |
 | Closure | Closure | Funksiya o‘zi yaratilgan muhitdagi o‘zgaruvchilarni “eslab qolishi” | 2 |
@@ -30,12 +31,17 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 | CSR | Client-Side Rendering | HTML brauzerda JS orqali yaratiladi | 6, 8 |
 | CSRF | Cross-Site Request Forgery | Boshqa saytdan foydalanuvchi nomidan soxta so‘rov | 9 |
 | Debounce / Throttle | Debounce / Throttle | Tez-tez hodisani kechiktirish / chastotasini cheklash | 2, 5 |
+| Dizayn tizimi | Design system | Tokenlar, komponentlar, qoidalar va hujjat — bitta egasi bor mahsulot sifatida | 12 |
+| Dizayn token | Design token | Nomlangan dizayn qarori: rang, oraliq, shrift, harakat | 12 |
+| DTCG | Design Tokens Community Group | Token fayllarining umumiy JSON formati (`$value`, `$type`) | 12 |
 | DTO | Data Transfer Object | API qaytaradigan, faqat kerakli maydonlardan iborat obyekt | 8, 9 |
 | E2E test | End-to-end test | Butun ilovani real brauzerda foydalanuvchi kabi tekshirish | 10 |
+| Easing | Easing curve | Animatsiya tezligining vaqt bo‘yicha o‘zgarish egri chizig‘i | 12 |
 | ESM | ECMAScript Modules | `import`/`export` modul tizimi | 2, 7 |
 | Event loop | Event loop | Call stack bo‘shaganda vazifalarni navbatdan bajaruvchi mexanizm | 2 |
 | Flaky test | Flaky test | Kod o‘zgarmasa ham ba’zan o‘tib, ba’zan yiqiladigan test | 10 |
 | FSD | Feature-Sliced Design | Qatlamlar, slice’lar va segmentlarga asoslangan tuzilma metodologiyasi | 8 |
+| Headless kutubxona | Headless UI | Xulqni (fokus, klaviatura, ARIA) beradigan, uslubsiz komponentlar | 12 |
 | HMR | Hot Module Replacement | Sahifani yangilamasdan o‘zgargan modulni almashtirish | 7 |
 | Hook | Hook (React) | `use` bilan boshlanadigan React funksiyasi; komponent yuqori darajasida chaqiriladi | 11 |
 | HttpOnly | HttpOnly | JS o‘qiy olmaydigan cookie atributi | 1, 9 |
@@ -43,6 +49,7 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 | IDOR | Insecure Direct Object Reference | Boshqa foydalanuvchi resursiga ID orqali ruxsatsiz kirish | 8, 9 |
 | Islands | Islands architecture | Statik sahifadagi alohida interaktiv qismlar | 6, 8 |
 | ISR / SWR | Incremental Static Regeneration / Stale-While-Revalidate | Keshdan berib, fonda yangilash | 6, 8 |
+| Kontrast nisbati | Contrast ratio | Matn va fon yorqinliklari nisbati: oddiy matn uchun kamida 4,5 : 1 | 12 |
 | Layer | Nuxt Layer | `extends` bilan ulanadigan mini-Nuxt ilova (modulli monolit uchun) | 6, 8 |
 | Lockfile | Lockfile | O‘rnatilgan aniq versiyalar ro‘yxati (`pnpm-lock.yaml`) | 7 |
 | Microtask | Microtask | Promise callback’lari navbati; macrotask’dan oldin bajariladi | 2 |
@@ -54,21 +61,23 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 | Nitro | Nitro | Nuxt’ning server qatlami va deploy dvigateli | 6 |
 | Nonce | Nonce | CSP’da har so‘rovda yangi, bir martalik tasodifiy qiymat | 9 |
 | OIDC (trusted publishing) | OpenID Connect | CI’dan npm’ga uzoq muddatli token’siz publish qilish | 7, 9 |
+| OKLCH | OKLCH | Yorqinligi ko‘z sezgisiga mos rang yozuvi: yorqinlik, to‘yinganlik, tus | 12 |
 | Optimistic update | Optimistic update | Server javobini kutmasdan UI’ni yangilash, xato bo‘lsa qaytarish | 8 |
 | Payload | Nuxt payload | SSR’da yuklangan ma’lumot, HTML ichida brauzerga uzatiladi | 6, 9 |
 | PKCE | Proof Key for Code Exchange | Brauzer ilovalari uchun xavfsiz OAuth oqimi | 9 |
 | Prerender / SSG | Static Site Generation | HTML build vaqtida yaratiladi | 6, 8 |
 | Promise | Promise | Kelajakdagi natija obyekti: pending → fulfilled/rejected | 2 |
 | Props | Props | Ota komponentdan bolaga uzatiladigan ma’lumot | 4 |
+| Prototype | Prototype | JS obyektlari meros oladigan zanjir | 2 |
 | Provenance | Provenance | Paket qaysi repo va CI’dan build qilinganini tasdiqlovchi imzo | 7, 9 |
 | Proxy | Proxy (JS) | Obyekt amallarini ushlovchi o‘rovchi; Vue reaktivligining asosi | 2, 4 |
-| Prototype | Prototype | JS obyektlari meros oladigan zanjir | 2 |
 | Reactivity | Reactivity | Holat o‘zgarganda unga bog‘liq qismlarning avtomatik yangilanishi | 4 |
 | RSC | React Server Components | Serverda ishlaydigan, brauzerga JS yubormaydigan React komponentlari | 11 |
 | SameSite | SameSite | Cookie boshqa saytdan so‘rovda yuborilishini cheklovchi atribut | 1, 9 |
 | Sanitization | Sanitization | HTML’dan xavfli teg va atributlarni olib tashlash | 9 |
 | SBOM | Software Bill of Materials | Ilovadagi barcha bog‘liqliklar ro‘yxati | 9 |
 | Scoped style | Scoped CSS | Faqat shu komponentga ta’sir qiladigan uslublar | 7 |
+| Semantik token | Semantic token | Qiymatni emas, vazifani bildiruvchi token: `action.bg`, `text.muted` | 12 |
 | Semver | Semantic Versioning | `MAJOR.MINOR.PATCH` versiyalash qoidasi | 7 |
 | Server Action | Server Action | React/Next.js’da formadan chaqiriladigan server funksiyasi | 11 |
 | Slot | Slot | Ota komponent bolaga beradigan template qismi | 4 |
@@ -80,8 +89,10 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 | Tree-shaking | Tree-shaking | Ishlatilmagan kodni build’dan olib tashlash | 7 |
 | Trusted Types | Trusted Types | DOM sink’lariga faqat policy’dan o‘tgan qiymatni yozishga ruxsat | 9 |
 | Type guard | Type guard | Tipni toraytiruvchi funksiya (`x is Task`) | 3 |
-| Vapor Mode | Vapor Mode | Vue 3.6 dagi VNode’siz kompilyatsiya rejimi | 4, 12 |
+| Vapor Mode | Vapor Mode | Vue 3.6 dagi VNode’siz kompilyatsiya rejimi | 4, 13 |
+| Variant | Variant | Komponentning oldindan kelishilgan ko‘rinishi: `primary`, `ghost`, `danger` | 12 |
 | Virtual DOM | Virtual DOM | DOM’ning JS’dagi yengil nusxasi; farqlar real DOM’ga qo‘llanadi | 4 |
+| Vizual regressiya | Visual regression | Komponent suratini saqlangan namuna bilan solishtiradigan test | 12 |
 | XSS | Cross-Site Scripting | Begona skriptni sahifa kontekstida bajarish | 4, 9 |
 | Zod | Zod | Runtime validatsiya va TypeScript tiplarini bitta sxemadan olish | 3 |
 
@@ -202,6 +213,7 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 | Formalar: Zod sxema + `<UForm>` yoki o‘z composable, accessibility (label, xato xabarlari) | 5 | ☐ |
 | Auth: BFF, `__Host-` HttpOnly cookie sessiya, har server handler’da ruxsat | 6, 9 | ☐ |
 | Security headerlar va CSP (nonce), rate limit login’da, CSRF tekshiruvi | 9 | ☐ |
+| Dizayn: ranglar semantik tokenlarda, qorong‘i mavzu, kontrast 4,5 : 1, ko‘rinadigan fokus | 12 | ☐ |
 | Supply chain: lockfile, `minimumReleaseAge`, install skriptlar o‘chiq, Renovate | 7, 9 | ☐ |
 | Testlar: util va composable unit, asosiy komponentlar, 5+ E2E oqim, XSS regressiya testi | 10 | ☐ |
 | Performance: LCP < 2.5 s, INP < 200 ms, lazy komponentlar, rasm optimizatsiyasi | 1, 6 | ☐ |

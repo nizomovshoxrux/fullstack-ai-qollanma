@@ -1,6 +1,6 @@
 <script setup>
 // Simulyatsiyani id bo‘yicha yuklaydi: ssenariy ma’lumotini va kerakli komponentni birga olib keladi.
-import { shallowRef, ref, watch, provide, defineAsyncComponent } from 'vue'
+import { shallowRef, ref, watch, provide, defineAsyncComponent, onBeforeUnmount } from 'vue'
 const TermLab = defineAsyncComponent(() => import('./terminal/Lab.vue'))
 import { simById, markSeen } from './registry.js'
 import FlowSim from './FlowSim.vue'
@@ -11,6 +11,11 @@ import CardsSim from './CardsSim.vue'
 const BY = { trace: TraceSim, stack: StepSim, time: StepSim, anatomy: StepSim, blocks: StepSim, choose: ChooseSim, cards: CardsSim }
 const props = defineProps({ id: String })
 provide('simId', () => props.id)
+// kattalashtirilgan ko‘rinish: o‘sha sahna butun ekranda, holati saqlanadi (Esc — qaytish)
+const big = ref(false), esc = e => { if (e.key === 'Escape') { e.stopPropagation(); big.value = false } }
+watch(big, v => { document.documentElement.classList.toggle('sim-lock', v); v ? addEventListener('keydown', esc, true) : removeEventListener('keydown', esc, true) })
+onBeforeUnmount(() => { big.value = false; document.documentElement.classList.remove('sim-lock'); removeEventListener('keydown', esc, true) })
+provide('simBig', big)
 const comp = shallowRef(null), data = shallowRef(null), err = ref('')
 async function load() {
   comp.value = null; err.value = ''
@@ -25,6 +30,8 @@ async function load() {
 watch(() => props.id, load, { immediate: true })
 </script>
 <template>
-  <component :is="comp" v-if="comp" :key="id" :scene="data" @finish="markSeen(id)" />
-  <div v-else class="sim sim-ph"><p>{{ err || 'Simulyatsiya yuklanmoqda…' }}</p></div>
+  <div class="simf" :class="{ full: big }" :role="big ? 'dialog' : null" :aria-modal="big || null" :aria-label="big ? 'Kattalashtirilgan simulyatsiya' : null">
+    <component :is="comp" v-if="comp" :key="id" :scene="data" @finish="markSeen(id)" />
+    <div v-else class="sim sim-ph"><p>{{ err || 'Simulyatsiya yuklanmoqda…' }}</p></div>
+  </div>
 </template>

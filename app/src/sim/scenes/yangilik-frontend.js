@@ -3,11 +3,12 @@ export default {
   intro: 'O‘n to‘rt oyning asosiy voqealari. Yo‘l bo‘ylab yuring: har bekatda nima o‘zgargani va sizga nima ta’sir qilishi yozilgan.',
   events: [
     { t: 'Next.js 16', w: '2025-10', c: 'f', d: 'Turbopack — standart. Shu oyda **React Compiler 1.0** ham barqaror bo‘ldi: `useMemo` ni ko‘pincha kompilyator yozadi.' },
+    { t: 'Dizayn tokenlari: 2025.10', w: '2025-10', c: 'a', d: 'Token faylining birinchi barqaror formati. Figma, kod va hujjat endi bitta `.tokens.json` ni tushunadi.' },
     { t: 'Playwright Agents', w: '2025-10', c: 'a', d: 'Test rejasini tuzadigan, yozadigan va yiqilganini tuzatadigan agentlar. Natijani baribir odam ko‘rib chiqadi.' },
     { t: 'Shai-Hulud 2.0', w: '2025-11', c: 'x', d: 'O‘zi tarqaladigan npm qurti: `preinstall` skripti orqali yuzlab paket zararlandi. Shundan keyin install skriptlariga munosabat o‘zgardi.' },
     { t: 'React2Shell', w: '2025-12', c: 'x', d: 'CVE-2025-55182, CVSS 10: RSC’da autentifikatsiyasiz server egallash. Saboq: server rendering — server xavfsizligi degani. Shu oyda npm klassik token’larni ham bekor qildi.' },
     { t: 'Vue Router 5', w: '2026-01', c: 'f', d: 'File-based routing va tiplangan yo‘llar yadroga qo‘shildi. Endi oddiy Vue SPA’da ham `pages/` papkasi bor.' },
-    { t: 'Trusted Types — Baseline', w: '2026-02', c: 'x', d: 'DOM XSS’ning xavfli joylarini brauzer darajasida yopadi. Firefox 148 da `setHTML` ham chiqdi. npm’ga `minimumReleaseAge` shu oyda keldi.' },
+    { t: 'Trusted Types — Baseline', w: '2026-02', c: 'x', d: 'DOM XSS’ning xavfli joylarini brauzer darajasida yopadi. Firefox 148 da `setHTML` ham chiqdi. npm’ga `min-release-age` ham shu oyda keldi: yangi versiya bir necha kun kutadi.' },
     { t: 'Vite 8', w: '2026-03', c: 'a', d: 'Rolldown — dev va build uchun yagona Rust bundler. Katta loyihalarda build bir necha barobar tez.' },
     { t: 'Temporal — Stage 4', w: '2026-03', c: 'f', d: '`Date` o‘rnini bosadigan API standartga kirdi (ES2027). Vaqt zonasi va kun hisobidagi klassik xatolar tugaydi.' },
     { t: 'AI sozlamalari nishonda', w: '2026-04', c: 'x', d: 'Zararli paketlar endi Claude va MCP konfiguratsiya fayllarini ham o‘g‘irlay boshladi: ularda kalitlar bor.' },

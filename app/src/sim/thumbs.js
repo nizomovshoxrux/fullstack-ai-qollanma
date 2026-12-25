@@ -40,4 +40,6 @@ export const THUMB = {
   'baza-tanlov': ['database:blue', 'scales'], 'bolish-turi': ['tiles:teal', 'database:violet'], 'kesh-qatlam': ['layersS:amber', 'zap:coral'], izchillik: ['database:teal', 'eye:violet', 'clock'], cap: ['database', 'seats:coral', 'database:violet'], 'hodisa-uslubi': ['queue:amber', 'road:green'],
   cqrs: ['shield:teal', 'table:violet', 'eye:violet'], 'himoya-zanjiri': ['layersS:coral', 'shield:green'], tiklanish: ['database:green', 'clock:coral'], 'ishonch-chegara': ['shield:teal', 'queue:amber', 'sparkle'], 'url-qisqa': ['browser', 'zap:coral', 'queue'], lenta: ['phone:green', 'list:coral', 'sparkle:amber'],
   'video-yol': ['bucket:amber', 'cog:violet', 'cloud:cyan'],
+  'dizayn-tizimi': ['layersS:violet', 'swatch:amber'], 'token-lab': ['swatch:amber', 'layers:violet', 'toggle'], 'token-quvuri': ['swatch:violet', 'cog', 'phone'], kontrast: ['swatch:blue', 'eye:green'], shkala: ['steps:violet', 'type:blue'], harakat: ['curve:green', 'clock:violet'],
+  'tugma-anatomiya': ['toggle:blue', 'layersS:cyan'], matritsa: ['tiles:blue', 'puzzle:violet'], headless: ['browser:violet', 'eye:teal'], 'vizual-test': ['eye:violet', 'tiles:amber', 'check'], 'kutubxona-tanlov': ['puzzle:green', 'box:violet'], 'yangi-komponent': ['puzzle:amber', 'road:violet'],
 }

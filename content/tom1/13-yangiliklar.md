@@ -1,5 +1,5 @@
 ---
-num: 12
+num: 13
 title: Yangiliklar: frontend ekotizimi 2026-yil dekabr holatida
 short: Yangiliklar
 en: What changed in 2025–2026
@@ -13,7 +13,7 @@ lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 14 oyda TypeScript kompilyat
 
 ## 14 oylik xronologiya
 
-::: sim yangilik-frontend | O‘n yetti bekat: har birida nima o‘zgargani va sizga ta’siri.
+::: sim yangilik-frontend | O‘n sakkiz bekat: har birida nima o‘zgargani va sizga ta’siri.
 :::
 
 ## Joriy versiyalar
@@ -36,6 +36,8 @@ lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 14 oyda TypeScript kompilyat
 | npm / pnpm | 12.2 / 12.25 | — | Install skriptlari standart holatda o‘chiq |
 | ESLint | 10.16 | — | Faqat flat config |
 | Playwright | 1.65 | — | Test agents (1.56 dan) |
+| Reka UI | 2.12 | 3.0 (alpha) | Nuxt UI va shadcn-vue asosi |
+| Storybook | 11.0 | — | CSF 4; `test-runner` o‘rniga `addon-vitest` |
 | MSW | 3.0 | — | ESM-only, Node 22+ |
 | React | 19.3.1 | — | `<ViewTransition>`, Trusted Types |
 | Next.js | 16.4 | — | Turbopack, Cache Components, `proxy.ts` |
@@ -71,6 +73,8 @@ Kompilyator Go tilida qayta yozildi: build va tip tekshiruvi **8–12 barobar** 
 | **Tailwind CSS 4.3** (2026-may) | `scrollbar-*`, `@container-size`, `zoom-*`, `tab-*` utility’lari |
 | **Zod 4.5** (2026-avgust) | `z.compile()` — sxemani tezkor validatorga kompilyatsiya |
 | **MSW 3** (2026-sentyabr) | ESM-only, navigatsiya va formalarni ushlash |
+| **DTCG 2025.10** (2025-oktabr) | Dizayn tokenlari formatining birinchi barqaror versiyasi ([12-bob](#bob-12)) |
+| **Storybook 11** (2026-dekabr) | CSF 4 barqaror, agentlar uchun rasmiy skill’lar |
 
 ## Brauzer platformasi
 
@@ -79,6 +83,7 @@ Kompilyator Go tilida qayta yozildi: build va tip tekshiruvi **8–12 barobar** 
 | **Trusted Types** | Baseline (2026-fevral) | DOM XSS sink’larini yopish (9-bob) |
 | **Sanitizer API** (`setHTML`) | Firefox 148, Chrome/Edge 146; Safari — yo‘q | Brauzerning o‘z HTML sanitizeri |
 | **Temporal** | Chrome 144+, Firefox; Safari — qisman | `Date` o‘rniga to‘g‘ri sana/vaqt API |
+| **`contrast-color()`** | Baseline (2026-aprel) | Fonga mos qora yoki oq matnni CSS o‘zi tanlaydi ([12-bob](#bob-12)) |
 | **`Map.getOrInsert`** | Baseline (2026-fevral) | “Bor bo‘lsa ol, yo‘q bo‘lsa qo‘y” bitta chaqiruvda |
 
 ## Xavfsizlik

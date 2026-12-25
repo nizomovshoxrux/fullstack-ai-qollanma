@@ -3537,6 +3537,786 @@ test('o‘zgarishda bitta render, eski ism ko‘rinmaydi', async () => { const w
 === 12.1
 mode: quiz
 --- intro
+Loyihada shu tokenlar bor: `blue.600`, `gray.950`, `space.4`, `text.muted`, `action.bg`, `surface.card`, `button.padding-x`.
+--- many
+Qaysilari semantik token — qiymatni emas, **vazifani** aytadi?
++ `text.muted` :: Ikkinchi darajali matn. Qaysi kulrang ekanini mavzu hal qiladi.
+- `blue.600` :: Primitiv: qanday rang ekani aytilgan, qayerga kerakligi aytilmagan.
++ `action.bg` :: Asosiy amalning foni. Brend almashsa qiymati o‘zgaradi, nomi qoladi.
+- `space.4` :: Primitiv: oraliq shkalasidagi bitta qiymat.
++ `surface.card` :: Karta sirti: yorug‘ mavzuda oq, qorong‘ida to‘q kulrang.
+- `button.padding-x` :: Komponent tokeni: bitta komponentning bitta joyi.
+- `gray.950` :: Primitiv: palitraning eng to‘q pog‘onasi.
+--- pick
+Qorong‘i mavzu qo‘shilyapti. Qaysi qavat o‘zgaradi?
+- Primitiv: `gray.0` ning qiymati qoraga almashtiriladi :: Unda `gray.0` “eng och” bo‘lmay qoladi va uni boshqa maqsadda ishlatgan har joy buziladi.
++ Semantik: havolalar palitraning boshqa pog‘onalariga ulanadi :: `surface.card` endi `gray.900` ga qaraydi. Palitra ham, komponentlar ham o‘zgarmaydi.
+- Komponent: har birining uslubiga ikkinchi rang yoziladi :: Ellikta komponentda ellik marta. Keyin uchinchi mavzu so‘ralganda — yana ellik marta.
+--- fill
+Forma xatosining matni uchun token bor, nomi `red-dark-2`. Vazifasini aytadigan nom bering. :: masalan: text.…
+= text.danger
+* /(text|matn|fg|foreground)/i :: Nima bo‘yalishi ham aytilsin: matnmi, fonmi, chegarami.
+* /(danger|error|critical|negative|invalid|xato|xavf)/i :: Qachon ishlatilishi aytilsin: xato yoki xavf.
+- /(red|qizil|dark|\d)/i :: Rang nomi yoki raqam qolibdi. Ertaga xato rangi to‘q sariq bo‘lsa, nom yolg‘on gapiradi.
+
+=== 12.2
+mode: code
+lang: js
+--- note
+DTCG faylini tekis ro‘yxatga aylantiring. Turi quyidagi tartibda aniqlanadi: tokenning o‘z <code>$type</code> i → havola qilingan tokenning turi → eng yaqin guruhdagi <code>$type</code>. Yo‘q tokenga havola va aylana havola — tushunarli xabarli <code>Error</code>.
+--- starter
+const tokens = {
+  brand: { $type: 'color', 400: { $value: '#6c9fff' }, 600: { $value: '#2261dd' } },
+  space: { $type: 'dimension', 4: { $value: '16px' } },
+  action: { bg: { $value: '{brand.600}', $description: 'Asosiy tugma foni' } },
+  button: { bg: { $value: '{action.bg}' }, gap: { $value: '{space.4}' } },
+}
+
+// → { 'brand.400': { type: 'color', value: '#6c9fff' }, …, 'button.bg': { type: 'color', value: '#2261dd' }, … }
+function resolveTokens(tree) {
+  // TODO
+  return {}
+}
+
+console.log(resolveTokens(tokens))
+--- tests
+const T = () => ({ brand: { $type: 'color', 600: { $value: '#2261dd' } }, action: { bg: { $value: '{brand.600}' } }, button: { bg: { $value: '{action.bg}' } } })
+test('oddiy qiymat, turi guruhdan', () => expect(resolveTokens(T())['brand.600']).toEqual({ type: 'color', value: '#2261dd' }))
+test('havolalar zanjiri oxirigacha yechiladi', () => { const r = resolveTokens(T()); expect(r['button.bg']).toEqual({ type: 'color', value: '#2261dd' }); expect(Object.keys(r).sort()).toEqual(['action.bg', 'brand.600', 'button.bg']) })
+test('tokenning o‘z turi guruhnikidan ustun', () => expect(resolveTokens({ a: { $type: 'color', x: { $type: 'number', $value: 1 } } })['a.x']).toEqual({ type: 'number', value: 1 }))
+test('havola turi guruhnikidan ustun', () => expect(resolveTokens({ s: { $type: 'dimension', 1: { $value: '4px' } }, g: { $type: 'color', gap: { $value: '{s.1}' } } })['g.gap'].type).toBe('dimension'))
+test('$ bilan boshlangan kalitlar token emas; eng yuqoridagi token ham topiladi', () => expect(resolveTokens({ $description: 'x', primary: { $type: 'color', $value: '#000000', $extensions: { 'uz.app': { a: 1 } } } })).toEqual({ primary: { type: 'color', value: '#000000' } }))
+test('yo‘q tokenga havola: xabarda uning nomi bor', () => expect(() => resolveTokens({ a: { b: { $type: 'color', $value: '{brand.700}' } } })).toThrow(/brand\.700/))
+test('aylana havola: cheksiz aylanmaydi', () => { let e; try { resolveTokens({ a: { x: { $value: '{a.y}' }, y: { $value: '{a.x}' } } }) } catch (x) { e = x } expect(!!e).toBe(true); if (e instanceof RangeError) throw new Error('Stek to‘lib ketdi: aylanani o‘zingiz payqab, tushunarli xato bering'); expect(e.message).toMatch(/a\.[xy]/) })
+--- solution
+const tokens = {
+  brand: { $type: 'color', 400: { $value: '#6c9fff' }, 600: { $value: '#2261dd' } },
+  space: { $type: 'dimension', 4: { $value: '16px' } },
+  action: { bg: { $value: '{brand.600}', $description: 'Asosiy tugma foni' } },
+  button: { bg: { $value: '{action.bg}' }, gap: { $value: '{space.4}' } },
+}
+
+function resolveTokens(tree) {
+  const raw = {}
+  const walk = (node, path, group) => {
+    if ('$value' in node) { raw[path.join('.')] = { own: node.$type, group, value: node.$value }; return }
+    for (const [key, child] of Object.entries(node))
+      if (!key.startsWith('$')) walk(child, [...path, key], node.$type ?? group)
+  }
+  walk(tree, [], undefined)
+
+  const resolve = (name, seen) => {
+    if (seen.includes(name)) throw new Error(`Aylana havola: ${[...seen, name].join(' → ')}`)
+    const token = raw[name]
+    if (!token) throw new Error(`“${seen.at(-1)}” yo‘q tokenga havola qilyapti: ${name}`)
+    const ref = typeof token.value === 'string' && token.value.match(/^\{(.+)\}$/)
+    if (!ref) return { type: token.own ?? token.group, value: token.value }
+    const target = resolve(ref[1], [...seen, name])
+    return { type: token.own ?? target.type ?? token.group, value: target.value }
+  }
+  return Object.fromEntries(Object.keys(raw).map(name => [name, resolve(name, [])]))
+}
+
+console.log(resolveTokens(tokens))
+
+=== 12.3
+mode: code
+lang: js
+--- note
+WCAG formulasi: har kanal <code>v/255</code>, keyin <code>v ≤ 0.04045 ? v/12.92 : ((v+0.055)/1.055)^2.4</code>; yorqinlik <code>0.2126·R + 0.7152·G + 0.0722·B</code>; kontrast <code>(L₁+0.05)/(L₂+0.05)</code>, bunda L₁ — ochroq rang.
+--- starter
+const blue = { 50: '#f2f7ff', 200: '#c5daff', 400: '#6c9fff', 500: '#3d7efc', 600: '#2261dd', 800: '#0e3c97', 950: '#061c48' }
+
+// 1) Ikki rangning kontrasti: 1 dan 21 gacha
+function contrast(a, b) {
+  // TODO
+  return 1
+}
+
+// 2) Shu fonda qaysi matn yaxshiroq o‘qiladi
+function textOn(bg, candidates = ['#ffffff', '#1d1f23']) {
+  // TODO
+  return candidates[0]
+}
+
+// 3) Fonga eng yaqin, lekin hali o‘qiladigan pog‘ona (kaliti)
+function firstReadable(palette, bg, min = 4.5) {
+  // TODO
+}
+
+console.log(contrast('#ffffff', '#2261dd').toFixed(2), textOn('#ffd400'), firstReadable(blue, '#ffffff'))
+--- tests
+test('oq va qora — 21 : 1, tartib ahamiyatsiz', () => { expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 2); expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 2); expect(contrast('#2261dd', '#2261dd')).toBeCloseTo(1, 5) })
+test('mashhur chegara: #777777 yetmaydi, #767676 yetadi', () => { expect(contrast('#777777', '#ffffff')).toBeLessThan(4.5); expect(contrast('#767676', '#ffffff')).toBeGreaterThanOrEqual(4.5) })
+test('kanallar og‘irligi: bir xil “kuch”dagi yashil va ko‘k', () => { expect(contrast('#00ff00', '#000000')).toBeCloseTo(15.3, 1); expect(contrast('#0000ff', '#000000')).toBeCloseTo(2.44, 1) })
+test('textOn: sariqda to‘q, ko‘kda oq matn', () => { expect(textOn('#ffd400')).toBe('#1d1f23'); expect(textOn('#0e3c97')).toBe('#ffffff'); expect(textOn('#808080', ['#ff0000', '#000000'])).toBe('#000000') })
+test('firstReadable: oq fonda 600, yirik matn uchun 500', () => { expect(String(firstReadable(blue, '#ffffff'))).toBe('600'); expect(String(firstReadable(blue, '#ffffff', 3))).toBe('500') })
+test('firstReadable: qorong‘i fonda boshqa tomondan', () => expect(String(firstReadable(blue, '#1d1f23'))).toBe('400'))
+test('hech biri yaramasa — undefined yoki null', () => expect(firstReadable({ 100: '#fafafa' }, '#ffffff') ?? null).toBe(null))
+--- solution
+const blue = { 50: '#f2f7ff', 200: '#c5daff', 400: '#6c9fff', 500: '#3d7efc', 600: '#2261dd', 800: '#0e3c97', 950: '#061c48' }
+
+const luminance = hex => {
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+function textOn(bg, candidates = ['#ffffff', '#1d1f23']) {
+  return candidates.reduce((best, c) => (contrast(c, bg) > contrast(best, bg) ? c : best))
+}
+
+function firstReadable(palette, bg, min = 4.5) {
+  return Object.keys(palette)
+    .filter(step => contrast(palette[step], bg) >= min)
+    .sort((a, b) => contrast(palette[a], bg) - contrast(palette[b], bg))[0]
+}
+
+console.log(contrast('#ffffff', '#2261dd').toFixed(2), textOn('#ffd400'), firstReadable(blue, '#ffffff'))
+
+=== 12.4
+mode: code
+lang: html
+--- note
+Komponent qoidalaridagi har xom rangni <code>:root</code> dagi semantik o‘zgaruvchiga ko‘chiring. <code>[data-theme="dark"]</code> ichida <b>faqat o‘zgaruvchilar</b> qayta yoziladi, <code>.card</code> yoki <code>.btn</code> takrorlanmaydi. Qorong‘i mavzuda ham har matn kamida 4,5 : 1.
+--- starter
+<div class="page">
+  <article class="card">
+    <h2>Sprint rejasi</h2>
+    <p class="note">12 ta vazifa, juma kuni yakun</p>
+    <button class="btn" type="button">Qo‘shish</button>
+  </article>
+</div>
+
+<style>
+/* TODO: :root { --surface-page: …; --surface-card: …; … } va [data-theme="dark"] { … } */
+
+.page { background: #f6f7f8; padding: 24px; font: 16px/1.5 system-ui }
+.card { background: #ffffff; border: 1px solid #bdc1c9; border-radius: 12px; padding: 20px; max-width: 320px }
+h2 { color: #303339; margin: 0; font-size: 20px }
+.note { color: #666c77; margin: 6px 0 16px }
+.btn { background: #2261dd; color: #ffffff; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit }
+</style>
+--- tests
+const H = document.documentElement, dark = on => (on ? H.setAttribute('data-theme', 'dark') : H.removeAttribute('data-theme'))
+const px = c => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3) }
+const L = c => { const [r, g, b] = px(c).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * r + .7152 * g + .0722 * b }
+const K = (a, b) => { const [x, y] = [L(a), L(b)].sort((m, n) => n - m); return (x + .05) / (y + .05) }
+const S = () => ({ page: css('.page', 'background-color'), card: css('.card', 'background-color'), h: css('h2', 'color'), note: css('.note', 'color'), btn: css('.btn', 'background-color'), bt: css('.btn', 'color') })
+const rules = () => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/[\s\S]*?<style[^>]*>([\s\S]*?)<\/style>/g, '$1\n').match(/[^{}]+\{[^{}]*\}/g) || []
+test('yorug‘ mavzu avvalgidek', () => { dark(false); const s = S(); expect([px(s.page), px(s.card), px(s.btn), px(s.note)]).toEqual([[246, 247, 248], [255, 255, 255], [34, 97, 221], [102, 108, 119]]) })
+test('komponent qoidalarida xom rang qolmadi', () => { const bad = rules().filter(r => !/:root|data-theme/.test(r.split('{')[0]) && /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|\b(white|black)\b/i.test(r.split('{')[1])).map(r => r.split('{')[0].trim()); expect(bad).toEqual([]) })
+test('qorong‘i: sahifa va karta qoraydi, bir-biridan ajraladi', () => { dark(true); const s = S(); dark(false); expect(L(s.page)).toBeLessThan(.08); expect(L(s.card)).toBeLessThan(.12); expect(px(s.page)).not.toEqual(px(s.card)) })
+test('qorong‘i: matnlar kamida 4,5 : 1', () => { dark(true); const s = S(); dark(false); for (const [n, a, b] of [['sarlavha', s.h, s.card], ['izoh', s.note, s.card], ['tugma matni', s.bt, s.btn]]) if (K(a, b) < 4.5) throw new Error(`${n}: ${K(a, b).toFixed(2)} : 1`) })
+test('qorong‘i: tugma kartadan ajralib turadi (3 : 1)', () => { dark(true); const s = S(); dark(false); expect(K(s.btn, s.card)).toBeGreaterThanOrEqual(3) })
+test('mavzu faqat o‘zgaruvchilarni almashtiradi', () => { const r = rules().filter(x => /data-theme/.test(x.split('{')[0])); expect(r.length).toBeGreaterThan(0); for (const x of r) { if (/data-theme[^\]]*\]\s*[\w.#>]/.test(x.split('{')[0])) throw new Error('Mavzu ichida komponent takrorlangan: ' + x.split('{')[0].trim()); const p = x.split('{')[1].replace('}', '').split(';').map(d => d.trim()).filter(Boolean); for (const d of p) if (!/^(--|color-scheme)/.test(d)) throw new Error('Mavzuda faqat o‘zgaruvchi bo‘lsin: ' + d) } })
+--- solution
+<div class="page">
+  <article class="card">
+    <h2>Sprint rejasi</h2>
+    <p class="note">12 ta vazifa, juma kuni yakun</p>
+    <button class="btn" type="button">Qo‘shish</button>
+  </article>
+</div>
+
+<style>
+:root {
+  color-scheme: light;
+  --surface-page: #f6f7f8;
+  --surface-card: #ffffff;
+  --border-default: #bdc1c9;
+  --text-default: #303339;
+  --text-muted: #666c77;
+  --action-bg: #2261dd;
+  --action-text: #ffffff;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-page: #1d1f23;
+  --surface-card: #303339;
+  --border-default: #535862;
+  --text-default: #f6f7f8;
+  --text-muted: #bdc1c9;
+  --action-bg: #6c9fff;
+  --action-text: #1d1f23;
+}
+
+.page { background: var(--surface-page); padding: 24px; font: 16px/1.5 system-ui }
+.card { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 12px; padding: 20px; max-width: 320px }
+h2 { color: var(--text-default); margin: 0; font-size: 20px }
+.note { color: var(--text-muted); margin: 6px 0 16px }
+.btn { background: var(--action-bg); color: var(--action-text); border: 0; border-radius: 8px; padding: 10px 16px; font: inherit }
+</style>
+
+=== 12.5
+mode: code
+lang: ts
+--- note
+<code>tv()</code> ning kichik nusxasini yozing. Ikki talab: ishlaganda to‘g‘ri klass qaytarsin <b>va</b> kompilyator xato yozilgan variantni rad etsin. Tartib: <code>base</code>, variantlar, <code>compound</code>, tashqaridan kelgan <code>class</code>.
+--- starter
+// Maqsad: button({ variant: 'ghost' }) → 'btn btn-ghost h-10'
+function variants(config: any) {
+  return (props: any = {}): string => config.base
+}
+
+const button = variants({
+  base: 'btn',
+  variants: {
+    variant: { primary: 'btn-primary', ghost: 'btn-ghost', danger: 'btn-danger' },
+    size: { sm: 'h-8', md: 'h-10' },
+  },
+  compound: [{ variant: 'ghost', size: 'sm', class: 'px-2' }],
+  defaults: { variant: 'primary', size: 'md' },
+})
+
+console.log(button(), '|', button({ variant: 'ghost', size: 'sm', class: 'mt-4' }))
+--- types
+//# To‘g‘ri variant va o‘lchamlar qabul qilinadi
+button(); button({ variant: 'ghost' }); button({ size: 'sm', class: 'mt-2' })
+//# Xato yozilgan variant rad etiladi :: `props` tipi `variants` dagi kalitlardan kelib chiqishi kerak: `{ [K in keyof V]?: keyof V[K] }`.
+// @ts-expect-error
+button({ variant: 'primry' })
+//# Noma’lum prop rad etiladi
+// @ts-expect-error
+button({ tone: 'warm' })
+//# defaults ham tekshiriladi
+// @ts-expect-error
+variants({ variants: { size: { sm: 'h-8', md: 'h-10' } }, defaults: { size: 'xl' } })
+//# Natija — string
+type _ = Expect<Equal<ReturnType<typeof button>, string>>
+--- tests
+const b = variants({ base: 'btn', variants: { variant: { primary: 'p', ghost: 'g' }, size: { sm: 's', md: 'm' } }, compound: [{ variant: 'ghost', size: 'sm', class: 'gs' }], defaults: { variant: 'primary', size: 'md' } })
+test('standart qiymatlar', () => expect(b()).toBe('btn p m'))
+test('bittasi almashsa, ikkinchisi standart qoladi', () => expect(b({ variant: 'ghost' })).toBe('btn g m'))
+test('undefined ham standartga qaytadi', () => expect(b({ variant: undefined, size: 'sm' })).toBe('btn p s'))
+test('compound faqat hamma sharti mos kelganda', () => { expect(b({ variant: 'ghost', size: 'sm' })).toBe('btn g s gs'); expect(b({ size: 'sm' })).toBe('btn p s') })
+test('tashqi class — oxirida', () => expect(b({ class: 'mt-4' })).toBe('btn p m mt-4'))
+test('base va defaults ixtiyoriy, ortiqcha bo‘sh joy yo‘q', () => { const c = variants({ variants: { tone: { a: 'x' } } }); expect(c()).toBe(''); expect(c({ tone: 'a' })).toBe('x') })
+--- solution
+type Variants = Record<string, Record<string, string>>
+type Props<V extends Variants> = { [K in keyof V]?: keyof V[K] }
+
+function variants<V extends Variants>(config: {
+  base?: string
+  variants: V
+  compound?: (Props<V> & { class: string })[]
+  defaults?: Props<V>
+}) {
+  return (props: Props<V> & { class?: string } = {}): string => {
+    const pick = (key: keyof V) => props[key] ?? config.defaults?.[key]
+    const keys = Object.keys(config.variants) as (keyof V)[]
+    const own = keys.map(key => { const v = pick(key); return v === undefined ? '' : config.variants[key][v as string] })
+    const extra = (config.compound ?? [])
+      .filter(rule => keys.every(key => rule[key] === undefined || rule[key] === pick(key)))
+      .map(rule => rule.class)
+    return [config.base, ...own, ...extra, props.class].filter(Boolean).join(' ')
+  }
+}
+
+const button = variants({
+  base: 'btn',
+  variants: {
+    variant: { primary: 'btn-primary', ghost: 'btn-ghost', danger: 'btn-danger' },
+    size: { sm: 'h-8', md: 'h-10' },
+  },
+  compound: [{ variant: 'ghost', size: 'sm', class: 'px-2' }],
+  defaults: { variant: 'primary', size: 'md' },
+})
+
+console.log(button(), '|', button({ variant: 'ghost', size: 'sm', class: 'mt-4' }))
+
+=== 12.6
+mode: code
+lang: vue
+preview: yes
+--- note
+<code>UiField</code> yorliq, izoh va xatoni maydonga bog‘laydi. Slot <code>{ id, describedby, invalid }</code> oladi. <code>describedby</code> faqat ekranda <b>bor</b> elementlarga ishora qilsin; izoh ham, xato ham bo‘lmasa — <code>undefined</code>.
+--- starter
+<!-- fayl: UiField.vue -->
+<script setup lang="ts">
+const { label, hint = '', error = '', required = false } =
+  defineProps<{ label: string; hint?: string; error?: string; required?: boolean }>()
+// TODO: useId() bilan noyob id, describedby va invalid
+</script>
+
+<template>
+  <div class="field">
+    <label>{{ label }}</label>
+    <slot />
+    <small>{{ hint }}</small>
+    <small class="err">{{ error }}</small>
+  </div>
+</template>
+
+<style>
+.field { display: grid; gap: 6px; margin-bottom: 16px; font: 15px/1.4 system-ui }
+.field label { font-weight: 600 }
+.field input { font: inherit; padding: 9px 12px; border: 1px solid #8a93a5; border-radius: 8px; background: transparent; color: inherit }
+.field input[aria-invalid="true"] { border-color: #d6453d }
+.field small { opacity: .75 } .field .err { color: #d6453d; opacity: 1 }
+</style>
+
+<!-- fayl: App.vue -->
+<script setup>
+import { ref, computed } from 'vue'
+const email = ref('ali@')
+const error = computed(() => (/^\S+@\S+\.\S+$/.test(email.value) ? '' : 'Email to‘liq emas. Masalan: ali@mail.uz'))
+</script>
+
+<template>
+  <UiField label="Email" hint="Faqat kirish uchun ishlatamiz" :error="error" required>
+    <template #default="f"><input :id="f.id" v-model="email" type="email" :aria-describedby="f.describedby" :aria-invalid="f.invalid" /></template>
+  </UiField>
+  <UiField label="Ism" hint="Hujjatdagidek">
+    <template #default="f"><input :id="f.id" :aria-describedby="f.describedby" :aria-invalid="f.invalid" /></template>
+  </UiField>
+</template>
+--- tests
+const field = props => mount(UiField, { props: { label: 'Email', ...props }, slots: { default: f => Vue.h('input', { id: f && f.id, 'aria-describedby': f && f.describedby, 'aria-invalid': f && f.invalid }) } })
+const said = w => (w.find('input').attributes('aria-describedby') || '').split(/\s+/).filter(Boolean).map(id => { const e = document.getElementById(id); if (!e) throw new Error('aria-describedby yo‘q elementga ishora qilyapti: ' + id); return e.textContent.trim() }).join(' ')
+test('yorliq maydonga bog‘langan', () => { const w = field(), i = w.find('input'); expect(!!i.attributes('id')).toBe(true); expect(w.find('label').attributes('for')).toBe(i.attributes('id')); w.unmount() })
+test('bitta sahifadagi ikki maydonning id’si har xil', () => { const w = mount(App), ids = w.findAll('input').map(i => i.attributes('id')); expect(ids.length).toBe(2); expect(new Set(ids).size).toBe(2); w.unmount() })
+test('izoh ekran o‘quvchiga ham yetadi', () => { const w = field({ hint: 'Faqat kirish uchun' }); expect(said(w)).toContain('Faqat kirish uchun'); expect(w.find('input').attributes('aria-invalid')).not.toBe('true'); w.unmount() })
+test('xato: aria-invalid va matni bog‘langan', () => { const w = field({ hint: 'Izoh', error: 'Email to‘liq emas' }); expect(w.find('input').attributes('aria-invalid')).toBe('true'); expect(said(w)).toContain('Email to‘liq emas'); w.unmount() })
+test('izoh ham, xato ham yo‘q: bo‘sh atribut va bo‘sh element qolmaydi', () => { const w = field(); expect(w.find('input').attributes('aria-describedby')).toBeUndefined(); expect(w.findAll('small, p').filter(e => !e.text()).length).toBe(0); w.unmount() })
+test('majburiyligi ko‘rinadi', () => { const a = field({ required: true }), b = field(); expect(a.find('label').text()).toMatch(/\*|majburiy/); expect(b.find('label').text()).not.toMatch(/\*|majburiy/); a.unmount(); b.unmount() })
+--- solution
+<!-- fayl: UiField.vue -->
+<script setup lang="ts">
+import { computed, useId } from 'vue'
+
+const { label, hint = '', error = '', required = false } =
+  defineProps<{ label: string; hint?: string; error?: string; required?: boolean }>()
+
+const id = useId()
+const describedby = computed(() => [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined)
+</script>
+
+<template>
+  <div class="field">
+    <label :for="id">{{ label }}<span v-if="required"> (majburiy)</span></label>
+    <slot :id="id" :describedby="describedby" :invalid="error ? true : undefined" />
+    <small v-if="hint" :id="`${id}-hint`">{{ hint }}</small>
+    <small v-if="error" :id="`${id}-err`" class="err" role="alert">{{ error }}</small>
+  </div>
+</template>
+
+<style>
+.field { display: grid; gap: 6px; margin-bottom: 16px; font: 15px/1.4 system-ui }
+.field label { font-weight: 600 }
+.field input { font: inherit; padding: 9px 12px; border: 1px solid #8a93a5; border-radius: 8px; background: transparent; color: inherit }
+.field input[aria-invalid="true"] { border-color: #d6453d }
+.field small { opacity: .75 } .field .err { color: #d6453d; opacity: 1 }
+</style>
+
+<!-- fayl: App.vue -->
+<script setup>
+import { ref, computed } from 'vue'
+const email = ref('ali@')
+const error = computed(() => (/^\S+@\S+\.\S+$/.test(email.value) ? '' : 'Email to‘liq emas. Masalan: ali@mail.uz'))
+</script>
+
+<template>
+  <UiField label="Email" hint="Faqat kirish uchun ishlatamiz" :error="error" required>
+    <template #default="f"><input :id="f.id" v-model="email" type="email" :aria-describedby="f.describedby" :aria-invalid="f.invalid" /></template>
+  </UiField>
+  <UiField label="Ism" hint="Hujjatdagidek">
+    <template #default="f"><input :id="f.id" :aria-describedby="f.describedby" :aria-invalid="f.invalid" /></template>
+  </UiField>
+</template>
+
+=== 12.7
+mode: code
+lang: vue
+preview: yes
+--- note
+Tablar WAI-ARIA naqshi bo‘yicha: <code>tablist</code>, <code>tab</code>, <code>tabpanel</code>. Klaviaturada ← → aylanadi, Home va End chetiga o‘tadi, fokus ham ko‘chadi. Tab klavishi esa butun guruhga <b>bir marta</b> to‘xtasin: faqat faol tabda <code>tabindex="0"</code>.
+--- starter
+<!-- fayl: UiTabs.vue -->
+<script setup lang="ts">
+const { tabs } = defineProps<{ tabs: { id: string; label: string }[] }>()
+const active = defineModel<string>({ required: true })
+// TODO: rollar, bog‘lanish va klaviatura
+</script>
+
+<template>
+  <div>
+    <div class="tabs">
+      <button v-for="t in tabs" :key="t.id" type="button" @click="active = t.id">{{ t.label }}</button>
+    </div>
+    <div class="panel"><slot :name="active" /></div>
+  </div>
+</template>
+
+<style>
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #8886 }
+.tabs button { font: 600 15px system-ui; padding: 9px 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; cursor: pointer }
+.tabs button[aria-selected="true"] { border-color: #3d7efc }
+.tabs button:focus-visible { outline: 2px solid #3d7efc; outline-offset: -2px; border-radius: 6px }
+.panel { padding: 14px; font: 15px/1.5 system-ui }
+</style>
+
+<!-- fayl: App.vue -->
+<script setup>
+import { ref } from 'vue'
+const tab = ref('info')
+const tabs = [{ id: 'info', label: 'Tavsif' }, { id: 'files', label: 'Fayllar' }, { id: 'log', label: 'Tarix' }]
+</script>
+
+<template>
+  <UiTabs v-model="tab" :tabs="tabs">
+    <template #info>Hisobotni juma kunigacha tayyorlash.</template>
+    <template #files>hisobot.xlsx, reja.pdf</template>
+    <template #log>Ali vazifani boshladi — bugun, 09:40</template>
+  </UiTabs>
+</template>
+--- tests
+const TABS = [{ id: 'a', label: 'Bir' }, { id: 'b', label: 'Ikki' }, { id: 'c', label: 'Uch' }]
+const make = v => mount(UiTabs, { props: { tabs: TABS, modelValue: v }, slots: { a: () => 'panel bir', b: () => 'panel ikki', c: () => 'panel uch' } })
+let F = null; const f0 = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { F = this; return f0.call(this, o) } // sandbox’da haqiqiy fokus cheklangan: qaysi element so‘raganini yozib olamiz
+const key = async (w, k) => { const t = w.find('[role=tab][aria-selected=true]'); t.element.focus(); const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); t.element.dispatchEvent(e); await Vue.nextTick(); await Vue.nextTick(); return e }
+const last = w => { const e = w.emitted()['update:modelValue']; return e ? e[e.length - 1][0] : undefined }
+test('rollar va tanlangan tab', () => { const w = make('b'); expect(w.find('[role=tablist]').exists()).toBe(true); expect(w.findAll('[role=tab]').map(t => t.attributes('aria-selected'))).toEqual(['false', 'true', 'false']); expect(w.find('[role=tabpanel]').text()).toContain('panel ikki'); w.unmount() })
+test('tab va panel bir-biriga bog‘langan', () => { const w = make('b'), t = w.find('[role=tab][aria-selected=true]'), p = w.find('[role=tabpanel]'); expect(!!p.attributes('id')).toBe(true); expect(t.attributes('aria-controls')).toBe(p.attributes('id')); expect(p.attributes('aria-labelledby')).toBe(t.attributes('id')); w.unmount() })
+test('Tab navbatida faqat faol tab', () => { const w = make('b'); expect(w.findAll('[role=tab]').map(t => t.element.tabIndex)).toEqual([-1, 0, -1]); w.unmount() })
+test('→ keyingisiga o‘tadi, fokus ham ko‘chadi', async () => { const w = make('a'); await key(w, 'ArrowRight'); expect(last(w)).toBe('b'); expect(F.textContent.trim()).toBe('Ikki'); w.unmount() })
+test('chetidan aylanadi', async () => { const w = make('c'); await key(w, 'ArrowRight'); expect(last(w)).toBe('a'); await key(w, 'ArrowLeft'); expect(last(w)).toBe('c'); w.unmount() })
+test('Home va End', async () => { const w = make('b'); await key(w, 'End'); expect(last(w)).toBe('c'); await key(w, 'Home'); expect(last(w)).toBe('a'); w.unmount() })
+test('faqat o‘z klavishlarini ushlaydi', async () => { const w = make('b'); expect((await key(w, 'Tab')).defaultPrevented).toBe(false); expect(last(w)).toBeUndefined(); expect((await key(w, 'ArrowRight')).defaultPrevented).toBe(true); w.unmount() })
+--- solution
+<!-- fayl: UiTabs.vue -->
+<script setup lang="ts">
+import { nextTick, ref, useId } from 'vue'
+
+const { tabs } = defineProps<{ tabs: { id: string; label: string }[] }>()
+const active = defineModel<string>({ required: true })
+const uid = useId()
+const list = ref<HTMLElement | null>(null)
+
+async function onKey(e: KeyboardEvent) {
+  const i = tabs.findIndex(t => t.id === active.value), n = tabs.length
+  const to: Record<string, number> = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }
+  if (!(e.key in to)) return
+  e.preventDefault()
+  active.value = tabs[to[e.key]].id
+  await nextTick()
+  list.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
+}
+</script>
+
+<template>
+  <div>
+    <div ref="list" class="tabs" role="tablist" @keydown="onKey">
+      <button v-for="t in tabs" :id="`${uid}-tab-${t.id}`" :key="t.id" type="button" role="tab"
+        :aria-selected="t.id === active" :aria-controls="t.id === active ? `${uid}-panel` : undefined"
+        :tabindex="t.id === active ? 0 : -1" @click="active = t.id">{{ t.label }}</button>
+    </div>
+    <div :id="`${uid}-panel`" class="panel" role="tabpanel" tabindex="0" :aria-labelledby="`${uid}-tab-${active}`"><slot :name="active" /></div>
+  </div>
+</template>
+
+<style>
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #8886 }
+.tabs button { font: 600 15px system-ui; padding: 9px 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; cursor: pointer }
+.tabs button[aria-selected="true"] { border-color: #3d7efc }
+.tabs button:focus-visible { outline: 2px solid #3d7efc; outline-offset: -2px; border-radius: 6px }
+.panel { padding: 14px; font: 15px/1.5 system-ui }
+</style>
+
+<!-- fayl: App.vue -->
+<script setup>
+import { ref } from 'vue'
+const tab = ref('info')
+const tabs = [{ id: 'info', label: 'Tavsif' }, { id: 'files', label: 'Fayllar' }, { id: 'log', label: 'Tarix' }]
+</script>
+
+<template>
+  <UiTabs v-model="tab" :tabs="tabs">
+    <template #info>Hisobotni juma kunigacha tayyorlash.</template>
+    <template #files>hisobot.xlsx, reja.pdf</template>
+    <template #log>Ali vazifani boshladi — bugun, 09:40</template>
+  </UiTabs>
+</template>
+
+=== 12.8
+mode: code
+lang: js
+--- note
+Token faylidan CSS yarating. Havola <code>var(--…)</code> bo‘lib qoladi — mavzu aynan shu orqali ishlaydi. Mavzu blokida faqat <b>farqi</b> yoziladi. Har qator ikki bo‘sh joy bilan boshlansin.
+--- starter
+const base = {
+  brand: { $type: 'color', 400: { $value: { colorSpace: 'srgb', components: [0.424, 0.624, 1], hex: '#6c9fff' } }, 600: { $value: { colorSpace: 'srgb', components: [0.133, 0.38, 0.867], hex: '#2261dd' } } },
+  space: { $type: 'dimension', 4: { $value: { value: 16, unit: 'px' } } },
+  action: { $type: 'color', bg: { $value: '{brand.600}' } },
+  primary: { $type: 'color', $value: '{action.bg}', $deprecated: 'action.bg ishlating' },
+}
+const dark = { action: { bg: { $value: '{brand.400}' } }, space: { 4: { $value: { value: 16, unit: 'px' } } } }
+
+// Kutilgan natija:
+// :root {
+//   --brand-400: #6c9fff;
+//   --brand-600: #2261dd;
+//   --space-4: 16px;
+//   --action-bg: var(--brand-600);
+//   /* eskirgan: action.bg ishlating */
+//   --primary: var(--action-bg);
+// }
+// [data-theme="dark"] {
+//   --action-bg: var(--brand-400);
+// }
+function toCss(base, themes = {}) {
+  // TODO
+  return ''
+}
+
+console.log(toCss(base, { dark }))
+--- tests
+const lines = s => s.split('\n').map(x => x.trimEnd()).filter(Boolean)
+const B = { brand: { $type: 'color', 600: { $value: { colorSpace: 'srgb', components: [0, 0, 0], hex: '#2261dd' } }, 400: { $value: { colorSpace: 'srgb', components: [0, 0, 0], hex: '#6c9fff' } } }, space: { 4: { $value: { value: 16, unit: 'px' } } }, action: { bg: { $value: '{brand.600}' } } }
+test('rang va o‘lcham', () => { const l = lines(toCss(B)); expect(l[0]).toBe(':root {'); expect(l).toContain('  --brand-600: #2261dd;'); expect(l).toContain('  --space-4: 16px;'); expect(l.at(-1)).toBe('}') })
+test('havola var() bo‘lib qoladi', () => expect(lines(toCss(B))).toContain('  --action-bg: var(--brand-600);'))
+test('uch bo‘lakli nom va havola', () => expect(lines(toCss({ button: { ghost: { bg: { $value: '{surface.card.hover}' } } }, surface: { card: { hover: { $value: { hex: '#eeeeee' } } } } }))).toContain('  --button-ghost-bg: var(--surface-card-hover);'))
+test('mavzusiz: bitta blok', () => expect((toCss(B).match(/\{/g) || []).length).toBe(1))
+test('mavzu blokida faqat farqi bor', () => { const css = toCss(B, { dark: { action: { bg: { $value: '{brand.400}' } }, space: { 4: { $value: { value: 16, unit: 'px' } } } } }), t = css.slice(css.indexOf('[data-theme')); expect(lines(t)).toEqual(['[data-theme="dark"] {', '  --action-bg: var(--brand-400);', '}']) })
+test('ikki mavzu — ikki blok', () => { const css = toCss(B, { dark: { action: { bg: { $value: '{brand.400}' } } }, contrast: { action: { bg: { $value: { hex: '#000000' } } } } }); expect(css).toContain('[data-theme="contrast"] {'); expect(css).toContain('--action-bg: #000000;') })
+test('eskirgan token oldida izoh', () => { const l = lines(toCss({ primary: { $value: { hex: '#111111' }, $deprecated: 'action.bg ishlating' }, old: { $value: { hex: '#222222' }, $deprecated: true } })), i = l.findIndex(x => x.includes('--primary')); expect(l[i - 1]).toMatch(/\/\*.*eskirgan.*action\.bg ishlating.*\*\//); expect(l[l.findIndex(x => x.includes('--old')) - 1]).toMatch(/\/\*\s*eskirgan\s*\*\//) })
+--- solution
+const base = {
+  brand: { $type: 'color', 400: { $value: { colorSpace: 'srgb', components: [0.424, 0.624, 1], hex: '#6c9fff' } }, 600: { $value: { colorSpace: 'srgb', components: [0.133, 0.38, 0.867], hex: '#2261dd' } } },
+  space: { $type: 'dimension', 4: { $value: { value: 16, unit: 'px' } } },
+  action: { $type: 'color', bg: { $value: '{brand.600}' } },
+  primary: { $type: 'color', $value: '{action.bg}', $deprecated: 'action.bg ishlating' },
+}
+const dark = { action: { bg: { $value: '{brand.400}' } }, space: { 4: { $value: { value: 16, unit: 'px' } } } }
+
+const flat = (node, path = []) =>
+  '$value' in node
+    ? [[path.join('-'), node]]
+    : Object.entries(node).filter(([k]) => !k.startsWith('$')).flatMap(([k, v]) => flat(v, [...path, k]))
+
+const toValue = v => {
+  if (typeof v === 'string') return v.replace(/^\{(.+)\}$/, (_, ref) => `var(--${ref.replaceAll('.', '-')})`)
+  if (v.hex) return v.hex
+  return `${v.value}${v.unit}`
+}
+
+function toCss(base, themes = {}) {
+  const root = new Map(flat(base).map(([name, t]) => [name, toValue(t.$value)]))
+  const line = ([name, t]) => {
+    const old = t.$deprecated && `  /* eskirgan${typeof t.$deprecated === 'string' ? ': ' + t.$deprecated : ''} */\n`
+    return `${old || ''}  --${name}: ${toValue(t.$value)};`
+  }
+  const block = (selector, tokens) => `${selector} {\n${tokens.map(line).join('\n')}\n}`
+  return [
+    block(':root', flat(base)),
+    ...Object.entries(themes).map(([name, tree]) =>
+      block(`[data-theme="${name}"]`, flat(tree).filter(([n, t]) => root.get(n) !== toValue(t.$value)))),
+  ].join('\n')
+}
+
+console.log(toCss(base, { dark }))
+
+=== 12.9
+mode: quiz
+opts: patch | minor | major
+--- intro
+`@taskflow/ui` paketining navbatdagi versiyasi. Har o‘zgarish alohida chiqadi deb hisoblang: qaysi raqam oshadi?
+--- pick
+`UiButton` ga ixtiyoriy `icon` prop’i qo‘shildi. U berilmasa, hammasi avvalgidek.
+= minor :: Yangi imkoniyat, eski kod esa o‘zgarishsiz ishlayveradi.
+~ patch :: Patch faqat tuzatish uchun. Bu yerda ommaviy API kengaydi.
+~ major :: Hech kimning kodi buzilmaydi, demak major shart emas.
+--- pick
+`size` berilmaganda tugma `sm` edi, endi `md`.
+= major :: Kod kompilyatsiyadan o‘tadi, lekin `size` yozilmagan **har** tugma kattalashadi: jadval qatorlari va formalar siljiydi.
+~ minor :: Yangi imkoniyat emas: bor ekranlarning ko‘rinishi so‘ramasdan o‘zgaradi.
+~ patch :: Tuzatish deb chiqarsangiz, mijoz uni avtomatik oladi va sahifalari siljib qoladi.
+--- pick
+Safari’da fokus halqasi ko‘rinmas edi, endi ko‘rinadi.
+= patch :: Va’da qilingan xulq tuzatildi, API ham, tartib ham o‘zgarmadi.
+~ minor :: Yangi narsa qo‘shilmadi, shunchaki ishlashi kerak bo‘lgan narsa ishladi.
+~ major :: Hech narsa buzilmaydi.
+--- pick
+`--primary` ga `$deprecated` belgisi qo‘yildi, u endi `--action-bg` ga havola. Ikkala nom ham ishlaydi.
+= minor :: Yangi nom qo‘shildi, eskisi ogohlantirish bilan yashab turibdi.
+~ major :: Major o‘chirganda bo‘ladi. Hozir hech kimning kodi buzilmadi.
+~ patch :: Yangi ommaviy nom paydo bo‘ldi, bu tuzatishdan ko‘proq.
+--- pick
+Uch oy o‘tdi: `--primary` butunlay o‘chirildi.
+= major :: `var(--primary)` jim yiqiladi: CSS xato bermaydi, tugma shaffof bo‘lib qoladi.
+~ minor :: Eski nomni ishlatayotgan loyiha yangilashdan keyin buziladi.
+~ patch :: Patch o‘zi o‘rnatiladi. Tungi yangilanish ertalab shaffof tugma bilan tugaydi.
+--- pick
+`peerDependencies` dagi `vue` `^3.4` dan `^3.5` ga ko‘tarildi.
+= major :: Vue 3.4 dagi loyiha paketni o‘rnata olmaydi yoki ikki nusxa Vue bilan qoladi.
+~ minor :: Mijozdan majburiy harakat talab qilinyapti, bu “qo‘shimcha imkoniyat” emas.
+~ patch :: Mijoz avval o‘z Vue’sini yangilashi kerak bo‘ladi.
+
+=== 12.10
+mode: quiz
+--- intro
+PR’da yangi `UiSaveButton.vue` keldi. Loyihada tokenlar va `UiButton` bor.
+--- line
+Dizayn tizimi qoidasini buzadigan qatorlarni toping.
+```vue
+<template>
+  <div class="save" @click="save">Saqlash</div>
+</template>
+
+<style scoped>
+.save {
+  background: #1d4fd8;
+  color: var(--action-text);
+  padding: 10px 17px;
+  border-radius: var(--radius-md);
+  outline: none;
+  cursor: pointer;
+}
+</style>
+```
++ 2 :: `div` ga Tab bilan yetib bo‘lmaydi, Enter ishlamaydi, ekran o‘quvchi esa uni tugma demaydi. `UiButton` yoki hech bo‘lmasa `<button>`.
++ 7 :: Xom rang: brend yoki mavzu almashsa, bu tugma ortda qoladi. `var(--action-bg)`.
++ 9 :: 17 px shkalada yo‘q: yonidagi tugma 16 px, ko‘z buni “qiyshiq” deb sezadi.
++ 11 :: Fokus halqasi o‘chirilgan, o‘rniga hech narsa qo‘yilmagan.
+- 8 :: Semantik token, joyida ishlatilgan.
+- 10 :: Radius ham tokendan olingan.
+- 12 :: Kursor ko‘rinishi — zararsiz bezak.
+--- pick
+Eng to‘g‘ri tuzatish qaysi?
+- To‘rttala qatorni joyida to‘g‘rilab, komponentni saqlab qolish :: Endi ikkita tugma bor. Yarim yildan keyin ular yana farq qila boshlaydi.
++ Bu komponentni o‘chirib, `<UiButton @click="save">` ishlatish :: Klaviatura, fokus, mavzu, yuklanish holati — hammasi u yerda tayyor va sinalgan.
+- Kutubxonaga `UiSaveButton` ni ham qo‘shish :: “Saqlash” — matn, yangi komponent emas. Kutubxona har fe’l uchun tugma bilan to‘lib ketadi.
+--- pick
+Bunday PR’lar takrorlanmasligi uchun birinchi navbatda nima qilinadi?
+- Har PR’ni dizayner ko‘rib chiqadi :: Yaxshi odat, lekin har kuni o‘nlab PR’da bitta odam to‘siqqa aylanadi.
+- Hujjatga “xom rang yozmang” deb qo‘shiladi :: Kerak, lekin yozilgan qoidani hamma ham o‘qimaydi.
++ CI’dagi linter xom rang va shkaladan tashqari oraliqni to‘xtatadi :: Qoida o‘zi tekshiriladi, xabarida esa to‘g‘ri token taklif qilinadi.
+
+=== 12.11
+mode: code
+lang: js
+--- note
+CI uchun kichik linter: xom hex ranglar va <code>padding</code>, <code>margin</code>, <code>gap</code> dagi px qiymatlarni topib, eng yaqin tokenni taklif qilsin. Hisobga olinmaydi: izohlar, <code>--o‘zgaruvchi: …</code> ta’riflari, selektorlar, <code>0</code> va <code>/* ds-ignore */</code> yozilgan qator. Rang yaqinligi — RGB masofasi.
+--- starter
+const tokens = {
+  colors: { '--action-bg': '#2261dd', '--text-danger': '#c42b1c', '--surface-card': '#ffffff', '--border-default': '#bdc1c9' },
+  space: { '--space-1': 4, '--space-2': 8, '--space-3': 12, '--space-4': 16, '--space-6': 24 },
+}
+
+const css = `:root { --brand: #2261dd; }
+/* eski rang: #1d4ed8 */
+.save {
+  background: #1d4fd8;
+  padding: 10px 17px;
+  margin: 0;
+  border: 1px solid #ccc;
+}`
+
+// → [{ line: 4, value: '#1d4fd8', hint: 'var(--action-bg)' }, { line: 5, value: '17px', hint: 'var(--space-4)' }, …]
+function lint(css, { colors, space }) {
+  // TODO
+  return []
+}
+
+console.table(lint(css, tokens))
+--- tests
+const T = { colors: { '--action-bg': '#2261dd', '--text-danger': '#c42b1c', '--surface-card': '#ffffff', '--border-default': '#bdc1c9' }, space: { '--space-1': 4, '--space-2': 8, '--space-3': 12, '--space-4': 16, '--space-6': 24 } }
+const run = s => lint(s, T).map(x => `${x.line} ${x.value} ${x.hint}`)
+test('xom rang va eng yaqin token', () => expect(run('.a {\n  color: #c0281a;\n}')).toEqual(['2 #c0281a var(--text-danger)']))
+test('qisqa hex ham tushuniladi', () => expect(run('.a {\n  background: #fff;\n  border: 1px solid #ccc;\n}')).toEqual(['2 #fff var(--surface-card)', '3 #ccc var(--border-default)']))
+test('oraliqlar: bitta qatorda ikkitasi, 0 hisobga olinmaydi', () => expect(run('.a {\n  padding: 9px 17px;\n  margin: 0 0 25px;\n}')).toEqual(['2 9px var(--space-2)', '2 17px var(--space-4)', '3 25px var(--space-6)']))
+test('izoh ichidagi rang hisobga olinmaydi, qator raqami buzilmaydi', () => expect(run('/* eski:\n   #1d4ed8\n*/\n.a {\n  color: #2060dc;\n}')).toEqual(['5 #2060dc var(--action-bg)']))
+test('o‘zgaruvchi ta’rifi va selektor — xato emas', () => { expect(run(':root {\n  --brand: #2261dd;\n}')).toEqual([]); expect(run('#fab {\n  color: var(--text-danger);\n}')).toEqual([]) })
+test('ds-ignore qatorni o‘tkazib yuboradi', () => expect(run('.a {\n  color: #123456; /* ds-ignore: hamkor brendi */\n  gap: 13px;\n}')).toEqual(['3 13px var(--space-3)']))
+test('toza CSS — bo‘sh ro‘yxat; boshqa xossadagi px joiz', () => expect(run('.a {\n  width: 320px;\n  border: 1px solid var(--border-default);\n  padding: var(--space-4);\n}')).toEqual([]))
+--- solution
+const tokens = {
+  colors: { '--action-bg': '#2261dd', '--text-danger': '#c42b1c', '--surface-card': '#ffffff', '--border-default': '#bdc1c9' },
+  space: { '--space-1': 4, '--space-2': 8, '--space-3': 12, '--space-4': 16, '--space-6': 24 },
+}
+
+const css = `:root { --brand: #2261dd; }
+/* eski rang: #1d4ed8 */
+.save {
+  background: #1d4fd8;
+  padding: 10px 17px;
+  margin: 0;
+  border: 1px solid #ccc;
+}`
+
+const rgb = hex => {
+  const h = hex.length === 4 ? [...hex.slice(1)].map(c => c + c).join('') : hex.slice(1)
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))
+}
+const nearest = (list, distance) =>
+  `var(${Object.entries(list).reduce((best, x) => (distance(x[1]) < distance(best[1]) ? x : best))[0]})`
+
+function lint(css, { colors, space }) {
+  const ignored = css.split('\n').map(l => l.includes('ds-ignore'))
+  // izohlar bo‘sh joyga almashadi, qator raqamlari saqlanadi
+  const lines = css.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' ')).split('\n')
+  return lines.flatMap((text, i) => {
+    const line = i + 1
+    const m = text.replace(/^[^{]*\{/, '').match(/^\s*([\w-]+)\s*:(.*)$/)
+    if (!m || ignored[i] || m[1].startsWith('--')) return []
+    const [, prop, value] = m
+    const found = [...value.matchAll(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi)].map(([hex]) => {
+      const a = rgb(hex)
+      return { line, value: hex, hint: nearest(colors, c => rgb(c).reduce((s, v, k) => s + (v - a[k]) ** 2, 0)) }
+    })
+    if (/^(padding|margin|gap|row-gap|column-gap)/.test(prop))
+      for (const [px, n] of value.matchAll(/(\d+(?:\.\d+)?)px/g))
+        if (Number(n)) found.push({ line, value: px, hint: nearest(space, v => Math.abs(v - n)) })
+    return found
+  })
+}
+
+console.table(lint(css, tokens))
+
+=== 12.12
+mode: code
+lang: js
+--- note
+<code>fluid(min, max)</code> — piksellarda berilgan ikki o‘lchamdan <code>clamp()</code> yasaydi: 360 px ekranda <code>min</code>, 1280 px da <code>max</code>, orasida to‘g‘ri chiziq bo‘ylab. Birliklar: chegaralar <code>rem</code> da (asos 16 px), o‘sishi <code>vw</code> da.
+--- starter
+function fluid(min, max, from = 360, to = 1280) {
+  // o‘lcham(w) = min + (max − min) · (w − from) / (to − from)
+  // TODO: buni “N rem + M vw” ko‘rinishiga keltiring
+  return `clamp(${min / 16}rem, 5vw, ${max / 16}rem)`
+}
+
+for (const [name, min, max] of [['lg', 18, 20], ['2xl', 24, 32], ['3xl', 28, 44]])
+  console.log(`--text-${name}: ${fluid(min, max)};`)
+--- tests
+const at = (css, w) => { const js = css.replace(/calc\(/g, '(').replace(/([\d.]+)rem/g, (_, n) => `(${n}*16)`).replace(/([\d.]+)vw/g, (_, n) => `(${n}*${w / 100})`).replace(/([\d.]+)px/g, '$1').replace(/clamp\(/g, '__c('); return Function('__c', 'return ' + js)((a, b, c) => Math.max(a, Math.min(b, c))) }
+const near = (a, b) => { if (!(Math.abs(a - b) <= .15)) throw new Error(`kutilgan ${b}px, chiqdi ${Number(a).toFixed(2)}px`) }
+test('chegaralarda aniq min va max', () => { near(at(fluid(28, 44), 360), 28); near(at(fluid(28, 44), 1280), 44) })
+test('o‘rtada — o‘rtasi', () => { near(at(fluid(28, 44), 820), 36); near(at(fluid(24, 32), 590), 26) })
+test('chegaradan tashqarida to‘xtaydi', () => { near(at(fluid(28, 44), 280), 28); near(at(fluid(28, 44), 2560), 44) })
+test('boshqa oraliq bilan ham', () => { near(at(fluid(16, 20, 400, 1200), 800), 18); near(at(fluid(16, 20, 400, 1200), 400), 16) })
+test('chegaralar rem’da: foydalanuvchi shriftni kattalashtira oladi', () => { const m = fluid(28, 44).match(/^clamp\(\s*([^,]+),(.+),\s*([^,]+)\)$/); expect(!!m).toBe(true); expect([/rem/.test(m[1]), /rem/.test(m[2]) && /vw/.test(m[2]), /rem/.test(m[3])]).toEqual([true, true, true]) })
+test('uzun kasrlar yaxlitlangan', () => expect(/\d\.\d{5,}/.test(fluid(17, 23))).toBe(false))
+--- solution
+function fluid(min, max, from = 360, to = 1280) {
+  const slope = (max - min) / (to - from)          // har piksel kenglikka necha piksel
+  const start = min - slope * from                 // w = 0 dagi qiymat
+  const r = n => +n.toFixed(4)
+  return `clamp(${r(min / 16)}rem, ${r(start / 16)}rem + ${r(slope * 100)}vw, ${r(max / 16)}rem)`
+}
+
+for (const [name, min, max] of [['lg', 18, 20], ['2xl', 24, 32], ['3xl', 28, 44]])
+  console.log(`--text-${name}: ${fluid(min, max)};`)
+
+=== 13.1
+mode: quiz
+--- intro
 Loyihangizdagi `nuxt` haqida bilmoqchisiz. Buyruqlarni yozing.
 --- fill
 Loyihada aynan qaysi versiya o‘rnatilgan? :: pnpm …
@@ -3554,7 +4334,7 @@ Reyestrdagi `latest`, `rc`, `beta` teglari. :: npm view …
 * /^(npm|pnpm)\s+(view|info|show)\s+nuxt\b/ :: Reyestrdagi ma’lumot: `npm view nuxt …`.
 * /dist-tags/ :: Teglar maydonining nomini ham yozing.
 
-=== 12.2
+=== 13.2
 mode: quiz
 --- intro
 `npm view vue dist-tags` shuni ko‘rsatdi: `latest: 3.5.46`, `rc: 3.6.0-rc.17`.
@@ -3575,7 +4355,7 @@ Nega uni production’ga qo‘ymaysiz?
 + Xatolar hali topilyapti
 - RC litsenziyasi tijoriy ishlatishni taqiqlaydi :: Litsenziya o‘sha-o‘sha.
 
-=== 12.3
+=== 13.3
 mode: quiz
 --- intro
 Sizga Nuxt 3.20 dagi loyiha topshirildi. Hozir — 2026-yil dekabr.
@@ -3592,7 +4372,7 @@ Yangilash rejasini tartiblang.
 4. Testlar va staging
 5. Nuxt 4 ga o‘tish
 
-=== 12.4
+=== 13.4
 mode: quiz
 --- intro
 Jamoadoshingiz `typescript` ni 7.0 ga yangiladi va `vue-tsc` ishlamay qoldi.
@@ -3608,7 +4388,7 @@ Qaysi yechimlar to‘g‘ri?
 - `vue-tsc` tekshiruvini CI’dan olib tashlab, faqat `.ts` fayllarni tekshirish :: `.vue` fayllardagi tip xatolari production’ga o‘tib ketadi.
 - Xato chiqqan har qatorga `// @ts-ignore` qo‘shib chiqish :: Muammo koddagi tiplarda emas, vositaning o‘zida.
 
-=== 12.5
+=== 13.5
 mode: quiz
 --- intro
 Advisory: “Nuxt 4.4.0–4.6.x, server islands yoqilgan bo‘lsa…”. Loyihangiz ta’sirlanganmi?
@@ -3624,7 +4404,7 @@ Qadamlarni tartiblang.
 - Ha: 4.4.0 xavfsiz versiyalar ro‘yxatida bor :: Bu diapazonning boshi, o‘rnatilgani esa boshqa bo‘lishi mumkin.
 - Ha: `^` eng yangisini beradi, demak xavfsiz :: Lockfile bo‘lsa, eski versiya qolaveradi.
 
-=== 12.6
+=== 13.6
 mode: code
 lang: json
 --- note
@@ -3649,7 +4429,7 @@ test('patch: avtomatik merge', () => expect(eff('patch').automerge).toBe(true))
 test('patch: chiqqaniga 3 kun bo‘lgach', () => { if (!/^3 days?$/.test(eff('patch').minimumReleaseAge || '')) throw new Error('minimumReleaseAge: "3 days"') })
 test('major va minor: avtomatik merge yo‘q', () => { expect(eff('major').automerge).toBe(false); expect(eff('minor').automerge).toBe(false) })
 
-=== 12.7
+=== 13.7
 mode: quiz
 opts: `Map.prototype.getOrInsertComputed` | `Math.sumPrecise` | `Error.isError` | `Array.fromAsync`
 --- intro
@@ -3667,7 +4447,7 @@ Vazifalarni status bo‘yicha guruhlash: guruh yo‘q bo‘lsa yaratib, darhol u
 Sahifalangan API’ni async iterator bilan aylanib, hammasini bitta massivga yig‘ish.
 = `Array.fromAsync` :: `await Array.fromAsync(allTasks())`
 
-=== 12.8
+=== 13.8
 mode: quiz
 --- intro
 Vite 6 dagi loyihani Vite 8 ga o‘tkazasiz.
@@ -3685,7 +4465,7 @@ Qaysi yo‘l xavfsizroq?
 - `main` da yangilab, foydalanuvchilardan shikoyat kelsa, orqaga qaytarish :: Ba’zi xatolar faqat ma’lum sahifada chiqadi, ularni foydalanuvchi topadi.
 - `--force` bilan o‘rnatish :: Mos kelmagan bog‘liqliklar ogohlantirishini yashiradi, xolos.
 
-=== 12.9
+=== 13.9
 mode: quiz
 opts: Qo‘llaymiz | Sinaymiz | Kutamiz | To‘xtatamiz
 --- intro
@@ -3711,7 +4491,7 @@ Radar qarorlari qayerda yoziladi?
 - Navbatchi dasturchining shaxsiy eslatmasida :: U ta’tilga chiqsa, qaror ham yo‘qoladi.
 - Yig‘ilishda og‘zaki kelishiladi, hamma eshitadi :: Bir oydan keyin har kim boshqacha eslaydi.
 
-=== 12.10
+=== 13.10
 mode: quiz
 --- intro
 Blogda: “Vue 3.6 iyulda chiqdi”. Hozir — 2026-yil dekabr.

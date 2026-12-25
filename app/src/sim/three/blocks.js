@@ -55,12 +55,18 @@ export class Blocks {
   }
   box() { let x0 = 9e9, x1 = -9e9, y1 = -9e9, y0 = 0, z0 = 9e9, z1 = -9e9; for (const it of this.items || []) { if (it.out) continue; const z = it.z ?? 1, [w, h, d] = it.s === 'model' ? [2 * (Array.isArray(z) ? z[0] : z), 1.5 * (Array.isArray(z) ? z[0] : z), 1.6 * (Array.isArray(z) ? z[0] : z)] : it.s === 'ball' ? [z * 2, z * 2, z * 2] : Array.isArray(z) ? z : [z, z, z], put = ([x, y, q], W = w, H = h, D = d) => { x0 = Math.min(x0, x - W / 2); x1 = Math.max(x1, x + W / 2); y1 = Math.max(y1, y + H); y0 = Math.min(y0, y); z0 = Math.min(z0, q - D / 2); z1 = Math.max(z1, q + D / 2) }; if (it.s === 'link') { put(it.p, .1, .1, .1); put(it.b, .1, .1, .1) } else if (it.s === 'ring') put(it.p, w * 2, .1, w * 2); else put(it.p || [0, 0, 0]) } return x0 > x1 ? { x0: -2, x1: 2, y0: 0, y1: 1, z0: -2, z1: 2 } : { x0, x1, y0, y1, z0, z1 } }
   dir(a = this.az, e = this.el) { return V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)) }
-  aim() {
-    const F = this.o.focus && this.o.focus(), B = F || this.box(), m = this.o.floor ? (this.o.floor === true ? 1 : this.o.floor) : 0, pts = []; if (!this.sw || !this.items) return
+  /** Kamerani hisoblaydi: hamma element (chetidagi joy bilan) ekranga sig‘sin. wide — faqat eniga qarab. */
+  solve(wide) {
+    const F = this.o.focus && this.o.focus(), B = F || this.box(), m = this.o.floor ? (this.o.floor === true ? 1 : this.o.floor) : 0, pts = []
     for (const x of [B.x0 - (F ? 0 : m), B.x1 + (F ? 0 : m)]) for (const z of [B.z0 - (F ? 0 : m), B.z1 + (F ? 0 : m)]) pts.push(V(x, m && !F ? 0 : B.y0, z)); for (const x of [B.x0, B.x1]) for (const z of [B.z0, B.z1]) pts.push(V(x, B.y1, z))
-    const c = this.fc || (this.fc = this.cam.clone()), W = this.sw, H = this.sh, d = this.dir(this.azT, this.elT), L = V((B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2, (B.z0 + B.z1) / 2), P = { x: 14, t: 14, b: 14, ...(this.o.pad || {}) }, q = V(), rt = V(), up = V(), f = V(); let D = 16; c.aspect = W / H; c.updateProjectionMatrix()
-    for (let i = 0; i < 12; i++) { c.position.copy(L).addScaledVector(d, D); c.lookAt(L); c.updateMatrixWorld(); c.matrixWorld.extractBasis(rt, up, f); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { q.copy(p).project(c); x0 = Math.min(x0, (q.x + 1) / 2 - P.x / W); x1 = Math.max(x1, (q.x + 1) / 2 + P.x / W); y0 = Math.min(y0, (1 - q.y) / 2 - P.t / H); y1 = Math.max(y1, (1 - q.y) / 2 + P.b / H) } const s = 2 * D * Math.tan(c.fov * Math.PI / 360), k = Math.max(x1 - x0, y1 - y0); L.addScaledVector(rt, ((x0 + x1) / 2 - .5) * s * c.aspect).addScaledVector(up, -((y0 + y1) / 2 - .5) * s); D *= 1 + (k - 1) * .85 }
+    const c = this.fc || (this.fc = this.cam.clone()), W = this.sw, H = this.sh, d = this.dir(this.azT, this.elT), L = V((B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2, (B.z0 + B.z1) / 2), P = { x: 14, t: 14, b: 14, ...(this.o.pad || {}) }, q = V(), rt = V(), up = V(), f = V(); let D = 16, h = H; c.aspect = W / H; c.updateProjectionMatrix()
+    for (let i = 0; i < 12; i++) { c.position.copy(L).addScaledVector(d, D); c.lookAt(L); c.updateMatrixWorld(); c.matrixWorld.extractBasis(rt, up, f); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { q.copy(p).project(c); x0 = Math.min(x0, (q.x + 1) / 2 - P.x / W); x1 = Math.max(x1, (q.x + 1) / 2 + P.x / W); y0 = Math.min(y0, (1 - q.y) / 2 - P.t / H); y1 = Math.max(y1, (1 - q.y) / 2 + P.b / H) } const s = 2 * D * Math.tan(c.fov * Math.PI / 360), k = wide ? x1 - x0 : Math.max(x1 - x0, y1 - y0); L.addScaledVector(rt, ((x0 + x1) / 2 - .5) * s * c.aspect).addScaledVector(up, -((y0 + y1) / 2 - .5) * s); D *= 1 + (k - 1) * .85; h = (y1 - y0) * H }
+    return { L, D, h }
+  }
+  aim() {
+    if (!this.sw || !this.items) return; const { L, D } = this.solve()
     this.lookT.copy(L); this.distT = D; if (this.first) { this.look.copy(L); this.dist = D; this.first = false }
+    if (this.o.onFit) this.o.onFit(this.solve(true).h)
   }
   resize() { const W = this.host.clientWidth, H = this.host.clientHeight; if (!W || !H) return; this.sw = W; this.sh = H; this.r.setPixelRatio(Math.min(this.maxDpr || 2, devicePixelRatio || 1)); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.aim(); this.wake(1) }
   orbit(dx, dy) { this.azT = Math.max(-1.4, Math.min(1.4, this.azT - dx * .006)); this.elT = Math.max(.08, Math.min(1.4, this.elT + dy * .005)); this.aim(); this.wake(2) }

@@ -51,18 +51,29 @@ export const zoneOf = ch => ZONES[ch && ch.zone] || ZONES.blue
 
 /* ---------------- progress ---------------- */
 const KEY = 'fq-progress-v1'
-const blank = () => ({ v: 2, ex: {}, read: {}, days: {}, runs: 0, ach: {}, srs: {} })
+const blank = () => ({ v: 3, ex: {}, read: {}, days: {}, runs: 0, ach: {}, srs: {} })
 // v2: 3-tomga 13-bob (Fayl saqlash) qo‘shildi — eski 13- va 14-boblar 14 va 15 ga siljidi
+// v3: 1-tomga 12-bob (Dizayn tizimi) qo‘shildi — eski 12- va 13-boblar 13 va 14 ga siljidi
+const up = (k, re) => k.replace(re, (_, p, n) => p + (Number(n) + 1))
+const SHIFT = { 2: { key: /^(t3:)(1[34])(?=\.|$)/, srs: /^(t3:q)(1[34])(?=\.)/ }, 3: { key: /^()(1[23])(?=\.|$)/, srs: /^(q)(1[23])(?=\.)/ } }
 export function migrateProgress(d) {
-  if (!d || typeof d !== 'object' || (d.v || 1) >= 2) return d
-  const shift = k => k.replace(/^t3:(1[34])(?=\.|$)/, (_, n) => 't3:' + (Number(n) + 1))
-  const ren = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [shift(k), v]))
-  return { ...d, ex: ren(d.ex), read: ren(d.read), v: 2 }
+  if (!d || typeof d !== 'object' || (d.v || 1) >= 3) return d
+  const ren = (o, re) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [up(k, re), v])), o = { ...d }
+  for (const v of [2, 3]) if ((d.v || 1) < v) { o.ex = ren(o.ex, SHIFT[v].key); o.read = ren(o.read, SHIFT[v].key); if (v === 3) o.srs = ren(o.srs, SHIFT[v].srs) }
+  return { ...o, v: 3 }
+}
+// qoralamalar alohida kalitlarda: eski 12.x mashqlarining kodi yangi bobda ochilib qolmasin
+function migrateDrafts() {
+  try {
+    const K = Object.keys(localStorage).filter(k => /^fq-draft(-at)?:1[23]\./.test(k)).sort((a, b) => (a.split(':')[1] < b.split(':')[1] ? 1 : -1))
+    for (const k of K) { localStorage.setItem(up(k, /^(fq-draft(?:-at)?:)(1[23])(?=\.)/), localStorage.getItem(k)); localStorage.removeItem(k) }
+    const l = JSON.parse(localStorage.getItem('fq-last') || 'null'); if (l && l.vol === 1 && l.ch >= 12) localStorage.setItem('fq-last', JSON.stringify({ ...l, ch: l.ch + 1 }))
+  } catch { /* xotira yo‘q */ }
 }
 function readLocal() {
   try {
     const s = localStorage.getItem(KEY)
-    if (s) { const d = migrateProgress(JSON.parse(s)); delete d.updatedAt; return { ...blank(), ...d } }
+    if (s) { const raw = JSON.parse(s), d = migrateProgress(raw); if ((raw.v || 1) < 3) migrateDrafts(); delete d.updatedAt; const r = { ...blank(), ...d }; if (raw.v !== 3) localStorage.setItem(KEY, JSON.stringify(r)); return r }
   } catch { /* storage unavailable */ }
   return blank()
 }

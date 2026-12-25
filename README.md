@@ -1,11 +1,11 @@
 # Full-stack + AI qo‘llanma
 
-O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, jonli 3D sahnalar, API kartochkalari, **bosqichma-bosqich o‘ynatiladigan simulyatsiyalar** (Laboratoriya), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan 684 ta mashq** (kod va savollar). Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
+O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, jonli 3D sahnalar, API kartochkalari, **227 ta interaktiv simulyatsiya** (Laboratoriya, ko‘pi 3D’da), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan 696 ta mashq** (kod va savollar). Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
 
 | Tom | Mavzu | Holat |
 |---|---|---|
 | 0 | Poydevor: terminal va shell, Git va GitHub, tarmoq, baytlar va kodlash, HTML, CSS, algoritmlar | ✅ 9 bob · 63 mashq · 24 API kartochka |
-| 1 | Frontend: veb asoslari, JavaScript, TypeScript, Vue 3, Nuxt, asboblar, arxitektura, xavfsizlik, testlash | ✅ 14 bob · 147 mashq · 219 API kartochka |
+| 1 | Frontend: veb asoslari, JavaScript, TypeScript, Vue 3, Nuxt, asboblar, arxitektura, xavfsizlik, testlash, dizayn tizimi (tokenlar, UI kit, Storybook) | ✅ 15 bob · 159 mashq · 223 API kartochka |
 | 2 | Backend: Node.js, HTTP/REST, Express 5, NestJS 12, auth, avtorizatsiya, OWASP API, arxitektura, testlash | ✅ 15 bob · 139 mashq · 100 API kartochka |
 | 3 | Ma’lumotlar va DevOps: PostgreSQL 19, SQL, indekslar, tranzaksiyalar va RLS, Prisma 7, Redis, navbatlar (BullMQ 6, outbox), Docker, nginx, CI/CD, kuzatuv, fayl saqlash (S3 API, MinIO va muqobillari) | ✅ 16 bob · 130 mashq · 78 API kartochka |
 | 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq · 24 API kartochka |
@@ -58,7 +58,8 @@ app/              Vue 3 ilova (Vite)
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
   src/review/       nazorat savollari va takrorlash (jadval — src/lib/srs.js)
   src/sim/          simulyatsiyalar: registry.js (ro‘yxat), scenes/ (oqim va kod ijrosi ssenariylari), widgets/ (sozlanadigan),
-                    terminal/ (jonli terminal va topshiriqlar), FlowSim, TraceSim pleyerlari; tekshirish — node app/sim-check.mjs
+                    terminal/ (jonli terminal va topshiriqlar), three/ (3D sahna, modellar, Blocks3D), vis/ (qatlam, vaqt o‘qi, anatomiya),
+                    FlowSim, TraceSim, StepSim, ChooseSim, CardsSim pleyerlari; tekshirish — node app/sim-check.mjs
 api/              NestJS 12 API (ESM, TypeScript 7)
   src/              auth, users, progress, drafts, leaderboard, health
   drizzle/          SQL migratsiyalar
@@ -145,7 +146,7 @@ node app/sim-check.mjs && node app/ts-check.mjs
 
 “Sinab ko‘rish” tugmasi faqat brauzerda ishlashi tekshirilgan kodda chiqadi. Kod misoli o‘zgarsa, ro‘yxatni yangilash tartibi `e2e/try-check.cjs` boshida yozilgan.
 
-Bobga simulyatsiya qo‘shish: ssenariyni `app/src/sim/scenes/` ga yozing, `registry.js` ga qo‘shing va Markdown’da `::: sim <id> | izoh` + `:::` qo‘ying.
+Bobga simulyatsiya qo‘shish: ssenariyni `app/src/sim/scenes/` ga yozing, `registry.js` (va `thumbs.js`) ga qo‘shing va Markdown’da `::: sim <id> | izoh` + `:::` qo‘ying. Statik rasm yoki SVG chizma ishlatilmaydi: tushuncha harakatda ko‘rsatiladi. Ssenariy turlari (`kind`): `flow` (tugunlar orasida xabar), `trace` (kod ijrosi), `stack` (qatlamlar), `blocks` (erkin 3D), `anatomy` (matn qismlari), `time` (vaqt o‘qi), `choose` (tanlov daraxti), `cards` (kartochkalar).
 
 Generatsiya qilingan JSON’lar repoda saqlanadi (Docker build Python’siz ishlashi uchun); CI ularning manbaga mosligini tekshiradi. `catalog.json` — server qaysi mashq qancha XP berishini shundan biladi, shuning uchun yangi mashq qo‘shilsa API ham qayta deploy qilinadi.
 

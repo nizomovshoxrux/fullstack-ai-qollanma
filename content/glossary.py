@@ -5,7 +5,7 @@ import re
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT.parent / 'app' / 'src' / 'lib' / 'glossary.json'
-FILES = [(0, 'tom0/08-ilovalar.md'), (1, 'tom1/13-ilovalar.md'), (2, 'tom2/14-appendix.md'), (3, 'tom3/15-appendix.md'), (4, 'tom4/14-appendix.md'), (5, 'tom5/15-appendix.md'), (6, 'tom6/14-ilovalar.md')]
+FILES = [(0, 'tom0/08-ilovalar.md'), (1, 'tom1/14-ilovalar.md'), (2, 'tom2/14-appendix.md'), (3, 'tom3/15-appendix.md'), (4, 'tom4/14-appendix.md'), (5, 'tom5/15-appendix.md'), (6, 'tom6/14-ilovalar.md')]
 
 # Matnda belgilanmaydi: kundalik ma’nosi boshqa bo‘lgan so‘zlar (lug‘at sahifasida bor)
 QUIET = {'oqim', 'jarayon', 'signal', 'aniqlik', 'qulaylik', 'bo‘lak', 'sikl', 'agent', 'asbob', 'navbat', 'stek', 'uyum', 'mehnat darajasi', 'layer', 'image', 'index', 'ishdan chiqarish',

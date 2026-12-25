@@ -20,11 +20,11 @@ lead: Kodning sifati faqat komponentlarda emas — uni quradigan, tekshiradigan 
 | Tezlik | o‘rtacha | tez | tez | eng tez |
 | Monorepo (workspaces) | ✓ | ✓ eng qulay | ✓ | ✓ |
 | “Fantom” bog‘liqliklar | mumkin | qat’iy taqiqlangan | PnP’da taqiqlangan | mumkin |
-| Supply chain sozlamalari | `allowScripts`, `minimumReleaseAge` | `allowBuilds`, `minimumReleaseAge` (standart: 1 kun), `trustPolicy` | `npmMinimalAgeGate` | `minimumReleaseAge` |
+| Supply chain sozlamalari | `allowScripts`, `min-release-age` (kunlarda) | `allowBuilds`, `minimumReleaseAge` (daqiqalarda, standart: 1 kun), `trustPolicy` | `npmMinimalAgeGate` | `minimumReleaseAge` |
 | Tavsiya | oddiy loyihalar | **Nuxt/Vue loyihalar va monorepo uchun** | mavjud loyihalar | tajriba, tezlik |
 
 ::: api pnpm add · pnpm install · pnpm update · pnpm remove · pnpm why · pnpm dlx · pnpm --filter
-Kundalik buyruqlar (npm ekvivalenti — 13-bobdagi jadvalda).
+Kundalik buyruqlar (npm ekvivalenti — 14-bobdagi jadvalda).
 
 | Buyruq | Nima qiladi |
 |---|---|
@@ -417,7 +417,7 @@ pnpm lint --fix      # avtomatik tuzatiladiganlarni tuzatish
 | Chora | Qanday |
 |---|---|
 | Install skriptlarni o‘chirish | npm 12 da standart holatda o‘chiq (`allowScripts`); pnpm’da `allowBuilds` ro‘yxati — faqat ishonchli paketlar |
-| Yangi chiqqan versiyani darhol olmaslik | pnpm `minimumReleaseAge` (standart 1440 daqiqa), npm `minimumReleaseAge`, Renovate’da ham kechiktirish |
+| Yangi chiqqan versiyani darhol olmaslik | pnpm `minimumReleaseAge` (standart 1440 daqiqa), npm `min-release-age=3` (`.npmrc`, kunlarda), Renovate’da ham kechiktirish |
 | Git va URL bog‘liqliklarini bloklash | npm 12: `--allow-git`/`--allow-remote` standart holatda yo‘q; pnpm: `blockExoticSubdeps` |
 | Ishonch darajasi pasayishini aniqlash | pnpm `trustPolicy: no-downgrade` (avval provenance bilan chiqqan paket endi provenance’siz) |
 | Aniq o‘rnatish | lockfile + `--frozen-lockfile` / `npm ci` |
@@ -452,7 +452,7 @@ Rolldown (Rust) — yagona bundler (esbuild + Rollup juftligi o‘rniga); Oxc ko
 | Vite+ 1.0 | 2026-sentyabr | Vite ustidagi yagona Rust asosidagi toolchain |
 | Tailwind CSS 4.2 / 4.3 | 2026 / 2026-may | Webpack plagini, yangi palitralar va logical utility’lar; 4.3: `scrollbar-*`, `@container-size`, `zoom-*`, `tab-*`, ichma-ich `@variant` |
 | npm 12 | 2026-iyul | Dependency install skriptlari, git va URL bog‘liqliklari standart holatda o‘chiq |
-| npm (2025–2026) | — | Klassik token’lar bekor qilindi (2025-dekabr); `minimumReleaseAge` (2026-fevral); 2027-yanvardan granular token’lar faqat “staged publish” |
+| npm (2025–2026) | — | Klassik token’lar bekor qilindi (2025-dekabr); `min-release-age` (2026-fevral, npm 11.10); 2027-yanvardan granular token’lar faqat “staged publish” |
 | pnpm 11 → 12 | 2026 | `minimumReleaseAge` standart holatda yoqilgan |
 | ESLint 10 | 2026 | Faqat flat config |
 

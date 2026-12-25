@@ -1,11 +1,12 @@
 <script setup>
 // 3D sahna + ustidagi HTML yorliqlar. Sahnaning o‘zi — stage.js; kutubxona faqat kerak bo‘lganda yuklanadi.
-import { ref, shallowRef, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, shallowRef, computed, watch, inject, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../../components/Icon.vue'
 import { COLORS } from '../player.js'
 import { claim, release, spread } from './gl.js'
 const props = defineProps({ nodes: Array, links: Array, used: Object, chips: Object, marks: Object, focus: Object, active: Object, color: String, idle: Boolean, opts: Object, hint: { type: String, default: 'Sudrab aylantiring' }, clickable: Boolean })
 const emit = defineEmits(['fail', 'ready', 'pick'])
+const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value), maxH = W => (big && big.value ? Math.min(760, innerHeight - 250) : Math.min(500, W * .8))
 const host = ref(null), cv = ref(null), pk = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), hgt = ref(420)
 const labs = {}
 let mod, vis = false, io, ro, mo, mq, small, off, drag = null, dead = false
@@ -22,7 +23,7 @@ const place = st => {
 }
 const shown = () => props.nodes.filter(n => !props.used || !props.used.size || props.used.has(n.id))
 const layout = () => {
-  const W = host.value.clientWidth, L = spread(shown(), W, Math.min(500, W * .8), props.opts); hgt.value = L.h
+  const W = host.value.clientWidth, L = spread(shown(), W, maxH(W), props.opts); hgt.value = L.h
   return { small: L.m, az: L.az, el: L.el, pad: { x: L.m ? 34 : 46, t: 12, b: L.m ? 50 : 56 }, nodes: L.N.map(({ n, x, z }) => ({ id: n.id, icon: n.icon, color: n.c, x, z })), links: props.links, onPlace: place }
 }
 async function make() {
@@ -56,7 +57,7 @@ let was = ''
 onMounted(() => {
   bind(cv.value); layout()
   io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { S.value ? (claim(api), S.value.start()) : make() } else S.value && S.value.stop() }, { rootMargin: '80px 0px' }); io.observe(host.value)
-  ro = new ResizeObserver(() => { const s = S.value; if (!s) return vis && make(); if ((host.value.clientWidth < 520) !== small) { drop(); make() } else { hgt.value = spread(shown(), host.value.clientWidth, Math.min(500, host.value.clientWidth * .8), props.opts).h; s.resize() } }); ro.observe(host.value)
+  ro = new ResizeObserver(() => { const s = S.value; if (!s) return vis && make(); if ((host.value.clientWidth < 520) !== small) { drop(); make() } else { hgt.value = spread(shown(), host.value.clientWidth, maxH(host.value.clientWidth), props.opts).h; s.resize() } }); ro.observe(host.value)
   was = getComputedStyle(document.body).backgroundColor
   const chk = () => requestAnimationFrame(() => { const b = getComputedStyle(document.body).backgroundColor; if (b !== was) { was = b; theme() } })
   mo = new MutationObserver(chk); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', chk); mo.chk = chk
@@ -72,6 +73,7 @@ defineExpose({ fly: (a, b, c, ctx, o) => (S.value ? S.value.fly(a, b, c, ctx, o)
       <TransitionGroup v-if="chips[n.id]" name="chip" tag="span" class="sim-chips"><span v-for="(v, k) in chips[n.id]" :key="k" class="sim-chip"><em v-if="!k.startsWith('_')">{{ k }}</em>{{ v }}</span></TransitionGroup>
     </div>
     <div ref="pk" class="s3-p"><span v-if="active" :style="{ '--c': color }">{{ active.l }}</span></div>
+    <button v-if="canBig" type="button" class="s3-b s3-f" :title="isBig ? 'Kichraytirish (Esc)' : 'Kattalashtirish'" :aria-label="isBig ? 'Kichraytirish' : 'Kattalashtirish'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="15" /></button>
     <button v-if="moved" type="button" class="s3-b" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="home"><Icon name="reset" :size="15" /></button>
     <span v-else-if="idle && ready" class="s3-h">{{ hint }}</span>
   </div>

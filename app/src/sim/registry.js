@@ -152,7 +152,7 @@ export const SIMS = [
   { id: 'hujum-yuzasi', kind: 'flow', vol: 1, ch: 9, t: 'Hujum qayerdan keladi', d: 'Brauzer, tarmoq, server, paketlar: har birida avval hujum, keyin himoya.', load: () => import('./scenes/hujum-yuzasi.js') },
   { id: 'paket-qurti', kind: 'flow', vol: 1, ch: 9, t: 'O‘zi tarqaladigan npm paketi', d: 'Bitta token qanday qilib yuzlab paketni zararlaydi va sikl qayerda uziladi.', load: () => import('./scenes/paket-qurti.js') },
   { id: 'test-quvur', kind: 'flow', vol: 1, ch: 10, t: 'CI’dagi testlar: tezdan sekinga', d: 'Yashil yo‘l, 70 soniyada topilgan tip xatosi va flaky E2E.', load: () => import('./scenes/test-quvur.js') },
-  { id: 'yangilik-frontend', kind: 'time', vol: 1, ch: 12, t: 'Frontend: 14 oylik yo‘l', d: 'Next.js 16 dan Nuxt 4.7 gacha: 17 bekat, har birida sizga ta’siri.', load: () => import('./scenes/yangilik-frontend.js') },
+  { id: 'yangilik-frontend', kind: 'time', vol: 1, ch: 13, t: 'Frontend: 14 oylik yo‘l', d: 'Next.js 16 dan Nuxt 4.7 gacha: 18 bekat, har birida sizga ta’siri.', load: () => import('./scenes/yangilik-frontend.js') },
   { id: 'js-runtime', kind: 'flow', vol: 1, ch: 2, t: 'JavaScript bitta oqimda qanday ulguradi', d: 'Call stack, Web API, ikki navbat va event loop; keyin 3 soniyalik tsikl hammasini to‘xtatadi.', load: () => import('./scenes/js-runtime.js') },
   { id: 'node-tuzilma', kind: 'blocks', vol: 2, ch: 1, t: 'Node.js ichida ish kimga tushadi', d: 'V8, libuv, thread pool va OT: tarmoq so‘rovi, `scrypt` va og‘ir tsikl uch xil qavatda.', load: () => import('./scenes/node-tuzilma.js') },
   { id: 'modul-tizimi', kind: 'flow', vol: 2, ch: 1, t: 'Node faylni qaysi tizimda ochadi', d: '`.js`, `package.json` va `"type"`: ESM, CommonJS va ikkalasining aralashmasi.', load: () => import('./scenes/modul-tizimi.js') },
@@ -219,6 +219,18 @@ export const SIMS = [
   { id: 'url-qisqa', kind: 'flow', vol: 6, ch: 13, t: 'Havola qisqartirgich: 12 000 o‘tish/s', d: 'Issiq va sovuq havola, bosishlarni sanash va kod yasash.', load: () => import('./scenes/url-qisqa.js') },
   { id: 'lenta', kind: 'flow', vol: 6, ch: 13, t: 'Lenta: push, pull va gibrid', d: 'Oddiy muallif va 5 mln obunachili yulduz: ishni qachon qilamiz?', load: () => import('./scenes/lenta.js') },
   { id: 'video-yol', kind: 'flow', vol: 6, ch: 13, t: 'Video: yuklashdan tomoshabingacha', d: 'Presigned URL, bo‘laklab kodlash va CDN: 1 GB fayl qaysi serverdan o‘tadi?', load: () => import('./scenes/video-yol.js') },
+  { id: 'dizayn-tizimi', kind: 'blocks', vol: 1, ch: 12, t: 'Brend rangi o‘zgardi: bir kunmi, uch haftami', d: 'Qoida, token, komponent, naqsh, ekran: bitta qaror qavatlardan qanday o‘tadi va tizimsiz nima bo‘ladi.', load: () => import('./scenes/dizayn-tizimi.js') },
+  { id: 'token-lab', kind: 'widget', vol: 1, ch: 12, t: 'Token zanjiri: primitiv, semantik, komponent', d: 'Mavzu va brendni almashtiring: iplar qayta ulanadi, komponent kodi esa o‘zgarmaydi.', load: () => import('./widgets/TokenLab.vue') },
+  { id: 'token-quvuri', kind: 'flow', vol: 1, ch: 12, t: 'Token qanday yo‘l bosadi', d: 'Figma’dan veb va mobilgacha; nom almashtirish nega jim buzadi va uni qanday xavfsiz qilish.', load: () => import('./scenes/token-quvuri.js') },
+  { id: 'kontrast', kind: 'widget', vol: 1, ch: 12, t: 'Kontrast: qaysi pog‘ona o‘qiladi', d: 'Tusni suring, fonni almashtiring: 4,5 : 1 chizig‘idan qaysi ustunlar o‘tadi?', load: () => import('./widgets/Kontrast.vue') },
+  { id: 'shkala', kind: 'widget', vol: 1, ch: 12, t: 'Shkala: shrift va oraliq', d: 'Nisbat, `clamp()` va telefonga sig‘magan uzun o‘zbekcha so‘z.', load: () => import('./widgets/Shkala.vue') },
+  { id: 'harakat', kind: 'widget', vol: 1, ch: 12, t: 'Harakat tokenlari: davomiylik va egri chiziq', d: 'Beshta kub poygasi: kirish, chiqish, ko‘chish va prujina — qaysi biri qayerga.', load: () => import('./widgets/Harakat.vue') },
+  { id: 'tugma-anatomiya', kind: 'blocks', vol: 1, ch: 12, t: 'Tugma anatomiyasi', d: 'Bosish maydoni, fokus halqasi, sirt, holat, mazmun: besh qavat 3D’da ajraladi.', load: () => import('./scenes/tugma-anatomiya.js') },
+  { id: 'matritsa', kind: 'widget', vol: 1, ch: 12, t: 'Bitta tugmaning nechta ko‘rinishi bor', d: 'Variant × o‘lcham × holat × mavzu: kublar qanchalik tez ko‘payadi va qaysi birini sinash yetarli.', load: () => import('./widgets/Matritsa.vue') },
+  { id: 'headless', kind: 'flow', vol: 1, ch: 12, t: 'Dialogning ko‘rinmaydigan yarmi', d: 'Fokus, Esc, ekran o‘quvchi: qo‘lbola `div`, headless kutubxona va brauzerning `dialog` i.', load: () => import('./scenes/headless.js') },
+  { id: 'vizual-test', kind: 'widget', vol: 1, ch: 12, t: 'Vizual regressiya: 24 ta surat', d: 'Haqiqiy xatoni shovqindan ajrating: chegara nimani yashiradi, “hammasini tasdiqlash” nimaga olib keladi.', load: () => import('./widgets/VizualTest.vue') },
+  { id: 'kutubxona-tanlov', kind: 'choose', vol: 1, ch: 12, t: 'Komponentlarni qayerdan olamiz?', d: 'Uch savol: tayyor to‘plam, nusxalangan kod, headless yoki umumiy tokenlar.', load: () => import('./scenes/kutubxona-tanlov.js') },
+  { id: 'yangi-komponent', kind: 'choose', vol: 1, ch: 12, t: 'Yangi komponent kutubxonaga kirsinmi?', d: 'To‘rt savolda: yozilmaydi, mahsulotda qoladi, naqsh yoki RFC.', load: () => import('./scenes/yangi-komponent.js') },
 ].sort((a, b) => a.vol - b.vol || a.ch - b.ch) // ro‘yxat boblar tartibida; bir bob ichida — yozilish tartibi
 
 export const simById = id => SIMS.find(s => s.id === id)

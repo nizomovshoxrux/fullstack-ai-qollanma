@@ -1,6 +1,6 @@
 /* ---------- 3D sahna ---------- */
 .sim-3d { position: relative; margin: 6px 12px 0; }
-.s3 { position: relative; border-radius: 16px; overflow: hidden; isolation: isolate; background: radial-gradient(120% 90% at 50% 8%, light-dark(#ffffff, #1b2b4a), light-dark(#e4ecf7, #0a1222) 78%); }
+.s3 { position: relative; transition: height .5s var(--ease); border-radius: 16px; overflow: hidden; isolation: isolate; background: radial-gradient(120% 90% at 50% 8%, light-dark(#ffffff, #1b2b4a), light-dark(#e4ecf7, #0a1222) 78%); }
 .s3-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s ease; cursor: grab; touch-action: pan-y; }
 .s3-c.grab { cursor: grabbing; }
 .s3.on .s3-c { opacity: 1; }
@@ -16,7 +16,10 @@
 .s3-p { position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; pointer-events: none; will-change: transform; transition: opacity .3s; }
 .s3-p span { display: block; font: 700 12px/1 var(--mono); color: var(--on-v); background: var(--c); padding: 6px 10px; border-radius: 999px; white-space: nowrap; max-width: 250px; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--c) 80%, transparent); }
 .s3-b { position: absolute; right: 10px; top: 10px; z-index: 4; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 86%, transparent); color: var(--body); cursor: pointer; }
-.s3-b:hover { color: var(--blue); }
+.s3-b:hover { color: var(--blue); } .s3-f ~ .s3-b:not(.s3-f) { right: 50px; }
+.simf { display: contents; } .simf.full { display: block; position: fixed; inset: 0; z-index: 90; overflow: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: light-dark(#e9eff8, #070d19); animation: simfull .35s var(--ease); }
+.simf.full > .sim { max-width: 1440px; margin: 0 auto; } html.sim-lock { overflow: hidden; } @keyframes simfull { from { opacity: 0; transform: scale(.985); } }
+.s3-f ~ .s3-h { right: 52px; top: 17px; } @container sim (max-width: 560px) { .s3-f ~ .s3-h { right: 12px; top: 11px; } .s3-f { display: none; } .s3-f ~ .s3-b:not(.s3-f) { right: 10px; } }
 .s3-h { position: absolute; right: 12px; top: 11px; z-index: 2; font-size: 12px; color: var(--muted); pointer-events: none; }
 .sim-3d .sim-go { top: auto; bottom: 20px; transform: translateX(-50%); white-space: nowrap; }
 .sim-3d .sim-go:hover { transform: translateX(-50%) translateY(-2px); }
@@ -49,6 +52,7 @@
 .b3-l b { font: 650 13px/1.25 var(--sans); color: var(--head); background: color-mix(in srgb, var(--bg) 84%, transparent); border-radius: 7px; padding: 1px 7px; box-shadow: 0 2px 8px -4px rgb(10 25 60 / .35); }
 .b3-l small { font: 500 11.5px/1.35 var(--mono); color: var(--body); background: color-mix(in srgb, var(--bg) 66%, transparent); border-radius: 5px; padding: 0 5px; margin-top: 1px; }
 .b3-l.bare b, .b3-l.bare small { background: none; box-shadow: none; padding: 0; } .b3-l.inv b { color: #fff; background: none; box-shadow: none; padding: 0; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
+.b3-l.row { flex-direction: row; gap: 4px; } @container sim (max-width: 560px) { .b3-l.nx small, .b3-l.nh { display: none; } }
 .b3-l.ok b { color: var(--v2); background: var(--v2-bg); } .b3-l.bad b { color: var(--coral); background: var(--coral-bg); } .b3-l.on b { color: #fff; background: var(--blue-s); } .b3-l.mono b { font-family: var(--mono); } .b3-l.sm b { font-size: 11.5px; padding: 0 5px; }
 .qt-t { margin: 0; font-size: 15px; } .qt-t b { font: 700 17px var(--mono); color: var(--ink); } .qt-t.bad b { color: var(--coral); }
 

@@ -67,6 +67,7 @@ export const ICONS = {
   stepF: 'M5 5v14l10-7zM18.5 5v14',
   stepB: 'M19 5v14L9 12zM5.5 5v14',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
   scene: 'M5 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 9l10-3M7 9.6l10 7.6',
   seq: 'M5 3v18M19 3v18M5 7h12M14.5 4.5 17 7l-2.5 2.5M19 15H7M9.5 12.5 7 15l2.5 2.5',
   layersS: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5',

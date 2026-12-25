@@ -13,9 +13,9 @@ export const VOLUMES = [
   },
   {
     n: 1, key: 'frontend', title: 'Frontend', long: 'Frontend: Vue, Nuxt va TypeScript',
-    sub: 'JavaScript · TypeScript · Vue 3 · Nuxt 4', weeks: '1–3-haftalar', file: 'content.json', status: 'ready',
+    sub: 'JavaScript · TypeScript · Vue 3 · Nuxt 4 · Dizayn tizimi', weeks: '1–3-haftalar', file: 'content.json', status: 'ready',
     color: 'var(--v1)', bg: 'var(--v1-bg)',
-    text: 'Brauzer va HTTP, JavaScript va TypeScript, Vue 3 va ekotizimi, Nuxt, asboblar, arxitektura, xavfsizlik va testlash.',
+    text: 'Brauzer va HTTP, JavaScript va TypeScript, Vue 3 va ekotizimi, Nuxt, asboblar, arxitektura, xavfsizlik, testlash va dizayn tizimi: tokenlardan o‘z komponentlar kutubxonangizgacha.',
   },
   {
     n: 2, key: 'backend', title: 'Backend', long: 'Backend: Node.js, Express va NestJS',

@@ -1,14 +1,15 @@
 <script setup>
 // Deklarativ 3D sahna komponenti: <Blocks3D :items="…" /> — elementlar o‘zgarsa, sahna silliq moslashadi.
 // Yorliqlar HTML’da: element.l — nomi, element.ls — kichik yozuv, element.la — langar balandligi (0 — ost, 1 — ust).
-import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, computed, watch, inject, onMounted, onBeforeUnmount } from 'vue'
 import Icon from '../../components/Icon.vue'
 import { canGL, claim, release } from './gl.js'
 const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String })
 const emit = defineEmits(['pick', 'ready', 'ground'])
-const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), gl = canGL(), L = {}
+const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value), HH = computed(() => (big && big.value ? Math.max(props.h, Math.min(780, innerHeight - 300)) : props.h))
+const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), fit = ref(0), gl = canGL(), L = {}
 const tags = computed(() => (props.items || []).filter(i => i.l != null || i.ls != null))
-let mod, vis = false, io, ro, mo, mq, off, drag = null, dead = false, was = ''
+let mod, vis = false, wide = 0, io, ro, mo, mq, off, drag = null, dead = false, was = ''
 const place = st => {
   const o = {}, v = { x: 0, y: 0, z: 0, isVector3: true }, spots = []
   for (const it of tags.value) {
@@ -27,11 +28,11 @@ const place = st => {
     s.el.style.transform = `translate(${s.x.toFixed(1)}px, ${(s.y + s.el.dy).toFixed(1)}px) translateX(-50%)`; s.el.style.opacity = s.e.gone ? 0 : Math.min(1, s.e.C.k * 1.2) * (s.it.lo ?? 1)
   }
 }
-const opts = () => ({ az: props.az, el: props.el, fov: props.fov, floor: props.floor, pad: props.pad, live: props.live, focus: props.focus, span: props.span, k: props.k, onPlace: place })
+const opts = () => ({ az: props.az, el: props.el, fov: props.fov, floor: props.floor, pad: props.pad, live: props.live, focus: props.focus, span: props.span, k: props.k, onPlace: place, onFit: h => { const v = Math.round(Math.max(190, Math.min(HH.value, h))); if (v > fit.value + 5) fit.value = v } }) // tor ekranda sahna bo‘yi mazmuniga moslashadi: faqat o‘sadi, sakramaydi
 async function make() { if (S.value || dead || !gl || !host.value || !host.value.clientWidth) return; mod = mod || await import('./blocks.js'); if (S.value || dead || !host.value) return; S.value = new mod.Blocks(cv.value, host.value, opts()); S.value.set(props.items || []); claim(api); if (vis) S.value.start(); ready.value = true; emit('ready') }
 function drop() { if (!S.value) return; ready.value = false; S.value.dispose(); S.value = null; const n = cv.value.cloneNode(); cv.value.replaceWith(n); cv.value = n; bind(n); release(api) }
 const api = { drop, onScreen: () => vis }
-watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
+watch(HH, () => (fit.value = 0)); watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
 watch(() => JSON.stringify(props.pad || 0), () => { if (S.value) { S.value.o.pad = props.pad; S.value.aim(); S.value.wake(2) } })
 watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(); S.value.wake(2) } })
 function bind(c) {
@@ -46,16 +47,17 @@ function bind(c) {
 onMounted(() => {
   if (!gl) return; bind(cv.value)
   io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { S.value ? (claim(api), S.value.start()) : make() } else S.value && S.value.stop() }, { rootMargin: '80px 0px' }); io.observe(host.value)
-  ro = new ResizeObserver(() => (S.value ? S.value.resize() : vis && make())); ro.observe(host.value); was = getComputedStyle(document.body).backgroundColor
+  ro = new ResizeObserver(() => { const w = host.value ? host.value.clientWidth : 0; if (w && w !== wide) { wide = w; fit.value = 0 } S.value ? S.value.resize() : vis && make() }); ro.observe(host.value); was = getComputedStyle(document.body).backgroundColor
   const chk = () => requestAnimationFrame(() => { const b = getComputedStyle(document.body).backgroundColor; if (b !== was) { was = b; S.value && S.value.retheme() } }); mo = new MutationObserver(chk); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', chk); mo.chk = chk
 })
 onBeforeUnmount(() => { dead = true; if (!gl) return; io.disconnect(); ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', mo.chk); off && off(); if (S.value) { S.value.dispose(); S.value = null } release(api) })
 defineExpose({ world: () => S.value, home: () => { moved.value = false; S.value && S.value.home() } })
 </script>
 <template>
-  <div v-if="gl" ref="host" class="s3 b3" :class="{ on: ready }" :style="{ height: h + 'px' }" role="img" :aria-label="label">
+  <div v-if="gl" ref="host" class="s3 b3" :class="{ on: ready }" :style="{ height: (fit || HH) + 'px' }" role="img" :aria-label="label">
     <canvas ref="cv" class="s3-c"></canvas>
     <div v-for="i in tags" :key="i.id" :ref="e => (L[i.id] = e)" class="b3-l" :class="i.lc"><b v-if="i.l != null">{{ i.l }}</b><small v-if="i.ls != null">{{ i.ls }}</small></div>
+    <button v-if="canBig" type="button" class="s3-b s3-f" :title="isBig ? 'Kichraytirish (Esc)' : 'Kattalashtirish'" :aria-label="isBig ? 'Kichraytirish' : 'Kattalashtirish'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="15" /></button>
     <button v-if="moved" type="button" class="s3-b" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="moved = false; S && S.home()"><Icon name="reset" :size="15" /></button>
     <slot />
   </div>

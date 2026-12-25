@@ -1,0 +1,32 @@
+/* ---------- dizayn tizimi vidjetlari ---------- */
+.ds-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.ds-br i { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.ds-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+@container sim (max-width: 640px) { .ds-2 { grid-template-columns: minmax(0, 1fr); } }
+.ds-pv { background: var(--pg); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; place-items: center; transition: background .6s var(--ease); }
+.ds-card { width: 100%; max-width: 320px; display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--ln); box-shadow: 0 12px 26px -18px rgb(10 25 60 / .6); cursor: pointer; transition: background .6s var(--ease), border-color .6s var(--ease); }
+.ds-x { all: unset; box-sizing: border-box; cursor: pointer; border-radius: 6px; transition: color .6s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .25s; }
+.ds-x:focus-visible { box-shadow: 0 0 0 3px var(--blue); }
+.ds-x.on, .ds-card.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue-s); }
+.ds-tt { font: 700 17px/1.3 var(--sans); color: var(--tt); }
+.ds-nt { font: 400 14px/1.4 var(--sans); color: var(--nt); }
+.ds-in { width: 100%; font: 400 14.5px/1.3 var(--sans); color: var(--nt); border: 1px solid var(--ln); padding: 9px 12px; border-radius: 9px; }
+.ds-bt { font: 650 14.5px/1 var(--sans); color: var(--bt); background: var(--bb); padding: 11px 18px; border-radius: 9px; }
+.ds-code { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 12px 14px; display: grid; gap: 8px; align-content: center; }
+.ds-code p { margin: 0; display: grid; gap: 1px; min-width: 0; }
+.ds-code code { font: 500 13.5px/1.45 var(--mono); background: none; border: 0; padding: 0; color: var(--body); overflow-wrap: anywhere; }
+.ds-code code b { color: var(--blue); font-weight: 650; }
+.ds-code small { font-size: 12.5px; color: var(--muted); }
+.ds-ct { border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 8px; align-content: center; justify-items: start; transition: background .6s var(--ease), color .6s var(--ease); }
+.sim .ds-ct b { font: 700 24px/1.2 var(--sans); color: inherit; } .ds-ct span { font: 400 14px/1.45 var(--sans); }
+.ds-ct em { font: 600 13.5px/1 var(--sans); border: 1.5px solid; border-radius: 9px; padding: 8px 12px; display: inline-flex; align-items: center; gap: 8px; } .ds-ct em i { width: 12px; height: 12px; border-radius: 4px; }
+.ds-ls { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: center; }
+.ds-ls li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; border: 1px solid var(--line); transition: background .4s, color .4s; }
+.ds-ls span { color: var(--ink); font-weight: 500; } .ds-ls b { font: 650 13.5px var(--mono); white-space: nowrap; } .ds-ls .ok { background: var(--v2-bg); } .ds-ls .ok b { color: var(--v2); } .ds-ls .bad { background: var(--coral-bg); } .ds-ls .bad b { color: var(--coral); }
+.ds-ty { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 12px; overflow: hidden; min-width: 0; }
+.ds-ty > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow: hidden; display: grid; gap: 6px; transition: width .5s var(--ease); min-height: 100%; box-sizing: border-box; align-content: center; } .ds-ty.bad > div { border-color: var(--coral); box-shadow: inset -7px 0 0 -4px var(--coral); }
+.ds-ty b, .ds-ty strong { line-height: 1.15; color: var(--head); letter-spacing: -.015em; white-space: nowrap; transition: font-size .5s var(--ease); } .ds-ty p { margin: 0; line-height: 1.5; color: var(--body); } .ds-ty small { color: var(--muted); }
+.ds-mo { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px; display: grid; gap: 12px; justify-items: start; align-content: space-between; overflow: hidden; min-height: 132px; }
+.ds-ts { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 11px; padding: 10px 14px; display: grid; gap: 1px; box-shadow: 0 14px 28px -18px rgb(10 25 60 / .6); } .ds-ts b { font-size: 14.5px; color: var(--head); } .ds-ts span { font-size: 13.5px; color: var(--muted); }
+.ds-w { font-size: 13.5px !important; line-height: 1.35; }
+.ds-mid { align-self: center; margin: 0; } .ds-why { background: var(--panel); }

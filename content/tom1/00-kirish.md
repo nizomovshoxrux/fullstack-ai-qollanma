@@ -136,3 +136,4 @@ export interface Paginated<T> {
 | 9 · Xavfsizlik | 3- va 14-haftalar | CSP, cookie, supply chain |
 | 10 · Testlash | 3- va 31-haftalar | Vitest, Playwright |
 | 11 · Vue va React | istalgan vaqtda | ish bozori uchun savodxonlik |
+| 12 · Dizayn tizimi | 3-hafta, keyin capstone davomida | tokenlar, UI kit, qorong‘i mavzu, vizual testlar |

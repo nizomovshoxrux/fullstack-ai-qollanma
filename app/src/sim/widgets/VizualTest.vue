@@ -1,0 +1,38 @@
+<script setup>
+// Vizual regressiya: o‘zgarish qancha suratni yiqitadi, chegara nimani yashiradi, muhit shovqini qayerdan
+import { ref, computed, watch } from 'vue'
+import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
+import { fmt } from '../player.js'
+const emit = defineEmits(['finish'])
+const ST = [['Button / primary', 140, 80, 'blue'], ['Button / ghost', 140, 80, 'gray'], ['Button / danger', 140, 80, 'coral'], ['Button / fokus', 140, 80, 'blue'], ['Input / oddiy', 320, 90, 'gray'], ['Input / xato', 320, 110, 'coral'], ['Select', 320, 90, 'gray'], ['Checkbox', 160, 60, 'teal'], ['Switch', 160, 60, 'green'], ['Badge', 120, 50, 'violet'], ['Avatar', 80, 80, 'amber'], ['Card', 360, 200, 'gray'], ['Dialog', 480, 300, 'blue'], ['Toast', 360, 90, 'green'], ['Tabs', 420, 80, 'violet'], ['Table / amallar', 640, 280, 'gray'], ['Menu', 240, 260, 'gray'], ['Tooltip', 200, 80, 'body'], ['Pagination', 420, 70, 'blue'], ['Calendar', 320, 340, 'teal'], ['Spinner', 48, 48, 'cyan'], ['Chart', 400, 240, 'violet'], ['EmptyState', 420, 260, 'amber'], ['Form', 480, 420, 'blue']]
+// o‘zgargan piksellar soni: hikoya raqami → [px, tur, izoh]
+const R = 'Burchak yumaloqroq bo‘ldi. Token o‘zgargan, demak kutilgan.', P = 'Tugma 4 px kengaydi, matni surildi. Kutilgan.'
+const SC = {
+  radius: { l: 'Radius tokeni 8 → 12 px', m: Object.fromEntries([[0, 69], [1, 69], [2, 69], [3, 69], [4, 69], [5, 69], [6, 69], [7, 17], [11, 69], [12, 207], [13, 69], [15, 276], [16, 69], [17, 69], [18, 345], [19, 69], [22, 69], [23, 345]].map(([i, n]) => [i, [n, 'ok', R]])) },
+  pad: { l: 'Tugma chekinishi 16 → 18 px', m: { ...Object.fromEntries([[0, 900], [1, 900], [2, 900], [3, 900], [12, 2600], [18, 1500], [22, 1100], [23, 1300]].map(([i, n]) => [i, [n, 'ok', P]])), 15: [24000, 'bug', 'Qator oxiridagi uchinchi tugma sig‘may, **ikkinchi qatorga** tushib ketdi. Buni hech kim rejalashtirmagan.'] } },
+  fokus: { l: 'Kimdir `outline: none` yozdi', m: { 3: [592, 'bug', 'Fokus halqasi yo‘qoldi: klaviatura bilan yuradigan odam qayerda turganini **ko‘rmaydi**.'] } },
+  bosh: { l: 'Hech narsa o‘zgarmadi', m: {} },
+}
+const NOISE = { 10: [5200, 'Rasm suratga olishdan oldin yuklanib ulgurmadi.'], 13: [8000, 'Surat animatsiyaning o‘rtasida olindi.'], 19: [640, 'Bugungi sana belgilangan: u har kuni boshqa.'], 20: [310, 'Yuklagich har safar boshqa burchakda.'], 21: [5200, 'Grafik chizilib ulgurmadi.'] }
+const sc = ref('radius'), page = ref(false), thr = ref(0.1), frozen = ref(false), sel = ref(null), done = ref(false), AREA = 1280 * 720
+const res = computed(() => ST.map(([n, w, h], i) => { const a = SC[sc.value].m[i], b = !frozen.value && NOISE[i], px = Math.max(a ? a[0] : 0, b ? b[0] : 0), pct = px / (page.value ? AREA : w * h) * 100; return { i, n, px, pct, kind: a && (a[1] === 'bug' || !b) ? a[1] : b ? 'noise' : a ? 'ok' : null, why: a && (a[1] === 'bug' || !b) ? a[2] : b ? b[1] : '', on: px > 0 && pct > thr.value } }))
+const on = computed(() => res.value.filter(x => x.on)), lost = computed(() => res.value.filter(x => x.kind === 'bug' && !x.on)), bugs = computed(() => on.value.filter(x => x.kind === 'bug')), noise = computed(() => on.value.filter(x => x.kind === 'noise'))
+const cur = computed(() => (sel.value == null ? null : res.value[sel.value])), f = v => (v >= 10 ? v.toFixed(0) : v >= .1 ? v.toFixed(1) : v.toFixed(3)).replace('.', ',')
+const items = computed(() => ST.flatMap((q, i) => { const c = i % 8, r = Math.floor(i / 8), x = res.value[i], S = sel.value === i, p = [(c - 3.5) * 1.14, (2 - r) * .5, (r - 1) * 1.15 + (x.on ? .34 : 0)], col = done.value && x.on ? (x.kind === 'bug' ? 'coral' : 'green') : S && x.on ? (x.kind === 'bug' ? 'coral' : x.kind === 'noise' ? 'violet' : 'green') : x.on ? 'amber' : 'body'; return [{ id: 'c' + i, p, z: [1, .74, .12], c: col, g: x.on ? .28 : 0, pick: true, k: 4, ...(S ? { l: q[0], ls: x.px ? f(x.pct) + ' %' : 'farq yo‘q', lc: x.on ? (x.kind === 'bug' ? 'bad' : 'on') : 'sm', la: 1 } : {}) }, { id: 'p' + i, p: [p[0], p[1] + .24, p[2] + .07], z: [i % 3 === 0 ? .44 : i % 3 === 1 ? .7 : .56, i % 4 === 3 ? .34 : .2, .05], c: q[3], sh: false, k: 4 }] }))
+const pick = id => { sel.value = +id.slice(1); emit('finish') }
+const say = computed(() => (done.value ? (bugs.value.length ? `“Hammasini tasdiqlash” bosildi: ${on.value.length} ta surat yangi namuna bo‘ldi, ichida **haqiqiy xato** ham bor: ${bugs.value[0].n}. Endi test shu xatoni “to‘g‘ri” deb biladi.` : lost.value.length ? 'Tasdiqlash uchun narsa qolmagandek, xato esa o‘tib ketdi: chegara uni yashirdi.' : 'Bu safar omad keldi: xato yo‘q edi. Lekin qaralmagan tasdiqlash — test emas.') : lost.value.length ? `Test yashil, xato esa **bor**. Butun sahifa suratida ${String(thr.value).replace('.', ',')} % — bu ${Math.round(AREA * thr.value / 100).toLocaleString('ru-RU')} piksel; yo‘qolgan narsa undan kichik. Chegarani tushiring yoki komponentni alohida suratga oling.` : noise.value.length && !SC[sc.value].m[noise.value[0].i] && on.value.length === noise.value.length ? `Kodda o‘zgarish yo‘q, ${noise.value.length} ta surat baribir qizil. Jamoa bunga o‘rganib qoladi va keyingi haqiqiy xatoni ham “yana o‘sha shovqin” deb o‘tkazib yuboradi.` : bugs.value.length ? `${on.value.length} ta farq. Bittasi **haqiqiy xato**: kartalarni bosib toping. Belgisi — boshqalariga o‘xshamagan sabab.` : on.value.length ? `${on.value.length} ta surat yiqildi va hammasi kutilgan: bitta token shuncha joyga yetib boradi. Buni PR tavsifida oldindan yozib qo‘ying.` : 'Hammasi yashil va xato ham yo‘q. Shunday holatda testga ishonsa bo‘ladi.'))
+watch([sc, page, thr, frozen], () => { sel.value = null; done.value = false; emit('finish') })
+</script>
+<template>
+  <WidgetFrame title="Vizual regressiya: 24 ta surat" intro="Har karta — komponentning saqlangan surati. O‘zgarish kiritdingiz: farq chiqqanlari **oldinga suriladi**. Kartani bosib, sababini ko‘ring." note="Avval muhitni muzlating (shrift, animatsiya, sana, rasm), keyin chegarani kichik ushlang. Playwright’da: `toHaveScreenshot({ maxDiffPixelRatio: 0.001, animations: 'disabled' })`.">
+    <div class="cd-p"><button v-for="(x, k) in SC" :key="k" type="button" class="btn btn-sm" :class="{ 'btn-soft': sc === k }" @click="sc = k"><span v-html="fmt(x.l)"></span></button></div>
+    <div class="cd-p"><label class="wd-ch"><input v-model="page" type="checkbox" /> Komponent emas, butun sahifa surati</label><label class="wd-ch"><input v-model="frozen" type="checkbox" /> Muhit muzlatilgan</label></div>
+    <div class="cd-p"><span class="wd-hint ds-mid">Chegara:</span><button v-for="x in [0, 0.1, 1, 5]" :key="x" type="button" class="btn btn-sm" :class="{ 'btn-soft': thr === x }" @click="thr = x">{{ String(x).replace('.', ',') }} %</button></div>
+    <Blocks3D :items="items" :h="350" :az="-.22" :el=".36" :floor=".5" :pad="{ x: 16, t: 34, b: 14 }" label="Komponent suratlari" @pick="pick" />
+    <div class="wd-st"><div :class="{ bad: on.length > 12 }"><b>{{ on.length }} / 24</b><small>surat farq qildi</small></div><div :class="{ bad: noise.length }"><b>{{ noise.length }}</b><small>muhit shovqini</small></div><div :class="{ bad: lost.length }"><b>{{ lost.length }}</b><small>chegara yashirgan xato</small></div></div>
+    <div class="cd-p"><button type="button" class="btn btn-sm" :disabled="!on.length || done" @click="done = true">Hammasini tasdiqlash</button></div>
+    <p v-if="cur" class="wd-say ds-why"><b>{{ cur.n }}</b> — {{ cur.px ? cur.px.toLocaleString('ru-RU') + ' piksel, ' + f(cur.pct) + ' %' : 'farq yo‘q' }}<template v-if="cur.px">. <span v-html="fmt(cur.why)"></span></template></p>
+    <p class="wd-say" v-html="fmt(say)"></p>
+  </WidgetFrame>
+</template>
