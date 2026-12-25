@@ -8,38 +8,40 @@ zonename: Agentlar va asboblar
 roadmap: 21–22-haftalar
 time: 12–14 soat
 versions: Messages API · compaction (beta) · Claude Agent SDK · Managed Agents
-lead: “Agent” so‘zi bugun hamma narsaga yopishtiriladi. Muhandislik ma’nosida agent — **o‘z yo‘lini o‘zi tanlaydigan** tizim: model siklda asboblarni chaqiradi, natijani ko‘radi va maqsadga yetguncha keyingi qadamni hal qiladi. Bu kuchli, lekin qimmat, sekin va bashorat qilish qiyin. Shuning uchun bob avval **workflow** naqshlaridan boshlanadi — yo‘lni kod belgilaydigan, model esa har qadamni bajaradigan tizimlar — keyin agent siklini, to‘xtash shartlari va byudjetlarni, kontekstni boshqarishni (qisqartirish, compaction, xotira), holat va davom ettirishni, ko‘p agentli tizimlarni, inson nazoratini va kuzatuvni beradi.
+lead: “Agent” deb hozir hamma narsani aytishadi. Aslida **agent** — unga maqsad berilganda yo‘lini **o‘zi tanlaydigan** dastur: funksiya chaqiradi, natijasini ko‘radi, keyingi qadamni hal qiladi va maqsadga yetguncha davom etadi. Bu kuchli, lekin qimmat va oldindan aytib bo‘lmaydi. Shuning uchun bob avval soddaroq yo‘ldan boshlanadi — qadamlarni **siz** belgilaydigan ketma-ketliklardan. Keyin agentning o‘zi, uni qachon to‘xtatish, suhbat uzayib ketmasligi va odam nazorati.
 ---
 
 ## Workflow yoki agent
 
-**Vazifasi.** Ko‘p qadamli vazifani model yordamida bajarish. Ikki yondashuv:
+Ko‘p qadamli ishni model bilan bajarishning ikki yo‘li bor:
 
-- **Workflow** — qadamlar ketma-ketligini **kod** belgilaydi; model har qadamni bajaradi (3-bobdagi zanjir, routing, parallel ishlar).
-- **Agent** — model **o‘zi** qaysi asbobni, qanday tartibda va necha marta chaqirishni hal qiladi; kod faqat sikl, asboblar va chegaralarni beradi.
+- **Workflow** (tayyor ketma-ketlik) — qadamlarni **kod** belgilaydi, model har birini bajaradi.
+- **Agent** — qaysi funksiyani, qanday tartibda, necha marta chaqirishni **modelning o‘zi** hal qiladi. Siz faqat funksiyalar va chegaralarni berasiz.
 
-::: sim agent-naqsh | Olti naqshni birma-bir o‘ynating: model necha marta chaqirildi va keyingi qadamni kim tanladi?
+**Oddiy misol.** Workflow — retsept bo‘yicha ovqat pishirish. Agent — “muzlatgichda bor narsadan biror narsa pishir” deyish.
+
+::: sim agent-naqsh | Olti xil tartibni birma-bir o‘ynating: model necha marta chaqirildi va keyingi qadamni kim tanladi?
 :::
 
-Anthropic’ning “Building effective agents” tavsiyasi: **eng sodda yechimdan boshlang** — bitta so‘rov + yaxshi kontekst (RAG, asboblar). Murakkablikni faqat eval ko‘rsatgan joyda qo‘shing. Agentlar ochiq, oldindan bashorat qilib bo‘lmaydigan vazifalar uchun (kod yozish, tadqiqot, ko‘p tizimli tekshiruv); qadamlari ma’lum vazifa uchun workflow arzonroq, tezroq va testlash osonroq.
+**Qaysi birini tanlash kerak?** Eng soddasidan boshlang: bitta so‘rov + yaxshi ma’lumot. Yetmasa — ketma-ketlik. Agent faqat qadamlarini oldindan bilib bo‘lmaydigan ishga: kod tuzatish, tadqiqot.
 
 | Savol | Workflow | Agent |
 |---|---|---|
-| Qadamlar oldindan ma’lummi? | Ha | Yo‘q, vaziyatga bog‘liq |
-| Necha so‘rov? | Belgilangan | 3 dan 100 gacha |
-| Xarajat va kechikish | Bashoratli | O‘zgaruvchan, ko‘pincha yuqori |
-| Xato qidirish | Qaysi qadam — aniq | Trayektoriyani tahlil qilish kerak |
-| TaskFlow misoli | Murojaatni saralash → javob qoralamasi | “Kechikkan loyihalarni tekshir va har biriga reja tuz” |
+| Qadamlar oldindan ma’lummi? | Ha | Yo‘q |
+| Nechta so‘rov ketadi? | Belgilangan | 3 dan 100 gacha |
+| Narxi va vaqti | Oldindan aytsa bo‘ladi | Har safar boshqa, ko‘pincha qimmat |
+| Xatoni topish | Qaysi qadamda ekani aniq | Butun yo‘lini ko‘rib chiqish kerak |
+| TaskFlow’da | Xatni saralash → javob qoralamasi | “Kechikkan loyihalarni tekshir va har biriga reja tuz” |
 
 ## Workflow naqshlari
 
-| Naqsh | Qanday | Qachon |
+| Tartib | Qanday | Qachon |
 |---|---|---|
-| **Prompt zanjiri** | Bir qadam chiqishi — keyingisining kirishi; orada kod tekshiruvi (“gate”) | Vazifa tabiiy bosqichlarga bo‘linadi (ajratish → tahlil → yozish) |
-| **Routing** | Avval tasniflash, keyin toifaga mos prompt/model | Turli kirishlarga turli ishlov kerak; arzon model oddiylarini oladi |
-| **Parallellashtirish** | Mustaqil qismlar bir vaqtda (*bo‘laklash*) yoki bir vazifa bir necha marta (*ovoz berish*) | Tezlik; ishonchlilik (3 ta baholashning ko‘pchiligi) |
-| **Orkestrator → ishchilar** | Model vazifani qismlarga bo‘ladi, ishchilar bajaradi, natija yig‘iladi | Qismlar soni va turi oldindan ma’lum emas |
-| **Baholovchi → tuzatuvchi** | Yaratish → baholash (mezonlar bilan) → izoh bilan qayta | Aniq sifat mezonlari bor (format, faktlar, ohang) |
+| **Zanjir** | Birinchi qadam natijasi ikkinchisiga beriladi, orada kod tekshiradi | Ish tabiiy bosqichlardan iborat |
+| **Marshrut** (routing) | Avval turi aniqlanadi, keyin shu turga mos ko‘rsatma | Kelgan narsalar har xil |
+| **Parallel** | Mustaqil qismlar bir vaqtda; yoki bir ish uch marta, ko‘pchilik ovozi | Tezlik yoki ishonchlilik kerak |
+| **Orkestrator → ishchilar** | Model ishni o‘zi qismlarga bo‘ladi, boshqalar bajaradi | Nechta qism bo‘lishi oldindan noma’lum |
+| **Baholovchi → tuzatuvchi** | Biri yozadi, biri tekshiradi, izoh bilan qaytaradi | “Yaxshi” nima ekani aniq |
 
 ```ts
 // Routing: Haiku tasniflaydi, har toifa o‘z promptiga
@@ -50,12 +52,17 @@ const { category } = (await client.messages.parse({
 const h = HANDLERS[category] ?? HANDLERS.other                      // { model, system }
 const reply = await client.messages.create({ model: h.model, max_tokens: 1500, system: h.system, messages: [...] })
 ```
+::: izoh
+`zodOutputFormat(Route)` :: Arzon model faqat xatning turini aytadi.
+`HANDLERS[category] ?? HANDLERS.other` :: Shu turga mos model va ko‘rsatma olinadi. Topilmasa — umumiysi.
+`model: h.model` :: Oddiy savolga arzon, qiyiniga kuchli model javob beradi.
+:::
 
-Parallel ishlarda **cheklangan parallellik** kerak: 200 ta loyiha uchun bir vaqtda 200 ta so‘rov — `429`. 4–8 ta bir vaqtdagi so‘rov va navbat yetarli (mashq 2).
+Bir vaqtda juda ko‘p so‘rov yubormang: 200 ta loyihaga birdan 200 ta so‘rov ketsa, `429` keladi. 4–8 tadan yetarli (2-mashq).
 
 ## Agent sikli
 
-Agent — 5-bobdagi tool calling sikli, lekin uch farq bilan: qadamlar ko‘p, maqsad ochiq va **to‘xtash shartlari** muhandislik qarori.
+Agent — 5-bobdagi aylanmaning davomi. Farqi: qadamlar ko‘p, maqsad ochiq va **qachon to‘xtashini** siz hal qilasiz.
 
 ::: sim agent-sikl | Agent testni tuzatadi; chegarasiz qolsa nima bo‘ladi.
 :::
@@ -80,124 +87,133 @@ async function runAgent(goal: string, opts: { maxSteps: number; maxTokens: numbe
   return finish('max_steps')
 }
 ```
+::: izoh
+`for (let step = 1; step <= opts.maxSteps; step++)` :: Qadamlar soni cheklangan.
+`if (opts.signal.aborted) return finish('cancelled')` :: Odam “To‘xtat” ni bosdi.
+`tokens += msg.usage.input_tokens + msg.usage.output_tokens` :: Sarflangan token yig‘ib boriladi.
+`if (msg.stop_reason !== 'tool_use') return finish('done', msg)` :: Boshqa funksiya so‘ramadi — ish tugadi.
+`if (tokens > opts.maxTokens) return finish('budget')` :: Pul chegarasi tugadi.
+`if (repeatsLastCall(messages)) return finish('loop')` :: Bir xil ishni takrorlayapti — tiqilib qolgan.
+`await executeAll(msg)` :: So‘ralgan funksiyalar bajariladi, natijasi suhbatga qo‘shiladi.
+:::
 
-| To‘xtash sharti | Nega kerak |
+| Qachon to‘xtaydi | Nega kerak |
 |---|---|
-| **Maqsadga yetdi** (`end_turn`) | Normal holat — lekin natijani tekshiring (test, validatsiya) |
-| **Qadamlar limiti** | Cheksiz sikl — eng ko‘p uchraydigan nosozlik |
-| **Token/xarajat byudjeti** | Har qadam butun tarixni qayta yuboradi — xarajat kvadratik o‘sadi |
-| **Vaqt limiti** | Foydalanuvchi va navbat kutadi |
-| **Takrorlanish** | Bir xil asbob bir xil kirish bilan 3 marta — model “tiqilib qolgan” |
-| **Foydalanuvchi to‘xtatdi** | `AbortController` — “To‘xtatish” tugmasi |
+| **Tugatdi** (`end_turn`) | Odatiy holat. Lekin natijasini baribir tekshiring |
+| **Qadamlar soni** | Cheksiz aylanish — eng ko‘p uchraydigan muammo |
+| **Token yoki pul** | Har qadamda butun suhbat qayta yuboriladi, narx tez o‘sadi |
+| **Vaqt** | Odam kutib turibdi |
+| **Takrorlanish** | Bir xil funksiya bir xil qiymat bilan 3 marta |
+| **Odam to‘xtatdi** | “To‘xtatish” tugmasi |
 
-To‘xtaganda **holatni** qaytaring: nima qilindi, nima qoldi, nega to‘xtadi — foydalanuvchi yoki keyingi ishga tushirish davom ettira olsin.
+To‘xtaganda **nima qilingani, nima qolgani va nega to‘xtaganini** ayting: odam yoki keyingi urinish davom ettira olsin.
 
 ## Kontekstni boshqarish
 
-Agent tarixida har asbob natijasi qoladi; 30 qadamdan keyin kontekst katta, sekin va qimmat, model esa eski, keraksiz tafsilotlarga chalg‘iydi. Hujjatga ko‘ra, suhbat uzaygan sari javob sifati pasayadi. Usullar (oddiysidan):
+**Muammo.** Har funksiyaning natijasi suhbatda qoladi. 30 qadamdan keyin u juda uzun, sekin va qimmat bo‘ladi, model esa eski keraksiz narsalarga chalg‘iydi. Yechimlar, oddiysidan boshlab:
 
-1. **Asbob natijalari qisqa bo‘lsin** — 5-bobdagi dizayn: kerakli maydonlar, sahifalash, “yana 37 ta”.
-2. **Eski asbob natijalarini qisqartirish** — oxirgi N ta xabardan oldingi katta `tool_result` lar “[qisqartirildi: 12 KB, kerak bo‘lsa qayta so‘rang]” bilan almashtiriladi (mashq 5). API’da shunga o‘xshash **context editing** imkoniyati bor — eski asbob natijalari yoki thinking bloklari qoida bo‘yicha tozalanadi.
-3. **Compaction** — eski qadamlarni model yozgan xulosa bilan almashtirish. Claude API’da: so‘rov bo‘yicha (`compact-2026-09-04` beta, `compaction` parametri — imzolangan `compaction` bloki qaytadi va u xulosa qilingan xabarlar o‘rniga birinchi bo‘lib yuboriladi), token chegarasida avtomatik, yoki o‘z xulosachingiz.
-4. **Tashqi xotira** — agent eslatmalarni faylga yoki bazaga yozadi (`notes`, `progress.json`), keyin kerakli qismini o‘qiydi; Anthropic’ning `memory` asbobi shu naqsh uchun.
-5. **“Just-in-time” kontekst** — hamma ma’lumotni oldindan yuklamaslik: agent ID va sarlavhalarni oladi, kerakli narsani asbob bilan o‘qiydi.
-6. **Subagentlar** — alohida, toza kontekstli kichik agent katta ishni bajarib, faqat **qisqa natijani** qaytaradi; asosiy agent konteksti toza qoladi.
+1. **Natijalar qisqa bo‘lsin** (5-bob): faqat kerakli maydonlar.
+2. **Eski katta natijalarni qisqartirish:** “[qisqartirildi: 12 KB, kerak bo‘lsa qayta so‘rang]” (5-mashq). API’da buning tayyor yo‘li ham bor — **context editing**.
+3. **Xulosa bilan almashtirish** (**compaction**): eski qadamlar o‘rniga ularning qisqa bayoni qoladi. API o‘zi qilib berishi mumkin (beta, `compact-2026-09-04`).
+4. **Daftarga yozib borish:** agent muhim narsalarni faylga yoki bazaga yozadi, keyin keragini o‘qiydi.
+5. **Oldindan hammasini bermaslik:** avval nomlar ro‘yxati, keyin kerakligini o‘zi ochib o‘qiydi.
+6. **Yordamchi agent** (subagent): katta ishni alohida, toza suhbatda bajarib, faqat **qisqa natijasini** qaytaradi.
 
 ::: warn Diqqat
-**Tarixni o‘zgartirish thinking bloklarini buzadi.** Joriy Opus, Sonnet va Fable modellarida thinking bloklari suhbat prefiksiga bog‘langan: `system`, asboblar yoki oldingi xabar o‘zgarsa, blok yaroqsiz bo‘lishi mumkin. Tarixni faqat **oxiriga qo‘shib** boring (append-only); qisqartirish va xulosa — compaction mexanizmi yoki hujjatdagi qoidalar bilan.
+**Suhbatning eski qismini o‘zgartirmang.** Modelning o‘ylashi undan oldingi matnga bog‘langan: ko‘rsatma, funksiyalar yoki eski xabar o‘zgarsa, xato chiqishi mumkin. Faqat **oxiriga qo‘shib** boring, qisqartirishni esa yuqoridagi tayyor yo‘llar bilan qiling.
 :::
 
 ## Holat, davom ettirish va fon ishlari
 
-Uzoq agent HTTP so‘rov ichida ishlamaydi: 5 daqiqalik vazifa — navbatdagi ish (BullMQ, 3-tom 8-bob).
+5 daqiqa davom etadigan ish oddiy so‘rov ichida bajarilmaydi, u navbatga beriladi (BullMQ, 3-tom 8-bob).
 
-- **Holat bazada**: `agent_runs (id, user_id, goal, status, stop_reason, tokens, cost_usd, created_at, finished_at)` va `agent_steps (run_id, n, request jsonb, response jsonb, tool_calls jsonb, ms)`. Jarayon yiqilsa — oxirgi qadamdan davom etadi.
-- **Asboblar idempotent**: qayta urinishda vazifa ikki marta yaratilmasin (idempotentlik kaliti — 2-tom 3-bob).
-- **Progress UI’ga**: har qadamda hodisa (SSE yoki WebSocket): “Loyihalar ro‘yxati olindi”, “3/12 loyiha tahlil qilindi”.
-- **Tasdiq kutish**: xavfli amalda run `waiting_approval` holatiga o‘tadi; foydalanuvchi javobidan keyin navbatga qaytadi.
+- **Holati bazada:** `agent_runs` (maqsad, holat, nega to‘xtadi, narxi) va `agent_steps` (har qadam). Server o‘chib qolsa, oxirgi qadamdan davom etadi.
+- **Takrorga chidamli:** qayta urinishda vazifa ikki marta yaratilmasin (2-tom 3-bob).
+- **Odam ko‘rib tursin:** “3/12 loyiha tahlil qilindi”.
+- **Tasdiq kutish:** xavfli ishda `waiting_approval` holatida turadi, odam javobidan keyin davom etadi.
 
 ## Ko‘p agentli tizimlar
 
-Orkestrator agent vazifani bo‘lib, **subagentlar**ga beradi (har biri o‘z konteksti va asboblari bilan), natijalarni yig‘adi. Foyda — parallellik va toza kontekstlar (masalan, 10 ta manbani parallel o‘qish). Narx — tokenlar bir necha baravar ko‘payadi, muvofiqlashtirish xatolari (ikki subagent bir ishni qiladi, biri boshqasining natijasini bilmaydi). Qoida: subagentga **aniq topshiriq, chegaralar va qaytariladigan format** bering, natijasini tekshiring.
+Bosh agent ishni bo‘lib, yordamchi agentlarga beradi va natijalarini yig‘adi. Foydasi: ular bir vaqtda ishlaydi va har birining suhbati toza. Zarari: token bir necha baravar ko‘p ketadi, ikkitasi bir ishni qilib qo‘yishi mumkin. Har biriga **aniq topshiriq, chegara va javob shaklini** bering.
 
 ## Inson nazorati
 
-- **Tasdiq nuqtalari** — qaytarib bo‘lmaydigan amallar oldidan (5-bob).
-- **Byudjetlar ko‘rinib tursin** — “bu vazifa ~$0.40 sarflaydi, davom etaymi?”
-- **To‘xtatish tugmasi** — `AbortController` siklga va so‘rovlarga uzatilgan.
-- **Shaffoflik** — qaysi asboblar chaqirilgani va nima o‘zgargani — har run uchun hisobot.
-- **Natijani tekshirish** — agent “bajardim” desa ham, kod natijani tekshiradi (testlar, validatsiya, solishtirish).
+- **Tasdiq** — qaytarib bo‘lmaydigan ishdan oldin (5-bob).
+- **Narxi ko‘rinsin:** “bu ish ~$0.40 sarflaydi, davom etaymi?”
+- **To‘xtatish tugmasi** haqiqatan ishlasin.
+- **Hisobot:** qaysi funksiyalar chaqirildi, nima o‘zgardi.
+- **Natijani tekshiring:** agent “bajardim” desa ham, test yoki kod tasdiqlasin.
 
 ## Kuzatuv
 
-Agent nosozligini bitta log qatoridan topib bo‘lmaydi — butun **trayektoriya** kerak: har qadamda prompt (yoki uning versiyasi), model javobi, asbob chaqiruvlari va natijalari, tokenlar, vaqt. Bularni trace sifatida saqlang (OpenTelemetry span’lari — 3-tom 12-bob; SDK o‘z span’larini yaratadi) va eval’da trayektoriyani ham baholang (10-bob): “to‘g‘ri asbob chaqirildimi?”, “keraksiz qadamlar bormi?”.
+Agent nega adashganini bitta yozuvdan bilib bo‘lmaydi, **butun yo‘li** kerak: har qadamda ko‘rsatma, model javobi, funksiyalar, natijalar, token va vaqt. Ularni kuzatuv tizimida saqlang (3-tom 12-bob) va tekshiring: to‘g‘ri funksiyani chaqirdimi, ortiqcha qadamlar bormi (10-bob).
 
 ## Tayyor vositalar
 
 | Vosita | Nima beradi |
 |---|---|
-| **O‘z siklingiz** (5-bob + shu bob) | To‘liq nazorat: tasdiq, audit, byudjet; TaskFlow uchun tavsiya |
-| **Tool runner** (`client.beta.messages.toolRunner`) | SDK siklni o‘zi yuritadi; oddiy agentlar uchun |
-| **Claude Agent SDK** (`@anthropic-ai/claude-agent-sdk`) | Claude Code’ning agent “dvigateli” kutubxona sifatida: fayl va bash asboblari, subagentlar, MCP, ruxsatlar, hook’lar |
-| **Managed Agents** (Claude API) | Server tomonida yuritiladigan agentlar va boshqariladigan sandbox — infratuzilmani o‘zingiz ko‘tarmaysiz |
-| **Vercel AI SDK, LangGraph** | Ko‘p provayderli agentlar, graf ko‘rinishidagi workflow’lar |
+| **O‘zingiz yozgan aylanma** | To‘liq nazorat: tasdiq, chegara, jurnal. TaskFlow uchun shu |
+| **Tool runner** (`client.beta.messages.toolRunner`) | Aylanmani kutubxona yuritadi, oddiy agentga yetadi |
+| **Claude Agent SDK** (`@anthropic-ai/claude-agent-sdk`) | Claude Code’ning ichki mexanizmi kutubxona sifatida: fayl, terminal, yordamchi agentlar, ruxsatlar |
+| **Managed Agents** (Claude API) | Agent Anthropic serverida ishlaydi, o‘zingiz server ko‘tarmaysiz |
+| **Vercel AI SDK, LangGraph** | Bir nechta kompaniya modeli bilan ishlash |
 
 ## TaskFlow: haftalik hisobot
 
-Har dushanba 07:00 da (BullMQ repeatable job) har tashkilot uchun:
+Har dushanba 07:00 da har tashkilot uchun:
 
-1. **Kod**: tashkilotning faol loyihalari va har birining statistikasi (SQL ko‘rinishlari: bajarilgan, kechikkan, yangi vazifalar).
-2. **Parallel ishchilar** (Sonnet, 4 tadan bir vaqtda): har loyiha uchun 3–5 jumlali bo‘lim — faqat berilgan raqamlar asosida.
-3. **Yig‘uvchi** (Sonnet): bo‘limlardan umumiy xulosa va “e’tibor talab qiladi” ro‘yxati.
-4. **Tekshiruvchi** (kod + Haiku): matndagi raqamlar statistikaga mosmi; mos kelmasa — izoh bilan bir marta qayta.
-5. Natija bazaga va email’ga; `agent_runs` da xarajat va vaqt.
+1. **Kod** bazadan sonlarni oladi: nechta bajarildi, kechikdi, yangi.
+2. **Model** (Sonnet, 4 tadan bir vaqtda) har loyiha haqida 3–5 gap yozadi, faqat berilgan sonlarga qarab.
+3. **Yana bir model** ulardan umumiy xulosa va “e’tibor kerak” ro‘yxatini tuzadi.
+4. **Kod va Haiku** tekshiradi: matndagi sonlar haqiqiymi? Mos kelmasa, bir marta qaytariladi.
+5. Natija bazaga va xatga, narxi va vaqti yozib qo‘yiladi.
 
-Bu — agent emas, **workflow**: yo‘l oldindan ma’lum, shuning uchun arzon, bashoratli va testlanadi. Agent — foydalanuvchi chatda ochiq vazifa berganda (“Kechikkan loyihalarni tahlil qilib, har biriga yangi muddat taklif qil”).
+Bu agent emas, **tayyor ketma-ketlik**: yo‘li oldindan ma’lum, shuning uchun arzon va tekshirsa bo‘ladi. Agent esa odam chatda ochiq vazifa berganda kerak.
 
 ::: rare
-- **Task budgets** (beta) — modelga butun vazifa uchun token byudjetini berish; model rejani shunga moslaydi.
-- **Effort per message** (beta) — suhbat davomida effort’ni keshni buzmasdan o‘zgartirish.
-- **Advisor** server asbobi — kuchliroq modeldan maslahat so‘rash.
-- **Computer va browser toolset** — ekran va brauzer bilan ishlaydigan agentlar.
-- **Claude Code** — terminaldagi tayyor kod agenti; o‘z agentingiz uchun g‘oyalar manbai (subagentlar, hook’lar, ruxsatlar).
+- **Task budgets** (beta) — modelga butun ish uchun token chegarasini aytish.
+- **Har xabarga alohida effort** (beta).
+- **Advisor** — kuchliroq modeldan maslahat so‘rash.
+- **Kompyuter va brauzerni boshqarish** — ekran bilan ishlaydigan agentlar.
+- **Claude Code** — terminaldagi tayyor kod agenti (5-tom).
 :::
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Nima | Qachon |
 |---|---|
-| **Bitta so‘rov + RAG/asboblar** | Ko‘p hollarda yetarli — avval shuni sinang |
-| **Workflow** | Qadamlar ma’lum; bashoratlilik va narx muhim |
-| **Agent** | Ochiq vazifalar, ko‘p tizimli tekshiruv, kod |
-| **Oddiy avtomatlashtirish** (cron + kod) | Qoida bilan yechiladigan jarayon — LLM umuman kerak emas |
+| **Bitta so‘rov + RAG yoki funksiya** | Ko‘pincha yetadi, avval shuni sinang |
+| **Tayyor ketma-ketlik** | Qadamlar ma’lum, narx muhim |
+| **Agent** | Ochiq vazifa, kod, tadqiqot |
+| **Oddiy kod va jadval** (cron) | Aniq qoidasi bor ish — model umuman kerak emas |
 
 ## Tipik xatolar
 
-1. **Hamma narsani agent qilish** — workflow yetadigan joyda.
-2. **Qadam va byudjet chegarasi yo‘q.**
-3. **Tarix cheksiz o‘sadi** — kontekst va xarajat portlaydi.
-4. **Asbob natijalari ulkan** — kontekst shovqinga to‘ladi.
-5. **Agent HTTP so‘rov ichida** — timeout, holat yo‘qoladi.
-6. **Asboblar idempotent emas** — qayta urinishda dublikatlar.
-7. **Agent “tayyor” dedi — tekshirilmadi.**
-8. **Cheklanmagan parallellik** — `429` to‘lqini.
-9. **Trayektoriya loglanmaydi** — nosozlikni tushuntirib bo‘lmaydi.
-10. **Tarixni tahrirlash** — thinking bloklari va kesh buziladi.
+1. **Hamma narsani agent qilish.**
+2. **Qadam va pul chegarasi yo‘q.**
+3. **Suhbat cheksiz uzayadi.**
+4. **Funksiya natijalari juda katta.**
+5. **Uzoq ish oddiy so‘rov ichida** — vaqti tugab, hammasi yo‘qoladi.
+6. **Qayta urinishda ikki marta bajariladi.**
+7. **“Tayyor” degan gapiga ishonish.**
+8. **Bir vaqtda cheksiz so‘rov** — `429`.
+9. **Yo‘li yozib borilmaydi.**
+10. **Suhbatning eski qismini o‘zgartirish.**
 
 ## Xavfsizlik
 
-- **Agent huquqlari = foydalanuvchi huquqlari** (yoki kamroq) — hech qachon servis/admin huquqi.
-- **Qaytarib bo‘lmaydigan amallar — tasdiq bilan**; to‘lov va tashqi xabarlar — har doim inson.
-- **Byudjetlar xavfsizlik chorasi ham**: prompt injection agentni cheksiz siklga yoki qimmat ishga undashi mumkin.
-- **Asbob natijalari — ishonchsiz kontent**: agent o‘qigan veb-sahifa, xat yoki fayl ichidagi ko‘rsatmalar (11-bob).
-- **Sandbox**: kod bajaradigan agent — izolyatsiyalangan muhitda, tarmoq va fayl tizimi cheklangan.
+- **Agentning huquqi odamnikidan oshmasin.**
+- **Qaytarib bo‘lmaydigan ish, to‘lov va xat** — har doim odam tasdig‘i bilan.
+- **Chegaralar xavfsizlik uchun ham kerak:** aldangan agent cheksiz ishlab, pulingizni sarflashi mumkin.
+- **O‘qigan narsasiga ishonmang:** sahifa, xat yoki faylda yashirin buyruq bo‘lishi mumkin (11-bob).
+- **Kod ishlatadigan agent** — alohida, cheklangan muhitda (**sandbox**).
 
 ::: new Agentlar 2026
-- **Compaction** (beta): so‘rov bo‘yicha (`compact-2026-09-04`) va token chegarasida; imzolangan `compaction` bloki.
-- **Context editing** — eski asbob natijalari va thinking bloklarini qoida bo‘yicha tozalash.
-- **Managed Agents** — Anthropic tomonidan yuritiladigan agentlar va sandbox; SDK’da session tool runner (`maxConcurrentCalls`, 1.16).
-- **Task budgets** (beta) va **per-message effort** (beta).
-- **Thinking bloklari prefiksga bog‘langan** (Opus 5.5 dan beri): tarix append-only bo‘lishi kerak.
+- **Compaction** (beta) — eski qismni xulosa bilan almashtirishni API o‘zi qiladi.
+- **Context editing** — eski natijalarni qoida bo‘yicha tozalash.
+- **Managed Agents** — Anthropic serverida ishlaydigan agentlar.
+- **Task budgets** va **har xabarga effort** (beta).
+- **O‘ylash oldingi matnga bog‘langan** (Opus 5.5 dan beri): suhbatga faqat oxiridan qo‘shiladi.
 :::
 
 ## Mashqlar

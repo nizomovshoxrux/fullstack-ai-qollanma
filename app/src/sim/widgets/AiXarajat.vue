@@ -17,12 +17,12 @@ function cost(o) {
   r.total = r.sys + r.rag + r.hist + r.out; r.n = n; r.one = r.total / n; return r
 }
 const c = computed(() => cost(v))
-const OPT = [['cache', 'Prompt kesh', 'takrorlanuvchi tizim matni va suhbat keshdan'], ['route', 'Marshrutlash', 'oddiy 70 % — Haiku’ga'], ['trim', 'Ixcham kontekst', '10 ta emas, 5 ta bo‘lak; suhbat qisqartiriladi'], ['sem', 'Javob keshi', 'bir xil savolga tayyor javob (20 %)']]
+const OPT = [['cache', 'Prompt kesh', 'o‘zgarmas ko‘rsatma va suhbat qayta to‘liq to‘lanmaydi'], ['route', 'Marshrutlash', 'oddiy 70 % — Haiku’ga'], ['trim', 'Ixcham kontekst', '10 ta emas, 5 ta parcha beriladi; suhbat qisqartiriladi'], ['sem', 'Javob keshi', 'bir xil savolga oldingi javob beriladi (20 %)']]
 const save = computed(() => OPT.map(([k]) => { const w = cost({ ...v, [k]: true }).total, wo = cost({ ...v, [k]: false }).total; return (wo - w) / wo }))
 const $ = x => (x >= 100 ? '$' + Math.round(x).toString().replace(/\B(?=(\d{3})+$)/g, ' ') : x >= 1 ? '$' + x.toFixed(1).replace('.', ',') : x >= .01 ? '$' + x.toFixed(3).replace('.', ',') : '$' + x.toFixed(5).replace('.', ','))
 const PARTS = [['sys', 'tizim matni va asboblar', 'var(--blue)'], ['rag', 'topilgan hujjatlar', 'var(--teal)'], ['hist', 'suhbat tarixi', 'var(--amber)'], ['out', 'javob', 'var(--coral)']]
-const say = computed(() => { const big = PARTS.map(p => [p[1], c.value[p[0]] / c.value.total]).sort((a, b) => b[1] - a[1])[0], b = save.value.map((s, i) => [OPT[i][1], v[OPT[i][0]] ? -1 : s]).sort((a, x) => x[1] - a[1])[0]; return `Pulning **${Math.round(big[1] * 100)} %** i — ${big[0]}. Bitta savol — ${$(c.value.one)}, bitta foydalanuvchi oyiga — ${$(c.value.total / v.users)}. ${b[1] > .03 ? `Hozir eng katta tejash: **${b[0]}** (−${Math.round(b[1] * 100)} %).` : 'Asosiy usullar ishlatildi — endi sifatni eval bilan tekshiring.'}` })
-const S = [['users', 'Faol foydalanuvchi', 100, 20000, 100], ['q', 'Savol / kun / kishi', 1, 30, 1], ['sys', 'Tizim matni va asboblar, token', 500, 20000, 500], ['rag', 'Topilgan hujjatlar, token', 0, 80000, 500], ['hist', 'Suhbat tarixi, token', 0, 60000, 500], ['out', 'Javob, token', 50, 8000, 50]]
+const say = computed(() => { const big = PARTS.map(p => [p[1], c.value[p[0]] / c.value.total]).sort((a, b) => b[1] - a[1])[0], b = save.value.map((s, i) => [OPT[i][1], v[OPT[i][0]] ? -1 : s]).sort((a, x) => x[1] - a[1])[0]; return `Pulning **${Math.round(big[1] * 100)} %** i — ${big[0]}. Bitta savol — ${$(c.value.one)}, bitta foydalanuvchi oyiga — ${$(c.value.total / v.users)}. ${b[1] > .03 ? `Hozir eng katta tejash: **${b[0]}** (−${Math.round(b[1] * 100)} %).` : 'Asosiy usullar ishlatildi. Endi sifat tushib ketmaganini tekshiring (10-bob).'}` })
+const S = [['users', 'Faol foydalanuvchi', 100, 20000, 100], ['q', 'Savol / kun / kishi', 1, 30, 1], ['sys', 'Ko‘rsatma va funksiyalar izohi, token', 500, 20000, 500], ['rag', 'Topilgan hujjatlar, token', 0, 80000, 500], ['hist', 'Suhbat tarixi, token', 0, 60000, 500], ['out', 'Javob, token', 50, 8000, 50]]
 // 3D ustunlar: shaffof qobiq — hech narsa yoqilmagandagi narx, ichidagisi — hozirgisi
 const raw = computed(() => cost({ ...v, cache: false, route: false, trim: false, sem: false }))
 const items = computed(() => { const mx = Math.max(...PARTS.map(p => raw.value[p[0]])) || 1, h = x => Math.max(.04, x / mx * 3), C = ['blue', 'teal', 'amber', 'coral']
@@ -30,7 +30,7 @@ const items = computed(() => { const mx = Math.max(...PARTS.map(p => raw.value[p
 const T = x => (x >= 1000 ? (x / 1000).toFixed(x % 1000 ? 1 : 0).replace('.', ',') + ' ming' : x)
 </script>
 <template>
-  <WidgetFrame title="AI xususiyati oyiga qancha turadi?" intro="Token — pul. Slayderlarni o‘z holatingizga moslang, so‘ng pastdagi to‘rt usulni bittadan yoqing." note="Narxlar 2026-dekabr holati ($ / 1M token), kesh uchun 90 % va 80 % moslik taxmin qilingan. Qaror qilishdan oldin rasmiy narxlar sahifasini tekshiring.">
+  <WidgetFrame title="AI imkoniyati oyiga qancha turadi?" intro="Model har **token** (matn bo‘lagi) uchun pul oladi: siz yuborgani ham, u yozgani ham. Surgichlarni o‘z saytingizga moslang, keyin pastdagi to‘rtta tejash usulini bittadan yoqib, hisob qanchaga tushishini ko‘ring." note="Narxlar 2026-yil dekabr holatiga ko‘ra (1 million token uchun, dollarda). Kesh 80–90 foiz holatda ishlaydi deb olingan. Qaror qilishdan oldin rasmiy narxlarni tekshiring.">
     <div class="jn-tabs"><button v-for="p in PRE" :key="p[0]" type="button" @click="Object.assign(v, p[1])">{{ p[0] }}</button></div>
     <div class="nv-s"><span>Model</span><span class="ar-sg"><button v-for="(m, k) in M" :key="k" type="button" :class="{ on: v.model === k }" @click="v.model = k">{{ m[0] }}</button></span></div>
     <div class="wd-c"><label v-for="s in S" :key="s[0]"><span>{{ s[1] }}: <b>{{ T(v[s[0]]) }}</b></span><input v-model.number="v[s[0]]" type="range" :min="s[2]" :max="s[3]" :step="s[4]" /></label></div>

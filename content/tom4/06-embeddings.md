@@ -8,44 +8,60 @@ zonename: Bilim va qidiruv
 roadmap: 19-hafta
 time: 8–10 soat
 versions: Voyage 4 · voyageai 0.6 · pgvector 0.8.7 · PostgreSQL 19
-lead: Foydalanuvchi “hisobimga kira olmayman” deb yozadi, yordam markazidagi maqola esa “Parolni tiklash” deb nomlangan — umumiy so‘z yo‘q, oddiy qidiruv hech narsa topmaydi. **Embedding** — matnni ma’nosini aks ettiruvchi sonlar vektoriga aylantirish: ma’nosi yaqin matnlarning vektorlari ham yaqin. Bob embedding modellarini (Voyage AI), o‘xshashlik o‘lchovlarini, hujjatlarni bo‘laklarga ajratishni, vektorlarni PostgreSQL’da `pgvector` bilan saqlash va indekslashni, filtrlar, narx va modelni almashtirishni beradi. Bu — 7-bobdagi RAG’ning poydevori.
+lead: Odam “hisobimga kira olmayman” deb yozadi, kerakli maqola esa “Parolni tiklash” deb nomlangan. Umumiy so‘zi yo‘q, oddiy qidiruv hech narsa topmaydi. **Embedding** buni hal qiladi: matn **ma’nosiga qarab sonlarga** aylantiriladi va ma’nosi yaqin matnlarning sonlari ham yaqin chiqadi. Bobda bu qanday ishlashi, hujjatni bo‘laklarga bo‘lish va sonlarni PostgreSQL’da (`pgvector`) saqlab qidirish o‘rgatiladi. Keyingi bobdagi RAG shunga tayanadi.
 ---
 
 ## Embedding nima
 
-**Vazifasi.** Embedding modeli matnni (so‘z, gap, sahifa) **qat’iy uzunlikdagi vektorga** aylantiradi — masalan, 1024 ta haqiqiy son. Model shunday o‘qitilganki, ma’nosi yaqin matnlar vektor fazosida yaqin joylashadi, uzoq mavzular — uzoqda.
+**Bu nima.** **Embedding** — matnni sonlar ro‘yxatiga aylantirish, masalan 1024 ta songa. Bu ro‘yxat **vektor** deyiladi. Uni maxsus model yasaydi va ma’nosi yaqin matnlarga yaqin sonlar beradi.
+
+**Tasavvur qiling:** har matn — xaritadagi nuqta. “Parolni unutdim” va “hisobimga kira olmayman” yonma-yon turadi, “pitsa retsepti” esa juda uzoqda.
 
 ::: sim vektor | Savol nuqtasini suring yoki “Pitsa retsepti”ni sinang.
 :::
 
-| Vazifa | Qanday |
+| Nima uchun ishlatiladi | Qanday |
 |---|---|
-| **Semantik qidiruv** | So‘rov vektoriga eng yaqin hujjat vektorlari |
-| **RAG** (7-bob) | Topilgan bo‘laklar modelga kontekst sifatida |
-| **Dublikatlarni topish** | “Bu murojaat avvalgisi bilan bir xilmi?” — juda yaqin vektorlar |
-| **Klasterlash** | Murojaatlarni mavzular bo‘yicha guruhlash |
+| **Ma’no bo‘yicha qidirish** | Savolga eng yaqin hujjatlar |
+| **RAG** (7-bob) | Topilgani modelga beriladi |
+| **Takrorini topish** | “Bu xat oldingisi bilan bir xilmi?” |
+| **Guruhlash** | O‘xshash xatlarni bitta mavzuga yig‘ish |
 | **Tavsiya** | “Shunga o‘xshash vazifalar” |
-| **Tasniflash** | Belgilangan misollarga eng yaqin qo‘shnilar (kNN) |
+| **Turini aniqlash** | Oldin belgilangan misollardan eng yaqiniga qarab |
 
-**Qachon emas:** aniq qiymat bo‘yicha qidiruv (ID, email, buyurtma raqami, aniq nom) — embedding “o‘xshashini” topadi, aynanini emas; bu yerda SQL `WHERE` yoki to‘liq matnli qidiruv (3-tom) to‘g‘ri. Eng yaxshi natija ko‘pincha **ikkalasini birga** ishlatganda (gibrid qidiruv, 7-bob).
+**Kerak emas:** aniq narsa qidirilsa — raqam, email, nom. Embedding **o‘xshashini** topadi, aynan o‘zini emas. Buning uchun `WHERE` yoki oddiy matn qidiruvi (3-tom). Eng yaxshisi ko‘pincha **ikkalasi birga** (7-bob).
 
 ## O‘xshashlik o‘lchovlari
 
-| O‘lchov | Formula | pgvector | Izoh |
-|---|---|---|---|
-| **Kosinus o‘xshashlik** | `a·b / (‖a‖·‖b‖)` | `1 - (a <=> b)` | Yo‘nalishni solishtiradi; −1…1 |
-| **Skalyar ko‘paytma** | `a·b` | `(a <#> b) * -1` | Normallangan vektorlarda kosinus bilan bir xil, tezroq |
-| **Evklid masofa (L2)** | `‖a − b‖` | `a <-> b` | Normallangan vektorlarda tartib kosinus bilan bir xil |
+Ikki matn qanchalik yaqinligi shu sonlardan hisoblanadi:
 
-Voyage embeddinglari **uzunligi 1 ga normallangan** — kosinus va skalyar ko‘paytma bir xil, L2 bo‘yicha tartib ham bir xil. Amalda hamma joyda **kosinus masofa** (`<=>`) va unga mos indeks (`vector_cosine_ops`) ishlatiladi.
+| O‘lchov | Ma’nosi | pgvector’da |
+|---|---|---|
+| **Kosinus o‘xshashlik** | Ikki vektor bir tomonga qaraganmi? 1 — bir xil, 0 — aloqasi yo‘q | `1 - (a <=> b)` |
+| **Skalyar ko‘paytma** | Voyage’da natijasi kosinus bilan bir xil, tezroq | `(a <#> b) * -1` |
+| **Evklid masofa (L2)** | Ikki nuqta orasidagi oddiy masofa | `a <-> b` |
+
+Amalda deyarli doim **kosinus** (`<=>`) va unga mos indeks (`vector_cosine_ops`) ishlatiladi. Formulasini yodlash shart emas.
 
 ::: warn Diqqat
-**O‘xshashlik soni — nisbiy, mutlaq emas.** Haqiqiy modellarda bir-biriga umuman aloqasiz matnlar ham 0.3–0.5 kosinus o‘xshashlik berishi mumkin, “juda yaqin” esa 0.8 dan yuqori — chegara modelga, tilga va matn uzunligiga bog‘liq. “0.75 dan yuqori — tegishli” degan chegarani **o‘z ma’lumotingizda** o‘lchab tanlang (7-, 10-boblar). Sandbox’dagi o‘quv model aloqasiz matnlarga ~0 beradi — bu uning soddaligi.
+**O‘xshashlik soni aniq baho emas.** Aloqasi yo‘q matnlar ham 0.3–0.5 berishi mumkin. “0.75 dan yuqorisi mos” degan chegarani **o‘z hujjatlaringizda** sinab toping (7-, 10-boblar). Mashqlardagi o‘quv model soddaroq: aloqasiz matnga ~0 beradi.
 :::
 
 ## Embedding modellari: Voyage AI
 
-Anthropic o‘zi embedding modeli bermaydi; hujjatlari **Voyage AI** (MongoDB tarkibida) ni tavsiya qiladi.
+Anthropic’ning o‘zida bunday model yo‘q, hujjatlarida **Voyage AI** ni tavsiya qiladi:
+
+| Model | Nechta son | Nima uchun |
+|---|---|---|
+| `voyage-4-large` | 1024 (256, 512, 2048 ham) | Eng sifatli, ko‘p tilli |
+| `voyage-4` | 1024 (256, 512, 2048 ham) | Odatiy tanlov |
+| `voyage-4-lite` | 1024 (256, 512, 2048 ham) | Eng arzon va tez |
+| `voyage-code-4` | 1024 | Koddan qidirish |
+| `voyage-context-4` | 1024 | Bo‘lakni butun hujjatni hisobga olib aylantiradi |
+| `voyage-multimodal-3.5` | 1024 | Matn, rasm va video |
+| `voyage-4-nano` | 2048 | Ochiq model, o‘z serveringizda |
+
+Hammasi bir martada 32 000 tokengacha o‘qiydi.
 
 | Model | O‘lcham | Nima uchun |
 |---|---|---|
@@ -57,12 +73,10 @@ Anthropic o‘zi embedding modeli bermaydi; hujjatlari **Voyage AI** (MongoDB ta
 | `voyage-multimodal-3.5` | 1024 (…) | Matn, rasm va video aralash |
 | `voyage-4-nano` | 2048 (…) | Ochiq vaznli (Apache 2.0), o‘z serveringizda |
 
-Hammasida kontekst — 32 000 token; reranker’lar — `rerank-3` va `rerank-3-lite` (7-bob).
-
 ::: api vo.embed({ input, model, inputType, outputDimension? }) ¦ voyageai
-Matn yoki matnlar ro‘yxatini (1000 tagacha) vektorlarga aylantiradi. `inputType` — `'query'` (qidiruv so‘rovi) yoki `'document'` (indekslanadigan matn): model har biriga o‘z yo‘riqnomasini qo‘shadi — qidiruv uchun **tashlab ketmang**. `outputDimension` — qisqaroq vektor (Matryoshka: birinchi N son ham ma’noli).
+Matnlarni (bir martada 1000 tagacha) vektorlarga aylantiradi. `inputType` — bu **savolmi** (`'query'`) yoki **saqlanadigan hujjatmi** (`'document'`): model ularga har xil yondashadi, shuning uchun albatta yozing. `outputDimension` — qisqaroq vektor kerak bo‘lsa.
 
-**Qaytaradi:** `{ data: [{ embedding: number[], index }], model, usage: { totalTokens } }` — `index` kirishdagi o‘rin.
+**Qaytaradi:** har matnga bittadan vektor (`embedding`) va uning o‘rni (`index`).
 
 ```ts
 import { VoyageAIClient } from 'voyageai'
@@ -73,32 +87,39 @@ const docs = await vo.embed({ input: chunks.map(c => c.text), model: 'voyage-4',
 const [query] = (await vo.embed({ input: ['hisobimga kira olmayman'], model: 'voyage-4', inputType: 'query' })).data
 ```
 
-**Qachon:** indekslash (hujjatlar, partiyalarda) va har qidiruv so‘rovi (bitta matn). **Qachon emas:** bir xil matnni qayta-qayta — natijani keshlang (kontent xeshi bo‘yicha).
-
-**Tipik xato:** so‘rovni ham `'document'` sifatida (yoki `inputType` siz) embedding qilish — qidiruv sifati pasayadi; yoki hujjatlarni bitta modelda, so‘rovni boshqasida — vektorlar solishtirib bo‘lmaydi.
+::: izoh
+`input: chunks.map(c => c.text)` :: Hujjat bo‘laklarining matni.
+`inputType: 'document'` :: Bular saqlanadigan hujjatlar.
+`inputType: 'query'` :: Bu esa odamning savoli.
+`const [query] =` :: Bitta savol — bitta vektor.
 :::
 
-**Limitlar va partiyalar.** Bitta so‘rovda 1000 tagacha matn va jami tokenlar chegarasi (`voyage-4` — 320K, `voyage-4-large` — 120K, `voyage-4-lite` — 1M). Minglab bo‘lakni indekslash — fon vazifasi (BullMQ, 3-tom 8-bob): partiyalarga bo‘lish, rate limit’da qayta urinish, natijani `index` bo‘yicha joyiga qo‘yish.
+**Qachon:** hujjatlarni tayyorlashda va har savolda. Bir xil matnni qayta-qayta aylantirmang, natijasini saqlab qo‘ying.
 
-**Kvantlash va o‘lcham.** `outputDtype: 'int8'` — 4 baravar, `'binary'` — 32 baravar kam joy; `outputDimension: 256` — 4 baravar qisqa vektor. Saqlangan 1024 o‘lchamli vektorni qisqartirsangiz — birinchi N sonni olib, **qayta normallang**.
+**Tipik xato:** savolni ham `'document'` deb yuborish yoki hujjatni bir modelda, savolni boshqasida aylantirish. Turli modellarning sonlarini solishtirib bo‘lmaydi.
+:::
+
+**Chegaralar.** Bitta so‘rovda 1000 tagacha matn va jami token chegarasi bor (`voyage-4` da 320 ming). Minglab bo‘lakni fon vazifasida, qismlarga bo‘lib qiling (3-tom 8-bob).
+
+**Joy tejash.** `outputDtype: 'int8'` — 4 baravar, `'binary'` — 32 baravar kam joy; `outputDimension: 256` — 4 baravar qisqa. Tayyor vektorni o‘zingiz qisqartirsangiz, birinchi sonlarini olib, **qayta normallashtiring** (uzunligini yana 1 ga keltiring).
 
 ## Bo‘laklash (chunking)
 
-Uzun hujjatni bitta vektorga aylantirsangiz, u **hamma mavzularning o‘rtachasi** bo‘lib qoladi — aniq savolga mos kelmaydi. Shuning uchun hujjat **bo‘laklarga** (chunk) bo‘linadi va har biri alohida embedding qilinadi.
+**Nega kerak.** Uzun hujjat bitta vektorga aylantirilsa, hamma mavzusi **aralashib** ketadi va hech bir savolga aniq mos kelmaydi. Shuning uchun u kichik **bo‘laklarga** (chunk) bo‘linadi, har biri alohida vektor bo‘ladi.
 
-| Strategiya | Qanday | Qachon |
+| Qanday bo‘linadi | Tushuntirish | Qachon |
 |---|---|---|
-| **Belgilangan o‘lcham** | Har N token/so‘z, ustma-ust (overlap) bilan | Tuzilmasiz matn |
-| **Tuzilma bo‘yicha** | Sarlavhalar, xatboshilar, ro‘yxatlar chegarasida | Hujjatlar, maqolalar — **standart tanlov** |
-| **Semantik** | Ma’no o‘zgargan joyda (qo‘shni gaplar embeddingi farqi) | Uzun, sarlavhasiz matnlar |
-| **Kontekstli** | Bo‘lak oldiga hujjat va bo‘lim nomi yoki qisqa izoh | Bo‘lak o‘zi alohida tushunarsiz (“Buni sozlamalarda o‘zgartiring”) |
+| **Teng o‘lchamda** | Har N so‘zdan, chekkalari biroz ustma-ust | Sarlavhasiz matn |
+| **Tuzilishiga qarab** | Sarlavha va xatboshi chegarasidan | Maqola va hujjatlar — **odatiy tanlov** |
+| **Ma’nosiga qarab** | Mavzu o‘zgargan joydan | Uzun, sarlavhasiz matn |
+| **Izoh qo‘shib** | Bo‘lak oldiga hujjat va bo‘lim nomi yoziladi | Bo‘lak o‘zi tushunarsiz bo‘lsa: “Buni sozlamalarda o‘zgartiring” |
 
 Amaliy qoidalar:
 
-- **O‘lcham**: 200–800 token oralig‘ida boshlang; kichik bo‘lak — aniq, lekin kontekst kam; katta — kontekst ko‘p, lekin “shovqin” ham. O‘z eval’ingiz bilan tanlang (7-bob).
-- **Overlap** 10–20% — chegarada kesilgan fikr ikkala bo‘lakda ham qoladi.
-- **Metama’lumot** har bo‘lakda: hujjat ID, sarlavhalar yo‘li (`Billing › Pulni qaytarish`), URL, `updated_at`, tashkilot (`org_id`), til. Bu — filtr, manba havolasi va yangilash uchun.
-- **Kontekstli retrieval**: bo‘lak matni oldiga “Hujjat: Pulni qaytarish siyosati. Bo‘lim: Muddatlar.” qo‘shib embedding qilish qidiruv xatolarini sezilarli kamaytiradi; `voyage-context-4` buni model darajasida qiladi.
+- **O‘lchami** 200–800 token. Kichigi aniqroq, lekin gap yarmida qolishi mumkin; kattasida keraksizi ko‘p.
+- **Chekkasi ustma-ust** (10–20 foiz): chegarada kesilgan fikr ikkala bo‘lakda ham qoladi.
+- **Har bo‘lakka ma’lumot qo‘shing:** hujjat raqami, bo‘lim yo‘li (`Billing › Pulni qaytarish`), manzil, sana, tashkilot (`org_id`). Filtrlash va manba ko‘rsatish uchun.
+- **Bo‘lak oldiga nomini yozing:** “Hujjat: Pulni qaytarish siyosati. Bo‘lim: Muddatlar.” Shu oddiy ish qidiruv xatolarini sezilarli kamaytiradi.
 
 ```ts
 function chunkMarkdown(doc: Doc, maxWords = 250): Chunk[] {
@@ -116,10 +137,17 @@ function chunkMarkdown(doc: Doc, maxWords = 250): Chunk[] {
   return out
 }
 ```
+::: izoh
+`doc.body.split(/\n{2,}/)` :: Matnni bo‘sh qatorlardan xatboshilarga ajratadi.
+`block.match(/^(#{1,3})\s+(.*)/)` :: Bu sarlavhami? (`#`, `##`, `###`)
+`if (h) { flush(); path = …` :: Sarlavha bo‘lsa, oldingi bo‘lak yopiladi va yangi bo‘lim nomi eslab qolinadi.
+`if (words + n > maxWords) flush()` :: Bo‘lak juda kattalashsa, yopib, yangisini boshlaydi.
+`heading: path.join(' › ')` :: Bo‘lim yo‘li: “Billing › Pulni qaytarish”.
+:::
 
 ## pgvector: vektorlar PostgreSQL’da
 
-`pgvector` — PostgreSQL kengaytmasi: `vector(n)` turi, masofa operatorlari va taxminiy yaqin qo‘shni (ANN) indekslari. Alohida vektor bazasi (Pinecone, Qdrant, Weaviate…) shart emas: vektorlar odatdagi jadvalda, tranzaksiyalar, `JOIN`, `WHERE org_id = …`, zaxira nusxa va ruxsatlar bilan birga.
+**Bu nima.** `pgvector` — PostgreSQL’ga qo‘shimcha: vektor saqlash va eng yaqinini topish imkonini beradi. Alohida vektor bazasi shart emas: hammasi odatdagi jadvalda, `JOIN`, `WHERE`, zaxira va ruxsatlar bilan birga.
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -137,9 +165,16 @@ CREATE TABLE doc_chunks (
   UNIQUE (doc_id, chunk_index)
 );
 ```
+::: izoh
+`CREATE EXTENSION IF NOT EXISTS vector` :: Qo‘shimchani yoqadi.
+`org_id      uuid    NOT NULL` :: Qaysi tashkilotniki. Usiz begona hujjat chiqib qoladi.
+`content_sha text` :: Matnning belgisi: o‘zgarmagan bo‘lsa, qayta aylantirilmaydi, pul tejaladi.
+`model       text` :: Qaysi model bilan aylantirilgani.
+`embedding   vector(1024)` :: 1024 ta son.
+:::
 
 ::: api ORDER BY embedding <=> $1 LIMIT k ¦ pgvector
-Eng yaqin `k` ta qatorni qaytaradi. `<=>` — kosinus masofa (0 — bir xil yo‘nalish, 2 — qarama-qarshi); o‘xshashlik `1 - masofa`. Vektor parametr sifatida matn ko‘rinishida beriladi: `'[0.12,-0.03,…]'`.
+Savolga eng yaqin `k` ta qatorni beradi. `<=>` — orasidagi masofa: kichik bo‘lsa, yaqin.
 
 ```sql
 SELECT id, heading, content, 1 - (embedding <=> $1) AS similarity
@@ -153,25 +188,30 @@ LIMIT 5;
 const { rows } = await db.query(sql, [JSON.stringify(queryEmbedding), orgId])   // pgvector '[…]' formatini qabul qiladi
 ```
 
-**Qachon:** semantik qidiruv, RAG retrieval. **Qachon emas:** juda katta (yuz millionlab) vektorlar va millisekund talabi — maxsus vektor bazasi yoki sharding kerak bo‘lishi mumkin.
+::: izoh
+`1 - (embedding <=> $1) AS similarity` :: Masofani o‘xshashlikka aylantiradi: 1 ga yaqin — juda o‘xshash.
+`WHERE org_id = $2` :: Faqat shu tashkilotning hujjatlari. Doim shart.
+`ORDER BY embedding <=> $1` :: Eng yaqinidan boshlab.
+`LIMIT 5` :: Beshtasi yetadi.
+:::
 
-**Tipik xato:** `ORDER BY 1 - (embedding <=> $1) DESC` — natija to‘g‘ri, lekin **indeks ishlatilmaydi** (indeks faqat `ORDER BY operator ASC` ni taniydi). Tartiblashni masofa bo‘yicha qiling, o‘xshashlikni faqat `SELECT` da hisoblang.
+**Tipik xato:** `ORDER BY 1 - (embedding <=> $1) DESC`. Natija to‘g‘ri, lekin **indeks ishlamaydi** va qidiruv sekin bo‘ladi. Masofa bo‘yicha tartiblang, o‘xshashlikni faqat `SELECT` da hisoblang.
 :::
 
 ### Indekslar: HNSW va IVFFlat
 
-Indeksiz qidiruv — har qatorni solishtirish (aniq, lekin `O(n)`). ANN indekslari **taxminiy**: juda tez, lekin ba’zan eng yaqinlardan birini o‘tkazib yuborishi mumkin (recall < 100%).
+Indeks bo‘lmasa, savol **har bir** qator bilan solishtiriladi: aniq, lekin sekin. Vektor indeksi juda tez, lekin **taxminiy**: ba’zan eng yaqinlardan birini o‘tkazib yuboradi. Qancha qismini topa olgani **recall** deyiladi.
 
 | | **HNSW** | **IVFFlat** |
 |---|---|---|
-| Tuzilma | Ko‘p qatlamli graf | Klasterlar (`lists`) |
-| Qurish | Sekinroq, ko‘p xotira; bo‘sh jadvalda ham quriladi | Tez; **ma’lumot yuklangandan keyin** qurish kerak |
-| Qidiruv | Tez, recall yuqori | `probes` ga bog‘liq |
-| Sozlamalar | `m` (16), `ef_construction` (64); so‘rovda `hnsw.ef_search` (40) | `lists` (qatorlar/1000 dan boshlab), `ivfflat.probes` |
-| Tavsiya | **Standart tanlov** | Juda katta jadval va qurish vaqti muhim bo‘lsa |
+| Qanday ishlaydi | Yaqin nuqtalar bir-biriga ulangan, qidiruv “qo‘shnidan qo‘shniga” yuradi | Nuqtalar guruhlarga bo‘lingan, faqat yaqin guruhlar ko‘riladi |
+| Yaratish | Sekinroq, ko‘p xotira | Tez, lekin jadval **to‘lgandan keyin** yaratiladi |
+| Aniqligi | Yuqori | Sozlashga bog‘liq |
+| Sozlash | `hnsw.ef_search` (40) — nechta nomzod ko‘rilsin | `lists`, `ivfflat.probes` |
+| Qachon | **Odatiy tanlov** | Juda katta jadval |
 
 ::: api CREATE INDEX … USING hnsw (embedding vector_cosine_ops) ¦ pgvector
-Kosinus masofa uchun HNSW indeksi. Operator sinfi so‘rovdagi operatorga mos bo‘lishi shart: `<=>` → `vector_cosine_ops`, `<->` → `vector_l2_ops`, `<#>` → `vector_ip_ops`.
+Vektor indeksi yaratadi. So‘rovdagi belgi bilan mos bo‘lishi shart: `<=>` → `vector_cosine_ops`, `<->` → `vector_l2_ops`, `<#>` → `vector_ip_ops`.
 
 ```sql
 CREATE INDEX CONCURRENTLY doc_chunks_embedding_idx
@@ -181,44 +221,49 @@ CREATE INDEX CONCURRENTLY doc_chunks_embedding_idx
 BEGIN; SET LOCAL hnsw.ef_search = 100; SELECT …; COMMIT;
 ```
 
-**Qachon:** bir necha o‘n ming bo‘lakdan ko‘p bo‘lsa. **Qachon emas:** bir necha ming qator — to‘liq skan millisekundlarda va aniq.
+::: izoh
+`CREATE INDEX CONCURRENTLY` :: Sayt ishlab turganda, jadvalni to‘xtatmasdan yaratadi.
+`SET LOCAL hnsw.ef_search = 100` :: Faqat shu so‘rovda ko‘proq nomzod ko‘riladi: aniqroq, sekinroq.
+:::
 
-**Tipik xato:** indeks `vector_l2_ops` bilan, so‘rov `<=>` bilan — indeks ishlatilmaydi (`EXPLAIN` da `Seq Scan`). `vector` indeksi **2000 o‘lchamgacha**; kattaroq vektor uchun `halfvec` (4000 gacha) yoki `outputDimension` bilan qisqaroq vektor.
+**Qachon:** o‘n minglab bo‘lak bo‘lsa. Bir necha mingta bo‘lsa, indekssiz ham millisekundlarda topadi, buning ustiga aniq.
+
+**Tipik xato:** indeks va so‘rovdagi belgi mos emas — indeks ishlamaydi. `vector` uchun indeks **2000 songacha**, kattasiga `halfvec`.
 :::
 
 ### Filtrlar va iterativ skan
 
-ANN indeksi **avval** eng yaqinlarni topadi, `WHERE` filtri **keyin** qo‘llanadi. Standart `ef_search = 40` da indeks ~40 nomzod beradi; filtr ulardan 10% ini qoldirsa — 5 ta natija o‘rniga 4 ta qaytadi. pgvector 0.8 dan beri **iterativ skan** buni tuzatadi:
+**Muammo.** Indeks **avval** 40 ta eng yaqinini topadi, `WHERE` **keyin** ishlaydi. Agar ularning faqat 10 foizi shu tashkilotniki bo‘lsa, 5 ta o‘rniga 4 ta natija chiqadi. **Yechim:** yetarlisi topilguncha qidirishni davom ettirish:
 
 ```sql
 SET hnsw.iterative_scan = relaxed_order;   -- yetarli natija topilguncha indeksni davom ettiradi
 SET hnsw.max_scan_tuples = 20000;          -- chegara (standart)
 ```
 
-Tenant bo‘yicha qattiq ajratish kerak bo‘lsa — har tashkilot uchun alohida **partial index** yoki partitsiyalash (katta tashkilotlar uchun), kichiklar uchun to‘liq skan ham yetadi.
+Tashkilot juda katta bo‘lsa, unga alohida indeks qilsa ham bo‘ladi.
 
 ### Joy va tezlik
 
-- `vector(1024)` — har qator ~4 KB (`4 × o‘lcham + 8` bayt); 1 million bo‘lak — ~4 GB faqat vektorlar, indeks ham shuncha atrofida.
-- `halfvec` — ikki baravar kam joy, sifat deyarli o‘zgarmaydi: `embedding::halfvec(1024)` ustida indeks.
-- **Binary quantization** — `binary_quantize(embedding)::bit(1024)` ustida Hamming (`<~>`) bo‘yicha tez saralash, keyin top-N ni to‘liq vektor bilan qayta tartiblash.
+- 1024 ta son — ~4 KB. 1 million bo‘lak — ~4 GB, indeks ham taxminan shuncha.
+- `halfvec` — ikki baravar kam joy, sifati deyarli o‘sha.
+- **Binary quantization** — avval juda qisqa nusxasi bilan tez saralab, keyin eng yaxshilarini to‘liq vektor bilan qayta tekshirish.
 
 ## ORM’lar bilan
 
-- **Prisma 7**: `embedding Unsupported("vector(1024)")` — maydon sxemada bor, lekin o‘qish va qidiruv `$queryRaw` orqali; migratsiyada `CREATE EXTENSION` va indeks qo‘lda.
-- **Drizzle**: `vector('embedding', { dimensions: 1024 })` ustun turi va `cosineDistance()` yordamchisi — qidiruv tipli query builder bilan.
-- **Node `pg`**: `pgvector` paketi (`pgvector.toSql(arr)`) yoki oddiy `JSON.stringify(arr)`.
+- **Prisma 7:** `embedding Unsupported("vector(1024)")`. Qidiruv `$queryRaw` orqali, indeks migratsiyada qo‘lda.
+- **Drizzle:** `vector('embedding', { dimensions: 1024 })` va `cosineDistance()` — tayyor.
+- **Node `pg`:** `JSON.stringify(arr)` yetadi.
 
 ## Modelni almashtirish va versiyalash
 
-Turli modellarning vektorlari **solishtirib bo‘lmaydi** — hatto o‘lchami bir xil bo‘lsa ham. Shuning uchun har bo‘lakda `model` ustuni va modelni almashtirish rejasi:
+Turli modellarning vektorlarini **solishtirib bo‘lmaydi**. Boshqa modelga o‘tish tartibi:
 
-1. Yangi ustun (`embedding_v2`) yoki alohida jadval, yangi indeks.
-2. Fon vazifasi hamma bo‘laklarni yangi model bilan qayta embedding qiladi (partiyalar, rate limit, davom ettirish mumkin bo‘lgan tartibda).
-3. Eval bilan sifatni solishtirish (7-, 10-boblar), keyin qidiruvni yangi ustunga o‘tkazish.
-4. Eski ustun va indeksni o‘chirish.
+1. Yangi ustun (`embedding_v2`) va indeks qo‘shiladi.
+2. Fon vazifasi hamma bo‘lakni yangi model bilan qayta aylantiradi.
+3. Sifati solishtiriladi (10-bob), keyin qidiruv yangi ustunga o‘tkaziladi.
+4. Eskisi o‘chiriladi.
 
-Hujjat o‘zgarsa — faqat o‘zgargan bo‘laklar (`content_sha` boshqa) qayta embedding qilinadi; o‘chirilgan hujjat bo‘laklari `ON DELETE CASCADE` bilan ketadi.
+Hujjat o‘zgarsa, faqat o‘zgargan bo‘laklari qayta aylantiriladi. Hujjat o‘chsa, bo‘laklari ham o‘chadi (`ON DELETE CASCADE`).
 
 ::: rare
 - **`sparsevec`** — siyrak vektorlar (masalan, SPLADE kabi “o‘rganilgan kalit so‘z” modellari) — gibrid qidiruv uchun.
@@ -231,38 +276,38 @@ Hujjat o‘zgarsa — faqat o‘zgargan bo‘laklar (`content_sha` boshqa) qayta
 
 ## Muqobillar
 
-| Vosita | Qachon |
+| Nima | Qachon |
 |---|---|
-| **To‘liq matnli qidiruv** (`tsvector`, `pg_trgm`) | Aniq so‘zlar, nomlar, xatoli yozuv; embedding bilan gibrid (7-bob) |
-| **Maxsus vektor bazasi** (Qdrant, Weaviate, Pinecone, Milvus) | Yuz millionlab vektor, murakkab filtrlar, alohida masshtablash |
-| **Elasticsearch / OpenSearch** | Allaqachon qidiruv klasteri bor; BM25 + vektor bir joyda |
-| **Boshqa embedding provayderlari** (OpenAI, Google, Cohere, ochiq modellar) | Mavjud infratuzilma, til yoki narx talabi; o‘zingizning eval’ingizda solishtiring |
+| **Oddiy matn qidiruvi** (`tsvector`, `pg_trgm`) | Aniq so‘z, nom, xato yozilgan so‘z; embedding bilan birga ham yaxshi (7-bob) |
+| **Maxsus vektor bazasi** (Qdrant, Weaviate, Pinecone, Milvus) | Yuz millionlab vektor |
+| **Elasticsearch, OpenSearch** | Loyihada allaqachon bor bo‘lsa |
+| **Boshqa embedding modellari** (OpenAI, Google, Cohere, ochiq modellar) | Til yoki narx talabi; o‘z hujjatlaringizda solishtirib ko‘ring |
 
 ## Tipik xatolar
 
-1. **Hujjatni bo‘laklamasdan** butunligicha embedding qilish.
-2. **`inputType` yo‘q** yoki so‘rov `'document'` sifatida.
-3. **Turli modellar vektorlarini aralashtirish** (`model` ustuni yo‘q).
-4. **`ORDER BY similarity DESC`** — indeks ishlatilmaydi.
-5. **Operator sinfi va operator mos emas** (`l2_ops` + `<=>`).
-6. **Tenant filtri yo‘q** — boshqa tashkilot hujjatlari qidiruvda.
-7. **Filtr bilan kam natija** — iterativ skan yoqilmagan.
-8. **O‘xshashlik chegarasini “ko‘zda” tanlash** — eval’siz.
-9. **O‘zgarmagan bo‘laklarni qayta embedding qilish** — keraksiz xarajat.
-10. **Indekslashni HTTP so‘rov ichida** — fon vazifasi o‘rniga.
+1. **Hujjatni bo‘laklamasdan aylantirish.**
+2. **`inputType` yozilmagan.**
+3. **Turli modellar vektorini aralashtirish.**
+4. **O‘xshashlik bo‘yicha tartiblash** — indeks ishlamaydi.
+5. **Indeks va so‘rov belgisi mos emas.**
+6. **Tashkilot filtri yo‘q** — begona hujjat chiqadi.
+7. **Filtr bilan natija kam** — davom ettirib qidirish yoqilmagan.
+8. **Chegarani “ko‘zga qarab” tanlash.**
+9. **O‘zgarmagan bo‘lakni qayta aylantirish** — bekorga pul.
+10. **Hujjat tayyorlashni so‘rov ichida qilish** — fon vazifasi kerak.
 
 ## Xavfsizlik
 
-- **Tenant izolyatsiyasi** — har qidiruvda `org_id` filtri yoki RLS (3-tom 5-bob); ANN indeksi ruxsatlarni bilmaydi.
-- **Embedding’dan matnni qisman tiklash mumkin** — vektorlarni ham shaxsiy ma’lumot kabi himoyalang (kirish huquqlari, zaxira nusxalar, o‘chirish so‘rovlari).
-- **Tashqi provayderga matn ketadi** — embedding API’ga yuboriladigan matnlarda maxfiy ma’lumot bo‘lmasligi yoki shartnoma/ma’lumot saqlash siyosati tekshirilgan bo‘lishi kerak.
-- **Indeksga “zaharli” hujjat** — foydalanuvchilar yuklagan kontent qidiruvga tushsa, u keyin promptga ham tushadi (7-, 11-boblar: indirect prompt injection).
+- **Har qidiruvda `org_id`** yoki RLS (3-tom 5-bob): indeks ruxsatni bilmaydi.
+- **Vektordan matnni qisman tiklash mumkin** — uni ham shaxsiy ma’lumot kabi saqlang.
+- **Matn tashqi xizmatga ketadi:** maxfiysini yubormang yoki shartlarini tekshiring.
+- **Odamlar yuklagan hujjatda yashirin buyruq bo‘lishi mumkin:** u qidiruvda topilib, modelga ham borib qoladi (7-, 11-boblar).
 
 ::: new Embeddinglar 2026
-- **Voyage 4 seriyasi** (2026-yanvar): `voyage-4-large`, `voyage-4`, `voyage-4-lite` va ochiq vaznli `voyage-4-nano`; `voyage-multimodal-3.5` (video bilan).
-- **`voyage-context-4`** (iyun) va **`voyage-code-4`** (avgust); reranker’lar **`rerank-3`**, **`rerank-3-lite`** (sentabr).
-- **Voyage — MongoDB Atlas’da**: kalitlar Atlas’da, endpoint `ai.mongodb.com`.
-- **pgvector 0.8.x**: iterativ indeks skanlari, filtrlangan so‘rovlar uchun yaxshiroq baholash; 0.8.3–0.8.7 — HNSW vakuum va IVFFlat tuzatishlari; PostgreSQL 18–19 qo‘llab-quvvatlanadi.
+- **Voyage 4** (2026-yanvar): `voyage-4-large`, `voyage-4`, `voyage-4-lite` va ochiq `voyage-4-nano`; `voyage-multimodal-3.5` video ham o‘qiydi.
+- **`voyage-context-4`** (iyun), **`voyage-code-4`** (avgust), qayta saralovchi **`rerank-3`** (sentabr).
+- **Voyage endi MongoDB Atlas ichida:** kalit ham o‘sha yerdan olinishi mumkin.
+- **pgvector 0.8:** filtr bilan yetarli natija topilguncha qidiradi; PostgreSQL 18–19 da ishlaydi.
 :::
 
 ## Mashqlar

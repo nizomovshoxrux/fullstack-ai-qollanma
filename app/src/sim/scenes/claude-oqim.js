@@ -1,9 +1,9 @@
 // Claude API oqimi: SSE hodisalari
 export default {
   title: 'Claude oqimi: javob ko‘z oldingizda yoziladi',
-  intro: 'Oqimsiz so‘rovda foydalanuvchi 12 soniya bo‘sh ekranga qaraydi. Oqimda birinchi so‘zlar 1 soniyada keladi: server javobni **SSE hodisalari** sifatida bo‘lak-bo‘lak yuboradi. Backend ularni brauzerga uzatadi va oxirida `usage` ni hisoblaydi.',
+  intro: 'Tayyor javobni kutsa, odam 12 soniya bo‘sh ekranga qaraydi. **Oqim** (streaming) bilan birinchi so‘zlar 1 soniyada chiqadi: Claude yozganini darhol, bo‘lak-bo‘lak yuboradi, server esa ularni brauzerga uzatib turadi.',
   facts: [['Protokol', 'HTTP, `text/event-stream`'], ['Birinchi so‘z', '≈ 1 s'], ['To‘liq javob', '≈ 12 s']],
-  watch: ['Kalit qayerda turadi — brauzerdami?', 'Javob tugaganini qanday bilamiz?', 'Foydalanuvchi sahifani yopsa-chi?'],
+  watch: ['Maxfiy kalit qayerda turibdi?', 'Javob tugaganini qayerdan bilamiz?', 'Odam sahifani yopsa, nima bo‘ladi?'],
   nodes: {
     ui: { label: 'Brauzer', sub: 'chat UI', icon: 'browser', x: 12, y: 46, mx: 18, my: 22, c: 'blue' },
     api: { label: 'Backend', sub: 'API kaliti shu yerda', icon: 'server', x: 48, y: 46, mx: 50, my: 64, c: 'teal' },
@@ -14,21 +14,21 @@ export default {
     {
       id: 'text', label: 'Matn oqimi',
       steps: [
-        { t: 'Savol', d: 'Brauzer savolni **o‘z backend’ingizga** yuboradi. API kaliti faqat serverda — brauzerda bo‘lsa, uni hamma ko‘radi va sizning hisobingizdan ishlatadi.', m: [{ f: 'ui', t: 'api', k: 'req', l: 'savol', at: '0 s' }, { f: 'api', t: 'ai', k: 'req', l: 'stream: true', at: '0.1 s', p: [['POST /v1/messages', ''], ['x-api-key: sk-ant-…', 'Faqat serverda!'], ['"stream": true', 'Javobni bo‘laklab yuborish'], ['"max_tokens": 1024', 'Yuqori chegara'], ['"messages": [{"role": "user", …}]', '']] }] },
-        { t: 'message_start', d: 'Birinchi hodisa: xabar ID’si va **kirish tokenlari** (`usage.input_tokens`). Matn hali yo‘q.', m: [{ f: 'ai', t: 'api', k: 'ev', l: 'message_start', at: '0.9 s', set: { api: { 'kirish': '412 token' } } }] },
-        { t: 'Matn bo‘lak-bo‘lak', d: '`content_block_delta` hodisalari: har birida bir necha token. Backend har birini darhol brauzerga uzatadi — **to‘plab turmaydi**. Nginx oldida bo‘lsa, `proxy_buffering off` kerak.', m: [{ f: 'ai', t: 'api', k: 'ev', l: 'delta: "Vazifani"', at: '1.0 s' }, { f: 'api', t: 'ui', k: 'sse', l: '"Vazifani"', set: { ui: { javob: 'Vazifani…' } } }, { f: 'ai', t: 'api', k: 'ev', l: 'delta: " ikki qismga"' }, { f: 'api', t: 'ui', k: 'sse', l: '" ikki qismga"', set: { ui: { javob: 'Vazifani ikki qismga…' } } }] },
-        { t: 'message_delta: nega to‘xtadi', d: 'Oxirida `stop_reason` va chiqish tokenlari keladi. `end_turn` — tabiiy tugadi. `max_tokens` bo‘lsa — javob **uzilgan**, buni foydalanuvchiga aytish kerak.', m: [{ f: 'ai', t: 'api', k: 'ev', l: 'message_delta', at: '11.8 s', i: 'stop_reason: end_turn, output_tokens: 386', set: { api: { chiqish: '386 token', stop: 'end_turn' } } }, { f: 'ai', t: 'api', k: 'ev', l: 'message_stop', at: '11.8 s' }, { f: 'api', t: 'ui', k: 'sse', l: 'event: done' }] },
+        { t: 'Savol', d: 'Brauzer savolni **o‘zingizning serveringizga** yuboradi. Claude’ga so‘rovni server yuboradi, chunki maxfiy kalit faqat unda. `stream: true` — “bo‘laklab yubor” degani.', m: [{ f: 'ui', t: 'api', k: 'req', l: 'savol', at: '0 s' }, { f: 'api', t: 'ai', k: 'req', l: 'stream: true', at: '0.1 s', p: [['POST /v1/messages', ''], ['x-api-key: sk-ant-…', 'Faqat serverda!'], ['"stream": true', 'Javobni bo‘laklab yuborish'], ['"max_tokens": 1024', 'Yuqori chegara'], ['"messages": [{"role": "user", …}]', '']] }] },
+        { t: 'message_start', d: 'Birinchi xabar: javob raqami va siz yuborgan matn **necha token** bo‘lgani. Matn hali yo‘q.', m: [{ f: 'ai', t: 'api', k: 'ev', l: 'message_start', at: '0.9 s', set: { api: { 'kirish': '412 token' } } }] },
+        { t: 'Matn bo‘lak-bo‘lak', d: 'Endi matn keladi: har xabarda bir necha so‘z. Server uni **to‘plab turmaydi**, darhol brauzerga uzatadi. Oldida nginx bo‘lsa, `proxy_buffering off` kerak, aks holda u to‘plab qo‘yadi.', m: [{ f: 'ai', t: 'api', k: 'ev', l: 'delta: "Vazifani"', at: '1.0 s' }, { f: 'api', t: 'ui', k: 'sse', l: '"Vazifani"', set: { ui: { javob: 'Vazifani…' } } }, { f: 'ai', t: 'api', k: 'ev', l: 'delta: " ikki qismga"' }, { f: 'api', t: 'ui', k: 'sse', l: '" ikki qismga"', set: { ui: { javob: 'Vazifani ikki qismga…' } } }] },
+        { t: 'message_delta: nega to‘xtadi', d: 'Oxirida **nega to‘xtagani** va nechta token yozilgani keladi. `end_turn` — gapini tugatdi. `max_tokens` — joy tugab, javob **uzilib qoldi**: buni odamga aytish kerak.', m: [{ f: 'ai', t: 'api', k: 'ev', l: 'message_delta', at: '11.8 s', i: 'stop_reason: end_turn, output_tokens: 386', set: { api: { chiqish: '386 token', stop: 'end_turn' } } }, { f: 'ai', t: 'api', k: 'ev', l: 'message_stop', at: '11.8 s' }, { f: 'api', t: 'ui', k: 'sse', l: 'event: done' }] },
       ],
-      end: { t: 'Kutish 12 s dan 1 s ga tushdi', d: 'Umumiy vaqt o‘zgarmadi, lekin foydalanuvchi natijani darhol ko‘radi. Backend tokenlarni va `stop_reason` ni yozib boradi — xarajat hisobotining poydevori.' },
+      end: { t: 'Kutish 12 s dan 1 s ga tushdi', d: 'Jami vaqt o‘zgarmadi, lekin odam natijani darhol ko‘radi. Server token soni va to‘xtash sababini yozib qo‘yadi: narx shundan hisoblanadi.' },
     },
     {
       id: 'abort', label: 'Sahifa yopildi',
       steps: [
-        { t: 'Oqim boshlandi', d: 'Javobning yarmi kelgan.', set: { ui: { javob: 'yarmi…' } }, m: [{ f: 'ai', t: 'api', k: 'ev', l: 'delta …' }, { f: 'api', t: 'ui', k: 'sse', l: '…' }] },
-        { t: 'Foydalanuvchi ketdi', d: 'Brauzer ulanishni yopdi. Backend buni `close` hodisasida biladi. Hech narsa qilmasa, Claude yozishda davom etadi — va siz **hech kim o‘qimaydigan** tokenlar uchun to‘laysiz.', mark: { ui: 'off' }, m: [{ f: 'ui', t: 'api', k: 'err', l: 'ulanish yopildi' }], ask: { q: 'Backend nima qilishi kerak?', o: ['Kutib, javobni bazaga yozish', '`stream.abort()` — so‘rovni bekor qilish'], a: 1, w: 'Agar javobni keyin ko‘rsatish kerak bo‘lmasa — bekor qiling. Kerak bo‘lsa (masalan, tarixda) — davom ettiring, lekin buni **ongli** qaror qiling.' } },
-        { t: 'Bekor qilindi', d: '`stream.abort()` — Claude generatsiyani to‘xtatadi. Yozilgan tokenlar uchun to‘laysiz, qolganlari uchun emas.', mark: { api: 'ok' }, m: [{ f: 'api', t: 'ai', k: 'req', l: 'abort()' }] },
+        { t: 'Oqim boshlandi', d: 'Javobning yarmi keldi.', set: { ui: { javob: 'yarmi…' } }, m: [{ f: 'ai', t: 'api', k: 'ev', l: 'delta …' }, { f: 'api', t: 'ui', k: 'sse', l: '…' }] },
+        { t: 'Foydalanuvchi ketdi', d: 'Odam sahifani yopdi. Server buni `close` hodisasidan biladi. Hech narsa qilmasa, Claude yozishda davom etadi va siz **hech kim o‘qimaydigan** matnga pul to‘laysiz.', mark: { ui: 'off' }, m: [{ f: 'ui', t: 'api', k: 'err', l: 'ulanish yopildi' }], ask: { q: 'Server nima qilishi kerak?', o: ['Kutib, javobni bazaga yozish', '`stream.abort()` — so‘rovni bekor qilish'], a: 1, w: 'Javob keyin ham kerak bo‘lsa (masalan, suhbat tarixida), oxirigacha yozdirsa bo‘ladi. Lekin buni bilib turib tanlang.' } },
+        { t: 'Bekor qilindi', d: '`stream.abort()` — “to‘xta”. Yozilgan qismiga to‘laysiz, qolganiga yo‘q.', mark: { api: 'ok' }, m: [{ f: 'api', t: 'ai', k: 'req', l: 'abort()' }] },
       ],
-      end: { t: 'Bir qator kod: `req.on(\'close\', () => stream.abort())`', d: 'Oqim — ikki tomonlama mas’uliyat: xato yarim yo‘lda ham kelishi mumkin (`overloaded_error`), shuning uchun UI “davomi yuklanmadi, qayta urinish” holatini ko‘rsatishi kerak.' },
+      end: { t: 'Bir qator kod: `req.on(\'close\', () => stream.abort())`', d: 'Xato yarim yo‘lda ham kelishi mumkin. Shunda sahifada “oxirigacha yuklanmadi, qayta urinish” degan tugma chiqsin.' },
     },
   ],
 }

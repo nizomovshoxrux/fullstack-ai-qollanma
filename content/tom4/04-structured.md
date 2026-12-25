@@ -8,31 +8,33 @@ zonename: Poydevor
 roadmap: 17-hafta
 time: 6–8 soat
 versions: output_config.format · zod 4 · @anthropic-ai/sdk 1.25
-lead: Model javobi ko‘pincha odamga emas, **kodga** kerak: toifa navbatni tanlaydi, sana kalendarga yoziladi, ijrochi bazadagi foydalanuvchiga bog‘lanadi. Erkin matndan “JSON’ni topib olish” — eng mo‘rt joy: bir kun model javobni ```` ```json ```` ichida beradi, ertasiga oldidan “Mana natija:” deb yozadi. **Structured output** bu muammoni API darajasida yechadi: siz JSON sxema berasiz, model faqat shu sxemaga mos JSON yoza oladi. Bob sxemani qanday loyihalashni, SDK’ning Zod yordamchilarini, kafolat chegaralarini (rad etish, uzilish, cheklovlar), validatsiya va qayta urinishni beradi — TaskFlow’da matndan vazifa yaratish misolida.
+lead: Modelning javobi ko‘pincha odamga emas, **kodga** kerak: turi qaysi navbatga tushishini belgilaydi, sanasi kalendarga yoziladi. Lekin erkin matndan kerakli joyni topish ishonchsiz: bugun “Mana natija:” deb boshlaydi, ertaga boshqacha. **Structured output** — modeldan javobni siz belgilagan **aniq shakldagi JSON** qilib olish. Bobda shu shakl qanday yoziladi, qachon baribir buziladi va natija qanday tekshiriladi — TaskFlow’da matndan vazifa yaratish misolida.
 ---
 
 ## Muammo va uch yechim
 
-**Vazifasi.** Model chiqishini kod ishonch bilan o‘qishi kerak: har doim yaroqli JSON, faqat kutilgan maydonlar, to‘g‘ri turlar.
+**Bu nima.** Siz “javobda `title`, `priority` va `due_date` bo‘lsin, `priority` faqat uch qiymatdan biri” deb **sxema** (shakl) berasiz. Model shundan chetga chiqa olmaydi.
 
-| Usul | Qanday | Ishonchlilik |
+Uchta yo‘l bor:
+
+| Usul | Qanday | Ishonchlimi |
 |---|---|---|
-| Promptda so‘rash | “Faqat JSON qaytar, mana namuna …” | Ko‘pincha ishlaydi, lekin kafolat yo‘q: izoh, markdown, yetishmagan maydon |
-| Asbob orqali (eski usul) | JSON’ni asbob kirishi sifatida “chaqirtirish”, `tool_choice` bilan majburlash | Yaxshi, lekin Opus 5.6, Sonnet 5.6 va Fable 5.2 da majburiy `tool_choice` yo‘q |
-| **Structured output** | `output_config.format` — JSON sxema; dekodlash grammatika bilan cheklanadi | **Sxemaga moslik kafolatlangan** (istisnolar pastda) |
+| Ko‘rsatmada iltimos qilish | “Faqat JSON qaytar” | Ko‘pincha ishlaydi, lekin ba’zan izoh qo‘shadi yoki maydonni unutadi |
+| Funksiya orqali (eski usul) | JSON’ni funksiya qiymati sifatida so‘rash | Yaxshi, lekin Opus 5.6, Sonnet 5.6 va Fable 5.2 da majburlab bo‘lmaydi |
+| **Structured output** | Sxemani API’ga berish (`output_config.format`) | **Shakli kafolatlangan** (istisnolari pastda) |
 
-**Qanday ishlaydi.** API sxemangizni **grammatikaga** kompilyatsiya qiladi; model har tokenni tanlaganda grammatikaga zid tokenlar taqiqlanadi — model `"priority": "urgent"` deb yoza olmaydi, agar enum’da faqat `low | normal | high` bo‘lsa. Grammatika faqat **javob matniga** qo‘llanadi: thinking va asbob chaqiruvlari erkin.
+**Qanday ishlaydi.** Model har bo‘lakni tanlayotganda API sxemaga zid variantlarni **o‘chirib qo‘yadi**. Ro‘yxatda faqat `low | normal | high` bo‘lsa, u `"urgent"` deb yoza olmaydi. Bu faqat javob matniga tegishli, o‘ylashi erkin qoladi.
 
 ::: sim sxema-yoli | Tayyor obyekt, uzilgan JSON va “shakli to‘g‘ri, o‘zi noto‘g‘ri” javob.
 :::
 
-::: sim sxema-token | Tokenma-token yuring. Eng ehtimolli so‘z taqiqlansa, model nima yozadi? Keyin sxemasiz 100 marta sinang.
+::: sim sxema-token | Qadamma-qadam yuring: eng ehtimolli so‘z taqiqlangan bo‘lsa, model nima yozadi? Keyin sxemasiz 100 marta sinang.
 :::
 
 ## JSON sxema bilan so‘rov
 
 ::: api output_config: { format: { type: 'json_schema', schema } } ¦ Messages API
-Javob matnini berilgan JSON sxemaga moslashtiradi. Natija — oddiy `text` bloki, ichida JSON satr. Sxemadagi **har obyektda** `additionalProperties: false` bo‘lishi shart.
+Javobni siz bergan shaklga majburlaydi. Natija — ichida JSON turgan oddiy matn bo‘lagi. Har obyektda `additionalProperties: false` (“boshqa maydon qo‘shma”) yozilishi shart.
 
 ```ts
 const schema = {
@@ -56,19 +58,28 @@ const json = msg.content.find(b => b.type === 'text')?.text
 const task = JSON.parse(json)     // { title: 'Hisobotni yuborish', priority: 'high', due_date: '2026-12-04' }
 ```
 
-**Qachon:** javobni kod o‘qiydi — ajratib olish (extraction), tasniflash, marshrutlash, UI uchun ma’lumot. **Qachon emas:** foydalanuvchiga ko‘rsatiladigan erkin matn; manbaga havolali javob (citations bilan birga ishlamaydi — `400`).
-
-**Tipik xato:** `additionalProperties: false` ni ichki obyektlarda unutish — `400`. Yoki `JSON.parse` dan oldin `stop_reason` ni tekshirmaslik (pastda).
+::: izoh
+`title: { type: 'string', description: … }` :: Matn. `description` — model uchun izoh: bu maydonga nima yozilsin.
+`enum: ['low', 'normal', 'high']` :: Faqat shu uchtadan biri.
+`type: ['string', 'null']` :: Sana yoki “yo‘q”. Muddat aytilmagan bo‘lsa, model to‘qimasin.
+`required: ['title', 'priority', 'due_date']` :: Shu maydonlar albatta bo‘ladi.
+`additionalProperties: false` :: Boshqa maydon qo‘shilmaydi.
+`JSON.parse(json)` :: Matnni haqiqiy obyektga aylantiradi.
 :::
 
-Grammatika birinchi marta kompilyatsiya qilinganda so‘rov **sekinroq** bo‘ladi; kompilyatsiya qilingan grammatika oxirgi foydalanishdan keyin **24 soat** keshlanadi. Sxema tuzilmasi yoki asboblar to‘plami o‘zgarsa — kesh yangilanadi; faqat `description` yoki `name` o‘zgarishi keshni buzmaydi. Format ko‘rsatmasi modelga qo‘shimcha system matn sifatida ham beriladi — bu bir necha o‘nlab kirish tokeni.
+**Qachon:** javobni kod o‘qisa — ma’lumot ajratib olish, turlarga bo‘lish. **Kerak emas:** odam o‘qiydigan matnda. Manbaga havola (citations) bilan birga ishlamaydi — `400`.
+
+**Tipik xato:** ichki obyektda `additionalProperties: false` ni unutish (`400`) yoki `JSON.parse` dan oldin `stop_reason` ni tekshirmaslik.
+:::
+
+Birinchi so‘rov biroz **sekinroq** bo‘ladi: API sxemani tayyorlaydi, keyin uni **24 soat** eslab turadi.
 
 ## Zod va SDK yordamchilari
 
-Sxemani qo‘lda yozish o‘rniga TypeScript’da **Zod** (2-tom 6-bob) ishlatiladi: bir sxema — ham API uchun JSON Schema, ham TypeScript turi, ham javobni tekshiruvchi.
+Sxemani qo‘lda yozish o‘rniga **Zod** (2-tom 6-bob) ishlatiladi. Bitta yozuv uch ishni qiladi: API’ga shaklni beradi, TypeScript turini beradi va kelgan javobni tekshiradi.
 
 ::: api zodOutputFormat(schema) · client.messages.parse(params) → parsed_output ¦ @anthropic-ai/sdk/helpers/zod
-`zodOutputFormat` Zod sxemani API qo‘llaydigan JSON Schema’ga aylantiradi (**transformatsiya** bilan, pastda) va `parse` funksiyasini qo‘shadi. `messages.parse()` — `create()` + javobni JSON.parse va **asl Zod sxema** bilan tekshirish; natija `msg.parsed_output` da, tipi `z.infer<typeof Schema>`.
+`zodOutputFormat` Zod sxemani API tushunadigan ko‘rinishga o‘giradi. `messages.parse()` so‘rov yuboradi, javobni tekshiradi va tayyor obyektni `msg.parsed_output` da beradi.
 
 ```ts
 import { z } from 'zod'
@@ -90,54 +101,62 @@ const msg = await client.messages.parse({
 const draft = msg.parsed_output        // TaskDraft | null — tipli
 ```
 
-**Qachon:** TypeScript loyihada deyarli har doim — tur, sxema va validatsiya bitta manbadan. **Qachon emas:** sxema runtime’da dinamik yig‘iladi (foydalanuvchi o‘z maydonlarini belgilaydi) — oddiy JSON Schema obyekti bilan.
+::: izoh
+`z.string().min(3).max(120)` :: 3 tadan 120 tagacha belgi.
+`z.iso.date().nullable()` :: Sana yoki `null`.
+`.describe('YYYY-MM-DD; matnda muddat bo‘lmasa null')` :: Modelga izoh: topilmasa, to‘qima.
+`output_config: { format: zodOutputFormat(TaskDraft) }` :: “Javob shu shaklda bo‘lsin.”
+`msg.parsed_output` :: Tekshirilgan tayyor obyekt.
+:::
 
-**Tipik xato:** `parse()` faqat `stop_reason` muvaffaqiyatli bo‘lganda ishonchli — rad etish yoki uzilishda u xato tashlaydi (`AnthropicError: Failed to parse structured output…`); bu xatoni ushlang.
+**Qachon:** TypeScript loyihada deyarli doim. Maydonlarni foydalanuvchining o‘zi belgilasa, oddiy JSON sxema yoziladi.
+
+**Tipik xato:** xatoni ushlamaslik. Javob uzilsa yoki rad etilsa, `parse()` xato tashlaydi.
 :::
 
 ### Transformatsiya: API nimani tekshirmaydi
 
-Grammatika JSON Schema’ning **hamma** imkoniyatini qo‘llamaydi. SDK yordamchisi sxemani soddalashtiradi:
+API sxemaning hamma shartini ham bajarta olmaydi. Kutubxona uni moslashtiradi:
 
-1. Qo‘llanmaydigan cheklovlar (`minimum`, `maximum`, `minLength`, `maxLength`, `maxItems`, `pattern`…) **olib tashlanadi** va maydonning `description` iga matn sifatida qo‘shiladi (`{minLength: 3}`) — model ularni “ko‘radi”, lekin grammatika majburlamaydi.
+1. “Kamida 3 belgi”, “ko‘pi bilan 100” kabi shartlar **olib tashlanadi** va maydon izohiga yoziladi. Model ularni o‘qiydi, lekin **majbur emas**.
 2. Har obyektga `additionalProperties: false` qo‘shiladi.
-3. `format` faqat qo‘llanadiganlari qoladi: `date-time`, `time`, `date`, `duration`, `email`, `hostname`, `uri`, `ipv4`, `ipv6`, `uuid`.
-4. `minItems` — faqat 0 yoki 1.
-5. Javob **asl** sxema bilan (hamma cheklovlar) tekshiriladi — `parse()` ichida.
+3. Matn turlaridan faqat ba’zilari ishlaydi: `date`, `date-time`, `email`, `uri`, `uuid` va shu kabilar.
+4. Ro‘yxatda “kamida” sharti faqat 0 yoki 1 bo‘ladi.
+5. Javob kelgach, Zod **hamma** shartni qaytadan tekshiradi.
 
-Demak: model `title: "Ok"` (2 belgi) qaytarishi **mumkin** — grammatika buni taqiqlamaydi, Zod esa rad etadi. Bunday holat uchun validatsiya xatosini qaytarib, qayta so‘rash (pastda) yoki maydonni yumshatish kerak.
+Demak, model `title: "Ok"` deb qaytarishi **mumkin**: API o‘tkazadi, Zod esa rad etadi. Shunda xatoni aytib, bir marta qayta so‘raysiz (pastda).
 
 ## Sxemani loyihalash
 
 | Qoida | Nega |
 |---|---|
-| **Hamma kalitlarni sanab chiqing** | `additionalProperties: false` — model faqat ro‘yxatdagini yoza oladi; `z.record()` (ixtiyoriy kalitli lug‘at) bo‘sh `{}` bo‘lib qoladi — o‘rniga `[{ key, value }]` massivi |
-| **“Bilmayman” uchun joy qoldiring** | `nullable()` yoki `enum` da `'unknown'` — aks holda model **to‘qib** qiymat beradi (muddat yo‘q matnga ham sana) |
-| **Enum — kategoriya uchun** | Erkin satr o‘rniga; lekin katta-kichik harf **kafolatlanmaydi** — solishtirishda `toLowerCase()`, faqat harf bilan farq qiladigan qiymatlardan qoching |
-| **`description` — ko‘rsatma** | Har maydon nima ekanini, formatini va chegaraviy holatni ayting |
-| **Majburiy maydonlar oldin keladi** | Javobda avval `required`, keyin ixtiyoriylar; tartib muhim bo‘lsa — hammasini `required` qiling (`nullable` bilan) |
-| **Kichik va tekis** | Chuqur ichma-ich obyektlar va ko‘p ixtiyoriy maydon grammatikani murakkablashtiradi; limitlar: 20 ta strict asbob (5.6 modellarida 256), jami **24 ta ixtiyoriy** parametr, 16 ta union (`anyOf`/tur massivi) |
-| **ID’larni o‘zingiz bering** | Model foydalanuvchi ID’sini bilmaydi; u ismni qaytarsin, kod ismni bazadagi ID’ga moslashtirsin |
+| **Hamma maydonni sanab chiqing** | Model faqat ro‘yxatdagini yoza oladi. Nomi oldindan noma’lum kalitlar (`z.record()`) bo‘sh `{}` bo‘lib qoladi, o‘rniga `[{ key, value }]` ro‘yxati |
+| **“Bilmayman” ga joy qoldiring** | `nullable()` yoki `'unknown'`. Aks holda model **to‘qib** yozadi: muddat yo‘q joyga ham sana qo‘yadi |
+| **Tur uchun — ro‘yxat (enum)** | Erkin matn emas. Katta-kichik harfi har xil kelishi mumkin, solishtirishdan oldin `toLowerCase()` |
+| **Har maydonga izoh** | Bu modelga ko‘rsatma: nima yozilsin, qiyin holatda nima qilinsin |
+| **Majburiylari oldin yoziladi** | Tartibi muhim bo‘lsa, hammasini majburiy qiling (`nullable` bilan) |
+| **Kichik va oddiy** | Ichma-ich va ixtiyoriy maydonlar ko‘paysa, API qabul qilmaydi: 24 tagacha ixtiyoriy maydon, 16 tagacha “yoki” |
+| **Raqamlarni (`id`) o‘zingiz qo‘ying** | Model odamning ismini qaytarsin, uning raqamini kod bazadan topadi |
 
 ::: warn Diqqat
-**“Fikrlash” maydoni — ehtiyotkorlik bilan.** Sxemaga `reasoning: "qadam-baqadam fikring"` qo‘shish eski usul edi. Joriy modellarda ichki fikrlashni matnga chiqarishni so‘rash `reasoning_extraction` toifasida rad etilishi mumkin. Thinking modelning o‘zida bor; tushuntirish kerak bo‘lsa — qisqa `explanation` (“1–2 gapda nega bu toifa”) so‘rang.
+**“Fikringni yoz” degan maydon qo‘shmang.** Hozirgi modellar o‘zi o‘ylaydi, bunday so‘rovni esa rad etishi mumkin. Sababi kerak bo‘lsa, qisqa `explanation` so‘rang: “1–2 gapda, nega shu tur”.
 :::
 
 ::: warn Diqqat
-**Modelning “ishonch darajasi” — ishonchsiz.** `confidence: 0.93` maydoni chiroyli ko‘rinadi, lekin model o‘z aniqligini yaxshi baholamaydi. Qaror chegarasi kerak bo‘lsa (masalan, “ishonch past — operatorga”), uni eval bilan kalibrlang (10-bob) yoki oddiyroq signal ishlating: `'unknown'` toifasi, maydonlar to‘liqligi.
+**“Qanchalik ishonchingiz komil?” deb so‘ramang.** `confidence: 0.93` chiroyli ko‘rinadi, lekin model o‘z aniqligini yaxshi baholay olmaydi. O‘rniga `'unknown'` turini bering yoki testlar bilan tekshiring (10-bob).
 :::
 
 ## Kafolat istisnolari
 
-Structured output **ko‘p hollarda** sxemaga moslikni kafolatlaydi. Istisnolar:
+Shakl **ko‘p hollarda** kafolatlangan. Lekin bular bo‘lishi mumkin:
 
-| Holat | Nima bo‘ladi | Nima qilish kerak |
+| Nima bo‘ldi | Natija | Nima qilasiz |
 |---|---|---|
-| `stop_reason: 'refusal'` | Rad etish matni sxemadan ustun — JSON bo‘lmasligi mumkin; tokenlar baribir to‘lanadi | `stop_details.category` ni loglang, foydalanuvchiga xabar |
-| `stop_reason: 'max_tokens'` | JSON uzilgan (`{"title": "Hiso`) | Parse qilmang; `max_tokens` ni oshirib qayta (thinking ham limitga kiradi!) |
-| `stop_reason: 'schema_enforcement_failed'` (5.6 modellari) | Natijani sxemaga moslab bo‘lmadi | Parse qilmang; bir marta qayta so‘rang, takrorlansa sxemani soddalashtiring |
-| Cheklovlar (`min`, `max`, `pattern`) | Grammatika tekshirmaydi | Zod bilan tekshirish, kerak bo‘lsa qayta so‘rash |
-| Mazmun | Sintaksis to‘g‘ri, qiymat noto‘g‘ri (o‘tgan sana, boshqa ijrochi) | Biznes-validatsiya kodda; foydalanuvchi tasdig‘i |
+| `refusal` — rad etdi | JSON bo‘lmasligi mumkin, pul baribir ketadi | Sababini yozib, odamga xabar bering |
+| `max_tokens` — joy yetmadi | JSON uzilgan: `{"title": "Hiso` | O‘qimang, chegarani oshirib qayta so‘rang |
+| `schema_enforcement_failed` (5.6 modellari) | Shaklga keltirib bo‘lmadi | Bir marta qayta so‘rang, takrorlansa — sxemani soddalashtiring |
+| “Kamida”, “ko‘pi bilan” shartlari | API tekshirmaydi | Zod tekshiradi |
+| Ma’nosi noto‘g‘ri | Shakli joyida, lekin sana o‘tgan yoki odam boshqa | Kodda tekshiring, odamdan tasdiq so‘rang |
 
 ```ts
 function readJson(msg: Anthropic.Message) {
@@ -148,10 +167,16 @@ function readJson(msg: Anthropic.Message) {
   catch { return { ok: false, reason: 'invalid' } as const }
 }
 ```
+::: izoh
+`if (msg.stop_reason === 'refusal')` :: Rad etilgan — JSON’ga qaramaymiz ham.
+`if (msg.stop_reason === 'max_tokens')` :: Uzilgan — o‘qimaymiz.
+`try { return { ok: true, data: JSON.parse(text) }…` :: Hammasi joyida bo‘lsa, obyektga aylantiramiz.
+`catch { return { ok: false, reason: 'invalid' }…` :: O‘qib bo‘lmasa, sababini aytamiz.
+:::
 
 ## Validatsiya xatosida qayta so‘rash
 
-Zod rad etgan javobni **xato matni bilan** modelga qaytarish — ko‘pincha bir urinishda tuzaladi:
+Zod rad etgan bo‘lsa, **xatoning matnini** modelga qaytaring. Ko‘pincha birinchi urinishdayoq tuzatadi:
 
 ```ts
 async function extractWithRetry(text: string) {
@@ -170,12 +195,18 @@ async function extractWithRetry(text: string) {
   }
 }
 ```
+::: izoh
+`for (let attempt = 1; attempt <= 2; attempt++)` :: Ko‘pi bilan ikki marta.
+`return format.parse(raw)` :: Zod’dan o‘tdi — tayyor.
+`if (attempt === 2) throw e` :: Ikkinchisida ham bo‘lmadi — to‘xtaymiz.
+`Javob talablarga mos emas` :: Modelga nima xato ekanini aytib, qayta so‘raymiz.
+:::
 
-Qayta urinishni **bir marta** bilan cheklang: ikkinchi marta ham xato bo‘lsa, muammo promptda yoki sxemada — tsikl uni tuzatmaydi, faqat pul sarflaydi.
+**Bir marta** qayta so‘rash yetadi. Yana xato bo‘lsa, muammo ko‘rsatma yoki sxemada.
 
 ## Strict tool use
 
-Structured output **javob** formatini belgilaydi. Asboblar (5-bob) uchun shunga o‘xshash kafolat — `strict: true`: asbob nomi va `input` sxemaga mos keladi. Ikkalasini bitta so‘rovda birga ishlatish mumkin: model asboblarni strict kirish bilan chaqiradi, yakuniy javobni esa JSON formatda beradi.
+Bu bobdagi usul **javob** shaklini belgilaydi. Model funksiya chaqirganda ham xuddi shunday kafolat bor: `strict: true` qo‘yilsa, unga beriladigan qiymatlar sxemaga mos keladi (5-bob). Ikkalasini birga ishlatsa bo‘ladi.
 
 ```ts
 tools: [{
@@ -188,16 +219,16 @@ tools: [{
 
 ## Oqimda structured output
 
-Structured output oqim bilan ham ishlaydi: JSON matni bo‘lak-bo‘lak keladi. UI’da qisman natijani ko‘rsatish (masalan, sarlavha darhol, qolgani keyin) uchun **qisman JSON parser** kerak — SDK asbob kirishlari uchun buni o‘zi qiladi (`inputJson` hodisasi, jsonSnapshot). Ko‘p hollarda esa oqim shart emas: structured javob odatda qisqa.
+Oqim bilan ham ishlaydi: JSON bo‘lak-bo‘lak keladi. Tugamagan JSON’ni o‘qish uchun maxsus o‘quvchi kerak bo‘ladi. Ko‘pincha bunga hojat yo‘q, bunday javoblar qisqa.
 
 ## TaskFlow: matndan vazifa
 
-Foydalanuvchi tez kiritish maydoniga yozadi: *“Ertaga soat 10 gacha Malika oylik hisobotni yuborsin, shoshilinch”*. Oqim:
+Odam yozadi: *“Ertaga soat 10 gacha Malika oylik hisobotni yuborsin, shoshilinch”*. Keyin:
 
-1. **Kontekst**: bugungi sana va foydalanuvchining vaqt mintaqasi (`<today>2026-12-03, payshanba, Asia/Tashkent</today>`) — “ertaga”, “juma kuni” kabi nisbiy sanalar uchun; loyiha a’zolari ismlari ro‘yxati.
-2. **So‘rov**: Haiku 5.5, `TaskDraft` sxemasi, `effort: 'low'`.
-3. **Kod tekshiruvi**: `due_date` o‘tgan sana emasmi; `assignee` ismi loyiha a’zolaridan biriga mosmi (aniq yoki noaniq moslik) — mos kelmasa `null` va ogohlantirish.
-4. **Tasdiq**: natija vazifa **qoralamasi** sifatida forma ko‘rinishida ko‘rsatiladi; foydalanuvchi tuzatib, “Yaratish” ni bosadi. Model hech narsani o‘zi yaratmaydi.
+1. **Kerakli ma’lumot qo‘shiladi:** bugungi sana va vaqt mintaqasi (aks holda model “ertaga” qaysi kun ekanini bilmaydi), loyihadagi odamlar ismi.
+2. **So‘rov:** arzon Haiku 5.5, `TaskDraft` sxemasi, `effort: 'low'`.
+3. **Kod tekshiradi:** sana o‘tib ketmaganmi, bunday odam loyihada bormi. Topilmasa — `null` va ogohlantirish.
+4. **Odam tasdiqlaydi:** natija tayyor forma bo‘lib chiqadi, odam tuzatib, “Yaratish” ni bosadi. Model hech narsani o‘zi yaratmaydi.
 
 ```ts
 @Post('tasks/draft-from-text')
@@ -211,49 +242,55 @@ async draft(@CurrentUser() user: User, @Body() dto: DraftFromTextDto) {
   }
 }
 ```
+::: izoh
+`await this.projects.members(dto.projectId, user)` :: Loyiha a’zolari. Odamning shu loyihaga ruxsati ham shu yerda tekshiriladi.
+`{ today: todayIn(user.tz), members: … }` :: Modelga bugungi sana va ismlar beriladi.
+`matchMember(draft.assignee, members)?.id ?? null` :: Model aytgan ismga mos odam topiladi, bo‘lmasa bo‘sh.
+`warnings: validateDraft(draft)` :: “Sana o‘tib ketgan” kabi ogohlantirishlar.
+:::
 
 ::: rare
-- **`transform_schema` / `transformJSONSchema`** — SDK transformatsiyasini qo‘lda chaqirib, API nimani ko‘rishini tekshirish.
-- **Structured output + citations** — `400`; manbali tuzilmaviy ma’lumot uchun alohida naqsh (hujjatdagi “Get structured data with citations”).
-- **Message Batches + structured output** — minglab hujjatdan ma’lumot ajratish 50% arzon.
-- **`output_format` (eski beta)** — `output_config.format` ga ko‘chgan; eski kod `structured-outputs-2025-11-13` sarlavhasisiz `400` oladi.
-- **Pydantic** (Python SDK) — `messages.parse(output_format=Model)`.
+- **`transformJSONSchema`** — kutubxona sxemani qanday o‘zgartirganini ko‘rish.
+- **Manbaga havola bilan birga** ishlamaydi (`400`), buning alohida usuli hujjatda bor.
+- **Batches API bilan** — minglab hujjatdan ma’lumot ajratish yarim narxda.
+- **`output_format`** — eski nomi, endi `output_config.format`.
+- **Pydantic** — Python’da shu ishni qiladi.
 :::
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Usul | Qachon |
 |---|---|
-| **Strict tool** | Natija amalga aylanadi (asbob chaqiruvi), yoki bir javobda bir nechta tuzilma |
-| **Promptda JSON so‘rash + Zod** | Structured output qo‘llanmaydigan model/platforma; validatsiya va qayta urinish majburiy |
-| **XML teglar** (`<category>…</category>`) | Oddiy, bir-ikki maydon; erkin matn bilan aralash javob |
-| **Oddiy kod** (regex, parser) | Kirish o‘zi tuzilmaviy (CSV, standart format) — LLM kerak emas |
+| **Funksiya chaqirish, `strict`** | Natija biror amalga aylansa |
+| **Ko‘rsatmada JSON so‘rash + Zod** | Model bu imkoniyatni qo‘llamasa; tekshirish shart |
+| **Teglar** (`<category>…</category>`) | Bir-ikki maydon, matn bilan aralash javob |
+| **Oddiy kod** | Ma’lumot allaqachon tartibli bo‘lsa (CSV) — model kerak emas |
 
 ## Tipik xatolar
 
-1. **Erkin matndan regex bilan JSON qidirish** — structured output o‘rniga.
-2. **`stop_reason` tekshirilmagan** — uzilgan JSON parse xatosi yoki rad etish “natija” bo‘lib ketadi.
+1. **Erkin matndan JSON’ni qidirib topish.**
+2. **`stop_reason` ni tekshirmaslik.**
 3. **Ichki obyektda `additionalProperties: false` yo‘q** — `400`.
-4. **`z.record()` / erkin lug‘at** — bo‘sh `{}` qaytadi.
-5. **“Bilmayman” uchun joy yo‘q** — model sana va ismlarni to‘qiydi.
-6. **API cheklovlarni tekshiradi deb o‘ylash** — `minLength`, `max` faqat izohda.
-7. **Enum’ni katta-kichik harf bilan solishtirish.**
-8. **`reasoning` maydoni** — ortiqcha tokenlar yoki `reasoning_extraction` rad etishi.
-9. **Model qaytargan ID’ga ishonish** — ID’ni kod beradi va tekshiradi.
-10. **Cheksiz “validatsiya → qayta so‘rash” tsikli** — bir marta yetarli.
+4. **Kalitlari noma’lum lug‘at (`z.record()`)** — bo‘sh qaytadi.
+5. **“Bilmayman” ga joy yo‘q** — model to‘qiydi.
+6. **API hamma shartni tekshiradi deb o‘ylash.**
+7. **Katta-kichik harfga qarab solishtirish.**
+8. **“Fikringni yoz” maydoni.**
+9. **Model bergan `id` ga ishonish.**
+10. **Cheksiz qayta so‘rash.**
 
 ## Xavfsizlik
 
-- **Sxemaga mos — xavfsiz degani emas.** `title` maydonida `<img onerror=…>` bo‘lishi mumkin — UI’da escape (Vue `{{ }}` buni qiladi, `v-html` qilmaydi).
-- **Model chiqargan qiymatlar bilan ruxsatni tekshiring**: `project_id` foydalanuvchiga tegishlimi, `assignee` loyiha a’zosimi — kodda.
-- **Avtomatik amal qilmang**: matndan olingan qoralama — foydalanuvchi tasdig‘i bilan saqlanadi (ayniqsa to‘lov, o‘chirish, xat yuborish).
-- **Sxemaga shaxsiy ma’lumot qo‘ymang** (namuna qiymatlar, `description` larda): sxema ham promptning bir qismi.
+- **Shakli to‘g‘ri — xavfsiz degani emas.** `title` ichida zararli HTML bo‘lishi mumkin. Vue’da `{{ }}` xavfsiz, `v-html` emas.
+- **Ruxsatni kodda tekshiring:** loyiha shu odamnikimi, kim tayinlangan odam jamoada bormi.
+- **O‘zi bajarib yubormasin:** odam tasdiqlagandan keyin saqlang.
+- **Sxema izohlariga haqiqiy odamlar ma’lumotini yozmang.**
 
 ::: new Structured outputs 2025–2026
-- **GA va yangi joy**: beta `output_format` → `output_config.format`, beta sarlavhasiz; Claude 5 oilasining hamma modellarida.
-- **Strict tool use** — asbob nomi va kirishi uchun kafolat; Opus 5.6, Sonnet 5.6, Fable 5.2 da majburiy `tool_choice` o‘rniga tavsiya etilgan yo‘l.
-- **SDK yordamchilari**: `zodOutputFormat` + `messages.parse()` (TypeScript), Pydantic bilan `parse()` (Python), sxema transformatsiyasi.
-- **Grammatika keshi** 24 soat; limitlar: 20 strict asbob, 24 ixtiyoriy parametr, 16 union.
+- **Yangi joyi:** `output_config.format`, hamma Claude 5 modelida.
+- **`strict: true`** — funksiya chaqirishda ham shakl kafolati.
+- **Tayyor yordamchilar:** `zodOutputFormat` + `messages.parse()`.
+- **Chegaralar:** 20 ta `strict` funksiya (5.6 modellarida 256), 24 ixtiyoriy maydon, 16 ta “yoki”.
 :::
 
 ## Mashqlar

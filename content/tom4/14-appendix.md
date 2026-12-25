@@ -8,43 +8,43 @@ zonename: Ma’lumotnoma
 roadmap: doimiy · capstone 23–25-haftalar
 time: 3–4 soat (+ capstone 2–3 hafta)
 versions: Claude API 2026-10-21 · TS SDK 1.x · MCP 2026-07-28 · Voyage 4 · pgvector 0.8
-lead: Tomning oxirgi bobi — ishda qo‘l ostida turadigan ma’lumotnoma. O‘zbekcha–inglizcha lug‘at (hujjat va kod inglizcha, jamoa o‘zbekcha gaplashadi), Messages API, xatolar va narxlar shpargalkalari, har bosqich uchun cheklistlar va butun tomni bitta loyihaga jamlaydigan capstone — TaskFlow AI. Har jadval tegishli bobga havola qiladi: tafsilot o‘sha yerda.
+lead: Bu bobga ish paytida qaytasiz. Ichida AI so‘zlari lug‘ati, Claude API bo‘yicha qisqa jadvallar (sozlamalar, xatolar, narxlar), har bosqich uchun tekshiruv ro‘yxati va butun tomni jamlaydigan yakuniy loyiha — TaskFlow AI. Har qatorda mavzu qaysi bobda batafsil ekani yozilgan.
 ---
 
 ## A. Lug‘at
 
 | O‘zbekcha | English | Qisqacha | Bob |
 |---|---|---|---|
-| Token | token | Model ko‘radigan matn bo‘lagi; narx va limitlar birligi | 1 |
-| Kontekst oynasi | context window | Bir so‘rovdagi jami tokenlar chegarasi (joriy modellarda 1M) | 1 |
-| Mehnat darajasi | effort | Model qancha o‘ylashi va yozishi: `low` … `max` | 1 |
-| Moslashuvchan fikrlash | adaptive thinking | Model kerak bo‘lganda o‘zi fikrlaydi | 1 |
-| Tizim prompti | system prompt | Rol, qoidalar, kontekst — `system` maydoni | 3 |
-| Oldindan to‘ldirish | prefill | Javobni boshlab berish; joriy modellarda yo‘q | 3 |
-| Tuzilmali chiqish | structured output | JSON sxemaga kafolatli mos javob | 4 |
-| Asbob, asbob chaqirish | tool, tool use | Model so‘raydigan funksiya; kod bajaradi | 5 |
-| Qat’iy asbob | strict tool | Kirishi sxemaga kafolatli mos asbob | 5 |
-| Embedding, vektor | embedding, vector | Matn ma’nosining sonli ifodasi | 6 |
-| Kosinus o‘xshashlik | cosine similarity | Ikki vektor yo‘nalishining yaqinligi | 6 |
-| Bo‘lak | chunk | Indekslanadigan hujjat qismi | 7 |
+| Token | token | Model o‘qiydigan matn bo‘lagi. Narx shunga qarab hisoblanadi | 1 |
+| Kontekst oynasi | context window | Model bir so‘rovda ko‘ra oladigan hamma matn (hozir 1 million token) | 1 |
+| Mehnat darajasi | effort | Model qancha o‘ylab, qancha yozishi: `low` … `max` | 1 |
+| Moslashuvchan fikrlash | adaptive thinking | Model kerak bo‘lganda o‘zi o‘ylab oladi | 1 |
+| Tizim prompti | system prompt | Butun suhbatga tegishli ko‘rsatma: kim bo‘lib, qanday javob bersin | 3 |
+| Oldindan to‘ldirish | prefill | Javobni boshlab berish. Yangi modellarda ishlamaydi | 3 |
+| Tuzilmali chiqish | structured output | Javobni siz belgilagan aniq shakldagi JSON qilib olish | 4 |
+| Asbob, asbob chaqirish | tool, tool use | Model so‘raydigan funksiya; uni sizning kodingiz bajaradi | 5 |
+| Qat’iy asbob | strict tool | Qiymatlari shaklga mos kelishi kafolatlangan funksiya | 5 |
+| Embedding, vektor | embedding, vector | Matnning ma’nosini bildiradigan sonlar ro‘yxati | 6 |
+| Kosinus o‘xshashlik | cosine similarity | Ikki matn ma’nosi qanchalik yaqinligi: 1 — bir xil, 0 — aloqasi yo‘q | 6 |
+| Bo‘lak | chunk | Hujjatning qidirish uchun kesilgan kichik qismi | 7 |
 | Qayta saralash | reranking | Topilganlarni aniqroq model bilan qayta tartiblash | 6, 7 |
-| Gibrid qidiruv | hybrid search | Vektor + to‘liq matnli qidiruv, RRF bilan | 7 |
-| Asoslanganlik | grounding | Javob manbalarga tayanishi; iqtiboslar | 7 |
-| Gallyutsinatsiya | hallucination | Ishonchli ko‘ringan, lekin noto‘g‘ri gap | 1, 7 |
-| Agent, sikl | agent, loop | Model asboblarni o‘zi tanlab, maqsadgacha takrorlaydi | 8 |
-| Orkestrator, subagent | orchestrator, subagent | Ishni bo‘lib beruvchi va ijrochi agentlar | 8 |
-| Ixchamlash | compaction | Uzun tarixni xulosaga almashtirish | 8 |
-| MCP server / klient | MCP server / client | Asbob, resurs va promptlarni standart protokol bilan berish | 9 |
-| Eval, baholash to‘plami | eval, eval set | Belgilangan misollar va o‘lchov | 10 |
-| LLM-hakam | LLM-as-judge | Javobni boshqa model chaqiruvi baholaydi | 10 |
-| Prompt in’ektsiyasi | prompt injection | Ma’lumot ichidagi “ko‘rsatma” modelni boshqarishga urinadi | 11 |
-| Ortiqcha vakolat | excessive agency | Agentga keragidan ko‘p ruxsat | 11 |
-| Ishonchsiz kontent | untrusted content | Foydalanuvchi, hujjat, veb, asbob natijasi | 11 |
-| Birinchi token vaqti | TTFT | Oqimda birinchi bo‘lak kelguncha vaqt | 12 |
-| Prompt kesh | prompt caching | Takrorlanuvchi prefiksni arzon o‘qish | 12 |
-| Kaskad | cascade | Avval arzon model, kerak bo‘lsa kuchlisi | 12 |
-| Avtomat o‘chirgich | circuit breaker | Ketma-ket xatolarda chaqiruvlarni to‘xtatish | 12 |
-| Ishdan chiqarish | deprecation, retirement | Model e’lon qilinadi, keyin o‘chiriladi | 13 |
+| Gibrid qidiruv | hybrid search | Ma’no bo‘yicha va so‘z bo‘yicha qidiruv birga | 7 |
+| Asoslanganlik | grounding | Javob berilgan hujjatlarga tayanishi | 7 |
+| Gallyutsinatsiya | hallucination | Model ishonch bilan aytgan, lekin to‘qilgan gap | 1, 7 |
+| Agent, sikl | agent, loop | Maqsad berilganda qadamlarini o‘zi tanlab, bajarib boradigan dastur | 8 |
+| Orkestrator, subagent | orchestrator, subagent | Ishni bo‘lib beruvchi va bir qismini bajaruvchi agent | 8 |
+| Ixchamlash | compaction | Uzun suhbatning eski qismini qisqa xulosa bilan almashtirish | 8 |
+| MCP server / klient | MCP server / client | Xizmatni AI dasturlarga umumiy til orqali ulash: beruvchi va foydalanuvchi tomon | 9 |
+| Eval, baholash to‘plami | eval, eval set | To‘g‘ri javobi ma’lum misollar bilan sifatni o‘lchash | 10 |
+| LLM-hakam | LLM-as-judge | Javobni boshqa model baholashi | 10 |
+| Prompt in’ektsiyasi | prompt injection | Matn ichiga yashiringan buyruq bilan modelni aldash | 11 |
+| Ortiqcha vakolat | excessive agency | Agentga keragidan ko‘p huquq berilgani | 11 |
+| Ishonchsiz kontent | untrusted content | Tashqaridan kelgan har qanday matn: xat, hujjat, sahifa | 11 |
+| Birinchi token vaqti | TTFT | Birinchi so‘z chiqquncha o‘tgan vaqt | 12 |
+| Prompt kesh | prompt caching | O‘zgarmas matnni eslab qolib, arzon qayta o‘qish | 12 |
+| Kaskad | cascade | Avval arzon model, yetmasa kuchlisi | 12 |
+| Avtomat o‘chirgich | circuit breaker | Ketma-ket xato ko‘paysa, bir muddat so‘ramay turish | 12 |
+| Ishdan chiqarish | deprecation, retirement | Model eskirgan deb e’lon qilinishi, keyin butunlay to‘xtashi | 13 |
 
 ## B. Messages API shpargalka
 
@@ -64,31 +64,31 @@ msg.usage             // input, output, cache_read, cache_creation, output_token
 msg._request_id       // loglar va qo‘llab-quvvatlash uchun
 ```
 
-| `stop_reason` | Ilova nima qiladi | Bob |
+| `stop_reason` | Nima qilasiz | Bob |
 |---|---|---|
-| `end_turn` | Normal javob | 2 |
-| `max_tokens` | Javob uzilgan: to‘liq deb ko‘rsatmang | 2 |
-| `tool_use` | Asboblarni bajarib, `tool_result` bilan davom etish | 5 |
-| `pause_turn` | Server asbobi to‘xtatdi — o‘zgarishsiz qayta yuborish | 2 |
-| `refusal` | `stop_details.category` ni loglash, muloyim xabar | 2, 11 |
-| `model_context_window_exceeded` | Tarixni qisqartirish yoki compaction | 8 |
-| `schema_enforcement_failed` | Natija sxemaga mos emas: parse qilmasdan bir marta qayta so‘rash | 4 |
+| `end_turn` | Hammasi joyida | 2 |
+| `max_tokens` | Javob uzilgan, to‘liq deb ko‘rsatmang | 2 |
+| `tool_use` | Funksiyalarni bajarib, natijasini yuboring | 5 |
+| `pause_turn` | Javobni o‘zgartirmay qaytarib yuboring | 2 |
+| `refusal` | Sababini yozib, muloyim xabar bering | 2, 11 |
+| `model_context_window_exceeded` | Suhbatni qisqartiring | 8 |
+| `schema_enforcement_failed` | Javobni ishlatmang, bir marta qayta so‘rang | 4 |
 
 ## C. Xatolar va qayta urinish
 
-| Status | SDK sinfi | Qayta urinish | Foydalanuvchiga |
+| Kod | Kutubxonadagi nomi | Qayta urinish | Odamga nima qaytadi |
 |---|---|---|---|
-| 400 | `BadRequestError` | yo‘q — kodni tuzating | 500 “AI so‘rovi xato” (bizning aybimiz) |
-| 401 / 403 | `AuthenticationError` / `PermissionDeniedError` | yo‘q | 500, alert |
-| 404 | `NotFoundError` | yo‘q | Model ID — ishdan chiqqanmi? (13-bob) |
-| 413 | `ContentTooLargeError` | yo‘q | Fayl juda katta |
-| 429 | `RateLimitError` | ha, `retry-after` | 503 + `Retry-After` |
+| 400 | `BadRequestError` | yo‘q, kodni tuzating | 500 (bizning xatomiz) |
+| 401 / 403 | `AuthenticationError` / `PermissionDeniedError` | yo‘q | 500, o‘zimizga xabar |
+| 404 | `NotFoundError` | yo‘q | Model to‘xtatilganmi? (13-bob) |
+| 413 | `ContentTooLargeError` | yo‘q | “Fayl juda katta” |
+| 429 | `RateLimitError` | ha, `retry-after` dan keyin | 503 + `Retry-After` |
 | 500 | `InternalServerError` | ha | 502 |
 | 529 | `OverloadedError` | ha, keyin zaxira model | 503 yoki zaxira javob |
-| — | `APIConnectionTimeoutError` | ha (SDK) | 504 |
-| — | `APIUserAbortError` | yo‘q | Foydalanuvchi to‘xtatdi |
+| — | `APIConnectionTimeoutError` | ha, o‘zi | 504 |
+| — | `APIUserAbortError` | yo‘q | Odamning o‘zi to‘xtatgan |
 
-SDK standarti: 2 marta qayta urinish, eksponensial kutish, 10 daqiqa timeout (2-bob). Interaktiv funksiyada timeout’ni qisqartiring, fon ishida — `maxRetries` ni oshiring.
+Kutubxona o‘zi 2 marta qayta urinadi va 10 daqiqagacha kutadi. Odam kutib turgan joyda bu vaqtni qisqartiring, fon ishida urinishlarni ko‘paytiring.
 
 ## D. Narxlar va hisob
 
@@ -99,7 +99,7 @@ SDK standarti: 2 marta qayta urinish, eksponensial kutish, 10 daqiqa timeout (2-
 | Sonnet 5.6 | 2 | 10 | 0.10 | 2.50 / 4 |
 | Haiku 5.5 (≤100K) | 0.10 | 0.50 | 0.01 | 0.125 / 0.20 |
 
-$ / 1M token, 2026-dekabr holati — qaror qilishdan oldin rasmiy narxlar sahifasini tekshiring. Qo‘shimcha: **Batches** — 50% chegirma; **fast mode** — Opus 5.5 da $8 / $40; **asbob xizmat matni** — so‘rovga ~286 token; **thinking tokenlari** — chiqish narxida.
+1 million token uchun, dollarda, 2026-yil dekabr. Qaror qilishdan oldin rasmiy narxlarni tekshiring. Yana: **Batches** — 50 foiz chegirma; **tez rejim** — Opus 5.5 da $8 / $40; **funksiyalar bo‘lsa** — so‘rovga ~286 token qo‘shiladi; **o‘ylash** — yozish narxida.
 
 ```text
 narx = (input × P.in + output × P.out + cache_read × P.read + write_5m × P.w5 + write_1h × P.w1) / 1 000 000
@@ -108,110 +108,110 @@ oylik ≈ narx(bitta so‘rov) × so‘rovlar/kun × 30
 
 ## E. Cheklistlar
 
-**Prompt (3-bob)**
-- Rol va maqsad aniq; auditoriya va format aytilgan.
-- Ma’lumot XML teglarida, escape qilingan; hujjatlar tepada, savol pastda.
-- Misollar xilma-xil, chegaraviy holatlar bilan; “bilmayman” yo‘li bor.
-- Kuchli “MUST”lar yo‘q, sabablar tushuntirilgan; o‘zgaruvchan qism oxirida.
-- Prompt versiyalangan va eval bilan o‘lchangan.
+**Ko‘rsatma (3-bob)**
+- Nima qilish, kim uchun va qanday ko‘rinishda ekani aniq.
+- Odam matni teg ichida va tozalangan; hujjatlar tepada, savol pastda.
+- Misollar har xil; bilmasa nima qilishi yozilgan.
+- “MUST” o‘rniga sababi; o‘zgaradigan qismi oxirida.
+- Versiyasi bor, sifati o‘lchangan.
 
-**Structured output va asboblar (4–5-boblar)**
-- Sxema `additionalProperties: false`, enum’lar, ixtiyoriy maydonlar kam.
-- Server tomonida qayta validatsiya (Zod); biznes qoidalari kodda.
-- Asbob tavsifi: nima qiladi, qachon ishlatiladi, nima qaytaradi.
-- Asbob xatosi — `is_error: true` va tushunarli matn; sikl chegarasi bor.
+**Aniq shakldagi javob va funksiyalar (4–5-boblar)**
+- `additionalProperties: false`, tanlanadigan qiymatlar ro‘yxat qilingan.
+- Serverda Zod bilan qayta tekshiriladi, qoidalar kodda.
+- Funksiya izohi: nima qiladi, qachon ishlatiladi, nima qaytaradi.
+- Xato tushunarli qaytadi (`is_error: true`), aylanishga chegara bor.
 
 **RAG (6–7-boblar)**
-- Bo‘laklash hujjat tuzilmasiga mos; metadata (manba, sana, ruxsat).
-- Qidiruvda **ruxsat filtri**; gibrid + rerank; “topilmadi” yo‘li.
-- Iqtiboslar; retrieval va javob alohida eval qilinadi.
-- Embedding modeli jadvalda yozilgan; qayta indekslash rejasi.
+- Bo‘laklar bo‘limlarga mos, har birida manba, sana, ruxsat.
+- Qidiruvda **ruxsat tekshiriladi**; “topilmadi” holati bor.
+- Manba ko‘rsatiladi; qidiruv va javob alohida o‘lchanadi.
+- Qaysi model bilan aylantirilgani yozilgan.
 
 **Agent va MCP (8–9-boblar)**
-- Eng oddiy pattern tanlangan (workflow → agent).
-- Qadam, token va vaqt byudjeti; xavfli amal — tasdiq bilan.
-- MCP: kirish sxemalari, auth (OAuth 2.1, auditoriya), rate limit, audit log.
+- Eng oddiy usul tanlangan.
+- Qadam, token va vaqt chegarasi; xavfli ish tasdiq bilan.
+- MCP: qiymatlar tekshiriladi, kirish (OAuth 2.1), chegara, jurnal.
 
-**Eval va xavfsizlik (10–11-boblar)**
-- Eval to‘plami ≥ 100 misol, CI darvozasi, regressiya to‘plami.
-- Prompt injection testlari; ishonchsiz kontentdan keyin yozish — tasdiq bilan.
-- Chiqish sanitizatsiyasi; maxfiy ma’lumot promptga tushmaydi.
-- Foydalanuvchi va tashkilot limitlari; xarajat alerti.
+**Sinov va xavfsizlik (10–11-boblar)**
+- Kamida 100 ta misol, CI’da avtomatik.
+- Yashirin buyruqlar bilan sinalgan; begona matndan keyin o‘zgartirish tasdiq bilan.
+- Javob tozalanadi; ko‘rsatmada sir yo‘q.
+- Har odam va tashkilotga chegara, xarajat haqida ogohlantirish.
 
-**Production (12-bob)**
-- Oqim + to‘xtatish; kesh hit rate o‘lchanadi; kaskad yoki to‘g‘ri model.
-- Timeout, qayta urinish, zaxira model, breaker, kill switch.
-- Metrikalar: narx, TTFT, xatolar, `stop_reason`; trace’lar; `request_id` loglarda.
-- Model ID konfiguratsiyada; deprecation monitoringi (13-bob).
+**Haqiqiy sayt (12-bob)**
+- Oqim va to‘xtatish tugmasi; kesh ishlayotgani o‘lchanadi; ishga mos model.
+- Kutish chegarasi, qayta urinish, zaxira model, saqlagich, o‘chirgich.
+- Narx, birinchi so‘zgacha vaqt, xatolar kuzatiladi; so‘rov raqami yoziladi.
+- Model nomi sozlamada; to‘xtatish sanasi kuzatiladi (13-bob).
 
 ## F. Yakuniy loyiha: TaskFlow AI
 
-**Vazifasi.** Butun tomni bitta ishlaydigan tizimda ko‘rsatish — portfolio uchun ham, jamoaga “production’ga tayyor” deb taqdim qilish uchun ham.
+**Maqsad.** Tomda o‘rganganlaringizni bitta ishlaydigan loyihada ko‘rsatish. Uni ishga kirishda ham ko‘rsatsa bo‘ladi.
 
-| Modul | Talablar | Boblar |
+| Qism | Nima bo‘lishi kerak | Boblar |
 |---|---|---|
-| **Yordam markazi chat** | SSE oqim, RAG (pgvector + gibrid + rerank), iqtiboslar, “topilmadi” holati, to‘xtatish tugmasi | 6, 7, 12 |
-| **Murojaat triage** | Haiku 5.5 + structured output, toifa va ustuvorlik, eval ≥ 100 misol, aniqlik ≥ 90% | 4, 10 |
-| **Vazifa agenti** | 4–6 asbob (qidirish, yaratish, yangilash, izoh), tasdiqlash oqimi, qadam byudjeti, audit log | 5, 8, 11 |
-| **MCP server** | TaskFlow vazifalari — asbob va resurs; OAuth; Claude ilovasidan ulanish | 9 |
-| **Production qatlami** | Limitlar va byudjet, prompt kesh, kaskad, breaker, kill switch, metrikalar dashboard’i | 11, 12 |
+| **Yordam chati** | Oqim, hujjatdan javob, manbalar, “topilmadi”, to‘xtatish tugmasi | 6, 7, 12 |
+| **Xatlarni saralash** | Haiku 5.5, aniq shakldagi javob, kamida 100 misolda 90% to‘g‘ri | 4, 10 |
+| **Vazifa agenti** | 4–6 funksiya (qidirish, yaratish, yangilash, izoh), tasdiq, qadam chegarasi, jurnal | 5, 8, 11 |
+| **MCP server** | Vazifalar Claude ilovasidan ko‘rinadi va boshqariladi, OAuth | 9 |
+| **Haqiqiy sayt qatlami** | Chegaralar, kesh, avval arzon model, saqlagich, o‘chirgich, o‘lchovlar | 11, 12 |
 
-**Bosqichlar**: 1-hafta — triage va eval (eng kichik, o‘lchanadigan qism); 2-hafta — RAG chat va oqim; 3-hafta — agent, MCP, production qatlami, red-team va hisobot.
+**Tartibi:** 1-hafta — saralash va uning sinovi (eng kichik qism); 2-hafta — yordam chati; 3-hafta — agent, MCP, xavfsizlik sinovi va hisobot.
 
 **Baholash**
 
-| Mezon | Ulush |
+| Nima | Ulushi |
 |---|---|
-| Ishlaydi va deploy qilingan (3-tom pipeline) | 20% |
-| Eval: to‘plam, metrikalar, CI darvozasi | 20% |
-| Xavfsizlik: injection testlari, ruxsatlar, tasdiq, limitlar | 20% |
-| Production: kuzatuv, xarajat, ishonchlilik | 15% |
-| Kod sifati va testlar (mock klient) | 15% |
-| README: arxitektura, qarorlar va ularning sabablari | 10% |
+| Ishlaydi va internetda ochilgan (3-tom) | 20% |
+| Sinov misollari va CI | 20% |
+| Xavfsizlik: hujum sinovlari, ruxsat, tasdiq, chegaralar | 20% |
+| Kuzatuv, xarajat, ishonchlilik | 15% |
+| Kod sifati va testlar | 15% |
+| README: nima, nega shunday qilingan | 10% |
 
 ::: tip Maslahat
-Capstone README’sida “nimani qilmadik va nega” bo‘limi bo‘lsin: qaysi funksiya AI’siz qoldi, qaysi model nega tanlandi, eval qaysi holatlarni hali qamramaydi. Bu — eng kuchli signal: siz texnologiyani emas, muammoni boshqarasiz.
+README’da “nimani qilmadik va nega” degan bo‘lim bo‘lsin: qaysi joyda AI kerak bo‘lmadi, nega shu model tanlandi, sinov nimani hali qamramaydi. Bu sizning faqat texnologiyani emas, muammoni tushunishingizni ko‘rsatadi.
 :::
 
 ## G. Keyingi qadamlar
 
-- **Rasmiy hujjatlar** — Claude Platform docs, cookbook, prompt engineering qo‘llanmasi; har chorakda “nima o‘zgardi” (13-bob).
-- **O‘z eval to‘plamingiz** — eng qimmatli aktiv; har yangi model shu bilan o‘lchanadi.
-- **Ochiq kod** — MCP serverlar, eval vositalari, SDK’lar: issue va PR’lar orqali o‘rganish.
-- **Chuqurlashish** — ochiq vaznli modellar va fine-tuning, multimodal (rasm, PDF, audio), ovozli interfeyslar, kompyuter va brauzer bilan ishlovchi agentlar.
+- **Rasmiy hujjatlar:** Claude Platform docs va cookbook. Uch oyda bir “nima o‘zgardi” ni ko‘ring (13-bob).
+- **O‘z sinov misollaringiz** — eng qimmatli boylik, har yangi model shu bilan tekshiriladi.
+- **Ochiq kodli loyihalar:** MCP serverlar, sinov vositalari.
+- **Chuqurroq:** ochiq modellar, qo‘shimcha o‘qitish, rasm va ovoz, kompyuterni boshqaradigan agentlar.
 
 ## Muqobillar
 
-| Ma’lumotnoma | Qachon |
+| Qayerdan qarash | Qachon |
 |---|---|
-| Rasmiy API reference | Aniq parametr, tur va cheklovlar uchun — har doim birinchi |
-| SDK tur ta’riflari (`.d.ts`) | IDE’da avtomatik to‘ldirish; hujjatdan ham yangiroq bo‘lishi mumkin |
-| Models API (`GET /v1/models`) | Model imkoniyatlarini kodda tekshirish |
-| Ushbu bob | Tez eslash va jamoaga o‘rgatish |
+| Rasmiy API hujjati | Aniq sozlama kerak bo‘lsa — har doim birinchi |
+| Kutubxonaning tur fayllari (`.d.ts`) | Muharrirda o‘zi chiqadi, ba’zan hujjatdan ham yangi |
+| Models API (`GET /v1/models`) | Modelning imkoniyatini koddan bilish |
+| Shu bob | Tez eslash |
 
 ## Tipik xatolar
 
-1. **Shpargalkadagi narxni abadiy deb bilish** — narxlar o‘zgaradi; manbani tekshiring.
-2. **Lug‘at atamalarini aralashtirish** — “embedding modeli” va “chat modeli”, “eval” va “test”.
-3. **Cheklistni bir marta to‘ldirib unutish** — u har relizda qayta ko‘riladi.
-4. **Capstone’da hamma narsani birdan qilish** — o‘lchanadigan kichik moduldan boshlang.
-5. **Eval’siz demo** — “ishlayapti” degan da’voni raqam bilan ko‘rsating.
-6. **README’da faqat “nima”, “nega” yo‘q.**
+1. **Jadvaldagi narxni abadiy deb bilish.**
+2. **So‘zlarni aralashtirish** — vektor yasaydigan model va suhbat modeli, sinov va oddiy test.
+3. **Tekshiruv ro‘yxatini bir marta to‘ldirib, unutish.**
+4. **Loyihada hammasini birdan boshlash** — kichik qismdan boshlang.
+5. **Raqamsiz “ishlayapti” deyish.**
+6. **README’da faqat “nima” bor, “nega” yo‘q.**
 7. **Xavfsizlikni oxirgi haftaga qoldirish.**
-8. **Haqiqiy API kalitini repoga qo‘yish** — `.env`, secret manager (2-bob).
-9. **Mock klientsiz testlar** — CI sekin va qimmat.
-10. **Xarajatni capstone oxirida hisoblash** — birinchi kundan o‘lchang.
+8. **Haqiqiy kalitni git’ga qo‘yish.**
+9. **Testlar haqiqiy modelga so‘rov yuboradi** — sekin va qimmat.
+10. **Xarajatni oxirida hisoblash.**
 
 ## Xavfsizlik
 
-- Capstone ommaviy demo bo‘lsa — foydalanuvchi va IP bo‘yicha limit, kunlik xarajat chegarasi, Console’da workspace limiti.
-- Demo ma’lumotlari — soxta, lekin real ko‘rinishli; haqiqiy shaxsiy ma’lumot ishlatmang.
-- MCP server — faqat OAuth bilan; test tokenlari muddatli.
-- Red-team natijalarini README’da ochiq yozing: nimani sinadingiz, nima topildi, nima tuzatildi.
+- Loyiha hammaga ochiq bo‘lsa — har odamga chegara, kunlik va oylik pul limiti.
+- Ko‘rsatish uchun soxta ma’lumot ishlating, haqiqiy odamlarnikini emas.
+- MCP server faqat kirish bilan, sinov tokenlari muddatli.
+- Hujum sinovi natijasini README’da yozing: nimani sinadingiz, nima topildi, nima tuzatildi.
 
 ::: new Ma’lumotnoma yangilanishi
-- Ushbu ilovalar **2026-yil 3-dekabr** holatiga; narxlar, model ID’lari va beta sarlavhalari o‘zgarishi kutiladi.
-- Yangilash manbalari — 13-bobdagi kuzatuv jadvali.
+- Ma’lumotlar **2026-yil dekabr** holatiga ko‘ra; narx va model nomlari o‘zgarishi mumkin.
+- Yangisini qayerdan bilish — 13-bobdagi jadvalda.
 :::
 
 ## Mashqlar

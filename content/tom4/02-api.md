@@ -8,20 +8,20 @@ zonename: Poydevor
 roadmap: 15–16-haftalar
 time: 10–12 soat
 versions: API 2026-10-21 · @anthropic-ai/sdk 1.25 · Node.js 26
-lead: Model bilan muloqot bitta endpoint orqali — `POST /v1/messages`. Uning atrofida esa production kodning hammasi turadi: kalitni qayerda saqlash, so‘rovni qanday tuzish, javob bloklarini qanday o‘qish, `stop_reason` ning har qiymatida nima qilish, suhbat tarixini qanday yuritish, javobni foydalanuvchiga oqim bilan yetkazish, xatolar, qayta urinishlar va rate limit. Bob TaskFlow’ning `AiService` ini shu qoidalar asosida quradi.
+lead: Claude bilan ishlash uchun bitta manzilga so‘rov yuboriladi: `POST /v1/messages`. Bu bobda so‘rovni qanday tuzish, javobni qanday o‘qish, u nega to‘xtaganini bilish, suhbatni davom ettirish, javobni yozilayotgan paytida ko‘rsatish va xatolarda nima qilish tushuntiriladi. Oxirida TaskFlow uchun shularning hammasini bajaradigan `AiService` yoziladi.
 ---
 
 ## Arxitektura: kalit faqat backend’da
 
-**Vazifasi.** Claude API — server-server API. Uning kaliti (`sk-ant-…`) hisobingizdan pul sarflash huquqi: brauzer yoki mobil ilovaga tushgan kalitni har kim DevTools’da ko‘radi. Shuning uchun frontend TaskFlow API’ga murojaat qiladi, TaskFlow API esa — Claude’ga.
+**Bu nima.** Claude’dan foydalanish uchun maxfiy **API kaliti** beriladi (`sk-ant-…`). U sizning hisobingizdan pul sarflaydi. Brauzer yoki telefon ilovasiga tushib qolsa, uni istalgan odam ko‘ra oladi. Shuning uchun sayt **o‘z serveringizga** murojaat qiladi, server esa — Claude’ga.
 
 ::: sim kalit-qayerda | Kalit serverda va brauzerda: ikki holatda begona odam nimaga erishadi.
 :::
 
-Backend shu yerda **nazorat nuqtasi** bo‘ladi: foydalanuvchini autentifikatsiya qiladi, uning limitini tekshiradi (11-bob), promptni yig‘adi, javobni tekshiradi va loglaydi, xarajatni hisoblaydi. SDK ham brauzerda ishlashni rad etadi — `dangerouslyAllowBrowser: true` bermasangiz, konstruktor xato tashlaydi.
+Server shu yerda qorovul bo‘ladi: kim so‘rayotganini va chegarasini tekshiradi, ko‘rsatmani tuzadi, javobni tekshiradi va narxini yozib qo‘yadi. Kutubxonaning o‘zi ham brauzerda ishlashdan bosh tortadi.
 
 ::: api new Anthropic({ apiKey?, maxRetries?, timeout?, baseURL?, logLevel? }) ¦ @anthropic-ai/sdk
-Klient yaratadi. Hamma parametr ixtiyoriy: `apiKey` — standart bo‘yicha `process.env.ANTHROPIC_API_KEY`; `maxRetries` — **2** (jami 3 urinish); `timeout` — **10 daqiqa** (ms); `baseURL` — proksi yoki shlyuz uchun (`ANTHROPIC_BASE_URL`); `logLevel` — `'debug'` bo‘lsa har so‘rov va javob loglanadi (`ANTHROPIC_LOG`).
+Claude bilan gaplashadigan obyekt yasaydi. Hech narsa yozmasangiz ham bo‘ladi: kalitni `ANTHROPIC_API_KEY` dan oladi, xatoda **2 marta** qayta urinadi, javobni **10 daqiqagacha** kutadi.
 
 ```ts
 // ai.module.ts — bitta klient butun ilova uchun
@@ -38,34 +38,41 @@ export const anthropicProvider = {
 }
 ```
 
-**Qachon:** ilova ishga tushganda bir marta (Nest’da — provider). Klient ulanishlarni qayta ishlatadi; har so‘rovda yangisini yaratish shart emas. **Qachon emas:** frontend kodida.
+::: izoh
+`provide: Anthropic` :: Bitta obyekt butun dasturga yetadi: kerakli joyda NestJS o‘zi beradi.
+`config.getOrThrow('ANTHROPIC_API_KEY')` :: Kalitni sozlamadan oladi, yo‘q bo‘lsa dastur ishga tushmaydi.
+`maxRetries: 3` :: Vaqtincha xatoda 3 marta qayta urinadi.
+`timeout: 60_000` :: 1 daqiqadan ortiq kutmaydi.
+:::
 
-**Tipik xato:** kalitni kodga yozish yoki `.env` ni repoga qo‘shish. GitHub ommaviy repolarda `sk-ant-` kalitlarini avtomatik qidiradi va Anthropic’ga xabar beradi — kalit bekor qilinadi, lekin undan oldin ishlatib ulgurishlari mumkin.
+**Qachon:** dastur ishga tushganda bir marta. Har so‘rovga yangisi kerak emas. Sayt kodida umuman ishlatilmaydi.
+
+**Tipik xato:** kalitni kodga yozish yoki `.env` ni git’ga qo‘shish. GitHub ochiq repo’larda bunday kalitlarni topib, bekor qildiradi, lekin undan oldin birov ishlatib ulgurishi mumkin.
 :::
 
 ## So‘rov tuzilmasi
 
-| Parametr | Majburiy | Ma’nosi |
+| Nomi | Shartmi | Ma’nosi |
 |---|---|---|
-| `model` | ha | `claude-opus-5-6`, `claude-sonnet-5-6`, … |
-| `max_tokens` | ha | Chiqish (thinking + javob) uchun **qat’iy** yuqori chegara; 128 000 gacha |
-| `messages` | ha | Suhbat: `{ role: 'user' \| 'assistant', content }` ro‘yxati |
-| `system` | — | Rol, qoidalar, kontekst — satr yoki `text` bloklari |
-| `output_config` | — | `{ effort, format }` — mehnat darajasi va JSON sxema (4-bob) |
-| `thinking` | — | `{ type: 'adaptive', display }` (1-bob) |
-| `tools`, `tool_choice` | — | Asboblar (5-bob) |
-| `stop_sequences` | — | Shu satr chiqsa — to‘xtash (`stop_reason: 'stop_sequence'`) |
-| `cache_control` | — | Avtomatik prompt kesh (12-bob) |
-| `metadata.user_id` | — | Foydalanuvchining **noaniq** identifikatori (xesh yoki uuid) — suiiste’molni aniqlash uchun; email yoki ism emas |
-| `service_tier`, `speed`, `inference_geo` | — | Sig‘im turi, fast mode, hudud |
+| `model` | ha | Qaysi model: `claude-opus-5-6`, `claude-sonnet-5-6` … |
+| `max_tokens` | ha | O‘ylash va javob birga **shundan oshmaydi**; 128 000 gacha |
+| `messages` | ha | Suhbat: kim (`user` — odam, `assistant` — model) nima degan |
+| `system` | — | Umumiy ko‘rsatma: kim bo‘lib, qanday qoidalar bilan javob bersin |
+| `output_config` | — | Qancha harakat qilsin (`effort`) va javob shakli (4-bob) |
+| `thinking` | — | O‘ylash sozlamasi (1-bob) |
+| `tools`, `tool_choice` | — | Model ishlata oladigan funksiyalar (5-bob) |
+| `stop_sequences` | — | Shu so‘z chiqsa, to‘xtasin |
+| `cache_control` | — | O‘zgarmas qismni arzonroq qayta o‘qish (12-bob) |
+| `metadata.user_id` | — | Odamning yashirin raqami (email yoki ism emas), suiiste’molni topish uchun |
+| `service_tier`, `speed`, `inference_geo` | — | Xizmat turi, tez rejim, hudud |
 
-`content` — satr yoki **bloklar** ro‘yxati: `text`, `image`, `document`, `tool_use`/`tool_result`, `thinking`. Satr — bitta `text` blokining qisqa yozuvi. Ketma-ket ikki `user` (yoki ikki `assistant`) xabari bittaga birlashtiriladi.
+Xabar matni oddiy satr yoki **bo‘laklar** ro‘yxati bo‘ladi: matn, rasm, hujjat, funksiya natijasi. Ketma-ket ikkita `user` xabari bittaga qo‘shib yuboriladi.
 
 ::: warn Diqqat
-**Prefill yo‘q.** Ilgari javobni boshlab berish mumkin edi (`messages` oxirida `{ role: 'assistant', content: '{' }`) — modellar shu davomidan yozardi. Claude 4.6 va keyingi modellar buni `400` bilan rad etadi. JSON kerak bo‘lsa — structured output (4-bob), uslub kerak bo‘lsa — system prompt.
+**Javobni boshlab berib bo‘lmaydi.** Ilgari oxirgi xabarga `{ role: 'assistant', content: '{' }` deb yozib, modelni JSON’ga majburlashardi (**prefill**). Claude 4.6 dan beri bunga `400` qaytadi. JSON kerak bo‘lsa — 4-bobdagi usul.
 :::
 
-**Suhbat o‘rtasidagi system xabarlar.** Joriy modellar (Opus 5.5 dan beri) `messages` ichida `{ role: 'system', content }` ham qabul qiladi: suhbat davomida yo‘riqnomani o‘zgartirish (masalan, “endi faqat ingliz tilida javob ber”) boshidagi `system` ni tahrir qilmasdan — bu prompt keshni va thinking bloklarining amal qilishini saqlaydi.
+**Suhbat o‘rtasida qoidani o‘zgartirish.** Opus 5.5 dan beri `messages` ichiga ham `{ role: 'system', content }` yozsa bo‘ladi: “endi faqat inglizcha javob ber”. Boshidagi ko‘rsatma o‘zgarmagani uchun kesh saqlanib qoladi.
 
 ## Javob tuzilmasi
 
@@ -86,8 +93,15 @@ export const anthropicProvider = {
              "output_tokens_details": { "thinking_tokens": 96 }, "service_tier": "standard" }
 }
 ```
+::: izoh
+`"content"` :: Javob bo‘laklari. Avval o‘ylash (`thinking`), keyin matn (`text`).
+`"stop_reason": "end_turn"` :: Nega to‘xtadi: gapini tugatdi.
+`"input_tokens": 412` :: Siz yuborgan matn hajmi.
+`"output_tokens": 188` :: Model yozgani, o‘ylashi bilan birga.
+`"thinking_tokens": 96` :: Shundan o‘ylashga ketgani.
+:::
 
-Javob bloklarini **turi bo‘yicha** o‘qing: `thinking` (yoki `redacted_thinking`) boshida bo‘lishi mumkin, asboblar bilan ishlaganda matn va `tool_use` aralash keladi, joriy modellarda asbob chaqiruvlari orasidagi izohlar ham `thinking` bloklarida.
+Bo‘laklarni **turiga qarab** o‘qing: birinchisi doim ham matn bo‘lavermaydi. Matnni yig‘ib beradigan kichik funksiya:
 
 ```ts
 export function textOf(msg: Anthropic.Message) {
@@ -97,19 +111,21 @@ export function textOf(msg: Anthropic.Message) {
 
 ### `stop_reason` — har qiymatda nima qilish kerak
 
-| Qiymat | Ma’nosi | Ilova nima qiladi |
+**`stop_reason`** — model nega yozishni to‘xtatgani. Uni har safar tekshiring:
+
+| Qiymati | Nima bo‘ldi | Nima qilasiz |
 |---|---|---|
-| `end_turn` | Model javobni tugatdi | Normal holat |
-| `max_tokens` | `max_tokens` ga yetdi — javob **uzilgan** | Foydalanuvchiga to‘liq deb ko‘rsatmang; limitni oshiring yoki “davom et” bilan yangi so‘rov; JSON bo‘lsa — parse qilmang |
-| `stop_sequence` | `stop_sequences` dagi satr chiqdi | `stop_sequence` maydonida qaysi biri |
-| `tool_use` | Model asbob chaqirmoqchi | Asbobni bajarib, `tool_result` yuboring (5-bob) |
-| `pause_turn` | Server asbobi (masalan, web search) uzoq ishini to‘xtatib turdi | Javobni o‘zgartirmasdan qayta yuborib davom ettiring |
-| `refusal` | Model xavfsizlik sababli rad etdi | `stop_details.category` (`cyber`, `bio`, `general_harms`, …) ni loglang, foydalanuvchiga muloyim xabar; qayta urinish yordam bermaydi |
-| `model_context_window_exceeded` | Kontekst oynasi to‘ldi | Tarixni qisqartiring (8-bob) |
-| `schema_enforcement_failed` | 5.6 modellari: structured output yoki strict asbob natijasi sxemaga mos chiqmadi | JSON’ni ishlatmang; `max_tokens` ni tekshirib, bir marta qayta so‘rang (4-bob) |
+| `end_turn` | Gapini tugatdi | Hammasi joyida |
+| `max_tokens` | Joy tugadi, javob **uzilgan** | To‘liq deb ko‘rsatmang: chegarani oshiring yoki davomini so‘rang |
+| `stop_sequence` | Siz aytgan so‘zga yetdi | Odatdagidek davom eting |
+| `tool_use` | Funksiya chaqirmoqchi | Bajarib, natijasini yuboring (5-bob) |
+| `pause_turn` | Uzoq ishni vaqtincha to‘xtatib turibdi | Javobni o‘zgartirmay qaytarib yuboring, davom etadi |
+| `refusal` | Xavfsizlik sababli rad etdi | Sababini yozib qo‘ying, odamga muloyim xabar bering. Qayta urinish foydasiz |
+| `model_context_window_exceeded` | Matn sig‘may qoldi | Suhbatni qisqartiring (8-bob) |
+| `schema_enforcement_failed` | Javob siz so‘ragan shaklga tushmadi (5.6 modellari) | Uni ishlatmang, bir marta qayta so‘rang (4-bob) |
 
 ::: api client.messages.create(params, options?) ¦ @anthropic-ai/sdk
-Bitta so‘rov. `options` — so‘rov darajasidagi sozlamalar: `{ timeout, maxRetries, signal, headers }`. Natija — `Message`; `msg._request_id` — xatoni Anthropic qo‘llab-quvvatlash xizmatiga yuborishda kerak bo‘ladigan ID.
+Bitta so‘rov yuboradi va to‘liq javobni kutadi. Ikkinchi qavsda shu so‘rovga xos sozlamalar: qancha kutsin, bekor qilish belgisi. `msg._request_id` — so‘rov raqami, muammo bo‘lsa yordam xizmatiga shuni aytasiz.
 
 ```ts
 const ac = new AbortController()
@@ -126,14 +142,22 @@ const msg = await client.messages.create({
 if (msg.stop_reason === 'max_tokens') logger.warn({ id: msg._request_id }, 'javob uzildi')
 ```
 
-**Qachon:** javob kutilgan hajmda (bir necha ming tokengacha) va foydalanuvchiga to‘liq holda ko‘rsatiladi. **Qachon emas:** `max_tokens` 21 333 dan katta bo‘lsa — SDK sinxron so‘rovni rad etadi (“Streaming is required…”): uzun javob uchun `stream()`.
+::: izoh
+`req.on('close', () => ac.abort())` :: Odam sahifani yopsa, so‘rov ham bekor bo‘ladi.
+`system: 'Sen TaskFlow yordamchisisan. …` :: Modelga umumiy ko‘rsatma.
+`metadata: { user_id: sha256(user.id) }` :: Odamning haqiqiy raqami emas, o‘girilgani yuboriladi.
+`{ signal: ac.signal, timeout: 30_000 }` :: 30 soniyadan ortiq kutmaydi.
+`if (msg.stop_reason === 'max_tokens')` :: Javob uzilgan bo‘lsa, jurnalga yozadi.
+:::
 
-**Tipik xato:** `stop_reason` ni tekshirmaslik — uzilgan javob yoki rad etish “muvaffaqiyatli” javob sifatida bazaga yoziladi.
+**Qachon:** javob qisqa yoki o‘rtacha bo‘lsa. `max_tokens` 21 333 dan katta bo‘lsa, kutubxona rad etadi: uzun javobga `stream()` kerak.
+
+**Tipik xato:** `stop_reason` ni tekshirmaslik. Uzilgan yoki rad etilgan javob to‘g‘ri javob sifatida bazaga yoziladi.
 :::
 
 ## Suhbat tarixi
 
-API holatsiz: har so‘rovda suhbatning **hamma** xabarlari yuboriladi. Assistant javobi tarixga **to‘liq** — barcha bloklari bilan (`thinking` ham) — qo‘shiladi; aks holda asboblar bilan ishlashda `400`, oddiy suhbatda esa model o‘z fikrlash zanjirini yo‘qotadi.
+Model hech narsani eslamaydi, shuning uchun har so‘rovda **butun suhbat** qayta yuboriladi. Uning javobini ro‘yxatga **hamma bo‘laklari bilan** qo‘shing, faqat matnini emas: aks holda funksiyalar bilan ishlaganda `400` chiqadi.
 
 ```ts
 const history: Anthropic.MessageParam[] = []
@@ -145,18 +169,23 @@ async function send(text: string) {
   return textOf(msg)
 }
 ```
+::: izoh
+`history.push({ role: 'user', content: text })` :: Odamning gapi ro‘yxatga qo‘shildi.
+`messages: history` :: Butun suhbat yuborildi.
+`history.push({ role: 'assistant', content: msg.content })` :: Modelning javobi ham to‘liq qo‘shildi, keyingi savol uchun.
+:::
 
-TaskFlow’da tarix xotirada emas, bazada: `ai_conversations (id, user_id, title, model, created_at)` va `ai_messages (id, conversation_id, role, content jsonb, usage jsonb, created_at)`. Har yangi xabar — tarixni o‘qish, so‘rov, ikki yangi qatorni yozish. Uzun suhbatlarda tarix byudjetga sig‘dirib kesiladi yoki xulosa bilan almashtiriladi (8-bob).
+TaskFlow’da suhbat bazada turadi: `ai_conversations` (suhbatlar) va `ai_messages` (xabarlar). Uzun suhbat qisqartiriladi yoki xulosa bilan almashtiriladi (8-bob).
 
 ## Oqim (streaming)
 
-**Vazifasi.** Sinxron so‘rovda foydalanuvchi javob to‘liq yozilguncha (5–30 soniya) bo‘sh ekranga qaraydi. Oqimda birinchi so‘zlar bir-ikki soniyada keladi — **TTFT** (time to first token) qisqaradi, javob ko‘z oldida “yoziladi”. Uzun javoblar (21 333 tokendan katta `max_tokens`) uchun oqim majburiy.
+**Bu nima.** **Oqim** (streaming) — javobni tayyor bo‘lguncha kutmasdan, yozilayotgan paytida ko‘rsatish. Oddiy so‘rovda odam 5–30 soniya bo‘sh ekranga qaraydi, oqimda birinchi so‘zlar 1–2 soniyada chiqadi. Birinchi so‘zgacha bo‘lgan vaqt **TTFT** deyiladi. Uzun javobda oqim shart.
 
 ::: sim claude-oqim | Har hodisa — bitta xabar; foydalanuvchi ketib qolsa-chi?
 :::
 
 ::: api client.messages.stream(params, options?) → MessageStream ¦ @anthropic-ai/sdk
-Oqimli so‘rov va yordamchi obyekt: hodisalarni yig‘ib `currentMessage` ni yangilab boradi. Hodisalar: `text` (bo‘lak, shu paytgacha matn), `inputJson`, `thinking`, `contentBlock`, `message`, `error`, `abort`, `end`. Metodlar: `finalMessage()`, `finalText()`, `done()`, `abort()`; `for await` bilan xom hodisalarni ham o‘qish mumkin.
+Oqim bilan so‘rov yuboradi. Kelgan bo‘laklarni o‘zi yig‘ib boradi: `text` hodisasi — yangi bo‘lak keldi, `finalMessage()` — oxirgi to‘liq javob, `abort()` — to‘xtatish.
 
 ```ts
 const stream = client.messages.stream({
@@ -170,35 +199,42 @@ res.write(`event: done\ndata: ${JSON.stringify({ stop: final.stop_reason })}\n\n
 res.end()
 ```
 
-**Qachon:** chat UI, uzun javoblar, foydalanuvchi kutayotgan har qanday generatsiya. **Qachon emas:** fon vazifasi va qisqa javob (tasniflash) — `create()` soddaroq.
-
-**Tipik xato:** oqim o‘rtasidagi xatoni ushlamaslik — tarmoq yoki `overloaded_error` hodisasi kelsa, `finalMessage()` rad etiladi; foydalanuvchida yarim javob va “yozilmoqda…” abadiy qoladi. SDK oqim **boshlangandan keyin** qayta urinmaydi.
+::: izoh
+`stream.on('text', delta => res.write(…` :: Har kelgan bo‘lak darhol brauzerga yuboriladi.
+`req.on('close', () => stream.abort())` :: Odam ketsa, yozishni to‘xtatadi — pul tejaladi.
+`await stream.finalMessage()` :: Tugashini kutadi va to‘liq javobni beradi.
+`event: done` :: Brauzerga “tugadi” degan xabar.
 :::
 
-Past darajada `create({ ..., stream: true })` xom hodisalar oqimini qaytaradi (`for await (const event of stream)`) — o‘z proksi yoki boshqa protokolga uzatish kerak bo‘lsa. Ko‘p hollarda `stream()` yordamchisi qulayroq: u matnni yig‘adi, `tool_use` kirishini bo‘lak-bo‘lak JSON’dan tiklaydi va yakuniy `Message` ni beradi.
+**Qachon:** odam javobni kutib tursa. Fon vazifasi va qisqa javobda oddiy `create()` yetadi.
 
-Brauzer tomonda SSE’ni `EventSource` bilan emas (u faqat `GET` va sarlavhasiz), `fetch` + `ReadableStream` bilan o‘qish qulay — POST tanasi va `Authorization` sarlavhasi bilan. To‘liq misol — 12-bobda.
+**Tipik xato:** o‘rtada kelgan xatoni ushlamaslik. Shunda ekranda yarim javob va “yozilmoqda…” abadiy qoladi. Oqim **boshlangandan keyin** kutubxona o‘zi qayta urinmaydi.
+:::
+
+Xom hodisalarning o‘zi kerak bo‘lsa, `create({ ..., stream: true })` ishlatiladi. Ko‘pincha `stream()` qulayroq.
+
+Brauzerda bu oqim `EventSource` bilan emas (u `POST` yubora olmaydi), `fetch` bilan o‘qiladi. To‘liq misol 12-bobda.
 
 ## Xatolar va qayta urinishlar
 
-| HTTP | `error.type` | SDK sinfi | Qayta urinish? | Sabab |
-|---|---|---|---|---|
-| 400 | `invalid_request_error` | `BadRequestError` | yo‘q | So‘rov noto‘g‘ri: parametr, tarix tuzilmasi, xabarda ko‘rsatilgan |
-| 401 | `authentication_error` | `AuthenticationError` | yo‘q | Kalit noto‘g‘ri yoki bekor qilingan |
-| 402 | `billing_error` | `PaymentRequiredError` | yo‘q | Balans yoki to‘lov muammosi |
-| 403 | `permission_error` | `PermissionDeniedError` | yo‘q | Kalitda bu resursga ruxsat yo‘q |
-| 404 | `not_found_error` | `NotFoundError` | yo‘q | Model ID yoki resurs topilmadi |
-| 413 | `request_too_large` | `ContentTooLargeError` | yo‘q | So‘rov hajmi limitdan katta |
-| 429 | `rate_limit_error` | `RateLimitError` | **ha** (`retry-after`) | Limit; `errorCode` `enforced_spend_limit_reached` bo‘lsa — oy oxirigacha foydasiz |
-| 500 | `api_error` | `InternalServerError` | **ha** | Anthropic tomonidagi xato |
-| 529 | `overloaded_error` | `OverloadedError` | **ha** | Vaqtincha yuklama |
-| — | — | `APIConnectionError`, `APIConnectionTimeoutError` | **ha** | Tarmoq, timeout |
-| — | — | `APIUserAbortError` | yo‘q | Siz `signal` bilan bekor qildingiz |
+| HTTP | Kutubxonadagi nomi | Qayta urinsinmi? | Sababi |
+|---|---|---|---|
+| 400 | `BadRequestError` | yo‘q | So‘rov noto‘g‘ri tuzilgan, sababi matnida yozilgan |
+| 401 | `AuthenticationError` | yo‘q | Kalit noto‘g‘ri yoki bekor qilingan |
+| 402 | `PaymentRequiredError` | yo‘q | Pul tugagan |
+| 403 | `PermissionDeniedError` | yo‘q | Kalitga ruxsat berilmagan |
+| 404 | `NotFoundError` | yo‘q | Bunday model yo‘q |
+| 413 | `ContentTooLargeError` | yo‘q | So‘rov juda katta |
+| 429 | `RateLimitError` | **ha** | Juda ko‘p so‘rov. Oylik pul chegarasi tugagan bo‘lsa (`enforced_spend_limit_reached`), foydasiz |
+| 500 | `InternalServerError` | **ha** | Anthropic tomonidagi xato |
+| 529 | `OverloadedError` | **ha** | Xizmat vaqtincha band |
+| — | `APIConnectionError`, `APIConnectionTimeoutError` | **ha** | Internet uzildi yoki javob kechikdi |
+| — | `APIUserAbortError` | yo‘q | O‘zingiz bekor qildingiz |
 
-**SDK o‘zi nima qiladi:** 408, 409, 429, 5xx va ulanish xatolarida `maxRetries` marta qayta urinadi; kutish — `retry-after` (yoki `retry-after-ms`) sarlavhasi bo‘lsa shuncha, bo‘lmasa eksponensial: 0,5 s → 1 s → 2 s … (8 s gacha) va tasodifiy jitter. Server `x-should-retry: false` desa — urinmaydi.
+**Kutubxona o‘zi qayta urinadi:** 429, 5xx va ulanish xatolarida. Orasida har safar uzoqroq kutadi: 0,5 → 1 → 2 soniya, 8 gacha. Server `retry-after` da vaqtni aytsa, shuncha kutadi.
 
 ::: api try { … } catch (e) { e instanceof Anthropic.RateLimitError … } ¦ @anthropic-ai/sdk
-Hamma API xatolari `Anthropic.APIError` dan meros oladi: `status`, `headers`, `requestID`, `type` (`error.type`), `errorCode` (`error.details.error_code`). Tarmoq xatolarida `status` — `undefined`.
+Xatoning turini aniqlash. Har xatoda `status` (HTTP kodi), `message` (sababi) va `requestID` (so‘rov raqami) bor.
 
 ```ts
 try {
@@ -214,29 +250,35 @@ try {
 }
 ```
 
-**Qachon:** har AI chaqiruvi atrofida — xatoni foydalanuvchiga mos HTTP javobga aylantirish (12-bob). **Qachon emas:** SDK allaqachon qayta urinadigan xatolarni yana o‘z tsiklingizda cheksiz qayta urinish — so‘rovlar ko‘payadi, limitga tezroq urilasiz.
+::: izoh
+`e instanceof Anthropic.RateLimitError` :: Juda ko‘p so‘rov yuborilgan.
+`alerts.page('Claude oylik limiti tugadi')` :: Pul chegarasi tugagan bo‘lsa, mas’ul odamga xabar.
+`throw new ServiceUnavailableException(…` :: Foydalanuvchiga tushunarli javob: “AI vaqtincha band”.
+`return fallbackModel(params)` :: Xizmat band bo‘lsa, boshqa modeldan so‘raydi.
+`throw e` :: Qolgan xatolar yuqoriga uzatiladi.
+:::
 
-**Tipik xato:** `400` ni qayta urinish — natija baribir bir xil; xabarni o‘qing, u aynan qaysi maydon noto‘g‘ri ekanini aytadi (`messages.2: tool_use ids were found without tool_result blocks…`).
+**Tipik xato:** ustidan yana o‘zingizning cheksiz urinishingizni qo‘shish — chegaraga tezroq yetasiz. Yoki `400` ni qayta yuborish: natija o‘zgarmaydi, matnini o‘qing, qaysi joy noto‘g‘riligi yozilgan.
 :::
 
 ### Rate limit
 
-Limitlar **model sinfi bo‘yicha** uch o‘lchovda: daqiqasiga so‘rovlar (RPM), kirish tokenlari (ITPM) va chiqish tokenlari (OTPM). Ular “token bucket” algoritmi bilan — sig‘im daqiqa boshida emas, uzluksiz to‘ladi; qisqa portlash ham `429` berishi mumkin. Muhim tafsilotlar:
+**Bu nima.** Bir daqiqada qancha ishlatsa bo‘lishi chegarasi. Har model turi uchun uchta: nechta **so‘rov** (RPM), nechta token **yuborish** (ITPM), nechta token **yozdirish** (OTPM). Joy asta-sekin bo‘shab boradi, shuning uchun birdan ko‘p so‘rov yuborilsa ham `429` keladi.
 
-- **Keshdan o‘qilgan tokenlar ITPM’ga kirmaydi** — prompt kesh o‘tkazuvchanlikni ham oshiradi.
-- `max_tokens` OTPM hisobiga ta’sir qilmaydi — haqiqiy chiqish hisoblanadi.
-- Javob sarlavhalari: `anthropic-ratelimit-requests-remaining`, `…-input-tokens-remaining`, `…-reset` va `retry-after` — limitga yaqinlashganda o‘zingiz sekinlashing.
-- Keskin o‘sishda **ramp limit** ham bor: limitdan past bo‘lsangiz ham, yuklama birdan oshsa `429` (`ramp_limit_exceeded`). Katta fon ishlarini past tezlikdan boshlang.
-- Tashkilotning **oylik xarajat chegarasi** (tier bo‘yicha) tugasa — `429` va `enforced_spend_limit_reached`, keyingi oygacha.
+- **Keshdan o‘qilgan matn bu chegaraga kirmaydi** — kesh tezlikni ham oshiradi.
+- `max_tokens` emas, haqiqatda yozilgani sanaladi.
+- Qancha qolgani javob headerlarida keladi: `anthropic-ratelimit-requests-remaining`, `retry-after`.
+- **Birdan ko‘paytirmang:** yuklama keskin oshsa, chegaraga yetmasdan ham `429` keladi. Katta fon ishini sekin boshlang.
+- **Oylik pul chegarasi** tugasa, keyingi oygacha ishlamaydi.
 
 ## Fallback va ishonchlilik
 
-`529 overloaded_error` — Anthropic tomonidagi vaqtinchalik yuklama; SDK’ning qayta urinishlari ko‘pincha yetadi. Muhim yo‘llar uchun qo‘shimcha himoya:
+Xizmat ba’zan vaqtincha band bo‘ladi (`529`). Ko‘pincha qayta urinish yetadi. Muhim joylarda qo‘shimcha:
 
-1. **Zaxira model.** Asosiy model uch urinishda ham `529` bersa — boshqa modelga (masalan, Sonnet → Haiku) bir marta urinish. Sifat pasayishini eval bilan tekshirilgan bo‘lishi kerak.
-2. **Timeout’lar qatlamli.** Chat uchun 30–60 s; fon vazifasi uchun uzunroq, lekin baribir chegaralangan.
-3. **Navbat.** Foydalanuvchi kutmaydigan ishlar (hisobot, katta tahlil) — BullMQ’da (3-tom 8-bob): qayta urinish va backoff navbatda, API so‘rovi tez javob qaytaradi.
-4. **Circuit breaker.** Ketma-ket ko‘p xato bo‘lsa, bir muddat AI funksiyani o‘chirib, “vaqtincha mavjud emas” rejimiga o‘tish — o‘lik servisni urib turmaslik uchun.
+1. **Zaxira model.** Asosiysi javob bermasa, bir marta boshqasidan so‘rash (Sonnet → Haiku). Sifati yetarli ekani oldin tekshirilgan bo‘lsin.
+2. **Kutish chegarasi.** Chatda 30–60 soniya, fon ishida ko‘proq, lekin cheksiz emas.
+3. **Navbat.** Odam kutmaydigan ish (hisobot) BullMQ’ga beriladi (3-tom 8-bob).
+4. **Saqlagich (circuit breaker).** Ketma-ket ko‘p xato bo‘lsa, AI imkoniyatini bir muddat o‘chirib, “vaqtincha ishlamayapti” deb ko‘rsatish.
 
 ## TaskFlow: `AiService`
 
@@ -262,53 +304,61 @@ export class AiService {
 }
 ```
 
-Har chaqiruvda yoziladigan minimal ma’lumot: **funksiya nomi** (`feature`), foydalanuvchi, model, `usage`, `stop_reason`, kechikish, `request_id`, prompt versiyasi. Shu jadvaldan keyin xarajat hisoboti, foydalanuvchi limitlari va sifat tahlili quriladi (10-, 12-boblar).
+::: izoh
+`async complete(userId: string, feature: string,…` :: Butun loyihada Claude’ga faqat shu funksiya orqali murojaat qilinadi.
+`metadata: { user_id: hashId(userId) }` :: Odamning yashirin raqami.
+`await this.usage.record({…` :: Kim, nima uchun, qaysi model bilan, necha token ishlatdi — yozib qo‘yiladi.
+`if (msg.stop_reason === 'refusal')` :: Model rad etgan bo‘lsa, `422` qaytaradi.
+`throw mapAiError(e)` :: Claude xatosini o‘z saytimizning tushunarli xatosiga aylantiradi.
+:::
+
+Har so‘rovda yozib boring: qaysi **imkoniyat** uchun, kim, qaysi model, nechta token, nega to‘xtadi, qancha vaqt ketdi, so‘rov raqami, ko‘rsatma versiyasi. Xarajat hisoboti, chegaralar va sifat tahlili shundan olinadi (10- va 12-boblar).
 
 ::: rare
-- **Message Batches API** (`client.messages.batches.create`) — minglab so‘rov 50% arzon, 24 soat ichida; natijalar `custom_id` bo‘yicha. Kunlik hisobotlar va katta qayta ishlash uchun. [Hujjat](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
-- **Beta imkoniyatlar** — `client.beta.messages.create({ betas: ['…'] })` yoki `anthropic-beta` sarlavhasi; masalan, inline tool ta’riflari, compaction, task budgets.
-- **`.withResponse()`** — `Message` bilan birga xom HTTP javobi (rate limit sarlavhalarini o‘qish uchun).
-- **OpenTelemetry** — SDK global tracer provider ro‘yxatdan o‘tgan bo‘lsa, har so‘rov uchun span yaratadi (`openTelemetry: false` bilan o‘chiriladi) — 3-tom 12-bobdagi trace’larga avtomatik qo‘shiladi.
-- **Refusal fallback** (beta) — rad etilgan so‘rovni server tomonda boshqa modelga yo‘naltirish.
-- **Bulut SDK’lari** — `@anthropic-ai/bedrock-sdk`, `@anthropic-ai/vertex-sdk`: o‘sha API, boshqa autentifikatsiya.
+- **Message Batches API** (`client.messages.batches.create`) — minglab so‘rov yarim narxda, natija 24 soat ichida. [Hujjat](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
+- **Sinovdagi imkoniyatlar** — `client.beta.messages.create({ betas: ['…'] })`.
+- **`.withResponse()`** — javob bilan birga HTTP headerlarini ham olish.
+- **OpenTelemetry** — kuzatuv yoqilgan bo‘lsa (3-tom 12-bob), Claude so‘rovlari ham o‘zi qo‘shiladi.
+- **Rad etilganda boshqa modelga o‘tish** (beta) — server tomonda.
+- **Bulut kutubxonalari** — `@anthropic-ai/bedrock-sdk`, `@anthropic-ai/vertex-sdk`.
 :::
 
 ## Muqobillar
 
-| Vosita | Qachon |
+| Nima | Qachon |
 |---|---|
-| **To‘g‘ridan-to‘g‘ri `fetch`** | SDK o‘rnatib bo‘lmaydigan muhit (edge, boshqa til); qayta urinish va oqimni o‘zingiz yozasiz |
-| **Vercel AI SDK** (`ai` 7 + `@ai-sdk/anthropic`) | Bir nechta provayder, React/Vue uchun tayyor chat hook’lari; Anthropic’ning yangi imkoniyatlari biroz kechikib keladi |
-| **LangChain.js** | Tayyor zanjirlar, ko‘p integratsiya; abstraksiya qatlami qalin, xatoni topish qiyinroq |
-| **Amazon Bedrock / Google Cloud / Microsoft Foundry** | Tashkilot shu bulutda; to‘lov, IAM va ma’lumot hududi bulut orqali |
+| **Oddiy `fetch`** | Kutubxona o‘rnatib bo‘lmasa; qayta urinish va oqimni o‘zingiz yozasiz |
+| **Vercel AI SDK** (`ai` 7 + `@ai-sdk/anthropic`) | Bir nechta kompaniya modeli, tayyor chat qismlari kerak bo‘lsa |
+| **LangChain.js** | Ko‘p tayyor bog‘lanish; lekin qatlami qalin, xatosini topish qiyin |
+| **Amazon Bedrock, Google Cloud, Microsoft Foundry** | Kompaniya shu bulutda ishlasa |
 
 ## Tipik xatolar
 
-1. **Kalit frontend’da** yoki git’da.
-2. **`content[0].text`** — `thinking` bloki birinchi kelishi mumkin.
-3. **Assistant javobini tarixga matn sifatida qo‘shish** — thinking va `tool_use` bloklari yo‘qoladi.
-4. **`stop_reason` ni tekshirmaslik** — uzilgan yoki rad etilgan javob “muvaffaqiyatli”.
-5. **Prefill** (`assistant` bilan tugaydigan `messages`) — joriy modellarda `400`.
-6. **Sinxron so‘rovda katta `max_tokens`** — SDK oqim talab qiladi.
-7. **O‘z cheksiz qayta urinish tsikli** SDK’ning qayta urinishlari ustidan.
-8. **`400` ni qayta urinish** — xabarni o‘qish o‘rniga.
-9. **Oqim o‘rtasidagi xatoni ushlamaslik** va foydalanuvchi ketganda oqimni `abort()` qilmaslik — u ketgan, siz esa tokenlar uchun to‘layapsiz.
-10. **`usage` va `request_id` ni loglamaslik** — xarajat va nosozlikni tahlil qilib bo‘lmaydi.
+1. **Kalit saytda** yoki git’da.
+2. **`content[0].text`** — birinchi bo‘lak o‘ylash bo‘lishi mumkin.
+3. **Model javobidan faqat matnini saqlash** — qolgan bo‘laklar yo‘qoladi.
+4. **`stop_reason` ni tekshirmaslik.**
+5. **Javobni boshlab berish** (prefill) — `400`.
+6. **Oqimsiz so‘rovda juda katta `max_tokens`.**
+7. **Ustiga o‘z cheksiz qayta urinishini qo‘shish.**
+8. **`400` ni qayta yuborish** — matnini o‘qing.
+9. **Oqim o‘rtasidagi xatoni ushlamaslik** va odam ketganda to‘xtatmaslik.
+10. **Token soni va so‘rov raqamini yozmaslik.**
 
 ## Xavfsizlik
 
-- Kalit — **secret manager** yoki muhit o‘zgaruvchisida; ishlab chiqish, staging va production uchun **alohida** kalitlar va workspace’lar, har birida xarajat limiti.
-- `metadata.user_id` — xesh yoki uuid; shaxsiy ma’lumot (email, telefon) emas.
-- Foydalanuvchi matnini loglashda ehtiyot bo‘ling: unda shaxsiy ma’lumot bo‘lishi mumkin — saqlash muddati va kirish huquqlari (3-tom 12-bob).
-- Har AI endpoint’ida **auth va foydalanuvchi limiti** — aks holda ochiq endpoint orqali kimdir sizning hisobingizdan bepul chat qiladi.
-- Javob — **ishonchsiz ma’lumot**: HTML sifatida ko‘rsatishdan oldin sanitizatsiya (11-bob).
+- Kalit faqat server sozlamasida. Sinov va haqiqiy sayt uchun **alohida** kalit va har birida pul chegarasi.
+- `metadata.user_id` ga email yoki telefon yozmang.
+- Odam yozgan matnda shaxsiy ma’lumot bo‘lishi mumkin: jurnalda qancha saqlanishini belgilang (3-tom 12-bob).
+- AI manzillariga ham **kirish va har odamga chegara** kerak, aks holda begonalar sizning hisobingizdan foydalanadi.
+- Javobni sahifaga chiqarishdan oldin tozalang (11-bob).
 
 ::: new Claude API 2026
-- **API versiyasi `2026-10-21`** (SDK 1.0, 21-oktabr): `temperature`, `top_p`, `top_k` olib tashlandi; `assistant` xabaridagi `document` bloki va `user` xabaridagi tayyor `citations` — `400`.
-- **Suhbat o‘rtasidagi system xabarlar** — `messages` ichida `role: 'system'`.
-- **`stop_details`** — rad etish sababi (`category`, `explanation`).
-- **Fast mode** (`speed: 'fast'`) — Opus 5.5 va Fable 5.2 uchun tezroq chiqish, yuqori narxda.
-- **SDK**: OpenTelemetry tracing (0.134), `logLevel`/`ANTHROPIC_LOG`, oqimdagi noma’lum hodisalarga chidamlilik.
+- **`2026-10-21` versiyasi** (SDK 1.0): `temperature`, `top_p`, `top_k` yo‘q.
+- **Suhbat o‘rtasida** `role: 'system'` xabari.
+- **`stop_details`** — rad etish sababi.
+- **Tez rejim** (`speed: 'fast'`) — Opus 5.5 va Fable 5.2.
+- **Kutubxona** kuzatuvni (OpenTelemetry) o‘zi qo‘shadi, `ANTHROPIC_LOG` bilan batafsil jurnal.
 :::
 
 ## Mashqlar

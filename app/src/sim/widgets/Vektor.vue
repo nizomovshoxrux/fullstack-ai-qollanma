@@ -1,5 +1,5 @@
 <script setup>
-// Vektor qidiruv: ma’no xaritasi, savol nuqtasini surish, top-k va chegara
+// Ma’no xaritasi: yaqin ma’no — yaqin nuqta, savol nuqtasini surish, top-k va chegara
 import { ref, reactive, computed } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
 import Blocks3D from '../three/Blocks3D.vue'
@@ -37,7 +37,7 @@ function preset(p) { q.t = p[0]; q.x = p[1]; q.y = p[2]; emit('finish') }
 function key(e) { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (!d) return; e.preventDefault(); q.x = Math.max(8, Math.min(492, q.x + d[0])); q.y = Math.max(8, Math.min(312, q.y + d[1])); q.t = 'Sizning savolingiz' }
 </script>
 <template>
-  <WidgetFrame title="Vektor qidiruv: ma’no xaritasi" intro="Har nuqta — yordam markazidagi maqola. Yaqin nuqta — yaqin **ma’no**. Savolni tanlang yoki istalgan maqolani bosing: unga ma’nosi yaqinlari topiladi. Sahnani sudrab aylantiring." note="Haqiqiy embedding 1024 o‘lchamli, bu yerda u uch o‘lchamga soddalashtirilgan — koordinatalar qo‘lda qo‘yilgan. Tamoyil bir xil: `ORDER BY embedding <=> $1 LIMIT k`.">
+  <WidgetFrame title="Ma’no xaritasi: yaqin ma’no — yaqin nuqta" intro="Har nuqta — yordam bo‘limidagi bitta maqola. Kompyuter matnni sonlarga aylantiradi (**vektor**), shunda **ma’nosi** yaqin matnlar xaritada yonma-yon tushadi, so‘zlari boshqa bo‘lsa ham. Savolni tanlang: eng yaqin maqolalar topiladi." note="Haqiqiy embedding 1024 o‘lchamli, bu yerda u uch o‘lchamga soddalashtirilgan — koordinatalar qo‘lda qo‘yilgan. Tamoyil bir xil: `ORDER BY embedding <=> $1 LIMIT k`.">
     <div class="jn-tabs"><button v-for="p in Q" :key="p[0]" type="button" :class="{ on: q.t === p[0] }" @click="preset(p)">“{{ p[0] }}”</button></div>
     <div class="vk">
       <Blocks3D :items="items" :h="430" :az="-.5" :el=".46" :floor=".9" :pad="{ x: 30, t: 34, b: 10 }" label="Ma’no xaritasi, 3D" @pick="pick"><template #flat><svg ref="svg" viewBox="0 0 500 320" class="vk-s" role="img" aria-label="Ma’no xaritasi" @pointerdown="down" @pointermove="moveTo" @pointerup="drag = false" @pointercancel="drag = false">
@@ -52,7 +52,7 @@ function key(e) { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [
         <label>Nechta (top-k) <b>{{ k }}</b><input v-model.number="k" type="range" min="1" max="6" /></label>
         <label>Eng kam o‘xshashlik <b>{{ thr.toFixed(2) }}</b><input v-model.number="thr" type="range" min=".3" max=".95" step=".01" /></label>
         <ol><li v-for="d in ranked.slice(0, 5)" :key="d.t" :class="{ on: isTop(d) }"><span class="vk-sc">{{ d.s.toFixed(2) }}</span>{{ d.t }}</li></ol>
-        <p v-if="!top.length" class="vk-none">Hech narsa chegaradan o‘tmadi → “Topilmadi” deb javob bering. Modelga bo‘sh kontekst bermang — o‘ylab topadi.</p>
+        <p v-if="!top.length" class="vk-none">Yetarlicha yaqin maqola yo‘q → “Topilmadi” deb javob bering. Modelga hech narsa bermay so‘rasangiz, o‘zidan to‘qib chiqaradi.</p>
       </div>
     </div>
   </WidgetFrame>

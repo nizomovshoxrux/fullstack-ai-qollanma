@@ -8,17 +8,17 @@ zonename: Ma’lumotnoma
 roadmap: doimiy · har oy
 time: 3–4 soat
 versions: API 2026-10-21 · TS SDK 1.0 · MCP 2026-07-28 · Voyage 4 · OWASP LLM 2026
-lead: AI muhandisligida bir yil — boshqa sohalardagi besh yilga teng. 2025-noyabrdan 2026-dekabrgacha Claude’ning uch avlodi chiqdi, API’dan sampling parametrlari olib tashlandi, “thinking” qo‘lda byudjetdan effort’ga o‘tdi, MCP holatsiz protokolga aylandi, Voyage 4 chiqdi, OWASP o‘z ro‘yxatini yangiladi. Bu bob — o‘sha o‘zgarishlarning xronologiyasi, eski kodni yangilash ro‘yxati va yangiliklarni muntazam kuzatish tartibi. Holat — **2026-yil 3-dekabr**; sanalar rasmiy release notes va spetsifikatsiyalardan.
+lead: AI juda tez o‘zgaradi: bir yil oldin yozilgan kod bugun xato berishi mumkin. 2025-yil noyabridan 2026-yil dekabrigacha Claude’ning yangi avlodi chiqdi, API’dan ba’zi sozlamalar olib tashlandi, MCP soddalashdi. Bobda shu o‘zgarishlar tartib bilan, eski kodni nimaga almashtirish jadvali va yangiliklardan orqada qolmaslik yo‘li bor. Ma’lumotlar **2026-yil dekabr oxiri** holatiga ko‘ra, rasmiy manbalardan.
 ---
 
 ## Xronologiya
 
-::: sim yangilik-ai | O‘n besh bekat: har birida kodingizga ta’siri.
+::: sim yangilik-ai | O‘n besh voqea: har birida kodingizda nima o‘zgaradi.
 :::
 
 ## Modellar: Claude 5 oilasi
 
-**Vazifasi.** Qaysi model qachon chiqqanini, narxini va qachongacha ishlashi kafolatlanganini bilish — model tanlash (1-bob) va reliz rejasi (12-bob) uchun.
+**Nega kerak.** Har modelning ishlash muddati bor: tugagach, unga so‘rov xato qaytaradi. Quyida narxi va kamida qachongacha ishlashi:
 
 | Model | ID | Chiqdi | Narx, $/MTok (kirish / chiqish) | Ishdan chiqarish — kamida |
 |---|---|---|---|---|
@@ -33,36 +33,36 @@ lead: AI muhandisligida bir yil — boshqa sohalardagi besh yilga teng. 2025-noy
 | Sonnet 5 | `claude-sonnet-5` | 2026-06-30 | 2 / 10 | 2027-06-30 |
 | Fable 5 | `claude-fable-5` | 2026-06-09 | 10 / 50 | 2027-06-09 |
 
-- **Mythos** — Fable bilan bir xil asosiy model, qo‘shimcha cheklovlarsiz; faqat **Project Glasswing** ishtirokchilari uchun (Mythos Preview — 2026-aprel, Mythos 5 / 5.1 / 5.2 — Fable bilan birga).
-- **Claude 4.x avlodi** shu davrda: Opus 4.5 (2025-11-24), Opus 4.6 (2026-02-05), Sonnet 4.6 (02-17), Opus 4.7 (04-16), Opus 4.8 (05-28). Ularning ko‘pi hali faol, lekin yangi loyihalar uchun 5-oila tavsiya etiladi.
-- **Fable 5 va Mythos 5** ga kirish 2026-yil 12-iyundan 1-iyulgacha AQSh Savdo vazirligining eksport nazorati talablari sababli to‘xtatilgan, nazorat bekor qilingach tiklangan. Muhandislik xulosasi oddiy: eng kuchli model ham vaqtincha mavjud bo‘lmasligi mumkin — zaxira model va kill switch (12-bob) shuning uchun kerak.
+- **Mythos** — Fable bilan bir xil model, qo‘shimcha cheklovlarsiz. Faqat **Project Glasswing** ishtirokchilariga.
+- **Claude 4.x:** Opus 4.5 (2025-11-24), Opus 4.6 (2026-02-05), Sonnet 4.6 (02-17), Opus 4.7 (04-16), Opus 4.8 (05-28). Ko‘pi hali ishlaydi, lekin yangi loyihaga 5-avlodini oling.
+- **Fable 5 va Mythos 5** 2026-yil 12-iyundan 1-iyulgacha AQShning eksport nazorati talablari sababli yopib qo‘yilgan, keyin qaytarilgan. Xulosa: eng yaxshi model ham bir kun ishlamay qolishi mumkin, zaxirasi bo‘lsin (12-bob).
 
-**Ishdan chiqarilganlar (2026)**: Opus 3 (01-05), Sonnet 3.7 va Haiku 3.5 (02-19), Haiku 3 (04-20), Sonnet 4 va Opus 4 (06-15), Opus 4.1 (08-05), **Sonnet 4.5 (11-30)**. E’lon qilingan: **Opus 4.5 — 2027-01-22**. Ishdan chiqqan modelga so‘rov xato qaytaradi — ilova birdaniga “sinadi”.
+**To‘xtatilganlar (2026):** Opus 3 (01-05), Sonnet 3.7 va Haiku 3.5 (02-19), Haiku 3 (04-20), Sonnet 4 va Opus 4 (06-15), Opus 4.1 (08-05), **Sonnet 4.5 (11-30)**. Navbatdagisi: **Opus 4.5 — 2027-01-22**.
 
 ## API va SDK
 
-| Sana | O‘zgarish | Kodga ta’siri |
+| Sana | Nima o‘zgardi | Kodda nima qilish kerak |
 |---|---|---|
-| 2025-11-24 | Effort (beta), tool search, programmatic tool calling | Thinking chuqurligini effort bilan boshqarish boshlandi |
-| 2026-01-29 | **Structured outputs GA** | `output_format` (beta) → `output_config.format` |
-| 2026-02-05 | Opus 4.6: **adaptive thinking**, effort GA, compaction (beta), `inference_geo` | `budget_tokens` eskirdi; prefill qo‘llanmaydi |
-| 2026-02-19 | **Avtomatik kesh** (yuqori darajadagi `cache_control`) | Kesh nuqtalarini qo‘lda boshqarish shart emas |
-| 2026-03-13 | 1M kontekst — beta’siz, standart narxda (4.6) | `context-1m` sarlavhasi kerak emas |
-| 2026-03-16 | `thinking.display: 'omitted'` | Oqim tezroq; imzo saqlanadi |
-| 2026-04-08 | **Managed Agents** (beta), `ant` CLI | Agent sikli va sandbox — Anthropic tomonida |
-| 2026-04-16 | Opus 4.7: yangi tokenizer, `xhigh` effort, task budgets | Tokenlar soni o‘zgardi — narx va limitlarni qayta o‘lchang |
-| 2026-05-28 | Opus 4.8: suhbat o‘rtasidagi `system` xabarlar, `stop_details` | Rad etish toifasi bo‘yicha marshrut (11-bob) |
-| 2026-07-24 | Opus 5: effort zinasi `max` bilan, server tomoni `fallbacks` (beta) | — |
-| 2026-09-01 | Fable 5.1: majburiy `tool_choice` yo‘q, thinking prefiks tekshiruvi | Strict tools / structured output; tarix append-only |
-| 2026-09-22 | **Opus 5.5** ($4 / $20), inline tools (beta) | Opus narxi pasaydi |
-| 2026-10-07 | **Haiku 5.5**; Sonnet 5.5 kesh o‘qishi $0.10 | Arzon marshrut va kaskad (12-bob) |
-| 2026-10-21 | **API `2026-10-21`**, yangi SDK major versiyalari (TS 1.0.0, Python 2.0.0, Go 2.0.0, Java 3.0.0…), Apache 2.0 | `temperature`, `top_p`, `top_k` → `400` |
-| 2026-10-28 | So‘rov hajmi limiti 32 → 128 MB | Katta PDF va rasmlar |
-| 2026-11-09 | **Fable 5.2** ($8 / $40), fast mode ($16 / $80) | — |
-| 2026-12-21 | **Opus 5.6 va Sonnet 5.6** — narx 5.5 dagidek, bilim muddati 2026-oktyabr | Sonnet’da standart effort `high` → `medium`; `between_tools` yo‘q; yangi `stop_reason: 'schema_enforcement_failed'`; Opus 5.6 uchun 30 kunlik ma’lumot saqlash talabi |
+| 2025-11-24 | `effort` (beta), funksiyalarni qidirib topish | O‘ylashni token soni bilan emas, `effort` bilan boshqarish |
+| 2026-01-29 | **Aniq shakldagi javob** sinovdan chiqdi | `output_format` → `output_config.format` |
+| 2026-02-05 | Opus 4.6: model o‘ylashni **o‘zi boshqaradi** | `budget_tokens` eskirdi, javobni boshlab berib bo‘lmaydi |
+| 2026-02-19 | **Avtomatik kesh** | Bitta `cache_control` yetadi |
+| 2026-03-13 | 1 million token hammaga, oddiy narxda (4.6) | `context-1m` sarlavhasini olib tashlang |
+| 2026-03-16 | `thinking.display: 'omitted'` | O‘ylaganini ko‘rsatmaslik mumkin, oqim tezroq |
+| 2026-04-08 | **Managed Agents** (beta) | Agent Anthropic serverida ishlaydi |
+| 2026-04-16 | Opus 4.7: matnni boshqacha bo‘laklaydi | Token soni o‘zgardi, narxni qayta hisoblang |
+| 2026-05-28 | Opus 4.8: suhbat o‘rtasida `system` xabari, `stop_details` | Rad etish sababini bilsa bo‘ladi (11-bob) |
+| 2026-07-24 | Opus 5: `effort` ga `max` qo‘shildi | — |
+| 2026-09-01 | Fable 5.1: funksiyani majburlab chaqirtirib bo‘lmaydi | `strict` yoki aniq shakldagi javob; suhbatga faqat oxiridan qo‘shish |
+| 2026-09-22 | **Opus 5.5** ($4 / $20) | Arzonlashdi |
+| 2026-10-07 | **Haiku 5.5** | Oddiy ishlar uchun juda arzon (12-bob) |
+| 2026-10-21 | **API `2026-10-21`**, SDK 1.0 | `temperature`, `top_p`, `top_k` → `400` |
+| 2026-10-28 | So‘rov hajmi 32 dan 128 MB gacha | Katta PDF va rasmlar |
+| 2026-11-09 | **Fable 5.2** ($8 / $40), tez rejim ($16 / $80) | — |
+| 2026-12-21 | **Opus 5.6 va Sonnet 5.6**, narxi 5.5 dagidek, bilimi 2026-yil oktyabrigacha | Sonnet’da odatiy effort `high` → `medium`; `between_tools` yo‘q; yangi to‘xtash sababi `schema_enforcement_failed`; Opus 5.6 da ma’lumot 30 kun saqlanadi |
 
 ::: api anthropic-version: 2026-10-21 ¦ HTTP sarlavha · SDK
-API xatti-harakati **versiya sarlavhasi** bilan belgilanadi. SDK o‘z versiyasiga mos sarlavhani o‘zi yuboradi: TypeScript SDK 1.x — `2026-10-21`. SDK’ni major versiyaga yangilash — API versiyasini ham almashtirish demak.
+API’ning qaysi **versiyasi** bilan gaplashayotganingiz. Buni kutubxona o‘zi yuboradi. Demak, kutubxonaning katta versiyasini yangilasangiz, API versiyasi ham almashadi.
 
 ```ts
 // package.json: "@anthropic-ai/sdk": "^1.0.0"  → har so‘rovda anthropic-version: 2026-10-21
@@ -71,109 +71,115 @@ await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tem
 // → 400: temperature: This parameter is not supported in API version 2026-10-21. Remove it from the request.
 ```
 
-**Qachon:** SDK major yangilanishi — alohida PR, changelog va migratsiya qo‘llanmasini o‘qib, testlar (mock) va eval bilan. **Qachon emas:** “`npm update` hammasini yangilab qo‘ydi” — lockfile va Renovate/Dependabot’da major versiyalarni alohida guruhlang.
+::: izoh
+`"^1.0.0"` :: Kutubxona 1.x bo‘lsa, API versiyasi `2026-10-21` bo‘ladi.
+`temperature: 0.2` :: Eski sozlama. Yangi versiyada u yo‘q.
+`// → 400: temperature: This parameter…` :: Shuning uchun so‘rov rad etiladi, sababi matnda yozilgan.
+:::
 
-**Tipik xato:** xatoni “model yomonlashdi” deb o‘ylash — aslida so‘rov parametri endi qabul qilinmaydi. `400` xabarini to‘liq loglang (2-bob).
+**Qanday yangilanadi:** alohida pull request’da, o‘zgarishlar ro‘yxatini o‘qib, testlar va sifat sinovi bilan (10-bob). “`npm update` hammasini yangilab qo‘ydi” bo‘lmasin.
+
+**Tipik xato:** “model yomonlashib qoldi” deb o‘ylash. Aslida eski sozlama qabul qilinmayapti. `400` ning matnini to‘liq yozib boring.
 :::
 
 ## MCP
 
-- **2025-11-25** reviziyasi: elicitation URL rejimi, tasks (eksperimental), OAuth yaxshilanishlari.
-- **2026-07-28** reviziyasi: **holatsiz** protokol, `server/discover`, `subscriptions/listen`, kesh maslahatlari; Roots, Sampling, Logging va eski HTTP+SSE transporti — **eskirgan**; dinamik klient ro‘yxatdan o‘tkazish (DCR) o‘rniga Client ID Metadata Documents; tasks — rasmiy kengaytma.
-- **TypeScript SDK v2**: yagona `@modelcontextprotocol/sdk` o‘rniga `@modelcontextprotocol/server`, `client`, `node` paketlari, Zod 4, `createMcpHandler`; joriy versiya 2.6 (9-bob).
-- **Messages API MCP connector**: `mcp-client-2025-11-20`, keyin tool-list pinning bilan `mcp-client-2026-09-15`.
+- **2025-11-25:** odamdan havola orqali so‘rash, uzoq ishlar (sinov).
+- **2026-07-28:** server **hech narsa eslamaydi**, `server/discover` qo‘shildi. Roots, Sampling, Logging va HTTP+SSE eskirdi.
+- **TypeScript kutubxonasi v2:** `@modelcontextprotocol/sdk` o‘rniga alohida `server`, `client`, `node` paketlari, Zod 4; hozir 2.6 (9-bob).
+- **Messages API connector:** `mcp-client-2025-11-20`, keyin `mcp-client-2026-09-15`.
 
 ## Embeddinglar va qidiruv
 
-- **Voyage 4** (2026-yanvar): `voyage-4-large`, `voyage-4`, `voyage-4-lite`, ochiq vaznli `voyage-4-nano`; keyin `voyage-context-4` (iyun), `voyage-code-4` (avgust), reranker’lar `rerank-3` va `rerank-3-lite` (sentabr).
-- **Voyage — MongoDB Atlas tarkibida**: kalitlar Atlas’da, endpoint `ai.mongodb.com` (6-bob).
-- **pgvector 0.8.x**: iterativ indeks skanlari (filtrli qidiruv ishonchli), 0.8.3–0.8.7 da HNSW vakuum va IVFFlat tuzatishlari; PostgreSQL 18–19.
-- **Search result bloklari** va **arzon kesh o‘qish + 1M kontekst** — kichik bilim bazalari uchun RAG’siz yondashuv amaliy bo‘ldi (7-bob).
+- **Voyage 4** (2026-yanvar): `voyage-4-large`, `voyage-4`, `voyage-4-lite`, ochiq `voyage-4-nano`; keyin `voyage-context-4`, `voyage-code-4` va qayta saralovchi `rerank-3`.
+- **Voyage endi MongoDB Atlas ichida** (6-bob).
+- **pgvector 0.8:** filtr bilan qidiruv ishonchli bo‘ldi.
+- **Arzon kesh va 1 million token** tufayli kichik hujjatlar uchun RAG’siz ham bo‘ladi (7-bob).
 
 ::: warn Diqqat
-Embedding modelini almashtirish — **butun indeksni qayta hisoblash** demak: `voyage-3` va `voyage-4` vektorlari bir fazoda emas, ularni aralashtirib qidirib bo‘lmaydi. Shuning uchun jadvalda `model` ustuni bor (6-bob): yangi model bilan parallel indeks quriladi, eval bilan solishtiriladi, keyin almashtiriladi.
+Vektor yasaydigan modelni almashtirsangiz, **hamma hujjatni qaytadan** aylantirish kerak: `voyage-3` va `voyage-4` sonlarini solishtirib bo‘lmaydi. Shuning uchun jadvalda `model` ustuni bor (6-bob): yangisi yonma-yon tayyorlanadi, solishtiriladi, keyin almashtiriladi.
 :::
 
 ## Xavfsizlik
 
-- **OWASP Top 10 for LLM Applications 2026** (avgust): Excessive Agency — 3-o‘rin, Unbounded Consumption — 6-o‘rin, System Prompt Leakage → Hidden Context Exposure; prompt injection ko‘p modalli hujumlarni ham qamraydi (11-bob).
-- **MCP 2026-07-28** xavfsizlik amaliyotlari: token passthrough taqiqi, auditoriya tekshiruvi, Client ID Metadata Documents (9-bob).
-- **Claude**: `stop_details` bilan rad etish toifalari; Fable 5.1 dan boshlab generatsiya qilingan matnda Anthropic **watermark**i (noyabrda eski modellarga ham kengaydi); Fable modellari va Opus 5.6 uchun 30 kunlik saqlash talabi; 5.6 modellarida `cryptanalysis` rad etish toifasi.
+- **OWASP 2026** (avgust): agentga ortiqcha huquq berish — 3-o‘rin, cheksiz sarf — 6-o‘rin; rasmdagi yashirin buyruqlar ham hisobga olindi (11-bob).
+- **MCP 2026-07-28:** kelgan tokenni boshqa xizmatga uzatish taqiqlangan (9-bob).
+- **Claude:** rad etish sababi `stop_details` da; model yozgan matnda yashirin belgi (**watermark**) bor; Fable va Opus 5.6 da ma’lumot 30 kun saqlanadi; 5.6 modellarida shifrni buzishga oid so‘rovlar (`cryptanalysis`) rad etilishi mumkin.
 
 ## Eski kodni yangilash: migratsiya ro‘yxati
 
-| Eski | Yangi | Sabab |
+| Eskisi | Yangisi | Nega |
 |---|---|---|
-| `temperature`, `top_p`, `top_k` | Olib tashlang; xilma-xillik — prompt yoki bir necha variant so‘rash orqali | API `2026-10-21` da `400` |
-| `thinking: { type: 'enabled', budget_tokens }` | `{ type: 'adaptive' }` + `output_config.effort` | Claude 5 oilasida `400` |
+| `temperature`, `top_p`, `top_k` | Olib tashlang | `2026-10-21` da `400` |
+| `thinking: { type: 'enabled', budget_tokens }` | `{ type: 'adaptive' }` + `output_config.effort` | Claude 5 da `400` |
 | `thinking: { type: 'disabled' }` | Olib tashlang, `effort: 'low'` | Fable, Opus 5.5+, Sonnet 5.5+ da `400` |
-| Oxirgi `assistant` xabari (prefill) | Structured output yoki aniq yo‘riqnoma | 4.6 dan beri `400` |
-| `output_format` (beta sarlavha bilan) | `output_config.format` | GA, 2026-01-29 |
-| `tool_choice: { type: 'any' \| 'tool' }` | `auto` + strict tools yoki structured output | Fable 5.x, Opus 5.5+, Sonnet 5.5+ da `400` |
-| `claude-sonnet-4-5-20250929` va boshqa eski ID’lar | `claude-sonnet-5-6` va h.k. | Ishdan chiqqan model — xato |
-| Qo‘lda kesh nuqtalari hamma joyda | Yuqori darajadagi `cache_control` + kerakli joyda nuqta | Soddaroq, siljiydigan kesh |
-| `@modelcontextprotocol/sdk` (v1) | `@modelcontextprotocol/server` / `client` (v2) | v2 — joriy |
-| MCP HTTP+SSE transporti | Streamable HTTP | Eskirgan |
-| `voyage-3*` | `voyage-4*` — qayta embedding bilan | Yangi seriya |
+| Javobni boshlab berish (oxirgi `assistant` xabari) | Aniq shakldagi javob yoki aniq ko‘rsatma | 4.6 dan beri `400` |
+| `output_format` | `output_config.format` | Nomi o‘zgardi |
+| `tool_choice: { type: 'any' \| 'tool' }` | `auto` + `strict` yoki aniq shakldagi javob | Fable 5.x, Opus 5.5+, Sonnet 5.5+ da `400` |
+| `claude-sonnet-4-5-20250929` kabi eski nomlar | `claude-sonnet-5-6` va h.k. | To‘xtatilgan model xato beradi |
+| Hamma joyda qo‘lda kesh belgisi | So‘rovga bitta `cache_control` | Soddaroq |
+| `@modelcontextprotocol/sdk` (v1) | `@modelcontextprotocol/server` / `client` (v2) | v1 eskirdi |
+| MCP HTTP+SSE | Streamable HTTP | Eskirgan |
+| `voyage-3*` | `voyage-4*`, qaytadan aylantirish bilan | Yangi avlod |
 
-Migratsiya tartibi: 1) mock testlar yashil; 2) yangi model/SDK bilan **eval** (10-bob) — sifat, narx, kechikish; 3) prompt moslashtirish (yangi modellar ko‘rsatmalarga aniqroq amal qiladi — “MUST”larni yumshating, 3-bob); 4) feature flag bilan bosqichma-bosqich; 5) eski yo‘lni bir reliz davomida saqlang.
+**Tartibi:** 1) testlar yashil; 2) yangi model bilan sifat, narx va tezlikni o‘lchash (10-bob); 3) ko‘rsatmani moslash — yangi modellar aniqroq bo‘ysunadi, “MUST” larni yumshating (3-bob); 4) avval odamlarning bir qismiga; 5) eski yo‘l yana bir versiya davomida tursin.
 
 ## Yangiliklarni kuzatish tartibi
 
-| Manba | Nima uchun | Qanchalik tez-tez |
+| Qayerdan | Nima bilasiz | Qanchada bir |
 |---|---|---|
-| Claude Platform **release notes** | API, modellar, beta sarlavhalar | Har hafta |
-| **Model deprecations** sahifasi | Ishdan chiqarish sanalari | Har oy + kalendar eslatma |
-| SDK **CHANGELOG** / GitHub releases | Breaking changes, yangi yordamchilar | Har major/minor |
-| MCP spetsifikatsiyasi **changelog** | Protokol reviziyalari | Har reviziya |
-| Voyage / MongoDB changelog | Yangi embedding va reranker modellar | Har chorak |
-| OWASP GenAI Security Project | Xavflar ro‘yxati, qo‘llanmalar | Yiliga |
+| Claude Platform **release notes** | API va modellar | Haftada |
+| **Model deprecations** sahifasi | Qaysi model qachon to‘xtaydi | Oyda, kalendarga yozib |
+| Kutubxonaning **CHANGELOG** i | Nima buziladi, nima qo‘shildi | Har yangi versiyada |
+| MCP’ning **changelog** i | Yangi versiyalari | Chiqqanda |
+| Voyage / MongoDB | Yangi qidiruv modellari | Uch oyda |
+| OWASP GenAI Security Project | Yangi xavflar | Yilda |
 
-**Jamoaviy amaliyot**: oyiga bir marta “AI stack review” — o‘zgarishlar ro‘yxati, ta’sir bahosi, Jira/Linear vazifalari. Avtomatlashtirish: konfiguratsiyadagi model ID’larini deprecations jadvali bilan solishtirib alert berish (mashq 3), Renovate’da `@anthropic-ai/sdk` va MCP paketlarini alohida guruh, CI’da “noma’lum model ID” tekshiruvi.
+**Jamoada:** oyiga bir marta “nima o‘zgardi va bizga nima ta’sir qiladi” deb ko‘rib chiqing. Avtomatlashtirsa bo‘ladi: sozlamadagi model nomlarini to‘xtatish sanalari bilan solishtirib, xabar beradigan skript (3-mashq).
 
 ::: rare
-- **Models API** (`GET /v1/models`) — `max_input_tokens`, `max_tokens` va `capabilities` (thinking turlari, server asboblari): modelning imkoniyatlarini kodda tekshirish mumkin.
-- **Server tomoni `fallbacks`** (beta) — model mavjud bo‘lmasa API o‘zi zaxiraga o‘tadi.
-- **Cache diagnostics** — `cache_miss_reason`: kesh nega ishlamaganini API aytadi.
-- **Workload Identity Federation** — statik API kalitlari o‘rniga qisqa muddatli OIDC tokenlar.
-- **Claude Platform on AWS**, **Google Cloud**, **Microsoft Foundry** — bir xil Messages API boshqa bulutlar ichida.
+- **Models API** (`GET /v1/models`) — modelning chegara va imkoniyatlarini koddan bilish.
+- **`fallbacks`** (beta) — model ishlamasa, API o‘zi zaxirasiga o‘tadi.
+- **`cache_miss_reason`** — kesh nega ishlamagani.
+- **Workload Identity Federation** — doimiy kalit o‘rniga qisqa muddatli ruxsat.
+- **AWS, Google Cloud, Microsoft Foundry** — o‘sha API bulut ichida.
 :::
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Yo‘l | Qachon |
 |---|---|
-| **Eng so‘nggi modelga darhol o‘tish** | Prototip, ichki vositalar; eval to‘plami tayyor bo‘lsa |
-| **Bir avlod orqada yurish** | Regulyatsiya, katta eval xarajati; lekin deprecation sanalarini nazorat qiling |
-| **Model “snapshot”ini qotirish** | Claude 5 oilasida ID’lar o‘zi qat’iy (`claude-opus-5-6`) — alias’lar bilan ehtiyot bo‘ling |
-| **Bir nechta provayder** | Mavjudlik va narx raqobati uchun; har funksiya eval bilan (12-bob) |
+| **Yangi modelga darhol o‘tish** | Sinov misollari tayyor bo‘lsa |
+| **Bir avlod orqada yurish** | Tekshirish qimmat bo‘lsa; to‘xtatish sanasini kuzating |
+| **Model nomini qotirish** | Claude 5 da nomning o‘zi aniq (`claude-opus-5-6`) |
+| **Bir nechta kompaniya modeli** | Zaxira va narx uchun; har biri alohida tekshiriladi |
 
 ## Tipik xatolar
 
-1. **Model ID kodda tarqalgan** — ishdan chiqarilganda o‘nlab joyni qidirish.
-2. **Deprecation e’lonini o‘tkazib yuborish** — ilova sana kelganda to‘satdan xato beradi.
-3. **SDK major versiyasini changelog o‘qimay yangilash** — `temperature` kabi parametrlar `400` beradi.
-4. **Yangi modelga eval’siz o‘tish** — “aqlliroq” model sizning vazifangizda boshqacha ishlashi mumkin.
-5. **Eski prompt uslubini saqlash** — kuchli “MUST”lar, qo‘lda chain-of-thought, prefill.
-6. **Tokenizer o‘zgarishini hisobga olmaslik** — xarajat va kontekst limitlari siljiydi.
-7. **Embedding modelini almashtirib, indeksni qayta qurmaslik.**
-8. **Beta sarlavhalarini abadiy qoldirish** — GA bo‘lgach ular keraksiz, ba’zan boshqa xatti-harakat beradi.
-9. **Oqim parserining noma’lum hodisada yiqilishi** — API yangi hodisa turi qo‘shadi (mashq 2).
-10. **Yangiliklarni faqat ijtimoiy tarmoqdan kuzatish** — rasmiy release notes va changelog’lar asosiy manba.
+1. **Model nomi kodning o‘nlab joyida yozilgan.**
+2. **To‘xtatish e’lonini ko‘rmay qolish** — sayt bir kuni birdan xato beradi.
+3. **Kutubxonani o‘qimasdan yangilash.**
+4. **Yangi modelga tekshirmasdan o‘tish.**
+5. **Eski uslubdagi ko‘rsatma** — “MUST”, “qadam-baqadam o‘yla”, javobni boshlab berish.
+6. **Token soni o‘zgarganini hisobga olmaslik.**
+7. **Vektor modelini almashtirib, hujjatlarni qayta aylantirmaslik.**
+8. **Eski sinov sarlavhalarini qoldirish.**
+9. **Notanish xabar kelganda dastur yiqilishi** — API yangisini qo‘shib turadi (2-mashq).
+10. **Yangilikni faqat ijtimoiy tarmoqdan bilish.**
 
 ## Xavfsizlik
 
-- **Ishdan chiqqan modelga “eng yaqin” noma’lum provayderga o‘tish** — ma’lumotlar qayerga ketishini tekshirmasdan qilinmaydi.
-- **Yangi model — yangi xavfsizlik bahosi**: rad etish xatti-harakati, prompt injection’ga chidamlilik, asbob chaqirish uslubi o‘zgaradi; 11-bobdagi red-team to‘plamini qayta ishga tushiring.
-- **SDK yangilanishlari** — ta’minot zanjiri: lockfile, imzolangan paketlar, `npm audit`, Renovate’da kutish muddati.
-- **Ma’lumot saqlash talablari** model bo‘yicha farq qiladi (masalan, Fable va Opus 5.6 uchun 30 kun) — maxfiy ma’lumotli funksiyalar uchun tekshiring.
+- **Shoshilib notanish xizmatga o‘tmang:** ma’lumot qayerga ketishini tekshiring.
+- **Yangi model — yangi tekshiruv:** aldashga chidamliligi va rad etishi o‘zgaradi, 11-bobdagi sinovlarni qayta o‘tkazing.
+- **Kutubxona yangilanishlari:** lockfile, `npm audit`, yangi versiyani darhol emas, bir necha kundan keyin o‘rnatish.
+- **Ma’lumot saqlash muddati** modellarda har xil (Fable va Opus 5.6 — 30 kun).
 
 ::: new 2026-dekabr holatiga eng muhim beshta o‘zgarish
-- **API `2026-10-21`** va SDK 1.0: sampling parametrlari yo‘q, adaptive thinking + effort — standart.
-- **Opus 5.6 va Sonnet 5.6** (21-dekabr) — narx 5.5 dagidek ($4 / $20 va $2 / $10); Haiku 5.5 va Fable 5.2 — oilaning arzon va eng kuchli chekkalari.
-- **Structured outputs va strict tools** — majburiy `tool_choice` o‘rnini egalladi.
-- **MCP 2026-07-28** — holatsiz protokol va TypeScript SDK v2.
-- **OWASP LLM Top 10 2026** — agentlar xavfi (Excessive Agency) yuqoriga ko‘tarildi.
+- **API `2026-10-21`** va SDK 1.0: `temperature` yo‘q, o‘ylash `effort` bilan boshqariladi.
+- **Opus 5.6 va Sonnet 5.6** (21-dekabr): narxi o‘sha ($4 / $20 va $2 / $10). Eng arzoni — Haiku 5.5, eng kuchlisi — Fable 5.2.
+- **Aniq shakldagi javob va `strict`** — funksiyani majburlash o‘rniga.
+- **MCP 2026-07-28** — server hech narsa eslamaydi, kutubxona v2.
+- **OWASP 2026** — agentlarning ortiqcha huquqi eng katta xavflar qatorida.
 :::
 
 ## Mashqlar

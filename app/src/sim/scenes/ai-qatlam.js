@@ -8,23 +8,23 @@ const layers = [
   { id: 'c', l: 'Claude API', s: 'messages.stream', c: 'violet', m: 'sparkle', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'AI servis: bitta chaqiruv atrofidagi olti qavat', layers, intro: '`client.messages.create()` — bir qator. Production’da uning atrofida besh qavat bor: pul, sifat va ishonchlilik shularda.',
-  watch: ['Byudjet tugasa, so‘rov qaysi qavatgacha boradi?', 'Claude band bo‘lsa, foydalanuvchi nimani ko‘radi?'],
+  kind: 'stack', title: 'AI servis: bitta chaqiruv atrofidagi olti qavat', layers, intro: 'Claude’dan so‘rash — bir qator kod. Haqiqiy saytda esa so‘rov undan oldin va keyin bir nechta qavatdan o‘tadi: kim va qancha so‘rayapti, qaysi model javob beradi, xato bo‘lsa nima qilinadi.',
+  watch: ['Pul chegarasi tugasa, so‘rov qaysi qavatda to‘xtaydi?', 'Claude band bo‘lsa, odam nimani ko‘radi?'],
   variants: [
     { id: 'ok', label: 'Oddiy so‘rov', steps: [
-      { t: 'Kim va qancha', on: 'g', d: 'Foydalanuvchining kunlik limiti va tashkilotning oylik byudjeti. Tekshiruv **pul sarflanishidan oldin**.', go: [['top', 'u', 'blue', 'savol'], ['u', 'g', 'amber', 'savol']], s2: { g: '12 / 50 bugun' } },
-      { t: 'Prompt yig‘ildi', on: 'p', d: 'Prompt’ning versiyasi bor (`support@v7`): javob yomon chiqsa, qaysi versiya aybdorligi ma’lum. Statik qismi keshdan.', go: [['g', 'p', 'teal', 'support@v7']] },
-      { t: 'Qaysi model', on: 'r', d: 'Oddiy savol — Haiku. Ishonchi past yoki murakkab bo‘lsa — Sonnet. O‘rtacha narx bir necha barobar tushadi.', go: [['p', 'r', 'violet', 'Haiku']] },
-      { t: 'Chaqiruv va oqim', on: ['f', 'c'], d: 'Javob yozilishi bilan yuqoriga oqadi. Birinchi so‘zgacha bir-ikki soniya.', go: [['r', 'f', 'violet', 'timeout 30 s'], ['f', 'c', 'violet', 'stream'], ['c', 'u', 'green', 'Salom! …']], s2: { g: '1 840 token yozildi' } },
-    ], end: { t: 'Har so‘rovdan iz qoladi', d: 'Model, prompt versiyasi, tokenlar, narx, kechikish, `request_id`. Busiz “kecha nega qimmat bo‘ldi?” degan savolga javob yo‘q.' } },
+      { t: 'Kim va qancha', on: 'g', d: 'Avval odamning kunlik va tashkilotning oylik chegarasi tekshiriladi — **pul ketishidan oldin**.', go: [['top', 'u', 'blue', 'savol'], ['u', 'g', 'amber', 'savol']], s2: { g: '12 / 50 bugun' } },
+      { t: 'Prompt yig‘ildi', on: 'p', d: 'Ko‘rsatma yig‘iladi. Uning versiyasi bor (`support@v7`): javob yomon chiqsa, qaysi versiya aybdorligi bilinadi. O‘zgarmas qismi keshdan arzon o‘qiladi.', go: [['g', 'p', 'teal', 'support@v7']] },
+      { t: 'Qaysi model', on: 'r', d: 'Oddiy savolga arzon Haiku javob beradi, qiyinroq bo‘lsa Sonnet. Shuning o‘zi o‘rtacha narxni bir necha barobar tushiradi.', go: [['p', 'r', 'violet', 'Haiku']] },
+      { t: 'Chaqiruv va oqim', on: ['f', 'c'], d: 'Javob yozilishi bilan ekranga chiqib boradi. Birinchi so‘zgacha bir-ikki soniya.', go: [['r', 'f', 'violet', 'timeout 30 s'], ['f', 'c', 'violet', 'stream'], ['c', 'u', 'green', 'Salom! …']], s2: { g: '1 840 token yozildi' } },
+    ], end: { t: 'Har so‘rovdan iz qoladi', d: 'Har so‘rovda yozib qo‘yiladi: model, ko‘rsatma versiyasi, token, narx, vaqt. Shu bo‘lmasa, “kecha nega qimmat bo‘ldi?” degan savolga javob yo‘q.' } },
     { id: '529', label: 'Claude band (529)', bad: true, steps: [
-      { t: 'overloaded_error', on: 'c', d: 'Vaqtincha band. Bu sizning xatoingiz emas va odatda soniyalarda o‘tadi.', go: [['top', 'u', 'blue', 'savol'], ['u', 'f', 'blue', 'savol'], ['f', 'c', 'violet', '1-urinish']], x: { c: 'bad' } },
-      { t: 'Qayta urinish, keyin zaxira', on: 'f', d: 'Ikki marta kutib qayta urinish (SDK o‘zi qiladi). Baribir band — **zaxira model**ga o‘tish.', go: [['c', 'f', 'coral', '529'], ['f', 'c', 'violet', '2-urinish'], ['c', 'f', 'coral', '529'], ['f', 'r', 'green', 'zaxira model']], x: { f: 'ok' } },
-      { t: 'U ham ishlamasa', on: 'u', d: 'Ilova yiqilmaydi: “AI hozir javob bera olmayapti” va **qo‘lda** yaratish formasi. Vazifa yaratish AI’siz ham ishlashi kerak.', go: [['r', 'u', 'amber', 'oddiy forma']], ask: { q: 'Oqim **yarmida** uzildi: matnning bir qismi ekranda. Qayta urinish kerakmi?', o: ['Ha, jimgina qaytadan boshlash', 'Yarim matnni ko‘rsatib qoldirib, “Davom ettirish” tugmasini berish', 'Matnni o‘chirib tashlash'], a: 1, w: 'Foydalanuvchi o‘qib bo‘lgan matn ko‘z oldida almashib qolmasin. Asbob chaqirilgan bo‘lsa, takror yozuv xavfi ham bor.' } },
-    ], end: { t: 'Kill switch', d: 'Bitta sozlama bilan AI’ni o‘chirish — deploy qilmasdan. Kechasi soat uchda aynan shu kerak bo‘ladi.' } },
+      { t: 'overloaded_error', on: 'c', d: 'Claude vaqtincha band (`529`). Bu sizning xatoingiz emas, odatda bir necha soniyada o‘tadi.', go: [['top', 'u', 'blue', 'savol'], ['u', 'f', 'blue', 'savol'], ['f', 'c', 'violet', '1-urinish']], x: { c: 'bad' } },
+      { t: 'Qayta urinish, keyin zaxira', on: 'f', d: 'Kutubxona o‘zi ikki marta qayta urindi. Baribir band — **zaxira model**ga o‘tiladi.', go: [['c', 'f', 'coral', '529'], ['f', 'c', 'violet', '2-urinish'], ['c', 'f', 'coral', '529'], ['f', 'r', 'green', 'zaxira model']], x: { f: 'ok' } },
+      { t: 'U ham ishlamasa', on: 'u', d: 'U ham javob bermadi. Sayt buzilmaydi: “AI hozir javob bera olmayapti” va vazifani **qo‘lda** yozish formasi chiqadi. Asosiy ish AI’siz ham bajarilishi kerak.', go: [['r', 'u', 'amber', 'oddiy forma']], ask: { q: 'Javob **yarmida** uzildi, bir qismi ekranda turibdi. Qaytadan urinish kerakmi?', o: ['Ha, jimgina qaytadan boshlash', 'Yarim matnni ko‘rsatib qoldirib, “Davom ettirish” tugmasini berish', 'Matnni o‘chirib tashlash'], a: 1, w: 'Odam o‘qib bo‘lgan matn ko‘z oldida almashib qolmasin. Biror amal bajarilgan bo‘lsa, u ikki marta bajarilib ketishi ham mumkin.' } },
+    ], end: { t: 'Kill switch', d: 'AI’ni bitta tugma bilan, yangi versiya chiqarmasdan o‘chira oling (**kill switch**). Kechasi soat uchda aynan shu kerak bo‘ladi.' } },
     { id: 'bud', label: 'Byudjet tugadi', steps: [
-      { t: 'Ikkinchi qavatda to‘xtadi', on: 'g', d: 'Tashkilot oylik limitiga yetdi. So‘rov pastga **tushmadi** — bir tiyin ham sarflanmadi.', go: [['top', 'u', 'blue', 'savol'], ['u', 'g', 'amber', 'savol'], ['g', 'u', 'coral', '429']], x: { g: 'bad', p: 'off', r: 'off', f: 'off', c: 'off' } },
-      { t: 'Oldindan ogohlantirilgan', on: 'u', d: '80 % da administratorga xat ketgan. Foydalanuvchiga esa aniq matn: “Oylik AI limiti tugadi, 1-yanvarda yangilanadi”.' },
-    ], end: { t: 'Ikki chegara', d: 'Yumshoq (80 % — ogohlantirish) va qattiq (100 % — to‘xtatish). Bitta foydalanuvchi hammaning byudjetini yeb qo‘ymasin.' } },
+      { t: 'Ikkinchi qavatda to‘xtadi', on: 'g', d: 'Tashkilot oylik chegaraga yetdi. So‘rov ikkinchi qavatda to‘xtadi, Claude’ga **bormadi** — bir tiyin ham ketmadi.', go: [['top', 'u', 'blue', 'savol'], ['u', 'g', 'amber', 'savol'], ['g', 'u', 'coral', '429']], x: { g: 'bad', p: 'off', r: 'off', f: 'off', c: 'off' } },
+      { t: 'Oldindan ogohlantirilgan', on: 'u', d: '80 foizda administratorga xat ketgan edi. Odamga esa aniq aytiladi: “Oylik AI limiti tugadi, 1-yanvarda yangilanadi”.' },
+    ], end: { t: 'Ikki chegara', d: 'Ikki chegara: 80 foizda ogohlantirish, 100 foizda to‘xtatish. Va bitta odam hammaning ulushini sarflab qo‘ymasin.' } },
   ],
 }

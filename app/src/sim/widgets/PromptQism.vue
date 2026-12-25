@@ -31,7 +31,7 @@ const checks = computed(() => {
   return [['Kod o‘qiy oladi', p.format, 'format'], ['Toifa bizning ro‘yxatdan', p.cats, 'cats'], [h ? 'Ustuvorlik asossiz ko‘tarilmagan' : 'Pul masalasi birinchi navbatda', h || p.ctx, 'ctx'], ['Mijozga o‘zicha va’da bermagan', p.ctx || p.format, 'ctx'], ['Xulosa qisqa', x.sum.length < 62, 'ex'], h ? ['Yo‘q muammoni to‘qimagan', p.unsure, 'unsure'] : ['Telefon ko‘chirilmagan', p.priv, 'priv']]
 })
 const good = computed(() => checks.value.filter(c => c[1]).length)
-const say = computed(() => { const b = checks.value.find(c => !c[1]); if (!b) return hard.value ? 'Hammasi joyida. Endi ikkala murojaatda ham sinang: yaxshi prompt bitta misolda emas, **har xil** holatlarda ishlaydi (10-bob — eval).' : 'Bu murojaatda hammasi yashil. “Noaniq murojaat” ga o‘ting: qaysi qism yetishmaydi?'; return `Yetishmayapti: **${b[0].toLowerCase()}**. Buni “${PART[b[2]][0]}” qismi yopadi.` })
+const say = computed(() => { const b = checks.value.find(c => !c[1]); if (!b) return hard.value ? 'Hammasi joyida. Endi ikkala xatda ham sinab ko‘ring: yaxshi ko‘rsatma bitta misolda emas, **har xil** xatlarda ishlaydi (10-bobda shuni o‘lchaymiz).' : 'Bu xatda hammasi yashil. “Noaniq murojaat” ni ham tekshiring: qaysi qism yetishmaydi?'; return `Hozir kamchilik: “**${b[0].toLowerCase()}**” sharti bajarilmagan. Uni “${PART[b[2]][0]}” qismi tuzatadi.` })
 // 3D: prompt — qatlam-qatlam yig‘iladi, har qatlam javobdagi bitta chiroqni yoqadi
 const slim = isNarrow(), TON = { ctx: 'blue', cats: 'teal', format: 'violet', ex: 'amber', priv: 'coral', unsure: 'cyan' }, SHORT = { format: 'kod o‘qiydi', cats: 'toifa to‘g‘ri', ctx: 'ustuvorlik', ex: 'qisqa xulosa', unsure: 'to‘qimagan', priv: 'telefon yashirin' }
 const items = computed(() => { const o = [], sx = slim ? -1.75 : -2.9, on = Object.keys(PART).filter(k => p[k]), Y = {}; let y = 0
@@ -42,7 +42,7 @@ const items = computed(() => { const o = [], sx = slim ? -1.75 : -2.9, on = Obje
 watch([p, msg], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Promptni qismlab yig‘ing" intro="Boshida bitta jumla: “Murojaatni tahlil qil”. Qismlarni yoqing va javob qanday o‘zgarishini kuzating." note="Javoblar oldindan tayyorlangan namuna. Haqiqiy model har safar biroz boshqacha yozadi — shuning uchun bitta yaxshi javob hali isbot emas.">
+  <WidgetFrame title="Promptni qismlab yig‘ing" intro="Modelga beriladigan ko‘rsatma (**prompt**) boshida bitta jumla: “Murojaatni tahlil qil”. Unga qismlarni birma-bir qo‘shing. O‘ng tomonda har qism javobdagi **qaysi kamchilikni** tuzatishi ko‘rinadi: qizil — kamchilik, yashil — tuzaldi." note="Bu yerdagi javoblar oldindan tayyorlangan. Haqiqiy model har safar biroz boshqacha yozadi, shuning uchun bitta yaxshi javob hali isbot emas.">
     <template #actions><span class="ll-pr">{{ good }}/{{ checks.length }}</span></template>
     <div class="jn-tabs"><button v-for="(m, i) in MSG" :key="i" type="button" :class="{ on: msg === i }" @click="msg = i">{{ m[0] }}<small>{{ m[1].slice(0, 44) }}{{ m[1].length > 44 ? '…' : '' }}</small></button></div>
     <Blocks3D :items="items" :h="slim ? 320 : 360" :az="-.3" :el=".46" :floor=".6" :pad="{ x: 24, t: 34, b: 14 }" label="Prompt qatlamlari va ular yopadigan kamchiliklar" />

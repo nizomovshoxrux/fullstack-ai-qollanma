@@ -8,27 +8,29 @@ zonename: Muhandislik
 roadmap: 25-hafta · capstone
 time: 10–12 soat
 versions: SSE · prompt caching · Message Batches · OpenTelemetry · BullMQ
-lead: Prototipda AI funksiya bitta `await client.messages.create()`. Production’da esa uning atrofida butun qatlam bor: javob foydalanuvchiga oqim bilan yetib boradi va “To‘xtatish” tugmasi ishlaydi; o‘zgarmas prompt qismi keshdan arzon o‘qiladi; har funksiya qancha turishi ma’lum va limitlangan; Anthropic tomonida yuklama bo‘lsa — qayta urinish, zaxira model yoki navbat; har so‘rov metrika va trace qoldiradi; AI o‘chib qolsa ham ilova ishlaydi. Bob TaskFlow’ning `AiService` ini shu qatlamlar bilan yakunlaydi.
+lead: Sinov dasturida AI — bitta so‘rov. Haqiqiy saytda esa savollar ko‘payadi: javob yozilayotgan paytida ko‘rinsinmi? Odam to‘xtatsa-chi? Bir xil matnga har safar to‘lash shartmi? Claude band bo‘lsa nima bo‘ladi? Hisob kutilmaganda oshib ketsa-chi? Bobda shularning hammasi hal qilinadi va TaskFlow’ning `AiService` i tugallanadi. Asosiy qoida: AI o‘chib qolsa ham sayt ishlayveradi.
 ---
 
 ## Arxitektura
 
-::: sim ai-qatlam | Oddiy so‘rov, Claude band bo‘lgan payt va tugagan byudjet: so‘rov qaysi qavatgacha boradi?
+::: sim ai-qatlam | Oddiy so‘rov, Claude band bo‘lgan payt va tugagan pul: so‘rov qaysi qavatgacha boradi?
 :::
 
-| Ish turi | Qanday bajariladi | TaskFlow misoli |
+Ish turiga qarab to‘rt xil yo‘l bor:
+
+| Ish | Qanday | TaskFlow’da |
 |---|---|---|
-| **Qisqa, sinxron** | `create()`, timeout 10–30 s | Murojaat toifasi, matndan vazifa qoralamasi |
-| **Interaktiv, uzun** | `stream()` → SSE → UI | Yordamchi chat, yordam markazi javobi |
-| **Fon** | BullMQ vazifasi, progress hodisalari | Haftalik hisobot, ko‘p qadamli agent |
-| **Ommaviy, shoshilinch emas** | Message Batches API (50% arzon, ≤ 24 soat) | Eski murojaatlarni qayta tasniflash, eval’lar |
+| **Qisqa** | Oddiy so‘rov, 10–30 soniyagacha kutish | Xat turi, matndan vazifa |
+| **Uzun, odam kutib turibdi** | Oqim: yozilayotgan paytida ko‘rsatish | Yordamchi chat |
+| **Fonda** | Navbatdagi vazifa (BullMQ) | Haftalik hisobot, agent |
+| **Ko‘p va shoshilinch emas** | Batches API: yarim narx, 24 soatgacha | Eski xatlarni qayta saralash |
 
 ## Oqimli UI: SSE
 
-**Vazifasi.** Javobni yozilishi bilan ko‘rsatish: birinchi so‘zlar 1–2 soniyada, foydalanuvchi istalgan payt to‘xtata oladi.
+**Nega kerak.** Odam birinchi so‘zlarni 1–2 soniyada ko‘radi va xohlagan payti to‘xtata oladi.
 
 ::: api res.write(`event: …\ndata: …\n\n`) — Server-Sent Events ¦ Express / NestJS
-SSE — oddiy HTTP javobi, `Content-Type: text/event-stream`; har hodisa `event:` (ixtiyoriy) va `data:` qatorlari, oxirida bo‘sh qator. Ulanish ochiq turadi, server bo‘laklarni `write` qiladi.
+**SSE** — server javobni birdan emas, bo‘lak-bo‘lak yuborib turadigan oddiy usul. Ulanish ochiq turadi. Har bo‘lak `event:` (nomi) va `data:` (ma’lumoti) qatorlaridan iborat, oxirida bo‘sh qator.
 
 ```ts
 app.post('/api/ai/chat', auth, async (req, res) => {
@@ -53,12 +55,24 @@ app.post('/api/ai/chat', auth, async (req, res) => {
 })
 ```
 
-**Qachon:** foydalanuvchi kutayotgan har qanday generatsiya. **Qachon emas:** javob 1–2 soniyada tayyor bo‘ladigan qisqa ishlar — oddiy JSON.
-
-**Tipik xato:** nginx ortida SSE “bir yo‘la” keladi — proksi bufferlaydi. `proxy_buffering off` (yoki `X-Accel-Buffering: no` sarlavhasi) va uzun `proxy_read_timeout` (3-tom 10-bob). Yana biri — `error` hodisasini yubormaslik: UI “yozilmoqda…” holatida qotib qoladi. Uchinchisi — mijoz ketganini `req.on('close')` bilan kutish: Node 16 dan beri u so‘rov **tanasi o‘qilganda** chiqadi, ulanish uzilganda emas; to‘g‘risi — `res.on('close')` va `res.writableEnded` tekshiruvi.
+::: izoh
+`'Content-Type': 'text/event-stream'` :: “Javob bo‘lak-bo‘lak keladi.”
+`'X-Accel-Buffering': 'no'` :: nginx to‘plab turmasin, darhol uzatsin.
+`if (!res.writableEnded) stream.abort()` :: Odam ketdi — Claude yozishni to‘xtatadi, pul tejaladi.
+`res.write(': ping\n\n'), 15_000` :: Har 15 soniyada bo‘sh belgi, orada kimdir ulanishni uzib qo‘ymasin.
+`stream.on('text', delta => send('delta', { text: delta }))` :: Har yangi bo‘lak brauzerga ketadi.
+`send('error', { message: …` :: Xato bo‘lsa, ekran “yozilmoqda…”da qotib qolmaydi.
 :::
 
-**Brauzer tomoni.** `EventSource` faqat `GET` va sarlavhasiz ishlaydi; POST tanasi va `Authorization` kerak — `fetch` va `ReadableStream`:
+**Kerak emas:** javob 1–2 soniyada tayyor bo‘ladigan qisqa ishlarda.
+
+**Tipik xatolar:**
+- nginx ortida hammasi birdan keladi: `proxy_buffering off` va uzunroq `proxy_read_timeout` kerak (3-tom 10-bob);
+- `error` xabari yuborilmaydi va ekran qotib qoladi;
+- odam ketganini `req.on('close')` bilan kutish. U so‘rov **o‘qib bo‘lingach** ishlaydi, ulanish uzilganda emas. To‘g‘risi — yuqoridagidek `res.on('close')`.
+:::
+
+**Brauzer tomoni.** Tayyor `EventSource` `POST` yubora olmaydi va token qo‘sha olmaydi, shuning uchun `fetch` ishlatiladi:
 
 ```ts
 // composables/useAiStream.ts
@@ -83,14 +97,21 @@ export function useAiStream() {
 }
 ```
 
-Tarmoq bo‘laklari SSE hodisalari chegarasiga mos kelmaydi: bitta `read()` da yarim hodisa yoki uch hodisa kelishi mumkin — parser buferlab, bo‘sh qator bo‘yicha ajratadi (mashq 2). Markdown’ni har bo‘lakda qayta render qilish qimmat — `requestAnimationFrame` bilan cheklang; sanitizatsiya (11-bob) — har renderda.
+::: izoh
+`status = ref<'idle' | 'streaming' | 'done' | 'error'>('idle')` :: Ekran holati: kutmoqda, yozilmoqda, tugadi, xato.
+`res.body!.pipeThrough(new TextDecoderStream()).getReader()` :: Javobni bo‘lak-bo‘lak matn qilib o‘qiydi.
+`if (ev.event === 'delta') text.value += …` :: Yangi bo‘lak matnga qo‘shiladi, ekran o‘zi yangilanadi.
+`const stop = () => ac?.abort()` :: “To‘xtatish” tugmasi.
+:::
+
+Bo‘laklar notekis keladi: bitta o‘qishda yarimta yoki uchta xabar bo‘lishi mumkin. Shuning uchun o‘quvchi ularni yig‘ib, bo‘sh qatordan ajratadi (2-mashq). Har bo‘lakda matnni qayta bezash qimmat, `requestAnimationFrame` bilan kamaytiring va har safar tozalang (11-bob).
 
 ## Prompt kesh strategiyasi
 
-**Vazifasi.** So‘rovlar orasida **takrorlanadigan prefiks**ni (asboblar, system prompt, hujjatlar, suhbat boshi) arzon va tez o‘qish. Keshdan o‘qish kirish narxining **10%** i (Opus 5.6 va Sonnet 5.6 da **5%**, Fable 5.2 da 2,5%), yozish — 1,25× (5 daqiqa) yoki 2× (1 soat); kesh o‘qishlari ITPM rate limitiga ham kirmaydi.
+**Bu nima.** Har so‘rovda bir xil katta matn yuboriladi: ko‘rsatma, funksiyalar, hujjat. **Kesh** uni eslab qoladi va keyingi safar arzon o‘qiydi: oddiy narxning **10 foizi** (Opus 5.6 va Sonnet 5.6 da **5 foizi**, Fable 5.2 da 2,5). Birinchi yozish biroz qimmat: 1,25 baravar (5 daqiqaga) yoki 2 baravar (1 soatga).
 
 ::: api cache_control: { type: 'ephemeral', ttl?: '5m' | '1h' } ¦ Messages API
-Bloklarga (`tools`, `system`, `messages` dagi kontent) yoki so‘rovning **yuqori darajasiga** (avtomatik kesh — oxirgi keshlanadigan blokka qo‘yiladi va suhbat bilan birga “siljiydi”) qo‘yiladi. Ko‘pi bilan **4** nuqta. Prefiks tartibi: `tools` → `system` → `messages`; nuqtagacha hamma narsa **bayt-baytigacha bir xil** bo‘lsa — keshdan o‘qiladi.
+“Shu yergacha eslab qol” degan belgi. So‘rovning o‘ziga qo‘ysangiz, API joyini o‘zi tanlaydi. Ko‘pi bilan **4** ta belgi. Tartibi: funksiyalar → ko‘rsatma → suhbat. Belgigacha hamma narsa **harfma-harf bir xil** bo‘lsagina keshdan o‘qiladi.
 
 ```ts
 const msg = await client.messages.create({
@@ -103,130 +124,134 @@ const msg = await client.messages.create({
 // usage: { cache_creation_input_tokens: 0, cache_read_input_tokens: 41_230, input_tokens: 85, … }
 ```
 
-**Qachon:** prefiks 512+ token (joriy modellarda minimum; kichigi jimgina keshlanmaydi) va 5 daqiqa (yoki 1 soat) ichida qayta ishlatiladi: chatlar, RAG’dagi umumiy qism, agent sikllari, bir hujjat bo‘yicha ko‘p savol. **Qachon emas:** har so‘rov noyob va bir martalik.
-
-**Tipik xato:** system prompt’ga `Bugun: ${new Date().toISOString()}` yoki foydalanuvchi ismi qo‘yish — prefiks har so‘rovda boshqacha, kesh **hech qachon** ishlamaydi (va xato bermaydi!). O‘zgaruvchan qism — oxirgi `user` xabarida.
+::: izoh
+`cache_control: { type: 'ephemeral', ttl: '1h' }` :: Ko‘rsatma va hujjatlar 1 soat eslab qolinadi.
+`cache_control: { type: 'ephemeral' },` :: Suhbat ham keshlanadi, joyini API tanlaydi.
+`cache_read_input_tokens: 41_230` :: Shuncha token arzon narxda o‘qildi.
+`input_tokens: 85` :: Faqat shunchasiga to‘liq narx.
 :::
 
-Keshni nima buzadi (hujjatga ko‘ra): asbob ta’riflari o‘zgarishi — **hamma** keshni; `tool_choice`, rasm qo‘shilishi — xabarlar keshini; thinking yoki effort sozlamasi o‘zgarishi — xabarlar (ba’zi modellarda hammasini); `output_config.format` o‘zgarishi; fast/standard almashinuvi. Shuning uchun bu sozlamalarni suhbat davomida barqaror saqlang.
+**Qachon:** o‘zgarmas qism 512 tokendan uzun va tez-tez takrorlansa — chat, agent, bitta hujjat bo‘yicha savollar.
 
-**O‘lchash**: kesh samaradorligi = `cache_read / (cache_read + cache_creation + input)`. Kutilgan joyda u past bo‘lsa — prefiksda o‘zgaruvchan narsa bor. Har funksiya uchun dashboard’da (pastda).
+**Tipik xato:** ko‘rsatmaga soat yoki odamning ismini yozish. Har safar boshqa bo‘ladi va kesh **hech qachon** ishlamaydi, xato ham chiqmaydi. O‘zgaradigan narsa eng oxirgi xabarda tursin.
+:::
 
-::: sim prompt-kesh | Ikkinchi so‘rovda nima o‘zgardi? Qaysi bloklar keshdan o‘qiladi va qancha turadi?
+Keshni yana nima buzadi: funksiyalar ro‘yxati o‘zgarsa — **hammasini**; o‘ylash sozlamasi, javob shakli yoki `tool_choice` o‘zgarsa — suhbat qismini. Suhbat davomida ularni o‘zgartirmang.
+
+**Ishlayotganini tekshirish:** keshdan o‘qilgan tokenlar ulushini kuzating. Past bo‘lsa, boshida nimadir o‘zgarib turibdi.
+
+::: sim prompt-kesh | Ikkinchi so‘rovda nima o‘zgardi? Qaysi bo‘laklar keshdan o‘qiladi va qancha turadi?
 :::
 
 ## Xarajatni boshqarish
 
-| Dastak | Effekt | Izoh |
+| Usul | Qancha tejaydi | Izoh |
 |---|---|---|
-| **To‘g‘ri model** | 20–80× | Haiku 5.5 tasniflash va ajratish uchun; kaskad (pastda) |
-| **Effort** | thinking tokenlari | Oddiy vazifada `low`; `max_tokens` bilan birga |
-| **Prompt kesh** | statik qism 10–20× arzon | Statik prefiks + barqaror sozlamalar |
-| **Batches API** | 50% | Shoshilinch bo‘lmagan ommaviy ishlar |
-| **Qisqa chiqish** | chiqish 5× qimmat | Structured output, “3 gapgacha”, keraksiz izohsiz |
-| **Kontekst gigiyenasi** | kirish tokenlari | RAG top-k, tarixni qisqartirish, asbob natijalari qisqa |
-| **Javob keshi** | 100% (takrorlanganda) | Aniq bir xil so‘rov + prompt versiyasi → saqlangan javob; *semantik* kesh — ehtiyotkorlik bilan (o‘xshash savol ≠ bir xil javob) |
-| **Haiku 5.5 chegarasi** | 5× | Promptni 100K tokendan past ushlash |
+| **Mos model** | 20–80 baravar | Oddiy ishga Haiku 5.5 |
+| **Kam o‘ylash** (`effort: 'low'`) | O‘ylash tokenlari | Oddiy ishda |
+| **Prompt kesh** | O‘zgarmas qism 10–20 baravar arzon | Yuqorida |
+| **Batches API** | 50 foiz | Shoshilinch bo‘lmasa |
+| **Qisqa javob** | Yozish o‘qishdan 5 baravar qimmat | “3 gapgacha”, aniq shakl |
+| **Keraksizini yubormaslik** | Yuboriladigan tokenlar | Kamroq hujjat, qisqa suhbat |
+| **Tayyor javob** | To‘liq | Aynan bir xil savolga saqlangan javob. **O‘xshash** savolga berishda ehtiyot bo‘ling |
+| **Haiku 5.5 chegarasi** | 5 baravar | So‘rovni 100 ming tokendan kichik tuting |
 
-**Kaskad (cascade)**: avval arzon model; u ishonchsiz bo‘lsa (structured output’da `confident: false`, validatsiya xatosi, “topilmadi”) — kuchliroq model. 80% so‘rov arzon modelda yopilsa, o‘rtacha narx keskin tushadi; eval bilan sifat tekshiriladi (mashq 4).
+**Bosqichma-bosqich (cascade):** avval arzon model javob beradi, ishonchi komil bo‘lmasa — kuchlisi. Savollarning 80 foizi arzonida hal bo‘lsa, o‘rtacha narx keskin tushadi (4-mashq).
 
-**Byudjet va alertlar**: funksiya va tashkilot bo‘yicha kunlik xarajat (11-bob), Console’da workspace limiti, “kechagidan 3× ko‘p” alerti.
+**Nazorat:** har imkoniyat va tashkilot uchun kunlik xarajat, Console’da chegara, “kechagidan 3 barobar ko‘p” degan ogohlantirish.
 
 ## Kechikish
 
-- **TTFT** (birinchi token vaqti) va **jami vaqt** — alohida metrikalar; chat uchun TTFT muhimroq.
-- **Oqim** — eng arzon “tezlashtirish”.
-- **Kichikroq model va past effort** — tezroq.
-- **Prompt kesh** uzun prompt’da kechikishni ham kamaytiradi.
-- **Fast mode** (`speed: 'fast'`) — Opus 5.5 va Fable 5.2 da chiqishni 2,5× gacha tezlashtiradi, narx ikki baravar.
-- **Parallel chaqiruvlar** va **oldindan hisoblash** (fon vazifasida tayyorlab qo‘yish: haftalik xulosa foydalanuvchi ochganda emas, tunda).
+- Ikki xil vaqt o‘lchanadi: **birinchi so‘zgacha** (TTFT) va **to‘liq javobgacha**. Chatda birinchisi muhimroq.
+- **Oqim** — eng oson tezlashtirish.
+- **Kichikroq model, kamroq o‘ylash, kesh** — tezroq.
+- **Tez rejim** (`speed: 'fast'`) — Opus 5.5 va Fable 5.2 da 2,5 baravargacha tez, ikki baravar qimmat.
+- **Oldindan tayyorlash:** haftalik xulosa odam ochganda emas, tunda yoziladi.
 
 ## Ishonchlilik
 
 | Chora | Qanday |
 |---|---|
-| **Qayta urinish** | SDK: 408/409/429/5xx, eksponensial kutish, `retry-after` (2-bob); `maxRetries` funksiyaga qarab |
-| **Timeout** | Har chaqiruvda; chat 30–60 s, fon — uzunroq |
-| **Zaxira model** | `529` da Sonnet → Haiku (eval bilan tekshirilgan) |
-| **Circuit breaker** | Ketma-ket N xato → bir muddat chaqirmaslik, “vaqtincha mavjud emas” (mashq 6) |
-| **Navbat** | Cho‘qqi yuklamani silliqlash; qayta urinish va backoff navbatda |
-| **Idempotentlik** | AI bajargan yozish amallari idempotentlik kaliti bilan (8-bob) |
-| **Kill switch** | Feature flag bilan AI funksiyani darhol o‘chirish; ilova AI’siz ham ishlaydi |
+| **Qayta urinish** | Kutubxona vaqtinchalik xatolarda o‘zi qiladi (2-bob) |
+| **Kutish chegarasi** | Chatda 30–60 soniya |
+| **Zaxira model** | Band bo‘lsa, Sonnet → Haiku |
+| **Saqlagich (circuit breaker)** | Ketma-ket xato ko‘paysa, bir muddat umuman so‘ramaslik (6-mashq) |
+| **Navbat** | Birdan ko‘paygan ishni tekis taqsimlash |
+| **Takrorga chidamlilik** | Qayta urinishda ikki marta bajarilmasin (8-bob) |
+| **O‘chirgich (kill switch)** | AI’ni bir zumda o‘chirish; sayt AI’siz ham ishlaydi |
 
-**Mijoz tomoni rate limiter**: API limitlari tashkilot bo‘yicha — bir nechta servis nusxasi birgalikda limitga uriladi. Redis’dagi token bucket (3-tom 7-bob) bilan model bo‘yicha so‘rovlarni tartiblang; interaktiv so‘rovlar fon ishlaridan **ustun**; `anthropic-ratelimit-*-remaining` sarlavhalari pasayganda fon ishlarini sekinlashtiring.
+**Bir nechta server bo‘lsa,** hammasi bitta chegarani birga sarflaydi. Hisobni Redis’da yuriting (3-tom 7-bob) va odam kutayotgan so‘rovga fon ishidan **oldin** yo‘l bering.
 
 ## Kuzatuv
 
-| Metrika | Nima uchun |
+| Nima o‘lchanadi | Nima uchun |
 |---|---|
-| So‘rovlar, xatolar (`error.type` bo‘yicha) | Sog‘lik; 429/529 ulushi |
-| Tokenlar: input, output, cache read/write, thinking | Xarajat va kesh samaradorligi |
-| Narx (funksiya, model, tashkilot) | Byudjet, rentabellik |
-| TTFT, jami vaqt (p50/p95) | Foydalanuvchi tajribasi |
-| `stop_reason` taqsimoti | `max_tokens` va `refusal` ulushi — sifat signali |
-| Kesh hit rate | Prompt tuzilmasi to‘g‘riligi |
-| Foydalanuvchi signallari | 👍/👎, operatorga o‘tish |
+| So‘rovlar va xatolar | Hammasi joyidami; `429` va `529` ko‘paymadimi |
+| Tokenlar: yuborilgan, yozilgan, keshdan, o‘ylash | Xarajat va kesh ishlayotgani |
+| Narx: imkoniyat, model, tashkilot bo‘yicha | Pul qayerga ketyapti |
+| Birinchi so‘zgacha va to‘liq vaqt | Odamga qulayligi |
+| Nega to‘xtagani | Uzilgan va rad etilganlar ko‘paysa — yomon belgi |
+| 👍/👎 | Odamlar fikri |
 
-**Trace’lar**: SDK global OpenTelemetry provider’ni topsa, har so‘rov uchun span yaratadi (model, tokenlar) — 3-tom 12-bobdagi Tempo/Jaeger’da HTTP so‘rov → servis → Claude chaqiruvi bitta zanjirda. Agentlar uchun — qadamlar ham span. **Loglar**: `request_id`, prompt versiyasi, funksiya, foydalanuvchi (xesh), xato turi; prompt va javob matni — alohida, qisqa saqlanadigan, cheklangan kirishli joyda (yoki umuman yo‘q).
+**Yo‘lini kuzatish:** kutubxona OpenTelemetry bilan ishlaydi, Claude so‘rovi ham umumiy zanjirda ko‘rinadi (3-tom 12-bob). **Jurnalga:** so‘rov raqami, ko‘rsatma versiyasi, imkoniyat nomi, xato turi. So‘rov va javob matni alohida, qisqa muddat saqlanadi yoki umuman saqlanmaydi.
 
-**Alertlar**: xarajat keskin oshdi; 5xx/529 ulushi > X%; p95 TTFT > Y s; kesh hit rate keskin tushdi (kimdir promptga o‘zgaruvchan narsa qo‘shgan); `refusal` ulushi oshdi.
+**Ogohlantirish kelsin:** xarajat keskin oshsa, xato ko‘paysa, javob sekinlashsa, keshdan o‘qish birdan kamaysa (kimdir ko‘rsatmaga o‘zgaruvchan narsa qo‘shgan).
 
 ## Versiyalash, reliz va testlar
 
-- **Model ID va prompt versiyasi — konfiguratsiyada**, kodda emas; o‘zgarish — PR, eval darvozasi (10-bob), keyin bosqichma-bosqich (5% → 50% → 100%) feature flag bilan.
-- **Model hayot sikli**: har modelning “retirement” sanasi bor (Opus 5.6 — kamida 2027-yil 21-dekabrgacha); migratsiya — yangi model bilan eval, prompt moslashtirish, keyin almashtirish. Deprecation e’lonlarini kuzating.
-- **Unit testlar** — mock klient bilan (bu tomdagi sandbox aynan shunday ishlaydi): so‘rov tuzilmasi, xatolarni qayta ishlash, `stop_reason` tarmoqlari, tool sikli. Haqiqiy API kerak emas, tez va bepul.
-- **Shartnoma testlari** — prompt va sxema o‘zgarganini snapshot bilan ko‘rish.
-- **Eval** — sifat (10-bob); **yuklama testi** — yozib olingan javoblar bilan (haqiqiy API’ni yuklama testiga solmang).
+- **Model nomi va ko‘rsatma versiyasi sozlamada** turadi. O‘zgarish sinovdan o‘tadi (10-bob), keyin 5 → 50 → 100 foiz odamga beriladi.
+- **Modellar ham eskiradi:** har birining tugash sanasi bor (Opus 5.6 — kamida 2027-yil 21-dekabrgacha). Oldindan yangisiga o‘tishni sinang.
+- **Oddiy testlar** haqiqiy model bilan emas, uning nusxasi bilan yoziladi: tez va bepul.
+- **Sifat** — eval bilan; **yuklama sinovi** — yozib olingan javoblar bilan, haqiqiy API’ni bombardimon qilmang.
 
 ## Provayderdan mustaqillik
 
-To‘liq mustaqillik qimmat: provayderlar imkoniyatlari (structured output, kesh, thinking, asboblar formati) farq qiladi. Amaliy murosa: biznes kod `AiService` interfeysi (`classifyTicket`, `draftTask`, `answerHelp`) bilan ishlaydi, provayderga xos kod — bitta modulda. Ikkinchi provayder kerak bo‘lsa (zaxira yoki narx), Vercel AI SDK kabi adapter qatlami yordam beradi, lekin har funksiya eval bilan qayta tekshiriladi.
+Modellarning imkoniyatlari har xil, shuning uchun to‘liq mustaqil bo‘lish qimmat. O‘rtacha yo‘l: dasturning qolgan qismi faqat `AiService` ni biladi (`classifyTicket`, `draftTask`, `answerHelp`), Claude’ga oid kod bitta joyda turadi. Almashtirish kerak bo‘lsa, faqat shu joy o‘zgaradi.
 
 ::: rare
-- **Priority Tier** (`service_tier`) — oldindan kelishilgan, kafolatlangan sig‘im.
-- **`inference_geo`** — ma’lumot qayta ishlanadigan hudud.
-- **Message Batches** natijalari `custom_id` bo‘yicha; 300K chiqish (beta) — katta hujjatlar uchun.
-- **Files API** — bir faylni ko‘p so‘rovda `file_id` bilan.
-- **OpenTelemetry GenAI semantik konventsiyalari** — provayderdan mustaqil atribut nomlari.
-- **Cache diagnostics** — `cache_miss_reason`: kesh nega ishlamaganini API o‘zi aytadi.
+- **Priority Tier** (`service_tier`) — oldindan kelishilgan, kafolatlangan joy.
+- **`inference_geo`** — ma’lumot qaysi hududda qayta ishlansin.
+- **Batches** — natijalar `custom_id` bilan; 300 ming tokenlik javob (beta).
+- **Files API** — bitta faylni ko‘p so‘rovda ishlatish.
+- **OpenTelemetry GenAI nomlari** — har kompaniya modelida bir xil o‘lchovlar.
+- **`cache_miss_reason`** — kesh nega ishlamaganini API aytadi.
 :::
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Nima | Qachon |
 |---|---|
-| **WebSocket** | Ikki tomonlama real vaqt (bir nechta foydalanuvchi bir chatda); oddiy oqim uchun SSE soddaroq |
-| **AI gateway** (LiteLLM, Portkey, Cloudflare AI Gateway) | Ko‘p servis, ko‘p provayder: markaziy kalitlar, limitlar, kesh, loglar |
-| **Boshqariladigan platformalar** (Bedrock, Google Cloud, Foundry) | Bulut ichida IAM, billing va tarmoq talablari |
+| **WebSocket** | Ikki tomon ham doim yozib tursa; oddiy oqimga SSE yetadi |
+| **AI gateway** (LiteLLM, Portkey, Cloudflare AI Gateway) | Ko‘p dastur, ko‘p model: kalit, chegara va jurnal bitta joyda |
+| **Bulut orqali** (Bedrock, Google Cloud, Foundry) | Kompaniya shu bulutda ishlasa |
 
 ## Tipik xatolar
 
-1. **Oqimsiz chat** — foydalanuvchi 20 soniya bo‘sh ekranga qaraydi.
-2. **Foydalanuvchi ketganda oqim davom etadi** — `abort()` yo‘q yoki `req.on('close')` ga osilgan.
-3. **Proksi SSE’ni bufferlaydi.**
-4. **System prompt’da vaqt yoki foydalanuvchi ma’lumoti** — kesh hech qachon ishlamaydi.
-5. **Hamma narsa eng kuchli modelda** — kaskad va effort sozlanmagan.
-6. **Xarajat funksiya bo‘yicha ko‘rinmaydi.**
-7. **Fallback va kill switch yo‘q** — Anthropic’dagi vaqtinchalik muammo butun ilovani to‘xtatadi.
-8. **Mijoz tomoni limiter yo‘q** — fon ishi interaktiv so‘rovlarni 429 ga tiqadi.
-9. **Model ID kodda** — yangilash deploy talab qiladi, eval’siz o‘tadi.
-10. **Testlar haqiqiy API’ni chaqiradi** — sekin, qimmat va beqaror.
+1. **Oqimsiz chat** — odam 20 soniya bo‘sh ekranga qaraydi.
+2. **Odam ketsa ham model yozaveradi.**
+3. **nginx oqimni to‘plab qo‘yadi.**
+4. **Ko‘rsatmada soat yoki ism** — kesh ishlamaydi.
+5. **Hamma ish eng qimmat modelda.**
+6. **Qaysi imkoniyat qancha turishi noma’lum.**
+7. **Zaxira va o‘chirgich yo‘q** — Claude band bo‘lsa, butun sayt to‘xtaydi.
+8. **Fon ishi odamlarning so‘roviga xalaqit beradi.**
+9. **Model nomi kod ichida.**
+10. **Testlar haqiqiy modelga so‘rov yuboradi.**
 
 ## Xavfsizlik
 
-- **SSE endpoint’ida ham auth va limit** — oqim uzun, resurs ko‘p yeydi.
-- **Oqimdagi matn ham sanitizatsiya qilinadi** — har bo‘lakda emas, renderda (11-bob).
-- **Keshlangan javoblar** — tenant va ruxsat bo‘yicha ajratilgan kalit bilan (3-tom 7-bob qoidasi).
-- **Loglardagi prompt/javoblar** — shaxsiy ma’lumot; saqlash muddati, kirish huquqi.
-- **Kalitlar** — har muhit uchun alohida, xarajat limiti bilan; rotatsiya rejasi.
+- **Oqim manzilida ham kirish va chegara** bo‘lsin.
+- **Oqim bilan kelgan matn ham tozalanadi** (11-bob).
+- **Saqlangan javoblar** tashkilot bo‘yicha ajratiladi (3-tom 7-bob).
+- **Jurnaldagi matnlarda shaxsiy ma’lumot bor:** muddati va kim ko‘rishi belgilangan bo‘lsin.
+- **Har muhitga alohida kalit** va pul chegarasi.
 
 ::: new Production 2026
-- **Kesh o‘qish arzonlashdi**: Opus va Sonnet’da (5.5 dan beri) 0.05× (oldin 0.1×), Fable 5.2 da 0.025×; minimal keshlanadigan prompt 512 token.
-- **Avtomatik kesh** — yuqori darajadagi `cache_control`.
-- **Fast mode** — Opus 5.5 ($8 / $40) va Fable 5.2.
-- **SDK’da OpenTelemetry** va `logLevel`; **compaction** (beta) uzun suhbatlar uchun.
-- **Ramp limitlar** — keskin yuklama o‘sishida `429` (`ramp_limit_exceeded`); fon ishlarini sekin boshlash.
+- **Keshdan o‘qish arzonlashdi:** Opus va Sonnet’da 5 foiz (oldin 10), Fable 5.2 da 2,5; kamida 512 token.
+- **Avtomatik kesh:** so‘rovga bitta `cache_control` yetadi.
+- **Tez rejim** — Opus 5.5 ($8 / $40) va Fable 5.2.
+- **Kutubxonada kuzatuv** (OpenTelemetry) tayyor; uzun suhbatni xulosalash (beta).
+- **Yuklamani keskin oshirsangiz** — `429` (`ramp_limit_exceeded`): sekin boshlang.
 :::
 
 ## Mashqlar

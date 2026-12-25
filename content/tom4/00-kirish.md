@@ -8,53 +8,55 @@ zonename: Kirish
 roadmap: 15–25-haftalar
 time: 30 daqiqa
 versions: Claude API 2026-10-21 · @anthropic-ai/sdk 1.25 · MCP 2026-07-28 · pgvector 0.8
-lead: Birinchi uch tomda TaskFlow’ning frontendi, API’si va ma’lumotlar bazasi qurildi. Bu tomda unga til modeli qo‘shiladi — lekin “chatbot qo‘shib qo‘yish” emas, muhandislik sifatida. LLM qanday ishlaydi va nimaga qodir emas, Claude API, prompt dizayni, structured output, tool calling, embeddinglar va RAG, agentlar, MCP, baholash, xavfsizlik va production. Har bobdagi kod mashqlari shu yerning o‘zida — brauzerdagi o‘quv Claude API, o‘quv embedding modeli, haqiqiy MCP SDK va pgvector bilan tekshiriladi.
+lead: Bu tomda TaskFlow’ga **sun’iy intellekt** qo‘shiladi: matndan vazifa yaratish, xatlarni saralash, hujjatlardan javob topish, buyruqni bajaradigan yordamchi. Siz model qurmaysiz, tayyor modelga koddan so‘rov yuborasiz. Bob-bob o‘rganasiz: model qanday ishlaydi va qayerda adashadi, unga qanday so‘rov yoziladi, javobi qanday tekshiriladi, narxi qanday hisoblanadi. Hamma mashq shu sahifada, brauzerda bajariladi.
 ---
 
 ## Bu tom nimani beradi
 
-Roadmapning **4-bosqichi (15–25-haftalar)** — AI Engineering — shu tomda. “AI engineer” bu yerda model o‘qitadigan odam emas: tayyor modelni (API orqali) **ilovaga ishonchli ulay oladigan** dasturchi. Uning ishi — model chaqiruvini oddiy funksiyadek emas, **ishonchsiz, qimmat va sekin tashqi servis** sifatida loyihalash: kirishni tayyorlash, chiqishni tekshirish, xatolar va xarajatni boshqarish, sifatni o‘lchash.
+**AI engineer** — bu yerda model o‘qitadigan olim emas, tayyor modelni **dasturga ulaydigan** dasturchi.
 
-Tom oxirida quyidagilarni qila olishingiz kerak:
+Buning qiyin joyi nimada? Oddiy funksiya har safar bir xil javob beradi. Model esa boshqacha: javobi har safar biroz farq qiladi, ba’zan xato bo‘ladi, bir necha soniya kutiladi va har so‘rovi pullik. Shuning uchun u bilan **ishonchsiz, qimmat va sekin tashqi xizmat** kabi ishlanadi: nima yuborilgani tayyorlanadi, nima kelgani tekshiriladi, narxi kuzatiladi.
 
-- LLM nima qila oladi va nima qila olmasligini tushuntirish: tokenlar, kontekst oynasi, gallyutsinatsiya, thinking, model tanlash va narx.
-- Claude API bilan to‘g‘ri ishlash: xabarlar, oqim (streaming), xatolar va qayta urinishlar, `stop_reason`, token va xarajat hisobi.
-- Barqaror prompt yozish va uni versiyalash; javobni **sxemaga mos JSON** ko‘rinishida olish.
-- Modelga asboblar (tools) berish, tool calling siklini xavfsiz yozish, tasdiq talab qiladigan amallarni ajratish.
-- Embeddinglar va pgvector bilan semantik qidiruv; RAG: indekslash, qidirish, qayta saralash, manbaga havola.
-- Workflow va agentlarni loyihalash: chegaralar, byudjet, kontekstni boshqarish, inson nazorati.
-- MCP server yozish va uni Claude’ga ulash.
-- Eval’lar bilan sifatni o‘lchash, prompt injection va boshqa AI xavflaridan himoyalanish, production’da kesh, xarajat va kuzatuv.
+Tomni tugatgach, bularni qila olasiz:
+
+- Model nima qila olishi va qayerda adashishini tushuntirish, mosini tanlash, narxini hisoblash.
+- Claude’ga koddan so‘rov yuborish, javobni oqim qilib ko‘rsatish, xatolarni ushlash.
+- Barqaror ko‘rsatma (**prompt**) yozish va javobni aniq shakldagi **JSON** qilib olish.
+- Modelga funksiyalaringizni ishlatishga ruxsat berish (**tool calling**) va xavfli amallarda odamdan tasdiq so‘rash.
+- Ma’no bo‘yicha qidirish (**embedding**) va hujjatlaringizdan manbasi bilan javob topish (**RAG**).
+- Bir necha qadamli ishni o‘zi bajaradigan **agent** yozish va uni cheklash.
+- **MCP** server yozib, TaskFlow’ni Claude’ga ulash.
+- Sifatni o‘lchash, aldashdan himoyalash, narxni kamaytirish.
 
 ## Loyiha: TaskFlow AI
 
-TaskFlow’ning arxitekturasi o‘zgarmaydi: Vue frontend → NestJS API → PostgreSQL, Redis va navbatlar. AI — **backend’dagi yana bir servis** (`AiService`): frontend hech qachon model API’siga to‘g‘ridan-to‘g‘ri murojaat qilmaydi, API kaliti faqat serverda.
+TaskFlow’ning tuzilishi o‘zgarmaydi: sayt → API → baza. AI — **serverdagi yana bitta xizmat** (`AiService`). Brauzer modelga to‘g‘ridan-to‘g‘ri murojaat qilmaydi, chunki unda maxfiy kalit hammaga ko‘rinib qoladi.
 
 | Imkoniyat | Nima qiladi | Qaysi bobda |
 |---|---|---|
-| Vazifani matndan yaratish | “Ertaga soat 10 gacha hisobotni Malikaga ber” → sarlavha, muddat, ijrochi, ustuvorlik | 4 — structured output |
-| Murojaatlarni saralash | Yordam xizmatiga kelgan xatni toifa va ustuvorlik bo‘yicha belgilash | 3, 10 — prompt va baholash |
-| AI yordamchi | “Kechikkan vazifalarimni ko‘rsat va muddatini surib qo‘y” — asboblar orqali | 5, 8 — tool calling, agentlar |
-| Yordam markazi bo‘yicha savol-javob | Hujjatlardan javob, manbaga havola bilan | 6, 7 — embeddinglar, RAG |
-| TaskFlow MCP serveri | Claude (yoki boshqa MCP klient) TaskFlow vazifalari bilan ishlaydi | 9 — MCP |
-| Haftalik hisobot | Fon vazifasi: loyiha holatini yig‘ib, qisqa xulosa yozish | 8, 12 — agent va navbat |
+| Matndan vazifa | “Ertaga soat 10 gacha hisobotni Malikaga ber” → nomi, muddati, kimga | 4 |
+| Xatlarni saralash | Yordam xizmatiga kelgan xatga tur va shoshilinchlik belgilaydi | 3, 10 |
+| AI yordamchi | “Kechikkan vazifalarimni ko‘rsat va muddatini sur” — o‘zi bajaradi | 5, 8 |
+| Savol-javob | Yordam sahifalaringizdan javob topadi va manbasini ko‘rsatadi | 6, 7 |
+| MCP server | Claude ilovasidan turib TaskFlow vazifalari bilan ishlash | 9 |
+| Haftalik hisobot | Loyihada nima bo‘lganini yig‘ib, qisqa xulosa yozadi | 8, 12 |
 
-Har bobda kod ikki qatlamda beriladi: **mashq** (sandbox’da ishlaydigan qisqa funksiya) va **TaskFlow’dagi o‘rni** (NestJS servisi, controller yoki konfiguratsiya). Mashqda modelni o‘quv nusxa almashtiradi, production kodda — haqiqiy `@anthropic-ai/sdk`.
+Har bobda kod ikki marta uchraydi: **mashqda** qisqa funksiya sifatida va **TaskFlow ichida** qanday turishi. Mashqda haqiqiy model o‘rniga uning o‘quv nusxasi ishlaydi.
 
 ## Nega Claude va nega bitta provayder
 
-Kod misollari **Anthropic Claude API** va rasmiy TypeScript SDK’da. Sabab — bitta API’ni chuqur o‘rganish keng, lekin yuzaki ko‘rib chiqishdan foydaliroq: xabarlar, tool calling, structured output, prompt kesh, oqim — bu tushunchalar boshqa provayderlarda (OpenAI, Google Gemini, ochiq modellar) ham bor, faqat parametr nomlari farq qiladi. 1- va 14-boblarda ular solishtiriladi; provayderni almashtirish kerak bo‘lsa, bitta adapter qatlami (masalan, Vercel AI SDK) yetadi — 12-bob.
+Misollar **Claude API** da. Bitta xizmatni chuqur o‘rgansangiz, boshqalari (OpenAI, Google Gemini) ham tushunarli bo‘ladi: tushunchalar bir xil, faqat nomlari boshqa. Keyin almashtirish kerak bo‘lsa, o‘rtaga bitta qatlam qo‘yiladi (12-bob).
 
-Embeddinglar uchun — **Voyage AI** (Anthropic’ning o‘zi embedding modeli bermaydi va hujjatlarida Voyage’ni tavsiya qiladi). Vektorlar saqlanadigan joy — 3-tomdagi **PostgreSQL**, `pgvector` kengaytmasi bilan: alohida vektor bazasi shart emas.
+Ma’no bo‘yicha qidirish uchun **Voyage AI** ishlatiladi: Anthropic’ning o‘zida bunday model yo‘q va hujjatlarida shuni tavsiya qiladi. Natijalar 3-tomdagi **PostgreSQL** da, `pgvector` qo‘shimchasi bilan saqlanadi.
 
 ## Har mavzu bitta shablon bo‘yicha
 
-Oldingi tomlardagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (jonli simulyatsiya bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. Bu tomda API kartasi ko‘pincha SDK metodi yoki so‘rov parametri bo‘ladi:
+Har mavzu bir xil tartibda: **bu nima**, **nega kerak**, **qanday ishlaydi** (simulyatsiya bilan), kod va uning izohi, **tipik xatolar**, **xavfsizlik**, **mashqlar**. Funksiyalar alohida kartada beriladi. Masalan, butun tomda eng ko‘p ishlatiladigani:
 
 ::: api client.messages.create({ model, max_tokens, messages }) ¦ @anthropic-ai/sdk
-Modelga bitta so‘rov yuboradi va to‘liq javobni (`Message`) qaytaradi. API **holatsiz**: model oldingi xabarlarni eslamaydi — suhbat tarixini har safar `messages` da o‘zingiz yuborasiz.
+Modelga bitta so‘rov yuboradi va tayyor javobni qaytaradi. Model oldingi gaplaringizni **eslamaydi**: suhbat bo‘lsa, uning hammasini har safar o‘zingiz yuborasiz.
 
-**Qaytaradi:** `{ id, model, content: [...bloklar], stop_reason, usage }`. `content` — bloklar ro‘yxati: `text`, `thinking`, `tool_use` va boshqalar; matnni **turi bo‘yicha** tanlang, `content[0]` deb emas.
+**Qaytaradi:** javob obyekti. Uning `content` qismi — bo‘laklar ro‘yxati: matn (`text`), modelning o‘ylashi (`thinking`), funksiya chaqirish so‘rovi (`tool_use`). Matnni **turiga qarab** oling, “birinchisi” deb emas.
 
 ```ts
 import Anthropic from '@anthropic-ai/sdk'
@@ -70,62 +72,72 @@ console.log(text, msg.stop_reason, msg.usage.output_tokens)
 // "1. Login ekranini yangilash …"  end_turn  412
 ```
 
-**Qachon:** har bir “bir savol — bir javob” chaqiruvi; uzun javob yoki chat UI uchun — `messages.stream()` (2-bob). **Qachon emas:** brauzerdagi kodda — kalit oshkor bo‘ladi.
+::: izoh
+`new Anthropic()` :: Claude bilan gaplashadigan obyekt. Maxfiy kalitni o‘zi `ANTHROPIC_API_KEY` dan oladi.
+`model: 'claude-opus-5-6'` :: Qaysi model javob beradi.
+`max_tokens: 1024` :: Javob ko‘pi bilan qancha uzun bo‘lsin.
+`messages: [{ role: 'user', content: … }]` :: Suhbat. `user` — odam yozgani.
+`msg.content.filter(b => b.type === 'text')` :: Bo‘laklardan faqat matnlarini ajratib oladi.
+`msg.stop_reason` :: Nega to‘xtadi: `end_turn` — gapini tugatdi.
+`msg.usage.output_tokens` :: Javob nechta token bo‘ldi (pul shunga to‘lanadi).
+:::
 
-**Tipik xato:** `msg.content[0].text` — Claude 5 modellarida javob ko‘pincha `thinking` bloki bilan boshlanadi va `content[0].text` `undefined` bo‘ladi.
+**Qachon:** “bitta savol — bitta javob”. Chat uchun javobni yozilayotgan paytida ko‘rsatadigan `messages.stream()` qulayroq (2-bob). **Brauzerdagi kodda ishlatmang** — kalit ochilib qoladi.
+
+**Tipik xato:** `msg.content[0].text`. Birinchi bo‘lak ko‘pincha matn emas, modelning o‘ylashi bo‘ladi va `undefined` chiqadi.
 :::
 
 ## Mashqlar bu tomda qanday ishlaydi
 
-Haqiqiy model API’si pullik, sekin va **har safar boshqacha javob beradi** — bunday narsani avtomatik test bilan tekshirib bo‘lmaydi. Shuning uchun sandbox’da **o‘quv nusxalar** ishlaydi:
+Haqiqiy model pullik va **har safar boshqacha javob beradi**, shuning uchun uni avtomatik tekshirib bo‘lmaydi. Mashqlarda uning o‘rnida **o‘quv nusxalar** ishlaydi:
 
-- **O‘quv Claude API** (`import Anthropic from '@anthropic-ai/sdk'`). SDK’ning o‘sha metodlari: `messages.create`, `stream`, `parse`, `countTokens`; o‘sha xato sinflari (`RateLimitError`, `OverloadedError`, …), qayta urinishlar, `usage` va prompt kesh hisobi. So‘rov haqiqiy API kabi **tekshiriladi**: `temperature` yuborsangiz yoki `tool_result` ni unutsangiz — xuddi API’dagidek `400` xatosi. Javobni esa model emas, mashq sozlamasi beradi: global `llm` obyekti orqali (`llm.respond(...)`, `llm.queue(...)`, `llm.fail(429)`). Bu sozlama “Yordamchi kod” bo‘limida ochiq turadi — test qaysi vaziyatni tekshirayotgani ko‘rinib turadi.
-- **O‘quv embedding modeli** (`import { VoyageAIClient } from 'voyageai'`). Haqiqiy neyron tarmoq emas: so‘z o‘zaklari va sinonim guruhlaridan yasalgan “o‘yinchoq” vektorlar. Lekin xossalari o‘xshash: “parolni unutdim” va “password reset” yaqin, “to‘lov” va “eksport” uzoq; o‘lcham, `inputType`, partiyalar va limitlar API’dagidek.
-- **MCP** — o‘quv nusxa emas, **haqiqiy** `@modelcontextprotocol/server` va `client` 2.6 paketlari; server va klient brauzer ichida xotiradagi transport bilan ulanadi.
-- **pgvector** — 3-tomdagi brauzer ichidagi PostgreSQL’da, haqiqiy kengaytma: `vector` turi, masofa operatorlari, HNSW indeksi.
+- **O‘quv Claude API.** Funksiyalari, xatolari va token hisobi haqiqiysidek. Noto‘g‘ri so‘rov yuborsangiz, xuddi o‘sha `400` xatosi chiqadi. Faqat javobni model emas, mashqning o‘zi beradi: u “Yordamchi kod” bo‘limida ochiq turadi (`llm.respond(...)`, `llm.fail(429)`).
+- **O‘quv embedding modeli.** Soddalashtirilgan, lekin “parolni unutdim” va “password reset” yaqin, “to‘lov” va “eksport” uzoq ekanini biladi.
+- **MCP** — haqiqiy kutubxona, brauzer ichida ishlaydi.
+- **pgvector** — haqiqiy PostgreSQL, u ham brauzer ichida.
 
 ::: warn Diqqat
-O‘quv API **modelning aqlini** emas, **API shartnomasini** o‘rgatadi: so‘rov shakli, javob tuzilmasi, xatolar, tokenlar. Modelning haqiqiy xulqi — prompt qanchalik yaxshi ishlashi, gallyutsinatsiya, uslub — faqat haqiqiy model bilan ko‘rinadi. Shuning uchun har bobda “haqiqiy API bilan sinang” topshirig‘i bor; buning uchun Claude Console’da kalit va kichik balans kerak.
+Mashqlar **so‘rov va javob bilan ishlashni** o‘rgatadi. Yozgan ko‘rsatmangiz qanchalik yaxshi ekanini esa faqat haqiqiy model ko‘rsatadi. Shuning uchun har bobda “haqiqiy API bilan sinang” topshirig‘i bor. Unga Claude Console’dan kalit va ozgina balans kerak.
 :::
 
 ## Ish muhiti
 
-| Vosita | Versiya | Nima uchun |
+| Nima | Versiya | Nima uchun |
 |---|---|---|
-| Node.js | 26 LTS | Oldingi tomlardagi kabi |
-| `@anthropic-ai/sdk` | 1.25 (API versiyasi `2026-10-21`) | Claude API’ning rasmiy TypeScript SDK’si |
-| Claude Console | — | API kaliti, xarajat limitlari, Workbench’da promptni sinash |
-| `voyageai` | 0.6 | Embedding va reranking (6–7-boblar) |
-| PostgreSQL + `pgvector` | 19 + 0.8.7 | Vektorlarni saqlash va qidirish |
-| `@modelcontextprotocol/server`, `client` | 2.6 (spec `2026-07-28`) | MCP server va klient (9-bob) |
-| `zod` | 4.x | Sxemalar: structured output, tool kirishlari |
-| Claude Code (ixtiyoriy) | — | Terminaldagi agent; MCP serveringizni sinash uchun qulay |
+| Node.js | 26 LTS | Kodni ishga tushirish |
+| `@anthropic-ai/sdk` | 1.25 (API versiyasi `2026-10-21`) | Claude’ga so‘rov yuborish |
+| Claude Console | — | Kalit olish, xarajat chegarasi, ko‘rsatmani sinash |
+| `voyageai` | 0.6 | Ma’no bo‘yicha qidirish (6–7-boblar) |
+| PostgreSQL + `pgvector` | 19 + 0.8.7 | Qidiruv ma’lumotini saqlash |
+| `@modelcontextprotocol/server`, `client` | 2.6 (spec `2026-07-28`) | MCP (9-bob) |
+| `zod` | 4.x | Ma’lumot shaklini tekshirish |
+| Claude Code (ixtiyoriy) | — | MCP serveringizni sinash |
 
-API kalitini **faqat** muhit o‘zgaruvchisida saqlang (`ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`), `.env` faylini git’ga qo‘shmang (2-tom 10-bob). Console’da **oylik xarajat limiti** qo‘ying — tsikl ichida xato qilingan agent bir necha daqiqada kutilmagan hisob chiqarishi mumkin.
+Kalitni faqat `.env` da saqlang va git’ga qo‘shmang (2-tom 10-bob). Console’da **oylik xarajat chegarasini** qo‘ying: xato bilan aylanib qolgan kod bir necha daqiqada katta hisob chiqarishi mumkin.
 
 ::: tip Maslahat
-O‘rganish paytida arzon model bilan boshlang: `claude-haiku-5-5` ning narxi 1 million kirish tokeni uchun $0.10 — yuzlab tajriba bir necha sent turadi. Natija yetarli bo‘lmagan joyda `claude-sonnet-5-6` yoki `claude-opus-5-6` ga o‘ting va farqni o‘zingiz ko‘ring.
+O‘rganayotganda eng arzon modeldan boshlang: `claude-haiku-5-5` da yuzlab sinov bir necha sent turadi. Javobi yetarli bo‘lmasa, `claude-sonnet-5-6` yoki `claude-opus-5-6` ga o‘ting.
 :::
 
 ## Bob va hafta xaritasi
 
 | Bob | Roadmap haftasi | TaskFlow’dagi o‘rni |
 |---|---|---|
-| 1 · LLM asoslari | 15-hafta | model tanlash, narx va kontekst hisobi |
-| 2 · Claude API | 15–16-haftalar | `AiService`, oqim, xatolar |
-| 3 · Prompt dizayni | 16-hafta | murojaatlarni saralash promptlari |
+| 1 · LLM asoslari | 15-hafta | model tanlash, narx hisobi |
+| 2 · Claude API | 15–16-haftalar | `AiService`, xatolar |
+| 3 · Prompt dizayni | 16-hafta | xatlarni saralash |
 | 4 · Structured output | 17-hafta | matndan vazifa yaratish |
-| 5 · Tool calling | 17–18-haftalar | AI yordamchi asboblari |
-| 6 · Embeddinglar | 19-hafta | pgvector, semantik qidiruv |
-| 7 · RAG | 19–20-haftalar | yordam markazi bo‘yicha savol-javob |
-| 8 · Agentlar | 21–22-haftalar | ko‘p qadamli vazifalar, haftalik hisobot |
+| 5 · Tool calling | 17–18-haftalar | AI yordamchi |
+| 6 · Embeddinglar | 19-hafta | ma’no bo‘yicha qidiruv |
+| 7 · RAG | 19–20-haftalar | hujjatlardan javob |
+| 8 · Agentlar | 21–22-haftalar | ko‘p qadamli ishlar, haftalik hisobot |
 | 9 · MCP | 22–23-haftalar | TaskFlow MCP serveri |
-| 10 · Baholash | 23–24-haftalar | eval to‘plami, CI’da sifat darvozasi |
-| 11 · AI xavfsizligi | 24-hafta | prompt injection, ruxsatlar, limitlar |
-| 12 · Production | 25-hafta | kesh, xarajat, oqimli UI, kuzatuv |
+| 10 · Baholash | 23–24-haftalar | sifatni avtomatik o‘lchash |
+| 11 · AI xavfsizligi | 24-hafta | aldashdan himoya, chegaralar |
+| 12 · Production | 25-hafta | narx, tezlik, kuzatuv |
 
 ::: note Eslatma
-Bu tom yozilish jarayonida: tayyor boblar sidebar’da ochiq, qolganlari “yozilmoqda” belgisi bilan ko‘rinadi. AI sohasi tez o‘zgaradi — model nomlari, narxlar va beta imkoniyatlar 2026-dekabr holatiga ko‘ra; yangilarini 13-bobda va rasmiy hujjatlarda tekshiring.
+AI juda tez o‘zgaradi. Model nomlari va narxlar 2026-yil dekabr holatiga ko‘ra yozilgan; yangilarini 13-bobdan va rasmiy hujjatdan tekshiring.
 :::
 
 ::: src

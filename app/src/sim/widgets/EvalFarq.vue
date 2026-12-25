@@ -18,9 +18,9 @@ const need = computed(() => { const p = v.a / 100, q = v.b / 100, d = Math.abs(p
 const over = computed(() => res.value && res.value.A[1] > res.value.B[0] && res.value.B[1] > res.value.A[0])
 const pc = x => (x * 100).toFixed(0) + ' %', X = x => (Math.max(.4, Math.min(1, x)) - .4) / .6 * 9 - 4.5
 const say = computed(() => {
-  if (hist.value) { const w = many.value.win, wrong = 1 - w - many.value.tie; if (v.a === v.b) return `Ikki prompt **bir xil** (${v.a} %), lekin 400 sinovning ${pc(w)} ida B “yaxshiroq” chiqdi. Bitta sinovga qarab qaror qilish — tanga tashlash.`; const good = v.b > v.a ? w : wrong; return `Aslida ${v.b > v.a ? 'B' : 'A'} yaxshiroq. Lekin ${v.n} ta misol bilan 400 sinovdan **${pc(1 - good)}** ida buni ko‘rmadik yoki teskarisini ko‘rdik.${need.value > v.n ? ` Ishonchli xulosa uchun har variantga ~**${need.value}** ta misol kerak.` : ' Bu hajm yetarli.'}` }
+  if (hist.value) { const w = many.value.win, wrong = 1 - w - many.value.tie; if (v.a === v.b) return `Aslida ikkalasi **bir xil** (${v.a} %), lekin 400 sinovning ${pc(w)} ida B “yaxshiroq” chiqdi. Bitta sinovga qarab qaror qilish — tanga tashlash bilan teng.`; const good = v.b > v.a ? w : wrong; return `Aslida ${v.b > v.a ? 'B' : 'A'} yaxshiroq. Lekin ${v.n} ta misol bilan 400 sinovdan **${pc(1 - good)}** ida buni ko‘rmadik yoki teskarisini ko‘rdik.${need.value > v.n ? ` Ishonchli xulosa uchun har variantga ~**${need.value}** ta misol kerak.` : ' Bu hajm yetarli.'}` }
   if (res.value) { const r = res.value, d = (r.b - r.a) / r.n * 100; return over.value ? `Farq ${d > 0 ? '+' : ''}${d.toFixed(0)} punkt, lekin **oraliqlar ustma-ust**: natija tasodif bo‘lishi ham mumkin. Yana bir marta bosing — raqamlar o‘zgaradi.` : `Oraliqlar ajraldi: farq (${d > 0 ? '+' : ''}${d.toFixed(0)} punkt) tasodifga o‘xshamaydi.` }
-  return 'Slayderlar — promptlarning **haqiqiy** sifati. Hayotda uni bilmaysiz: faqat misollarda o‘lchaysiz. Bitta sinov o‘tkazing.'
+  return 'Yuqoridagi surgichlar — ikki ko‘rsatmaning **haqiqiy** sifati. Hayotda uni bilmaysiz, faqat misollarda sinab taxmin qilasiz. Bitta sinov o‘tkazib ko‘ring.'
 })
 // 3D: har prompt — bitta rels (40…100 %): shaffof quti — ishonch oralig‘i, shar — o‘lchangan, ustuncha — haqiqiy sifat. 400 sinov — ustunlar
 const slim = isNarrow()
@@ -32,10 +32,10 @@ const items = computed(() => { const o = [], T = (id, x, l, z = 1.75) => o.push(
   ;[40, 60, 80, 100].forEach(p => T(p, X(p / 100), p + ' %')); return o })
 </script>
 <template>
-  <WidgetFrame title="B prompt yaxshiroqmi yoki omad keldimi?" intro="Eval — kichik namunadagi o‘lchov. Misollar soni oz bo‘lsa, yomonroq prompt ham “yutib” chiqadi." note="Har misol mustaqil deb olingan; oraliq — Wilson, 95 %. Ikkala promptni **bir xil** misollarda juftlab solishtirsangiz, kamroq misol yetadi.">
+  <WidgetFrame title="B ko‘rsatma yaxshiroqmi yoki omad keldimi?" intro="Modelga beriladigan ikki ko‘rsatma (A va B) bir necha misolda sinaladi. Misollar kam bo‘lsa, yomonrog‘i ham tasodifan “yutib” chiqadi. Sinovni ko‘p marta takrorlab, shuni o‘z ko‘zingiz bilan ko‘ring." note="Ikkala ko‘rsatmani **bir xil** misollarda solishtirsangiz, kamroq misol yetadi. Oraliq — haqiqiy sifat 95 foiz ehtimol bilan qayerda ekani (Wilson formulasi).">
     <div class="wd-c"><label><span>A promptning haqiqiy sifati: <b>{{ v.a }} %</b></span><input v-model.number="v.a" type="range" min="50" max="98" /></label><label><span>B promptning haqiqiy sifati: <b>{{ v.b }} %</b></span><input v-model.number="v.b" type="range" min="50" max="98" /></label><label><span>Misollar soni: <b>{{ v.n }}</b></span><input v-model.number="v.n" type="range" min="10" max="1000" step="10" /></label></div>
     <div class="cd-p"><button type="button" class="btn btn-pri btn-sm" @click="one"><Icon name="flask" :size="14" /> Bitta sinov</button><button type="button" class="btn btn-sm" @click="lots">400 marta takrorlash</button></div>
-    <Blocks3D :items="items" :h="slim ? 300 : 350" :az="-.26" :el=".44" :floor=".6" :pad="{ x: 24, t: 40, b: 30 }" label="Ikki promptning o‘lchangan sifati va ishonch oralig‘i" />
+    <Blocks3D :items="items" :h="slim ? 300 : 350" :az="-.26" :el=".44" :floor=".6" :pad="{ x: 24, t: 40, b: 30 }" label="Ikki ko‘rsatmaning o‘lchangan sifati va ishonch oralig‘i" />
     <div v-if="!hist" class="cd-lg"><span><i class="wef-c"></i>95 % ishonch oralig‘i</span><span><i class="wef-d"></i>o‘lchangan</span><span><i class="wef-s"></i>haqiqiy sifat</span></div>
     <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
   </WidgetFrame>

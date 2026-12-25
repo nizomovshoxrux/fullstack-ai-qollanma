@@ -8,18 +8,18 @@ const nodes = {
 }
 const kinds = { q: ['So‘rov', 'blue'], k: ['Kalit bilan', 'violet'], ok: ['Javob', 'green'], i: ['Hisob', 'amber'], no: ['O‘g‘irlik', 'coral'] }
 export default {
-  title: 'API kaliti qayerda turadi', nodes, kinds, intro: '`sk-ant-…` — hisobingizdan pul yechish huquqi. Uni kim ko‘rsa, o‘sha ishlatadi.', watch: ['Kalit qaysi strelkada ketyapti?', 'Kim limitni tekshiryapti?'],
+  title: 'API kaliti qayerda turadi', nodes, kinds, intro: '`sk-ant-…` — Claude’dan foydalanish kaliti. U sizning **hisobingizdan pul sarflaydi**: kim ko‘rsa, o‘sha ishlata oladi.', watch: ['Kalit qaysi yo‘ldan ketyapti?', 'Chegarani kim tekshiryapti?'],
   variants: [
     { id: 'srv', label: 'Serverda', steps: [
-      { t: 'Brauzer o‘z serverimizga', d: 'Faqat sessiya cookie’si va savol. Claude haqida brauzer **hech narsa bilmaydi**.', m: [{ f: 'u', t: 'a', k: 'q', l: 'POST /api/ai/ask' }] },
-      { t: 'Avval nazorat', d: 'Kim so‘rayapti, bugun nechta so‘rov qildi, savol juda uzun emasmi. Shu yerda rad etilsa — bir tiyin ham sarflanmaydi.', m: [{ f: 'a', t: 'l', k: 'i', l: 'limit?' }, { f: 'l', t: 'a', k: 'ok', l: '12 / 50' }] },
-      { t: 'Keyin Claude’ga', d: 'Prompt’ni **server** yig‘adi, kalit muhit o‘zgaruvchisidan olinadi.', m: [{ f: 'a', t: 'c', k: 'k', l: 'x-api-key: sk-ant-…' }, { f: 'c', t: 'a', k: 'ok', l: 'javob + usage' }] },
-      { t: 'Hisob va javob', d: 'Token va narx yozib qo‘yildi. Javob tekshirilib, brauzerga ketdi.', m: [{ f: 'a', t: 'l', k: 'i', l: '1840 token' }, { f: 'a', t: 'u', k: 'ok', l: 'javob' }] },
-    ], end: { t: 'Bitta eshik', d: 'Prompt’ni o‘zgartirish, modelni almashtirish, limit qo‘yish, o‘chirib qo‘yish — hammasi shu yerda, ilovani yangilamasdan.' } },
+      { t: 'Brauzer o‘z serverimizga', d: 'Brauzer o‘z serverimizga savol va kirish belgisini (cookie) yubordi. Claude borligini u **bilmaydi ham**.', m: [{ f: 'u', t: 'a', k: 'q', l: 'POST /api/ai/ask' }] },
+      { t: 'Avval nazorat', d: 'Server avval tekshiradi: kim so‘rayapti, bugun necha marta so‘radi, savol juda uzun emasmi? Shu yerda rad etilsa, bir tiyin ham ketmaydi.', m: [{ f: 'a', t: 'l', k: 'i', l: 'limit?' }, { f: 'l', t: 'a', k: 'ok', l: '12 / 50' }] },
+      { t: 'Keyin Claude’ga', d: 'Modelga beriladigan ko‘rsatmani **server** yozadi, kalitni o‘z sozlamasidan oladi.', m: [{ f: 'a', t: 'c', k: 'k', l: 'x-api-key: sk-ant-…' }, { f: 'c', t: 'a', k: 'ok', l: 'javob + usage' }] },
+      { t: 'Hisob va javob', d: 'Nechta token va qancha pul ketgani yozib qo‘yildi. Javob tekshirilib, brauzerga yuborildi.', m: [{ f: 'a', t: 'l', k: 'i', l: '1840 token' }, { f: 'a', t: 'u', k: 'ok', l: 'javob' }] },
+    ], end: { t: 'Bitta eshik', d: 'Hammasi bitta eshikdan o‘tadi. Ko‘rsatmani, modelni yoki chegarani o‘zgartirish uchun ilovani yangilash shart emas.' } },
     { id: 'br', label: 'Brauzerda', bad: true, steps: [
-      { t: '“Serversiz osonroq”', d: 'Kalit frontend kodida. SDK ham ogohlantiradi: opsiya nomi `dangerouslyAllowBrowser`.', mark: { a: 'off' }, m: [{ f: 'u', t: 'c', k: 'k', l: 'sk-ant-… ochiq' }] },
-      { t: 'Bir daqiqada topiladi', d: 'DevTools → Network → header. Build qilingan faylda ham matn qidiruvi yetadi. `VITE_` bilan boshlangan o‘zgaruvchi — **ommaviy**.', mark: { u: 'bad' }, m: [{ f: 'x', t: 'u', k: 'no', l: 'Network paneli' }, { f: 'x', t: 'c', k: 'no', l: 'sizning kalitingiz bilan' }] },
-      { t: 'Ertalabki hisob', d: 'Kalit sotildi yoki botga ulandi. Limit yo‘q, kim ishlatganini bilib bo‘lmaydi.', mark: { c: 'bad' }, m: [{ f: 'c', t: 'l', k: 'no', l: '$ 2 400' }], ask: { q: 'Kalit GitHub’ga tushib ketdi, 10 daqiqada o‘chirdingiz. Yetarlimi?', o: ['Ha, commit o‘chdi', 'Yo‘q: botlar soniyalarda ko‘radi — kalitni **bekor qilib**, yangisini oling', 'Repo yopiq bo‘lsa yetadi'], a: 1, w: 'Tarixdan o‘chirish izni yo‘qotmaydi. Birinchi ish — konsolda kalitni o‘chirish.' } },
-    ], end: { t: 'Mobil ilova ham “brauzer”', d: 'APK ochiladi, ichidagi matn o‘qiladi. Kalit faqat o‘zingiz boshqaradigan serverda.' } },
+      { t: '“Serversiz osonroq”', d: 'Kalit sayt kodining ichida. Kutubxonaning o‘zi ham ogohlantiradi: bunga ruxsat beradigan sozlama `dangerouslyAllowBrowser` (“xavfli”) deb ataladi.', mark: { a: 'off' }, m: [{ f: 'u', t: 'c', k: 'k', l: 'sk-ant-… ochiq' }] },
+      { t: 'Bir daqiqada topiladi', d: 'Istalgan odam F12 bosib, “Network” bo‘limida kalitni ko‘radi. Tayyor sayt faylidan qidirsa ham topiladi. `VITE_` bilan boshlangan sozlama ham **hammaga ochiq**.', mark: { u: 'bad' }, m: [{ f: 'x', t: 'u', k: 'no', l: 'Network paneli' }, { f: 'x', t: 'c', k: 'no', l: 'sizning kalitingiz bilan' }] },
+      { t: 'Ertalabki hisob', d: 'Kalit begona botga tushdi. Chegara yo‘q, kim ishlatganini ham bilib bo‘lmaydi.', mark: { c: 'bad' }, m: [{ f: 'c', t: 'l', k: 'no', l: '$ 2 400' }], ask: { q: 'Kalit GitHub’ga tushib ketdi, 10 daqiqada o‘chirdingiz. Yetarlimi?', o: ['Ha, commit o‘chdi', 'Yo‘q: botlar soniyalarda ko‘radi — kalitni **bekor qilib**, yangisini oling', 'Repo yopiq bo‘lsa yetadi'], a: 1, w: 'Tarixdan o‘chirgan bilan kalit nusxalanib bo‘lgan bo‘ladi. Birinchi ish — Console’da uni bekor qilish.' } },
+    ], end: { t: 'Mobil ilova ham “brauzer”', d: 'Telefon ilovasi ham xavfli: uning fayli ochiladi va ichidagi matn o‘qiladi. Kalit faqat o‘z serveringizda tursin.' } },
   ],
 }

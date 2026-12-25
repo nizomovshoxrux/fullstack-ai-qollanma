@@ -31,12 +31,12 @@ function pick100() { const o = {}; for (let i = 0; i < 100; i++) { const w = dra
 function setP(i) { pi.value = i; text.value = ''; picks.value = {}; nP.value = 0; last.value = null }
 </script>
 <template>
-  <WidgetFrame title="Model keyingi so‘zni qanday tanlaydi" intro="Model javobni birdaniga emas, **bittadan token** qilib yozadi: har qadamda hamma mumkin bo‘lgan davomlarga ehtimol beradi va bittasini tanlaydi. “Tasodifiylik”ni o‘zgartiring va 100 marta tanlab ko‘ring." note="Claude API’da `temperature`, `top_p` parametrlari 2026-10-21 versiyasida olib tashlangan — yangi modellar tanlovni o‘zi boshqaradi. Lekin ichkarida mexanizm shu: shuning uchun bir xil savolga har safar biroz boshqa javob kelishi normal, testda esa aniq matnni emas, **ma’noni** tekshirish kerak.">
+  <WidgetFrame title="Model keyingi so‘zni qanday tanlaydi" intro="Model javobni birdaniga emas, **bo‘lak-bo‘lak** yozadi (bitta bo‘lak — **token**). Har safar “keyin nima keladi?” deb hamma variantga ehtimol beradi va bittasini tanlaydi. Ustun balandligi — shu ehtimol. Tasodifiylikni o‘zgartirib, 100 marta tanlab ko‘ring." note="Bir xil savolga har safar biroz boshqa javob kelishining sababi shu. Shuning uchun testda aniq matnni emas, **ma’nosini** tekshirasiz. Claude API’da bu ikki sozlama (`temperature`, `top_p`) endi yo‘q: yangi modellar tanlovni o‘zi boshqaradi.">
     <div class="jn-tabs"><button v-for="(p, i) in PROMPTS" :key="i" type="button" :class="{ on: i === pi }" @click="setP(i)">{{ p.q }}…</button></div>
     <p class="tk-q">{{ cur.q }}<span :key="last + text" class="tk-new">{{ text || ' ▁' }}</span></p>
     <div class="wd-c">
       <label>Tasodifiylik (harorat) <b>{{ T.toFixed(1) }}</b><input v-model.number="T" type="range" min="0" max="2" step=".1" /></label>
-      <label>top-p <b>{{ topP.toFixed(2) }}</b><input v-model.number="topP" type="range" min=".3" max="1" step=".05" /></label>
+      <label>Eng ehtimollilarning qancha qismi qoladi (top-p) <b>{{ topP.toFixed(2) }}</b><input v-model.number="topP" type="range" min=".3" max="1" step=".05" /></label>
       <button type="button" class="btn btn-pri btn-sm" @click="pick"><Icon name="play" :size="14" /> Tanlash</button>
       <button type="button" class="btn btn-soft btn-sm" @click="pick100">×100</button>
     </div>
@@ -47,6 +47,6 @@ function setP(i) { pi.value = i; text.value = ''; picks.value = {}; nP.value = 0
         <span class="tk-p">{{ (x.q * 100).toFixed(x.q < .1 ? 1 : 0) }}%<em v-if="nP"> · {{ picks[x.w] || 0 }}</em></span>
       </li>
     </ul></template></Blocks3D>
-    <p class="wd-say" v-html="fmt(T < .3 ? '**0 ga yaqin:** deyarli har doim eng ehtimolli so‘z. Bir xil natija kerak bo‘lganda qulay, lekin matn zerikarli.' : T > 1.4 ? '**Yuqori:** kam ehtimolli so‘zlar ham chiqadi — “banan” ham. Ijod uchun qiziq, kod uchun xavfli.' : 'Eng ehtimolli so‘z ko‘proq chiqadi, lekin har doim emas. Yozilgan har bir so‘z **keyingi tanlovga ta’sir qiladi** — shuning uchun javoblar tarqalib ketadi.')"></p>
+    <p class="wd-say" v-html="fmt(T < .3 ? '**0 ga yaqin:** deyarli har doim eng ehtimolli so‘z tanlanadi. Javob bir xil, lekin zerikarli.' : T > 1.4 ? '**Yuqori:** g‘alati so‘zlar ham chiqa boshlaydi, hatto “banan” ham. She’r uchun qiziq, kod uchun xavfli.' : 'Eng ehtimolli so‘z ko‘proq chiqadi, lekin har doim emas. Tanlangan so‘z **keyingisiga ham ta’sir qiladi**, shuning uchun ikki javob oxirida butunlay boshqacha bo‘lishi mumkin.')"></p>
   </WidgetFrame>
 </template>
