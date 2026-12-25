@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -23,6 +24,7 @@ const probs = computed(() => {
   for (const x of p) x.q = x.in ? x.p / kept : 0
   return p
 })
+const items = computed(() => probs.value.flatMap((q, i) => { const x3 = (i - 3.5) * 1.35, on = last.value === q.w, o = [{ id: 'b' + pi.value + q.w, p: [x3, 0, 0], z: [.95, .1 + q.q * 4, .95], c: !q.in ? 'gray' : on ? 'green' : 'violet', o: q.in ? 1 : .4, g: on ? .4 : 0, l: q.w.trim(), ls: (q.q * 100).toFixed(q.q < .1 ? 1 : 0) + ' %' + (nP.value ? ` · ${picks.value[q.w] || 0} marta` : ''), lc: on ? 'ok' : '', k: 2.6 }]; if (nP.value) o.push({ id: 'p' + pi.value + q.w, p: [x3 + .1, 0, 1.05], z: [.6, .06 + (picks.value[q.w] || 0) / 100 * 4, .5], c: 'amber', k: 2.2 }); return o }))
 function draw() { let r = Math.random(); for (const x of probs.value) { r -= x.q; if (r <= 0) return x.w } return probs.value[0].w }
 function pick() { const w = draw(); text.value = w; last.value = w; emit('finish') }
 function pick100() { const o = {}; for (let i = 0; i < 100; i++) { const w = draw(); o[w] = (o[w] || 0) + 1 } picks.value = o; nP.value = 100; emit('finish') }
@@ -38,13 +40,13 @@ function setP(i) { pi.value = i; text.value = ''; picks.value = {}; nP.value = 0
       <button type="button" class="btn btn-pri btn-sm" @click="pick"><Icon name="play" :size="14" /> Tanlash</button>
       <button type="button" class="btn btn-soft btn-sm" @click="pick100">×100</button>
     </div>
-    <ul class="tk">
+    <Blocks3D :items="items" :h="360" :az="-.28" :el=".36" :floor=".8" :pad="{ x: 14, t: 50, b: 8 }" label="Keyingi so‘z ehtimollari, 3D"><template #flat><ul class="tk">
       <li v-for="x in probs" :key="x.w" :class="{ out: !x.in, on: last === x.w }">
         <span class="tk-w">{{ x.w.trim() }}</span>
         <span class="tk-b"><i :style="{ width: (x.q * 100) + '%' }"></i><u v-if="nP" :style="{ width: (picks[x.w] || 0) + '%' }"></u></span>
         <span class="tk-p">{{ (x.q * 100).toFixed(x.q < .1 ? 1 : 0) }}%<em v-if="nP"> · {{ picks[x.w] || 0 }}</em></span>
       </li>
-    </ul>
+    </ul></template></Blocks3D>
     <p class="wd-say" v-html="fmt(T < .3 ? '**0 ga yaqin:** deyarli har doim eng ehtimolli so‘z. Bir xil natija kerak bo‘lganda qulay, lekin matn zerikarli.' : T > 1.4 ? '**Yuqori:** kam ehtimolli so‘zlar ham chiqadi — “banan” ham. Ijod uchun qiziq, kod uchun xavfli.' : 'Eng ehtimolli so‘z ko‘proq chiqadi, lekin har doim emas. Yozilgan har bir so‘z **keyingi tanlovga ta’sir qiladi** — shuning uchun javoblar tarqalib ketadi.')"></p>
   </WidgetFrame>
 </template>

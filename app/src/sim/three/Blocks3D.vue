@@ -1,0 +1,62 @@
+<script setup>
+// Deklarativ 3D sahna komponenti: <Blocks3D :items="…" /> — elementlar o‘zgarsa, sahna silliq moslashadi.
+// Yorliqlar HTML’da: element.l — nomi, element.ls — kichik yozuv, element.la — langar balandligi (0 — ost, 1 — ust).
+import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import Icon from '../../components/Icon.vue'
+import { canGL, claim, release } from './gl.js'
+const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String })
+const emit = defineEmits(['pick', 'ready', 'ground'])
+const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), gl = canGL(), L = {}
+const tags = computed(() => (props.items || []).filter(i => i.l != null || i.ls != null))
+let mod, vis = false, io, ro, mo, mq, off, drag = null, dead = false, was = ''
+const place = st => {
+  const o = {}, v = { x: 0, y: 0, z: 0, isVector3: true }, spots = []
+  for (const it of tags.value) {
+    const el = L[it.id], e = st.map.get(it.id); if (!el || !e) continue
+    const C = e.C, s = it.s || 'box', H = s === 'ball' ? C.w * 2 : s === 'model' ? 1.45 * C.w : s === 'ring' || s === 'link' ? 0 : C.h, a = it.la ?? 1
+    if (s === 'link') { v.x = (C.x + C.bx) / 2; v.y = (C.y + C.by) / 2; v.z = (C.z + C.bz) / 2 } else { v.x = C.x + (it.lx || 0); v.y = C.y + H * a + (it.ly || 0); v.z = C.z + (it.lz ?? (a === 0 ? (s === 'model' ? 1 : (C.d || C.w) / 2 + .12) * (s === 'model' ? C.w : 1) : 0)) }
+    st.place(v, o); const w = el.offsetWidth / 2 + 2, h = el.offsetHeight, x = Math.max(w, Math.min(st.sw - w, o.x)), y = Math.max(2, Math.min(st.sh - h - 2, o.y + (a === 0 ? 4 : a === .5 ? -h / 2 : -h - 4)))
+    spots.push({ el, e, it, x, y, w, h, pr: /on|bad|ok/.test(it.lc || '') ? 0 : 1 })
+  }
+  // yorliqlar ustma-ust tushsa — muhimi joyida qoladi, qolgani yuqoriga yoki pastga suriladi
+  const put = []; spots.sort((p, q) => p.pr - q.pr || p.y - q.y)
+  for (const s of spots) {
+    const clash = d => put.some(r => Math.abs(r.x - s.x) < r.w + s.w - 2 && s.y + d < r.y + r.h + 1 && s.y + d + s.h > r.y - 1); let d = 0
+    if (s.it.lc !== 'inv' && clash(0)) { for (const t of [-1, 1, -2, 2, -3, 3]) if (!clash(t * (s.h + 3))) { d = t * (s.h + 3); break } }
+    s.el.dy = (s.el.dy ?? d) + (d - (s.el.dy ?? d)) * .16; if (Math.abs(s.el.dy - d) > .4) st.wake(.3); put.push({ x: s.x, y: s.y + d, w: s.w, h: s.h })
+    s.el.style.transform = `translate(${s.x.toFixed(1)}px, ${(s.y + s.el.dy).toFixed(1)}px) translateX(-50%)`; s.el.style.opacity = s.e.gone ? 0 : Math.min(1, s.e.C.k * 1.2) * (s.it.lo ?? 1)
+  }
+}
+const opts = () => ({ az: props.az, el: props.el, fov: props.fov, floor: props.floor, pad: props.pad, live: props.live, focus: props.focus, span: props.span, k: props.k, onPlace: place })
+async function make() { if (S.value || dead || !gl || !host.value || !host.value.clientWidth) return; mod = mod || await import('./blocks.js'); if (S.value || dead || !host.value) return; S.value = new mod.Blocks(cv.value, host.value, opts()); S.value.set(props.items || []); claim(api); if (vis) S.value.start(); ready.value = true; emit('ready') }
+function drop() { if (!S.value) return; ready.value = false; S.value.dispose(); S.value = null; const n = cv.value.cloneNode(); cv.value.replaceWith(n); cv.value = n; bind(n); release(api) }
+const api = { drop, onScreen: () => vis }
+watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
+watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(); S.value.wake(2) } })
+function bind(c) {
+  off && off(); const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }; let hov = null, from = null
+  const h = id => { if (id === hov || !S.value) return; const a = S.value.map.get(hov), b = S.value.map.get(id); if (a) a.hv = 0; if (b) b.hv = 1; hov = id; c.style.cursor = id != null ? 'pointer' : ''; S.value.wake(.6) }
+  const dn = e => { if (e.button) return; drag = [e.clientX, e.clientY]; from = drag; c.setPointerCapture(e.pointerId) }
+  const mv = e => { const s = S.value; if (!s) return; if (drag) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5 && !moved.value) return; s.orbit(e.clientX - drag[0], e.pointerType === 'touch' ? 0 : e.clientY - drag[1]); drag = [e.clientX, e.clientY]; moved.value = true } else if (e.pointerType === 'mouse') h(s.hit(...at(e))) }
+  const up = e => { if (drag && e.type === 'pointerup' && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && S.value) { const id = S.value.hit(...at(e)); if (id != null) emit('pick', id); else { const q = S.value.ground(...at(e)); q && emit('ground', q) } } drag = null }, lv = () => h(null)
+  for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv]]) c.addEventListener(n, f)
+  off = () => { for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv]]) c.removeEventListener(n, f) }
+}
+onMounted(() => {
+  if (!gl) return; bind(cv.value)
+  io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { S.value ? (claim(api), S.value.start()) : make() } else S.value && S.value.stop() }, { rootMargin: '80px 0px' }); io.observe(host.value)
+  ro = new ResizeObserver(() => (S.value ? S.value.resize() : vis && make())); ro.observe(host.value); was = getComputedStyle(document.body).backgroundColor
+  const chk = () => requestAnimationFrame(() => { const b = getComputedStyle(document.body).backgroundColor; if (b !== was) { was = b; S.value && S.value.retheme() } }); mo = new MutationObserver(chk); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', chk); mo.chk = chk
+})
+onBeforeUnmount(() => { dead = true; if (!gl) return; io.disconnect(); ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', mo.chk); off && off(); if (S.value) { S.value.dispose(); S.value = null } release(api) })
+defineExpose({ world: () => S.value, home: () => { moved.value = false; S.value && S.value.home() } })
+</script>
+<template>
+  <div v-if="gl" ref="host" class="s3 b3" :class="{ on: ready }" :style="{ height: h + 'px' }" role="img" :aria-label="label">
+    <canvas ref="cv" class="s3-c"></canvas>
+    <div v-for="i in tags" :key="i.id" :ref="e => (L[i.id] = e)" class="b3-l" :class="i.lc"><b v-if="i.l != null">{{ i.l }}</b><small v-if="i.ls != null">{{ i.ls }}</small></div>
+    <button v-if="moved" type="button" class="s3-b" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="moved = false; S && S.home()"><Icon name="reset" :size="15" /></button>
+    <slot />
+  </div>
+  <slot v-else name="flat"><p class="wd-hint">Bu ko‘rinish uchun brauzerda WebGL kerak.</p></slot>
+</template>

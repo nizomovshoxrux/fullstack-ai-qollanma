@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 const emit = defineEmits(['finish'])
 const nExp = ref(6)      // 10^x qator
 const selExp = ref(-4)   // ulush 10^x
@@ -22,11 +23,15 @@ const pct = computed(() => { const p = M.value / N.value * 100; return p < .01 ?
 const scale = v => Math.min(100, Math.max(2, (Math.log10(v) + 2) / 7 * 100))
 // daraxt chizmasi: har qavatda ko‘pi bilan 9 tugun, o‘rtadan pastga yo‘l yoritiladi
 const levels = computed(() => Array.from({ length: height.value }, (_, i) => Math.min(9, 3 ** i)))
-const nx = (c, cnt) => 110 + (c - (cnt - 1) / 2) * (200 / 9)
-const ny = l => 4 + l * (76 / Math.max(1, height.value - 1))
 const onPath = (l, c) => c === Math.floor(levels.value[l] / 2)
 const seqFill = computed(() => Math.min(100, pages.value / 1e4 * 100))
 watch([nExp, selExp], () => emit('finish'))
+// chapda — daraxt, o‘ngda — jadval sahifalari; tanlangan yo‘l yoritiladi
+const items = computed(() => { const o = [], L = levels.value, top = 1 + (L.length - 1) * 1.15, U3 = useIdx.value, hp = U3 ? Math.max(1, Math.min(60, Math.round(heap.value / pages.value * 60))) : 0, NX = (c, n) => -4.6 + (c - (n - 1) / 2) * (n > 5 ? .66 : 1.3)
+  L.forEach((n, l) => { for (let c = 0; c < n; c++) { const on = U3 && onPath(l, c), y = top - l * 1.15; o.push({ id: `t${l}-${c}`, p: [NX(c, n), y, 0], z: [n > 5 ? .54 : .95, .42, .7], c: on ? 'green' : 'body', g: on ? .3 : 0, l: l === 0 ? 'B-daraxt' : null, lc: U3 ? 'ok' : '' }); if (l) { const q = Math.floor(c * L[l - 1] / n), hot = on && onPath(l - 1, q); o.push({ id: `e${l}-${c}`, s: 'link', p: [NX(q, L[l - 1]), y + 1.15, 0], b: [NX(c, n), y + .42, 0], z: hot ? .055 : .025, c: hot ? 'green' : 'gray', g: hot ? .4 : 0, sh: false }) } } })
+  for (let k = 0; k < 60; k++) { const x = .6 + (k % 10) * .62, z = -1.55 + Math.floor(k / 10) * .62, seq = !U3 && k < Math.ceil(seqFill.value * .6), ix = U3 && (k * 23 % 60) < hp; o.push({ id: 'p' + k, p: [x, 0, z], z: [.54, ix ? .55 : seq ? .38 : .16, .54], c: ix ? 'green' : seq ? 'amber' : 'body2', g: ix || seq ? .15 : 0, k: 2.4 + (k % 10) * .35, l: k === 4 ? 'Jadval sahifalari' : null, lc: U3 ? '' : 'on' }) }
+  if (U3) { const c = Math.floor(L[L.length - 1] / 2), i = [...Array(60).keys()].find(k => k * 23 % 60 === 0); o.push({ id: 'jump', s: 'link', p: [NX(c, L[L.length - 1]) + .2, top - (L.length - 1) * 1.15 + .2, 0], b: [.6 + (i % 10) * .62, .6, -1.55 + Math.floor(i / 10) * .62], z: .045, c: 'green', g: .4, sh: false }) }
+  return o })
 </script>
 <template>
   <WidgetFrame title="Indeks: B-daraxt va to‘liq skan" intro="Jadval hajmini va nechta qator mos kelishini o‘zgartiring. PostgreSQL har safar **arzonroq** yo‘lni tanlaydi — indeks bor bo‘lsa ham, ba’zan uni ishlatmaydi." note="Taxminiy model: 8 KB sahifa, ~100 qator/sahifa, xotiradagi sahifa 6 mks, tasodifiy sahifa 12 mks. O‘rtacha tanlovda PostgreSQL **Bitmap Heap Scan** ni ham tanlaydi. Haqiqiy raqamlar uchun — `EXPLAIN (ANALYZE, BUFFERS)`.">
@@ -35,23 +40,15 @@ watch([nExp, selExp], () => emit('finish'))
       <label>Mos keladi <b>{{ fmtN(M) }} qator · {{ pct }}</b><input v-model.number="selExp" type="range" min="-7" max="0" step=".1" /></label>
     </div>
     <div class="ix-p"><button v-for="p in PRESET" :key="p[0]" type="button" @click="selExp = p[2] === -99 ? -nExp : p[2]"><code>{{ p[0] }}</code><span>{{ p[1] }}</span></button></div>
+    <Blocks3D :items="items" :h="350" :az="-.26" :el=".5" :floor=".7" :pad="{ x: 8, t: 24, b: 8 }" label="B-daraxt va jadval sahifalari, 3D" />
     <div class="ix">
       <section class="ix-m" :class="{ win: !useIdx }">
         <h5>Seq Scan <em v-if="!useIdx">✓ tanlandi</em></h5>
-        <div class="ix-grid" aria-hidden="true"><i v-for="k in 60" :key="k" :class="{ on: k <= Math.ceil(seqFill * .6) }" :style="{ transitionDelay: k * 8 + 'ms' }"></i></div>
         <p>Hamma <b>{{ fmtN(pages) }}</b> sahifa o‘qiladi — nechta qator mos kelishidan qat’i nazar.</p>
         <div class="ix-bar"><i :style="{ width: scale(seqMs) + '%' }"></i><b>{{ ms(seqMs) }}</b></div>
       </section>
       <section class="ix-m ix-i" :class="{ win: useIdx }">
         <h5>Index Scan <em v-if="useIdx">✓ tanlandi</em></h5>
-        <svg viewBox="0 0 220 96" class="ix-tree" aria-hidden="true">
-          <template v-for="(cnt, l) in levels" :key="l">
-            <template v-for="c in cnt" :key="c">
-              <line v-if="l" :x1="nx(Math.floor((c - 1) * levels[l - 1] / cnt), levels[l - 1])" :y1="ny(l - 1) + 12" :x2="nx(c - 1, cnt)" :y2="ny(l)" class="ix-e" :class="{ on: onPath(l, c - 1) }" />
-              <rect :x="nx(c - 1, cnt) - 9" :y="ny(l)" width="18" height="12" rx="3" :class="{ on: onPath(l, c - 1) }" />
-            </template>
-          </template>
-        </svg>
         <p>Daraxt: <b>{{ height }} qavat</b> → {{ fmtN(Math.ceil(M / 350)) }} barg + <b>{{ fmtN(heap) }}</b> jadval sahifasi (tasodifiy).</p>
         <div class="ix-bar"><i :style="{ width: scale(idxMs) + '%' }"></i><b>{{ ms(idxMs) }}</b></div>
       </section>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimFrame from '../sim/SimFrame.vue'
 import { SIMS, KINDS, seen, simById } from '../sim/registry.js'
@@ -7,13 +7,20 @@ import { fmt } from '../sim/player.js'
 import { route, chHash } from '../lib/router.js'
 import { VOLUMES, volByN } from '../lib/volumes.js'
 import { chapterOf } from '../lib/store.js'
+import { canGL } from '../sim/three/gl.js'
+import { reduced } from '../sim/player.js'
+import { TOPICS, inTopic } from '../sim/topics.js'
+import LabHero from '../components/LabHero.vue'
+import LabCard from '../components/LabCard.vue'
 
 const cur = computed(() => (route.sim ? simById(route.sim) : null))
 const q = ref('')
 const vol = ref(null)
 const kind = ref('')
+const topic = ref(null), T = computed(() => TOPICS.find(t => t.id === topic.value)), hero = ref(canGL() && !reduced()), listEl = ref(null)
+function pick(id) { topic.value = topic.value === id ? null : id; if (topic.value) nextTick(() => { const y = listEl.value && listEl.value.getBoundingClientRect().top; if (y > innerHeight * .8) listEl.value.scrollIntoView({ behavior: 'smooth', block: 'center' }) }) }
 const norm = s => s.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'")
-const list = computed(() => SIMS.filter(s => (vol.value == null || s.vol === vol.value) && (!kind.value || s.kind === kind.value) && (!q.value || norm(s.t + ' ' + s.d).includes(norm(q.value.trim())))))
+const list = computed(() => SIMS.filter(s => (vol.value == null || s.vol === vol.value) && (!kind.value || s.kind === kind.value) && (!T.value || inTopic(T.value, s)) && (!q.value || norm(s.t + ' ' + s.d).includes(norm(q.value.trim())))))
 const groups = computed(() => VOLUMES.map(v => ({ v, items: list.value.filter(s => s.vol === v.n) })).filter(g => g.items.length))
 const seenN = computed(() => SIMS.filter(s => seen[s.id]).length)
 const i = computed(() => SIMS.indexOf(cur.value))
@@ -43,7 +50,9 @@ const chName = s => { const c = chapterOf(s.vol, s.ch); return c ? `${s.vol}-tom
       </div>
       <div class="lab-n"><b>{{ seenN }}<small>/{{ SIMS.length }}</small></b><span>ko‘rilgan</span></div>
     </header>
-    <div class="lab-f">
+    <LabHero v-if="hero" :topic="topic" @pick="pick" @fail="hero = false" />
+    <div class="lab-tp" role="group" aria-label="Mavzu"><button type="button" :aria-pressed="!topic" @click="topic = null">Hamma mavzu</button><button v-for="t in TOPICS" :key="t.id" type="button" :aria-pressed="topic === t.id" @click="pick(t.id)"><Icon :name="t.icon" :size="15" /> {{ t.label }}</button></div>
+    <div ref="listEl" class="lab-f">
       <label class="lab-q"><Icon name="search" :size="16" /><input v-model="q" type="search" placeholder="Mavzu bo‘yicha qidirish: CORS, indeks, RAG…" aria-label="Simulyatsiya qidirish" /></label>
       <div class="seg" role="group" aria-label="Tom">
         <button type="button" :aria-selected="vol == null" @click="vol = null">Hammasi</button>
@@ -54,16 +63,14 @@ const chName = s => { const c = chapterOf(s.vol, s.ch); return c ? `${s.vol}-tom
         <button v-for="(k, id) in KINDS" :key="id" type="button" :aria-selected="kind === id" @click="kind = id">{{ k[0] }}</button>
       </div>
     </div>
-    <section v-for="g in groups" :key="g.v.n" class="lab-g" :style="{ '--vc': g.v.color, '--vb': g.v.bg }">
+    <section v-if="topic && list.length" class="lab-g">
+      <h2><span class="lab-vn" style="--vc: var(--blue)"><Icon :name="T.icon" :size="15" /></span>{{ T.label }} <small>{{ list.length }}</small></h2>
+      <div class="lab-c"><LabCard v-for="s in list" :key="s.id" :s="s" :where="chName(s)" :style="{ '--vc': volByN(s.vol).color, '--vb': volByN(s.vol).bg }" /></div>
+    </section>
+    <section v-for="g in topic ? [] : groups" :key="g.v.n" class="lab-g" :style="{ '--vc': g.v.color, '--vb': g.v.bg }">
       <h2><span class="lab-vn">{{ g.v.n }}</span>{{ g.v.title }} <small>{{ g.items.length }}</small></h2>
       <div class="lab-c">
-        <a v-for="s in g.items" :key="s.id" class="lab-card" :href="'#lab-' + s.id">
-          <span class="lab-ic"><Icon :name="KINDS[s.kind][1]" :size="20" /></span>
-          <span class="lab-k">{{ KINDS[s.kind][0] }}<Icon v-if="seen[s.id]" name="check" :size="13" :stroke="3" /></span>
-          <b>{{ s.t }}</b>
-          <span class="lab-d" v-html="fmt(s.d)"></span>
-          <span class="lab-m">{{ chName(s) }} <Icon name="arrowR" :size="13" /></span>
-        </a>
+        <LabCard v-for="s in g.items" :key="s.id" :s="s" :where="chName(s)" />
       </div>
     </section>
     <p v-if="!groups.length" class="lab-none">“{{ q }}” bo‘yicha simulyatsiya topilmadi.</p>

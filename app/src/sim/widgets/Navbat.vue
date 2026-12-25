@@ -2,11 +2,12 @@
 // Navbat nazariyasi: bandlik oshsa, kutish nega birdan portlaydi
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
 const rho = ref(70), c = ref(2), vary = ref(true), run = ref(false), root = ref(null), tick = ref(0)
-const S = 0.7 // o‘rtacha xizmat vaqti (ekrandagi soniya)
+const S = 1.5 // o‘rtacha xizmat vaqti (ekrandagi soniya)
 const W = (r, n) => (r >= 1 ? Infinity : Math.pow(r, Math.sqrt(2 * (n + 1)) - 1) / (n * (1 - r))) // Sakasegava: kutish / xizmat vaqti
 const x0 = 44, y0 = 168, wx = 356, hy = 150, MX = 12
 const px = r => x0 + r * wx, py = w => y0 - Math.min(MX, w) / MX * hy
@@ -41,6 +42,10 @@ const clear = () => { const L = Math.min(24, Math.round(c.value * rho.value / 10
 watch([c, vary, rho], () => { clear(); emit('finish') })
 onMounted(() => { clear(); if (reduced()) return; io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())); io.observe(root.value) })
 onBeforeUnmount(() => { stop(); io && io.disconnect() })
+const items = computed(() => { tick.value; const n = c.value, o = [], X = i => 3.2 + Math.floor(i / 4) * 2.3, Z = i => ((i % 4) - (Math.min(n, 4) - 1) / 2) * 2.1
+  for (let i = 0; i < n; i++) { const r = Q.s[i]; o.push({ id: 's' + i, s: 'model', m: 'server', p: [X(i), 0, Z(i)], z: .9, c: r ? 'teal' : 'gray', o: r ? 1 : .7 }); if (r) { const k = Math.max(.25, Math.min(1, r.left / r.tot)); o.push({ id: 'r' + r.id, s: 'ball', p: [X(i), 1.42, Z(i)], z: .1 + .2 * k, c: 'green', g: .45, k: 5 }) } }
+  Q.q.slice(0, 40).forEach((r, i) => { const row = Math.floor(i / 12), q = i % 12, x = row % 2 ? 1.4 - (11 - q) * .62 : 1.4 - q * .62; o.push({ id: 'r' + r.id, s: 'ball', p: [x, .02, row * .72 - .7], z: .24, c: i > 11 ? 'coral' : 'amber', k: 4.4, from: 1.6 }) })
+  o.push({ id: 'way', p: [-2, 0, .3], z: [7.9, .05, 3.1], c: 'body2', sh: false, l: `navbat: ${Q.q.length} ta`, la: 0, lc: Q.q.length > 12 ? 'bad' : '' }); return o })
 const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => ({ id: r.id, x: 262 - (i % 12) * 20, y: i < 12 ? 40 : 62 })) })
 </script>
 <template>
@@ -59,11 +64,11 @@ const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => 
           <line :x1="px(rho / 100)" :x2="px(rho / 100)" :y1="py(MX)" :y2="y0" class="nv-l" /><circle :cx="px(rho / 100)" :cy="py(th)" r="6.5" class="nv-p" :class="{ bad: th > 3 }" />
         </svg>
         <div class="nv-q">
-          <svg viewBox="0 0 420 100" role="img" aria-label="Jonli navbat">
+          <Blocks3D :items="items" :h="270" :az="-.3" :el=".66" :floor=".6" :pad="{ x: 6, t: 8, b: 14 }" label="Jonli navbat, 3D"><template #flat><svg viewBox="0 0 420 100" role="img" aria-label="Jonli navbat">
             <text x="10" y="14" class="nv-t">navbat: {{ Q.q.length }} ta</text>
             <circle v-for="d in dots" :key="d.id" :cx="d.x" :cy="d.y" r="7" class="nv-d" />
             <g v-for="i in c" :key="i"><rect :x="292 + ((i - 1) % 4) * 31" :y="c > 4 ? 26 + Math.floor((i - 1) / 4) * 32 : 38" width="26" height="26" rx="7" class="nv-r" :class="{ on: Q.s[i - 1] }" /><rect v-if="Q.s[i - 1]" :x="292 + ((i - 1) % 4) * 31" :y="(c > 4 ? 26 + Math.floor((i - 1) / 4) * 32 : 38) + 26 * Math.min(1, Q.s[i - 1].left / Q.s[i - 1].tot)" width="26" :height="26 * (1 - Math.min(1, Q.s[i - 1].left / Q.s[i - 1].tot))" rx="6" class="nv-f" /></g>
-          </svg>
+          </svg></template></Blocks3D>
           <dl class="cd-f"><div><dt>Kutish, formula</dt><dd>{{ th === Infinity ? '∞' : th.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>250 000 so‘rovda o‘lchandi</dt><dd>{{ meas.m.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>Eng omadsiz 5 %</dt><dd>{{ meas.p95.toFixed(1).replace('.', ',') }}×</dd></div></dl>
         </div>
       </div>

@@ -2,6 +2,7 @@
 // Saralash poygasi: bir xil ma’lumot, uch algoritm, har solishtirish ko‘rinadi
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -18,10 +19,16 @@ const runs = computed(() => Object.entries(ALG).map(([k, x]) => { const fr = [];
 const longest = computed(() => Math.max(...runs.value.map(r => r.fr.length)))
 const at = r => r.fr[Math.min(Math.floor(t.value), r.fr.length - 1)]
 let raf = 0, last = 0
-function loop(ts) { if (!last) last = ts; t.value += (ts - last) / 1000 * 60 * sp.value; last = ts; if (t.value >= longest.value) { t.value = longest.value; on.value = false; return } raf = requestAnimationFrame(loop) }
+function loop(ts) { if (!last) last = ts; t.value += (ts - last) / 1000 * 26 * sp.value; last = ts; if (t.value >= longest.value) { t.value = longest.value; on.value = false; return } raf = requestAnimationFrame(loop) }
 function play() { emit('finish'); if (on.value) { on.value = false; cancelAnimationFrame(raf); return } if (t.value >= longest.value) t.value = 0; if (reduced()) { t.value = longest.value; return } on.value = true; last = 0; raf = requestAnimationFrame(loop) }
 const reset = () => { cancelAnimationFrame(raf); on.value = false; t.value = 0 }
 watch([N, kind, seed], reset); onBeforeUnmount(() => cancelAnimationFrame(raf))
+// uch yo‘lak: orqada — joylashtirish, oldinda — tezkor
+const LANE = ['blue', 'teal', 'violet'], items = computed(() => {
+  const n = N.value, w = 11 / n, out = []
+  runs.value.forEach((r, li) => { const f = at(r), z = -2.9 + li * 2.9; f.a.forEach((v, i) => { const act = f.ix.includes(i), off = f.rg && (i < f.rg[0] || i >= f.rg[1]); out.push({ id: r.k + i, p: [-5.5 + (i + .5) * w, act ? .16 : 0, z], z: [w * .78, .16 + v / n * 2.05, Math.min(.9, w * 1.7)], c: act ? (f.w ? 'coral' : 'amber') : f.end ? 'green' : LANE[li], g: act ? .35 : 0, o: 1, k: 13, rd: .05, c2: off }) }); out.push({ id: 'n' + li, s: 'ball', z: .01, p: [-6.1, .1, z + .35], l: r.t, ls: f.cmp + ' solishtirish', lx: 0, sh: false, la: 0, lz: .3 }) })
+  return out
+})
 const win = computed(() => runs.value.slice().sort((a, b) => a.cmp - b.cmp)[0])
 const say = computed(() => ({ near: 'Deyarli saralangan ma’lumotda oddiy **joylashtirish** yutadi: u bir marta yurib chiqadi, xolos. Tezkor saralash esa oxirgi elementni tayanch olgani uchun eng yomon holatga tushdi.', rev: 'Teskari tartib — joylashtirish uchun eng yomon holat va “oxirgi tayanchli” tezkor saralash uchun ham. Amalda tayanch tasodifiy yoki uchtaning o‘rtasi olinadi.', few: 'Takror ko‘p bo‘lsa, oddiy tezkor saralash yana sekinlashadi: teng elementlar bir tomonga yig‘iladi.', rand: 'Tasodifiy ma’lumotda `n log n` algoritmlar yutadi va farq n bilan tez o‘sadi. Elementlar sonini oshirib ko‘ring.' })[kind.value])
 </script>
@@ -30,10 +37,11 @@ const say = computed(() => ({ near: 'Deyarli saralangan ma’lumotda oddiy **joy
     <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="on ? 'pause' : 'play'" :size="14" /> {{ on ? 'To‘xtatish' : 'Boshlash' }}</button><button type="button" class="btn btn-sm" @click="reset">Boshidan</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in K" :key="k" type="button" :class="{ on: kind === k }" @click="kind = k">{{ v }}</button><button type="button" @click="seed++">Aralashtirish</button></div>
     <div class="wd-c"><label>Elementlar: <b>{{ N }}</b><input v-model.number="N" type="range" min="8" max="60" step="4" /></label><label>Tezlik: <b>{{ sp }}×</b><input v-model.number="sp" type="range" min="0.25" max="6" step="0.25" /></label></div>
-    <div class="srt"><div v-for="r in runs" :key="r.k" class="sr-v" :class="{ end: at(r).end }">
+    <Blocks3D :items="items" :h="430" :az="-.36" :el=".6" :floor=".7" :pad="{ x: 6, t: 14, b: 16 }" :span="11" label="Uch algoritmning ustunlari"><template #flat><div class="srt"><div v-for="r in runs" :key="r.k" class="sr-v" :class="{ end: at(r).end }">
       <div class="hv-h"><b>{{ r.t }}</b><span>{{ r.d }}</span><em :class="{ on: at(r).end }">{{ at(r).cmp }} solishtirish</em></div>
       <div class="sr-b"><i v-for="(v, i) in at(r).a" :key="i" :style="{ height: v / N * 100 + '%' }" :class="{ c: at(r).ix.includes(i) && !at(r).w, w: at(r).ix.includes(i) && at(r).w, off: at(r).rg && (i < at(r).rg[0] || i >= at(r).rg[1]) }"></i></div>
-      <small>{{ r.o }}</small></div></div>
+      <small>{{ r.o }}</small></div></div></template></Blocks3D>
+    <dl class="cd-f"><div v-for="r in runs" :key="r.k"><dt>{{ r.t }} · {{ r.o }}</dt><dd>{{ at(r).cmp }} solishtirish{{ at(r).end ? ' ✓' : '' }}</dd></div></dl>
     <p class="wd-say" v-html="fmt((t >= longest ? `Eng kam solishtirish: **${win.t}** — ${win.cmp} ta. ` : '') + say)"></p>
   </WidgetFrame>
 </template>

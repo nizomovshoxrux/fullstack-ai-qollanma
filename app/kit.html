@@ -1,0 +1,15 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><body><div id="k" style="display:grid;grid-template-columns:repeat(8,150px);gap:8px;padding:12px;background:var(--bg)"></div>
+<script type="module">
+import './src/styles/base.css'
+import { Scene, PerspectiveCamera } from 'three'
+import { Kit, palette } from './src/sim/three/kit.js'
+import { MODELS, model } from './src/sim/three/models.js'
+import { lights, renderer, environment } from './src/sim/three/stage.js'
+const h = document.getElementById('k'), P = palette(h), cv = document.createElement('canvas'), r = renderer(cv, P, { preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(300, 300, false)
+const cam = new PerspectiveCamera(27, 1, .1, 60), C = ['blue', 'teal', 'amber', 'coral', 'violet', 'green', 'cyan']
+let i = 0
+const s = new Scene(), e = environment(r, s, P); lights(s, P, 3)
+const go = async () => { for (const n of MODELS) { const K = new Kit(P), m = model(K, n, P[C[i++ % 7]]), pad = K.cyl(.98, .12, P.pad, { y: -.06, r: 1.03 }); s.add(m, pad); m.userData.tick && m.userData.tick(1.2); cam.position.set(-1.5, 2.7, 5.2); cam.lookAt(0, .62, 0); r.render(s, cam)
+  const d = document.createElement('div'); d.style.cssText = 'text-align:center;font:12px var(--sans);color:var(--ink);background:var(--panel);border-radius:12px;padding:4px'; const c = document.createElement('canvas'); c.width = c.height = 300; c.style.cssText = 'width:142px;height:142px;display:block'; c.getContext('2d').drawImage(cv, 0, 0); d.append(c, n); h.append(d); s.remove(m, pad); await new Promise(r => setTimeout(r, 0)) } document.title = 'ok' }
+go()
+</script></body></html>

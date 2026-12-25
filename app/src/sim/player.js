@@ -2,6 +2,7 @@
 // `enter(i, ctx)` — i-qadamni animatsiya bilan bajaradi, `jump(i)` — holatni i-qadam oxiriga darhol keltiradi,
 // `dwell(i)` — avtomatik o‘ynatishda qadam matnini o‘qish uchun kutish (ms), `gate(i)` — savolga javob kutish.
 import { ref, computed, onBeforeUnmount } from 'vue'
+import { pref } from './three/gl.js'
 
 export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -9,7 +10,7 @@ export function usePlayer({ total, enter, jump, dwell = () => 1200, gate = null 
   const idx = ref(-1)          // -1 — umumiy ko‘rinish (hali boshlanmagan)
   const playing = ref(false)
   const busy = ref(false)
-  const speed = ref(1)
+  const speed = ref(pref.speed)
   const done = ref(false)
   let token = 0
 

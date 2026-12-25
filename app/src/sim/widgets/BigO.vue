@@ -2,6 +2,7 @@
 // Big-O: n o‘sganda ish qancha ko‘payadi + brauzerning o‘zida haqiqiy o‘lchov
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -19,6 +20,7 @@ const OPS = 1e8 // sekundiga sodda amal
 const num = x => (x === Infinity || x > 1e30 ? '∞' : x < 1000 ? String(Math.round(x * 10) / 10).replace('.', ',') : x < 1e15 ? Math.round(x).toString().replace(/\B(?=(\d{3})+$)/g, ' ') : x.toExponential(0).replace('e+', '·10^'))
 const time = x => { const s = x / OPS; if (s === Infinity || s > 3e17) return 'koinot umridan uzun'; const U = [[31557600 * 1000, 'ming yil'], [31557600, 'yil'], [86400, 'kun'], [3600, 'soat'], [60, 'daqiqa'], [1, 's']]; for (const [k, u] of U) if (s >= k) return `${num(s / k)} ${u}`; return s >= 1e-3 ? `${num(s * 1e3)} ms` : s >= 1e-6 ? `${num(s * 1e6)} µs` : 'bir zumda' }
 const rows = computed(() => L.map(([o, d, f, c]) => { const v = f(n.value); return { o, d, c, v, w: Math.max(1.5, Math.min(100, (Math.log10(Math.max(v, 1)) + .25) / 13 * 100)), t: time(v), bad: v / OPS > 1 } }))
+const BC = ['teal', 'teal', 'blue', 'blue', 'amber', 'coral'], items = computed(() => rows.value.map((r, i) => ({ id: r.o, p: [(i - 2.5) * 1.75, 0, 0], z: [1.15, .1 + r.w / 100 * 4.4, 1.15], c: r.bad ? 'coral' : BC[i], g: r.bad ? .2 : 0, l: r.o, ls: r.t, lc: r.bad ? 'bad mono' : 'mono', k: 2.4 })))
 const say = computed(() => (n.value <= 100 ? 'Kichik ma’lumotda hammasi tez. Shuning uchun kompyuteringizdagi 50 ta test yozuvi hech narsani ko‘rsatmaydi.' : n.value < 1e5 ? `${num(n.value)} ta element — oddiy ish jadvali. \`O(n²)\` da bu allaqachon **${num(n.value ** 2)}** amal: ${time(n.value ** 2)}.` : `Shu hajmda \`O(n²)\` — ${time(n.value ** 2)}, \`O(n log n)\` esa ${time(n.value * Math.log2(n.value))}. Server tezroq bo‘lishi yordam bermaydi: 10 baravar tez protsessor 10 yilni 1 yil qiladi, xolos.`))
 // haqiqiy o‘lchov: bir xil vazifa, ikki usul
 const res = ref([]), busy = ref(false)
@@ -39,8 +41,9 @@ const ms = x => (x < 10 ? x.toFixed(1).replace('.', ',') : Math.round(x)) + ' ms
 watch(p, () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Big-O: ma’lumot o‘ssa, ish qancha ko‘payadi" intro="Slayderni suring. Chiziq uzunligi logarifmik: har bo‘linma — 10 baravar ko‘p ish." note="Vaqt taxminiy: sekundiga 100 million sodda amal. Big-O aniq vaqtni emas, **o‘sish sur’atini** aytadi.">
+  <WidgetFrame title="Big-O: ma’lumot o‘ssa, ish qancha ko‘payadi" intro="Slayderni suring. Ustun balandligi logarifmik: har bir qavat — 10 baravar ko‘p ish." note="Vaqt taxminiy: sekundiga 100 million sodda amal. Big-O aniq vaqtni emas, **o‘sish sur’atini** aytadi.">
     <div class="wd-c"><label>Elementlar soni: <b>n = {{ num(n) }}</b><input v-model.number="p" type="range" min="1" max="7" step="0.5" /></label></div>
+    <Blocks3D :items="items" :h="380" :az="-.3" :el=".38" :floor=".9" :pad="{ x: 20, t: 50, b: 8 }" label="O‘sish sur’ati ustunlari, 3D" />
     <ul class="bo"><li v-for="r in rows" :key="r.o" :class="{ bad: r.bad }"><code>{{ r.o }}</code><span class="bo-b"><i :style="{ width: r.w + '%', background: r.c }"></i></span><b>{{ r.t }}</b><small>{{ r.d }}</small></li></ul>
     <p class="wd-say" v-html="fmt(say)"></p>
     <div class="bo-t"><div><b>Haqiqiy o‘lchov — shu qurilmada</b><p v-html="fmt('Vazifa: ikkinchi ro‘yxatdagi har nom birinchisida bormi? `array.includes` va `Set.has`.')"></p></div><button type="button" class="btn btn-pri btn-sm" :disabled="busy" @click="bench"><Icon name="play" :size="14" /> {{ busy ? 'O‘lchanyapti…' : 'O‘lchash' }}</button></div>

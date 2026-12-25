@@ -2,6 +2,7 @@
 // Quti modeli: width aslida nima, box-sizing, margin qo‘shilib ketishi
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const tab = ref('box')
@@ -18,6 +19,17 @@ const say = computed(() => {
 const a = ref(32), b = ref(20), fix = ref('none')
 const gap = computed(() => (fix.value === 'flex' ? a.value + b.value : Math.max(a.value, b.value)))
 watch([w, pad, bor, mar, bs, full, a, b, fix, tab], () => emit('finish'))
+// qatlamlar brauzer DevTools’idagi ranglarda, bir-birining ustida
+const up = ref(.55), U = 40, items = computed(() => {
+  const e = up.value, H = 60
+  if (tab.value === 'mar') { const g = gap.value / U, y = .3; return [{ id: 'par', p: [0, 0, 0], z: [8.1, .12, 3.6 + g], c: 'body2' }, { id: 'h', p: [0, .16, -(.7 + g / 2)], z: [7.5, y, 1.4], c: 'blue', l: 'Sarlavha', la: .5, lc: 'inv' }, { id: 'g', p: [0, .16, 0], z: [7.5, .06, Math.max(.02, g)], c: 'amber', o: .75, l: gap.value + 'px', lc: 'on' }, { id: 't', p: [0, .16, .7 + g / 2], z: [7.5, y, 1.4], c: 'teal', l: 'Matn paragrafi', la: .5, lc: 'inv' }] }
+  const T = total.value, I = inner.value, hB = H + 2 * (pad.value + bor.value), L = (T - PAR) / 2 / U
+  return [{ id: 'par', p: [0, 0, 0], z: [PAR / U, .1, (hB + 2 * mar.value + 40) / U], c: 'body2', l: `ota element — ${PAR}px`, la: 0 },
+    { id: 'm', p: [L, .12, 0], z: [T / U, .07, (hB + 2 * mar.value) / U], c: 'coral', o: .42, l: mar.value ? `margin ${mar.value}px` : null, lc: 'sm', la: .5, lx: T / 2 / U, lz: (hB + 2 * mar.value) / 2 / U, sh: false },
+    { id: 'b', p: [L, .22 + e * .35, 0], z: [T / U, .16, hB / U], c: over.value > 0 ? 'coral' : 'amber', l: bor.value ? `border ${bor.value}px` : null, lc: 'sm', la: .5, lx: -T / 2 / U, lz: hB / 2 / U },
+    { id: 'p', p: [L, .4 + e * .95, 0], z: [Math.max(.05, (I + 2 * pad.value) / U), .16, (H + 2 * pad.value) / U], c: 'green', l: pad.value ? `padding ${pad.value}px` : null, lc: 'sm', la: .5, lx: (I + 2 * pad.value) / 2 / U, lz: (H + 2 * pad.value) / 2 / U },
+    { id: 'c', p: [L, .58 + e * 1.55, 0], z: [Math.max(.05, I / U), .2, H / U], c: 'blue', g: .12, l: `matn — ${I}px`, lc: 'on' }]
+})
 </script>
 <template>
   <WidgetFrame title="Quti modeli: kenglik aslida qancha" intro="Har element — ichma-ich to‘rtta quti: matn, `padding`, `border`, `margin`. Slayderlarni suring va haqiqiy o‘lchamni kuzating." note="Har loyihaning birinchi qatori: `*, *::before, *::after { box-sizing: border-box }`. Tailwind va hamma reset’lar shuni qiladi.">
@@ -30,14 +42,15 @@ watch([w, pad, bor, mar, bs, full, a, b, fix, tab], () => emit('finish'))
         <label>margin: <b>{{ mar }}px</b><input v-model.number="mar" type="range" min="0" max="40" step="2" /></label>
       </div>
       <div class="cd-p"><button v-for="x in ['content-box', 'border-box']" :key="x" type="button" class="btn btn-sm" :class="{ 'btn-soft': bs === x }" :aria-pressed="bs === x" @click="bs = x"><span class="mono">{{ x }}</span></button><label class="wd-ch"><input v-model="full" type="checkbox" /> width: 100%</label></div>
-      <div class="qt"><div class="qt-par" :style="{ width: PAR + 'px' }"><span class="qt-l">ota element — {{ PAR }}px</span>
+      <Blocks3D :items="items" :h="360" :az="-.42" :el=".6" :floor="false" :pad="{ x: 26, t: 30, b: 30 }" label="Quti qatlamlari"><template #flat><div class="qt"><div class="qt-par" :style="{ width: PAR + 'px' }"><span class="qt-l">ota element — {{ PAR }}px</span>
         <div class="qt-m" :style="{ padding: mar + 'px 0' }"><div class="qt-b" :style="{ boxSizing: bs, width: wid + 'px', padding: pad + 'px', borderWidth: bor + 'px' }"><div class="qt-c">matn<small>{{ inner }}px</small></div></div></div>
-        <span class="qt-r" :style="{ width: total + 'px' }" :class="{ bad: over > 0 }"><b>{{ total }}px</b></span></div></div>
+        <span class="qt-r" :style="{ width: total + 'px' }" :class="{ bad: over > 0 }"><b>{{ total }}px</b></span></div></div></template></Blocks3D>
+      <div class="wd-c"><label>Qatlamlarni yoyish<input v-model.number="up" type="range" min="0" max="1.4" step=".01" /></label><p class="qt-t" :class="{ bad: over > 0 }">Ekrandagi kenglik: <b>{{ total }}px</b></p></div>
     </template>
     <template v-else>
       <div class="wd-c"><label>Sarlavha margin-bottom: <b>{{ a }}px</b><input v-model.number="a" type="range" min="0" max="60" step="2" /></label><label>Matn margin-top: <b>{{ b }}px</b><input v-model.number="b" type="range" min="0" max="60" step="2" /></label></div>
       <div class="cd-p"><button type="button" class="btn btn-sm" :class="{ 'btn-soft': fix === 'none' }" @click="fix = 'none'">Oddiy bloklar</button><button type="button" class="btn btn-sm" :class="{ 'btn-soft': fix === 'flex' }" @click="fix = 'flex'"><span class="mono">display: flex</span> ichida</button></div>
-      <div class="qt"><div class="qt-par qt-2" :style="{ width: PAR + 'px' }"><div class="qt-x">Sarlavha</div><div class="qt-g" :style="{ height: gap + 'px' }"><b>{{ gap }}px</b></div><div class="qt-x">Matn paragrafi</div></div></div>
+      <Blocks3D :items="items" :h="300" :az="-.4" :el=".7" :floor="false" :pad="{ x: 20, t: 20, b: 20 }" label="Ikki blok orasidagi masofa"><template #flat><div class="qt"><div class="qt-par qt-2" :style="{ width: PAR + 'px' }"><div class="qt-x">Sarlavha</div><div class="qt-g" :style="{ height: gap + 'px' }"><b>{{ gap }}px</b></div><div class="qt-x">Matn paragrafi</div></div></div></template></Blocks3D>
     </template>
     <p class="wd-say" v-html="fmt(tab === 'box' ? say : fix === 'flex' ? `Flex va grid ichida marginlar **qo‘shilib ketmaydi**: ${a} + ${b} = ${a + b}px. Zamonaviy usul — margin o‘rniga \`gap\`.` : `Vertikal marginlar qo‘shilmaydi, **kattasi qoladi**: max(${a}, ${b}) = ${gap}px. Shuning uchun matn bloklari orasidagi masofa kutilganidan kichik chiqadi.`)"></p>
   </WidgetFrame>

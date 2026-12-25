@@ -1,4 +1,7 @@
 <script setup>
+import { inject as inj } from 'vue'
+import Mini from '../three/Mini.vue'
+const sid = inj('simId', () => '')
 // Terminal laboratoriyasi: topshiriqlar + terminal + jonli ko‘rinish (fayllar daraxti yoki git grafigi).
 import { ref, computed, shallowRef, watch, nextTick } from 'vue'
 import '../../runner/shell.js'
@@ -50,7 +53,7 @@ const pct = computed(() => P.tasks.filter(t => ok.value.has(t.t)).length)
 <template>
   <div class="sim tl" :class="'v-' + P.view">
     <header class="sim-h">
-      <div class="sim-ttl"><span class="sim-tag tl-tag"><Icon name="terminal" :size="13" /> Terminal</span><b>{{ P.title }}</b></div>
+      <Mini v-if="sid()" :id="sid()" /><div class="sim-ttl"><span class="sim-tag tl-tag"><Icon name="terminal" :size="13" /> Terminal</span><b>{{ P.title }}</b></div>
       <div class="tl-n" role="tablist" aria-label="Topshiriqlar">
         <button v-for="(t, i) in P.tasks" :key="t.t" type="button" role="tab" :aria-selected="cur === i" :title="`${i + 1}. ${t.t}`" :class="{ on: cur === i, ok: ok.has(t.t) }" @click="start(i)"><Icon v-if="ok.has(t.t) && cur !== i" name="check" :size="12" :stroke="3.2" /><template v-else>{{ i + 1 }}</template></button>
         <button type="button" role="tab" :aria-selected="cur < 0" class="tl-free" :class="{ on: cur < 0 }" @click="start(-1)">Erkin</button>

@@ -2,6 +2,7 @@
 // Bitta o‘zgarishdan keyin qaysi komponentlar qayta chiziladi: React (oddiy yoki Compiler bilan) va Vue yonma-yon
 import { ref, reactive, computed, h, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
 const KIDS = { App: ['Header', 'Board'], Header: ['Bell'], Board: ['Todo', 'Done'], Todo: ['A1', 'A2', 'A3'], Done: ['B1', 'B2', 'B3'] }
@@ -21,11 +22,15 @@ function fire(e) {
   timers.forEach(clearTimeout); timers = []; cur.value = e; hot.r = []; hot.v = []
   for (const [k, l] of [['r', comp.value ? e.comp : e.plain], ['v', e.vue]]) {
     l.forEach(n => { cnt[k][n] = (cnt[k][n] || 0) + 1 })
-    if (reduced()) hot[k] = l; else l.forEach(n => timers.push(setTimeout(() => { hot[k] = [...hot[k], n] }, 60 + depth(n) * 190)))
+    if (reduced()) hot[k] = l; else l.forEach(n => timers.push(setTimeout(() => { hot[k] = [...hot[k], n] }, 120 + depth(n) * 620)))
   }
   emit('finish')
 }
 onBeforeUnmount(() => timers.forEach(clearTimeout))
+const AT = { App: [0, 0], Header: [-2.5, 1], Board: [1, 1], Bell: [-2.5, 2], Todo: [-.55, 2], Done: [2.55, 2], A1: [-1.65, 3], A2: [-.55, 3], A3: [.55, 3], B1: [1.65, 3], B2: [2.75, 3], B3: [3.85, 3] }
+const items = computed(() => ['r', 'v'].flatMap((k, s) => { const ox = s ? 4.55 : -5.1, c = s ? 'green' : 'cyan', Y = d => (3 - d) * .62, Z = d => -2.7 + d * 1.75, o = [{ id: k + 't', s: 'ball', z: .01, p: [ox + .5, Y(0) + 1.35, Z(0)], sh: false, l: s ? 'Vue' : comp.value ? 'React + Compiler' : 'React', ls: now.value ? `${now.value[k]} ta ishladi` : `jami ${sum(k)}`, lc: 'on' }]
+  for (const [n, [x, d]] of Object.entries(AT)) { const hot3 = hot[k].includes(n), own = cur.value && cur.value.own === n; o.push({ id: k + n, p: [ox + x, Y(d) + (hot3 ? .42 : 0), Z(d)], z: [n === 'Board' || n === 'App' ? 1.7 : d === 3 ? .92 : 1.35, .42, .95], c: hot3 ? 'amber' : c, g: hot3 ? .45 : 0, l: LB[n], ls: cnt[k][n] ? cnt[k][n] + '×' : own ? 'holat' : null, lc: hot3 ? 'on sm' : 'sm', la: .5, k: 4 }); for (const q of KIDS[n] || []) { const [x2, d2] = AT[q]; o.push({ id: k + n + q, s: 'link', p: [ox + x, Y(d) + .1, Z(d) + .4], b: [ox + x2, Y(d2) + .3, Z(d2) - .4], z: .035, c: hot[k].includes(q) ? 'amber' : 'gray', g: hot[k].includes(q) ? .4 : 0, sh: false }) } }
+  return o }))
 const clear = () => { cnt.r = {}; cnt.v = {}; hot.r = []; hot.v = []; cur.value = null }
 const sum = k => Object.values(cnt[k]).reduce((a, b) => a + b, 0)
 const now = computed(() => (cur.value ? { r: (comp.value ? cur.value.comp : cur.value.plain).length, v: cur.value.vue.length } : null))
@@ -37,10 +42,10 @@ Tree.props = ['n', 'hot', 'cnt', 'own']
     <template #actions><button type="button" class="btn btn-sm" @click="clear">Tozalash</button></template>
     <div class="cd-p"><button v-for="e in E" :key="e.id" type="button" class="btn btn-sm" :class="{ 'btn-soft': cur === e }" @click="fire(e)">{{ e.t }}</button></div>
     <label class="wd-ch"><input v-model="comp" type="checkbox" @change="cur && fire(cur)" /> React Compiler yoqilgan</label>
-    <div class="wrr">
+    <Blocks3D :items="items" :h="430" :az="-.16" :el=".58" :floor=".7" :pad="{ x: 6, t: 26, b: 14 }" label="React va Vue komponent daraxtlari, 3D"><template #flat><div class="wrr">
       <section><h5>React{{ comp ? ' + Compiler' : '' }} <b v-if="now">{{ now.r }} ta</b><small>jami {{ sum('r') }}</small></h5><Tree n="App" :hot="hot.r" :cnt="cnt.r" :own="cur ? cur.own : ''" /></section>
       <section><h5>Vue <b v-if="now">{{ now.v }} ta</b><small>jami {{ sum('v') }}</small></h5><Tree n="App" :hot="hot.v" :cnt="cnt.v" :own="cur ? cur.own : ''" /></section>
-    </div>
+    </div></template></Blocks3D>
     <p v-if="cur" class="wd-say" v-html="fmt(cur.d)"></p>
   </WidgetFrame>
 </template>

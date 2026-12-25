@@ -12,7 +12,7 @@ defineEmits(['play', 'next', 'prev', 'reset', 'speed'])
     <button type="button" class="btn sim-next" aria-label="Keyingi qadam" title="Keyingi qadam (→)" :disabled="done" @click="$emit('next')"><Icon name="stepF" :size="16" /><span>Qadam</span></button>
     <button type="button" class="ib" title="Boshidan (r)" aria-label="Boshidan boshlash" @click="$emit('reset')"><Icon name="reset" :size="17" /></button>
     <label class="sim-sp"><span class="vh">Tezlik</span>
-      <select :value="speed" @change="$emit('speed', Number($event.target.value))"><option :value="0.5">0.5×</option><option :value="1">1×</option><option :value="1.75">1.75×</option><option :value="3">3×</option></select>
+      <select :value="speed" @change="$emit('speed', Number($event.target.value))"><option :value="0.5">0.5×</option><option :value="0.75">0.75×</option><option :value="1">1×</option><option :value="1.5">1.5×</option><option :value="2">2×</option></select>
     </label>
   </div>
 </template>

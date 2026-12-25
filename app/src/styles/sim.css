@@ -263,15 +263,7 @@
 .lab-g h2 { display: flex; align-items: center; gap: 10px; font: 750 20px var(--display); color: var(--head); margin: 0 0 12px; }
 .lab-g h2 small { font: 600 13px var(--sans); color: var(--muted); }
 .lab-vn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--vc); color: var(--on-v); font-size: 14px; }
-.lab-c { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
-.lab-card { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; align-content: start; padding: 15px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--bg); color: var(--body); text-decoration: none !important; transition: border-color .15s, transform .15s, box-shadow .15s; }
-.lab-card:hover { border-color: var(--vc); transform: translateY(-2px); box-shadow: var(--shadow); }
-.lab-ic { grid-row: 1 / span 2; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--vb); color: var(--vc); }
-.lab-k { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650; color: var(--vc); }
-.lab-k .ic { color: var(--v2); }
-.lab-card b { font-size: 15.5px; line-height: 1.3; color: var(--head); }
-.lab-d { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 6px; }
-.lab-m { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; }
+.lab-c { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; }
 .lab-none { color: var(--muted); }
 
 /* ---------- sozlanadigan simulyatorlar ---------- */
@@ -453,7 +445,6 @@
 
 .lab-pr .card-m { display: inline-flex; align-items: center; gap: 5px; }
 .lab-pr-t { margin: 0 0 14px; color: var(--muted); }
-.lab-pr .lab-card { align-items: center; }
 
 /* ---- CIDR va HTTP poygasi (0-tom, 3-bob) ---- */
 .cd-p { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -762,7 +753,7 @@ button.ar-n { cursor: pointer; } button.ar-n:hover { border-color: var(--blue); 
 .nv-c { fill: none; stroke: var(--line); stroke-width: 2; } .nv-c.on { stroke: var(--blue); stroke-width: 3; } .nv-c.off { opacity: .35; }
 .nv-l { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; } .nv-p { fill: var(--blue); stroke: var(--bg); stroke-width: 2; } .nv-p.bad { fill: var(--coral); }
 .nv-d { fill: var(--amber); } .nv-r { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; } .nv-r.on { stroke: var(--teal); } .nv-f { fill: var(--teal); }
-.hq { display: grid; gap: 16px; } @media (min-width: 720px) { .hq { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: center; } }
+.hq { display: grid; gap: 16px; } @media (min-width: 720px) { .hq { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; } }
 .hq > svg { width: 100%; max-width: 360px; height: auto; margin: auto; } .hq-r { display: grid; gap: 12px; align-content: center; }
 .hq-o { fill: none; stroke: var(--line); stroke-width: 7; } .hq-a { fill: none; stroke-width: 7; } .hq-s { stroke: var(--bg); stroke-width: 2; } .hq-t { font: 700 11.5px var(--sans); fill: var(--on-v); }
 .hq-k { transition: fill .5s, r .3s; } .hq-k.mv { stroke: var(--ink); stroke-width: 1.4; } .hq-b { font: 700 25px var(--sans); fill: var(--ink); } .hq-c { font: 500 13px var(--sans); fill: var(--muted); }

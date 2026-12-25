@@ -3,6 +3,10 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
+import { pref } from './three/gl.js'
+import Mini from './three/Mini.vue'
+import { inject } from 'vue'
+const sid = inject('simId', () => '')
 import { usePlayer, fmt, COLORS, reduced } from './player.js'
 import { highlight } from '../lib/highlight.js'
 
@@ -119,7 +123,7 @@ onBeforeUnmount(() => io && io.disconnect())
 <template>
   <div ref="root" class="sim sim-tr" tabindex="0" @keydown="onKey">
     <header class="sim-h">
-      <div class="sim-ttl"><span class="sim-tag"><Icon name="code" :size="13" /> Kod ijrosi</span><b>{{ S.title }}</b></div>
+      <Mini v-if="sid()" :id="sid()" /><div class="sim-ttl"><span class="sim-tag"><Icon name="code" :size="13" /> Kod ijrosi</span><b>{{ S.title }}</b></div>
       <div v-if="variants.length > 1" class="sim-vars" role="tablist" aria-label="Misol">
         <button v-for="(v, i) in variants" :key="v.id" type="button" role="tab" :aria-selected="i === vi" :class="{ on: i === vi, bad: v.bad }" @click="setVariant(i)">{{ v.label }}</button>
       </div>
@@ -160,7 +164,7 @@ onBeforeUnmount(() => io && io.disconnect())
         </template>
       </div>
       <div class="tr-prog" aria-hidden="true"><i v-for="(s, i) in steps" :key="i" :class="{ past: i <= idx || done }"></i></div>
-      <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = v)" />
+      <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
     </div>
   </div>
 </template>

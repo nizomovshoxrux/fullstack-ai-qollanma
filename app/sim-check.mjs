@@ -92,6 +92,14 @@ for (const f of readdirSync(path.join(root, 'src/styles')).filter(f => f.endsWit
   const css = readFileSync(path.join(root, 'src/styles', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   for (const m of css.matchAll(/(?:^|[}{;,])\s*\.([a-z0-9]+)(?=[\s,{:.>\[])/g)) if (TOKENS.includes(m[1])) errs.push(`${f}: “.${m[1]}” — kod ranglash tokeni bilan bir xil nom, sinfni qayta nomlang`)
 }
+// har simulyatsiyaning 3D rasmchasi va tugun modellari bor bo‘lsin
+{
+  const { THUMB } = await import(pathToFileURL(path.join(root, 'src/sim/thumbs.js'))), src = readFileSync(path.join(root, 'src/sim/three/models.js'), 'utf8')
+  const MD = new Set([...src.matchAll(/^  (\w+): \(K/gm)].map(m => m[1]).concat('layersS'))
+  for (const id of seen) if (!THUMB[id]) errs.push(`${id}: 3D rasmcha yo‘q (src/sim/thumbs.js)`)
+  for (const [id, list] of Object.entries(THUMB)) { if (!seen.has(id)) errs.push(`thumbs.js: “${id}” degan simulyatsiya yo‘q`); for (const x of list) { const [n, c] = x.split(':'); if (!MD.has(n)) errs.push(`thumbs.js/${id}: “${n}” modeli yo‘q`); if (c && !COLORS.includes(c)) errs.push(`thumbs.js/${id}: “${c}” rangi yo‘q`) } }
+  for (const f of readdirSync(path.join(root, 'src/sim/scenes'))) for (const m of readFileSync(path.join(root, 'src/sim/scenes', f), 'utf8').matchAll(/icon: '(\w+)'/g)) if (!MD.has(m[1])) errs.push(`${f}: “${m[1]}” ikonasiga 3D model yo‘q`)
+}
 // yo‘q ikona nomi jimgina bo‘sh joy qoldiradi: shablonlardagi <Icon name="…"> larni ham tekshiramiz
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]))
 for (const f of walk(path.join(root, 'src')).filter(f => f.endsWith('.vue'))) {

@@ -1,7 +1,7 @@
 // Barcha simulyatsiyalar ro‘yxati. `vol`/`ch` — qaysi bobga tegishli, `load` — kod bo‘linishi (lazy chunk).
 import { reactive } from 'vue'
 
-export const KINDS = { flow: ['Oqim', 'scene'], trace: ['Kod ijrosi', 'code'], widget: ['Sozlanadigan', 'sliders'], term: ['Terminal', 'terminal'] }
+export const KINDS = { flow: ['Oqim', 'scene'], trace: ['Kod ijrosi', 'code'], widget: ['Sozlanadigan', 'sliders'], blocks: ['3D model', 'cube'], choose: ['Tanlov', 'branch'], time: ['Vaqt yo‘li', 'clock'], term: ['Terminal', 'terminal'] }
 
 export const SIMS = [
   { id: 'terminal-asos', kind: 'term', vol: 0, ch: 1, t: 'Terminal: birinchi qadamlar', d: 'Papkalar, fayllar, nusxa olish, o‘chirish va ruxsat — 8 ta topshiriq, fayllar daraxti ko‘z oldingizda o‘zgaradi.', load: () => import('./terminal/packs/terminal-asos.js') },

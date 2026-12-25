@@ -2,6 +2,7 @@
 // Graf bo‘ylab yo‘l topish: BFS, DFS, Dijkstra, A* — bir xil xarita
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -33,7 +34,7 @@ const best = computed(() => Math.min(...Object.values(all.value).filter(r => r.p
 const seenAt = computed(() => new Map(R.value.seen.map((i, k) => [i, k])))
 const fin = computed(() => t.value >= R.value.seen.length), pathSet = computed(() => new Set(fin.value ? R.value.path : []))
 let raf = 0, last = 0
-const loop = ts => { if (!last) last = ts; t.value += (ts - last) / 1000 * (R.value.seen.length > 90 ? 70 : 45); last = ts; if (fin.value) { on.value = false; return } raf = requestAnimationFrame(loop) }
+const loop = ts => { if (!last) last = ts; t.value += (ts - last) / 1000 * (R.value.seen.length > 90 ? 34 : 20); last = ts; if (fin.value) { on.value = false; return } raf = requestAnimationFrame(loop) }
 function play() { emit('finish'); cancelAnimationFrame(raf); if (reduced()) { t.value = 1e9; return } t.value = 0; last = 0; on.value = true; raf = requestAnimationFrame(loop) }
 const stop = () => { cancelAnimationFrame(raf); on.value = false; t.value = 0 }
 watch([alg, map], () => play()); watch(map, m => { cells.value = MAPS[m].replace(/\|/g, '').split('') }, { flush: 'sync' })
@@ -43,6 +44,11 @@ const down = i => { if (i === S || i === G) return; stop(); paint = cells.value[
 const put = i => { if (paint === null || i === S || i === G || cells.value[i] === paint) return; const a = cells.value.slice(); a[i] = paint; cells.value = a; emit('finish') }
 const move = e => { if (paint === null) return; const el = document.elementFromPoint(e.clientX, e.clientY), i = el && el.dataset && el.dataset.i; if (i !== undefined && i !== null) put(+i) }
 const up = () => { paint = null }
+const U = .56, XY = i => [((i % W) - (W - 1) / 2) * U, (((i / W) | 0) - (H - 1) / 2) * U], items = computed(() => { const o = [], n = R.value.seen.length, T = t.value
+  cells.value.forEach((c, i) => { const [x, z] = XY(i), v = seenAt.value.has(i) && seenAt.value.get(i) < T, p = pathSet.value.has(i); if (i === S || i === G) return; if (c === '#') o.push({ id: 'w' + i, p: [x, 0, z], z: [U * .96, .62, U * .96], c: 'night', rd: .06, pick: true }); else if (p) o.push({ id: 'v' + i, p: [x, 0, z], z: [U * .9, .3, U * .9], c: 'green', g: .4, k: 5, rd: .05 }); else if (v) { const k = seenAt.value.get(i) / n; o.push({ id: 'v' + i, p: [x, 0, z], z: [U * .9, .1 + .06 * k, U * .9], c: k < .34 ? 'blue' : k < .67 ? 'violet' : 'cyan', k: 5, rd: .04 }) } if (c === '~') o.push({ id: 'm' + i, s: 'cyl', p: [x, 0, z], z: [U * .62, v || p ? .34 : .16, U * .62], c: 'amber' }) })
+  const a = XY(S), b = XY(G); o.push({ id: 'S', s: 'model', m: 'user', p: [a[0], 0, a[1]], z: .55, c: 'blue', l: 'Boshi', lc: 'on sm' }, { id: 'G', s: 'model', m: 'flag', p: [b[0], 0, b[1]], z: .62, c: 'coral', l: 'Manzil', lc: 'bad sm' }, { id: 'c0', p: [-W / 2 * U, 0, -H / 2 * U], z: .01, sh: false }, { id: 'c1', p: [W / 2 * U, 0, H / 2 * U], z: .01, sh: false }); return o })
+const toggle3 = i => { if (i < 0 || i >= W * H || i === S || i === G) return; stop(); paint = cells.value[i] === '#' ? '.' : '#'; put(i); paint = null }
+const ground = q => { const x = Math.round(q.x / U + (W - 1) / 2), y = Math.round(q.z / U + (H - 1) / 2); if (x >= 0 && x < W && y >= 0 && y < H) toggle3(y * W + x) }
 const say = computed(() => {
   if (!R.value.path.length) return 'Yo‘l yo‘q: devor to‘liq yopib qo‘ygan. BFS buni **hamma** yetib boriladigan tugunni ko‘rib bo‘lgach biladi.'
   const r = R.value, x = { bfs: 'To‘lqin kabi teng tarqaladi, shuning uchun **eng kam qadamli** yo‘lni kafolatlaydi. Lekin yo‘l narxini (botqoq) hisobga olmaydi.', dfs: 'Bir yo‘nalishda oxirigacha boradi. Topgan yo‘li **eng qisqasi emas**. Aylana (sikl) topish, papkalarni aylanish va tartiblash uchun yaxshi.', dij: 'Har safar boshidan **eng arzon** tugunni oladi: narxlar har xil bo‘lsa ham eng arzon yo‘lni topadi. Navigatorlar shundan boshlangan.', ast: 'Dijkstra + “manzil qaysi tomonda” degan taxmin. Bir xil natija, lekin **kamroq** tugun ko‘riladi.' }[alg.value]
@@ -50,11 +56,11 @@ const say = computed(() => {
 })
 </script>
 <template>
-  <WidgetFrame title="Yo‘l topish: BFS, DFS, Dijkstra, A*" intro="Katak — tugun, qo‘shni kataklar — bog‘lanish. Kataklarni bosib yoki surib devor chizing." note="Graf faqat xarita emas: do‘stlar, paketlar bog‘liqligi, Git tarixi, CI bosqichlari, veb-sahifalar — hammasi tugun va bog‘lanish.">
+  <WidgetFrame title="Yo‘l topish: BFS, DFS, Dijkstra, A*" intro="Katak — tugun, qo‘shni kataklar — bog‘lanish. Taxtaning istalgan joyini bosib devor quring yoki devorni olib tashlang." note="Graf faqat xarita emas: do‘stlar, paketlar bog‘liqligi, Git tarixi, CI bosqichlari, veb-sahifalar — hammasi tugun va bog‘lanish.">
     <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon name="play" :size="14" /> Boshlash</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in AL" :key="k" type="button" :class="{ on: alg === k }" @click="alg = k">{{ v[0] }}</button></div>
     <div class="cd-p"><button v-for="(v, k) in MN" :key="k" type="button" class="btn btn-sm" :class="{ 'btn-soft': map === k }" @click="map = k">{{ v }}</button></div>
-    <div class="gf" :style="{ gridTemplateColumns: `repeat(${W}, minmax(0, 1fr))` }" @pointermove="move" @pointerup="up" @pointerleave="up"><i v-for="(c, i) in cells" :key="i" :data-i="i" :class="{ w: c === '#', m: c === '~', v: seenAt.has(i) && seenAt.get(i) < t, p: pathSet.has(i), s: i === S, g: i === G }" @pointerdown.prevent="down(i)"></i></div>
+    <Blocks3D :items="items" :h="420" :az="-.3" :el=".86" :floor=".5" :pad="{ x: 6, t: 20, b: 6 }" label="Xarita, 3D" @ground="ground" @pick="id => toggle3(+id.slice(1))"><template #flat><div class="gf" :style="{ gridTemplateColumns: `repeat(${W}, minmax(0, 1fr))` }" @pointermove="move" @pointerup="up" @pointerleave="up"><i v-for="(c, i) in cells" :key="i" :data-i="i" :class="{ w: c === '#', m: c === '~', v: seenAt.has(i) && seenAt.get(i) < t, p: pathSet.has(i), s: i === S, g: i === G }" @pointerdown.prevent="down(i)"></i></div></template></Blocks3D>
     <table class="bo-r gf-t"><thead><tr><th>Usul</th><th>Ko‘rilgan tugun</th><th>Qadam</th><th>Narx</th></tr></thead><tbody><tr v-for="(r, k) in all" :key="k" :class="{ on: k === alg }"><td>{{ AL[k][0] }}</td><td>{{ r.seen.length }}</td><td>{{ r.path.length ? r.len : '—' }}</td><td :class="{ ok: r.path.length && r.cost === best }">{{ r.path.length ? r.cost : '—' }}</td></tr></tbody></table>
     <p class="wd-say" v-html="fmt(say)"></p>
   </WidgetFrame>

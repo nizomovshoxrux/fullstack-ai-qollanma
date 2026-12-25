@@ -2,6 +2,7 @@
 // Load balancing: so‘rovlar serverlarga taqsimlanadi, navbat va kechikish jonli o‘lchanadi
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 const emit = defineEmits(['finish'])
 const ALG = { rr: ['Round robin', 'navbat bilan: 1, 2, 3, 4, 1…'], lc: ['Least connections', 'hozir eng kam ishi borga'], p2c: ['Ikkitadan yaxshisi', 'tasodifiy ikkitadan bo‘shrog‘iga'] }
@@ -21,7 +22,7 @@ function pick() {
 }
 function loop(ts) {
   if (!running.value) return
-  const dt = Math.min(.05, (ts - last) / 1000); last = ts
+  const dt = Math.min(.05, (ts - last) / 1000) * .5; last = ts // sekinlashtirilgan: 1 soniya ekranda — yarim soniya modelda
   acc += rps.value * dt
   while (acc >= 1) { acc--; const s = pick(); fly.push({ id: ++ids, s, p: 0, cost: .15 + Math.random() * .5, t: 0 }) }
   for (const r of fly) r.p += dt / .32
@@ -45,6 +46,11 @@ function start() { if (running.value) { running.value = false; cancelAnimationFr
 function clear() { fly = []; lat = []; hist = []; m.p50 = m.p95 = m.drop = m.n = 0; for (const s of S) { s.q = []; s.cur = null; s.served = 0 } tick.value++ }
 function setAlg(k) { alg.value = k; lat = []; hist = []; m.drop = 0; m.p50 = m.p95 = 0 }
 const dots = computed(() => { tick.value; return fly.map(r => ({ id: r.id, x: 70 + (270 - 70) * r.p, y: 109 + (S[r.s].y + 16 - 109) * r.p })) })
+const col = s => (s.down > .3 ? 'coral' : load(s) >= CAP - 1 ? 'amber' : 'teal'), Z = i => -4.2 + i * 2.8
+const items = computed(() => { tick.value; const o = [{ id: 'lb', s: 'model', m: 'router', p: [-5, 0, 0], z: 1.25, c: 'blue', l: 'Load balancer', la: 0 }]
+  for (const s of S) { o.push({ id: 's' + s.i, s: 'model', m: 'server', p: [4.6, 0, Z(s.i)], z: 1, c: col(s), g: s.down * .5, l: `Server ${s.i + 1}` + (speed(s.i) < 1 ? ' · sekin' : ''), ls: `${s.served} ta`, lc: speed(s.i) < 1 ? 'bad' : '', la: .4, lx: 1.7 }, { id: 'l' + s.i, s: 'link', p: [-3.9, .06, 0], b: [3.4, .06, Z(s.i)], z: .035, c: 'gray', o: .45, sh: false }); s.q.forEach((r, k) => o.push({ id: 'r' + r.id, s: 'ball', p: [2.9 - k * .55, .06, Z(s.i)], z: .23, c: 'amber', k: 7 })); if (s.cur) o.push({ id: 'r' + s.cur.id, s: 'ball', p: [4.6, 1.5, Z(s.i)], z: .24, c: 'green', g: .5, k: 7 }) }
+  for (const r of fly) { const k = r.p < .5 ? 2 * r.p * r.p : 1 - Math.pow(-2 * r.p + 2, 2) / 2, zz = Z(r.s); o.push({ id: 'r' + r.id, s: 'ball', p: [-4.4 + 7.3 * k, .3 + Math.sin(k * Math.PI) * 1.5, zz * k], z: .23, c: 'blue', g: .35, snap: true, out: true }) }
+  return o })
 const spark = computed(() => { tick.value; const mx = Math.max(600, ...hist); return hist.map((v, i) => `${(i / 59) * 120},${28 - (v / mx) * 26}`).join(' ') })
 const root = ref(null)
 let io
@@ -60,7 +66,7 @@ onBeforeUnmount(() => { running.value = false; cancelAnimationFrame(raf); io && 
       </template>
       <div class="jn-tabs"><button v-for="(v, k) in ALG" :key="k" type="button" :class="{ on: k === alg }" @click="setAlg(k)">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
       <div class="lbs">
-        <svg viewBox="0 0 420 236" class="lbx-s" role="img" aria-label="Load balancer va to‘rt server">
+        <Blocks3D :items="items" :h="400" :az="-.32" :el=".72" :floor=".9" :pad="{ x: 8, t: 10, b: 14 }" :live="running" label="Load balancer va to‘rt server, 3D"><template #flat><svg viewBox="0 0 420 236" class="lbx-s" role="img" aria-label="Load balancer va to‘rt server">
           <line v-for="s in S" :key="'l' + s.i" x1="70" y1="109" x2="270" :y2="s.y + 16" class="lbx-line" />
           <rect x="12" y="86" width="58" height="46" rx="12" class="lbx-lb" /><text x="41" y="113" class="lbx-t" text-anchor="middle">LB</text>
           <circle v-for="d in dots" :key="d.id" :cx="d.x" :cy="d.y" r="5" class="lbx-d" />
@@ -71,7 +77,7 @@ onBeforeUnmount(() => { running.value = false; cancelAnimationFrame(raf); io && 
             <circle v-for="(r, k) in s.q" :key="r.id" :cx="300 + k * 15" :cy="s.y + 25" r="5.5" class="lbx-q" />
             <circle v-if="s.cur" cx="285" :cy="s.y + 25" r="6.5" class="lbx-run" />
           </g>
-        </svg>
+        </svg></template></Blocks3D>
         <div class="lbx-m">
           <div><span>p50</span><b>{{ m.p50 ? Math.round(m.p50) + ' ms' : '—' }}</b></div>
           <div :class="{ bad: m.p95 > 1500 }"><span>p95</span><b>{{ m.p95 ? Math.round(m.p95) + ' ms' : '—' }}</b><svg viewBox="0 0 120 30" aria-hidden="true"><polyline :points="spark" /></svg></div>

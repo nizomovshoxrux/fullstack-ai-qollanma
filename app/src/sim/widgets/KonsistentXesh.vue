@@ -2,6 +2,7 @@
 // Konsistent xesh: server qo‘shilganda nechta kalit ko‘chadi — oddiy qoldiq va halqa
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -19,6 +20,16 @@ const del = () => change(() => { srv.value = srv.value.slice(0, -1) })
 watch([mode, vn], () => { moved.value = new Set(); last.value = null })
 const P = (a, r) => [180 + r * Math.sin(a * Math.PI / 180), 180 - r * Math.cos(a * Math.PI / 180)]
 const arcs = computed(() => { const R = ring.value; if (mode.value === 'mod' || R.length < 2) return []; return R.map((p, i) => { const q = R[(i - 1 + R.length) % R.length]; let a0 = q.a, a1 = p.a; if (a1 <= a0) a1 += 360; const [x0, y0] = P(a0, 128), [x1, y1] = P(a1, 128); return { s: p.s, d: `M${x0.toFixed(1)} ${y0.toFixed(1)}A128 128 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}` } }) })
+const C3 = ['blue', 'teal', 'amber', 'coral', 'violet', 'cyan', 'gray', 'green'], items = computed(() => {
+  const o = [], n = srv.value.length
+  if (mode.value === 'mod') { const X = i => (i - (n - 1) / 2) * 2.25, pile = {}
+    srv.value.forEach((s, i) => o.push({ id: 's' + s, s: 'model', m: 'server', p: [X(i), 0, -1.7], z: .82, c: C3[s], l: `${cnt.value[i].n} ta kalit`, la: 1.1 }, { id: 't' + s, p: [X(i), 0, .8], z: [1.9, .1, 2.0], c: 'body2' }))
+    keys.forEach((k, i) => { const s = own.value[i], q = pile[s] = (pile[s] ?? -1) + 1, x = srv.value.indexOf(s); o.push({ id: 'k' + k.i, p: [X(x) - .66 + (q % 4) * .44, .12 + Math.floor(q / 16) * .4, .14 + (Math.floor(q / 4) % 4) * .44], z: .36, c: C3[s], g: moved.value.has(k.i) ? .55 : 0, k: 2.1 + (k.i % 7) * .22, rd: .06 }) }); return o }
+  const R3 = 3.7, at = (a, r, y) => [Math.sin(a * Math.PI / 180) * r, y, -Math.cos(a * Math.PI / 180) * r]
+  o.push({ id: 'ring', s: 'ring', p: [0, .2, 0], z: R3, w: .035, r: [Math.PI / 2, 0, 0], c: 'gray' })
+  ring.value.forEach((p, i) => { const big = vn.value <= 4; o.push(big ? { id: 'n' + p.s + '-' + p.h, s: 'model', m: 'server', p: at(p.a, R3, .1), z: .52, c: C3[p.s], l: 'Server ' + (p.s + 1), lc: 'sm', la: 1.1 } : { id: 'n' + p.s + '-' + p.h, s: 'cyl', p: at(p.a, R3, .1), z: vn.value > 20 ? [.24, .3, .24] : [.42, .5, .42], c: C3[p.s] }); void i })
+  keys.forEach((k, i) => { const mv = moved.value.has(k.i); o.push({ id: 'k' + k.i, s: 'ball', p: at(k.a, R3 + 1.0, mv ? .75 : .06), z: mv ? .2 : .13, c: C3[own.value[i]], g: mv ? .5 : 0, k: 2.6 }) }); return o
+})
 const spread = computed(() => { const n = cnt.value.map(c => c.n); return [Math.min(...n), Math.max(...n)] })
 const say = computed(() => {
   if (last.value) { const p = Math.round(last.value.n / K * 100); return mode.value === 'mod' ? `**${last.value.n} ta kalit (${p} %)** joyini o‘zgartirdi. Bo‘luvchi \`N\` o‘zgargani uchun deyarli hammaning qoldig‘i boshqa. Kesh bo‘lsa — birdan bo‘shab qoldi va hamma so‘rov bazaga ketdi.` : `Faqat **${last.value.n} ta kalit (${p} %)** ko‘chdi — ideali ~${last.value.need} ta. Qolganlar o‘z joyida: yangi server halqaning o‘ziga tegishli bo‘lagini oldi, xolos.` }
@@ -29,12 +40,12 @@ const say = computed(() => {
   <WidgetFrame title="Server qo‘shildi — nechta kalit ko‘chadi?" :intro="`${K} ta kalit serverlarga bo‘lingan. Ikki usulni solishtiring: server qo‘shing yoki olib tashlang.`" note="Shu g‘oya Cassandra, DynamoDB, CDN va kesh klasterlarida ishlaydi. Redis Cluster esa 16 384 ta **slot** ishlatadi: slot raqami doimiy, serverlarga slotlar ko‘chiriladi.">
     <div class="jn-tabs"><button type="button" :class="{ on: mode === 'mod' }" @click="mode = 'mod'">Qoldiq<small>xesh % N</small></button><button type="button" :class="{ on: mode === 'ring' }" @click="mode = 'ring'">Halqa<small>konsistent xesh</small></button></div>
     <div class="hq">
-      <svg viewBox="0 0 360 360" role="img" aria-label="Kalitlar va serverlar halqasi">
+      <Blocks3D :items="items" :h="420" :az="-.4" :el=".78" :floor=".7" :pad="{ x: 8, t: 26, b: 8 }" label="Kalitlar va serverlar, 3D"><template #flat><svg viewBox="0 0 360 360" role="img" aria-label="Kalitlar va serverlar halqasi">
         <circle cx="180" cy="180" r="128" class="hq-o" /><path v-for="(a, i) in arcs" :key="i" :d="a.d" class="hq-a" :style="{ stroke: COL[a.s] }" />
         <template v-if="mode === 'ring'"><g v-for="p in ring" :key="p.s + '-' + p.h"><circle :cx="P(p.a, 128)[0]" :cy="P(p.a, 128)[1]" :r="vn > 8 ? 4.5 : 10" :style="{ fill: COL[p.s] }" class="hq-s" /><text v-if="vn <= 8" :x="P(p.a, 128)[0]" :y="P(p.a, 128)[1] + 4" text-anchor="middle" class="hq-t">{{ p.s + 1 }}</text></g></template>
         <circle v-for="k in keys" :key="k.i" :cx="P(k.a, mode === 'ring' ? 152 : 152)[0]" :cy="P(k.a, 152)[1]" :r="moved.has(k.i) ? 5.5 : 3.6" :style="{ fill: COL[own[k.i]] }" :class="{ mv: moved.has(k.i) }" class="hq-k" />
         <text x="180" y="172" text-anchor="middle" class="hq-b">{{ last ? Math.round(last.n / K * 100) + ' %' : srv.length + ' server' }}</text><text x="180" y="196" text-anchor="middle" class="hq-c">{{ last ? 'kalit ko‘chdi' : K + ' kalit' }}</text>
-      </svg>
+      </svg></template></Blocks3D>
       <div class="hq-r">
         <div class="cd-p"><button type="button" class="btn btn-pri btn-sm" :disabled="srv.length >= 8" @click="add">+ Server</button><button type="button" class="btn btn-sm" :disabled="srv.length <= 2" @click="del">− Server</button></div>
         <div v-if="mode === 'ring'" class="wd-c"><label><span>Virtual nuqtalar: <b>{{ vn }}</b></span><input v-model.number="vn" type="range" min="1" max="60" /></label></div>
@@ -42,6 +53,6 @@ const say = computed(() => {
         <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
       </div>
     </div>
-    <p v-if="mode === 'ring'" class="wd-hint"><Icon name="bulb" :size="14" /> Katta nuqtalar — ko‘chgan kalitlar.</p>
+    <p v-if="mode === 'ring'" class="wd-hint"><Icon name="bulb" :size="14" /> Ko‘tarilgan sharchalar — ko‘chgan kalitlar.</p>
   </WidgetFrame>
 </template>

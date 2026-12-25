@@ -44,6 +44,6 @@ export default defineConfig(({ mode }) => ({
     modulePreload: { polyfill: false },
     cssCodeSplit: false,
     chunkSizeWarningLimit: 3000,
-    rollupOptions: { input: { index: 'index.html', ...(process.env.RUNTEST ? { rt: 'rt.html' } : {}) } },
+    rollupOptions: { input: { index: 'index.html', ...(process.env.RUNTEST ? { rt: 'rt.html' } : {}), ...(process.env.KIT ? { kit: 'kit.html' } : {}) } },
   },
 }))

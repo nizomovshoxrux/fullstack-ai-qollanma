@@ -4,7 +4,8 @@ import Icon from '../components/Icon.vue'
 import Ring from '../components/Ring.vue'
 import NetworkMap from '../components/NetworkMap.vue'
 import Heatmap from '../components/Heatmap.vue'
-import { SIMS, KINDS, seen, simsOf } from '../sim/registry.js'
+import { SIMS, seen, simsOf } from '../sim/registry.js'
+import LabCard from '../components/LabCard.vue'
 import { queue } from '../lib/srs.js'
 import { route, chHash, exHash, volHash } from '../lib/router.js'
 import { VOLUMES, STATUS, volByN } from '../lib/volumes.js'
@@ -92,11 +93,7 @@ onMounted(() => {
       <header class="card-h"><h2>Laboratoriya</h2><a class="card-m" href="#lab">Hammasi: {{ SIMS.length }} ta interaktiv simulyatsiya <Icon name="arrowR" :size="13" /></a></header>
       <p class="lab-pr-t">So‘rov, token, indeks yoki AI agent aslida qanday ishlashini bosqichma-bosqich o‘ynating.</p>
       <div class="lab-c">
-        <a v-for="s in labPicks" :key="s.id" class="lab-card" :href="'#lab-' + s.id" :style="{ '--vc': volByN(s.vol).color, '--vb': volByN(s.vol).bg }">
-          <span class="lab-ic"><Icon :name="KINDS[s.kind][1]" :size="20" /></span>
-          <span class="lab-k">{{ KINDS[s.kind][0] }}<Icon v-if="seen[s.id]" name="check" :size="13" :stroke="3" /></span>
-          <b>{{ s.t }}</b>
-        </a>
+        <LabCard v-for="s in labPicks" :key="s.id" :s="s" :where="volByN(s.vol).title" :style="{ '--vc': volByN(s.vol).color, '--vb': volByN(s.vol).bg }" />
       </div>
     </section>
 

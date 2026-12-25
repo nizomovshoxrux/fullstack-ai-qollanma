@@ -5,6 +5,8 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } 
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
 import { usePlayer, fmt, COLORS, reduced } from './player.js'
+import Scene3D from './three/Scene3D.vue'
+import { canGL, pref } from './three/gl.js'
 
 const props = defineProps({ scene: Object })
 const emit = defineEmits(['finish'])
@@ -113,7 +115,13 @@ const focus = computed(() => {
 
 /* ---- paket harakati ---- */
 function hidePacket() { if (packet.value) packet.value.style.opacity = '0'; if (trail.value) trail.value.style.opacity = '0' }
+async function fly3(m, ctx) {
+  const path = hops(m), cn = kindOf(m.k)[1]
+  for (const h of path.length ? path : [[m.f, m.f]]) { active.value = { ...m, h }; if ((await (s3.value.fly(h[0], h[1], cn, ctx) || ctx.sleep(900))) === false) return false }
+  return true
+}
 function fly(m, ctx) {
+  if (view.value === '3d' && s3.value && !reduced()) return fly3(m, ctx)
   const path = hops(m)
   const el = packet.value, tr = trail.value
   if (!path.length || !el || reduced() || view.value !== 'net' || !box.w) return ctx.sleep(path.length ? 420 : 250)
@@ -126,11 +134,11 @@ function fly(m, ctx) {
       if (!ctx.alive()) { hidePacket(); return res(false) }
       const g = seg(path[i][0], path[i][1])
       const len = Math.hypot(g.x2 - g.x1, g.y2 - g.y1)
-      const dur = Math.max(420, Math.min(1100, len * 3.1))
+      const dur = Math.max(900, Math.min(2200, len * 5.4))
       t += ((now - last) / dur) * ctx.speed.value
       last = now
       const e = Math.min(1, t)
-      const k = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2
+      const k = e < .5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2
       const x = g.x1 + (g.x2 - g.x1) * k, y = g.y1 + (g.y2 - g.y1) * k
       el.style.opacity = '1'
       el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
@@ -155,12 +163,13 @@ function pulse(id) { arrived.value = null; nextTick(() => { arrived.value = id }
 /* ---- pleyer ---- */
 const answers = reactive({})
 let gateRes = null
+const s3 = ref(null)
 const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset } = usePlayer({
   total: () => steps.value.length,
   jump,
   async enter(i, ctx) {
     apply(steps.value[i])
-    if (!(await ctx.sleep(reduced() ? 60 : 380))) return
+    if (!(await ctx.sleep(reduced() ? 60 : 800))) return
     for (const m of msgsOf(i)) {
       const ok = await fly(m, ctx)
       if (ok === false || !ctx.alive()) return
@@ -169,10 +178,10 @@ const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset }
       log.value.push(m)
       pulse(m.t)
       scrollLogs()
-      if (!(await ctx.sleep(m.p || m.i ? 260 : 160))) return
+      if (!(await ctx.sleep(m.p || m.i ? 760 : 520))) return
     }
   },
-  dwell: i => { const st = steps.value[i]; const n = (st.d || '').length + (st.kv || []).length * 26; return Math.min(9000, Math.max(1500, n * 27)) },
+  dwell: i => { const st = steps.value[i]; const n = (st.d || '').length + (st.kv || []).length * 26; return Math.min(15000, Math.max(2600, n * 38)) },
   gate: (i, ctx) => {
     const st = steps.value[i]
     if (!st.ask || answers[akey(i)] != null) return Promise.resolve(true)
@@ -188,7 +197,9 @@ function answer(i, o) { if (answers[akey(i)] == null) { answers[akey(i)] = o; if
 function setVariant(i) { vi.value = i; reset(); nextTick(() => { if (!reduced()) play() }) }
 
 /* ---- ko‘rinish: sahna yoki ketma-ketlik ---- */
-const view = ref('net')
+const gl = canGL() && !reduced(), view = ref(gl && !pref.flat ? '3d' : 'net')
+function look(v) { if (v !== view.value) { pause(); view.value = v; if (v !== 'seq') pref.flat = v === 'net' } }
+function no3d() { if (view.value === '3d') view.value = 'net' }
 const seqBody = ref(null)
 const logBody = ref(null)
 const lanes = computed(() => {
@@ -227,7 +238,7 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') { e.preventDefault(); next() }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
   else if (e.key === 'r') reset()
-  else if (e.key === 's') view.value = view.value === 'net' ? 'seq' : 'net'
+  else if (e.key === 's') look(view.value === 'seq' ? (gl && !pref.flat ? '3d' : 'net') : 'seq')
 }
 let io
 onMounted(() => {
@@ -265,12 +276,17 @@ defineExpose({ play, pause })
       <div class="sim-main">
         <div class="sim-top">
           <div class="sim-view" role="tablist" aria-label="Ko‘rinish">
-            <button type="button" role="tab" :aria-selected="view === 'net'" @click="view = 'net'"><Icon name="scene" :size="14" /> Sahna</button>
-            <button type="button" role="tab" :aria-selected="view === 'seq'" @click="view = 'seq'"><Icon name="seq" :size="14" /> Ketma-ketlik</button>
+            <button v-if="gl" type="button" role="tab" :aria-selected="view === '3d'" @click="look('3d')"><Icon name="cube" :size="14" /> 3D</button>
+            <button type="button" role="tab" :aria-selected="view === 'net'" @click="look('net')"><Icon name="scene" :size="14" /> {{ gl ? '2D' : 'Sahna' }}</button>
+            <button type="button" role="tab" :aria-selected="view === 'seq'" @click="look('seq')"><Icon name="seq" :size="14" /> Ketma-ketlik</button>
           </div>
           <div class="sim-leg"><span v-for="l in legend" :key="l.k"><i :style="{ background: l.c }"></i>{{ l.label }}</span></div>
         </div>
 
+        <div v-if="view === '3d'" class="sim-3d">
+          <Scene3D ref="s3" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :focus="focus" :active="active" :color="active ? color(active.k) : ''" :idle="idx < 0" @fail="no3d" />
+          <button v-if="idx < 0" class="sim-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
+        </div>
         <div v-show="view === 'net'" ref="stage" class="sim-stage" :class="{ idle: idx < 0 }">
           <svg class="sim-svg" :width="box.w" :height="box.h" aria-hidden="true">
             <line v-for="r in rails" :key="r.id" :x1="r.x1" :y1="r.y1" :x2="r.x2" :y2="r.y2" class="sim-rail" :class="{ on: r.on }" :style="r.on ? { stroke: r.c } : null" />
@@ -319,7 +335,7 @@ defineExpose({ play, pause })
             <button type="button" :title="`${i + 1}. ${s.t}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em>{{ s.t }}</em></button>
           </li>
         </ol>
-        <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = v)" />
+        <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
       </div>
 
       <div class="sim-dw"><aside ref="panel" class="sim-d" aria-live="polite">
