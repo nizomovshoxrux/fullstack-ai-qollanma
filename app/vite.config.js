@@ -46,6 +46,12 @@ export default defineConfig(({ mode }) => ({
     modulePreload: { polyfill: false },
     cssCodeSplit: false,
     chunkSizeWarningLimit: 3000,
-    rolldownOptions: { input: { index: 'index.html', ...(process.env.RUNTEST ? { rt: 'rt.html' } : {}), ...(process.env.KIT ? { kit: 'kit.html' } : {}) } },
+    rolldownOptions: { input: { index: 'index.html', ...(process.env.RUNTEST ? { rt: 'rt.html' } : {}), ...(process.env.KIT ? { kit: 'kit.html' } : {}) },
+      // claude.ai versiyasi: simulyatsiyalar va vidjetlar ikkita faylga yig‘iladi — har yangilashda yuzlab emas, bir nechta fayl almashadi
+      ...(mode === 'production' && !process.env.RUNTEST ? { output: { codeSplitting: { includeDependenciesRecursively: false, groups: [
+        { name: 'sahnalar', test: /src[\\/]sim[\\/](?:scenes|missions)[\\/]/ },
+        { name: 'vidjetlar', test: /src[\\/]sim[\\/]widgets[\\/]/ },
+      ] } } } : {}),
+    },
   },
 }))
