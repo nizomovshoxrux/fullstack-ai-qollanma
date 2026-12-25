@@ -2,6 +2,7 @@
 // Window funksiyalar: har qatorning “oynasi” va undan chiqadigan qiymat
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const R = [['Malika', 'frontend', 12], ['Aziz', 'frontend', 9], ['Sardor', 'frontend', 9], ['Bekzod', 'backend', 15], ['Nodira', 'backend', 11], ['Jasur', 'backend', 11], ['Olim', 'backend', 4]].map(([n, j, y]) => ({ n, j, y }))
@@ -36,12 +37,19 @@ const say = computed(() => {
     default: return `${who}: ${r.y} / ${w.S} = **${w.v}**. \`GROUP BY\` bilan bu yerda ikkita so‘rov kerak bo‘lardi: qatorlar yig‘ilib ketadi.`
   }
 })
+// 3D: ustun balandligi — yopilgan vazifalar, shaffof quti — tanlangan qatorning oynasi
+const items = computed(() => { const L = list.value, w = win.value[sel.value], X = i => (i - 3) * 1.4 + (part.value ? (L[i].j === L[0].j ? -.35 : .35) : 0), o = []
+  L.forEach((q, i) => { const f = w.f.includes(i), p = w.p.includes(i), me = i === sel.value; o.push({ id: 'c' + q.n, p: [X(i), 0, 0], z: [1, q.y * .17, 1], c: me ? 'amber' : f ? 'blue' : p ? 'cyan' : 'gray', o: f || me ? 1 : p ? .75 : .4, fade: true, g: me ? .2 : 0, pick: true, k: 4, l: String(win.value[i].v ?? 'NULL'), lc: me ? 'on' : '', la: 1 }, { id: 'n' + q.n, p: [X(i), 0, .62], z: .01, o: 0, sh: false, k: 4, l: q.n, ls: String(q.y), lc: 'sm nx', la: 0 }) })
+  if (w.f.length) { const a = Math.min(...w.f), b = Math.max(...w.f), h = Math.max(...w.f.map(i => L[i].y)) * .17 + .22; o.push({ id: 'win', p: [(X(a) + X(b)) / 2, 0, 0], z: [X(b) - X(a) + 1.24, h, 1.3], c: 'blue', o: .16, sh: false, k: 4 }) }
+  if (part.value) [0, 1].forEach(q => { const I = L.map((x, i) => i).filter(i => (L[i].j === L[0].j) === !q); o.push({ id: 'pt' + q, p: [(X(I[0]) + X(I[I.length - 1])) / 2, 0, -.95], z: .01, o: 0, sh: false, l: L[I[0]].j, lc: 'mono sm', la: 1, ly: 2.6 }) }); return o })
+const pick = id => { const i = list.value.findIndex(q => 'c' + q.n === id); if (i >= 0) sel.value = i }
 watch([fn, part, ord, rows, sel], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Window funksiya: har qatorning o‘z oynasi" intro="Funksiyani tanlang va qatorni bosing. Ko‘k qatorlar — shu qiymatni hisoblashda ishtirok etgan “oyna”.">
+  <WidgetFrame title="Window funksiya: har qatorning o‘z oynasi" intro="Funksiyani tanlang va ustunni (yoki jadvaldagi qatorni) bosing. Shaffof ko‘k quti — shu qiymatni hisoblashda ishtirok etgan “oyna”.">
     <div class="jn-tabs"><button v-for="(t, k) in FN" :key="k" type="button" :class="{ on: fn === k }" @click="fn = k"><code>{{ t }}</code></button></div>
     <div class="wd-c wwn-c"><label class="wd-ch"><input v-model="part" type="checkbox" /> <code>PARTITION BY jamoa</code></label><label v-if="fn === 'sum'" class="wd-ch"><input v-model="ord" type="checkbox" /> <code>ORDER BY</code></label><label v-if="fn === 'sum' && ord" class="wd-ch"><input v-model="rows" type="checkbox" /> <code>ROWS</code> freym</label></div>
+    <Blocks3D :items="items" :h="340" :az="-.24" :el=".4" :floor=".5" :pad="{ x: 16, t: 30, b: 34 }" label="Qatorlar va oyna, 3D" @pick="pick" />
     <div class="wwn"><pre class="wst-c">{{ sql }}</pre>
       <table><thead><tr><th>ism</th><th>jamoa</th><th>yopilgan</th><th>natija</th></tr></thead><tbody><tr v-for="(r, i) in list" :key="r.n" :class="{ sel: i === sel, fr: win[sel].f.includes(i), pt: win[sel].p.includes(i), cut: part && i && list[i - 1].j !== r.j }" tabindex="0" @click="sel = i" @keydown.enter="sel = i"><td>{{ r.n }}</td><td>{{ r.j }}</td><td>{{ r.y }}</td><td><b>{{ win[i].v ?? 'NULL' }}</b></td></tr></tbody></table></div>
     <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>

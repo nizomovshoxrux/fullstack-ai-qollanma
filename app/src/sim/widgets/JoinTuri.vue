@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
-import { fmt } from '../player.js'
+import Blocks3D from '../three/Blocks3D.vue'
+import { fmt, isNarrow } from '../player.js'
 const emit = defineEmits(['finish'])
 const users = [{ id: 1, n: 'Ali' }, { id: 2, n: 'Malika' }, { id: 3, n: 'Bekzod' }, { id: 4, n: 'Nodira' }]
 const tasks = [{ id: 'A', t: 'Login', u: 1 }, { id: 'B', t: 'Deploy', u: 1 }, { id: 'C', t: 'Testlar', u: 2 }, { id: 'D', t: 'Egasiz vazifa', u: null }]
@@ -20,24 +21,23 @@ const rows = computed(() => {
   if (type.value === 'right' || type.value === 'full') for (const t of tasks) if (t.u == null) r.push({ u: null, t })
   return r.sort((a, b) => (a.u ? a.u.id : 99) - (b.u ? b.u.id : 99))
 })
-const H = 40
-const uy = id => users.findIndex(u => u.id === id) * H + 20
-const ty = id => tasks.findIndex(t => t.id === id) * H + 20
+// 3D: orqada ikki jadval va mosliklar, oldinda — natija
+const slim = isNarrow(), TX = slim ? 2.05 : 3.5, TW = slim ? 1.85 : 2.3, RZ = slim ? .92 : .56, RD = slim ? .74 : .46, Y = i => (3 - i) * (slim ? .62 : .52), rk = r => (r.u ? r.u.id : 'x') + (r.t ? r.t.id : 'x')
+const items = computed(() => { const o = [], h = hover.value, hu = h && h.u && h.u.id, ht = h && h.t && h.t.id
+  users.forEach((u, i) => { const on = inRes('u', u.id); o.push({ id: 'u' + u.id, p: [-TX, Y(i), -1.6], z: [TW, slim ? .54 : .44, .3], c: on ? 'blue' : 'gray', o: on ? 1 : .35, g: hu === u.id ? .4 : 0, pick: true, l: `${u.id} · ${u.n}`, lc: on ? 'inv' : 'bare', la: .5, lz: .2 }) })
+  tasks.forEach((t, i) => { const on = inRes('t', t.id); o.push({ id: 't' + t.id, p: [TX, Y(i), -1.6], z: [TW, slim ? .54 : .44, .3], c: on ? 'teal' : 'gray', o: on ? 1 : .35, g: ht === t.id ? .4 : 0, pick: true, l: slim ? `${t.u ?? '—'} · ${t.t.split(' ')[0]}` : `${t.u ?? 'NULL'} · ${t.t}`, lc: on ? 'inv' : 'bare', la: .5, lz: .2 }) })
+  o.push({ id: 'hu', p: [-TX, slim ? 2.5 : 2.12, -1.6], z: .01, o: 0, l: 'users', lc: 'mono sm', la: 1, sh: false }, { id: 'ht', p: [TX, slim ? 2.5 : 2.12, -1.6], z: .01, o: 0, l: 'tasks', lc: 'mono sm', la: 1, sh: false })
+  pairs.value.forEach(p => { const on = ht === p.t; o.push({ id: 'l' + p.t, s: 'link', p: [TW / 2 - TX, Y(users.findIndex(u => u.id === p.u)) + .22, -1.6], b: [TX - TW / 2, Y(tasks.findIndex(t => t.id === p.t)) + .22, -1.6], z: on ? .06 : .03, c: 'violet', g: on ? .8 : .25, sh: false }) })
+  rows.value.forEach((r, i) => { const z = -.35 + i * RZ, k = rk(r), on = h && rk(h) === k, y = on ? .16 : 0; o.push({ id: 'a' + k, p: [-1.02, y, z], z: [1.98, .2, RD], c: r.u ? 'blue' : 'coral', o: r.u ? 1 : .55, from: 1.4, pick: true, fade: true, g: on ? .3 : 0, l: r.u ? r.u.n : 'NULL', lc: 'inv', la: .5, ly: .1 }, { id: 'b' + k, p: [1.02, y, z], z: [1.98, .2, RD], c: r.t ? 'teal' : 'coral', o: r.t ? 1 : .55, from: 1.4, pick: true, fade: true, g: on ? .3 : 0, l: r.t ? r.t.t : 'NULL', lc: 'inv', la: .5, ly: .1 }) }); return o })
+function pick(id) { const k = id.slice(1), f = id[0] === 'u' ? r => r.u && String(r.u.id) === k : id[0] === 't' ? r => r.t && r.t.id === k : r => rk(r) === k, r = rows.value.find(f); hover.value = r && hover.value && rk(hover.value) === rk(r) ? null : r || null }
+watch(type, () => (hover.value = null))
 watch(type, () => emit('finish'))
 const inRes = (side, id) => rows.value.some(r => r[side] && r[side].id === id)
 </script>
 <template>
-  <WidgetFrame title="JOIN: qaysi qatorlar natijaga tushadi" intro="JOIN turini tanlang. Chiziq — `users.id = tasks.user_id` mosligi. Qatorni ustiga olib boring.">
+  <WidgetFrame title="JOIN: qaysi qatorlar natijaga tushadi" intro="JOIN turini tanlang. Orqadagi iplar — `users.id = tasks.user_id` mosligi, oldinda — natija. Qatorni bosing: u qayerdan kelganini ko‘rsatadi.">
     <div class="jn-tabs"><button v-for="(v, k) in J" :key="k" type="button" :class="{ on: k === type }" @click="type = k">{{ v[0] }}</button></div>
-    <div class="jn">
-      <div class="jn-t"><h5>users</h5>
-        <div v-for="u in users" :key="u.id" class="jn-r" :class="{ out: !inRes('u', u.id), hl: hover && hover.u && hover.u.id === u.id }"><i>{{ u.id }}</i>{{ u.n }}</div></div>
-      <svg class="jn-s" :viewBox="`0 0 100 ${users.length * H}`" preserveAspectRatio="none" aria-hidden="true">
-        <path v-for="p in pairs" :key="p.t" :d="`M0,${uy(p.u)} C40,${uy(p.u)} 60,${ty(p.t)} 100,${ty(p.t)}`" class="jn-l" :class="{ hl: hover && hover.t && hover.t.id === p.t }" />
-      </svg>
-      <div class="jn-t"><h5>tasks</h5>
-        <div v-for="t in tasks" :key="t.id" class="jn-r" :class="{ out: !inRes('t', t.id), hl: hover && hover.t && hover.t.id === t.id }"><i>{{ t.u ?? 'NULL' }}</i>{{ t.t }}</div></div>
-    </div>
+    <Blocks3D :items="items" :h="slim ? 430 : 400" :az="slim ? -.08 : -.2" :el="slim ? .64 : .44" :floor=".5" :pad="{ x: 18, t: 34, b: 14 }" label="Ikki jadval va JOIN natijasi" @pick="pick" />
     <p class="wd-say" v-html="fmt(J[type][1])"></p>
     <div class="jn-res">
       <h5>Natija: {{ rows.length }} qator</h5>

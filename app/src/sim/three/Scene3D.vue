@@ -41,6 +41,7 @@ watch(() => props.focus, f => S.value && S.value.focus(f))
 watch(() => props.marks, sync, { deep: true })
 watch(() => props.chips, () => nextTick(() => S.value && S.value.wake(1)), { deep: true })
 
+const lost = e => { e.preventDefault(); if (dead || !S.value || e.target !== cv.value) return; drop(); if (vis) setTimeout(make, 400) } // brauzer kontekstni tortib oldi (telefonda ilova fonga o‘tsa bo‘ladi)
 /* aylantirish: gorizontal sudrash; telefonda vertikal surish sahifaga qoladi */
 function bind(c) {
   off && off(); const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
@@ -48,8 +49,8 @@ function bind(c) {
   const mv = e => { const s = S.value; if (!s) return; if (drag) { s.orbit(e.clientX - drag[0], e.pointerType === 'touch' ? 0 : e.clientY - drag[1]); drag = [e.clientX, e.clientY]; moved.value = true } else if (e.pointerType === 'mouse') { const id = s.pick(...at(e)); for (const n of s.nodes.values()) n.hover = n.id === id; if (props.clickable) c.style.cursor = id ? 'pointer' : ''; s.wake(1) } }
   const up = e => { if (drag && props.clickable && e.type === 'pointerup' && Math.hypot(e.clientX - dn.at[0], e.clientY - dn.at[1]) < 6) { const id = S.value && S.value.pick(...at(e)); id && emit('pick', id) } drag = null; c.classList.remove('grab') }
   const lv = () => { const s = S.value; if (s) { for (const n of s.nodes.values()) n.hover = false; s.wake(1) } }
-  c.addEventListener('pointerdown', dn); c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('pointerleave', lv)
-  off = () => { c.removeEventListener('pointerdown', dn); c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.removeEventListener('pointerleave', lv) }
+  c.addEventListener('pointerdown', dn); c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('pointerleave', lv); c.addEventListener('webglcontextlost', lost)
+  off = () => { c.removeEventListener('pointerdown', dn); c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.removeEventListener('pointerleave', lv); c.removeEventListener('webglcontextlost', lost) }
 }
 function home() { moved.value = false; S.value && S.value.home() }
 const theme = () => S.value && nextTick(() => { S.value.retheme(); sync() })

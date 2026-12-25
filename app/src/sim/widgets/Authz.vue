@@ -2,6 +2,7 @@
 // Avtorizatsiya matritsasi: bitta tekshiruvni o‘chiring — qaysi eshiklar ochilib qoladi
 import { reactive, ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -28,12 +29,19 @@ const say = computed(() => {
   const t = { 200: 'ruxsat bor.', 401: '401 — kim ekanini bilmaymiz.', 404: '404 — begona tashkilot vazifasi borligini ham **oshkor qilmaymiz**.', 403: '403 — vazifani ko‘radi, lekin bu amal unga taqiqlangan.' }
   return `${who}: ${t[c.code]}`
 })
+// 3D: baland qulfli blok — yopiq eshik, past yashil — ruxsat, qizil va xato belgisi — ochilib qolgan eshik
+const items = computed(() => { const o = [], X = j => (j - 1.5) * 1.75, Z = i => (i - 2) * 1.12
+  grid.value.forEach((row, i) => { row.forEach((c, j) => { const id = `${i}-${j}`, me = sel.value[0] === i && sel.value[1] === j, open = c.code === 200; o.push({ id: 'c' + id, p: [X(j), 0, Z(i)], z: [1.4, open ? .16 : .8, .85], c: c.leak ? 'coral' : open ? 'green' : 'gray', g: c.leak ? .35 : me ? .2 : 0, pick: true, k: 4, l: c.leak ? 'ochiq!' : String(c.code), lc: c.leak ? 'bad' : me ? 'on' : 'sm', la: 1 }); if (c.leak) o.push({ id: 'x' + id, s: 'model', m: 'bug', p: [X(j) - .35, .16, Z(i) + .1], z: .42, c: 'coral' }) })
+    o.push({ id: 'u' + i, p: [X(0) - 1.35, 0, Z(i)], z: .01, o: 0, sh: false, l: WHO[i].n, ls: WHO[i].role || 'tokensiz', lc: 'nx', la: .5 }) })
+  ACT.forEach((a, j) => o.push({ id: 'a' + j, p: [X(j), 0, Z(4) + .75], z: .01, o: 0, sh: false, l: a[0], ls: a[2], lc: 'mono', la: 0 })); return o })
+const pick = id => { if (id[0] === 'c') sel.value = id.slice(1).split('-').map(Number) }
 watch(on, () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Avtorizatsiya: to‘rtta qatlam, bitta teshik" intro="Jadval — kim nima qila oladi. Tekshiruvlardan birini o‘chiring: qizil kataklar — ochilib qolgan eshiklar. Katakni bosing — zanjirni ko‘rasiz." note="`t_1` Malikaga biriktirilgan, `t_2` ni Aziz yaratgan. Ikkalasi ham A tashkilotda.">
+  <WidgetFrame title="Avtorizatsiya: to‘rtta qatlam, bitta teshik" intro="Har blok — bitta eshik: bandasi (qator) va amali (ustun) bilan. Tekshiruvlardan birini o‘chiring: qizillari — ochilib qolgan eshiklar. Blokni yoki katakni bosing — zanjirni ko‘rasiz." note="`t_1` Malikaga biriktirilgan, `t_2` ni Aziz yaratgan. Ikkalasi ham A tashkilotda.">
     <div class="waz-c"><label v-for="(c, i) in CH" :key="c[0]" class="wd-ch" :class="{ off: !on[c[0]] }"><input v-model="on[c[0]]" type="checkbox" /><span><b>{{ i + 1 }}. {{ c[1] }}</b><small>{{ c[2] }}</small></span></label></div>
     <div class="waz-s" :class="{ bad: leaks }"><Icon :name="leaks ? 'flame' : 'shield'" :size="16" /> {{ leaks ? `${leaks} ta eshik ochiq` : 'Hamma eshik joyida' }}</div>
+    <Blocks3D :items="items" :h="420" :az="-.3" :el=".72" :floor=".5" :pad="{ x: 34, t: 20, b: 40 }" label="Kim nima qila oladi, 3D" @pick="pick" />
     <div class="waz-w"><table class="waz"><thead><tr><th></th><th v-for="(a, j) in ACT" :key="j"><b>{{ a[0] }}</b><small>{{ a[2] }}</small></th></tr></thead>
       <tbody><tr v-for="(u, i) in WHO" :key="u.id"><th><b>{{ u.n }}</b><small>{{ u.role ? `${u.role} · ${u.org}` : 'tokensiz' }}</small></th><td v-for="(a, j) in ACT" :key="j"><button type="button" :class="[grid[i][j].leak ? 'leak' : grid[i][j].code === 200 ? 'yes' : 'non', { on: sel[0] === i && sel[1] === j }]" @click="sel = [i, j]">{{ grid[i][j].code }}<small v-if="grid[i][j].leak">ochiq!</small></button></td></tr></tbody></table></div>
     <ol class="waz-f"><li v-for="c in CH" :key="c[0]" :class="(cell.st.find(s => s[0] === c[0]) || [0, 'none'])[1]"><Icon :name="{ ok: 'check', no: 'x', gap: 'stepF', none: 'pause' }[(cell.st.find(s => s[0] === c[0]) || [0, 'none'])[1]]" :size="14" :stroke="3" /><span>{{ c[1] }}</span></li><li class="end" :class="cell.leak ? 'no' : cell.code === 200 ? 'ok' : 'no'"><b>{{ cell.code }}</b></li></ol>

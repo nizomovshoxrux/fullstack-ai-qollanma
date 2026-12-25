@@ -3,7 +3,8 @@
 import { ref, computed, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
 import Icon from '../../components/Icon.vue'
-import { fmt, reduced } from '../player.js'
+import Blocks3D from '../three/Blocks3D.vue'
+import { fmt, reduced, isNarrow } from '../player.js'
 const emit = defineEmits(['finish'])
 // har qadam: nomzodlar [token, ehtimol, sxemaga mosmi], izoh
 const S = [
@@ -29,13 +30,22 @@ function reset() { clearInterval(timer); auto.value = false; out.value = [] }
 function flip(v) { on.value = v; reset(); many.value = null }
 const bad = computed(() => out.value.findIndex(x => !x.ok))
 function run100() { let n = 0; for (let i = 0; i < 100; i++) n += S.every(s => { if (on.value) return true; let r = rnd(); for (const c of s.c) { r -= c[1]; if (r <= 0) return c[2] } return true }); many.value = n; emit('finish') }
+// 3D: nomzodlar — ehtimoliga qarab o‘sadigan ustunlar, grammatika taqiqlagani polga bosib qo‘yiladi; orqada — yozilgan tokenlar zanjiri
+const slim = isNarrow(), cutT = t => (t.length > (slim ? 11 : 18) ? t.slice(0, slim ? 10 : 17) + '…' : t)
+const items = computed(() => { const o = [], n = S.length, W = slim ? .72 : .95
+  for (let i = 0; i < n; i++) { const x = out.value[i], now = i === out.value.length; o.push({ id: 's' + i, p: [(i - (n - 1) / 2) * W, 0, -1.7], z: x ? .56 : now ? .34 : .22, c: x ? (x.ok ? 'green' : 'coral') : now ? 'cyan' : 'gray', o: x ? 1 : now ? .9 : .4, fade: true, g: now ? .4 : 0 }); if (i) o.push({ id: 'k' + i, s: 'link', p: [(i - 1 - (n - 1) / 2) * W + .26, .16, -1.7], b: [(i - (n - 1) / 2) * W - .26, .16, -1.7], z: .05, c: i <= out.value.length ? 'blue' : 'gray', o: i <= out.value.length ? 1 : .35, fade: true, sh: false }) }
+  const st = cand.value.length ? [...cand.value] : []; st.forEach((c, i) => { const x = (i - (st.length - 1) / 2) * (slim ? 1.95 : 2.6), cut = on.value && !c.ok; o.push({ id: 'c' + i, p: [x, 0, .7], z: [slim ? 1.3 : 1.6, cut ? .1 : .2 + c.q * 2.3, 1.1], c: cut ? 'coral' : c.ok ? 'blue' : 'amber', o: cut ? .55 : 1, fade: true, k: 2.6, pick: !auto.value && !cut, l: cutT(c.t), ls: cut ? 'taqiqlangan' : Math.round(c.q * 100) + ' %', lc: cut ? 'bad mono' : 'mono' }); if (cut) o.push({ id: 'x' + i, p: [x, .34, .7], z: [slim ? 1.4 : 1.7, .07, 1.2], c: 'gray', o: .5, fade: true, from: 1.8, k: 4 }) })
+  if (done.value) o.push({ id: 'end', s: 'model', m: bad.value < 0 ? 'check' : 'bug', p: [0, 0, .7], z: 1.1, c: bad.value < 0 ? 'green' : 'coral', l: bad.value < 0 ? 'JSON sxemaga mos' : 'JSON buzildi', lc: bad.value < 0 ? 'ok' : 'bad' })
+  return o })
+const pick3 = id => { if (id[0] === 'c') put(cand.value[+id.slice(1)]) }
 onBeforeUnmount(() => clearInterval(timer))
 </script>
 <template>
   <WidgetFrame title="Sxema qanday “majburlanadi”?" intro="Model javobni bo‘lak-bo‘lak (token) yozadi va har safar ehtimollar ichidan tanlaydi. Grammatika esa sxemaga zid variantlarni **tanlashdan oldin** o‘chiradi." note="Ehtimollar ko‘rgazma uchun bo‘rttirilgan: haqiqiy model grammatikasiz ham ko‘pincha to‘g‘ri yozadi. Lekin “ko‘pincha” — kafolat emas.">
     <div class="jn-tabs"><button type="button" :class="{ on }" @click="flip(true)">Sxema bilan<small>output_config.format</small></button><button type="button" :class="{ on: !on }" @click="flip(false)">Sxemasiz<small>“JSON qaytar” deb so‘rash</small></button></div>
     <pre class="wsx-o"><span v-for="(x, i) in out" :key="i" :class="{ no: !x.ok }">{{ x.t }}</span><i v-if="!done"></i></pre>
-    <div v-if="st" class="wsx"><button v-for="c in cand" :key="c.t" type="button" :class="{ cut: on && !c.ok }" :disabled="auto || (on && !c.ok)" @click="put(c)"><code>{{ c.t }}</code><span><i :style="{ width: c.q * 100 + '%' }"></i></span><em>{{ on && !c.ok ? 'taqiqlangan' : Math.round(c.q * 100) + ' %' }}</em></button></div>
+    <Blocks3D :items="items" :h="slim ? 330 : 360" :az="-.24" :el=".42" :floor=".7" :pad="{ x: 22, t: 46, b: 14 }" label="Keyingi token uchun nomzodlar va ularning ehtimoli" @pick="pick3" />
+    <div v-if="st" class="wsx"><button v-for="c in cand" :key="c.t" type="button" :class="{ cut: on && !c.ok }" :disabled="auto || (on && !c.ok)" @click="put(c)"><code>{{ c.t }}</code><em>{{ on && !c.ok ? 'taqiqlangan' : Math.round(c.q * 100) + ' %' }}</em></button></div>
     <p v-if="st" class="wd-say" v-html="fmt(st.d)"></p>
     <p v-else class="wsx-r" :class="bad < 0 ? 'fine' : 'bad'"><Icon :name="bad < 0 ? 'check' : 'x'" :size="17" :stroke="3" /><span v-html="fmt(bad < 0 ? '`JSON.parse` va sxema tekshiruvi o‘tdi.' : `Buzildi: \`${out[bad].t.trim()}\` — ${['`JSON.parse` xato berdi', 'maydon nomi boshqa', 'bunday toifa yo‘q', 'majburiy maydon yetishmaydi', 'bunday ustuvorlik yo‘q', 'majburiy maydon yetishmaydi', '', 'ortiqcha maydon'][bad]}.`)"></span></p>
     <div class="cd-p"><button type="button" class="btn btn-pri btn-sm" :disabled="auto || done" @click="next"><Icon name="stepF" :size="14" /> Keyingi token</button><button type="button" class="btn btn-sm" :disabled="auto" @click="all"><Icon name="play" :size="14" /> Oxirigacha</button><button type="button" class="btn btn-sm" @click="reset"><Icon name="reset" :size="14" /> Qaytadan</button><button type="button" class="btn btn-sm btn-soft" @click="run100">100 marta sinash</button></div>

@@ -35,14 +35,15 @@ const api = { drop, onScreen: () => vis }
 watch(HH, () => (fit.value = 0)); watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
 watch(() => JSON.stringify(props.pad || 0), () => { if (S.value) { S.value.o.pad = props.pad; S.value.aim(); S.value.wake(2) } })
 watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(); S.value.wake(2) } })
+const lost = e => { e.preventDefault(); if (dead || !S.value || e.target !== cv.value) return; drop(); if (vis) setTimeout(make, 400) } // brauzer kontekstni tortib oldi (telefonda ilova fonga o‘tsa bo‘ladi)
 function bind(c) {
   off && off(); const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }; let hov = null, from = null
   const h = id => { if (id === hov || !S.value) return; const a = S.value.map.get(hov), b = S.value.map.get(id); if (a) a.hv = 0; if (b) b.hv = 1; hov = id; c.style.cursor = id != null ? 'pointer' : ''; S.value.wake(.6) }
   const dn = e => { if (e.button) return; drag = [e.clientX, e.clientY]; from = drag; c.setPointerCapture(e.pointerId) }
   const mv = e => { const s = S.value; if (!s) return; if (drag) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5 && !moved.value) return; s.orbit(e.clientX - drag[0], e.pointerType === 'touch' ? 0 : e.clientY - drag[1]); drag = [e.clientX, e.clientY]; moved.value = true } else if (e.pointerType === 'mouse') h(s.hit(...at(e))) }
   const up = e => { if (drag && e.type === 'pointerup' && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && S.value) { const id = S.value.hit(...at(e)); if (id != null) emit('pick', id); else { const q = S.value.ground(...at(e)); q && emit('ground', q) } } drag = null }, lv = () => h(null)
-  for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv]]) c.addEventListener(n, f)
-  off = () => { for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv]]) c.removeEventListener(n, f) }
+  for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv], ['webglcontextlost', lost]]) c.addEventListener(n, f)
+  off = () => { for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv], ['webglcontextlost', lost]]) c.removeEventListener(n, f) }
 }
 onMounted(() => {
   if (!gl) return; bind(cv.value)

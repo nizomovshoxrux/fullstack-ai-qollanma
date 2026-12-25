@@ -2,6 +2,7 @@
 // IEEE 754 double: 64 bit, aslida saqlangan qiymat, 0.1 + 0.2
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const raw = ref('0.1')
@@ -32,12 +33,15 @@ const say = computed(() => {
   if (Math.abs(val.value) > Number.MAX_SAFE_INTEGER) return `Bu yerda qo‘shni sonlar orasi **${ulp.value}**. Bazadan kelgan 64-bitli ID’lar shu yerda buziladi: ularni matn yoki \`BigInt\` qilib o‘tkazing.`
   return same.value ? 'Bu son **aniq** saqlanadi: u ikkining darajalari yig‘indisi.' : 'Bu son ikkilik sanoqda **cheksiz kasr** (xuddi 1/3 o‘nlikda cheksiz bo‘lgani kabi). Kompyuter eng yaqin qiymatni saqlaydi va farq hisob-kitobda yig‘iladi.'
 })
+// 3D: 64 ta kub — baland tursa 1, past tursa 0; bosilsa almashadi
+const items = computed(() => bits.value.split('').map((b, i) => ({ id: 'b' + i, p: [(i % 16 - 7.5) * .62, 0, (Math.floor(i / 16) - 1.5) * .72], z: [.52, b === '1' ? .72 : .16, .56], c: b === '0' ? (i ? 'body' : 'gray') : i === 0 ? 'coral' : i < 12 ? 'teal' : 'blue', g: b === '1' ? .08 : 0, pick: true, k: 6, ...(i === 0 ? { l: 'ishora', lc: 'sm', la: 1 } : i === 6 ? { l: 'daraja', lc: 'sm', la: 1 } : i === 40 ? { l: 'kasr', lc: 'sm', la: 1 } : {}) })))
 watch(raw, () => emit('finish'))
 </script>
 <template>
   <WidgetFrame title="Son kompyuterda: 64 bitlik float" intro="JavaScript’dagi har `number` — shu 64 bit. Son yozing yoki **bitni bosib** o‘zgartiring." note="Pul uchun qoida: eng kichik birlikda (tiyin, sent) butun son yoki bazada `numeric`. `float` va `double` faqat o‘lchovlar uchun.">
     <div class="cd-p"><button v-for="x in PRE" :key="x" type="button" class="btn btn-soft btn-sm" @click="raw = x"><span class="mono">{{ x }}</span></button></div>
     <input v-model="raw" class="by-in" type="text" inputmode="decimal" maxlength="28" spellcheck="false" aria-label="Son" />
+    <Blocks3D :items="items" :h="300" :az="-.28" :el=".7" :floor=".45" :pad="{ x: 14, t: 24, b: 12 }" label="64 bit: baland kub — 1, past — 0" @pick="id => flip(+id.slice(1))" />
     <div class="fl-b" role="group" aria-label="64 bit">
       <button v-for="(b, i) in bits" :key="i" type="button" :class="[i === 0 ? 's' : i < 12 ? 'e' : 'f', { on: b === '1' }]" :aria-label="`${i}-bit: ${b}`" @click="flip(i)">{{ b }}</button>
     </div>

@@ -2,6 +2,7 @@
 // N+1: ro‘yxat uzunligi va tarmoq masofasi to‘rt usulda vaqtga qanday ta’sir qiladi
 import { reactive, ref, computed, watch, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -28,6 +29,13 @@ let raf = 0
 function play() { cancelAnimationFrame(raf); emit('finish'); if (reduced()) { cur.value = 1; return } const t0 = performance.now(), D = 600 + Math.min(2600, p.value.t * 5); const f = t => { cur.value = Math.min(1, Math.max(0, t - t0) / D); if (cur.value < 1) raf = requestAnimationFrame(f) }; raf = requestAnimationFrame(f) }
 watch(() => v.m, play); onBeforeUnmount(() => cancelAnimationFrame(raf))
 const shown = computed(() => p.value.q.filter(x => x[0] <= cur.value * p.value.t))
+// 3D: gorizontal — vaqt, chuqurlik — ulanishlar. Ko‘p so‘rov bo‘lsa, bitta kub bir nechtasini bildiradi
+const W = 9.6, X = t => t / span.value * W - W / 2, per = computed(() => (v.m === 'loop' ? Math.ceil(v.n / 60) : v.m === 'all' ? Math.ceil(v.n / 100) : 1))
+const items = computed(() => { const o = [], all = v.m === 'all', q = p.value.q, t = cur.value * p.value.t, k = per.value, Z = l => (all ? (l - 4.5) * .34 : 0), dp = all ? .27 : 1.1
+  o.push({ id: 'lane', p: [0, 0, 0], z: [W + .4, .06, all ? 3.7 : 1.5], c: 'body' })
+  const put = (id, x, n) => { const w = Math.max(.05, x[1] / span.value * W); if (x[0] <= t) o.push({ id, p: [X(x[0]) + w / 2, .06, Z(x[2])], z: [Math.max(.04, w - .035), id === 'q0' ? .75 : .42, dp], c: id === 'q0' ? 'blue' : v.m === 'inc' ? 'teal' : 'coral', from: 1.1, k: 6, ...(id === 'q0' ? { l: 'ro‘yxat', lc: 'on', la: 1 } : v.m === 'inc' ? { l: 'hamma egalar', lc: 'ok', la: 1 } : {}) }) }
+  put('q0', q[0], 1); if (all) { const rows = Math.ceil((q.length - 1) / 10), rk = Math.ceil(rows / 12); for (let r = 0; r < rows; r += rk) for (let l = 0; l < 10; l++) { const a = q[1 + r * 10 + l]; if (a) put(`r${r / rk}-${l}`, [a[0], a[1] * Math.min(rk, rows - r), a[2]], rk) } } else for (let i = 1, n = 0; i < q.length; i += k, n++) { const e = q[Math.min(q.length - 1, i + k - 1)]; put('q' + (n + 1), [q[i][0], e[0] + e[1] - q[i][0], 0], k) }
+  o.push({ id: 'db', s: 'model', m: 'database', p: [W / 2 + 1, 0, -.4], z: .85, c: 'amber', l: 'baza', lc: 'sm', la: 0 }, { id: 'api', s: 'model', m: 'server', p: [-W / 2 - 1, 0, -.4], z: .85, c: 'teal', l: 'API', lc: 'sm', la: 0 }, { id: 'fin', s: 'model', m: 'flag', p: [X(Math.max(t, .01)), .06, all ? 2.1 : 1.05], z: .5, c: p.value.t > 200 ? 'coral' : 'green', l: ms(t), lc: p.value.t > 200 ? 'bad' : 'ok', la: 0, snap: true }); return o })
 const say = computed(() => ({
   loop: `**${v.n + 1} ta** so‘rov: bittasi ro‘yxat uchun, qolgani har vazifaning egasi uchun. Vaqtning deyarli hammasi baza ishiga emas, **yo‘lga** ketdi: ${v.n} × ${String(v.rtt).replace('.', ',')} ms. Mahalliy kompyuterda sezilmaydi — shuning uchun production’gacha yetib boradi.`,
   all: `Tezroq ko‘rinadi, lekin so‘rovlar soni o‘sha **${v.n + 1} ta**. Endi bitta foydalanuvchi havzadagi ${POOL} ta ulanishning hammasini band qildi — boshqalar navbatda kutadi.`,
@@ -41,8 +49,8 @@ const say = computed(() => ({
     <pre class="wst-c">{{ M[v.m][1] }}</pre>
     <div class="wd-c"><label><span>Vazifalar: <b>{{ v.n }}</b></span><input v-model.number="v.n" type="range" min="5" max="300" step="5" /></label><div class="wn1-r"><span>Baza: <b>{{ RN[v.rtt] }}</b></span><span class="ar-sg"><button v-for="r in RT" :key="r" type="button" :class="{ on: v.rtt === r }" @click="v.rtt = r">{{ String(r).replace('.', ',') }} ms</button></span></div></div>
     <div class="wn1-k"><div><b>{{ shown.length }}</b><span>so‘rov ketdi</span></div><div :class="{ bad: p.t > 200 }"><b>{{ ms(p.t * cur) }}</b><span>javobgacha</span></div><div :class="{ bad: cap(v.m) < 200 }"><b>{{ cap(v.m) }}/s</b><span>shu havza ko‘taradigan yuklama</span></div></div>
-    <svg class="wn1" :viewBox="`0 0 600 ${v.m === 'all' ? 92 : 40}`" preserveAspectRatio="none" role="img" aria-label="So‘rovlar vaqt o‘qida"><rect v-for="(x, i) in shown" :key="i" :x="x[0] / span * 600" :y="6 + x[2] * 8.4" :width="Math.max(.8, x[1] / span * 600 - .7)" :height="v.m === 'all' ? 7 : 28" :class="{ f: !i }" rx="1" /></svg>
-    <div class="cd-p"><button type="button" class="btn btn-sm" @click="play"><Icon name="play" :size="14" /> Qayta o‘ynatish</button></div>
+    <Blocks3D :items="items" :h="300" :az="-.28" :el=".5" :floor=".5" :pad="{ x: 16, t: 28, b: 24 }" label="So‘rovlar vaqt o‘qida" />
+    <div class="cd-p"><button type="button" class="btn btn-sm" @click="play"><Icon name="play" :size="14" /> Qayta o‘ynatish</button><span v-if="per > 1" class="wd-hint ds-mid">Bitta kub — {{ per }} ta so‘rov</span></div>
     <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
   </WidgetFrame>
 </template>

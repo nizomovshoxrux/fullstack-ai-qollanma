@@ -2,6 +2,7 @@
 // Hajm hisobi: foydalanuvchilar sonidan serverlar, disk va trafikgacha — har qadam ochiq ko‘rinadi
 import { ref, reactive, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const PRE = [
@@ -40,11 +41,18 @@ const verdict = computed(() => {
   o.push(x.month > 5e13 ? ['big', `**Trafik:** oyiga ${BY(x.month)} — bulutda eng katta xarajat shu bo‘lishi mumkin. CDN birinchi navbatda.`] : ['ok', `**Trafik:** oyiga ${BY(x.month)} — muammo emas.`])
   return o
 })
+// 3D: odamlar, API nusxalari, baza va fayllar hajmi — hammasi logarifmik
+const items = computed(() => { const x = c.value, o = [], lg10 = q => Math.log10(Math.max(1, q)), nu = Math.min(24, Math.max(1, Math.round((lg10(v.dau) - 1.5) * 4.5))), na = Math.min(12, x.api + 1), hd = .35 + Math.max(0, lg10(x.total / 1e9)) * .52
+  for (let i = 0; i < nu; i++) o.push({ id: 'u' + i, s: 'model', m: 'user', p: [-4.9 + (i % 4) * .62, 0, (Math.floor(i / 4) - 2.5) * .62], z: .34, c: ['blue', 'cyan', 'violet'][i % 3], ...(i === 0 ? { l: T(v.dau) + ' kishi', lc: 'on', la: 1, lx: .9, ly: .35 } : {}) })
+  for (let i = 0; i < na; i++) o.push({ id: 'a' + i, s: 'model', m: 'server', p: [-.55 + (i % 3) * 1.05, 0, (Math.floor(i / 3) - 1.5) * .95], z: .58, c: i === na - 1 && x.api < 12 ? 'gray' : x.api > 12 ? 'coral' : 'teal', ...(i === 0 ? { l: `API: ${T(x.api)} + 1`, lc: 'on', la: 1, lx: 1 } : {}) })
+  o.push({ id: 'db', s: 'cyl', p: [4.1, 0, -.75], z: [1.7, hd, 1.7], c: x.total > 5e12 ? 'coral' : x.total > 5e11 ? 'amber' : 'green', k: 4, l: BY(x.total), ls: `${v.mon} oyda`, lc: 'on', la: 1 }, { id: 'db3', s: 'cyl', p: [4.1, 0, -.75], z: [2.15, hd * 1.18 + .1, 2.15], c: 'gray', o: .16, sh: false, k: 4 }, { id: 'ram', p: [4.1, 0, 1.35], z: [1.2, .2 + Math.max(0, lg10(x.hot / 1e8)) * .3, .7], c: 'violet', k: 4, l: 'issiq qism ' + BY(x.hot), lc: 'sm', la: 0 })
+  o.push({ id: 'p1', s: 'link', p: [-2.6, .3, 0], b: [-1.3, .3, 0], z: Math.min(.3, .04 + lg10(x.peak) * .045), c: 'blue', g: .3, o: .55, fade: true, sh: false, fl: { n: 4, s: Math.min(1.2, .25 + lg10(x.peak) * .16), c: 'cyan', r: .11 }, l: T(x.peak) + '/s', lc: 'sm', la: 1, ly: .2 }, { id: 'p2', s: 'link', p: [2.15, .3, -.4], b: [3.1, .3, -.6], z: Math.min(.3, .03 + lg10(x.w) * .045), c: 'amber', g: .3, o: .55, fade: true, sh: false, fl: { n: 2, s: Math.min(1.2, .25 + lg10(x.w) * .16), c: 'amber', r: .1 }, l: T(x.w) + '/s', lc: 'sm nh', la: 1, ly: .2 }); return o })
 const S = [['Kunlik faol foydalanuvchi (DAU)', dau, 2, 8, () => T(v.dau)], ['So‘rov / foydalanuvchi / kun', req, 0, 3, () => T(v.req)], ['Yozish ulushi', wr, -1, 1.9, () => String(v.wr).replace('.', ',') + ' %'], ['Bitta yozuv hajmi', kb, -1, 3.7, () => BY(v.kb * 1000)], ['Bitta javob hajmi', resp, -1, 3.7, () => BY(v.resp * 1000)]]
 </script>
 <template>
   <WidgetFrame title="Hajm hisobi: necha server, qancha disk?" intro="Slayderlarni suring — hisob qadamma-qadam qayta yoziladi. Aniq son emas, **tartib** muhim: o‘nmi, mingmi yoki yuz mingmi." note="Taxminlar: bitta so‘rovga 8 ms protsessor, server 65 % band. O‘z tizimingizda bu sonni yuklama testidan oling.">
     <div class="jn-tabs"><button v-for="(p, i) in PRE" :key="p[0]" type="button" :class="{ on: on === i }" @click="set(i)">{{ p[0] }}<small>{{ p[1] }}</small></button></div>
+    <Blocks3D :items="items" :h="350" :az="-.26" :el=".5" :floor=".6" :pad="{ x: 16, t: 34, b: 26 }" label="Foydalanuvchilar, serverlar va baza hajmi" />
     <div class="hs">
       <div class="hs-in wd-c">
         <label v-for="s in S" :key="s[0]"><span>{{ s[0] }}: <b>{{ s[4]() }}</b></span><input v-model.number="s[1].value" type="range" :min="s[2]" :max="s[3]" step="0.05" /></label>

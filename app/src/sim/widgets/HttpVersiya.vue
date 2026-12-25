@@ -2,6 +2,7 @@
 // HTTP/1.1, HTTP/2, HTTP/3: bir xil sahifa, bir xil tarmoq. Paketlar darajasidagi soddalashtirilgan model
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -41,7 +42,14 @@ const now = ref(0); let raf = 0, t0 = 0
 function play() { cancelAnimationFrame(raf); if (reduced()) { now.value = max.value; return } now.value = 0; t0 = 0; const f = t => { if (!t0) t0 = t; now.value = Math.min(max.value, (t - t0) / 2600 * max.value); if (now.value < max.value) raf = requestAnimationFrame(f) }; raf = requestAnimationFrame(f) }
 watch([rtt, loss, files], () => { emit('finish'); play() })
 onMounted(play); onBeforeUnmount(() => cancelAnimationFrame(raf))
-const X = t => Math.min(t, now.value) / max.value * 100
+// 3D yo‘laklar: har protokoldan ko‘pi bilan 12 ta fayl ko‘rsatiladi (hisob esa hammasi bo‘yicha)
+const W = 9.8, X = t => Math.min(t, now.value) / max.value * W - W / 2, ROW = .2
+const items = computed(() => { const o = []; let z = -3.6
+  res.value.forEach((v, q) => { const F = v.r.F, n = Math.min(12, F.length), L = Array.from({ length: n }, (_, k) => F[Math.floor((k + .5) * F.length / n)]), D = n * ROW, end = now.value >= v.r.total, set = X(v.r.setup)
+    o.push({ id: v.id, p: [0, 0, z + D / 2], z: [W + .2, .06, D + .18], c: 'body', l: v.t, ls: end ? Math.round(v.r.total) + ' ms' : null, lc: end && v.r.total === best.value ? 'ok' : 'on', la: 1, lx: -W / 2 + .75, lz: -D / 2, ly: .28 }, { id: v.id + 's', p: [(set - W / 2) / 2, .06, z + D / 2], z: [Math.max(.02, set + W / 2), .34, D], c: 'violet', k: 12 })
+    L.forEach((f, k) => { const zz = z + (k + .5) * ROW, put = (id, a, b, h, c, y = .06) => { const x0 = X(a), x1 = X(b); if (x1 - x0 > .015) o.push({ id: `${v.id}${id}${k}`, p: [(x0 + x1) / 2, y, zz], z: [x1 - x0, h, ROW * .78], c, k: 14, snap: true }) }; put('w', f.req, f.first, .05, 'gray'); put('d', f.first, f.end, .2, 'blue'); f.stall.slice(0, 3).forEach((s, j) => put('x' + j, s[0], s[1], .36, 'coral', .07)) })
+    z += D + (q < 2 ? .75 : 0) })
+  return o.map(i => ({ ...i, p: [i.p[0], i.p[1], i.p[2] - (z - 3.6) / 2] })) })
 const say = computed(() => {
   const [a, b, c] = res.value.map(x => x.r), d = (x, y) => Math.round((x - y) / x * 100)
   if (loss.value === 0) return b.total < a.total * .97 ? `Yo‘qotish yo‘q: HTTP/2 bitta ulanishda hammasini birga so‘raydi va HTTP/1.1 dan **${d(a.total, b.total)} % tez**. HTTP/3 ustunligi faqat ulanishda: bitta RTT (${rtt.value} ms) kam.` : 'Yo‘qotish yo‘q va fayl kam: uchalasi deyarli teng. HTTP/3 faqat ulanishda bitta RTT yutadi.'
@@ -50,26 +58,15 @@ const say = computed(() => {
 })
 </script>
 <template>
-  <WidgetFrame title="HTTP/1.1, HTTP/2 va HTTP/3 poygasi" intro="Bitta sahifa, bir xil tarmoq, uch xil protokol. Har chiziq — bitta fayl: kulrang — navbat va kutish, ko‘k — kelyapti, qizil — yo‘qolgan paketni kutib turibdi." note="Model soddalashtirilgan: tiqilinch nazorati (congestion control) va siqish hisobga olinmagan. Nisbatlar haqiqatga yaqin, aniq millisekundlar emas.">
+  <WidgetFrame title="HTTP/1.1, HTTP/2 va HTTP/3 poygasi" intro="Bitta sahifa, bir xil tarmoq, uch xil protokol. Har yo‘lak — bitta fayl: past kulrang — kutish, ko‘k — kelyapti, **baland qizil** — yo‘qolgan paketni kutib turibdi." note="Model soddalashtirilgan: tiqilinch nazorati (congestion control) va siqish hisobga olinmagan. Nisbatlar haqiqatga yaqin, aniq millisekundlar emas.">
     <template #actions><button type="button" class="btn btn-soft btn-sm" @click="play"><Icon name="reset" :size="14" /> Qayta</button></template>
     <div class="wd-c">
       <label>Masofa (RTT): <b>{{ rtt }} ms</b><input v-model.number="rtt" type="range" min="10" max="250" step="10" /></label>
       <label>Yo‘qolgan paketlar: <b>{{ loss }} %</b><input v-model.number="loss" type="range" min="0" max="6" step="0.5" /></label>
       <label>Fayllar soni: <b>{{ files }}</b><input v-model.number="files" type="range" min="4" max="48" step="4" /></label>
     </div>
-    <div class="hv">
-      <div v-for="v in res" :key="v.id" class="hv-v" :class="{ best: v.r.total === best }">
-        <div class="hv-h"><b>{{ v.t }}</b><span>{{ v.d }}</span><em :class="{ on: now >= v.r.total }"><small>yarmi {{ now >= v.r.half ? Math.round(v.r.half) : '…' }}</small> {{ Math.round(Math.min(now, v.r.total)) }} ms</em></div>
-        <svg :viewBox="`0 0 100 ${files}`" preserveAspectRatio="none" class="hv-s" :style="{ height: Math.max(64, files * 4) + 'px' }" role="img" :aria-label="`${v.t}: ${Math.round(v.r.total)} ms`">
-          <rect :width="X(v.r.setup)" :height="files" class="hv-set" />
-          <template v-for="f in v.r.F" :key="f.i">
-            <rect :x="X(f.req)" :y="f.i + .14" :width="Math.max(0, X(f.first) - X(f.req))" height=".72" class="hv-w" />
-            <rect :x="X(f.first)" :y="f.i + .14" :width="Math.max(0, X(f.end) - X(f.first))" height=".72" class="hv-d" />
-            <rect v-for="(s, j) in f.stall" :key="j" :x="X(s[0])" :y="f.i + .14" :width="Math.max(0, X(s[1]) - X(s[0]))" height=".72" class="hv-x" />
-          </template>
-        </svg>
-      </div>
-    </div>
+    <Blocks3D :items="items" :h="430" :az="-.26" :el=".6" :floor=".45" :pad="{ x: 14, t: 26, b: 22 }" label="Uch protokol: fayllar vaqt o‘qida" />
+    <div class="wd-st"><div v-for="v in res" :key="v.id" :class="{ ok: v.r.total === best }"><b>{{ now >= v.r.total ? Math.round(v.r.total) : Math.round(now) }} ms</b><small><strong>{{ v.t }}</strong> · {{ v.d }}</small></div></div>
     <div class="cd-lg"><span><i class="hv-k1"></i>ulanish (TCP, TLS)</span><span><i class="hv-k2"></i>kutish</span><span><i class="net"></i>kelyapti</span><span><i class="hv-k3"></i>to‘xtab qoldi</span></div>
     <p class="wd-say" v-html="fmt(say)"></p>
   </WidgetFrame>

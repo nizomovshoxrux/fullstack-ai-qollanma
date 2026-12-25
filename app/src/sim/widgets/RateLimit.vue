@@ -2,6 +2,7 @@
 // Uch algoritm bir xil trafikda: fixed window, sliding window, token bucket
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 const emit = defineEmits(['finish'])
 const LIM = 10, WIN = 10          // 10 so‘rov / 10 soniya
@@ -50,6 +51,14 @@ const vis = computed(() => events.value.filter(e => now.value - e.t < SPAN))
 const wins = computed(() => { const o = []; for (let w = Math.floor((now.value - SPAN) / WIN) * WIN; w <= now.value; w += WIN) if (w > now.value - SPAN && w > 0) o.push(w); return o })
 const stat = k => { const v = vis.value; return { ok: v.filter(e => e[k]).length, no: v.filter(e => !e[k]).length } }
 const max1 = k => { const v = events.value.filter(e => e[k]); let m = 0; for (let i = 0; i < v.length; i++) { let j = i; while (j < v.length && v[j].t - v[i].t < 1) j++; m = Math.max(m, j - i) } return m }
+// 3D lenta: so‘rovlar chapga suriladi. O‘tgani — yo‘lakda turgan yashil kub, rad etilgani — oldinga tushib qolgan qizil
+const W = 9.6, PX = t => W / 2 - (now.value - t) / SPAN * W, ZL = { f: -1.7, s: 0, b: 1.7 }
+const items = computed(() => { const o = [], ev = vis.value.slice(-70)
+  ALG.forEach(a => { const z = ZL[a.k]; o.push({ id: 'p' + a.k, p: [0, 0, z], z: [W + .2, .1, 1.35], c: 'body', l: a.t, lc: 'on', la: 1, lx: -W / 2 + 1, lz: -.62, ly: .1 })
+    const H = {}; ev.forEach(e => { const ok = e[a.k], b = Math.floor(e.t / .5), k = (ok ? 'o' : 'x') + b, n = (H[k] = (H[k] || 0) + 1) - 1; o.push({ id: a.k + e.id, p: [PX(b * .5 + .25), .1 + Math.floor(n / 2) * .17, z + (ok ? -.34 : .3) + (n % 2) * .17], z: [.145, .155, .155], c: ok ? 'green' : 'coral', g: ok ? .1 : .3, snap: true, out: true, sh: false }) }) })
+  wins.value.forEach(w => o.push({ id: 'w' + w, p: [PX(w), .1, ZL.f], z: [.05, .8, 1.3], c: 'blue', o: .45, snap: true, out: true, sh: false }))
+  const L0 = Math.max(-W / 2, PX(now.value - WIN)); o.push({ id: 'sw', p: [(L0 + W / 2) / 2, .1, ZL.s], z: [W / 2 - L0, .62, 1.24], c: 'cyan', o: .2, sh: false })
+  for (let k = 0; k < LIM; k++) o.push({ id: 't' + k, s: 'cyl', p: [W / 2 + .55, .02 + k * .13, ZL.b], z: [.62, .1, .62], c: 'amber', o: tok.value >= k + 1 ? 1 : .12, fade: true, k: 9, ...(k === LIM - 1 ? { l: tok.value.toFixed(0) + ' token', lc: 'sm', la: 1 } : {}) }); return o })
 const root = ref(null)
 let io
 onMounted(() => { io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop() }); io.observe(root.value) })
@@ -65,18 +74,8 @@ onBeforeUnmount(() => { stop(); io && io.disconnect() })
         <button type="button" class="btn btn-soft btn-sm" @click="edge">Oyna chegarasi: 10 + 10</button>
         <label>Doimiy trafik <b>{{ rate.toFixed(1) }}/s</b><input v-model.number="rate" type="range" min="0" max="4" step=".1" @input="rate && start()" /></label>
       </div>
-      <div class="rl">
-        <div v-for="a in ALG" :key="a.k" class="rl-l">
-          <div class="rl-h"><b>{{ a.t }}</b><span class="ok">{{ stat(a.k).ok }} o‘tdi</span><span class="no">{{ stat(a.k).no }} rad</span><span class="rl-m" :class="{ bad: max1(a.k) > LIM }">1 soniyada eng ko‘pi: {{ max1(a.k) }}</span></div>
-          <div class="rl-t">
-            <template v-if="a.k === 'f'"><i v-for="w in wins" :key="w" class="rl-w" :style="{ left: x(w) + '%' }"></i></template>
-            <i v-if="a.k === 's'" class="rl-sw" :style="{ left: x(now - WIN) + '%', right: 0 }"></i>
-            <span v-for="e in vis" :key="e.id" class="rl-e" :class="e[a.k] ? 'ok' : 'no'" :style="{ left: x(e.t) + '%' }"></span>
-            <div v-if="a.k === 'b'" class="rl-tk" :title="tok.toFixed(1) + ' token'"><i v-for="k in LIM" :key="k" :class="{ on: tok >= k }"></i></div>
-          </div>
-          <p>{{ a.d.replace(/\*\*/g, '') }}</p>
-        </div>
-      </div>
+      <Blocks3D :items="items" :h="360" :az="-.2" :el=".66" :floor=".5" :pad="{ x: 14, t: 24, b: 16 }" label="Uch algoritm: so‘rovlar vaqt o‘qida" />
+      <div class="wd-st"><div v-for="a in ALG" :key="a.k" :class="{ bad: max1(a.k) > LIM }"><b>{{ stat(a.k).ok }} <span class="rl-no">/ {{ stat(a.k).no }} rad</span></b><small><strong>{{ a.t }}.</strong> {{ a.d.replace(/\*\*/g, '') }} 1 soniyada eng ko‘pi: {{ max1(a.k) }}</small></div></div>
       <p class="wd-hint">Vaqt: {{ now.toFixed(1) }} s · Yashil — o‘tdi, qizil — <code>429 Too Many Requests</code>.</p>
     </WidgetFrame>
   </div>

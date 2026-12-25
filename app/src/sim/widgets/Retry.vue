@@ -2,6 +2,7 @@
 // Qayta urinish strategiyalari: xizmat 10 soniya yiqildi, 100 ta mijoz nima qiladi
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -59,22 +60,18 @@ const say = computed(() => breaker.value ? 'Breaker ochiq turganda so‘rovlar *
   : st.value === 'exp' ? 'Yiqilish paytida hamma ulanishlar **birga** uzildi, shuning uchun qayta urinishlar ham birga keladi — to‘lqin-to‘lqin. Yaxshi, lekin bir necha soniya yo‘qotildi.'
   : st.value === 'jit' ? 'Tasodifiy kechikish to‘lqinni **yoyib yubordi**: tiklangan zahoti hamma joyida. AWS ham, Google ham aynan shuni tavsiya qiladi.'
   : 'Hamma bir vaqtda xato oldi → hamma har soniyaning **o‘sha lahzasida** qayta uradi. Server har safar to‘lqin ostida qoladi va o‘ziga kelolmaydi.')
-const Y = v => 150 - Math.min(150, (v / 520) * 150)
-const pts = computed(() => sim.value.sm.slice(0, Math.floor(play.value / DT)).map((v, i) => `${(i * DT / T) * 600},${Y(v)}`).join(' '))
+// 3D ustunlar: har biri — bir soniya, balandligi — shu soniyadagi so‘rovlar
+const BN = computed(() => Array.from({ length: T }, (_, s) => { const a = sim.value.sm.slice(s / DT, (s + 1) / DT); return a.reduce((p, q) => p + q, 0) / a.length })), HY = v => Math.max(.04, Math.min(3.4, v / 520 * 3.4)), XT = t => (t / T - .5) * 10.2
+const items = computed(() => { const o = BN.value.map((v, s) => ({ id: 's' + s, p: [XT(s + .5), 0, 0], z: [.14, s < play.value ? HY(v) : .03, .9], c: s >= play.value ? 'body' : v > CAP * 1.5 ? 'coral' : v > CAP ? 'amber' : 'green', k: 7 }))
+  o.push({ id: 'down', p: [XT(15), 0, 0], z: [XT(20) - XT(10), .02, 2.1], c: 'coral', o: .35, sh: false, l: 'xizmat yiqilgan', lc: 'bad', la: 0, lz: 1.1 }, { id: 'cap', p: [0, HY(CAP), 0], z: [10.4, .02, 1.3], c: 'blue', o: .28, sh: false, l: `chegara: ${CAP}/s`, lc: 'sm', la: 1, lx: 4.3 }, { id: 'srv', s: 'model', m: 'server', p: [XT(T) + .85, 0, 0], z: .8, c: play.value >= FAIL[0] && play.value < FAIL[1] ? 'coral' : sim.value.sm[Math.min(T / DT - 1, Math.floor(play.value / DT))] > CAP * 1.5 ? 'coral' : 'teal' })
+  ;[20, 40].forEach(s => o.push({ id: 'x' + s, p: [XT(s), 0, .75], z: .01, o: 0, sh: false, l: s + ' s', lc: 'bare sm', la: 0 })); return o })
 </script>
 <template>
   <WidgetFrame title="Qayta urinish: yiqilgan serverni kim o‘ldiradi?" :intro="`${CLIENTS} ta mijoz har soniyada so‘rov yuboradi. 10-soniyada to‘lov xizmati yiqiladi, 20-soniyada tiklanadi. Strategiyani tanlang va **tiklangandan keyin** nima bo‘lishini kuzating.`" note="Qoida: faqat vaqtinchalik xatolarda (`503`, timeout, tarmoq), faqat idempotent so‘rovlarda, chegara bilan (odatda 3–5 urinish). `Retry-After` kelsa — unga bo‘ysuning.">
     <template #actions><button type="button" class="btn btn-sm" @click="run"><Icon name="reset" :size="14" /> Qayta o‘ynatish</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in ST" :key="k" type="button" :class="{ on: k === st }" @click="st = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
     <label class="wd-ch"><input v-model="breaker" type="checkbox" /> Circuit breaker: 3 xatodan keyin 5–8 soniya umuman yubormaslik</label>
-    <svg viewBox="-34 -8 640 184" class="rt-s" role="img" :aria-label="`${ST[st][0]}: soniyada so‘rovlar`">
-      <rect :x="(FAIL[0] / T) * 600" y="0" :width="((FAIL[1] - FAIL[0]) / T) * 600" height="150" class="rt-down" />
-      <text :x="(FAIL[0] / T) * 600 + 6" y="14" class="rt-lt">xizmat yiqilgan</text>
-      <line x1="0" x2="600" :y1="Y(CAP)" :y2="Y(CAP)" class="rt-cap" /><text x="600" :y="Y(CAP) - 5" class="rt-lt" text-anchor="end">server chidaydigan chegara: {{ CAP }}/s</text>
-      <g v-for="v in [0, 200, 400]" :key="v"><line x1="0" x2="600" :y1="Y(v)" :y2="Y(v)" class="rt-g" /><text x="-6" :y="Y(v) + 4" class="rt-ax" text-anchor="end">{{ v }}</text></g>
-      <g v-for="s in [0, 20, 40, 60]" :key="s"><text :x="(s / T) * 600" y="168" class="rt-ax" text-anchor="middle">{{ s }} s</text></g>
-      <polyline :points="pts" class="rt-l" :class="{ hot: sim.peak > CAP }" />
-    </svg>
+    <Blocks3D :items="items" :h="380" :az="-.3" :el=".42" :floor=".5" :pad="{ x: 18, t: 28, b: 26 }" :label="`${ST[st][0]}: soniyada so‘rovlar`" />
     <div class="lbx-m rt-m">
       <div :class="{ bad: sim.peak > CAP * 1.5 }"><span>Tiklangach eng yuqori yuk</span><b>{{ Math.round(sim.peak) }}/s</b></div>
       <div :class="{ bad: sim.rec == null || sim.rec > 3 }"><span>To‘liq tiklanish</span><b>{{ sim.rec == null ? '40 s dan ko‘p' : sim.rec < .2 ? 'darhol' : sim.rec.toFixed(1) + ' s' }}</b></div>

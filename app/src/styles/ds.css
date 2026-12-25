@@ -30,3 +30,5 @@
 .ds-ts { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 11px; padding: 10px 14px; display: grid; gap: 1px; box-shadow: 0 14px 28px -18px rgb(10 25 60 / .6); } .ds-ts b { font-size: 14.5px; color: var(--head); } .ds-ts span { font-size: 13.5px; color: var(--muted); }
 .ds-w { font-size: 13.5px !important; line-height: 1.35; }
 .ds-mid { align-self: center; margin: 0; } .ds-why { background: var(--panel); }
+.rl-no { color: var(--coral); font-size: .72em; font-weight: 600; }
+.b3-l.big b { font-size: 20px; padding: 1px 9px; }

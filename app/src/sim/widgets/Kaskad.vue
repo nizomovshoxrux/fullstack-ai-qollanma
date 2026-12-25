@@ -3,7 +3,8 @@
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
 import Icon from '../../components/Icon.vue'
-import { fmt } from '../player.js'
+import Blocks3D from '../three/Blocks3D.vue'
+import { fmt, isNarrow } from '../player.js'
 const emit = defineEmits(['finish'])
 const C = { gray: ['kulrang', '#64748b'], blue: ['ko‘k', '#2563eb'], green: ['yashil', '#15803d'], orange: ['to‘q sariq', '#c2410c'], pink: ['pushti', '#be185d'] }
 const START = () => [
@@ -47,6 +48,13 @@ const move = (i, d) => { const j = i + d; if (j < 0 || j > 3) return; const a = 
 const my = ref('nav ul li a:hover'), mySp = computed(() => spec(my.value))
 watch(rules, () => emit('finish'), { deep: true })
 const lost = id => steps.value.find(s => s.out.includes(id))
+// 3D: to‘rtta darvoza. Yutqazgan qoida o‘z darvozasi oldida qoladi, g‘olib supachaga chiqadi
+const slim = isNarrow(), GATE = ['Muhimlik', 'Qatlam', 'Aniqlik', 'Tartib'], at = (a, b) => (slim ? [b * 1.22, a * .92] : [a, b]) // a — yo‘l bo‘ylab, b — yo‘lakcha
+const items = computed(() => { const o = [], P = (a, b, y = 0) => { const [x, z] = at(a, b); return [x, y, z] }, S = (along, h, across) => (slim ? [across * 1.22, h, along] : [along, h, across])
+  GATE.forEach((g, i) => { const a = -2.6 + i * 2.05, s = steps.value.filter(x => +x.name[0] === i + 1), n = s.reduce((t, x) => t + x.out.length, 0), c = n ? 'blue' : 'gray', q = n ? 1 : .45; for (const k of [-1, 1]) o.push({ id: 'g' + i + k, p: P(a, 2.45 * k), z: [.16, 1.5, .16], c, o: q, fade: true }); o.push({ id: 'g' + i, p: P(a, 0, 1.5), z: S(.16, .16, 5.06), c, o: q, fade: true, g: n ? .25 : 0, l: g, ls: n ? `−${n}` : null, lc: n ? 'on row' : 'row' }) })
+  o.push({ id: 'pod', s: 'cyl', p: P(5.5, 0), z: [1.7, .3, 1.7], c: win.value ? C[win.value.c][1] : 'gray', o: .45, fade: true })
+  rules.value.forEach((r, i) => { const L = r.on && lost(r.id), w = win.value && win.value.id === r.id, a = !r.on ? -4.9 : w ? 5.5 : L ? -2.6 + (+L.name[0] - 1) * 2.05 - .78 : -4.9, b = w ? 0 : (i - 2) * .98; o.push({ id: 'r' + r.id, p: P(a, b, w ? .3 : 0), z: [.86, w ? .72 : .5, .7], c: C[r.c][1], o: !r.on ? .16 : w ? 1 : .6, fade: true, g: w ? .25 : 0, k: 1.5, l: r.on ? (r.inline ? 'style="…"' : r.s) : null, lc: w ? 'ok mono' : 'mono sm' }) })
+  return o })
 </script>
 <template>
   <WidgetFrame title="Kaskad: qaysi qoida yutadi" intro="Bitta tugmaga bir nechta qoida rang bermoqchi. Qoidalarni yoqing, joyini almashtiring, `!important` yoki qatlam qo‘shing va hakam qaysi bosqichda qaror qilganini kuzating." note="Amaliy qoida: `#id` va `!important` ni uslub uchun ishlatmang. Kuch kerak bo‘lsa — `@layer`, kuchsiz standart kerak bo‘lsa — `:where()`.">
@@ -67,6 +75,7 @@ const lost = id => steps.value.find(s => s.out.includes(id))
       </ul>
       <div class="ks-v"><span class="ks-btn" :style="{ background: win ? C[win.c][1] : 'transparent', color: win ? '#fff' : 'var(--ink)' }">Sotib olish</span><code>&lt;button id="buy"<br />&nbsp;class="btn primary"&gt;</code></div>
     </div>
+    <Blocks3D :items="items" :h="slim ? 470 : 380" :az="slim ? -.1 : -.32" :el="slim ? .74 : .56" :floor=".6" :pad="{ x: 24, t: 30, b: 14 }" label="Qoidalar to‘rtta darvozadan o‘tadi: muhimlik, qatlam, aniqlik, tartib" />
     <ol class="ks-st"><li v-for="s in steps" :key="s.name"><b>{{ s.name }}</b> <span v-html="fmt(s.why)"></span> <i>−{{ s.out.length }}</i></li><li v-if="!steps.length"><span>{{ live.length ? 'Raqib yo‘q — yagona qoida ishlaydi.' : 'Birorta qoida yoqilmagan: tugma brauzer standartida.' }}</span></li></ol>
     <div class="cd-in ks-my"><label style="flex: 1 1 260px">O‘z selektoringizni sinang<input v-model="my" type="text" spellcheck="false" /></label>
       <span class="ks-sp"><b>{{ mySp[0] }}</b><small>#id</small></span><span class="ks-sp"><b>{{ mySp[1] }}</b><small>.class, [atr], :holat</small></span><span class="ks-sp"><b>{{ mySp[2] }}</b><small>teg, ::element</small></span></div>

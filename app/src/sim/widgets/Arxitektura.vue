@@ -100,7 +100,7 @@ void nextTick
         <div v-if="free" class="ar-ev">
           <div class="wd-c"><label><span>Yuklama: <b>{{ N(rps) }} so‘rov/s</b></span><input v-model.number="lg" type="range" min="1" max="4.4" step="0.02" /></label></div>
           <div class="cd-p"><button v-for="e in EV" :key="e[0]" type="button" class="btn btn-sm" @click="ev(e[2])"><Icon :name="e[1]" :size="14" /> {{ e[0] }}</button><button type="button" class="btn btn-sm btn-soft" @click="heal"><Icon name="check" :size="14" /> Hammasini tiklash</button></div>
-          <div class="cd-p"><button type="button" class="btn btn-sm" @click="auto = !auto"><Icon :name="auto ? 'pause' : 'play'" :size="14" /> {{ auto ? 'Pauza' : 'Davom' }}</button><button type="button" class="btn btn-sm" :aria-pressed="fast" @click="fast = !fast"><Icon name="stepF" :size="14" /> {{ fast ? '4×' : '1×' }}</button><small class="wd-hint">Grafikdagi qismni bosing — bitta nusxasi o‘chadi.</small></div>
+          <div class="cd-p"><button type="button" class="btn btn-sm" @click="auto = !auto"><Icon :name="auto ? 'pause' : 'play'" :size="14" /> {{ auto ? 'Pauza' : 'Davom' }}</button><button type="button" class="btn btn-sm" :aria-pressed="fast" @click="fast = !fast"><Icon name="stepF" :size="14" /> {{ fast ? '4×' : '1×' }}</button><small class="wd-hint">Sxemadagi qismni bosing — bitta nusxasi o‘chadi.</small></div>
         </div>
         <div class="ar-c">
           <fieldset v-for="g in groups" :key="g.n" :class="{ off: g.on && !st[g.on.key] }">
@@ -122,6 +122,6 @@ void nextTick
       </div>
     </div></div>
     <div v-if="ok" class="ll-ok"><Icon name="check" :size="17" /><div><p v-html="fmt(m.done)"></p><p v-if="res.cost > m.best" class="ar-bs">Sizniki — ${{ res.cost }}. Shartlarni <b>${{ m.best }}</b> ga ham bajarsa bo‘ladi: topib ko‘ring.</p><p v-else class="ar-bs">Bu — eng arzon yechim: <b>${{ res.cost }}</b>.</p></div><button type="button" class="btn btn-pri btn-sm" @click="go(cur + 1)">{{ cur < MISSIONS.length - 1 ? 'Keyingisi' : 'Erkin sinov' }}</button></div>
-    <p v-else-if="goals" class="wd-hint">Hali emas: qizil shartlarga va grafikdagi eng qizil qismga qarang, so‘ng bitta narsani o‘zgartirib qayta sinang.</p>
+    <p v-else-if="goals" class="wd-hint">Hali emas: qizil shartlarga va sxemadagi eng qizil qismga qarang, so‘ng bitta narsani o‘zgartirib qayta sinang.</p>
   </WidgetFrame>
 </template>

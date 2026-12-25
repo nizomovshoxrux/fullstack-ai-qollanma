@@ -2,6 +2,7 @@
 // CIDR: manzil ikki qismga bo‘linadi — tarmoq va host. Ikkinchi manzil shu tarmoqdami?
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const ip = ref('192.168.1.23')
@@ -27,6 +28,12 @@ const say = computed(() => {
     ? `Birinchi **${p.value} bit** bir xil — ikkalasi bitta tarmoqda. Paket to‘g‘ridan-to‘g‘ri yetib boradi, router kerak emas.`
     : `**${firstDiff.value + 1}-bit** farq qilyapti va u tarmoq qismida — bu boshqa tarmoq. Paket avval **shlyuzga** (router) boradi.`
 })
+// 3D: orqa qator — birinchi manzil, oldingi — ikkinchisi; devor — prefiks chegarasi
+const XB = i => (i - 15.5) * .3 + (Math.floor(i / 8) - 1.5) * .26
+const items = computed(() => { const o = []; if (A.value === null) return o; const a = bits(A.value), b = B.value === null ? null : bits(B.value)
+  a.forEach((v, i) => { const net = i < p.value; o.push({ id: 'a' + i, p: [XB(i), 0, -.7], z: [.25, net ? (v === '1' ? .95 : .6) : v === '1' ? .3 : .14, .55], c: net ? 'blue' : 'gray', k: 5 }) })
+  b && b.forEach((v, i) => { const net = i < p.value, d = net && v !== a[i]; o.push({ id: 'b' + i, p: [XB(i), 0, .8], z: [.25, d ? 1.35 : net ? (v === '1' ? .95 : .6) : v === '1' ? .3 : .14, .55], c: d ? 'coral' : net ? 'teal' : 'gray', g: d ? .35 : 0, k: 5 }) })
+  o.push({ id: 'wall', p: [(XB(p.value - 1) + XB(Math.min(31, p.value))) / 2, 0, .05], z: [.05, 1.5, 2.6], c: 'amber', o: .45, sh: false, l: '/' + p.value, lc: 'on', la: 1, k: 5 }, { id: 'na', p: [XB(0), 0, -.7], z: .01, o: 0, sh: false, l: ip.value.trim(), lc: 'sm mono', la: 1, ly: 1.15, lx: .7 }); if (b) o.push({ id: 'nb', p: [XB(0), 0, 1.25], z: .01, o: 0, sh: false, l: other.value.trim(), lc: 'sm mono', la: 0, lx: .7 }); return o })
 watch([p, ip, other], () => emit('finish'))
 const set = x => { ip.value = x[0]; p.value = x[1]; other.value = x[2] }
 </script>
@@ -37,6 +44,7 @@ const set = x => { ip.value = x[0]; p.value = x[1]; other.value = x[2] }
       <label>Manzil <input v-model="ip" type="text" inputmode="decimal" spellcheck="false" :class="{ bad: A === null }" aria-label="IP manzil" /></label>
       <label class="cd-r">Prefiks <b>/{{ p }}</b><input v-model.number="p" type="range" min="8" max="30" aria-label="Prefiks uzunligi" /></label>
     </div>
+    <Blocks3D v-if="A !== null" :items="items" :h="280" :az="-.16" :el=".46" :floor=".45" :pad="{ x: 14, t: 24, b: 24 }" label="Ikki manzil bitlari va prefiks chegarasi" />
     <div v-if="A !== null" class="cd-b" role="img" :aria-label="`${p} bit tarmoq, ${32 - p} bit host`">
       <div v-for="o in 4" :key="o" class="cd-o"><span class="cd-d">{{ ip.trim().split('.')[o - 1] }}</span><span class="cd-bits"><i v-for="k in 8" :key="k" :class="{ net: (o - 1) * 8 + k <= p, edge: (o - 1) * 8 + k === p }">{{ bits(A)[(o - 1) * 8 + k - 1] }}</i></span></div>
     </div>

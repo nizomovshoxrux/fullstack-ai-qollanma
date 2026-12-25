@@ -147,14 +147,15 @@ export class Stage {
     return { look, dist }
   }
   aim() { const A = this.fit(null, this.azT, this.elT); let L = A.look, D = A.dist; if (this.focusIds) { const F = this.fit(this.focusIds, this.azT, this.elT); D = Math.max(F.dist * 1.06, A.dist * .87); L = A.look.clone().lerp(F.look, Math.min(.5, .12 + 3 * (1 - D / A.dist))) } this.lookT.copy(L); this.distT = D; if (this.first) { this.look.copy(L); this.dist = D; this.first = false } }
-  resize() { const W = this.host.clientWidth, H = this.host.clientHeight; if (!W || !H) return; this.sw = W; this.sh = H; this.dpr = Math.min(this.maxDpr || 2, window.devicePixelRatio || 1); this.r.setPixelRatio(this.dpr); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.aim(); this.wake(1.5) }
+  /** O‘lcham almashganda brauzer kanvasni tozalaydi — shu zahoti qayta chizamiz, aks holda sahna bir lahza yo‘qolib ko‘rinadi. */
+  resize() { const W = this.host.clientWidth, H = this.host.clientHeight, q = Math.min(this.maxDpr || 2, window.devicePixelRatio || 1); if (!W || !H) return; if (W !== this.sw || H !== this.sh || q !== this.dpr) { this.sw = W; this.sh = H; this.dpr = q; this.r.setPixelRatio(q); this.r.setSize(W, H, false) } this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.aim(); if (this.live) this.r.render(this.scene, this.cam); this.wake(1.5) }
   orbit(dx, dy) { this.sway = 0; this.azT = Math.max(-1.25, Math.min(1.25, this.azT - dx * .006)); this.elT = Math.max(.22, Math.min(1.35, this.elT + dy * .005)); this.aim(); this.wake(3) }
   home() { this.azT = this.o.az ?? -.3; this.elT = this.o.el ?? .7; this.sway = 1; this.aim(); this.wake(4) }
   place(v, out = {}) { const q = (this.pv || (this.pv = V(0, 0, 0))).copy(v).project(this.cam); out.x = (q.x + 1) / 2 * this.sw; out.y = (1 - q.y) / 2 * this.sh; return out }
 
   /* ---- kadr ---- */
   tick(now) {
-    const ms = now - this.last, dt = Math.min(.05, ms / 1000); this.last = now; this.t += dt
+    const ms = now - this.last, dt = Math.max(0, Math.min(.05, ms / 1000)); this.last = now; this.t += dt
     this.meter(ms)
     for (const f of [...this.jobs]) f(dt)
     const busy = this.jobs.size > 0 || this.t < this.awake

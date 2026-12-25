@@ -2,6 +2,7 @@
 // SQL so‘rovining mantiqiy bajarilish tartibi: qatorlar bosqichma-bosqich filtrlanadi
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import SimControls from '../SimControls.vue'
 import { usePlayer, fmt } from '../player.js'
 import { highlight } from '../../lib/highlight.js'
@@ -10,7 +11,7 @@ const ROWS = [
   ['Sayt', 'done', 4], ['Mobil', 'todo', 6], ['Sayt', 'done', 3], ['API', 'done', 8], ['Mobil', 'done', 2], ['Sayt', 'doing', 5],
   ['API', 'done', 5], ['Dizayn', 'done', 1], ['Mobil', 'done', 7], ['Dizayn', 'done', 2], ['API', 'todo', 9], ['Sayt', 'done', 6],
 ].map(([p, s, h], i) => ({ id: i + 1, p, s, h }))
-const COL = { Sayt: 'var(--blue)', Mobil: 'var(--v4)', API: 'var(--teal)', Dizayn: 'var(--amber)' }
+const COL = { Sayt: 'blue', Mobil: 'violet', API: 'teal', Dizayn: 'amber' }
 const status = ref('done'), minH = ref(5), lim = ref(2)
 const sql = computed(() => `SELECT loyiha, count(*) AS n, sum(soat) AS jami
 FROM vazifalar
@@ -55,6 +56,14 @@ const groupsShown = computed(() => {
   return g
 })
 const lines = computed(() => highlight(sql.value, 'sql').split('\n'))
+// 3D: har kub — bitta qator (balandligi — soat). GROUP BY da kublar loyiha minorasiga uchadi
+const items = computed(() => { const o = []
+  if (!after('group')) { ROWS.forEach((r, k) => { const on = rowsShown.value.includes(r); o.push({ id: 'r' + r.id, p: [(k % 4 - 1.5) * 1.5, 0, (Math.floor(k / 4) - 1) * 1.4], z: on ? [1.15, .12 + r.h * .13, .85] : [1.15, .05, .85], c: on ? COL[r.p] : 'gray', o: on ? 1 : .35, fade: true, k: 4, ...(on ? { l: r.p, ls: `${r.s} · ${r.h}`, lc: 'nx', la: 1 } : {}) }) }); return o }
+  const G = groupsShown.value, sel = after('select'), X = i => (i - (G.length - 1) / 2) * 1.9
+  G.forEach((g, i) => { let y = 0; g.rows.forEach((r, k) => { const h = r.h * .17; o.push({ id: 'r' + r.id, p: [X(i), y, 0], z: [1.25, h - (sel ? 0 : .04), 1.25], c: COL[g.p], k: 3.4 }); y += h })
+    o.push({ id: 'g' + g.p, p: [X(i), y, 0], z: .01, o: 0, sh: false, l: g.p, ls: sel ? `n = ${g.n} · jami ${g.h}` : g.rows.map(r => r.h).join(' + '), lc: cur.value === 'limit' || cur.value === 'order' ? 'on' : '', la: 1, k: 3.4 })
+    if (after('order')) o.push({ id: 'o' + g.p, p: [X(i), 0, 1.05], z: .01, o: 0, sh: false, l: `${i + 1}-o‘rin`, lc: 'sm', la: 0, k: 3.4 }) })
+  if (after('having') && cur.value === 'having') o.push({ id: 'cut', p: [0, minH.value * .17, 0], z: [Math.max(2, G.length) * 1.9 + .6, .02, 1.9], c: 'coral', o: .4, sh: false, l: `> ${minH.value}`, lc: 'bad', la: 1, lx: -Math.max(2, G.length) * .95 }); return o })
 </script>
 <template>
   <WidgetFrame title="SQL so‘rovi qaysi tartibda bajariladi" intro="So‘rovni o‘zgartiring va har bosqichda qatorlar bilan nima bo‘lishini ko‘ring.">
@@ -74,18 +83,8 @@ const lines = computed(() => highlight(sql.value, 'sql').split('\n'))
       </div>
       <div class="sq-r">
         <ol class="sq-st"><li v-for="(s, i) in STAGES" :key="s.id" :class="{ on: i === stage, past: i < stage }"><button type="button" @click="goTo(i)">{{ s.t }}</button></li></ol>
-        <div v-if="!after('group')" class="sq-rows">
-          <TransitionGroup name="sqr"><div v-for="r in ROWS" v-show="rowsShown.includes(r)" :key="r.id" class="sq-row" :style="{ '--c': COL[r.p] }"><b>{{ r.p }}</b><span>{{ r.s }}</span><i>{{ r.h }} s</i></div></TransitionGroup>
-        </div>
-        <div v-else class="sq-groups">
-          <TransitionGroup name="sqg">
-            <div v-for="g in groupsShown" :key="g.p" class="sq-g" :style="{ '--c': COL[g.p] }">
-              <template v-if="after('select')"><b>{{ g.p }}</b><span>n = {{ g.n }}</span><strong>{{ g.h }} soat</strong></template>
-              <template v-else><b>{{ g.p }}</b><em v-for="r in g.rows" :key="r.id">{{ r.h }}</em><span class="sq-sum">Σ {{ g.h }}</span></template>
-            </div>
-          </TransitionGroup>
-          <p v-if="!groupsShown.length" class="sq-none">Birorta guruh qolmadi — bo‘sh natija.</p>
-        </div>
+        <Blocks3D :items="items" :h="360" :az="-.34" :el=".5" :floor=".6" :pad="{ x: 16, t: 42, b: 24 }" label="Qatorlar va guruhlar, 3D" />
+        <p v-if="after('group') && !groupsShown.length" class="sq-none">Birorta guruh qolmadi — bo‘sh natija.</p>
         <p class="sq-cnt">{{ !after('group') ? rowsShown.length + ' qator' : groupsShown.length + (after('select') ? ' natija qatori' : ' guruh') }}</p>
       </div>
     </div>

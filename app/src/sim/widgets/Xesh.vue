@@ -2,6 +2,7 @@
 // Xesh, HMAC imzo va parol: uch xil vazifa — uch xil vosita
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 import { sha256, hmac, hex, utf8 } from '../hash.js'
@@ -14,6 +15,8 @@ const HA = computed(() => sha256(utf8(a.value))), HB = computed(() => sha256(utf
 const bitsOf = h => Array.from(h).flatMap(x => x.toString(2).padStart(8, '0').split(''))
 const diff = computed(() => { const x = bitsOf(HA.value), y = bitsOf(HB.value); return x.map((v, i) => v !== y[i]) })
 const nd = computed(() => diff.value.filter(Boolean).length)
+// 3D: 256 bit — 16 × 16 kub; farq qilganlari ko‘tariladi
+const items = computed(() => { const x = bitsOf(HA.value); return diff.value.map((d, i) => ({ id: 'q' + i, p: [(i % 16 - 7.5) * .4, 0, (Math.floor(i / 16) - 7.5) * .4], z: [.33, d ? .62 : x[i] === '1' ? .2 : .09, .33], c: d ? 'coral' : x[i] === '1' ? 'blue' : 'body', g: d ? .1 : 0, k: 3 + (i % 7) * .6 })) })
 // 2. HMAC
 const BODY = '{"order":42,"amount":150000}', KEY = 'whsec_7f3a'
 const body = ref(BODY), key = ref(KEY)
@@ -34,7 +37,7 @@ watch([tab, a, b, body, key, len, cs, alg], () => emit('finish'))
 
     <template v-if="tab === 'hash'">
       <div class="xs-2"><label>Birinchi matn<input v-model="a" type="text" class="by-in" maxlength="60" /></label><label>Ikkinchi matn<input v-model="b" type="text" class="by-in" maxlength="60" /></label></div>
-      <div class="xs-g" role="img" :aria-label="`${nd} bit farq qiladi`"><i v-for="(d, i) in diff" :key="i" :class="{ d }"></i></div>
+      <Blocks3D :items="items" :h="360" :az="-.5" :el=".62" :floor=".5" :pad="{ x: 14, t: 14, b: 14 }" :label="`${nd} bit farq qiladi`" />
       <p class="xs-n"><b>{{ nd }}</b> / 256 bit farq qiladi — {{ Math.round(nd / 2.56) }} %</p>
       <div class="xs-h"><code>{{ hex(HA) }}</code><code>{{ hex(HB) }}</code></div>
       <p class="wd-say" v-html="fmt(nd === 0 ? 'Matnlar bir xil — xesh ham bir xil. Fayl buzilmaganini shunday tekshirasiz.' : 'Bitta belgi o‘zgarsa ham xeshning **taxminan yarmi** o‘zgaradi (ko‘chki effekti). Natijaga qarab matnni topib bo‘lmaydi, uzunligi doim 32 bayt.')"></p>

@@ -2,6 +2,7 @@
 // Matn → grafema → kod nuqta → UTF-8 bayt; noto‘g‘ri kodlashda nima bo‘ladi
 import { ref, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 import { utf8 } from '../hash.js'
 const emit = defineEmits(['finish'])
@@ -31,12 +32,17 @@ const say = computed(() => {
   const n = G.value.length, b = all.value.length
   return b === n ? 'Hamma belgi bir baytdan: shuning uchun faqat inglizcha matnda xatolar ko‘rinmaydi.' : `Odam ${n} ta belgi ko‘radi, JavaScript \`.length\` — ${s.length}, bazaga ${b} bayt ketadi. Kartochkani bosing — ichini ko‘ring.`
 })
+// 3D: har belgi — ustidagi minora, bitta kub — bitta bayt
+const items = computed(() => { const L = G.value.slice(0, 16), o = [], C = { a: 'gray', h: 'blue', c: 'cyan' }
+  L.forEach((x, i) => { let y = 0; const X = (i - (L.length - 1) / 2) * .95, on = sel.value === i; x.cps.forEach((c, q) => { c.b.forEach((b, k) => { o.push({ id: `${i}-${q}-${k}`, p: [X, y, 0], z: [.72, .34, .72], c: C[cls(b)], g: on ? .25 : 0, pick: true, k: 4, ...(L.length < 11 || on ? { l: hex(b, 2), lc: cls(b) === 'a' || cls(b) === 'c' ? 'mono bare sm nh' : 'mono inv sm nh', la: .5, lz: .38 } : {}) }); y += .37 }); y += .1 }); o.push({ id: 't' + i, p: [X, y, 0], z: .01, o: 0, sh: false, l: x.g === ' ' ? '␣' : x.g, lc: on ? 'on big' : 'big', la: 1 }) }); return o })
+const pick = id => { const i = parseInt(id); sel.value = sel.value === i ? null : i }
 watch(text, () => { sel.value = null; emit('finish') })
 </script>
 <template>
   <WidgetFrame title="Belgi, kod nuqta, bayt" intro="Matn yozing yoki namunani tanlang. Kompyuter harfni ko‘rmaydi: u faqat baytlarni saqlaydi, qaysi harf ekanini esa kodlash (UTF-8) hal qiladi." note="Apostroflar har xil: klaviaturadagi `'`, telefon qo‘yadigan `‘` va to‘g‘ri o‘zbek belgisi `ʻ` uchta turli kod. Qidiruv va unikal nomlar uchun ularni bittaga keltirish kerak.">
     <div class="cd-p"><button v-for="x in PRE" :key="x[1]" type="button" class="btn btn-soft btn-sm" @click="text = x[0]">{{ x[1] }}</button></div>
     <input v-model="text" class="by-in" type="text" maxlength="40" spellcheck="false" aria-label="Matn" />
+    <Blocks3D v-if="G.length" :items="items" :h="320" :az="-.26" :el=".32" :floor=".5" :pad="{ x: 18, t: 40, b: 14 }" label="Belgilar va ularning baytlari, 3D" @pick="pick" />
     <div class="by-g">
       <button v-for="(x, i) in G" :key="i" type="button" class="by-c" :class="{ on: sel === i }" @click="sel = sel === i ? null : i">
         <b>{{ x.g === ' ' ? '␣' : x.g }}</b>

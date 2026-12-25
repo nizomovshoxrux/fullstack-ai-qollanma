@@ -5,6 +5,8 @@ import { ref, computed, onBeforeUnmount } from 'vue'
 import { pref } from './three/gl.js'
 
 export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** Telefon ekrani: 3D sahnalar shunga qarab boshqacha joylashadi. */
+export const isNarrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 620px)').matches
 
 export function usePlayer({ total, enter, jump, dwell = () => 1200, gate = null }) {
   const idx = ref(-1)          // -1 — umumiy ko‘rinish (hali boshlanmagan)

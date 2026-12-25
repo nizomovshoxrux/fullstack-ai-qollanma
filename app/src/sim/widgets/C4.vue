@@ -2,6 +2,7 @@
 // C4 model: xarita kabi yaqinlashtirish — Context → Container → Component → Code (TaskFlow misolida)
 import { ref, computed } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
@@ -33,11 +34,17 @@ const LV = {
   }
 }` },
 }
-const ORD = ['context', 'container', 'component', 'code'], lv = ref('context'), sel = ref(null), dir = ref('in')
+const ORD = ['context', 'container', 'component', 'code'], lv = ref('context'), sel = ref(null)
 const L = computed(() => LV[lv.value])
-function to(k) { dir.value = ORD.indexOf(k) > ORD.indexOf(lv.value) ? 'in' : 'out'; lv.value = k; sel.value = null; emit('finish') }
-const box = id => L.value.b.find(b => b[0] === id), H = 62
-function line(e) { const a = box(e[0]), b = box(e[1]), ax = a[4] + a[6] / 2, bx = b[4] + b[6] / 2; if (Math.abs(a[5] - b[5]) < 10) { const r = b[4] > a[4]; return { d: `M${r ? a[4] + a[6] : a[4]} ${a[5] + H / 2}L${r ? b[4] - 3 : b[4] + b[6] + 3} ${b[5] + H / 2}`, x: r ? (a[4] + a[6] + b[4]) / 2 : (b[4] + b[6] + a[4]) / 2, y: a[5] - 6 } } const dn = b[5] > a[5], y1 = dn ? a[5] + H : a[5], y2 = dn ? b[5] - 3 : b[5] + H + 3; return { d: `M${ax} ${y1}L${bx} ${y2}`, x: (ax + bx) / 2, y: (y1 + y2) / 2 + 4 } }
+function to(k) { lv.value = k; sel.value = null; emit('finish') }
+const box = id => L.value.b.find(b => b[0] === id)
+// 3D xarita: har quti — supacha va ustidagi buyum; ko‘k qutining ichiga kiriladi
+const M = { user: 'user', admin: 'user', tf: 'box', mail: 'mail', ai: 'bot', pay: 'key', web: 'browser', api: 'server', wk: 'cog', db: 'database', s3: 'bucket', rd: 'zap', auth: 'lock', tasks: 'list', ev: 'queue', notif: 'chat', idx: 'search' }, KC = { p: 'teal', s: 'blue', e: 'gray', c: 'violet', d: 'amber' }
+const P3 = b => [(b[4] + b[6] / 2 - 222) / 52, 0, (b[5] - 140) / 46]
+const items = computed(() => { if (lv.value === 'code') return []; const o = [], k = lv.value
+  L.value.b.forEach(b => { const [x, , z] = P3(b), on = sel.value === b[0], c = b[8] ? 'blue' : KC[b[7]], w = Math.max(1.5, b[6] / 58); o.push({ id: `${k}-${b[0]}`, p: [x, 0, z], z: [w, .16, 1.35], c, o: b[7] === 'e' ? .5 : 1, g: on || b[8] ? .22 : 0, pick: true, fade: true }, { id: `${k}m${b[0]}`, s: 'model', m: M[b[0]] || 'box', p: [x, .16 + (b[8] ? .06 : 0), z], z: b[8] ? .72 : .56, c, pick: true, l: b[1], ls: b[2], lc: b[8] || on ? 'on' : '', la: 0, lz: 1.35 }) })
+  L.value.e.forEach((e, i) => { const a = P3(box(e[0])), b = P3(box(e[1])), d = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = [(b[0] - a[0]) / d, (b[2] - a[2]) / d], off = Math.min(.95, d * .3); o.push({ id: `${k}l${i}`, s: 'link', p: [a[0] + u[0] * off, .1, a[2] + u[1] * off], b: [b[0] - u[0] * off, .1, b[2] - u[1] * off], z: .03, c: 'blue', g: .4, sh: false, fl: { n: 2, s: .32, c: 'cyan' }, ...(e[2] ? { l: e[2], lc: 'sm nh', la: 1 } : {}) }) }); return o })
+const pick = id => { const b = L.value.b.find(q => id === `${lv.value}-${q[0]}` || id === `${lv.value}m${q[0]}`); if (b) hit(b) }
 const cur = computed(() => (sel.value ? box(sel.value) : null))
 const hit = b => { if (b[8]) to(b[8]); else { sel.value = b[0]; emit('finish') } }
 </script>
@@ -45,13 +52,11 @@ const hit = b => { if (b[8]) to(b[8]); else { sel.value = b[0]; emit('finish') }
   <WidgetFrame title="C4: arxitekturani xaritadek yaqinlashtirish" intro="Shahar xaritasi, mahalla xaritasi, bino rejasi — bitta joy, uch xil savol. Ko‘k qutini bosib, ichiga kiring." note="Amalda **Context** va **Container** yetadi. Component — faqat murakkab servis uchun, Code — chizilmaydi.">
     <div class="jn-tabs"><button v-for="k in ORD" :key="k" type="button" :class="{ on: lv === k }" @click="to(k)">{{ LV[k].t }}</button></div>
     <p class="wd-say"><b>{{ L.q }}</b> {{ L.who }}.</p>
-    <Transition :name="'c4-' + dir" mode="out-in">
-      <pre v-if="lv === 'code'" key="code" class="c4-code"><code>{{ L.code }}</code></pre>
-      <svg v-else :key="lv" :viewBox="`0 0 445 ${L.h || 326}`" class="c4" role="group" :aria-label="L.t">
-        <g v-for="(e, i) in L.e" :key="i"><path :d="line(e).d" class="c4-l" /><text v-if="e[2]" :x="line(e).x" :y="line(e).y" text-anchor="middle" class="c4-e">{{ e[2] }}</text></g>
-        <g v-for="b in L.b" :key="b[0]" class="c4-b" :class="[b[7], { zin: b[8], on: sel === b[0] }]" role="button" tabindex="0" :aria-label="b[1]" @click="hit(b)" @keydown.enter="hit(b)"><rect :x="b[4]" :y="b[5]" :width="b[6]" :height="H" :rx="b[7] === 'p' ? 28 : 11" /><text :x="b[4] + b[6] / 2" :y="b[5] + 27" text-anchor="middle" class="c4-t">{{ b[1] }}</text><text :x="b[4] + b[6] / 2" :y="b[5] + 44" text-anchor="middle" class="c4-s">{{ b[2] }}</text><text v-if="b[8]" :x="b[4] + b[6] - 13" :y="b[5] + 17" text-anchor="middle" class="c4-p">+</text></g>
-      </svg>
-    </Transition>
+    <pre v-if="lv === 'code'" class="c4-code"><code>{{ L.code }}</code></pre>
+    <template v-else>
+      <Blocks3D :items="items" :h="430" :az="-.3" :el=".66" :floor=".8" :pad="{ x: 20, t: 18, b: 44 }" :label="L.t" @pick="pick" />
+      <div class="cd-p"><button v-for="b in L.b" :key="b[0]" type="button" class="btn btn-sm" :class="{ 'btn-soft': sel === b[0] || b[8] }" @click="hit(b)">{{ b[1] }}<Icon v-if="b[8]" name="expand" :size="12" /></button></div>
+    </template>
     <p class="wd-hint" aria-live="polite"><template v-if="cur"><b>{{ cur[1] }}.</b> {{ cur[3] }}</template><template v-else-if="lv !== 'code'"><Icon name="target" :size="13" /> Qutini bosing: ko‘k — ichkariga kiradi, qolgani — izoh beradi.</template><template v-else>Bu daraja — 3-darajadagi “Tasks” qutisining ichi.</template></p>
   </WidgetFrame>
 </template>

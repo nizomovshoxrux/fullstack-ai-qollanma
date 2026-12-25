@@ -1,12 +1,13 @@
 /* Deklarativ 3D sahna: ro‘yxat berasiz, sahna har o‘zgarishni o‘zi silliq animatsiya qiladi.
    Element: { id, s: shakl, p: [x, y, z] — ASOSI (pastki markazi), z: [eni, bo‘yi, chuqurligi] | radius, c: rang, … }
-   Shakllar: box, cyl, ball, ring, cone, link (a → b), model (m: 'server'). Qo‘shilgani o‘sib chiqadi, olingani kichrayib yo‘qoladi. */
+   Shakllar: box, cyl, ball, ring, cone, link (a → b; fl: { n, s, c } — ustida yuguradigan nuqtalar), model (m: 'server'). Qo‘shilgani o‘sib chiqadi, olingani kichrayib yo‘qoladi. */
 import { Color, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, NeutralToneMapping, NoToneMapping } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Kit, palette } from './kit.js'
 import { model, tint } from './models.js'
 import { environment, lights, renderer } from './stage.js'
 
+const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), mix = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), far = (a, b) => Math.abs(a - b) > .0025
 // burchaklari cho‘zilmaydigan yumaloq quti: o‘lcham o‘zgarsa, faqat yassi qismi cho‘ziladi
 let base = null
@@ -14,7 +15,7 @@ function rbox() { if (!base) { const g = new RoundedBoxGeometry(1, 1, 1, 2, .25)
 function size(g, w, h, d, r) { const p = g.attributes.position.array, { n, s } = base, H = [w / 2, h / 2, d / 2]; r = Math.min(r, H[0], H[1], H[2]); for (let i = 0; i < p.length; i++) p[i] = s[i] * (H[i % 3] - r) + n[i] * r; g.attributes.position.needsUpdate = true; g.boundingSphere = null; g.boundingBox = null }
 
 export class Blocks {
-  constructor(canvas, host, o) { this.canvas = canvas; this.host = host; this.o = o; this.map = new Map(); this.t = 0; this.raf = 0; this.az = this.azT = o.az ?? -.45; this.el = this.elT = o.el ?? .62; this.look = V(); this.lookT = V(); this.dist = this.distT = 14; this.first = true; this.ray = new Raycaster(); this.tick = this.tick.bind(this); this.k = o.k || 3.4; this.boot() }
+  constructor(canvas, host, o) { this.canvas = canvas; this.host = host; this.o = o; this.map = new Map(); this.t = 0; this.raf = 0; this.az = this.azT = o.az ?? -.45; this.el = this.elT = o.el ?? .62; this.look = V(); this.lookT = V(); this.dist = this.distT = 14; this.first = true; this.ray = new Raycaster(); this.tick = this.tick.bind(this); this.k = o.k || 3.4; this.calm = calm(); this.boot() }
   boot() {
     this.P = palette(this.host); this.kit = new Kit(this.P); this.scene = new Scene(); this.cam = new PerspectiveCamera(this.o.fov || 28, 1, .1, 200)
     if (!this.r) this.r = renderer(this.canvas, this.P); else this.r.toneMapping = this.P.dark ? NeutralToneMapping : NoToneMapping
@@ -40,11 +41,17 @@ export class Blocks {
   }
   patch(e, it) {
     const z = it.z ?? 1, [w, h, d] = Array.isArray(z) ? z : [z, z, z], [x, y, q] = it.p || [0, 0, 0], [rx = 0, ry = 0, rz = 0] = it.r || [], T = e.T; e.it = it; e.gone = false
-    Object.assign(T, { x, y, z: q, w, h, d, rx, ry, rz, o: it.o ?? 1, gl: it.g ?? 0, k: 1, c: this.color(it.c || (it.m ? tint(it.m) : null)) }); if (it.b) { [T.bx, T.by, T.bz] = it.b } e.dirty = true
+    Object.assign(T, { x, y, z: q, w, h, d, rx, ry, rz, o: it.o ?? 1, gl: it.g ?? 0, k: 1, c: this.color(it.c || (it.m ? tint(it.m) : null)) }); if (it.b) { [T.bx, T.by, T.bz] = it.b; if (it.fl || e.dt) this.dots(e, it.fl) } e.dirty = true
     if (it.snap && e.C.x != null) Object.assign(e.C, { x, y, z: q })
     if (e.m.isMesh && T.o < 1 && !e.m.material.transparent) { e.m.material.transparent = true; e.m.material.needsUpdate = true }
   }
-  kill(e) { this.scene.remove(e.g); if (e.K) e.K.dropMats(); else { e.m.material.dispose(); e.box && e.m.geometry.dispose() } this.map.delete(e.id) }
+  /** Bog‘lanish ustidagi oqim: teng oraliqda yuguradigan nuqtalar. */
+  dots(e, f) {
+    const key = f && !calm() ? f.n + '|' + (f.c || '') : ''; e.fl = f; if (key === (e.dk || '')) return; e.dk = key
+    if (e.dt) { for (const d of e.dt) e.g.remove(d); e.dm.dispose(); e.dt = null } if (!key) return
+    const c = this.color(f.c || 'cyan'); e.dm = new MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .75, roughness: .4 }); e.dt = Array.from({ length: f.n }, () => { const m = new Mesh(this.kit.g('B1', () => this.kit.ball(1, '#fff').geometry.clone()), e.dm); m.scale.setScalar(.001); e.g.add(m); return m })
+  }
+  kill(e) { this.scene.remove(e.g); if (e.dm) e.dm.dispose(); if (e.K) e.K.dropMats(); else { e.m.material.dispose(); e.box && e.m.geometry.dispose() } this.map.delete(e.id) }
   /** Ostidagi taxta: elementlar egallagan joyga moslashadi. */
   floor() {
     if (!this.o.floor) return; const B = this.box(), m = this.o.floor === true ? 1 : this.o.floor, w = B.x1 - B.x0 + m * 2, d = B.z1 - B.z0 + m * 2, x = (B.x0 + B.x1) / 2, z = (B.z0 + B.z1) / 2
@@ -68,7 +75,8 @@ export class Blocks {
     this.lookT.copy(L); this.distT = D; if (this.first) { this.look.copy(L); this.dist = D; this.first = false }
     if (this.o.onFit) this.o.onFit(this.solve(true).h)
   }
-  resize() { const W = this.host.clientWidth, H = this.host.clientHeight; if (!W || !H) return; this.sw = W; this.sh = H; this.r.setPixelRatio(Math.min(this.maxDpr || 2, devicePixelRatio || 1)); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.aim(); this.wake(1) }
+  /** O‘lcham almashganda brauzer kanvasni tozalaydi — shu zahoti qayta chizamiz, aks holda sahna bir lahza yo‘qolib ko‘rinadi. */
+  resize() { const W = this.host.clientWidth, H = this.host.clientHeight, q = Math.min(this.maxDpr || 2, devicePixelRatio || 1); if (!W || !H) return; if (W !== this.sw || H !== this.sh || q !== this.dpr) { this.sw = W; this.sh = H; this.dpr = q; this.r.setPixelRatio(q); this.r.setSize(W, H, false) } this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.aim(); if (this.live) this.r.render(this.scene, this.cam); this.wake(1) }
   orbit(dx, dy) { this.azT = Math.max(-1.4, Math.min(1.4, this.azT - dx * .006)); this.elT = Math.max(.08, Math.min(1.4, this.elT + dy * .005)); this.aim(); this.wake(2) }
   home() { this.azT = this.o.az ?? -.45; this.elT = this.o.el ?? .62; this.aim(); this.wake(3) }
   wake(s = 1) { this.until = Math.max(this.until || 0, this.t + s); if (!this.raf && this.live) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick) } }
@@ -78,21 +86,22 @@ export class Blocks {
   /** Bosilgan joyning taxtadagi koordinatasi (y = 0). */
   ground(x, y) { this.ray.setFromCamera(new Vector2(x / this.sw * 2 - 1, 1 - y / this.sh * 2), this.cam); const { origin: o, direction: d } = this.ray.ray, k = -o.y / d.y; return k > 0 ? { x: o.x + d.x * k, z: o.z + d.z * k } : null }
   tick(now) {
-    const ms = now - this.last, dt = Math.min(.05, ms / 1000); this.last = now; this.t += dt; let busy = this.t < this.until || this.o.live
+    const ms = now - this.last, dt = Math.max(0, Math.min(.05, ms / 1000)); this.last = now; this.t += dt; let busy = this.t < this.until || this.o.live
     this.fa = (this.fa ?? 16) * .95 + Math.min(ms, 90) * .05; if ((this.fn = (this.fn || 0) + 1) > 60 && this.fa > 32 && (this.maxDpr || 2) > 1) { this.maxDpr = 1; this.resize() }
-    this.az = mix(this.az, this.azT, 3, dt); this.el = mix(this.el, this.elT, 3, dt); for (const a of ['x', 'y', 'z']) this.look[a] = mix(this.look[a], this.lookT[a], 2.2, dt); this.dist = mix(this.dist, this.distT, 2.2, dt); if (far(this.dist, this.distT) || far(this.az, this.azT) || far(this.look.x, this.lookT.x)) busy = true
+    const q3 = this.calm ? 90 : 3, q2 = this.calm ? 90 : 2.2; this.az = mix(this.az, this.azT, q3, dt); this.el = mix(this.el, this.elT, q3, dt); for (const a of ['x', 'y', 'z']) this.look[a] = mix(this.look[a], this.lookT[a], q2, dt); this.dist = mix(this.dist, this.distT, q2, dt); if (far(this.dist, this.distT) || far(this.az, this.azT) || far(this.look.x, this.lookT.x)) busy = true
     this.cam.position.copy(this.look).addScaledVector(this.dir(), this.dist); this.cam.lookAt(this.look); this.cam.updateMatrixWorld()
     for (const e of [...this.map.values()]) if (e.dirty || e.tk || e.hv !== e.ho) { if (this.step(e, dt)) busy = true }
+    for (const e of this.map.values()) if (e.dt) { const L = e.L || 0, n = e.dt.length, q = e.fl.r || .085; e.dt.forEach((d, i) => { const k = (this.t * (e.fl.s || .4) + i / n) % 1; d.position.y = (k - .5) * L; d.scale.setScalar(q * Math.max(.01, Math.min(1, 7 * k, 7 * (1 - k)))) }); busy = true }
     this.r.render(this.scene, this.cam); this.o.onPlace && this.o.onPlace(this)
     this.raf = busy && this.live ? requestAnimationFrame(this.tick) : 0
   }
   step(e, dt) {
-    const { C, T, it } = e, k = it.k || this.k; let m = false
-    for (const a of ['x', 'y', 'z', 'w', 'h', 'd', 'rx', 'ry', 'rz', 'o', 'gl', 'k', 'bx', 'by', 'bz']) if (T[a] != null) { if (C[a] == null) C[a] = T[a]; else if (Math.abs(C[a] - T[a]) > .0006) { C[a] = mix(C[a], T[a], a === 'k' ? 4.6 : k, dt); if (far(C[a], T[a])) m = true; else C[a] = T[a] } }
+    const { C, T, it } = e, k = this.calm ? 90 : it.k || this.k; let m = false
+    for (const a of ['x', 'y', 'z', 'w', 'h', 'd', 'rx', 'ry', 'rz', 'o', 'gl', 'k', 'bx', 'by', 'bz']) if (T[a] != null) { if (C[a] == null) C[a] = T[a]; else if (Math.abs(C[a] - T[a]) > .0006) { C[a] = mix(C[a], T[a], a === 'k' && !this.calm ? 4.6 : k, dt); if (far(C[a], T[a])) m = true; else C[a] = T[a] } }
     e.ho = mix(e.ho || 0, e.hv || 0, 9, dt); if (Math.abs(e.ho - (e.hv || 0)) < .01) e.ho = e.hv || 0; else m = true
     if (e.gone && C.k < .02) { this.kill(e); return true }
     const g = e.g, s = Math.max(.001, C.k), sh = it.s || 'box'
-    if (sh === 'link') { const a = V(C.x, C.y, C.z), b = V(C.bx, C.by, C.bz), L = a.distanceTo(b) || .001; g.position.copy(a).lerp(b, .5); g.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize()); e.m.scale.set(C.w * s, L * s, C.w * s) } else {
+    if (sh === 'link') { const a = V(C.x, C.y, C.z), b = V(C.bx, C.by, C.bz), L = a.distanceTo(b) || .001; e.L = L; g.position.copy(a).lerp(b, .5); g.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize()); e.m.scale.set(C.w * s, L * s, C.w * s) } else {
       const hh = sh === 'box' || sh === 'cyl' || sh === 'cone' ? C.h : sh === 'ball' ? C.w * 2 : 0
       g.position.set(C.x, C.y + hh / 2 * (sh === 'model' ? 0 : 1) + e.ho * .06, C.z); g.rotation.set(C.rx, C.ry, C.rz)
       if (e.box) { if (e.w !== C.w || e.h !== C.h || e.d !== C.d) { size(e.m.geometry, Math.max(.002, C.w), Math.max(.002, C.h), Math.max(.002, C.d), it.rd ?? Math.min(.09, C.w * .22, C.h * .3, C.d * .22)); e.w = C.w; e.h = C.h; e.d = C.d } g.scale.setScalar(s) } else if (sh === 'model') g.scale.setScalar(C.w * s); else if (sh === 'ball' || sh === 'ring') g.scale.setScalar(C.w * s); else { e.m.scale.set(C.w / 2, C.h, C.d / 2); g.scale.setScalar(s) }

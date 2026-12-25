@@ -102,7 +102,7 @@
 .crd-f b { font-size: 15.5px; line-height: 1.3; color: var(--head); } .crd-f small { font-size: 13px; color: var(--muted); line-height: 1.35; } .crd-k { transform: rotateY(180deg); padding: 14px 15px; gap: 6px; font-size: 14px; line-height: 1.5; overflow: auto; } .crd-k b { color: var(--head); font-size: 15px; }
 .crd-c:hover .crd-in { transform: translateY(-4px) rotateX(3deg); } .crd-c.on:hover .crd-in { transform: rotateY(180deg) translateY(-4px); } .crd-c:focus-visible .crd-f, .crd-c:focus-visible .crd-k { outline: 3px solid var(--blue); outline-offset: 2px; }
 @container sim (max-width: 760px) { .crd-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @container sim (max-width: 460px) { .crd-g { grid-template-columns: minmax(0, 1fr); } .va { padding-inline: 10px; } }
-.sim-kv td { overflow-wrap: anywhere; }
+.sim-kv td { overflow-wrap: anywhere; } .sim-kv td code { white-space: normal; } @container sim (max-width: 460px) { .sim-kv th { white-space: normal; min-width: 84px; } }
 @media (prefers-reduced-motion: reduce) { .va-p, .va-b, .crd-in { transition: none; } }
 .va.st{padding-bottom:64px}
 .chm { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0; } .chm code { font-size: 15px; padding: 6px 12px; }

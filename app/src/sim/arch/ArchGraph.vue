@@ -2,13 +2,14 @@
 // Arxitektura grafigi: komponentlar, ular orasidagi oqim va har birining yuklamasi (jonli kadr bo‘yicha)
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import Icon from '../../components/Icon.vue'
+import Blocks3D from '../three/Blocks3D.vue'
 const props = defineProps({ d: Object, f: Object, off: { type: Array, default: () => [] }, click: Boolean })
 const emit = defineEmits(['node'])
 const ICON = { client: 'user', cdn: 'globe', lb: 'router', service: 'server', cache: 'zap', db: 'database', external: 'bot', storage: 'bucket', queue: 'queue', worker: 'cog' }
 const NARROW = { client: 1, cdn: 1, lb: 1 }
-const el = ref(null), W = ref(760)
+const el = ref(null), host = ref(null), W = ref(760)
 let ro
-onMounted(() => { const s = () => { if (el.value) W.value = el.value.clientWidth || W.value }; s(); if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(s); ro.observe(el.value) } })
+onMounted(() => { const s = () => { if (host.value) W.value = host.value.clientWidth || W.value }; s(); if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(s); ro.observe(host.value) } })
 onBeforeUnmount(() => ro && ro.disconnect())
 const NW = 80, NH = 82, WH = 96
 const list = computed(() => [{ name: 'client', type: 'client', label: 'Mijozlar' }, ...Object.values(props.d.C)])
@@ -80,8 +81,27 @@ const view = computed(() => list.value.map(n => {
   if (!dead && badOf(n.name) > .02) o.cls = 'over'
   return o
 }))
+// ---------- 3D: qismlar — supachadagi modellar, ustun — bandlik, nuqtalar — so‘rovlar oqimi
+const MODEL = { client: 'user', cdn: 'globe', lb: 'router', service: 'server', cache: 'zap', db: 'database', external: 'bot', storage: 'bucket', queue: 'queue', worker: 'cog' }, TINT = { client: 'blue', cdn: 'cyan', lb: 'violet', service: 'teal', cache: 'violet', db: 'blue', external: 'gray', storage: 'cyan', queue: 'violet', worker: 'teal' }
+const slim = computed(() => W.value < 560)
+const place = computed(() => {
+  const by = t => list.value.filter(n => n.type === t), sl = slim.value, two = c => (sl && c.length > 2 ? [c.slice(0, 2), ...two(c.slice(2))] : c.length ? [c] : []) // telefonda ma’lumot qatlami ikkitadan joylashadi
+  const rows = [by('client'), by('cdn'), by('lb'), ...by('service').map(s => [s]), ...two([...by('cache'), ...by('db'), ...by('external'), ...by('storage'), ...by('queue')]), by('worker')].filter(c => c.length), P = {}, N = rows.length
+  rows.forEach((c, i) => c.forEach((n, k) => { let a = (i - (N - 1) / 2) * (sl ? 2.2 : 2.5), b = (k - (c.length - 1) / 2) * (sl ? 2.9 : 2.05); if (n.type === 'cdn') b -= sl ? 1.8 : 1.5; if (n.type === 'worker' && by('queue')[0]) { const q = P[by('queue')[0].name]; b = sl ? q[0] : q[1] } P[n.name] = sl ? [b, a] : [a, b] }))
+  return { P, N }
+})
+const items = computed(() => { const o = [], { P } = place.value
+  for (const n of view.value) { const [x, z] = P[n.name], bad = n.cls === 'over' || n.cls === 'dead', c = bad ? 'coral' : n.cls === 'hot' ? 'amber' : TINT[n.type], B = n.boxes || ['a'], q = Math.min(4, B.length), m = MODEL[n.type]
+    o.push({ id: 'p' + n.name, p: [x, 0, z], z: [n.narrow ? 1.2 : 1.75, .12, 1.15], c, o: bad ? .75 : .4, pick: props.click, fade: true, g: bad ? .2 : 0 })
+    for (let i = 0; i < q; i++) { const st = B[i], big = i === 0 && n.type === 'db'; o.push({ id: `m${n.name}${i}`, s: 'model', m, p: [x + (q === 1 ? 0 : (i - (q - 1) / 2) * (n.narrow ? .4 : .42)), .12, z - (big ? .06 : 0)], z: q === 1 ? .52 : big ? .46 : .34, c: st === 'x' ? 'coral' : st === 'p' || st === 's' ? 'gray' : n.cls === 'hot' ? 'amber' : bad ? 'coral' : TINT[n.type], pick: props.click }) }
+    o.push({ id: 'n' + n.name, p: [x, 0, z + .62], z: .01, o: 0, sh: false, l: n.label + (B.length > 4 ? ` ×${B.length}` : ''), ls: (slim.value ? n.right || (n.type === 'queue' ? n.foot : n.sub) : [n.right, n.narrow ? n.sub : n.type === 'external' ? n.sub : n.foot].filter(Boolean).join(' · ')) || null, lc: (bad ? 'bad' : n.cls === 'hot' ? 'on' : '') + (slim.value ? ' row' : ''), la: 0 })
+    if (n.bar !== null && !n.narrow) { const u = Math.min(1.25, n.bar); o.push({ id: 'g' + n.name, p: [x + .98, .02, z - .35], z: [.17, 1.25, .17], c: 'gray', o: .18, sh: false }, { id: 'b' + n.name, p: [x + .98, .02, z - .35], z: [.15, Math.max(.03, u), .15], c: n.good ? 'green' : bad ? 'coral' : n.cls === 'hot' ? 'amber' : 'green', g: .2, k: 6 }) } }
+  for (const e of edges.value) { const [a, b] = props.d.links[e.k], A = P[a], Q = P[b]; if (!A || !Q) continue; const dx = Q[0] - A[0], dz = Q[1] - A[1], L = Math.hypot(dx, dz) || 1, t = Math.min(.9, L * .32); o.push({ id: 'l' + e.k, s: 'link', p: [A[0] + dx / L * t, .1, A[1] + dz / L * t], b: [Q[0] - dx / L * t, .1, Q[1] - dz / L * t], z: e.v ? .012 + e.w * .009 : .012, c: e.bad ? 'coral' : e.v ? 'blue' : 'gray', g: e.v ? .3 : 0, o: e.v ? 1 : .5, fade: true, sh: false, ...(e.v ? { fl: { n: Math.min(4, 1 + Math.round(Math.log10(1 + e.v))), s: Math.min(1.1, .85 / e.s), c: e.bad ? 'coral' : 'cyan' } } : {}) }) }
+  return o })
+const pick = id => { if (!props.click) return; const n = view.value.find(q => id === 'p' + q.name || id.startsWith('m' + q.name)); if (n && n.type !== 'client') emit('node', n) }
 </script>
 <template>
+  <div ref="host"><Blocks3D :key="slim" :items="items" :h="slim ? Math.min(640, 300 + place.N * 54) : 400" :az="slim ? -.1 : -.3" :el="slim ? .8 : .6" :floor=".55" :pad="{ x: slim ? 26 : 34, t: 14, b: 40 }" label="Tizim sxemasi: qismlar, bandlik va so‘rovlar oqimi" @pick="pick"><template #flat>
   <div ref="el" class="ar-g" :style="{ height: L.H + 'px' }">
     <svg class="ar-e" :viewBox="`0 0 ${W} ${L.H}`" :width="W" :height="L.H" aria-hidden="true">
       <g v-for="e in edges" :key="e.k" :class="{ bad: e.bad, idle: !e.v }"><path :d="e.d" class="ar-e0" /><path v-if="e.v" :d="e.d" class="ar-e1" :style="{ strokeWidth: e.w, animationDuration: e.s + 's' }" /></g>
@@ -97,4 +117,5 @@ const view = computed(() => list.value.map(n => {
       </template>
     </component>
   </div>
+  </template></Blocks3D></div>
 </template>
