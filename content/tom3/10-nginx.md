@@ -13,10 +13,6 @@ lead: Foydalanuvchi `https://taskflow.uz` ni ochadi. Brauzerga Vue ilovasining f
 
 ## Reverse proxy nima uchun
 
-::: fig So‘rov yo‘li: brauzer → nginx (TLS, statik, proxy) → API
-<!--dg:reverse_proxy-->
-:::
-
 ::: sim nginx-proxy | Odatdagi yo‘l, o‘lik nusxa va `trust proxy` xatosi.
 :::
 
@@ -63,8 +59,7 @@ server {
 ```
 :::
 
-::: fig location tanlash tartibi
-<!--dg:nginx_location-->
+::: sim nginx-location | To‘rtta manzil: har birida nginx qaysi qoidani tanlashini qadamma-qadam kuzating.
 :::
 
 ::: api location [= | ^~ | ~ | ~*] naqsh { … } ¦ nginx

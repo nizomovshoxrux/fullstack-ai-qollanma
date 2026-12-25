@@ -69,8 +69,7 @@ NestJS 12’dan boshlab core paketlar ES modul sifatida chiqadi. Yangi loyihada 
 
 ## Modullar
 
-::: fig Modullar grafi: provider faqat eksport qilinsa boshqa modulga ko‘rinadi
-<!--dg:nest_modules-->
+::: sim nest-modul | `exports` bor, unutilgan va global modul — uch holat.
 :::
 
 ::: api @Module({ imports, controllers, providers, exports }) ¦ @nestjs/common
@@ -177,10 +176,6 @@ Dinamik header (masalan, `ETag`, `Location`) uchun interceptor yoki `@Res({ pass
 ## Provider’lar va dependency injection
 
 **Provider** — Nest DI konteyneri yaratadigan va uzatadigan har qanday qiymat: servis, repository, factory natijasi, konfiguratsiya obyekti. Eng ko‘p uchraydigani — `@Injectable()` klass.
-
-::: fig Nest ishga tushganda bog‘liqliklar grafini quradi va har provider’ni bir marta yaratadi
-<!--dg:nest_di-->
-:::
 
 ::: sim nest-di | Konteyner obyektlarni qaysi tartibda yaratadi? Eksport unutilsa va ikki servis bir-birini so‘rasa-chi?
 :::

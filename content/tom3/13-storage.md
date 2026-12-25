@@ -44,10 +44,6 @@ Amaliy qoida: **bazada — metadata** (kim, qaysi vazifa, nom, hajm, turi, kalit
 
 **Izchillik.** AWS S3 2020-yil dekabridan beri **kuchli read-after-write** izchillikni beradi: yozilgan obyekt darhol o‘qiladi va ro‘yxatda ko‘rinadi. 2024-yilda **shartli yozish** qo‘shildi: `If-None-Match: *` — “faqat mavjud bo‘lmasa yoz”, `If-Match: <ETag>` — “faqat o‘zgarmagan bo‘lsa yoz” (optimistic locking, 5-bob). S3-mos omborlarda bu imkoniyatlar har xil darajada — har birining hujjatini tekshiring.
 
-::: fig Presigned URL bilan yuklash: baytlar API orqali o‘tmaydi
-<!--dg:storage_upload_flow-->
-:::
-
 ::: sim fayl-yuklash | Yuklash oqimi va hajm haqida aldash.
 :::
 
@@ -201,8 +197,7 @@ await up.done()
 
 Presigned URL — oddiy S3 so‘rovi URL’i, uning query parametrlarida **imzo** bor: `X-Amz-Algorithm`, `X-Amz-Credential`, `X-Amz-Date`, `X-Amz-Expires`, `X-Amz-SignedHeaders`, `X-Amz-Signature`. Imzo **SigV4** algoritmi bilan maxfiy kalitdan hosil qilinadi: ombor URL’dagi hamma narsani (metod, yo‘l, parametrlar, imzolangan sarlavhalar) qayta hisoblab, imzoni tekshiradi. URL’dagi biror belgi o‘zgarsa yoki muddat o‘tsa — `403`.
 
-::: fig SigV4: kanonik so‘rov → imzolanadigan satr → kalit hosilasi → imzo
-<!--dg:sigv4_steps-->
+::: sim sigv4 | Imzo to‘rt qadamda quriladi. Keyin URL’da bitta harfni o‘zgartirib ko‘ring.
 :::
 
 ::: api getSignedUrl(client, command, { expiresIn }) ¦ @aws-sdk/s3-request-presigner

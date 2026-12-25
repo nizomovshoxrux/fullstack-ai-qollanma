@@ -13,8 +13,7 @@ lead: Autentifikatsiya va avtorizatsiya tayyor — lekin API boshqa yo‘llar bi
 
 ## Xarita: OWASP API Security Top 10 (2023)
 
-::: fig O‘nta xavf va ularni yopadigan boblar
-<!--dg:owasp_map-->
+::: sim owasp-api | Avval hujumga qarab nomini toping, keyin kartochkani aylantiring.
 :::
 
 | Band | Xavf | Bir jumlada |
@@ -60,10 +59,6 @@ Har resursning chegarasi bo‘lishi kerak — CPU, xotira, tarmoq, baza ulanishl
 | Baza so‘rovlari | `statement_timeout`, pool hajmi | Baza sozlamasi (3-tom) |
 
 ### Rate limit
-
-::: fig Uch algoritm: bir xil limit, har xil portlash xulqi
-<!--dg:rate_algos-->
-:::
 
 ::: sim rate-limit | “Oyna chegarasi” tugmasini bosing: fixed window nega 2 baravar o‘tkazadi.
 :::
@@ -131,8 +126,7 @@ if (!out.success || out.hostname !== 'app.taskflow.uz' || out.action !== 'signup
 
 Server foydalanuvchi bergan URL’ga so‘rov yuboradigan har funksiya xavfli: webhook URL, “rasmni havoladan yuklash”, havola ko‘rinishi (link preview), URL’dan import, PDF generator (HTML ichidagi rasmlar). Hujumchi URL o‘rniga ichki manzil beradi: `http://localhost:6379` (Redis), `http://10.0.0.12/admin`, bulut metadata servisi `http://169.254.169.254/` (kalitlar).
 
-::: fig SSRF himoyasi: URL → host → DNS → aynan tekshirilgan IP’ga ulanish
-<!--dg:ssrf_guard-->
+::: sim ssrf | Himoyasiz, himoya bilan va DNS rebinding — uch ssenariy.
 :::
 
 Nozik joylar:

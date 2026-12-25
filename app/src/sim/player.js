@@ -92,6 +92,8 @@ export function fmt(s) {
   const code = [] // qalin yozuv ichida kod bo‘lishi mumkin: avval kod ajratib olinadi
   return esc(s).replace(/`([^`]+)`/g, (_, x) => { code.push(x); return `\u0001${code.length - 1}\u0001` }).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\u0001(\d+)\u0001/g, (_, k) => `<code>${code[k]}</code>`)
 }
+/** Belgilarsiz oddiy matn: title atributi va qisqa yorliqlar uchun. */
+export const plain = s => String(s ?? '').replace(/`|\*\*/g, '')
 export const COLORS = {
   blue: 'var(--blue)', teal: 'var(--teal)', amber: 'var(--amber)', coral: 'var(--coral)',
   violet: 'var(--v4)', green: 'var(--v2)', cyan: 'var(--v5)', gray: 'var(--muted)',

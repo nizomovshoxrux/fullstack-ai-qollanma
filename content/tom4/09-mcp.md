@@ -15,10 +15,6 @@ lead: 5-bobda asboblar TaskFlow’ning o‘z agenti ichida yozildi. Lekin foydal
 
 **Vazifasi.** AI ilovani (host) tashqi asbob va ma’lumotlarga ulashning **bir xil usuli** — USB-C kabi: har ilova va har servis uchun alohida kabel emas, bitta standart rozetka.
 
-::: fig MCP: bitta TaskFlow server — Claude Code, Claude ilovalari va o‘z agentingiz
-<!--dg:mcp_arch-->
-:::
-
 | Tushuncha | Ma’nosi |
 |---|---|
 | **Host** | AI ilova: Claude Code, Claude ilovalari, sizning agentingiz |

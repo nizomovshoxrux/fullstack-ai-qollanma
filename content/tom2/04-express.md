@@ -180,10 +180,6 @@ res.redirect(303, `/projects/${project.id}`)     // forma POST’idan keyin GET�
 
 Middleware — `(req, res, next)` imzoli funksiya. U so‘rovni o‘qiydi yoki boyitadi (`req.user`, `req.id`), javob beradi yoki `next()` bilan keyingisiga uzatadi. Ilova — middleware’lar ro‘yxati, **ro‘yxatga olingan tartibda** bajariladi.
 
-::: fig Middleware zanjiri: har biri keyingisiga uzatadi yoki javob beradi; xato maxsus yo‘ldan ketadi
-<!--dg:express_mw-->
-:::
-
 ::: sim express-zanjir | So‘rovni zanjir bo‘ylab kuzating. `next()` unutilsa, auth rad etsa, baza yiqilsa va tartib buzilsa nima bo‘ladi?
 :::
 

@@ -13,8 +13,7 @@ lead: Test — o‘zgartirishga ishonch beradigan xavfsizlik to‘ri. Backend’
 
 ## Qaysi test nimani tekshiradi
 
-::: fig Test portfeli: pastda ko‘p tez testlar, tepada kam sekinlari
-<!--dg:test_shape-->
+::: sim test-toplam | Unit, integratsiya va e2e nisbatini suring: qaysi xato qayerda ushlanadi, to‘plam necha daqiqa ishlaydi.
 :::
 
 | Tur | Nima | Tezlik | TaskFlow’da misol |
@@ -187,8 +186,7 @@ it('hamkor 503 — keshdagi kursni qaytaradi', async () => {
 
 9-bobdagi BOLA/BFLA xatolarini qo‘lda yozilgan bir-ikkita test ushlamaydi — kimdir yangi endpoint qo‘shadi va testni unutadi. Yechim: **matritsa ma’lumot sifatida**, testlar undan yaratiladi.
 
-::: fig Har endpoint × har aktor uchun kutilgan status — jadvaldan avtomatik testlar
-<!--dg:authz_matrix-->
+::: sim ruxsat-matritsa | Har ustun va qatorni aylanib chiqing, oxirida unutilgan endpoint nima qilishini ko‘ring.
 :::
 
 ```ts

@@ -98,8 +98,7 @@ Login muvaffaqiyatli bo‘lgach, server keyingi so‘rovlarda foydalanuvchini qa
 
 ## JWT
 
-::: fig JWT tuzilishi: uch qism, nuqta bilan ajratilgan
-<!--dg:jwt_anatomy-->
+::: sim jwt | Har qismni bosing: header, payload, imzo va ichidagi claim’lar.
 :::
 
 | Claim | Ma’nosi | Majburiymi |
@@ -164,10 +163,6 @@ const payload = await this.jwt.verifyAsync<AccessPayload>(token)     // xato →
 :::
 
 ## Access va refresh token’lar
-
-::: fig Refresh token rotatsiyasi: o‘g‘irlangan eski token ishlatilsa, butun sessiya oilasi yopiladi
-<!--dg:auth_refresh-->
-:::
 
 ::: sim jwt-refresh | “O‘g‘irlangan refresh” ssenariysida kim chiqarib yuborilishini kuzating.
 :::

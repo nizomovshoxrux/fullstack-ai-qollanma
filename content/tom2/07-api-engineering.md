@@ -15,8 +15,7 @@ lead: Ishlaydigan endpoint hali yaxshi API emas. Mijozlar unga yillab tayanadi, 
 
 API kontrakti — mijoz va server o‘rtasidagi kelishuv: qaysi yo‘llar, qanday kiritma, qanday javob, qanday xatolar. Eng katta xavf — kontraktning bir necha joyda (validatsiya kodi, TS tiplari, hujjat, frontend) **alohida** yashashi: ular vaqt o‘tib bir-biridan uzoqlashadi.
 
-::: fig Bitta Zod sxema: validatsiya, tiplar, OpenAPI va mijozlar — hammasi shundan
-<!--dg:api_contract-->
+::: sim api-kontrakt | Bitta manba va to‘rt nusxa: uch oydan keyin nima farq qiladi.
 :::
 
 | Yondashuv | Qanday | Qachon |
@@ -222,8 +221,7 @@ export class TasksController {
 **Qachon qaysi tur:** URI — eng oddiy, kesh va log’larda ko‘rinadi (ko‘pchilik shuni tanlaydi); header — URL toza, lekin brauzerda sinash qiyinroq. **Tipik xato:** butun API’ni har kichik o‘zgarishda `v2`, `v3` qilish — mijozlar ko‘chib ulgurmaydi, server bir nechta nusxani saqlaydi.
 :::
 
-::: fig Eski versiya qanday “o‘ladi”: Deprecation, Sunset va 410
-<!--dg:api_lifecycle-->
+::: sim versiya-hayoti | v2 chiqishidan `410 Gone` gacha bekatma-bekat yuring.
 :::
 
 Eskirish jarayoni: 1) yangi versiya chiqadi; 2) eski versiya javoblariga `Deprecation` (RFC 9745) va `Link: <…>; rel="successor-version"` qo‘shiladi, hujjatda `deprecated: true`; 3) muddat (`Sunset`, RFC 8594) e’lon qilinadi, loglardan kim hali eski versiyani chaqirayotgani kuzatiladi; 4) muddatdan keyin — `410 Gone` va hujjat havolasi.

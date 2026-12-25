@@ -15,10 +15,6 @@ lead: Sekin API’ning sababi ko‘pincha kodda emas — bitta so‘rovda: 50 00
 
 **Vazifasi.** Jadval (**heap**) — qatorlar tartibsiz yozilgan sahifalar (har biri 8 KB). Indeks bo‘lmasa, `WHERE assignee_id = 42` uchun baza **hamma** sahifani o‘qiydi (*Seq Scan*). Indeks — alohida tuzilma: kalit qiymatlari **tartiblangan** holda va har biri yonida qatorning manzili (`ctid`). Kitob oxiridagi atamalar ko‘rsatkichi kabi: “indeks — 214-bet”.
 
-::: fig B-tree indeks: ildizdan bargga, bargdan jadval sahifasiga
-<!--dg:btree_lookup-->
-:::
-
 ::: sim indeks | Jadvalni 100 mln qatorgacha kattalashtiring va PostgreSQL tanlovini kuzating.
 :::
 
@@ -93,8 +89,7 @@ CREATE INDEX CONCURRENTLY tasks_created_idx ON tasks (created_at);         -- pr
 
 `(project_id, status, due_date)` indeksi — avval `project_id`, uning ichida `status`, uning ichida `due_date` bo‘yicha tartiblangan ro‘yxat. Telefon kitobi kabi: familiya → ism. Shundan qoidalar:
 
-::: fig Tarkibiy indeks (project_id, status, due_date): qaysi so‘rovga yordam beradi
-<!--dg:composite_index-->
+::: sim tarkibiy-indeks | To‘rt so‘rov: kerakli qatorlar yonma-yonmi yoki sochilganmi?
 :::
 
 1. **Chapdan boshlab** ishlatiladi: `WHERE project_id = 7` ✓, `WHERE project_id = 7 AND status = 'todo'` ✓, `WHERE status = 'todo'` — odatda ✗ (PG 18+ da birinchi ustunning qiymatlari kam bo‘lsa, **skip scan** bilan qisman ✓).

@@ -18,8 +18,7 @@ lead: “Agent” so‘zi bugun hamma narsaga yopishtiriladi. Muhandislik ma’n
 - **Workflow** — qadamlar ketma-ketligini **kod** belgilaydi; model har qadamni bajaradi (3-bobdagi zanjir, routing, parallel ishlar).
 - **Agent** — model **o‘zi** qaysi asbobni, qanday tartibda va necha marta chaqirishni hal qiladi; kod faqat sikl, asboblar va chegaralarni beradi.
 
-::: fig Workflow naqshlari va agent sikli: erkinlik oshgan sari nazorat kamayadi
-<!--dg:agent_patterns-->
+::: sim agent-naqsh | Olti naqshni birma-bir o‘ynating: model necha marta chaqirildi va keyingi qadamni kim tanladi?
 :::
 
 Anthropic’ning “Building effective agents” tavsiyasi: **eng sodda yechimdan boshlang** — bitta so‘rov + yaxshi kontekst (RAG, asboblar). Murakkablikni faqat eval ko‘rsatgan joyda qo‘shing. Agentlar ochiq, oldindan bashorat qilib bo‘lmaydigan vazifalar uchun (kod yozish, tadqiqot, ko‘p tizimli tekshiruv); qadamlari ma’lum vazifa uchun workflow arzonroq, tezroq va testlash osonroq.

@@ -24,8 +24,7 @@ lead: TaskFlow endi bir nechta modul, o‘nlab endpoint va tashqi integratsiyala
 
 **TaskFlow qarori — modulli monolit.** Mikroservislar tashkiliy muammoni (ko‘p jamoa mustaqil deploy qilishi kerak) hal qiladi; texnik muammolarni esa ko‘pincha qo‘shadi. Ajratish sabablari aniq bo‘lsa (boshqa masshtablash profili, boshqa til, alohida jamoa, qat’iy izolyatsiya) — tayyor modul chegarasi bo‘ylab ajratiladi.
 
-::: fig Modulli monolit: modullar faqat public API yoki hodisalar orqali gaplashadi
-<!--dg:modular_monolith-->
+::: sim modul-monolit | Vazifa biriktirilganda xabar qaysi yo‘ldan boradi va chegara buzilsa nima bo‘ladi.
 :::
 
 ### Modul chegaralari
@@ -45,8 +44,7 @@ src/modules/
 
 ## Qatlamlar: biznes qoidalar framework’dan alohida
 
-::: fig Hexagonal arxitektura: domen markazda, adapterlar tashqarida, bog‘liqliklar ichkariga
-<!--dg:hex_layers-->
+::: sim arxitektura-uslub | Bir xil TaskFlow uch uslubda. Har birida “baza almashdi” qadamini solishtiring.
 :::
 
 | Qatlam | Nima | TaskFlow’da | Nimaga bog‘liq |
@@ -128,8 +126,7 @@ export class TaskNotifications {
 
 ### Transactional outbox
 
-::: fig Outbox: o‘zgarish va hodisa bitta tranzaksiyada, yuborish — alohida
-<!--dg:outbox-->
+::: sim outbox | Jarayon ikki yozuv orasida yiqilsa: oddiy usul va outbox bilan.
 :::
 
 **Muammo:** “bazaga yozish” va “navbatga hodisa yuborish” — ikki xil tizim; ularni bitta tranzaksiyada bajarib bo‘lmaydi. Jarayon orada yiqilsa, yoki o‘zgarish bor-u hodisa yo‘q, yoki teskarisi. **Yechim:** hodisa o‘zgarish bilan **bitta tranzaksiyada** `outbox` jadvaliga yoziladi; fon jarayoni (relay) yuborilmaganlarini navbatga uzatadi va belgilaydi. Natija — **kamida bir marta** yetkazish; iste’molchi takrorni `event.id` bo‘yicha o‘tkazib yuboradi (idempotentlik). Navbatlar (BullMQ) bilan to‘liq amalga oshirish — 3-tomda.
@@ -147,8 +144,7 @@ Tashqi bog‘liqlik (to‘lov tizimi, SMS provayder, Telegram API, boshqa servis
 | **Fallback / degradatsiya** | Zaxira javob | Kurs — keshdagi oxirgi qiymat; tavsiyalar — bo‘sh ro‘yxat |
 | **Idempotentlik** | Takror so‘rov — bir xil natija | `Idempotency-Key` (3-bob), hodisa ID bo‘yicha dedup |
 
-::: fig Circuit breaker uch holati
-<!--dg:circuit_breaker-->
+::: sim saqlagich | Hamkor yiqildi: saqlagichsiz va saqlagich bilan API’ga nima bo‘ladi.
 :::
 
 ::: sim retry | Strategiyani almashtiring: xizmat tiklangach nima bo‘ladi.

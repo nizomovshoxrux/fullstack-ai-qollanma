@@ -172,14 +172,10 @@ const body = Buffer.concat(chunks).toString('utf8')
 
 Stream — ma’lumotni bo‘laklab (chunk) qayta ishlash. Node’da HTTP so‘rov tanasi, javob, fayllar, siqish, kriptografiya — hammasi stream. To‘rt turi bor: **Readable** (o‘qiladi), **Writable** (yoziladi), **Duplex** (ikkalasi, masalan TCP soket) va **Transform** (o‘zgartirib o‘tkazadi, masalan gzip).
 
-::: fig Stream pipeline: ma’lumot o‘ngga, backpressure signali chapga
-<!--dg:stream_pipe-->
+::: sim stream | 2 GB fayl, 512 MB xotira, sekin mijoz. Uch usulni birma-bir ishga tushiring.
 :::
 
 **Backpressure.** Yozuvchi (masalan, sekin mijoz) o‘quvchidan sekin bo‘lsa, ma’lumot xotirada to‘planib qoladi. `writable.write()` `false` qaytarsa — “bufer to‘ldi, kutib tur” degani; o‘quvchi `'drain'` hodisasigacha to‘xtashi kerak. `pipeline()` buni avtomatik qiladi — shuning uchun stream’larni qo‘lda ulamang.
-
-::: sim stream | 2 GB fayl, 512 MB xotira, sekin mijoz. Uch usulni birma-bir ishga tushiring.
-:::
 
 ::: api pipeline(source, ...transforms, destination) ¦ node:stream/promises
 Stream’larni ulaydi, backpressure’ni boshqaradi va **istalgan bosqichda xato bo‘lsa hammasini yopadi**. Hammasi tugaganda resolve bo‘ladi.
@@ -297,8 +293,7 @@ const { port } = server.address()          // testlarda tasodifiy port
 
 Express ham, NestJS ham oxir-oqibat `http.createServer` ni chaqiradi. Uni bir marta qo‘lda yozish frameworklar nima qilishini tushunishga yordam beradi.
 
-::: fig HTTP so‘rovining hayot sikli: ulanishdan javobgacha
-<!--dg:http_lifecycle-->
+::: sim http-yoli | Muvaffaqiyatli yo‘l, keyin 401, 400, 500, 502 va 504 — har biri qayerda tug‘iladi.
 :::
 
 ::: api http.createServer((req, res) => {}) ¦ node:http

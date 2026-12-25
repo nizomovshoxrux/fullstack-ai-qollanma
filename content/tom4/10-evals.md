@@ -15,8 +15,7 @@ lead: “Promptni biroz o‘zgartirdim — yaxshiroq ko‘rinyapti” — AI loy
 
 **Vazifasi.** AI funksiyaning sifatini **raqam** bilan o‘lchash va har o‘zgarishda (prompt, model, RAG sozlamasi, SDK versiyasi) shu raqam tushmaganini isbotlash.
 
-::: fig Eval sikli: to‘plam → tizim → javoblar → baholovchilar → metrikalar → CI darvozasi; production’dan yangi holatlar
-<!--dg:eval_loop-->
+::: sim eval-sikl | Yaxshilangan prompt, yomonlashgan prompt va production’dan kelgan yangi xato.
 :::
 
 Oddiy unit test bilan farqi:

@@ -36,8 +36,7 @@ Sxema loyihalashning birinchi qadami — **obyektlar** (entity) va ular orasidag
 | Birga-bir (1:1) | Foydalanuvchi va uning sozlamalari | Ikkinchi jadvalda `user_id` ham PK, ham FK; ko‘pincha bitta jadval yetadi |
 | Bog‘lanishning o‘z ma’lumoti | A’zolik: foydalanuvchi + tashkilot + **rol** | Oraliq jadval ustunlari: `memberships.role` |
 
-::: fig TaskFlow sxemasi: jadvallar, kalitlar va bog‘lanishlar
-<!--dg:taskflow_er-->
+::: sim taskflow-sxema | Sxemani bo‘lak-bo‘lak quring, keyin begona loyihaga ko‘chirishni sinang.
 :::
 
 ```sql

@@ -15,10 +15,6 @@ lead: Model bilan to‘g‘ri ishlash uchun uning ichki matematikasini bilish sh
 
 **Vazifasi.** Katta til modeli (LLM) — berilgan matnning **davomini** yozadigan neyron tarmoq. U ulkan matn to‘plamida “keyingi bo‘lak nima bo‘ladi?” degan savolga javob berishga o‘qitilgan, keyin ko‘rsatmalarga amal qilish, xavfsiz va foydali javob berishga moslashtirilgan (instruction tuning, inson va AI fikr-mulohazasi bilan o‘qitish). Natijada u savolga javob beradi, kod yozadi, matnni qisqartiradi, tasniflaydi va asboblarni chaqiradi — lekin hammasining ostida bitta mexanizm: **keyingi tokenni tanlash**.
 
-::: fig Model har qadamda keyingi token ehtimollarini hisoblaydi, bittasini tanlaydi va kontekstga qo‘shadi
-<!--dg:llm_loop-->
-:::
-
 ::: sim keyingi-token | Tasodifiylikni o‘zgartiring va 100 marta tanlang.
 :::
 
@@ -66,8 +62,7 @@ if (input_tokens > 50_000) throw new BadRequestException('Murojaat juda uzun')
 
 **Vazifasi.** Kontekst oynasi — bitta so‘rovda model **ko‘ra oladigan** jami tokenlar: kirishdagi hamma narsa va yoziladigan javob. Joriy Claude modellarida — **1M token**, bitta javob (sinxron API’da) — **128K** tokengacha.
 
-::: fig Kontekst nimalardan to‘ladi va qaysi qismi kirish, qaysi chiqish
-<!--dg:context_budget-->
+::: sim api-kontekst | Suhbat uzaygan sari idish qanday to‘lishini kuzating. Ikkinchi savolda nima qaytadan ketdi?
 :::
 
 **Qanday ishlaydi.** API holatsiz: suhbatning 20-xabarini yuborganingizda 1–19-xabarlar ham qayta yuboriladi va **qayta to‘lanadi**. Suhbat uzaygan sari har so‘rov qimmatlashadi va sekinlashadi. Yechimlar: prompt kesh (statik qism arzon o‘qiladi, 12-bob), eski qismlarni qisqartirish yoki xulosa bilan almashtirish (8-bob), keraksiz asbob natijalarini kesish.

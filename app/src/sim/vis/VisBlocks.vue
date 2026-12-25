@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import Blocks3D from '../three/Blocks3D.vue'
 import { reduced } from '../player.js'
 const props = defineProps({ scene: Object, v: Object, idx: Number, done: Boolean }), emit = defineEmits(['go']), S = props.scene, C = S.cam || {}, sub = ref(0)
-const items = computed(() => S.draw(props.done || (props.idx < 0 && S.start !== 0) ? props.v.steps.length - 1 : props.idx, props.v.id, props.idx < 0 ? 0 : sub.value)), focus = computed(() => (S.focus && props.idx >= 0 ? (i => () => S.focus(i, props.v.id))(props.idx) : undefined))
+const items = computed(() => S.draw(props.done ? props.v.steps.length - 1 : props.idx < 0 ? S.start ?? props.v.steps.length - 1 : props.idx, props.v.id, props.idx < 0 ? 0 : sub.value)), focus = computed(() => (S.focus && props.idx >= 0 ? (i => () => S.focus(i, props.v.id))(props.idx) : undefined))
 // qadam ichida `sub` marta kichik harakat bo‘lsa (masalan, shar yo‘l bosadi)
 async function enter(i, ctx) { const n = props.v.steps[i].sub || 0; sub.value = 0; if (!(await ctx.sleep(reduced() ? 40 : 1000))) return; for (let k = 1; k <= n; k++) { sub.value = k; if (!(await ctx.sleep(props.v.steps[i].ms || 1100))) return } }
 function jump(i) { sub.value = i < 0 ? 0 : props.v.steps[i].sub || 0 }

@@ -13,8 +13,7 @@ lead: Backend ekotizimi ham tez o‘zgaradi: so‘nggi 15 oyda Node.js reliz jad
 
 ## 15 oylik xronologiya
 
-::: fig 2025-sentyabr — 2026-oktabr: backend uchun muhim voqealar
-<!--dg:be_news_timeline-->
+::: sim yangilik-backend | O‘n besh bekat: har birida nima o‘zgargani va nima qilish kerakligi.
 :::
 
 ## Joriy versiyalar

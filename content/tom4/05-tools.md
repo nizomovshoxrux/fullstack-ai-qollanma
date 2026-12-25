@@ -15,10 +15,6 @@ lead: Model o‘zi bazaga kira olmaydi, vaqtni bilmaydi, xat yubora olmaydi va k
 
 **Vazifasi.** Asbob (tool) — modelga ta’riflangan funksiya: nomi, tavsifi va kirish sxemasi. Model javob o‘rniga `tool_use` blokini qaytaradi (“`search_tasks` ni `{status: 'overdue'}` bilan chaqir”), ilova uni bajaradi va natijani `tool_result` bilan yuboradi; model natijani o‘qib, keyingi qadamni hal qiladi — yana asbob yoki yakuniy javob.
 
-::: fig Tool calling sikli: model so‘raydi, ilova bajaradi va natijani qaytaradi
-<!--dg:tool_loop-->
-:::
-
 ::: sim tool-calling | Bitta, parallel va xato bergan asbob.
 :::
 

@@ -1,0 +1,22 @@
+export default {
+  kind: 'time', title: 'Ma’lumotlar va DevOps: 2025-sentabr — 2026-dekabr', cats: { d: ['Ma’lumotlar', 'blue'], o: ['DevOps va kuzatuv', 'teal'], x: ['Xavfsizlik va muddatlar', 'coral'] },
+  intro: 'Baza, kesh, konteyner, CI va kuzatuv asboblarida o‘n olti oyda nima o‘zgardi. Har bekatda — TaskFlow uchun ma’nosi.',
+  events: [
+    { t: 'PostgreSQL 18', w: '2025-09', c: 'd', d: 'Asinxron I/O (o‘qish 2–3 barobargacha tez), `uuidv7()`, skip scan, `RETURNING old.*, new.*`.' },
+    { t: 'RediShell', w: '2025-10', c: 'x', d: 'Redis Lua dvigatelidagi 13 yillik xato: parolni bilgan odam serverda kod bajaradi (CVSS 10). Redis hech qachon internetga ochiq bo‘lmasin.' },
+    { t: 'Valkey 9.0', w: '2025-10', c: 'd', d: 'Redis’ning ochiq (BSD) shoxi. Ko‘p bulut provayderlarida standart tanlov.' },
+    { t: 'Prisma 7 · Redis 8.4', w: '2025-11', c: 'd', d: 'Prisma — Rust’siz TypeScript mijoz. pg-boss 12 vazifani **biznes tranzaksiyasi ichida** qo‘sha oladi — outbox’siz.' },
+    { t: 'Docker Engine 29', w: '2025-11', c: 'o', d: 'containerd image ombori standart. Bir oydan keyin Compose v5 chiqdi: build endi Bake orqali.' },
+    { t: 'Sertifikatlar qisqaradi', w: '2025-12', c: 'x', d: 'Let’s Encrypt rejasi: 90 → 64 → 45 kun (2028-02). Qo‘lda yangilash endi imkonsiz — avtomatlashtiring.' },
+    { t: 'GitHub Actions arzonladi', w: '2026-01', c: 'o', d: 'Narxlar 39 % gacha tushdi, ifodalarga `case()` qo‘shildi. Keyinroq cron uchun vaqt zonasi va parallel qadamlar ham keldi.' },
+    { t: 'nginx 1.30 · Grafana 13', w: '2026-04', c: 'o', d: 'nginx: backend’larga HTTP/2, upstream keepalive — standart. Ulanishlarni qo‘lda sozlash shart emas.' },
+    { t: 'Redis 8.8 · Valkey 9.1', w: '2026-05', c: 'd', d: '`INCREX` — hisoblagich va muddat bitta buyruqda: rate limit uchun Lua skript kerak bo‘lmaydi.' },
+    { t: 'BullMQ 6', w: '2026-07', c: 'd', d: 'Navbatni **PostgreSQL** da ham yuritish mumkin. Kichik loyihada Redis’siz ham bo‘ladi.' },
+    { t: 'Sentry 11 · himoyalangan workflow’lar', w: '2026-09', c: 'o', d: 'GitHub’da “workflow execution protections” — fork’dan kelgan PR qaysi workflow’ni ishga tushira olishini cheklaydi.' },
+    { t: 'nginx CVE’lari', w: '2026-10', c: 'x', d: 'HTTP/2, HTTP/3 va `try_files` + `alias` bo‘yicha tuzatishlar. `stable-alpine` image’ini muntazam yangilang.' },
+    { t: 'PostgreSQL 19', w: '2026-11', c: 'd', d: '`ON CONFLICT DO SELECT` — “bor bo‘lsa ol, yo‘q bo‘lsa yarat”. `REPACK (CONCURRENTLY)` jadvalni qulflamasdan siqadi.' },
+    { t: 'PG 14 va Prisma 6 — EOL', w: '2026-11', c: 'x', d: 'Ikkalasida ham tuzatishlar to‘xtadi. 14 da bo‘lsangiz — yangilash rejasi **shu chorakda** kerak.' },
+    { t: 'pull_request_target o‘chiq', w: '2026-12', c: 'x', d: 'Ochiq repolarda standart holatda. Eng ko‘p ishlatilgan CI teshigi yopildi. Prisma Accelerate xizmati ham to‘xtadi.' },
+  ],
+  end: { t: 'Uch odat', d: 'Bazaning kichik versiyasi — har chorak. Katta versiya — EOL’dan olti oy oldin, zaxiradan tiklash sinovi bilan. Image va action’lar — har hafta Dependabot orqali.' },
+}

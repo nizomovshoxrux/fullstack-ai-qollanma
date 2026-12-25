@@ -28,10 +28,6 @@ lead: TaskFlow endi to‘rt qismdan iborat — API, worker, PostgreSQL, Redis �
 
 ## Image qatlamlari va kesh
 
-::: fig Dockerfile qatlamlari va build keshi: o‘zgargan qatlamdan keyingilari qayta quriladi
-<!--dg:docker_layers-->
-:::
-
 ::: sim docker-qatlam | Bitta harf o‘zgardi — qaysi qatorlar qayta bajariladi?
 :::
 
@@ -168,8 +164,7 @@ Worker (8-bob) uchun alohida image kerak emas — o‘sha image, boshqa buyruq: 
 
 ## Docker Compose
 
-::: fig TaskFlow’ning Compose tizimi: tarmoqlar, bog‘liqliklar va volume’lar
-<!--dg:compose_stack-->
+::: sim compose-tarmoq | Ishga tushish tartibi, so‘rov yo‘li va “qulay bo‘lsin” deb ochib qo‘yilgan port.
 :::
 
 **Vazifasi.** `compose.yaml` — bir nechta konteynerdan iborat tizimning tavsifi: servislar, image yoki build, muhit, portlar, tarmoqlar, volume’lar, bog‘liqliklar. `docker compose up -d` hammasini to‘g‘ri tartibda ko‘taradi, `down` — o‘chiradi (volume’lar `-v` bilan).

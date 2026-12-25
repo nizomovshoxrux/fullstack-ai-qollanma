@@ -13,10 +13,6 @@ lead: Autentifikatsiya “kim?” degan savolga javob berdi; avtorizatsiya “bu
 
 ## Uch daraja
 
-::: fig Avtorizatsiya uch savolga javob beradi — har biri OWASP’dagi alohida zaiflik
-<!--dg:authz_layers-->
-:::
-
 **BOLA (API1)** — eng keng tarqalgan va eng qimmat zaiflik. Klassik ko‘rinish:
 
 ```ts
@@ -38,8 +34,7 @@ Hujumchi o‘z hisobida kiradi va ID’larni almashtirib chiqadi (`t_1`, `t_2`, 
 | **viewer** | Mehmon | Faqat o‘qish |
 | Har qanday rol | — | Faqat **o‘z tashkiloti** ichida; arxivlangan loyihada faqat owner o‘zgartiradi |
 
-::: fig Uch model: rollar, atributlar, munosabatlar
-<!--dg:authz_models-->
+::: sim ruxsat-modeli | Bir xil savolga uch model qanday javob beradi.
 :::
 
 | Model | Qanday | Kuchli tomoni | Zaif tomoni | Qachon |
@@ -176,8 +171,7 @@ TaskFlow’da har ma’lumot qatori qaysidir tashkilotga (tenant) tegishli. Eng 
 
 `org_id` yondashuvida filtrni **qo‘lda yozishga tayanmang** — bitta unutilgan `WHERE` yetarli. Filtr qatlamda bo‘lsin:
 
-::: fig Tenant konteksti guard’da o‘rnatiladi va repository har so‘rovga avtomatik qo‘shadi
-<!--dg:tenant_scope-->
+::: sim tenant | Unutilgan filtr, ilova qatlamidagi himoya va bazaning o‘zidagi qoida (RLS).
 :::
 
 ::: api ClsModule / ClsService ¦ nestjs-cls

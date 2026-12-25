@@ -292,10 +292,6 @@ ORDER BY ochiq DESC;
 
 SQL yozilish tartibi va mantiqiy bajarilish tartibi farq qiladi. Buni bilsangiz, ko‘p xato o‘z-o‘zidan tushunarli bo‘ladi: nega `WHERE` da agregat yozib bo‘lmaydi, nega `SELECT` dagi taxallus `WHERE` da ko‘rinmaydi, lekin `ORDER BY` da ko‘rinadi.
 
-::: fig SELECT’ning mantiqiy bajarilish tartibi
-<!--dg:sql_order-->
-:::
-
 ::: sim sql-tartib | So‘rovni o‘zgartiring va har bosqichda qatorlarni kuzating.
 :::
 
@@ -314,10 +310,6 @@ Bu — **mantiqiy** tartib. Baza amalda boshqacha bajarishi mumkin (masalan, fil
 
 - **`INNER JOIN`** (yoki shunchaki `JOIN`) — faqat juftini topgan qatorlar.
 - **`LEFT JOIN`** — chap jadvalning **hamma** qatorlari; jufti yo‘qlarida o‘ng tomon ustunlari `NULL`.
-
-::: fig INNER va LEFT JOIN: biriktirilmagan vazifa qayerda yo‘qoladi
-<!--dg:join_basic-->
-:::
 
 ::: sim join | To‘rt JOIN turi: qaysi qator yo‘qoladi, qayerda NULL paydo bo‘ladi.
 :::

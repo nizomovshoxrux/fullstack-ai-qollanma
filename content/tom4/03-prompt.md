@@ -20,10 +20,6 @@ lead: Prompt — modelga beriladigan topshiriq, va u kod kabi ishlanadi: yozilad
 - **Testlanadi**: eval to‘plami (10-bob) — prompt yoki model o‘zgarganda sifat tushib ketmaganini isbotlaydi.
 - **Statik va dinamik qismlar ajratiladi**: o‘zgarmas yo‘riqnoma — boshida (keshga tushadi), foydalanuvchi ma’lumoti — oxirida.
 
-::: fig Prompt qismlari: system, asboblar, misollar, hujjatlar va vazifa
-<!--dg:prompt_anatomy-->
-:::
-
 ## Aniq va to‘g‘ridan-to‘g‘ri yozish
 
 Model sizning loyihangizni, foydalanuvchilaringizni va “odatda qanday qilamiz” degan kelishuvlarni bilmaydi. Hujjatdagi oddiy test: **promptni loyiha haqida hech narsa bilmaydigan hamkasbga bering** — u adashsa, model ham adashadi.

@@ -13,8 +13,7 @@ lead: Prototipda AI funksiya bitta `await client.messages.create()`. Production�
 
 ## Arxitektura
 
-::: fig AiService qatlamlari: limitlar, prompt registry, model marshruti, rate limiter, ishonchlilik va telemetriya
-<!--dg:ai_prod-->
+::: sim ai-qatlam | Oddiy so‘rov, Claude band bo‘lgan payt va tugagan byudjet: so‘rov qaysi qavatgacha boradi?
 :::
 
 | Ish turi | Qanday bajariladi | TaskFlow misoli |

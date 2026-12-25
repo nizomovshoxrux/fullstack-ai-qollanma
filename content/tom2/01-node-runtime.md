@@ -24,8 +24,7 @@ lead: Brauzerdagi JavaScript bilan Node.js’dagi JavaScript bir xil til, lekin 
 - Og‘ir CPU hisobi har so‘rovda: video kodlash, katta matritsa, ML inferens. Bunda worker thread, alohida servis (Go, Rust, Python) yoki navbat kerak.
 - Qattiq real-time kafolatlari (millisekund aniqligidagi kechikish) kerak bo‘lgan tizimlar.
 
-::: fig Node.js arxitekturasi: sizning kodingiz, V8, core modullar va libuv
-<!--dg:node_arch-->
+::: sim node-tuzilma | Uchta ish — tarmoq, `scrypt` va og‘ir tsikl — qaysi qavatga tushishini solishtiring.
 :::
 
 ## Arxitektura: V8, libuv va thread pool
@@ -47,10 +46,6 @@ Node.js uch qatlamdan iborat:
 ## Event loop: fazalar va navbatlar
 
 Event loop — Node.js jarayonining yuragi: tayyor bo‘lgan hodisalarni oladi va ularning callback’larini bittadan bajaradi. Har aylanish bir necha **fazadan** o‘tadi:
-
-::: fig Event loop fazalari; har callback’dan keyin nextTick va Promise navbatlari bo‘shatiladi
-<!--dg:node_loop-->
-:::
 
 ::: sim node-loop | Fazalar tartibi, bloklovchi kod va thread pool.
 :::
@@ -183,8 +178,7 @@ const signal = AbortSignal.any([req.signal, AbortSignal.timeout(5000)])   // ikk
 
 Node.js’da ikki modul tizimi bor va ular hali birga yashaydi.
 
-::: fig CommonJS va ES modullar; require(esm) ularni bog‘laydi
-<!--dg:node_modules-->
+::: sim modul-tizimi | Fayl kengaytmasi va `"type"`: to‘g‘ri sozlangan, unutilgan va aralash holat.
 :::
 
 **Qaysi biri ishlatiladi** — fayl kengaytmasi va eng yaqin `package.json` dagi `"type"` maydoni hal qiladi:

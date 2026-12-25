@@ -15,10 +15,6 @@ lead: Foydalanuvchi “hisobimga kira olmayman” deb yozadi, yordam markazidagi
 
 **Vazifasi.** Embedding modeli matnni (so‘z, gap, sahifa) **qat’iy uzunlikdagi vektorga** aylantiradi — masalan, 1024 ta haqiqiy son. Model shunday o‘qitilganki, ma’nosi yaqin matnlar vektor fazosida yaqin joylashadi, uzoq mavzular — uzoqda.
 
-::: fig Embedding fazosida ma’nosi yaqin matnlar bir-biriga yaqin: so‘rov eng yaqin qo‘shnilarni topadi
-<!--dg:embedding_space-->
-:::
-
 ::: sim vektor | Savol nuqtasini suring yoki “Pitsa retsepti”ni sinang.
 :::
 

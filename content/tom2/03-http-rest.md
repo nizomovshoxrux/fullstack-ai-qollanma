@@ -156,8 +156,7 @@ REST — qat’iy standart emas, balki uslub: hamma narsa **resurs** (ot), resur
 
 ## Pagination, filtrlash, saralash
 
-::: fig Offset va cursor pagination: qachon qaysi biri
-<!--dg:paging-->
+::: sim sahifalash | Orada yangi yozuv qo‘shilganda ikkinchi sahifa nima ko‘rsatishini solishtiring.
 :::
 
 **Har ro‘yxat endpoint’ida pagination majburiy** — limitsiz `GET /api/tasks` bir kun 100 000 qator qaytaradi va bazani, tarmoqni, mijozni to‘xtatadi (OWASP API4: Unrestricted Resource Consumption). Qoidalar:

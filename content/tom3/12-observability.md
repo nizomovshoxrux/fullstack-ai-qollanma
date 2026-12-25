@@ -13,8 +13,7 @@ lead: TaskFlow production’da. Dushanba ertalab foydalanuvchi “sayt sekin” 
 
 ## Monitoring va kuzatuv
 
-::: fig TaskFlow kuzatuv tizimi: ilova → OpenTelemetry → saqlash → Grafana va alertlar
-<!--dg:observability_stack-->
+::: sim kuzatuv | “Tungi qo‘ng‘iroq” ssenariysida ogohlantirishdan sababgacha to‘rt qadamda boring.
 :::
 
 **Monitoring** — oldindan ma’lum savollar: “CPU 90% dan oshdimi?”, “sayt ochilyaptimi?”. **Kuzatuv** — oldindan o‘ylanmagan savollarga ham javob topish: “nega faqat `org=42` da `/api/projects/:id/stats` 3 soniya, va faqat soat 9 dan keyin?”. Buning uchun signallar **kontekst bilan** (so‘rov id’si, tenant, versiya) va **bir-biriga bog‘langan** bo‘lishi kerak: metrikadagi sakrashdan treysga, treysdan shu so‘rovning loglariga.
@@ -178,8 +177,7 @@ Sentry xatolarni **guruhlaydi** (bir xil stack — bitta issue), qaysi relizda p
 
 **SLI** (indikator) — o‘lchov: “muvaffaqiyatli (`!5xx`) va 500 ms dan tez javoblar ulushi”. **SLO** (maqsad) — “30 kun ichida 99,5%”. **Xato byudjeti** — `1 − SLO`: 30 kunda 0,5% so‘rov “yomon” bo‘lishi mumkin. Byudjet qolgan bo‘lsa — tez chiqaramiz; tugab qolsa — ishonchlilikka e’tibor.
 
-::: fig Burn rate: byudjet qanchalik tez yonmoqda
-<!--dg:slo_burn-->
+::: sim xato-byudjeti | Hodisa kattaligini o‘zgartiring: byudjet qachon tugaydi va navbatchi qachon uyg‘onadi?
 :::
 
 **Burn rate** — byudjetning sarflanish tezligi: `xato_ulushi / (1 − SLO)`. 1 — byudjet aynan 30 kunda tugaydi; 14,4 — 2 kunda (1 soatda 2%). **Ko‘p oynali alert** (Google SRE): “1 soatlik **va** 5 daqiqalik burn rate ikkalasi ham > 14,4” — tez yonish (darhol uyg‘otish); “6 soatlik va 30 daqiqalik > 6” — sekinroq (tiket). Qisqa oyna alert muammo tugagach tez o‘chishini, uzun oyna — bir martalik sakrashga uyg‘otmaslikni ta’minlaydi.

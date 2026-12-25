@@ -13,10 +13,6 @@ lead: Hozir TaskFlow’ni chiqarish uchun kimdir noutbukida testlarni ishga tush
 
 ## CI/CD nima
 
-::: fig TaskFlow pipeline’i: PR tekshiruvi → image → staging → production
-<!--dg:cicd_pipeline-->
-:::
-
 ::: sim cicd | Yashil yo‘l, yiqilgan test va avtomatik rollback.
 :::
 
@@ -193,10 +189,6 @@ jobs:
 - **Provenance va SBOM** — image qaysi repo, commit va workflow’dan qurilgani hamda ichidagi paketlar ro‘yxati image bilan birga saqlanadi (ta’minot zanjiri).
 
 ## Deploy
-
-::: fig Deploy: migratsiya, yangi konteynerlar, health check va orqaga qaytish
-<!--dg:deploy_flow-->
-:::
 
 Bitta VPS uchun eng sodda ishonchli yo‘l — **SSH + Docker Compose** (shu qo‘llanmaning `deploy.yml` i):
 

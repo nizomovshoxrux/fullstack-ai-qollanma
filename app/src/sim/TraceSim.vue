@@ -150,11 +150,11 @@ onBeforeUnmount(() => io && io.disconnect())
     <div class="tr-foot">
       <div class="tr-say" aria-live="polite">
         <template v-if="idx < 0"><p v-html="fmt(V.intro || S.intro)"></p><ul v-if="S.watch"><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></template>
-        <template v-else-if="done && end"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p><h4>{{ end.t }}</h4><p v-html="fmt(end.d)"></p>
+        <template v-else-if="done && end"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p><h4 v-html="fmt(end.t)"></h4><p v-html="fmt(end.d)"></p>
           <div v-if="variants.length > 1" class="sim-more"><button v-for="(v, i) in variants" v-show="i !== vi" :key="v.id" type="button" class="btn btn-soft btn-sm" @click="setVariant(i)">{{ v.label }}</button></div></template>
         <template v-else-if="st">
           <p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
-          <h4 v-if="st.t">{{ st.t }}</h4>
+          <h4 v-if="st.t" v-html="fmt(st.t)"></h4>
           <p v-html="fmt(st.d)"></p>
           <div v-if="st.ask" class="sim-ask">
             <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>

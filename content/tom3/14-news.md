@@ -13,8 +13,7 @@ lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi,
 
 ## 15 oylik xronologiya
 
-::: fig 2025-sentabr — 2026-dekabr: ma’lumotlar va DevOps uchun muhim voqealar
-<!--dg:data_news_timeline-->
+::: sim yangilik-data | O‘n besh bekat: baza, kesh, konteyner, CI va kuzatuvda nima o‘zgardi.
 :::
 
 ## Joriy versiyalar

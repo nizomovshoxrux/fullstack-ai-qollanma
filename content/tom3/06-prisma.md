@@ -342,8 +342,7 @@ Prisma sxemasida ifodalab bo‘lmaydigan narsalar — `--create-only` bilan yara
 
 Deploy paytida eski va yangi kod **bir vaqtda** ishlaydi (rolling update, 11-bob). Shuning uchun har migratsiya eski kodni ham buzmasligi kerak. Buzadigan o‘zgarishlar (ustun nomini o‘zgartirish, turini almashtirish, o‘chirish) bir necha deploy’ga bo‘linadi:
 
-::: fig Expand → migrate → contract: ustun nomini to‘xtovsiz o‘zgartirish
-<!--dg:expand_contract-->
+::: sim expand-contract | Avval bitta `RENAME` nima qilishini, keyin to‘rt bosqichni ko‘ring.
 :::
 
 | Bosqich | Baza | Kod |

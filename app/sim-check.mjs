@@ -25,6 +25,7 @@ function choose(S, e) { const seen = new Set(), go = (k, up) => { const n = S.tr
 function solid(S, e) {
   const auto = v => (S.kind === 'stack' ? (v.layers || S.layers).map(l => ({ t: l.l, d: l.d, on: [l.id] })) : S.kind === 'time' ? S.events.map(x => ({ t: x.t, d: x.d })) : S.kind === 'anatomy' ? Object.entries(S.parts).map(([id, p]) => ({ t: p.t, d: p.d, on: [id] })) : [])
   if (S.kind === 'time') for (const x of S.events) { if (!S.cats[x.c]) e(`voqea “${x.t}”: toifa ${x.c}`); if (!x.w) e(`voqea “${x.t}”: vaqti yo‘q`) }
+  if (S.kind === 'time') S.events.forEach((x, i) => { const y = S.events[i - 1]; if (y && /^\d{4}-\d\d/.test(x.w) && /^\d{4}-\d\d/.test(y.w) && x.w.slice(0, 7) < y.w.slice(0, 7)) e(`voqealar tartibi: “${y.t}” (${y.w}) → “${x.t}” (${x.w})`) })
   if (S.kind === 'time') for (const c of Object.values(S.cats)) if (!COLORS.includes(c[1])) e(`rang ${c[1]}`)
   if (S.kind === 'anatomy') { const used = new Set((S.variants || [S]).flatMap(v => (v.rows || S.rows).flat()).filter(Array.isArray).map(x => x[1])); for (const k of used) if (!S.parts[k]) e(`qism ${k} yo‘q`); for (const [k, p] of Object.entries(S.parts)) { if (!used.has(k)) e(`qism ${k} ishlatilmagan`); if (!COLORS.includes(p.c || 'blue')) e(`${k}: rang ${p.c}`) } }
   for (const v of S.variants || [{ id: 'main', steps: S.steps }]) {
@@ -83,6 +84,8 @@ for (const [, id, kind, , , dir, file] of entries) {
   if (want !== kind) e(`registry kind “${kind}”, sahna esa “${want}”`)
   if (!S.title) e('title yo‘q')
   tick(id, S)
+  // yorliqlar oddiy matn bo‘lib chiqadi: ichida ` yoki ** bo‘lmasin (qadam sarlavhalari esa formatlanadi)
+  for (const x of [S, ...(S.variants || []), ...(S.events || []), ...(S.layers || []), ...(S.variants || [S]).flatMap(v => [...(v.steps || []), v.end || {}])]) for (const k of ['title', 'label', 'l', 's']) if (typeof x[k] === 'string' && /`|\*\*/.test(x[k])) e(`sarlavhada belgi: ${x[k].slice(0, 60)}`)
   if (S.kind === 'choose') { choose(S, e); continue }
   if (S.kind === 'cards') { S.cards.forEach((c, i) => { cards++; for (const k of ['m', 't', 'd']) if (!c[k]) e(`kartochka ${i + 1}: ${k} yo‘q`); if (!MODELS.has(String(c.m).split(':')[0])) e(`kartochka ${i + 1}: “${c.m}” modeli yo‘q`) }); if (!S.intro) e('intro yo‘q'); continue }
   if (S.kind && S.kind !== 'trace') { solid(S, e); continue }

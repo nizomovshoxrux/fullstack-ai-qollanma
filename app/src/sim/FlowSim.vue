@@ -4,7 +4,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
-import { usePlayer, fmt, COLORS, reduced } from './player.js'
+import { usePlayer, fmt, COLORS, reduced, plain } from './player.js'
 import Scene3D from './three/Scene3D.vue'
 import { canGL, pref } from './three/gl.js'
 
@@ -334,7 +334,7 @@ defineExpose({ play, pause })
 
         <ol class="sim-steps" aria-label="Qadamlar">
           <li v-for="(s, i) in steps" :key="i" :class="{ on: i === idx, past: i < idx || done }">
-            <button type="button" :title="`${i + 1}. ${s.t}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em>{{ s.t }}</em></button>
+            <button type="button" :title="`${i + 1}. ${plain(s.t)}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em>{{ plain(s.t) }}</em></button>
           </li>
         </ol>
         <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
@@ -350,7 +350,7 @@ defineExpose({ play, pause })
         </template>
         <template v-else-if="done && end">
           <p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p>
-          <h4>{{ end.t }}</h4>
+          <h4 v-html="fmt(end.t)"></h4>
           <p v-html="fmt(end.d)"></p>
           <table v-if="end.kv" class="sim-kv"><tr v-for="f in end.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
           <div v-if="variants.length > 1" class="sim-more">
@@ -360,7 +360,7 @@ defineExpose({ play, pause })
         </template>
         <template v-else-if="st">
           <p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
-          <h4>{{ st.t }}</h4>
+          <h4 v-html="fmt(st.t)"></h4>
           <p v-if="st.s" class="sim-s">{{ st.s }}</p>
           <p v-html="fmt(st.d)"></p>
           <div v-if="askReady" class="sim-ask">

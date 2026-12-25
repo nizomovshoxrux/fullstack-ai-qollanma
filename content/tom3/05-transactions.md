@@ -92,8 +92,7 @@ await withTransaction(pool, async tx => {
 
 PostgreSQL **MVCC** (Multi-Version Concurrency Control) bilan ishlaydi: `UPDATE` qatorni joyida o‘zgartirmaydi — eski versiyani “o‘chirilgan” deb belgilab, **yangi versiya** yozadi. Har qator versiyasida uni yaratgan (`xmin`) va o‘chirgan (`xmax`) tranzaksiya raqami bor. Har so‘rov o‘z **snapshot**’i bo‘yicha qaysi versiya ko‘rinishini hal qiladi.
 
-::: fig MVCC: UPDATE yangi versiya yozadi, har tranzaksiya o‘z snapshot’ini ko‘radi
-<!--dg:mvcc_versions-->
+::: sim mvcc | Olti qadam: versiyalar qanday to‘planadi va unutilgan tranzaksiya nega tozalashni to‘xtatadi.
 :::
 
 Oqibatlari:
@@ -153,10 +152,6 @@ async function serializable(pool, fn, attempts = 3) {
 ## Poyga holatlari va ularning yechimlari
 
 Eng ko‘p uchraydigan xato — ilovada **o‘qib, hisoblab, yozish** (read-modify-write):
-
-::: fig Yo‘qolgan yangilanish: ikki so‘rov bir qatorni o‘qib, o‘z hisobini yozadi
-<!--dg:lost_update-->
-:::
 
 ::: sim izolyatsiya | To‘rt ssenariy: xato, qulf, SERIALIZABLE va deadlock.
 :::

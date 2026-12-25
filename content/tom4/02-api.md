@@ -15,8 +15,7 @@ lead: Model bilan muloqot bitta endpoint orqali — `POST /v1/messages`. Uning a
 
 **Vazifasi.** Claude API — server-server API. Uning kaliti (`sk-ant-…`) hisobingizdan pul sarflash huquqi: brauzer yoki mobil ilovaga tushgan kalitni har kim DevTools’da ko‘radi. Shuning uchun frontend TaskFlow API’ga murojaat qiladi, TaskFlow API esa — Claude’ga.
 
-::: fig Brauzer → TaskFlow API → Claude API: kalit va nazorat backend’da
-<!--dg:api_proxy-->
+::: sim kalit-qayerda | Kalit serverda va brauzerda: ikki holatda begona odam nimaga erishadi.
 :::
 
 Backend shu yerda **nazorat nuqtasi** bo‘ladi: foydalanuvchini autentifikatsiya qiladi, uning limitini tekshiradi (11-bob), promptni yig‘adi, javobni tekshiradi va loglaydi, xarajatni hisoblaydi. SDK ham brauzerda ishlashni rad etadi — `dangerouslyAllowBrowser: true` bermasangiz, konstruktor xato tashlaydi.
@@ -152,10 +151,6 @@ TaskFlow’da tarix xotirada emas, bazada: `ai_conversations (id, user_id, title
 ## Oqim (streaming)
 
 **Vazifasi.** Sinxron so‘rovda foydalanuvchi javob to‘liq yozilguncha (5–30 soniya) bo‘sh ekranga qaraydi. Oqimda birinchi so‘zlar bir-ikki soniyada keladi — **TTFT** (time to first token) qisqaradi, javob ko‘z oldida “yoziladi”. Uzun javoblar (21 333 tokendan katta `max_tokens`) uchun oqim majburiy.
-
-::: fig Oqimli javob hodisalari: blok boshlanadi, bo‘laklar keladi, blok tugaydi; oxirida stop_reason va usage
-<!--dg:stream_events-->
-:::
 
 ::: sim claude-oqim | Har hodisa — bitta xabar; foydalanuvchi ketib qolsa-chi?
 :::

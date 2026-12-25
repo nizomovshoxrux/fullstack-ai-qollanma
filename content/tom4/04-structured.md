@@ -23,8 +23,7 @@ lead: Model javobi ko‘pincha odamga emas, **kodga** kerak: toifa navbatni tanl
 
 **Qanday ishlaydi.** API sxemangizni **grammatikaga** kompilyatsiya qiladi; model har tokenni tanlaganda grammatikaga zid tokenlar taqiqlanadi — model `"priority": "urgent"` deb yoza olmaydi, agar enum’da faqat `low | normal | high` bo‘lsa. Grammatika faqat **javob matniga** qo‘llanadi: thinking va asbob chaqiruvlari erkin.
 
-::: fig Structured output: Zod sxemadan tipli obyektgacha va kafolat istisnolari
-<!--dg:structured_flow-->
+::: sim sxema-yoli | Tayyor obyekt, uzilgan JSON va “shakli to‘g‘ri, o‘zi noto‘g‘ri” javob.
 :::
 
 ::: sim sxema-token | Tokenma-token yuring. Eng ehtimolli so‘z taqiqlansa, model nima yozadi? Keyin sxemasiz 100 marta sinang.

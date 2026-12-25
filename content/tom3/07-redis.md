@@ -116,10 +116,6 @@ Yana: **List** (`LPUSH`/`RPOP` — oddiy navbat, “oxirgi 100 ta hodisa” `LTR
 
 ## Kesh naqshlari
 
-::: fig Cache-aside: avval kesh, bo‘lmasa baza va keshga yozish
-<!--dg:cache_aside-->
-:::
-
 ::: sim kesh | Miss → hit, invalidatsiya va stampede.
 :::
 
@@ -169,8 +165,7 @@ async function updateTask(...) {
 
 2-tomda rate limit xotirada edi — bitta server uchun. Ilova bir nechta nusxada ishlasa, hisoblagich **umumiy** bo‘lishi kerak → Redis.
 
-::: fig Uch algoritm: belgilangan oyna, siljuvchi oyna jurnali, token bucket
-<!--dg:rate_limits-->
+::: sim rate-limit | Uch algoritm bir xil trafikda. Farqi — hisoblagich endi hamma nusxalar uchun umumiy joyda, Redis’da turadi.
 :::
 
 | Algoritm | Redis’da | Kuchli tomoni | Zaif tomoni |

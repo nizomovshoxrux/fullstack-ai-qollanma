@@ -134,10 +134,6 @@ ORDER BY path;                                                 -- daraxt tartibi
 
 Agregat (`GROUP BY`) qatorlarni bitta qatorga **yig‘adi**. Window funksiya esa har qatorni **saqlab qoladi** va unga “oyna” — qo‘shni qatorlar guruhi bo‘yicha hisoblangan qiymatni qo‘shadi: tartib raqami, guruhdagi o‘rni, oldingi qator qiymati, yig‘ma summa.
 
-::: fig GROUP BY va window funksiya: qatorlar yig‘iladimi yoki saqlanadimi
-<!--dg:window_vs_group-->
-:::
-
 ::: sim window | Funksiyani tanlab, qatorni bosing: oynaga qaysi qatorlar kirdi? `sum` da teng qatorlar tuzog‘ini toping.
 :::
 

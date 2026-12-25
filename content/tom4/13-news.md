@@ -13,8 +13,7 @@ lead: AI muhandisligida bir yil — boshqa sohalardagi besh yilga teng. 2025-noy
 
 ## Xronologiya
 
-::: fig 2025-noyabr — 2026-dekabr: modellar, API, MCP, qidiruv va xavfsizlikdagi asosiy voqealar
-<!--dg:ai_timeline-->
+::: sim yangilik-ai | O‘n besh bekat: har birida kodingizga ta’siri.
 :::
 
 ## Modellar: Claude 5 oilasi

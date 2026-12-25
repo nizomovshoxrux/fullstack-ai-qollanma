@@ -30,8 +30,7 @@ Navbat yana uchta narsa beradi: **yuklamani tekislash** (1000 ta so‘rov birdan
 
 ## Tushunchalar va vazifa hayoti
 
-::: fig Vazifa holatlari: navbat, bajarish, qayta urinish va yakun
-<!--dg:job_lifecycle-->
+::: sim vazifa-hayoti | Muvaffaqiyat, qayta urinishlar va o‘rtasida yiqilgan worker.
 :::
 
 - **Producer** — vazifani qo‘shadi (`queue.add`): odatda API.
@@ -220,10 +219,6 @@ At-least-once yetkazishda bir vazifa ikki marta bajarilishi **normal holat**: wo
 Tashqi API’lar uchun — ularning **idempotency key**’i (`Idempotency-Key: job-${job.id}` — to‘lov tizimlari ikkinchi so‘rovni yangi to‘lov deb hisoblamaydi). Email’ni to‘liq idempotent qilib bo‘lmaydi (yuborildi, lekin belgilashga ulgurmadi) — kamdan-kam takror maqbul, yo‘qolish esa yo‘q.
 
 ## Transactional outbox
-
-::: fig Dual write muammosi va outbox: bitta tranzaksiya, keyin relay
-<!--dg:outbox_relay-->
-:::
 
 ::: sim outbox | Yo‘qolgan email, outbox va qayta urinishlar.
 :::

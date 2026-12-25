@@ -13,10 +13,6 @@ lead: 5-bobda ilova tuzilmasini qurdik; bu bob so‘rov shu tuzilmadan qanday o�
 
 ## So‘rov qayerdan o‘tadi
 
-::: fig NestJS so‘rov hayot sikli: har bosqich bitta savolga javob beradi
-<!--dg:nest_pipeline-->
-:::
-
 ::: sim nest-pipeline | So‘rovni kuzating; keyin tokensiz, yomon ma’lumotli va mavjud bo‘lmagan vazifali so‘rovni sinang.
 :::
 
@@ -264,8 +260,7 @@ Bu qo‘llanmada TaskFlow uchun **Zod + StandardSchemaValidationPipe** ishlatila
 
 ## Interceptor’lar
 
-::: fig Interceptor handler’ni o‘raydi: oldin — oddiy kod, keyin — natija oqimi ustida operatorlar
-<!--dg:nest_rx-->
+::: sim interceptor | Odatdagi yo‘l, keshdan javob va timeout: qaysi qatlam ishladi, qaysi biri uxladi.
 :::
 
 ::: api NestInterceptor: intercept(context, next) ¦ @nestjs/common

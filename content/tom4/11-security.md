@@ -15,10 +15,6 @@ lead: LLM ilova an’anaviy veb-ilovaning hamma xavflarini meros oladi va ularga
 
 **Vazifasi.** Qaysi ma’lumot **ishonchsiz** (tashqaridan keladi), model chiqishi qayerga **ta’sir qiladi** (UI, asboblar, baza, tashqi xabarlar) va har chegarada qanday nazorat borligini aniqlash.
 
-::: fig Ishonchsiz kirishlar modelga, model chiqishi esa UI, asboblar va resurslarga ta’sir qiladi
-<!--dg:threat_model-->
-:::
-
 Asosiy farazlar:
 
 1. **Model aldanishi mumkin** — har qanday prompt himoyasi (yo‘riqnoma, teglar) ehtimolni kamaytiradi, lekin nolga tushirmaydi.

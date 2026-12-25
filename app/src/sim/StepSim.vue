@@ -9,7 +9,7 @@ import VisStack from './vis/VisStack.vue'
 import VisTime from './vis/VisTime.vue'
 import VisAnatomy from './vis/VisAnatomy.vue'
 import VisBlocks from './vis/VisBlocks.vue'
-import { usePlayer, fmt, reduced } from './player.js'
+import { usePlayer, fmt, reduced, plain } from './player.js'
 import { pref } from './three/gl.js'
 const props = defineProps({ scene: Object }), emit = defineEmits(['finish']), S = props.scene, sid = inject('simId', () => '')
 const VIS = { stack: VisStack, time: VisTime, anatomy: VisAnatomy, blocks: VisBlocks }, TAG = { stack: ['layersS', 'Qatlamlar'], time: ['clock', 'Vaqt yo‘li'], anatomy: ['code', 'Anatomiya'], blocks: ['cube', '3D model'] }[S.kind]
@@ -37,13 +37,13 @@ let io; onMounted(() => { io = new IntersectionObserver(([e]) => { if (!e.isInte
     <div class="sim-g">
       <div class="sim-main">
         <div class="stp-v"><component :is="VIS[S.kind]" ref="vis" :key="vi" :scene="S" :v="V" :idx="idx" :done="done" @go="goTo" /><button v-if="!started" class="sim-go stp-go" type="button" @click="play"><Icon name="play" :size="18" /> Boshlash</button></div>
-        <ol class="sim-steps" aria-label="Qadamlar"><li v-for="(s, i) in steps" :key="i" :class="{ on: i === idx, past: i < idx || done }"><button type="button" :title="`${i + 1}. ${s.t}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em v-if="steps.length < 8">{{ s.t }}</em></button></li></ol>
+        <ol class="sim-steps" aria-label="Qadamlar"><li v-for="(s, i) in steps" :key="i" :class="{ on: i === idx, past: i < idx || done }"><button type="button" :title="`${i + 1}. ${plain(s.t)}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em v-if="steps.length < 8">{{ plain(s.t) }}</em></button></li></ol>
         <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
       </div>
       <div class="sim-dw"><aside class="sim-d" aria-live="polite">
         <template v-if="idx < 0"><p class="sim-k">Nimani ko‘ramiz</p><h4>{{ V.title || S.title }}</h4><p v-html="fmt(V.intro || S.intro)"></p><div v-if="S.watch" class="sim-watch"><b><Icon name="eye" :size="14" /> Nimaga e’tibor bering</b><ul><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></div></template>
-        <template v-else-if="done && end"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p><h4>{{ end.t }}</h4><p v-html="fmt(end.d)"></p><table v-if="end.kv" class="sim-kv"><tr v-for="f in end.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table><div v-if="variants.length > 1" class="sim-more"><span>Boshqa ssenariyni ham ko‘ring:</span><button v-for="(v, i) in variants" v-show="i !== vi" :key="v.id" type="button" class="btn btn-soft btn-sm" @click="setV(i)">{{ v.label }}</button></div></template>
-        <template v-else-if="st"><p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p><h4>{{ st.t }}</h4><p v-if="st.s" class="sim-s">{{ st.s }}</p><p v-html="fmt(st.d)"></p>
+        <template v-else-if="done && end"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p><h4 v-html="fmt(end.t)"></h4><p v-html="fmt(end.d)"></p><table v-if="end.kv" class="sim-kv"><tr v-for="f in end.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table><div v-if="variants.length > 1" class="sim-more"><span>Boshqa ssenariyni ham ko‘ring:</span><button v-for="(v, i) in variants" v-show="i !== vi" :key="v.id" type="button" class="btn btn-soft btn-sm" @click="setV(i)">{{ v.label }}</button></div></template>
+        <template v-else-if="st"><p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p><h4 v-html="fmt(st.t)"></h4><p v-if="st.s" class="sim-s">{{ st.s }}</p><p v-html="fmt(st.d)"></p>
           <div v-if="st.ask" class="sim-ask"><b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b><button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[key(idx)] != null" :class="answers[key(idx)] != null ? (k === st.ask.a ? 'ok' : k === answers[key(idx)] ? 'no' : '') : ''" @click="answer(idx, k)" v-html="fmt(o)"></button><p v-if="answers[key(idx)] != null" v-html="(answers[key(idx)] === st.ask.a ? '<b class=ok>To‘g‘ri.</b> ' : '<b class=no>Aslida boshqacha.</b> ') + fmt(st.ask.w)"></p></div>
           <table v-if="st.kv" class="sim-kv"><tr v-for="f in st.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table></template>
       </aside></div>

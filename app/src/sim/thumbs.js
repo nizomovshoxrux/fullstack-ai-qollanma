@@ -27,4 +27,11 @@ export const THUMB = {
   bff: ['browser', 'shield:green', 'server'], 'render-tanlov': ['server:green', 'browser:amber', 'clock'], qatlamlar: ['layersS:blue', 'pipe:amber'], 'hujum-yuzasi': ['bug', 'shield:green', 'globe'], 'paket-qurti': ['bug', 'box:violet', 'key'], 'test-quvur': ['flask:green', 'browser:teal', 'check'],
   'yangilik-frontend': ['road:blue', 'flag:coral'],
   'js-runtime': ['stack:blue', 'loop:green', 'queue:amber'],
+  'node-tuzilma': ['layersS:green', 'cpu:teal'], 'modul-tizimi': ['puzzle:green', 'braces:amber'], 'http-yoli': ['browser', 'pipe:amber', 'database'], sahifalash: ['table:teal', 'flag:green'], 'nest-modul': ['nested:coral', 'puzzle'], interceptor: ['layersS:violet', 'clock:blue'],
+  'api-kontrakt': ['braces:blue', 'book:amber', 'scales:coral'], 'versiya-hayoti': ['road:amber', 'clock:coral'], jwt: ['key:violet', 'code:blue'], 'ruxsat-modeli': ['user', 'scales:amber', 'tree:violet'], 'owasp-api': ['shield:coral', 'bug'], ssrf: ['globe:coral', 'shield:green', 'key:amber'],
+  'modul-monolit': ['tiles:teal', 'queue:amber'], 'arxitektura-uslub': ['layersS:teal', 'halo:blue', 'tiles:amber'], saqlagich: ['toggle:green', 'cloud:coral'], 'ruxsat-matritsa': ['table:green', 'shield'], 'yangilik-backend': ['road:teal', 'flag:coral'],
+  'taskflow-sxema': ['table:teal', 'key:amber', 'table:violet'], 'tarkibiy-indeks': ['bars:teal', 'search'], mvcc: ['layers:teal', 'user', 'clock'], 'expand-contract': ['table:teal', 'loop:amber', 'code:blue'], 'vazifa-hayoti': ['queue:amber', 'cog:teal', 'check'], 'compose-tarmoq': ['box:cyan', 'database', 'shield:green'],
+  'nginx-location': ['road:green', 'search:amber'], kuzatuv: ['gauge:coral', 'bars:violet', 'list:amber'], 'xato-byudjeti': ['gauge:green', 'clock:coral'], sigv4: ['key:amber', 'bucket', 'lock:green'], 'yangilik-data': ['road:violet', 'flag:coral'],
+  'api-kontekst': ['stack:violet', 'hourglass:blue'], 'kalit-qayerda': ['key:violet', 'shield:teal'], 'sxema-yoli': ['braces:blue', 'sparkle:violet', 'box:green'], 'agent-naqsh': ['bot:violet', 'branch:violet'], 'eval-sikl': ['scales:teal', 'bot', 'shield:amber'], 'ai-qatlam': ['layersS:violet', 'sparkle'],
+  'yangilik-ai': ['road:violet', 'sparkle:blue'],
 }

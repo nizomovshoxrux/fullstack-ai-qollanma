@@ -15,10 +15,6 @@ lead: Model TaskFlow’ning yordam markazini, sizning ichki qoidalaringizni va k
 
 **Vazifasi.** Modelga javob berish uchun kerakli bilimni **so‘rov paytida** berish: fine-tuning’siz, har hujjat o‘zgarganda modelni qayta o‘qitmasdan, ruxsatlarni hisobga olib va manbani ko‘rsatib.
 
-::: fig RAG: hujjatlar oldindan indekslanadi; har savolda qidiruv, qayta saralash, prompt va javob
-<!--dg:rag_pipeline-->
-:::
-
 ::: sim rag | Uch bosqich: indekslash, savol-javob va “topilmadi”.
 :::
 
