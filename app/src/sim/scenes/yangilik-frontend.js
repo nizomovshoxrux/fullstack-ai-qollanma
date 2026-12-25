@@ -1,6 +1,6 @@
 export default {
-  kind: 'time', title: 'Frontend: 2025-oktabr — 2026-noyabr', cats: { f: ['Framework va til', 'blue'], a: ['Asboblar', 'teal'], x: ['Xavfsizlik', 'coral'] },
-  intro: 'O‘n to‘rt oyning asosiy voqealari. Yo‘l bo‘ylab yuring: har bekatda nima o‘zgargani va sizga nima ta’sir qilishi yozilgan.',
+  kind: 'time', title: 'Frontend: 2025-oktabr — 2026-dekabr', cats: { f: ['Framework va til', 'blue'], a: ['Asboblar', 'teal'], x: ['Xavfsizlik', 'coral'] },
+  intro: 'O‘n besh oyning asosiy voqealari. Yo‘l bo‘ylab yuring: har bekatda nima o‘zgargani va sizga nima ta’sir qilishi yozilgan.',
   events: [
     { t: 'Next.js 16', w: '2025-10', c: 'f', d: 'Turbopack — standart. Shu oyda **React Compiler 1.0** ham barqaror bo‘ldi: `useMemo` ni ko‘pincha kompilyator yozadi.' },
     { t: 'Dizayn tokenlari: 2025.10', w: '2025-10', c: 'a', d: 'Token faylining birinchi barqaror formati. Figma, kod va hujjat endi bitta `.tokens.json` ni tushunadi.' },
@@ -20,6 +20,8 @@ export default {
     { t: 'Vitest 5 · Vite+ 1.0', w: '2026-09', c: 'a', d: 'Trace View, `vi.when`, `clearMocks` standart holatda. Vite+ — dev, build, test, lint, format bitta asbobda. React 19.3 ham shu oyda.' },
     { t: 'Nuxt 4.6', w: '2026-10', c: 'f', d: 'Va Next.js 16.4. Ikkalasi ham kichik versiya: changelog’ni o‘qib, testdan o‘tkazib yangilash yetadi.' },
     { t: 'Nuxt 4.7 · Vue 3.6 RC', w: '2026-11', c: 'f', d: 'Nuxt 4.7 bilan to‘rtta advisory ham chiqdi — yangilashni kechiktirmang. Vapor Mode hali sinov uchun.' },
+    { t: 'Next.js 16.5.2', w: '2026-12-15', c: 'x', d: 'Sakkizta zaiflik yopildi. Jamoa aniq aytdi: middleware — **avtorizatsiya chegarasi emas**. Ruxsat har Server Action va API ichida tekshiriladi.' },
+    { t: 'TypeScript 7.1', w: '2026-12-17', c: 'f', d: 'Yangi dasturiy API va content mapper: `tsc` `.vue` faylni o‘zi tekshira oladi. Vue mapper’i hali alpha, shuning uchun `vue-tsc` + 6.0 qoladi.' },
   ],
   end: { t: 'Uch xulosa', d: 'Asboblar Rust va Go’ga o‘tdi — tezlik keldi. Xavfsizlik voqealari yangi imkoniyatlardan ko‘p. Eski mayor versiyada qolish — endi xavf.' },
 }

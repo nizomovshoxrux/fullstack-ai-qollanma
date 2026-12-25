@@ -80,7 +80,7 @@ await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tem
 
 - **2025-11-25** reviziyasi: elicitation URL rejimi, tasks (eksperimental), OAuth yaxshilanishlari.
 - **2026-07-28** reviziyasi: **holatsiz** protokol, `server/discover`, `subscriptions/listen`, kesh maslahatlari; Roots, Sampling, Logging va eski HTTP+SSE transporti — **eskirgan**; dinamik klient ro‘yxatdan o‘tkazish (DCR) o‘rniga Client ID Metadata Documents; tasks — rasmiy kengaytma.
-- **TypeScript SDK v2**: yagona `@modelcontextprotocol/sdk` o‘rniga `@modelcontextprotocol/server`, `client`, `node` paketlari, Zod 4, `createMcpHandler`; joriy versiya 2.4 (9-bob).
+- **TypeScript SDK v2**: yagona `@modelcontextprotocol/sdk` o‘rniga `@modelcontextprotocol/server`, `client`, `node` paketlari, Zod 4, `createMcpHandler`; joriy versiya 2.6 (9-bob).
 - **Messages API MCP connector**: `mcp-client-2025-11-20`, keyin tool-list pinning bilan `mcp-client-2026-09-15`.
 
 ## Embeddinglar va qidiruv

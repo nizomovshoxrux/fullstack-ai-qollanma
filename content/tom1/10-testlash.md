@@ -7,7 +7,7 @@ zone: navy
 zonename: Muhandislik
 roadmap: 3- va 31-haftalar · capstone
 time: 10–12 soat
-versions: Vitest 5.1 · @vue/test-utils 2.6 · @nuxt/test-utils 4.4 · MSW 3.0 · Playwright 1.65
+versions: Vitest 5.1 · @vue/test-utils 2.6 · @nuxt/test-utils 4.5 · MSW 3.0 · Playwright 1.66
 lead: Test — o‘zgartirishdan qo‘rqmaslik uchun vosita. Yaxshi test to‘plami refaktoringni xavfsiz qiladi, xatoni foydalanuvchidan oldin topadi va kodning qanday ishlatilishini hujjatlashtiradi. Bu bobda Vitest, Vue Test Utils, Nuxt test utilitalari, MSW va Playwright’ning ishda ishlatiladigan har bir API’si alohida kartada tushuntiriladi, so‘ng qaysi narsani qaysi darajada testlash kerakligi ko‘riladi.
 ---
 
@@ -672,8 +672,8 @@ jobs:
 |---|---|---|
 | Vitest 5 | 2026-yil 3-sentyabr; 5.1 | Tezlik (53% gacha), browser mode’da Trace View, `vi.when`, ichma-ich project’lar, `vitest doctor`, Temporal mock |
 | MSW 3 | 2026-yil 28-sentyabr | ESM-only, navigatsiya va formalarni ushlash, Vite plagini |
-| @nuxt/test-utils 4 | 4.4 | `defineVitestProject` bilan project’larga ajratilgan konfiguratsiya |
-| Playwright | 1.65 | 1.56 (2025-oktyabr) dan beri **Playwright Agents** — test rejalashtirish, generatsiya va “tuzatish” uchun AI agentlar |
+| @nuxt/test-utils 4 | 4.5 | `defineVitestProject` bilan project’larga ajratilgan konfiguratsiya |
+| Playwright | 1.66 | 1.56 (2025-oktyabr) dan beri **Playwright Agents** — test rejalashtirish, generatsiya va “tuzatish” uchun AI agentlar |
 
 ## Mashqlar
 

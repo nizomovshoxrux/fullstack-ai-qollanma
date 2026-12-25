@@ -7,7 +7,7 @@ zone: amber
 zonename: Agentlar va asboblar
 roadmap: 17–18-haftalar
 time: 10–12 soat
-versions: Messages API tools · strict tool use · @anthropic-ai/sdk 1.16
+versions: Messages API tools · strict tool use · @anthropic-ai/sdk 1.25
 lead: Model o‘zi bazaga kira olmaydi, vaqtni bilmaydi, xat yubora olmaydi va katta sonlarni ishonchli ko‘paytirmaydi. **Tool calling** shu bo‘shliqni yopadi: siz funksiyalarni ta’riflaysiz, model qaysi birini qanday argumentlar bilan chaqirish kerakligini aytadi, **sizning kodingiz** uni bajaradi va natijani qaytaradi. Bob asbobni yaxshi ta’riflashni, tool calling siklini, parallel chaqiruvlarni, xatolar va qayta urinishlarni, tasdiq talab qiladigan amallarni va server asboblarini beradi — TaskFlow AI yordamchisi misolida.
 ---
 

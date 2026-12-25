@@ -7,26 +7,26 @@ zone: blue
 zonename: Ma’lumotnoma
 roadmap: har oy qayta ko‘rib chiqish
 time: 2 soat
-versions: holat — 2026-yil 3-dekabr
+versions: holat — 2026-yil 25-dekabr
 lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi, lekin uning o‘zgarishlari qimmatroq: baza versiyasini yangilash — reja, zaxira va sinov, CI’dagi xavfsizlik siyosati esa bir kunda butun jamoa ishini to‘xtatishi mumkin. So‘nggi 15 oyda PostgreSQL ikki major chiqardi (18 va 19), Prisma Rust dvigatelidan voz kechdi va 6-versiya qo‘llab-quvvatlanishini to‘xtatdi, BullMQ PostgreSQL’da ham ishlay boshladi, Docker Compose 2 dan 5 ga sakradi, nginx sarlavhalar merosi muammosini hal qildi, GitHub Actions esa `pull_request_target` ni ochiq repolarda o‘chirdi. Bu bob o‘zgarishlarni bir joyga yig‘adi, TaskFlow’ga ta’sirini ko‘rsatadi va ularni qanday kuzatish hamda xavfsiz yangilashni beradi.
 ---
 
 ## 15 oylik xronologiya
 
-::: sim yangilik-data | O‘n besh bekat: baza, kesh, konteyner, CI va kuzatuvda nima o‘zgardi.
+::: sim yangilik-data | O‘n olti bekat: baza, kesh, konteyner, CI va kuzatuvda nima o‘zgardi.
 :::
 
 ## Joriy versiyalar
 
-| Texnologiya | Holat (2026-12-03) | Eslatma | Bob |
+| Texnologiya | Holat (2026-12-25) | Eslatma | Bob |
 |---|---|---|---|
 | PostgreSQL | **19.0** (2026-11-19); 18.7, 17.12 | 14 — 2026-11-12 da EOL; 15 — 2027-11 gacha | 1–5 |
-| Prisma ORM | **7.10** | 8 — RC; 6 — 2026-11-19 da EOL; Accelerate (alohida) — 2026-12-01 da yopildi | 6 |
+| Prisma ORM | **8.0** (2026-12-22); 7.10 | 8 — faqat PostgreSQL uchun tayyor, API boshqa; 6 — 2026-11-19 da EOL; Accelerate (alohida) — 2026-12-01 da yopildi | 6 |
 | Drizzle / Kysely / TypeORM | 0.45 / 0.29 / 1.1 | Muqobil ORM va query builder’lar | 6 |
 | Redis | **8.12** (2026-11) | AGPLv3 varianti; 8.4 `DELEX`, 8.6 `XADD IDMP`, 8.8 `INCREX` | 7 |
 | Valkey | **9.1** (2026-05) | BSD; bulut provayderlarida standart | 7 |
-| node-redis / ioredis | 6.4 / 6.1 | BullMQ — ioredis (ixtiyoriy peer) | 7–8 |
-| BullMQ / pg-boss | **6.7** / 12.40 | BullMQ 6 — PostgreSQL backend; pg-boss — tranzaksiya adapterlari | 8 |
+| node-redis / ioredis | 6.4 / 6.2 | BullMQ — ioredis (ixtiyoriy peer) | 7–8 |
+| BullMQ / pg-boss | **6.9** / 12.43 | BullMQ 6 — PostgreSQL backend; pg-boss — tranzaksiya adapterlari | 8 |
 | Docker Engine / Compose | **29.10** / **5.8** | containerd image store standart; Compose v5 — Bake orqali build | 9 |
 | nginx | **1.30.8** stable / 1.31.10 mainline | `add_header_inherit`, upstream keepalive standart; noyabr CVE’lari | 10 |
 | Caddy / Traefik | 2.11 / 3.8 | Avtomatik HTTPS | 10 |
@@ -48,7 +48,7 @@ lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi,
 
 ## ORM va ma’lumotlarga kirish
 
-- **Prisma 7** (2025-noyabr) — Rust’siz TypeScript client, ESM, `prisma.config.ts`, driver adapterlar; **Prisma 6 — EOL** (2026-11-19): xavfsizlik tuzatishlari yo‘q. **Prisma 8 RC** — kengaytmalar (PostgreSQL/MongoDB alohida), `ops.json` migratsiyalari, partial va ifoda indekslari.
+- **Prisma 7** (2025-noyabr) — Rust’siz TypeScript client, ESM, `prisma.config.ts`, driver adapterlar; **Prisma 6 — EOL** (2026-11-19): xavfsizlik tuzatishlari yo‘q. **Prisma 8** (2026-12-22) — qayta yozilgan: `contract.prisma`, zanjirli so‘rovlar, migratsiya grafi va `ops.json`, RLS sxemaning o‘zida. PostgreSQL uchun tayyor, qolgan bazalar — Early Access. `npm i prisma` endi 8 ni o‘rnatadi — mavjud loyihada `@7` ni qotirib qo‘ying; 7 yana 18 oy tuzatish oladi.
 - **Prisma Accelerate** alohida xizmat sifatida 2026-12-01 da yopildi — undan foydalangan loyihalar ulanishlar pulini PgBouncer/Supavisor’ga yoki Prisma Postgres’ga ko‘chiradi.
 - **Drizzle** 1.0 sari (relational queries v2), **Kysely 0.29**, **TypeORM 1.x** — loyiha yangi tirilgan va faol.
 
@@ -72,7 +72,7 @@ lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi,
 
 ## Kuzatuv
 
-- **OpenTelemetry JS 3.0** (2026-11): Node 22.15+, trace SDK paketlari birlashtirildi, `api-logs` API ichida, to‘liq ESM; `startNodeSdk()` va declarative config.
+- **OpenTelemetry JS 3.0** (2026-11): Node 22.15+, trace SDK paketlari birlashtirildi, `api-logs` API ichida, ESM va CommonJS birga; `startNodeSdk()` va declarative config.
 - **Grafana 13** (2026-04), **Loki** — Kafka asosida qabul, **Alloy** — Collector YAML’ini qabul qiladi; **Prometheus 3.x** — OTLP qabul, native histogram’lar.
 - **Sentry JS 11** (2026-09), **pino 10** (2025-10).
 
@@ -247,6 +247,7 @@ Jamoada taklif: “BullMQ 6 PostgreSQL’da ishlaydi — Redis’dan butunlay vo
 - [PostgreSQL 19 Released](https://www.postgresql.org/about/news/postgresql-19-released-3449/)
 - [PostgreSQL: Versioning Policy](https://www.postgresql.org/support/versioning/)
 - [PostgreSQL: Security Information](https://www.postgresql.org/support/security/)
+- [Prisma ORM 8 (2026-12-23)](https://www.prisma.io/blog/prisma-orm-8)
 - [Prisma: Releases](https://github.com/prisma/prisma/releases)
 - [BullMQ changelog](https://docs.bullmq.io/changelog)
 - [Docker Engine 29 release notes](https://docs.docker.com/engine/release-notes/29/)

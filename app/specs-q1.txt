@@ -554,13 +554,13 @@ mode: quiz
 Jamoa rahbari: “TypeScript 7 chiqdi, 10 baravar tez. Nuxt loyihamizni bugun o‘tkazamiz.”
 --- pick
 Asosiy to‘siq nima?
-+ `vue-tsc` va Volar kompilyatorning dasturiy API’siga tayanadi, 7.0 da esa u barqaror emas :: `.vue` fayllarni tekshirish shu API orqali ishlaydi. U tayyor bo‘lmaguncha vositalar 6.0 da qoladi.
++ `vue-tsc` va Volar kompilyatorning eski JavaScript API’siga tayanadi, 7 da esa u yo‘q :: 7.1 dagi yangi API boshqacha tuzilgan. Vue uchun content mapper bor, lekin hali alpha — shuning uchun vositalar 6.0 da qoladi.
 - TypeScript 7 da tiplar boshqacha yoziladi: hamma interfeysni qo‘lda ko‘chirish kerak bo‘ladi :: Til deyarli o‘sha: asosiy farq — kompilyator Go’da qayta yozilgan.
 - Nuxt TypeScript’ni umuman ishlatmaydi :: Ishlatadi: `nuxt typecheck` va editor yordamchisi shunga tayanadi.
 --- order
 Xavfsiz yo‘lni tartiblang.
 1. Loyiha va editor 6.0 da qoladi, qaror ADR’da yoziladi
-2. CI’da 7.0 ni alohida skriptda, faqat `.ts` fayllar uchun sinab ko‘rish :: Tezlik foydasini xavfsiz o‘lchaysiz.
+2. CI’da 7.1 ni alohida skriptda, faqat `.ts` fayllar uchun sinab ko‘rish :: Tezlik foydasini xavfsiz o‘lchaysiz.
 3. Vue vositalari 7.x ni qo‘llashini rasmiy e’londan tekshirish
 4. Butun loyihani o‘tkazish
 
@@ -4337,11 +4337,11 @@ Reyestrdagi `latest`, `rc`, `beta` teglari. :: npm view …
 === 13.2
 mode: quiz
 --- intro
-`npm view vue dist-tags` shuni ko‘rsatdi: `latest: 3.5.46`, `rc: 3.6.0-rc.17`.
+`npm view vue dist-tags` shuni ko‘rsatdi: `latest: 3.5.48`, `rc: 3.6.0-rc.20`.
 --- pick
 `pnpm add vue` qaysi versiyani o‘rnatadi?
-+ `3.5.46` :: Teg yozilmasa, `latest` olinadi.
-- `3.6.0-rc.17` :: Raqami katta, lekin u `rc` tegida. O‘zi hech qachon tanlanmaydi.
++ `3.5.48` :: Teg yozilmasa, `latest` olinadi.
+- `3.6.0-rc.20` :: Raqami katta, lekin u `rc` tegida. O‘zi hech qachon tanlanmaydi.
 - Qaysi biri oxirgi chiqqan bo‘lsa, o‘shani :: Sana emas, `latest` tegi hal qiladi.
 --- fill
 3.6 RC’ni sinov loyihasida qanday o‘rnatasiz? :: pnpm add …
@@ -4375,16 +4375,16 @@ Yangilash rejasini tartiblang.
 === 13.4
 mode: quiz
 --- intro
-Jamoadoshingiz `typescript` ni 7.0 ga yangiladi va `vue-tsc` ishlamay qoldi.
+Jamoadoshingiz `typescript` ni 7.1 ga yangiladi va `vue-tsc` ishlamay qoldi.
 --- pick
 Sababi nima?
-+ `vue-tsc` TypeScript’ning dasturiy API’siga tayanadi, 7.0 da esa u hali yo‘q :: Go’da qayta yozilgan kompilyator avval buyruq sifatida chiqdi, barqaror API 7.1 ga rejalashtirilgan.
++ `vue-tsc` eski kompilyatorning JavaScript API’siga tayanadi, TypeScript 7 da esa u yo‘q :: Kompilyator Go’da qayta yozilgan. 7.1 dagi yangi API boshqacha tuzilgan, `vue-tsc` esa hali unga o‘tmagan.
 - Vue 3.5 dan boshlab TypeScript’ni qo‘llashni to‘xtatgan, `vue-tsc` esa eskirgan :: Aksincha, Vue’ning o‘zi ham TypeScript’da yozilgan.
 - `tsconfig.json` formati o‘zgargan :: Asosiy to‘siq bu emas: `.ts` fayllarda `tsc` ishlayapti.
 --- many
 Qaysi yechimlar to‘g‘ri?
-+ `vue-tsc` uchun TypeScript 6 ni qoldirish, `.ts` fayllarga `tsc` 7.0 :: Rasmiy `@typescript/typescript6` paketi ikkalasini yonma-yon ishlatishga imkon beradi.
-+ Butun loyihada 7.x API’si va Vue vositalari tayyor bo‘lguncha 6.0 da qolish :: Eng sodda yo‘l.
++ `vue-tsc` uchun TypeScript 6 ni qoldirish, `.ts` fayllarga `tsc` 7 :: Rasmiy `@typescript/typescript6` paketi ikkalasini yonma-yon ishlatishga imkon beradi.
++ Butun loyihada Vue vositalari 7.x ga o‘tguncha 6.0 da qolish :: Eng sodda yo‘l.
 - `vue-tsc` tekshiruvini CI’dan olib tashlab, faqat `.ts` fayllarni tekshirish :: `.vue` fayllardagi tip xatolari production’ga o‘tib ketadi.
 - Xato chiqqan har qatorga `// @ts-ignore` qo‘shib chiqish :: Muammo koddagi tiplarda emas, vositaning o‘zida.
 
@@ -4482,9 +4482,9 @@ Vue 3.6 (`rc`).
 = Sinaymiz :: Alohida branch yoki tajriba loyihasida.
 ~ Qo‘llaymiz :: RC’da API hali o‘zgarishi mumkin.
 --- pick
-`.vue` loyihada TypeScript 7.0 (Vue vositalari hali tayyor emas).
-= Kutamiz :: Rasmiy e’lonni kuzatamiz, shart aniq: Vue vositalari 7.x API’sini qo‘llasin.
-~ Qo‘llaymiz :: `.vue` fayllardagi tip tekshiruvi ishlamay qoladi.
+`.vue` loyihada TypeScript 7.1 (Vue mapper’i hali alpha).
+= Kutamiz :: Shart aniq: Vue mapper’i barqaror versiyaga chiqsin.
+~ Qo‘llaymiz :: `vue-tsc` ishlamay qoladi, alpha mapper’ga esa production’da tayanib bo‘lmaydi.
 --- pick
 Radar qarorlari qayerda yoziladi?
 + ADR sifatida repo’da, `docs/adr/` da :: Sababi bilan. Yarim yildan keyin “nega?” degan savolga javob tayyor turadi.
@@ -4501,7 +4501,7 @@ Buni bitta buyruq bilan qanday tekshirasiz? :: npm …
 * /^(npm|pnpm)\s+(view|info|show)\s+vue\b/ :: Reyestrdan so‘rang: `npm view vue …`.
 * /(dist-tags|version|time)/ :: Qaysi maydon `latest` ni ko‘rsatadi?
 --- pick
-Natija: `latest: 3.5.46`, `rc: 3.6.0-rc.17`. Xulosa?
+Natija: `latest: 3.5.48`, `rc: 3.6.0-rc.20`. Xulosa?
 + Da’vo noto‘g‘ri: 3.6 hali RC :: Maqolalar beta yoki RC’ni ko‘pincha “reliz” deb yozadi.
 - Da’vo to‘g‘ri: 3.6 raqami bor :: `rc` — nomzod, `latest` esa hali 3.5.
 - Reyestr eskirgan, maqola esa yangiroq :: Aksincha, reyestr — birlamchi manba, maqola esa ikkilamchi.

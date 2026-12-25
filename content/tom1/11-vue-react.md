@@ -7,7 +7,7 @@ zone: blue
 zonename: Ma’lumotnoma
 roadmap: istalgan vaqtda · ish bozori uchun
 time: 3–4 soat
-versions: Vue 3.5 · React 19.3 · Nuxt 4.7 · Next.js 16.4
+versions: Vue 3.5 · React 19.3 · Nuxt 4.7 · Next.js 16.5
 lead: Vue’ni bilgan dasturchi React’ni bir necha haftada o‘rganadi — tushunchalar deyarli bir xil, farq asosan “holat o‘zgarganda nima qayta ishlaydi” degan savolda. Bu bob tushunchalar xaritasini, yonma-yon kodni, React’ga xos tuzoqlarni va Nuxt bilan Next.js farqini qisqa va amaliy ko‘rinishda beradi.
 ---
 
@@ -156,7 +156,7 @@ setTasks(prev => prev.map(t => (t.id === id ? { ...t, status: 'done' } : t)))
 
 ## Nuxt va Next.js
 
-| Mavzu | Nuxt 4.7 | Next.js 16.4 (App Router) |
+| Mavzu | Nuxt 4.7 | Next.js 16.5 (App Router) |
 |---|---|---|
 | Asos | Vue + Vite 8 + Nitro server | React + Turbopack (standart bundler) |
 | Routing | `app/pages/` — fayl asosida; `layouts/` | `app/` — papka = route; `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` |
@@ -204,14 +204,20 @@ Texnologiya tanlovi — jamoa, yollash bozori va mavjud kod haqidagi qaror; “q
 
 ## Yangiliklar
 
-::: new React 19.3 (2026-yil 9-sentyabr) va Next.js 16.3–16.4
-**React 19.3:** `<ViewTransition>` barqaror, `addTransitionType`, Fragment ref’lari, Trusted Types qo‘llab-quvvatlash, RSC’da Context render. **Next.js 16** (2025-oktyabr): Turbopack standart, Cache Components (`'use cache'`), `proxy.ts`. **16.3** (2026-avgust): Instant Navigations, `partialPrefetching`, TypeScript 7 bilan tip tekshiruvi, Rust’da yozilgan React Compiler (eksperimental). **16.4** — 2026-yil 6-oktyabr.
+::: new React 19.3 (2026-yil 9-sentyabr) va Next.js 16.3–16.5
+**React 19.3:** `<ViewTransition>` barqaror, `addTransitionType`, Fragment ref’lari, Trusted Types qo‘llab-quvvatlash, RSC’da Context render. **Next.js 16** (2025-oktyabr): Turbopack standart, Cache Components (`'use cache'`), `proxy.ts`. **16.3** (2026-avgust): Instant Navigations, `partialPrefetching`, TypeScript 7 bilan tip tekshiruvi, Rust’da yozilgan React Compiler (eksperimental). **16.4** — 2026-yil 6-oktyabr. **16.5** (2026-yil 2-dekabr): Turbopack’da sovuq build ~4 baravar tez, `'use cache: remote'` keshi deploy’lar orasida saqlanadi, Route Handler’ni Go’da yozish (eksperimental).
+:::
+
+::: sec Next.js 16.5.2 — xavfsizlik relizi (2026-yil 15-dekabr)
+Sakkizta zaiflik yopildi, beshtasi yuqori darajada: Server Action redirect’i orqali kalit sizishi, HEAD so‘rovi va rasm optimizatsiyasi orqali serverni to‘xtatish. `next@16.5.2` yoki `15.5.31` dan pastda bo‘lsangiz — yangilang.
+
+Muhim qaror ham shu relizda: jamoa endi `proxy.ts` (middleware) chetlab o‘tilishini zaiflik deb **hisoblamaydi**, chunki “Proxy — avtorizatsiya chegarasi emas”. Ruxsatni ma’lumotga yaqin joyda tekshiring: Server Action, Route Handler yoki ma’lumot qatlamida. Nuxt’dagi route middleware uchun ham qoida shu.
 :::
 
 | Versiya (2026-dekabr) | Vue tomonda | React tomonda |
 |---|---|---|
 | Kutubxona | Vue 3.5.x (3.6 — RC, Vapor Mode) | React 19.3.x |
-| Meta-framework | Nuxt 4.7 | Next.js 16.4 |
+| Meta-framework | Nuxt 4.7 | Next.js 16.5 |
 | Kompilyator yo‘nalishi | Vapor Mode — VNode’siz render | React Compiler — avtomatik memoizatsiya |
 | Router | Vue Router 5 (file-based yadroda) | React Router 7, TanStack Router |
 
@@ -343,6 +349,8 @@ Yo‘q: ortiqcha holat va qo‘shimcha render, bir lahza eski qiymat ko‘rinadi
 - [React: You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)
 - [React Compiler](https://react.dev/learn/react-compiler)
 - [Next.js 16 (2025-10-21)](https://nextjs.org/blog/next-16)
+- [Next.js 16.5 (2026-12-02)](https://nextjs.org/blog/next-16-5)
+- [Next.js: December 2026 Security Release](https://nextjs.org/blog/december-2026-security-release)
 - [Next.js: Upgrading to version 16](https://nextjs.org/docs/app/guides/upgrading/version-16)
 - [Vue.js: Reactivity in Depth](https://vuejs.org/guide/extras/reactivity-in-depth.html)
 - [Nuxt documentation](https://nuxt.com/docs)

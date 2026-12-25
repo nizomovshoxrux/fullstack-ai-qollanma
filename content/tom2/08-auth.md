@@ -7,7 +7,7 @@ zone: coral
 zonename: Xavfsizlik
 roadmap: 12-hafta
 time: 12–14 soat
-versions: NIST SP 800-63B-4 · RFC 8725 · RFC 9700 · Argon2id · jose 6 · @nestjs/jwt · SimpleWebAuthn 13
+versions: NIST SP 800-63B-4 · RFC 8725 · RFC 9700 · Argon2id · jose 6 · @nestjs/jwt · SimpleWebAuthn 14
 lead: Autentifikatsiya — “bu so‘rovni kim yubordi?” savoliga ishonchli javob. Xatosi qimmat: OWASP API Top 10 da u 2-o‘rinda (API2:2023 Broken Authentication). Bu bobda TaskFlow uchun to‘liq tizim quriladi — parolni to‘g‘ri saqlash, foydalanuvchi borligini oshkor qilmaydigan login, qisqa umrli access token va rotatsiya qilinadigan refresh token, xavfsiz cookie’lar, CSRF himoyasi, parolni tiklash, ikki bosqichli kirish (TOTP), passkey’lar va “Google bilan kirish”.
 ---
 

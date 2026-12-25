@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 17-hafta
 time: 6–8 soat
-versions: output_config.format · zod 4 · @anthropic-ai/sdk 1.16
+versions: output_config.format · zod 4 · @anthropic-ai/sdk 1.25
 lead: Model javobi ko‘pincha odamga emas, **kodga** kerak: toifa navbatni tanlaydi, sana kalendarga yoziladi, ijrochi bazadagi foydalanuvchiga bog‘lanadi. Erkin matndan “JSON’ni topib olish” — eng mo‘rt joy: bir kun model javobni ```` ```json ```` ichida beradi, ertasiga oldidan “Mana natija:” deb yozadi. **Structured output** bu muammoni API darajasida yechadi: siz JSON sxema berasiz, model faqat shu sxemaga mos JSON yoza oladi. Bob sxemani qanday loyihalashni, SDK’ning Zod yordamchilarini, kafolat chegaralarini (rad etish, uzilish, cheklovlar), validatsiya va qayta urinishni beradi — TaskFlow’da matndan vazifa yaratish misolida.
 ---
 

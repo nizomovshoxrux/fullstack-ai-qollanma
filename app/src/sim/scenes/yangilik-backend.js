@@ -18,5 +18,5 @@ export default {
     { t: 'Node 26 — LTS', w: '2026-10', c: 'r', d: 'Yangi loyihalar uchun tanlov. NestJS 12.1–12.2: CSRF himoyasi va xavfsizlik header’lari bir qatorda.' },
     { t: 'Express 4 muddati', w: '2026-10', c: 'x', d: 'Bu sanadan keyin istalgan payt tuzatishlarsiz qolishi mumkin. Express 5 ga codemod bor — kechiktirmang.' },
   ],
-  end: { t: 'Hozirgi to‘plam', d: 'Node 26 LTS, NestJS 12, Zod 4.6, Prisma 7, PostgreSQL 18, Vitest 5. Yangilanish rejasi: runtime — yiliga bir marta, xavfsizlik — bir necha kunda.' },
+  end: { t: 'Hozirgi to‘plam', d: 'Node 26 LTS, NestJS 12, Zod 4.6, Prisma 7, PostgreSQL 19, Vitest 5. Yangilanish rejasi: runtime — yiliga bir marta, xavfsizlik — bir necha kunda.' },
 }

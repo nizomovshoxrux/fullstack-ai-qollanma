@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 15–16-haftalar
 time: 10–12 soat
-versions: API 2026-10-21 · @anthropic-ai/sdk 1.16 · Node.js 26
+versions: API 2026-10-21 · @anthropic-ai/sdk 1.25 · Node.js 26
 lead: Model bilan muloqot bitta endpoint orqali — `POST /v1/messages`. Uning atrofida esa production kodning hammasi turadi: kalitni qayerda saqlash, so‘rovni qanday tuzish, javob bloklarini qanday o‘qish, `stop_reason` ning har qiymatida nima qilish, suhbat tarixini qanday yuritish, javobni foydalanuvchiga oqim bilan yetkazish, xatolar, qayta urinishlar va rate limit. Bob TaskFlow’ning `AiService` ini shu qoidalar asosida quradi.
 ---
 

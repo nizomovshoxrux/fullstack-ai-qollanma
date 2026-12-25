@@ -7,7 +7,7 @@ zone: amber
 zonename: Agentlar va asboblar
 roadmap: 22–23-haftalar
 time: 8–10 soat
-versions: MCP 2026-07-28 · @modelcontextprotocol/server, client 2.4 · @modelcontextprotocol/node 2.1
+versions: MCP 2026-07-28 · @modelcontextprotocol/server, client 2.6 · @modelcontextprotocol/node 2.1
 lead: 5-bobda asboblar TaskFlow’ning o‘z agenti ichida yozildi. Lekin foydalanuvchilar TaskFlow bilan Claude ilovasidan, Claude Code’dan yoki boshqa AI vositadan ham ishlamoqchi. Har biriga alohida integratsiya yozish o‘rniga **Model Context Protocol (MCP)** — ochiq standart: siz bitta **MCP server** yozasiz (asboblar, resurslar, promptlar), har qanday MCP **klient** unga ulanadi. Bob protokol arxitekturasini, 2026-07-28 versiyasidagi katta o‘zgarishlarni (holatsizlik, `server/discover`), TypeScript SDK v2 bilan server yozishni, transportlarni, Claude’ga ulashni, autentifikatsiya va MCP xavfsizligini beradi.
 ---
 
@@ -228,13 +228,13 @@ MCP asboblarni tashqi kodga ochadi — xavflar ikki tomonlama: **siz yozgan serv
 ::: new MCP 2025–2026
 - **2025-11-25**: elicitation URL rejimi, tasks (eksperimental), OAuth yaxshilanishlari.
 - **2026-07-28**: holatsiz protokol, `server/discover`, MRTR, `subscriptions/listen`, kesh maslahatlari; Roots, Sampling, Logging va HTTP+SSE eskirgan; DCR o‘rniga Client ID Metadata Documents; tasks — rasmiy kengaytma.
-- **TypeScript SDK v2**: alohida `server`/`client`/`node` paketlari, Zod 4, `createMcpHandler`; joriy versiya — 2.4.
+- **TypeScript SDK v2**: alohida `server`/`client`/`node` paketlari, Zod 4, `createMcpHandler`; joriy versiya — 2.6.
 - **Messages API MCP connector**: `mcp-client-2025-11-20`, tool-list pinning bilan `mcp-client-2026-09-15`.
 :::
 
 ## Mashqlar
 
-Sandbox’da **haqiqiy** `@modelcontextprotocol/server` va `@modelcontextprotocol/client` 2.4: server va klient brauzer ichida `InMemoryTransport.createLinkedPair()` bilan ulanadi. Testlar klient orqali (`listTools`, `callTool`, `readResource`) tekshiradi — xuddi Claude Code yoki boshqa host kabi.
+Sandbox’da **haqiqiy** `@modelcontextprotocol/server` va `@modelcontextprotocol/client` 2.6: server va klient brauzer ichida `InMemoryTransport.createLinkedPair()` bilan ulanadi. Testlar klient orqali (`listTools`, `callTool`, `readResource`) tekshiradi — xuddi Claude Code yoki boshqa host kabi.
 
 :::: ex oson | Birinchi MCP asbob
 `server` ga `list_tasks` asbobini ro‘yxatdan o‘tkazing: tavsif (bir jumladan ko‘p), kirish `{ status: 'todo' | 'done' }` (Zod), natija — `TASKS` dan shu holatdagilar, `content` da bitta `text` bloki (`JSON.stringify` qilingan massiv).

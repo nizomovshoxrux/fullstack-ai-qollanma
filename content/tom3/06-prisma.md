@@ -7,7 +7,7 @@ zone: teal
 zonename: ORM va migratsiya
 roadmap: 10-hafta
 time: 10–12 soat
-versions: Prisma ORM 7.10 · @prisma/adapter-pg · NestJS 12 · Prisma 8 (RC)
+versions: Prisma ORM 7.10 · @prisma/adapter-pg · NestJS 12 · Prisma 8.0 (yangi)
 lead: 1–5-boblarda SQL’ni qo‘lda yozdik. Haqiqiy ilovada yuzlab so‘rov bo‘ladi va ularning har biri ustun nomi, turi va `NULL` bo‘lishi bilan kodga mos kelishi kerak. ORM bu ko‘prikni avtomatlashtiradi: sxemadan TypeScript tiplari, tipli so‘rovlar, migratsiyalar. Bu bob roadmap tanlovi — Prisma ORM 7 ni to‘liq ko‘rsatadi: Rust’siz ESM client va driver adapterlar, sxema va bog‘lanishlar, CRUD va sahifalash, tranzaksiyalar, xom SQL va TypedSQL, xatolar, Client Extensions, migratsiyalar va ularni to‘xtovsiz o‘tkazish. Oxirida TaskFlow’ning `PrismaTasksRepository` si va muqobillar — Drizzle (shu qo‘llanma backend’i undan foydalanadi), Kysely va Prisma 8.
 ---
 
@@ -32,6 +32,10 @@ npm install @prisma/client@7 @prisma/adapter-pg@7 dotenv
 npm install -D prisma@7
 npx prisma init --datasource-provider postgresql
 ```
+
+::: warn `@7` ni tushirib qoldirmang
+2026-yil 22-dekabrdan `npm install prisma` **8** ni o‘rnatadi. Uning buyruqlari ham, so‘rov API’si ham boshqa: `prisma migrate dev` va `prisma generate` u yerda yo‘q. Bu bob 7 ustida qurilgan: ko‘p loyihalar shu versiyada va u yana 18 oy tuzatish oladi. 8 haqida — bob oxiridagi “Yangi” qutisida.
+:::
 
 ```prisma
 // prisma/schema.prisma
@@ -409,7 +413,7 @@ Testlar — haqiqiy PostgreSQL’da (Testcontainers yoki CI servisi): `globalSet
 | **Drizzle ORM** | SQL’ga yaqin, TS sxema, generatsiyasiz tiplar, yengil | Bog‘lanish API’si Prisma’dan kamroq qulay; 1.0 hali kelmagan | SQL biladigan jamoa, edge — **shu qo‘llanma `api/` i** (ADR 0002) |
 | **Kysely** | Tipli query builder, aniq SQL | Migratsiya va sxema — o‘zingiz | Murakkab so‘rovlar, mavjud baza |
 | **TypeORM 1.x / MikroORM 7** | Klassik ORM (decorator’lar, Unit of Work, identity map) | Ko‘proq “sehr”, yashirin xatti-harakat | Java/C# ORM tajribasi bor jamoa |
-| **Prisma 8** (RC) | Kengaytiriladigan arxitektura, ko‘rib chiqiladigan `ops.json` migratsiyalar, partial/ifoda indekslari | Hali RC — API o‘zgarishi mumkin | Yangi loyihada sinab ko‘rish; 7 → 8 bosqichma-bosqich |
+| **Prisma 8** (2026-12) | Kichikroq va tezroq client, ko‘rib chiqiladigan `ops.json` migratsiyalar, RLS va qisman indekslar sxemaning o‘zida | Endi chiqdi: faqat PostgreSQL production uchun tayyor, API boshqa, tajriba kam | Yangi PostgreSQL loyihasida sinab ko‘rish; mavjudida 7 bilan yonma-yon |
 
 ## Tipik xatolar
 
@@ -435,7 +439,13 @@ Testlar — haqiqiy PostgreSQL’da (Testcontainers yoki CI servisi): `globalSet
 
 ::: new Prisma 2025–2026
 - **Prisma 7** (2025-noyabr): Rust’siz TypeScript client, ESM, `prisma-client` generatori (kod loyihangizda), `prisma.config.ts`, driver adapterlar majburiy; ~3× tezroq so‘rovlar, ~90% kichikroq bundle, tip tekshiruvi tezroq. Hozirgi barqaror versiya — **7.10**.
-- **Prisma 6** — 2026-yil 19-noyabrdan **EOL**; **Prisma 8** — RC (PostgreSQL va MongoDB kengaytma sifatida, migratsiyalarda ko‘rib chiqiladigan `ops.json`, partial va ifoda indekslari; 7 bilan bir bazada parallel ishlay oladi). Prisma 7 — 8.0 chiqqandan keyin 18 oy davomida tuzatishlar oladi.
+- **Prisma 8** (2026-yil 22-dekabr) — qayta yozilgan ORM:
+  - modellar `contract.prisma` da, `prisma contract emit` undan `contract.json` va tiplarni yasaydi;
+  - so‘rovlar zanjir ko‘rinishida: `User.where({ id: 1 }).include('posts')` — bog‘lanish bazaga bitta murojaatda yuklanadi;
+  - migratsiyalar SQL fayllar ro‘yxati emas, **graf**: `prisma migration plan` rejani va PR’da o‘qiladigan `ops.json` ni yozadi, `prisma db migrate` bazaga yetishmayotgan qadamlarnigina bajaradi;
+  - PostgreSQL production uchun tayyor; MySQL, MariaDB, SQLite va MongoDB — Early Access. Node 22.18+ kerak.
+- **7 dan 8 ga:** ikkalasi bitta bazada yonma-yon ishlaydi, so‘rovlarni bittalab ko‘chirasiz. Eski buyruqlar `@prisma/prisma7@7` paketida qoladi: `prisma7 migrate dev`. Shoshilmang: 7 yana 18 oy tuzatish oladi, yangi versiyaning birinchi haftalarida esa xatolar ko‘p topiladi.
+- **Prisma 6** — 2026-yil 19-noyabrdan **EOL**.
 - **Prisma Accelerate** alohida xizmat sifatida rasmiy jadval bo‘yicha 2026-yil 1-dekabrda to‘xtatildi (Prisma Postgres ichidagisi ishlaydi).
 :::
 
@@ -684,6 +694,7 @@ Uch vaziyat: 1) lokal kompyuterda sxemaga yangi model qo‘shdingiz; 2) GitHub A
 - [Prisma: Schema reference (v7)](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference)
 - [Prisma: Client Extensions](https://www.prisma.io/docs/orm/prisma-client/client-extensions)
 - [Prisma: TypedSQL](https://www.prisma.io/docs/orm/prisma-client/using-raw-sql/typedsql)
+- [Prisma ORM 8 (2026-12-23)](https://www.prisma.io/blog/prisma-orm-8)
 - [Prisma: Is Prisma 8 ready for long-lived production apps?](https://www.prisma.io/blog/is-prisma-8-ready-for-long-lived-production-apps)
 - [Drizzle ORM](https://orm.drizzle.team/)
 :::

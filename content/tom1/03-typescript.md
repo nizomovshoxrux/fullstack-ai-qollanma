@@ -7,7 +7,7 @@ zone: blue
 zonename: Poydevor
 roadmap: 1-hafta
 time: 10–12 soat
-versions: TypeScript 7.0 (6.0 — Vue tooling uchun) · Zod 4.6
+versions: TypeScript 7.1 (6.0 — Vue tooling uchun) · Zod 4.6
 lead: TypeScript xatolarni foydalanuvchidan oldin, kod yozilayotgan paytda topadi. Lekin u faqat kompilyatsiya paytida ishlaydi — runtime’da tiplar yo‘q. Bu bobda kundalik ishda ishlatiladigan har bir tip konstruksiyasi, utility tip va Zod metodi alohida kartada tushuntiriladi, keyin narrowing, generics va “ishonchsiz chegaralarda” runtime validatsiya ko‘riladi.
 ---
 
@@ -713,7 +713,20 @@ const emit = defineEmits<{
 Batafsil — 4-bobda: typed `defineModel`, `InjectionKey`, generic komponentlar (`<script setup lang="ts" generic="T">`).
 
 ::: warn TypeScript 7 va Vue loyihalari
-TypeScript 7.0 (Go’dagi yangi kompilyator, 2026-yil iyul) 8–12 baravar tez, lekin **barqaror dasturiy API’siz** chiqdi. Shu sababli TypeScript’ni ichiga oladigan vositalar — `vue-tsc`/Volar, Astro, Svelte, MDX — hali 7.0 dan foydalana olmaydi. TypeScript jamoasining tavsiyasi: bunday loyihalar editor va tip tekshiruvi uchun **6.0 da qoladi** (`@typescript/typescript6` paketi orqali yonma-yon o‘rnatish mumkin). Yangi API 7.1 da rejalashtirilgan.
+TypeScript 7 (Go’dagi yangi kompilyator) 8–12 baravar tez, lekin `vue-tsc` va Volar eski kompilyatorning JavaScript API’siga tayanadi, u 7 da yo‘q. Shuning uchun Vue loyihasi hozircha **6.0 da qoladi**. Loyihada `typescript` 7 ham kerak bo‘lsa, 6.0 ni yoniga `@typescript/typescript6` nomi bilan o‘rnatasiz.
+
+7.1 (2026-yil dekabr) boshqa yo‘lni ochdi — **content mapper**: begona fayl turini TypeScript’ga aylantirib beradigan plagin. Vue’niki — `@vue/content-mapper`, hozircha **alpha**. Alohida branch’da sinab ko‘rsa bo‘ladi:
+
+```sh
+npm i -D typescript @vue/content-mapper@alpha
+npx tsc --runExternalCode --noEmit     # .vue fayllarning template’i ham tekshiriladi
+```
+
+```json [tsconfig.json]
+{ "contentMappers": [{ "package": "@vue/content-mapper" }] }
+```
+
+`--runExternalCode` bejiz emas: mapper — sizning kompyuteringizda ishlaydigan begona kod, uni TypeScript faqat ochiq ruxsat bilan ishga tushiradi.
 :::
 
 ## Tipik xatolar
@@ -741,7 +754,15 @@ TypeScript 7.0 (Go’dagi yangi kompilyator, 2026-yil iyul) 8–12 baravar tez, 
 ## Yangi: TypeScript 6 va 7
 
 ::: new TypeScript 7.0 — 2026-yil 8-iyul
-Kompilyator Go tiliga ko‘chirildi: to‘liq build 8–12 baravar tez, xotira 6–26% kam. `npm i -D typescript` endi 7.0 ni o‘rnatadi (`tsc` buyrug‘i o‘sha). 6.0 dagi standart qiymat o‘zgarishlari saqlangan: `strict: true`, `module: esnext`, `types: []`; eskirgan sozlamalar (`target: es5`, `moduleResolution: node`, `baseUrl` va boshqalar) endi qat’iy xato. Editor qo‘llab-quvvatlashi LSP orqali. Barqaror API — 7.1 da.
+Kompilyator Go tiliga ko‘chirildi: to‘liq build 8–12 baravar tez, xotira 6–26% kam. `npm i -D typescript` endi 7.0 ni o‘rnatadi (`tsc` buyrug‘i o‘sha). 6.0 dagi standart qiymat o‘zgarishlari saqlangan: `strict: true`, `module: esnext`, `types: []`; eskirgan sozlamalar (`target: es5`, `moduleResolution: node`, `baseUrl` va boshqalar) endi qat’iy xato. Editor qo‘llab-quvvatlashi LSP orqali. Dasturiy API bu versiyada yo‘q edi — u 7.1 da keldi.
+:::
+
+::: new TypeScript 7.1 — 2026-yil 17-dekabr
+- **Yangi dasturiy API**: `typescript/sync` va `typescript/async` — kompilyatorga boshqa dasturdan murojaat qilish uchun. Eski `ts.createProgram(…)` uslubidagi kod o‘zgarishsiz ishlamaydi.
+- **Content mapper’lar**: `.vue`, `.svelte`, `.astro` fayllarni `tsc` ning o‘zi tekshira oladi (yuqoridagi izohga qarang).
+- **`target: es2026`** va yangi `lib`: `Math.sumPrecise`, `Iterator.concat`, `Array.fromAsync`.
+- `declare module '*.css' with { type: 'css' }` — import atributlariga qarab tip berish.
+- 7.0 ga nisbatan tekshiruv 1,2–2,2 baravar tez, xotira 27–49 % kam.
 :::
 
 | Versiya | Sana | Asosiy o‘zgarish | Vue dasturchisi uchun xulosa |
@@ -749,7 +770,7 @@ Kompilyator Go tiliga ko‘chirildi: to‘liq build 8–12 baravar tez, xotira 6
 | 5.8–5.9 | 2025 | `erasableSyntaxOnly`, tezroq tekshiruv | Node’ning type stripping’i bilan mos kod |
 | 6.0 | 2026 | Standart qiymatlar zamonaviylashdi, eskirganlar deprecated — 7.0 ga ko‘prik | Vue loyihalari hozircha shu versiyada |
 | 7.0 | 2026-07 | Go’dagi native kompilyator | CLI tekshiruvlar uchun tez; Vue tooling’ni kuting |
-| 7.1 | beta (npm’da `beta` tegi) | Yangi dasturiy API | Volar/`vue-tsc` o‘tishi uchun kerak |
+| 7.1 | 2026-12 | Dasturiy API, content mapper’lar, `es2026` | `.vue` ni `tsc` o‘zi tekshira oladi, lekin Vue mapper’i hali alpha |
 
 ## Mashqlar
 
@@ -898,7 +919,7 @@ Ikkinchisi — naqsh: “`F` shunday funksiya bo‘lsaki, natijasida Promise qay
 :::: ex o‘rta | TS 7 ga o‘tish qarori
 Jamoa rahbari: “TypeScript 7 chiqdi, 10 baravar tez — Nuxt loyihamizni bugun o‘tkazamiz” dedi. Qanday javob berasiz va qanday xavfsiz yo‘l taklif qilasiz?
 ::: ans
-TS 7.0 barqaror API’siz chiqqan, shuning uchun `vue-tsc`/Volar (Vue SFC tip tekshiruvi va editor) hali unga o‘ta olmaydi. Xavfsiz yo‘l: loyiha va editor 6.0 da qoladi; CI’da faqat `.ts` fayllar uchun tezlik kerak bo‘lsa, 7.0 ni alohida skriptda sinab ko‘rish mumkin. Vue tooling 7.x API’siga o‘tganini rasmiy e’londan tekshirgach, butun loyiha o‘tkaziladi. Qaror ADR’da yoziladi.
+`vue-tsc`/Volar (Vue SFC tip tekshiruvi va editor) eski kompilyator API’siga tayanadi, u TS 7 da yo‘q — “bugun” o‘tsak, `nuxt typecheck` yiqiladi. Xavfsiz yo‘l: loyiha va editor 6.0 da qoladi; faqat `.ts` fayllar uchun tezlik kerak bo‘lsa, 7.1 CI’da alohida qadamda ishlaydi. Parallel ravishda alohida branch’da `tsc` + `@vue/content-mapper` sinaladi: u hozircha alpha, shuning uchun natijasi `vue-tsc` niki bilan solishtiriladi. Mapper barqaror chiqqach, butun loyiha o‘tkaziladi. Qaror ADR’da yoziladi.
 :::
 ::::
 
@@ -977,6 +998,8 @@ Mapped type har maydonni o‘zi (agar qiymati satr yoki son bo‘lsa) yoki `neve
 - [TypeScript: Utility Types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
 - [TypeScript: Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
 - [Announcing TypeScript 7.0 (2026-07-08)](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+- [Announcing TypeScript 7.1 (2026-12-17)](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
+- [@vue/content-mapper](https://www.npmjs.com/package/@vue/content-mapper)
 - [Zod 4 documentation](https://zod.dev/)
 - [Zod 4.5: schema compilation (2026-08)](https://zod.dev/blog/zod-4-5)
 - [Vue.js: TypeScript with Composition API](https://vuejs.org/guide/typescript/composition-api.html)

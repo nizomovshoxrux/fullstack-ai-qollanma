@@ -1004,7 +1004,7 @@ export function safeUrl(raw: string | null | undefined): string | undefined {
 Reaktiv props destructure (standart qiymatlar bilan), `useTemplateRef()`, SSR uchun barqaror `useId()`, lazy hydration (`hydrateOnVisible`, `hydrateOnIdle`, `hydrateOnInteraction`), `onWatcherCleanup()`, `watch` uchun `deep: <son>` va `pause/resume`, `<Teleport defer>`, `data-allow-mismatch`. Reaktivlik tizimi xotira bo‘yicha sezilarli yengillashgan.
 :::
 
-::: new Vue 3.6 — release candidate (dekabr 2026: rc.17)
+::: new Vue 3.6 — release candidate (dekabr 2026: rc.20)
 Asosiy mavzu — **Vapor Mode**: ixtiyoriy, Virtual DOM’siz kompilyatsiya rejimi. Shuningdek reaktivlik yadrosi yangilangan. 3.5 dan o‘tish buzuvchi o‘zgarishsiz rejalashtirilgan. Nuxt 4.6+ da sinash mumkin: `vue.vapor: true` yoki `<script setup vapor>` (Vue `^3.6.0-rc.2` talab qilinadi). Production’ga barqaror reliz chiqqach.
 :::
 

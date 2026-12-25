@@ -7,7 +7,7 @@ zone: teal
 zonename: Kesh va navbat
 roadmap: 11-hafta
 time: 10–12 soat
-versions: BullMQ 6.7 · pg-boss 12 · @nestjs/bullmq 12
+versions: BullMQ 6.9 · pg-boss 12 · @nestjs/bullmq 12
 lead: Foydalanuvchi “Eksport” tugmasini bosdi — 40 soniyalik ishni HTTP so‘rov ichida bajarsangiz, so‘rov timeout bo‘ladi, server band bo‘ladi, xato bo‘lsa hammasi yo‘qoladi. Email, webhook, eksport, rasm qayta ishlash, AI chaqiruvlari, tunda hisobot — bularning hammasi **fon vazifalari**: so‘rov ularni navbatga qo‘yadi va darhol javob qaytaradi, alohida **worker** jarayon esa bajaradi, xato bo‘lsa qayta uriniladi. Bob navbatning asosiy tushunchalarini, BullMQ 6 (Redis va endi PostgreSQL ustida) va pg-boss 12 ni, qayta urinish va backoff’ni, “kamida bir marta” yetkazishning oqibati — idempotentlikni, baza va navbatga birga yozish muammosi va **transactional outbox**’ni, worker’larni production’da yuritishni beradi. Mashqlar o‘quv BullMQ va sandbox’dagi PostgreSQL bilan.
 ---
 
@@ -326,9 +326,9 @@ await prisma.$transaction(async tx => {
 
 ::: new BullMQ, pg-boss va NestJS 2025–2026
 - **BullMQ 6.0** (2026-iyul): **almashtiriladigan backend’lar** — Redis va **PostgreSQL** (`createPostgresBackend`, `runMigrations`, `withBackend`); `ioredis` endi ixtiyoriy peer dependency; eski `repeat` opsiyasi va repeatable API olib tashlandi (faqat job scheduler’lar); `debounce` o‘rniga `deduplication`; `Job#discard()` o‘rniga `UnrecoverableError`; `paused` holati olib tashlandi.
-- **BullMQ 6.4** — eksperimental **Relay** (jarayonlararo xabarlar); **6.6** — deduplication uchun `schedule` opsiyasi; **6.7** — vaqtgacha bo‘lgan kechiktirilgan vazifalarni sanash. Hozirgi versiya — **6.7.10**.
+- **BullMQ 6.4** — eksperimental **Relay** (jarayonlararo xabarlar); **6.6** — deduplication uchun `schedule` opsiyasi; **6.7** — vaqtgacha bo‘lgan kechiktirilgan vazifalarni sanash. Hozirgi versiya — **6.9**.
 - **@nestjs/bullmq 12** (2026-avgust): NestJS 12 va BullMQ 6, `backendFactory` opsiyasi.
-- **pg-boss 12** (2025-noyabrdan; hozir 12.40): Node 22.12+, ESM (`import { PgBoss } from 'pg-boss'`), tranzaksiya adapterlari (`fromPrisma`, `fromDrizzle`, `fromKysely`, `fromKnex`), PGlite adapteri, `@pg-boss/dashboard`, CLI va OpenTelemetry.
+- **pg-boss 12** (2025-noyabrdan; hozir 12.43): Node 22.12+, ESM (`import { PgBoss } from 'pg-boss'`), tranzaksiya adapterlari (`fromPrisma`, `fromDrizzle`, `fromKysely`, `fromKnex`), PGlite adapteri, `@pg-boss/dashboard`, CLI va OpenTelemetry.
 - **Redis 8.6** `XADD … IDMP` — Redis Streams’ga idempotent yozish (7-bob).
 :::
 

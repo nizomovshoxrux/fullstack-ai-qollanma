@@ -57,9 +57,9 @@ pnpm install --frozen-lockfile   # CI
 
 | Yozuv | Ruxsat etilgan versiyalar | Xavf |
 |---|---|---|
-| `"vue": "3.5.46"` | faqat aynan shu | yangilanishlarni qo‘lda kuzatish kerak |
-| `"vue": "~3.5.46"` | 3.5.x (patch) | kam |
-| `"vue": "^3.5.46"` | 3.x.x (minor + patch) | standart; buzilgan minor reliz kirishi mumkin |
+| `"vue": "3.5.48"` | faqat aynan shu | yangilanishlarni qo‘lda kuzatish kerak |
+| `"vue": "~3.5.48"` | 3.5.x (patch) | kam |
+| `"vue": "^3.5.48"` | 3.x.x (minor + patch) | standart; buzilgan minor reliz kirishi mumkin |
 | `"vue": "latest"` / `"*"` | istalgan | **hech qachon** |
 | `"tiny-lib": "^0.4.1"` | 0.4.x — 0.x’da `^` faqat patch’ga ruxsat beradi | 0.x — beqaror API |
 | `"@acme/ui": "workspace:*"` | monorepo ichidagi paket | — |

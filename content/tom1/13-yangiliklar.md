@@ -7,24 +7,24 @@ zone: blue
 zonename: Ma’lumotnoma
 roadmap: har oy qayta ko‘rib chiqish
 time: 2 soat
-versions: holat — 2026-yil 1-dekabr
-lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 14 oyda TypeScript kompilyatori Go’da qayta yozildi, Vite yagona Rust bundlerga o‘tdi, npm install skriptlarini standart holatda o‘chirdi va bir nechta jiddiy server rendering zaifliklari topildi. Bu bob barcha muhim o‘zgarishlarni bir joyga yig‘adi va ularni qanday kuzatib borishni ko‘rsatadi. Versiyalar npm reyestri va rasmiy e’lonlar bo‘yicha tekshirilgan.
+versions: holat — 2026-yil 25-dekabr
+lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 15 oyda TypeScript kompilyatori Go’da qayta yozildi, Vite yagona Rust bundlerga o‘tdi, npm install skriptlarini standart holatda o‘chirdi va bir nechta jiddiy server rendering zaifliklari topildi. Bu bob barcha muhim o‘zgarishlarni bir joyga yig‘adi va ularni qanday kuzatib borishni ko‘rsatadi. Versiyalar npm reyestri va rasmiy e’lonlar bo‘yicha tekshirilgan.
 ---
 
-## 14 oylik xronologiya
+## 15 oylik xronologiya
 
-::: sim yangilik-frontend | O‘n sakkiz bekat: har birida nima o‘zgargani va sizga ta’siri.
+::: sim yangilik-frontend | Yigirma bekat: har birida nima o‘zgargani va sizga ta’siri.
 :::
 
 ## Joriy versiyalar
 
-| Texnologiya | Barqaror (2026-12-01) | Keyingisi | Muhim eslatma |
+| Texnologiya | Barqaror (2026-12-25) | Keyingisi | Muhim eslatma |
 |---|---|---|---|
 | Node.js | 26 (Active LTS) | — | 24 va 22 — Maintenance, 20 — EOL |
 | ECMAScript | ES2026 | ES2027: Temporal | `Math.sumPrecise`, `Iterator.concat`, `Error.isError`, `Map.getOrInsert` |
-| TypeScript | 7.0.2 | 7.1 (beta) | Vue tooling hali 6.0 da (`@typescript/typescript6`) |
-| Vue | 3.5.46 | 3.6.0-rc.17 | Vapor Mode — ixtiyoriy, komponent darajasida |
-| Vue Router | 5.6 | — | File-based routing yadroda (`vue-router/vite`) |
+| TypeScript | 7.1.2 | — | Vue tooling hali 6.0 da (`@typescript/typescript6`); 7.1 uchun content mapper — alpha |
+| Vue | 3.5.48 | 3.6.0-rc.20 | Vapor Mode — ixtiyoriy, komponent darajasida |
+| Vue Router | 5.7 | — | File-based routing yadroda (`vue-router/vite`) |
 | Pinia | 4.1 | — | Faqat ESM |
 | VueUse | 15.1 | — | — |
 | Nuxt | 4.7.1 | Nuxt 5 (sana yo‘q) | Nuxt 3 — EOL 2026-07-31 |
@@ -33,19 +33,19 @@ lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 14 oyda TypeScript kompilyat
 | Vitest | 5.1 | — | Node 22.12+, Vite 6.4+ |
 | Tailwind CSS | 4.3 | — | CSS-first konfiguratsiya |
 | Zod | 4.6 | — | `z.compile()` (4.5 dan) |
-| npm / pnpm | 12.2 / 12.25 | — | Install skriptlari standart holatda o‘chiq |
-| ESLint | 10.16 | — | Faqat flat config |
-| Playwright | 1.65 | — | Test agents (1.56 dan) |
+| npm / pnpm | 12.2 / 12.30 | — | Install skriptlari standart holatda o‘chiq |
+| ESLint | 10.17 | — | Faqat flat config |
+| Playwright | 1.66 | — | Test agents (1.56 dan) |
 | Reka UI | 2.12 | 3.0 (alpha) | Nuxt UI va shadcn-vue asosi |
-| Storybook | 11.0 | — | CSF 4; `test-runner` o‘rniga `addon-vitest` |
+| Storybook | 11.1 | — | CSF 4; `test-runner` o‘rniga `addon-vitest` |
 | MSW | 3.0 | — | ESM-only, Node 22+ |
 | React | 19.3.1 | — | `<ViewTransition>`, Trusted Types |
-| Next.js | 16.4 | — | Turbopack, Cache Components, `proxy.ts` |
+| Next.js | 16.5 | — | Turbopack, Cache Components, `proxy.ts` |
 
 ## Framework’lar
 
 ::: new Vue 3.6 — Vapor Mode (release candidate)
-Vapor Mode komponentni VNode va virtual DOM’siz, to‘g‘ridan-to‘g‘ri DOM operatsiyalariga kompilyatsiya qiladi: kamroq xotira, tezroq yangilanish, kichikroq runtime. U **ixtiyoriy** va komponent darajasida yoqiladi (`<script setup vapor>`), oddiy komponentlar bilan birga ishlaydi. Noyabr oxirida 3.6.0-rc.17 chiqdi; barqaror reliz sanasi e’lon qilinmagan. Amaliy tavsiya: production’da 3.5 da qoling, Vapor’ni alohida, performance kritik komponentlarda sinang.
+Vapor Mode komponentni VNode va virtual DOM’siz, to‘g‘ridan-to‘g‘ri DOM operatsiyalariga kompilyatsiya qiladi: kamroq xotira, tezroq yangilanish, kichikroq runtime. U **ixtiyoriy** va komponent darajasida yoqiladi (`<script setup vapor>`), oddiy komponentlar bilan birga ishlaydi. Dekabr o‘rtasida 3.6.0-rc.20 chiqdi; barqaror reliz sanasi e’lon qilinmagan. Amaliy tavsiya: production’da 3.5 da qoling, Vapor’ni alohida, performance kritik komponentlarda sinang.
 :::
 
 | Yangilik | Nima o‘zgardi | Sizga ta’siri |
@@ -55,12 +55,16 @@ Vapor Mode komponentni VNode va virtual DOM’siz, to‘g‘ridan-to‘g‘ri DO
 | **Nuxt 4.5 → 4.7** | Vite 8, SSR streaming (eksperimental), `useSession`, tiplangan `$fetch`, Nitro v3 builder, WebMCP, validatsiyalangan `runtimeConfig` | Batafsil — 6-bob |
 | **Nuxt 3 EOL** (2026-07-31) | Xavfsizlik tuzatishlari to‘xtadi (oxirgisi 3.21.11) | Nuxt 3 loyihalarni 4 ga ko‘chirish — majburiy |
 | **React 19.3** (2026-sentyabr) | `<ViewTransition>` barqaror, Fragment ref’lari, Trusted Types | 11-bob |
-| **Next.js 16 → 16.4** | Turbopack standart, Cache Components, `proxy.ts`, Instant Navigations | 11-bob |
+| **Next.js 16 → 16.5** | Turbopack standart, Cache Components, `proxy.ts`, Instant Navigations | 11-bob |
 
 ## Til va asboblar
 
 ::: new TypeScript 7.0 — 2026-yil 8-iyul
-Kompilyator Go tilida qayta yozildi: build va tip tekshiruvi **8–12 barobar** tezroq, editor xotirasi ancha kam. Lekin dasturiy API 7.1 da rejalashtirilgan — shuning uchun Volar (Vue), Astro, Svelte va MDX tooling’i hozircha TypeScript 6.0 da qoladi. Vue loyihalarida: `tsc` uchun 7.0, `vue-tsc` uchun `@typescript/typescript6` paketi (6.0 nusxasi, `tsc6` buyrug‘i). Batafsil — 3-bob.
+Kompilyator Go tilida qayta yozildi: build va tip tekshiruvi **8–12 barobar** tezroq, editor xotirasi ancha kam. Eski JavaScript API’si yo‘q, shuning uchun Volar va `vue-tsc` hozircha TypeScript 6.0 da qoladi. Vue loyihalarida: `tsc` uchun 7, `vue-tsc` uchun `@typescript/typescript6` paketi (6.0 nusxasi, `tsc6` buyrug‘i). Batafsil — 3-bob.
+:::
+
+::: new TypeScript 7.1 — 2026-yil 17-dekabr
+Yangi dasturiy API (`typescript/sync`, `typescript/async`) va **content mapper’lar** keldi: `tsc` endi `.vue` faylni plagin orqali o‘zi tekshira oladi. Vue plagini (`@vue/content-mapper`) hali alpha — production’da `vue-tsc` + 6.0 qoladi, yangisini alohida branch’da sinab ko‘ring. Tekshiruv 7.0 dan ham 1,2–2,2 baravar tez.
 :::
 
 | Yangilik | Nima o‘zgardi |
@@ -96,6 +100,7 @@ Kompilyator Go tilida qayta yozildi: build va tip tekshiruvi **8–12 barobar** 
 | 2026-aprel–iyul | Bitwarden CLI, SAP CAP, TanStack, @antv, Red Hat, AsyncAPI hujumlari | `minimumReleaseAge`, install skriptlarini o‘chirish, CI qattiqlashtirish |
 | 2026-may–noyabr | Nuxt: middleware chetlab o‘tish, server islands orqali RCE, payload sizishi | Ruxsatni har handler’da tekshirish, tez yangilash |
 | 2026-iyul | npm 12: dependency install skriptlari standart holatda o‘chiq | Ekotizim darajasidagi himoya |
+| 2026-dekabr | Next.js 16.5.2: sakkizta zaiflik, beshtasi yuqori darajada. Middleware chetlab o‘tilishi endi zaiflik deb sanalmaydi | Middleware — avtorizatsiya chegarasi emas: ruxsatni ma’lumot yonida tekshiring |
 | 2027-yanvar (reja) | npm granular token’lari to‘g‘ridan-to‘g‘ri publish qila olmaydi | Paket chiqaruvchilar trusted publishing’ga o‘tishi kerak |
 
 ## Yangiliklarni qanday kuzatish
@@ -124,9 +129,9 @@ Loyihangizda `vue`, `nuxt`, `vite`, `typescript` ning qaysi versiyalari o‘rnat
 ::::
 
 :::: ex oson | Dist-tag
-`npm view vue dist-tags` natijasida `latest: 3.5.46`, `rc: 3.6.0-rc.17` ko‘rinadi. `pnpm add vue` qaysi versiyani o‘rnatadi? 3.6 RC’ni qanday sinab ko‘rasiz va nega production’ga qo‘ymaysiz?
+`npm view vue dist-tags` natijasida `latest: 3.5.48`, `rc: 3.6.0-rc.20` ko‘rinadi. `pnpm add vue` qaysi versiyani o‘rnatadi? 3.6 RC’ni qanday sinab ko‘rasiz va nega production’ga qo‘ymaysiz?
 ::: ans
-`latest` tegidagi 3.5.46. RC: `pnpm add vue@rc` — alohida branch yoki sinov loyihasida. Production’ga emas: API hali o‘zgarishi mumkin, ekotizim (kutubxonalar, tooling) to‘liq moslashmagan, xatolar topilmoqda.
+`latest` tegidagi 3.5.48. RC: `pnpm add vue@rc` — alohida branch yoki sinov loyihasida. Production’ga emas: API hali o‘zgarishi mumkin, ekotizim (kutubxonalar, tooling) to‘liq moslashmagan, xatolar topilmoqda.
 :::
 ::::
 
@@ -138,9 +143,9 @@ Nuxt 3 — 2026-07-31 dan EOL: yangi zaifliklar tuzatilmaydi; 2026-yil may va iy
 ::::
 
 :::: ex o‘rta | TypeScript 7 va Vue
-Jamoadoshingiz `typescript` ni 7.0 ga yangiladi va `vue-tsc` ishlamay qoldi. Nima sabab va qanday hal qilinadi?
+Jamoadoshingiz `typescript` ni 7.1 ga yangiladi va `vue-tsc` ishlamay qoldi. Nima sabab va qanday hal qilinadi?
 ::: ans
-TS 7.0 da hali dasturiy API yo‘q (7.1 da rejalashtirilgan), Volar/`vue-tsc` esa shu API’ga tayanadi. Yechim: `@typescript/typescript6` ni o‘rnatib, `vue-tsc` uchun 6.0 dan foydalanish; `.ts` fayllar uchun `tsc` (7.0) tez tip tekshiruvi sifatida qoladi. Yoki butun loyihada 7.1 chiqguncha 6.0 da qolish.
+Volar va `vue-tsc` eski kompilyatorning JavaScript API’siga tayanadi, TS 7 da esa u yo‘q (7.1 dagi yangi API boshqacha tuzilgan). Yechim: `@typescript/typescript6` ni o‘rnatib, `vue-tsc` uchun 6.0 dan foydalanish; `.ts` fayllar uchun `tsc` 7 tez tip tekshiruvi sifatida qoladi. Kelajakdagi yo‘l — `tsc` 7.1 + `@vue/content-mapper`, lekin u hali alpha.
 :::
 ::::
 
@@ -191,13 +196,13 @@ Navbatchi (har hafta almashadi) GitHub releases/advisories, rasmiy bloglar va So
 :::: ex oson | Manbani tekshirish
 Blogda “Vue 3.6 iyulda chiqdi” deb yozilgan. Bu da’voni qanday tekshirasiz va nega muhim?
 ::: ans
-Birlamchi manbalar: `npm view vue dist-tags` (`latest` qaysi versiya), github.com/vuejs/core/releases, blog.vuejs.org. Dekabr holatida `latest` — 3.5.46, 3.6 — RC: da’vo noto‘g‘ri. Ikkilamchi maqolalar ko‘pincha beta/RC’ni “reliz” deb yozadi; noto‘g‘ri ma’lumot asosida production’ga RC qo‘yish xatoga olib keladi.
+Birlamchi manbalar: `npm view vue dist-tags` (`latest` qaysi versiya), github.com/vuejs/core/releases, blog.vuejs.org. Dekabr holatida `latest` — 3.5.48, 3.6 — RC: da’vo noto‘g‘ri. Ikkilamchi maqolalar ko‘pincha beta/RC’ni “reliz” deb yozadi; noto‘g‘ri ma’lumot asosida production’ga RC qo‘yish xatoga olib keladi.
 :::
 ::::
 
 ::: q
-1. TypeScript 7.0 nega Vue loyihalarida darhol to‘liq ishlatilmaydi?
-   = TypeScript 7.0 kompilyatori Go’da qayta yozildi, lekin dasturiy API’si 7.1 ga qoldirilgan. Volar va `vue-tsc` aynan shu API’ga tayanadi, shuning uchun ular hozircha 6.0 da ishlaydi (`@typescript/typescript6`). Amalda: `.ts` fayllar uchun `tsc` 7.0, `.vue` uchun `vue-tsc` 6.0 bilan.
+1. TypeScript 7 nega Vue loyihalarida darhol to‘liq ishlatilmaydi?
+   = Kompilyator Go’da qayta yozildi va eski JavaScript API’si qolmadi. Volar va `vue-tsc` aynan shu API’ga tayanadi, shuning uchun ular hozircha 6.0 da ishlaydi (`@typescript/typescript6`). Amalda: `.ts` fayllar uchun `tsc` 7.1, `.vue` uchun `vue-tsc` 6.0 bilan. 7.1 dagi content mapper `.vue` ni `tsc` ning o‘ziga o‘qitadi, lekin Vue mapper’i hali alpha.
 2. Vite 8 dagi asosiy arxitektura o‘zgarishi nima?
    = esbuild va Rollup o‘rniga bitta Rust asosidagi bundler — **Rolldown** (yonida Oxc). Ilgari dev va build ikki xil asbobda edi va ba’zan har xil natija berardi; endi bitta yadro — build ancha tez va xatti-harakat bir xil.
 3. Nuxt 3 EOL loyihangiz uchun nimani anglatadi?
@@ -213,6 +218,7 @@ Birlamchi manbalar: `npm view vue dist-tags` (`latest` qaysi versiya), github.co
 - [Nuxt releases (GitHub)](https://github.com/nuxt/nuxt/releases)
 - [Announcing Vite 8](https://vite.dev/blog/announcing-vite8)
 - [Announcing TypeScript 7.0 (2026-07-08)](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+- [Announcing TypeScript 7.1 (2026-12-17)](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
 - [InfoWorld: ECMAScript 2026 specification approved (2026-07)](https://www.infoworld.com/article/4193461/ecmascript-2026-specification-approved.html)
 - [Igalia: Temporal reaches Stage 4 (2026-03)](https://www.igalia.com/chats/temporal-stage-4)
 - [Vue Router: Migrating from v4 to v5](https://router.vuejs.org/guide/migration/v4-to-v5)
@@ -223,4 +229,6 @@ Birlamchi manbalar: `npm view vue dist-tags` (`latest` qaysi versiya), github.co
 - [The Hacker News: npm 12 disables install scripts by default (2026-07)](https://thehackernews.com/2026/07/npm-12-disables-install-scripts-by.html)
 - [Unit 42: Monitoring npm supply chain attacks (2026-07)](https://unit42.paloaltonetworks.com/monitoring-npm-supply-chain-attacks/)
 - [Next.js 16](https://nextjs.org/blog/next-16)
+- [Next.js 16.5 (2026-12-02)](https://nextjs.org/blog/next-16-5)
+- [Next.js: December 2026 Security Release](https://nextjs.org/blog/december-2026-security-release)
 :::

@@ -7,7 +7,7 @@ zone: navy
 zonename: Muhandislik
 roadmap: 14-hafta
 time: 10–12 soat
-versions: NestJS 12 · @nestjs/event-emitter · cockatiel 3 · OpenTelemetry JS 2 · OpenFeature
+versions: NestJS 12 · @nestjs/event-emitter · cockatiel 4 · OpenTelemetry JS 3 · OpenFeature
 lead: TaskFlow endi bir nechta modul, o‘nlab endpoint va tashqi integratsiyalarga ega. Keyingi savol — u bir yildan keyin ham o‘zgartirish oson bo‘lib qoladimi va hamkor servis yiqilganda o‘zi ham yiqilmaydimi? Bu bob kodni qatlamlarga va modullarga ajratishni, biznes qoidalarni framework’dan mustaqil saqlashni, modullar orasidagi hodisalarni ishonchli yetkazishni (outbox) va tashqi bog‘liqliklarga qarshi himoya naqshlarini — timeout, retry, circuit breaker, bulkhead — ko‘rsatadi. Har muhim qaror ADR bilan yoziladi.
 ---
 
@@ -204,20 +204,19 @@ export class CleanupJobs {
 
 Uch signal: **loglar** (nima bo‘ldi — 7-bob), **metrikalar** (qancha: so‘rovlar soni, xatolar, kechikish — RED: Rate, Errors, Duration), **trace’lar** (so‘rov qaysi qismlardan o‘tdi va qayerda vaqt ketdi). Ularni bog‘laydigan narsa — `traceId` har log yozuvida.
 
-::: api NodeSDK ¦ @opentelemetry/sdk-node
+::: api startNodeSdk() ¦ @opentelemetry/sdk-node
 OpenTelemetry — vendor’dan mustaqil standart; avtomatik instrumentatsiya HTTP, Express/Nest, `pg`, Redis, `fetch` chaqiruvlaridan span’lar yaratadi va OTLP orqali istalgan backend’ga (Grafana Tempo, Jaeger, Honeycomb, Datadog) yuboradi.
 
 ```js
 // instrumentation.mjs — ilovadan OLDIN yuklanadi
-import { NodeSDK } from '@opentelemetry/sdk-node'
+import { startNodeSdk } from '@opentelemetry/sdk-node'
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http'
 
-new NodeSDK({
-  serviceName: 'taskflow-api',
-  traceExporter: new OTLPTraceExporter(),            // OTEL_EXPORTER_OTLP_ENDPOINT muhitdan
-  instrumentations: [getNodeAutoInstrumentations()],
-}).start()
+const sdk = startNodeSdk({                           // manzil — OTEL_EXPORTER_OTLP_ENDPOINT muhitdan
+  resourceAttributes: { 'service.name': 'taskflow-api' },
+  instrumentations: getNodeAutoInstrumentations(),
+})
+process.on('SIGTERM', () => sdk.shutdown())          // oxirgi span’lar yuborilib ulgursin
 
 // node --import ./instrumentation.mjs dist/main.js
 ```
@@ -291,7 +290,8 @@ Bitta NestJS ilova, to‘rtta modul (identity, organizations, work, notification
 
 ::: new 2025–2026
 - **NestJS 12** — `@nestjs/observe` (Nest’ga xos trace’lar), `nest deploy` buyrug‘i (Mau platformasi), ESM.
-- **OpenTelemetry JS SDK 2.0** (2025) — yangilangan API, Node 18.19+/20.6+ talab qilinadi; `--import` bilan ESM ilovalarni instrumentatsiya qilish.
+- **OpenTelemetry JS 3.0** (2026-noyabr) — Node 22.15+, trace paketlari bitta `@opentelemetry/sdk-trace` da; `startNodeSdk()` bilan qisqaroq sozlash.
+- **cockatiel 4** (2026-may) — Node 22+, faqat ESM; siyosatlar API’si o‘zgarmadi.
 - **Durable execution** (Temporal, Restate, Inngest) — uzoq ish oqimlari uchun saga’larni qo‘lda yozish o‘rniga ommalashmoqda.
 - **AI agentlar uchun backend** — MCP serverlari va tool API’lari; ular uchun ham timeout, rate limit, minimal ruxsat — 4-tomda.
 :::
@@ -519,7 +519,7 @@ Sinxron yo‘lda faqat zarurlari: baza (timeout 1 s) va to‘lov provayderi. Pro
 - [NestJS: Events](https://docs.nestjs.com/techniques/events)
 - [NestJS: Task scheduling](https://docs.nestjs.com/techniques/task-scheduling)
 - [OpenTelemetry: Node.js getting started](https://opentelemetry.io/docs/languages/js/getting-started/nodejs/)
-- [OpenTelemetry JS SDK 2.0](https://opentelemetry.io/blog/2025/otel-js-sdk-2-0/)
+- [OpenTelemetry JS SDK 3.0](https://opentelemetry.io/blog/2026/otel-js-sdk-3-0/)
 - [OpenFeature](https://openfeature.dev/)
 - [ADR: Michael Nygard — Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
 - [The Twelve-Factor App](https://12factor.net/)

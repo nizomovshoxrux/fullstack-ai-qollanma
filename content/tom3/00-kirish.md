@@ -91,7 +91,7 @@ Sandbox — g‘oyani tez sinash uchun. Shu bilan birga kompyuteringizda haqiqiy
 | GUI klient | DBeaver, pgAdmin 4, DataGrip yoki TablePlus | Sxemani ko‘rish, so‘rovlar, ma’lumot tahriri |
 | Docker Engine + Compose | 29.10 / Compose 5.8 | Bazani, Redis’ni va butun stekni lokal ko‘tarish |
 | Node.js | 26 LTS | 2-tomdagi kabi |
-| Prisma ORM | 7.x (8 — RC) | ORM va migratsiyalar (6-bob) |
+| Prisma ORM | 7.10 (8.0 — 2026-12-22, yangi API) | ORM va migratsiyalar (6-bob) |
 | Redis yoki Valkey | 8.x / 9.x | Kesh, rate limit, navbatlar (7–8-boblar) |
 
 ::: warn Diqqat

@@ -7,7 +7,7 @@ zone: coral
 zonename: Xavfsizlik
 roadmap: 13-hafta
 time: 10–12 soat
-versions: OWASP API Top 10 (2023) · CASL 6 · nestjs-cls 6 · OpenFGA
+versions: OWASP API Top 10 (2023) · CASL 7 · nestjs-cls 7 · OpenFGA
 lead: Autentifikatsiya “kim?” degan savolga javob berdi; avtorizatsiya “bunga ruxsati bormi?” deb so‘raydi. OWASP API Top 10 ning uchta bandi — 1-o‘rindagi BOLA, 3-o‘rindagi BOPLA va 5-o‘rindagi BFLA — aynan avtorizatsiya xatolari. Bu bobda TaskFlow’ga tashkilotlar, rollar, obyekt va maydon darajasidagi ruxsatlar qo‘shiladi, tenant ajratish esa tasodifga emas, arxitekturaga tayanadigan qilib quriladi.
 ---
 
@@ -310,7 +310,8 @@ Har qatlam o‘z ishini qiladi; bittasi unutilsa, keyingisi zararni cheklaydi (d
 ::: new 2025–2026
 - **OWASP API Top 10 (2023)** hozirgi nashr: API1 BOLA, API3 BOPLA, API5 BFLA — avtorizatsiya uchta o‘rinni egallaydi.
 - **OpenFGA** — 2025-11 da CNCF inkubatsiya loyihasi bo‘ldi; `listObjects` va `BatchCheck` bilan ro‘yxatlarni filtrlash yaxshilandi.
-- **nestjs-cls 6** — Nest 11/12 bilan, proxy provider’lar va plugin’lar (Prisma tranzaksiyalari) bilan.
+- **CASL 7** (2026-may) — `PureAbility` endi `Ability` deb ataladi; eski `Ability` xatti-harakati uchun — `createMongoAbility`. Shu bobdagi namuna 7 da ham o‘zgarishsiz ishlaydi.
+- **nestjs-cls 7** (2026-sentabr) — Node 22+, Nest 10–12; ESM va CommonJS birga. Faqat paket ildizidan import qiling: ichki `dist/…` yo‘llari endi ochilmaydi.
 - **AI agentlar** API’ni foydalanuvchi nomidan chaqirmoqda — ularga **minimal** ruxsat (scope) va alohida audit; 4-tomda.
 :::
 
@@ -551,7 +552,7 @@ Qaysi yondashuv: 1) ichki CRM, 4 ta rol, 20 ta endpoint; 2) TaskFlow’ga “vaz
 - [OWASP API5:2023 Broken Function Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/)
 - [OWASP: Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [NestJS: Authorization (RBAC, CASL)](https://docs.nestjs.com/security/authorization)
-- [CASL](https://casl.js.org/v6/en/)
+- [CASL](https://casl.js.org/)
 - [nestjs-cls](https://papooch.github.io/nestjs-cls/)
 - [OpenFGA](https://openfga.dev/docs)
 - [Google Zanzibar (USENIX ATC 2019)](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/)

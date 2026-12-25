@@ -260,7 +260,7 @@ Ilova kodi uchala holatda **bir xil** — OTel va Prometheus formatlari standart
 - **Audit log** (kim, qachon, nimani o‘zgartirdi) — oddiy logdan alohida, o‘zgartirib bo‘lmaydigan joyda (5-bob, RLS bilan bazada).
 
 ::: new Kuzatuv vositalari 2025–2026
-- **OpenTelemetry JS 3.0** (2026-noyabr): Node 22.15+, trace SDK paketlari bitta `@opentelemetry/sdk-trace` ga birlashtirildi, `api-logs` — `@opentelemetry/api` ichida, to‘liq ESM; `sdk-node` da yangi `startNodeSdk()` va declarative config (`OTEL_CONFIG_FILE`).
+- **OpenTelemetry JS 3.0** (2026-noyabr): Node 22.15+, trace SDK paketlari bitta `@opentelemetry/sdk-trace` ga birlashtirildi, `api-logs` — `@opentelemetry/api` ichida, har paketda ESM va CommonJS birga; `sdk-node` da yangi `startNodeSdk()` va declarative config (`OTEL_CONFIG_FILE`).
 - **Prometheus 3** (3.0 — 2024-noyabr; hozir 3.16): yangi UI, OTLP qabul qilish, UTF-8 metrika nomlari, native histogram’lar.
 - **Grafana 13** (2026-aprel): dinamik dashboard’lar GA, Git bilan ikki tomonlama sinxron, RED/USE shablonlari; **Loki** — Kafka asosidagi qabul va yangi so‘rov rejalashtiruvchi; **Alloy** — OTel Collector YAML’ini to‘g‘ridan-to‘g‘ri qabul qiladi; **Pyroscope 2.0**.
 - **Sentry JS SDK 11** (2026-sentabr), **pino 10** (2025-oktabr), **@nestjs/terminus 12** (2026-avgust).

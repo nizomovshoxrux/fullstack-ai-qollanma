@@ -7,7 +7,7 @@ zone: teal
 zonename: Framework
 roadmap: 5-hafta
 time: 8–10 soat
-versions: Express 5.x · helmet 8 · Zod 4 · supertest
+versions: Express 5.x · helmet 9 · Zod 4 · supertest
 lead: Express — Node.js’dagi eng ko‘p ishlatiladigan framework va NestJS’ning standart HTTP qatlami. U juda kichik: routing, middleware zanjiri va `req`/`res` yordamchilari. Qolgan hamma narsa — validatsiya, xatolar formati, xavfsizlik header’lari, logging — siz tanlagan middleware’lar bilan yig‘iladi. Bu bob Express 5’ni to‘liq ko‘rsatadi va TaskFlow’ning `/api/tasks` qismini validatsiya, xatolarni boshqarish va testlar bilan quradi. NestJS’ga (5-bob) o‘tganda aynan shu tushunchalar boshqa shaklda qaytadi.
 ---
 

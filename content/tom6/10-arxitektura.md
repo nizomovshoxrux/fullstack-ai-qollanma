@@ -7,7 +7,7 @@ zone: navy
 zonename: Qarorlar
 roadmap: System Design: 3–4, 7, 13–14, 26-haftalar
 time: 6–7 soat
-versions: C4 model · Structurizr DSL · Mermaid 11
+versions: C4 model · Structurizr DSL · Mermaid 13
 lead: Hozirgacha qismlar orasidagi savol bor edi: nechta server, qaysi baza. Endi ichkariga kiramiz: kod qanday bo‘linadi, kim kimni chaqira oladi va buni ikki yildan keyin kelgan odam qanday tushunadi. Yaxshi arxitektura belgisi — bitta o‘zgarish bitta joyda qoladi.
 ---
 

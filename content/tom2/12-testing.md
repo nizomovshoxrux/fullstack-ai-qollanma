@@ -7,7 +7,7 @@ zone: navy
 zonename: Muhandislik
 roadmap: 8- va 31-haftalar
 time: 10–12 soat
-versions: Vitest 5 · @nestjs/testing 12 · supertest 7 · Testcontainers · MSW 3 · fast-check 4 · k6 1.x
+versions: Vitest 5 · @nestjs/testing 12 · supertest 7 · Testcontainers · MSW 3 · fast-check 5 · k6 2
 lead: Test — o‘zgartirishga ishonch beradigan xavfsizlik to‘ri. Backend’da u yana uch narsani kafolatlaydi — kontrakt buzilmaydi (frontend va mobil ilova sinmaydi), ruxsatlar har endpoint’da ishlaydi (BOLA testlari) va tashqi servis yiqilganda tizim kutilgandek o‘zini tutadi. Bu bob test turlarini, Nest’ning test modulini, haqiqiy baza bilan integratsiya testlarini, tashqi HTTP’ni soxtalashtirishni, avtorizatsiya matritsasini va test sifatini o‘lchashni ko‘rsatadi.
 ---
 
@@ -214,10 +214,10 @@ it('har endpoint matritsada', () => expect(listRoutes(app).filter(r => !inMatrix
 Xossaga asoslangan test: “har qanday kiritma uchun bu xossa to‘g‘ri” — kutubxona yuzlab tasodifiy kiritma yaratadi, xato topsa — uni eng kichik misolgacha **qisqartiradi** (shrinking).
 
 ```ts
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 
-it('cursor pagination hech narsani yo‘qotmaydi va takrorlamaydi', () => {
-  fc.assert(fc.property(
+it('cursor pagination hech narsani yo‘qotmaydi va takrorlamaydi', async () => {
+  await fc.assert(fc.property(
     fc.uniqueArray(fc.integer({ min: 1, max: 10_000 }), { maxLength: 200 }),
     fc.integer({ min: 1, max: 50 }),
     (ids, limit) => {
@@ -229,6 +229,8 @@ it('cursor pagination hech narsani yo‘qotmaydi va takrorlamaydi', () => {
 ```
 
 **Qachon:** parser’lar, pagination, ruxsat qoidalari, serializatsiya, pul hisob-kitoblari — chegaraviy holatlar ko‘p joylar.
+
+**Tipik xato:** `await` ni unutish. fast-check 5 da `fc.assert` doim Promise qaytaradi: `await` siz xossa buzilsa ham test yashil ko‘rinadi, xato esa pastda “Unhandled Rejection” bo‘lib chiqadi.
 :::
 
 ## Test sifatini o‘lchash
@@ -302,7 +304,8 @@ Yuklama testi production’ga o‘xshash muhitda (staging), haqiqatga yaqin ma�
 - **Vitest 5** (2026-09) — tezlik, `vi.when`, `clearMocks` standart holatda yoqilgan, Temporal’ni soxtalashtirish; 4.0 (2025-10) da Browser Mode barqaror bo‘lgan edi.
 - **MSW 3** (2026-09) — faqat ESM, Node 22+, `onUnhandledRequest` → `onUnhandledFrame`.
 - **NestJS 12** — yangi loyihalar Vitest bilan (ESM rejimida), hujjatlardagi misollar `vi.fn()` bilan.
-- **k6 1.0** (2025) — barqaror API, TypeScript skriptlari to‘g‘ridan-to‘g‘ri.
+- **fast-check 5** (2026-dekabr) — faqat ESM, Node 22.12+; default import olib tashlandi (`import * as fc`), `fc.assert` endi har doim `await` qilinadi.
+- **k6 2.0** (2026-may) — `expect()` tekshiruvlari, CI uchun JSON xulosa, OpenTelemetry chiqishi; `externally-controlled` executor va `k6 pause/scale` buyruqlari olib tashlandi. TypeScript skriptlar 1.0 dan beri to‘g‘ridan-to‘g‘ri ishlaydi.
 - **Node test runner** — snapshot testlari va `mock.timers` barqarorlashdi.
 - **AI yordamchilar** testlar yozishni tezlashtirdi — lekin ular ko‘pincha implementatsiyani takrorlaydi; testning **nimani** tekshirishini inson belgilaydi (4-tom).
 :::
@@ -543,9 +546,9 @@ Testda `createNestApplication()` dan keyin `main.ts` dagi sozlamalar takrorlanma
 - [supertest](https://github.com/forwardemail/supertest)
 - [Testcontainers for Node.js](https://node.testcontainers.org/)
 - [MSW: Node.js integratsiyasi](https://mswjs.io/docs/integrations/node)
-- [fast-check](https://fast-check.dev/)
+- [fast-check](https://fast-check.dev/) · [4 → 5 migratsiyasi](https://fast-check.dev/docs/migration-guide/from-4.x-to-5.x/)
 - [Stryker Mutator](https://stryker-mutator.io/)
-- [Grafana k6](https://grafana.com/docs/k6/latest/)
+- [Grafana k6](https://grafana.com/docs/k6/latest/) · [k6 2.0](https://grafana.com/blog/k6-2-0-release/)
 - [Martin Fowler: Test Double](https://martinfowler.com/bliki/TestDouble.html)
 - [Kent C. Dodds: The Testing Trophy](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications)
 - [Node.js test runner](https://nodejs.org/api/test.html)

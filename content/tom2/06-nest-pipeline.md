@@ -7,7 +7,7 @@ zone: teal
 zonename: Framework
 roadmap: 7-hafta
 time: 10–12 soat
-versions: NestJS 12 · RxJS 7 · Zod 4 · class-validator 0.14
+versions: NestJS 12 · RxJS 7 · Zod 4 · class-validator 0.15
 lead: 5-bobda ilova tuzilmasini qurdik; bu bob so‘rov shu tuzilmadan qanday o‘tishini ko‘rsatadi. Express’da hammasi middleware edi; Nest esa vazifalarni ajratadi — kirishni tekshirish guard’da, kiritmani o‘girish va validatsiya pipe’da, javobni o‘rash va vaqt o‘lchash interceptor’da, xatoni HTTP javobga aylantirish filter’da. Har birining aniq joyi va tartibi bor; ularni to‘g‘ri tanlash — Nest’da toza va xavfsiz API yozishning asosi.
 ---
 

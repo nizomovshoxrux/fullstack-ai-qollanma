@@ -17,6 +17,7 @@ export default {
     { t: 'PostgreSQL 19', w: '2026-11', c: 'd', d: '`ON CONFLICT DO SELECT` — “bor bo‘lsa ol, yo‘q bo‘lsa yarat”. `REPACK (CONCURRENTLY)` jadvalni qulflamasdan siqadi.' },
     { t: 'PG 14 va Prisma 6 — EOL', w: '2026-11', c: 'x', d: 'Ikkalasida ham tuzatishlar to‘xtadi. 14 da bo‘lsangiz — yangilash rejasi **shu chorakda** kerak.' },
     { t: 'pull_request_target o‘chiq', w: '2026-12', c: 'x', d: 'Ochiq repolarda standart holatda. Eng ko‘p ishlatilgan CI teshigi yopildi. Prisma Accelerate xizmati ham to‘xtadi.' },
+    { t: 'Prisma 8', w: '2026-12-22', c: 'd', d: 'Qayta yozilgan ORM: boshqa so‘rov API’si, migratsiya grafi. `npm i prisma` endi 8 ni o‘rnatadi — mavjud loyihada `@7` ni qotirib qo‘ying.' },
   ],
   end: { t: 'Uch odat', d: 'Bazaning kichik versiyasi — har chorak. Katta versiya — EOL’dan olti oy oldin, zaxiradan tiklash sinovi bilan. Image va action’lar — har hafta Dependabot orqali.' },
 }

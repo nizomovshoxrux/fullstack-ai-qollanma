@@ -18,21 +18,22 @@ lead: Backend ekotizimi ham tez o‘zgaradi: so‘nggi 15 oyda Node.js reliz jad
 
 ## Joriy versiyalar
 
-| Texnologiya | Holat (2026-12-01) | Eslatma | Bob |
+| Texnologiya | Holat (2026-12-25) | Eslatma | Bob |
 |---|---|---|---|
 | Node.js | **26** — Active LTS; 24 — Maintenance LTS (2028-04 gacha); 22 — Maintenance (2027-04-30 da EOL) | 20 — EOL (2026-04-30); 27 — Alpha | 1–2 |
-| NestJS | **12.6** | ESM core, Node 20.19+/22.12+, TypeScript 6 | 5–6 |
+| NestJS | **12.7** | ESM core, Node 20.19+/22.12+, TypeScript 6 | 5–6 |
 | Express | **5.x** (5.3) | 4.x — Maintenance, EOL “2026-10-01 dan oldin emas” | 4 |
+| helmet | **9** (2026-12) | Node 22+ kerak; `helmet()` standart chaqiruvi o‘zgarmadi | 4, 10 |
 | Fastify / Hono | 5.x / 4.x | Muqobil HTTP qatlamlari | 4–5 |
-| TypeScript | 7.0 (Go kompilyatori); Nest loyihalarida — 6.0 | Dekorator metadata’si va tooling 6.0 da | 1-tom 3-bob |
+| TypeScript | 7.1 (Go kompilyatori); Nest loyihalarida — 6.0 | Dekorator metadata’si va tooling 6.0 da | 1-tom 3-bob |
 | Zod | 4.6 | `z.compile()` (4.5 dan), `z.toJSONSchema()` | 6–7 |
 | @nestjs/swagger | 12 | `standardSchemaConverter` | 7 |
 | OpenAPI | 3.2 (3.1 — eng keng qo‘llab-quvvatlangan) | Ierarxik teglar, oqimli javoblar | 7 |
 | jose / @nestjs/jwt | 6.x / 12 | — | 8 |
 | Vitest / MSW | 5.1 / 3.0 | Nest 12 ESM loyihalarida standart | 12 |
-| OpenTelemetry JS | SDK 2.x | `@nestjs/observe` — Nest’ga xos muqobil | 11 |
-| Prisma | 7.x | Rust’siz client, `prisma.config.ts` | 3-tom |
-| PostgreSQL | 18 | Asinxron I/O, `uuidv7()` | 3-tom |
+| OpenTelemetry JS | 3.x | `@nestjs/observe` — Nest’ga xos muqobil | 11 |
+| Prisma | 8.0 (2026-12-22); qo‘llanma 7.10 ustida | 8 — boshqa so‘rov API’si, hozircha PostgreSQL uchun tayyor | 3-tom |
+| PostgreSQL | 19 (18 ham) | `ON CONFLICT DO SELECT`, `uuidv7()` | 3-tom |
 | npm / pnpm | 12 / 12 | Install skriptlari standart holatda o‘chiq | 10 |
 
 ## Runtime
@@ -71,7 +72,8 @@ lead: Backend ekotizimi ham tez o‘zgaradi: so‘nggi 15 oyda Node.js reliz jad
 | **Express 5** | 5.1 dan `latest`; 5.2–5.3 tuzatishlar; 4.x — Maintenance | Express 4 loyihalar 2026-oktabrdan keyin istalgan payt xavfsizlik tuzatishlarisiz qolishi mumkin — ko‘chish rejasi kerak (4-bob, codemod bor) |
 | **@nestjs/swagger 12** | ESM, `standardSchemaConverter`, OpenAPI 3.0/3.1 da `nullable` yozilishi o‘zgardi | OpenAPI snapshot’larini qayta tekshiring (7-bob) |
 | **Prisma 7** (2025-11) | Rust query engine olib tashlandi, TS’da yozilgan client, `prisma.config.ts`, driver adapterlari | Tezroq, kichikroq; migratsiya — 3-tomda |
-| **TypeScript 7.0** (2026-07) | Go’da yozilgan kompilyator, 8–12× tezroq; dasturiy API 7.1 da | Nest 12 hozircha 6.0 da — `tsc` (7.0) faqat tez tip tekshiruvi uchun |
+| **Prisma 8** (2026-12-22) | Qayta yozilgan ORM: yangi so‘rov API’si, migratsiya grafi. `npm i prisma` endi 8 ni o‘rnatadi | Mavjud loyihada `prisma@7` ni qotirib qo‘ying, o‘tishni rejalang (3-tom, 6-bob) |
+| **TypeScript 7.0 → 7.1** (2026-07, 2026-12) | Go’da yozilgan kompilyator, 8–12× tezroq; 7.1 da yangi dasturiy API | Nest 12 hozircha 6.0 da — `tsc` 7 faqat tez tip tekshiruvi uchun |
 
 ## Standartlar va kontraktlar
 
@@ -103,8 +105,9 @@ lead: Backend ekotizimi ham tez o‘zgaradi: so‘nggi 15 oyda Node.js reliz jad
 |---|---|
 | **Vitest 4** (2025-10) → **Vitest 5** (2026-09) | Barqaror Browser Mode; 5 da tezlik, `vi.when`, `clearMocks` standart, Temporal’ni soxtalashtirish |
 | **MSW 3** (2026-09) | Faqat ESM, Node 22+, `onUnhandledFrame` |
-| **k6 1.x** | Barqaror API, TypeScript skriptlari |
-| **OpenTelemetry JS SDK 2** | Yangilangan API, ESM ilovalar uchun `--import` |
+| **fast-check 5** (2026-12) | Default import yo‘q, `fc.assert` har doim `await` bilan |
+| **k6 2.0** (2026-05) | `expect()`, JSON xulosa, OpenTelemetry chiqishi; skriptlarning asosiy API’si o‘zgarmadi |
+| **OpenTelemetry JS 3.0** (2026-11) | Node 22.15+, trace paketlari birlashtirildi, `startNodeSdk()` |
 | **`@nestjs/observe`** | Nest’ga xos trace’lar; OpenTelemetry bilan birga ishlatish masalasi hali muhokamada |
 
 ## Backend va AI

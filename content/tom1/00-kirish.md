@@ -81,7 +81,7 @@ Qo‘llanma quyidagi barqaror versiyalarga tayanadi. Ular npm reyestri va rasmiy
 |---|---|---|
 | Node.js | 26 (Active LTS), 24 va 22 (Maintenance) | Vite 8 uchun kamida 20.19 / 22.12; Vitest 5 uchun 22.12+ |
 | ECMAScript | ES2026 (iyun 2026) | Temporal — Stage 4, ES2027 ga kiradi |
-| TypeScript | 7.0 (Go’da yozilgan, iyul 2026) | Vue tooling hali 6.0 da — 3-bobga qarang |
+| TypeScript | 7.1 (Go’da yozilgan, dekabr 2026) | Vue tooling hali 6.0 da — 3-bobga qarang |
 | Vue | 3.5.x | 3.6 — release candidate (Vapor Mode) |
 | Vue Router | 5.x | file-based routing yadroga qo‘shildi |
 | Pinia | 4.x | faqat ESM |

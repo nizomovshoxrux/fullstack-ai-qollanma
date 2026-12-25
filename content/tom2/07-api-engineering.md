@@ -7,7 +7,7 @@ zone: navy
 zonename: Muhandislik
 roadmap: 7–8-haftalar
 time: 10–12 soat
-versions: OpenAPI 3.1 / 3.2 · @nestjs/swagger 12 · Zod 4 · pino 10 · @nestjs/terminus 11
+versions: OpenAPI 3.1 / 3.2 · @nestjs/swagger 12 · Zod 4 · pino 10 · @nestjs/terminus 12
 lead: Ishlaydigan endpoint hali yaxshi API emas. Mijozlar unga yillab tayanadi, shuning uchun kontrakt aniq bo‘lishi (sxema va hujjat), u buzilmasligi (versiyalash va CI tekshiruvi), muammo bo‘lganda nima bo‘lganini ko‘rish mumkinligi (tuzilmali log, request id, health check) kerak. Bu bob TaskFlow API’ni “ishlaydi”dan “boshqalar ishonch bilan ishlatadi” darajasiga olib chiqadi.
 ---
 

@@ -7,7 +7,7 @@ zone: blue
 zonename: Kirish
 roadmap: 15–25-haftalar
 time: 30 daqiqa
-versions: Claude API 2026-10-21 · @anthropic-ai/sdk 1.16 · MCP 2026-07-28 · pgvector 0.8
+versions: Claude API 2026-10-21 · @anthropic-ai/sdk 1.25 · MCP 2026-07-28 · pgvector 0.8
 lead: Birinchi uch tomda TaskFlow’ning frontendi, API’si va ma’lumotlar bazasi qurildi. Bu tomda unga til modeli qo‘shiladi — lekin “chatbot qo‘shib qo‘yish” emas, muhandislik sifatida. LLM qanday ishlaydi va nimaga qodir emas, Claude API, prompt dizayni, structured output, tool calling, embeddinglar va RAG, agentlar, MCP, baholash, xavfsizlik va production. Har bobdagi kod mashqlari shu yerning o‘zida — brauzerdagi o‘quv Claude API, o‘quv embedding modeli, haqiqiy MCP SDK va pgvector bilan tekshiriladi.
 ---
 
@@ -81,7 +81,7 @@ Haqiqiy model API’si pullik, sekin va **har safar boshqacha javob beradi** —
 
 - **O‘quv Claude API** (`import Anthropic from '@anthropic-ai/sdk'`). SDK’ning o‘sha metodlari: `messages.create`, `stream`, `parse`, `countTokens`; o‘sha xato sinflari (`RateLimitError`, `OverloadedError`, …), qayta urinishlar, `usage` va prompt kesh hisobi. So‘rov haqiqiy API kabi **tekshiriladi**: `temperature` yuborsangiz yoki `tool_result` ni unutsangiz — xuddi API’dagidek `400` xatosi. Javobni esa model emas, mashq sozlamasi beradi: global `llm` obyekti orqali (`llm.respond(...)`, `llm.queue(...)`, `llm.fail(429)`). Bu sozlama “Yordamchi kod” bo‘limida ochiq turadi — test qaysi vaziyatni tekshirayotgani ko‘rinib turadi.
 - **O‘quv embedding modeli** (`import { VoyageAIClient } from 'voyageai'`). Haqiqiy neyron tarmoq emas: so‘z o‘zaklari va sinonim guruhlaridan yasalgan “o‘yinchoq” vektorlar. Lekin xossalari o‘xshash: “parolni unutdim” va “password reset” yaqin, “to‘lov” va “eksport” uzoq; o‘lcham, `inputType`, partiyalar va limitlar API’dagidek.
-- **MCP** — o‘quv nusxa emas, **haqiqiy** `@modelcontextprotocol/server` va `client` 2.4 paketlari; server va klient brauzer ichida xotiradagi transport bilan ulanadi.
+- **MCP** — o‘quv nusxa emas, **haqiqiy** `@modelcontextprotocol/server` va `client` 2.6 paketlari; server va klient brauzer ichida xotiradagi transport bilan ulanadi.
 - **pgvector** — 3-tomdagi brauzer ichidagi PostgreSQL’da, haqiqiy kengaytma: `vector` turi, masofa operatorlari, HNSW indeksi.
 
 ::: warn Diqqat
@@ -93,11 +93,11 @@ O‘quv API **modelning aqlini** emas, **API shartnomasini** o‘rgatadi: so‘r
 | Vosita | Versiya | Nima uchun |
 |---|---|---|
 | Node.js | 26 LTS | Oldingi tomlardagi kabi |
-| `@anthropic-ai/sdk` | 1.16 (API versiyasi `2026-10-21`) | Claude API’ning rasmiy TypeScript SDK’si |
+| `@anthropic-ai/sdk` | 1.25 (API versiyasi `2026-10-21`) | Claude API’ning rasmiy TypeScript SDK’si |
 | Claude Console | — | API kaliti, xarajat limitlari, Workbench’da promptni sinash |
 | `voyageai` | 0.6 | Embedding va reranking (6–7-boblar) |
 | PostgreSQL + `pgvector` | 19 + 0.8.7 | Vektorlarni saqlash va qidirish |
-| `@modelcontextprotocol/server`, `client` | 2.4 (spec `2026-07-28`) | MCP server va klient (9-bob) |
+| `@modelcontextprotocol/server`, `client` | 2.6 (spec `2026-07-28`) | MCP server va klient (9-bob) |
 | `zod` | 4.x | Sxemalar: structured output, tool kirishlari |
 | Claude Code (ixtiyoriy) | — | Terminaldagi agent; MCP serveringizni sinash uchun qulay |
 
