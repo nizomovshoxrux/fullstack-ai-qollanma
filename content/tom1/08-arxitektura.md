@@ -8,60 +8,64 @@ zonename: Muhandislik
 roadmap: 3-hafta · System Design haftalari · capstone
 time: 6–8 soat
 versions: Nuxt 4.7 · Vue 3.5 · pnpm workspaces
-lead: Arxitektura — keyin o‘zgartirish qimmatga tushadigan qarorlar majmuasi: sahifa qayerda yaratiladi, kod qanday bo‘linadi, ma’lumot qanday oqadi, xavfsizlik chegarasi qayerda. Bu bob har qaror uchun variantlarni, ularning narxini va loyiha turiga qarab qaysi birini tanlash kerakligini ko‘rsatadi. Backend arxitekturasi 2-tomda alohida ko‘riladi.
+lead: Arxitektura — keyin o‘zgartirish qiyin bo‘lgan qarorlar: sahifa qayerda tayyorlanadi, fayllar qanday papkalarga bo‘linadi, ma’lumot qanday yo‘ldan o‘tadi, ruxsat qayerda tekshiriladi. Bobda har qarorning variantlari, narxi va qaysi loyihaga qaysi biri mosligi ko‘rsatiladi. Server arxitekturasi 2-tomda.
 ---
 
 ## Arxitektura qaysi savollarga javob beradi
 
-| Savol | Variantlar | Noto‘g‘ri tanlov narxi |
-|---|---|---|
-| HTML qayerda va qachon yaratiladi? | CSR, SSR, SSG, ISR, islands | SEO yo‘qolishi, sekin LCP yoki ortiqcha server xarajati |
-| Kod qanday bo‘linadi? | Tur bo‘yicha, feature bo‘yicha, FSD, Nuxt layer’lar | Har o‘zgarish o‘nlab fayllarga tegadi, jamoalar bir-biriga xalaqit beradi |
-| Ma’lumot qanday oqadi? | Komponentda so‘rov, composable, API qatlami, BFF | Takroriy kod, nomuvofiq xatolar, tokenlar brauzerda |
-| Holat qayerda yashaydi? | Lokal, URL, server keshi, global store | Eskirgan ma’lumot, sinxronlash xatolari (5-bob) |
-| Bitta ilovami yoki bir nechta? | Monolit, modulli monolit, monorepo, micro-frontend | Ortiqcha murakkablik yoki jamoalar bir-birini bloklaydi |
-| Xavfsizlik chegarasi qayerda? | Brauzer, BFF, API | Avtorizatsiya brauzerda “qilingan” — ya’ni umuman yo‘q |
+Uy qurishda devorni bo‘yash oson, poydevorni ko‘chirish qiyin. Kodda ham shunday: tugma rangi bir daqiqada o‘zgaradi, papkalar tuzilishi esa haftalab. Shuning uchun quyidagi savollarga boshida javob beriladi:
 
-::: rule Qoida: eng oddiy ishlaydigan variantdan boshlang
-Arxitektura muammoni hal qilishi kerak, kelajakdagi taxminiy muammoni emas. Kichik jamoa uchun micro-frontend yoki 6 qatlamli tuzilma — foyda emas, yuk. Har murakkablik qo‘shilganda: “Qaysi aniq og‘riqni yo‘qotyapti?” degan savolga javob bo‘lishi kerak.
+| Savol | Variantlar | Noto‘g‘ri tanlansa |
+|---|---|---|
+| Sahifa qayerda tayyorlanadi? | Brauzerda (CSR), serverda (SSR), oldindan (SSG, ISR) | Google topmaydi, sekin ochiladi yoki server bekorga ishlaydi |
+| Fayllar qanday bo‘linadi? | Turi bo‘yicha, imkoniyat bo‘yicha, FSD, Nuxt layer | Bitta o‘zgarish uchun o‘nlab papkaga kirasiz |
+| Ma’lumot qanday olinadi? | Komponentda, composable’da, alohida API modulida, BFF orqali | Bir xil kod ko‘p joyda, tokenlar brauzerda |
+| Holat qayerda saqlanadi? | Komponentda, manzilda, saqlangan server javobida, store’da | Eskirgan ma’lumot (5-bob) |
+| Bitta dasturmi yoki bir nechta? | Bitta, modullarga bo‘lingan bitta, bir repo’da bir nechta, micro-frontend | Ortiqcha murakkablik yoki jamoalar bir-birini kutadi |
+| Ruxsat qayerda tekshiriladi? | Brauzer, BFF, API | Faqat brauzerda bo‘lsa — himoya umuman yo‘q |
+
+::: rule Eng oddiy ishlaydigan variantdan boshlang
+Arxitektura bugungi muammoni hal qilsin, kelajakda bo‘lishi mumkin bo‘lganini emas. Yangi qatlam yoki asbob qo‘shishdan oldin so‘rang: “Bu qaysi aniq qiyinchilikni yo‘qotadi?” Javob bo‘lmasa, qo‘shmang.
 :::
 
 ## Rendering arxitekturalari
 
-**Vazifasi:** foydalanuvchi ko‘radigan HTML qayerda (server, build, brauzer) va qachon (har so‘rovda, oldindan, birinchi so‘rovda) yaratilishini belgilash. Bu tezlik (LCP, INP), SEO, hosting narxi va ma’lumot yangiligini bir vaqtda belgilaydi.
+**Nima bu.** Rendering — kod va ma’lumotdan tayyor sahifa (HTML) yasash. Uni server ham, brauzer ham, oldindan yig‘ish ham bajarishi mumkin. Tanlov to‘rt narsaga ta’sir qiladi: sahifa qancha tez ochiladi, Google topadimi, server qancha ishlaydi, ma’lumot qanchalik yangi.
 
 ::: sim nuxt-render | Bir xil sahifa to‘rt usulda: HTML qanchalik oldin tayyor bo‘lsa, shunchalik tez, lekin ma’lumot shunchalik eskiroq.
 :::
 
-| Arxitektura | Qanday ishlaydi | Kuchli tomoni | Zaif tomoni | Qachon |
+| Usul | Qanday ishlaydi | Yaxshi tomoni | Yomon tomoni | Qachon |
 |---|---|---|---|---|
-| **MPA** (server shablonlari) | Har sahifa serverda, har o‘tishda to‘liq yuklanadi | Oddiy, SEO, kam JS | Sahifalar orasida holat yo‘q, “sakrash” | Kontent saytlar, oddiy forma oqimlari |
-| **SPA / CSR** | Bo‘sh HTML + katta JS; hammasi brauzerda | Ilovaga o‘xshash tajriba, oddiy statik hosting | Sekin birinchi ko‘rinish, SEO yo‘q | Login ortidagi ichki vositalar, admin panel |
-| **SSR + hydration** | Har so‘rovda serverda HTML, keyin brauzerda jonlanadi | Tez LCP, SEO, yangi ma’lumot | Server narxi, hydration JS’i | Ommaviy + dinamik sahifalar (katalog, profil) |
-| **SSG** (prerender) | Build vaqtida HTML, CDN’dan | Eng tez va arzon | Ma’lumot faqat build’da yangilanadi | Landing, hujjatlar, blog |
-| **ISR / SWR** | Keshdan beriladi, fonda qayta yaratiladi | SSG tezligi + yangilanish | Qisqa muddat eskirgan ma’lumot | Mahsulot sahifasi, yangiliklar |
-| **Islands / partial hydration** | Statik HTML ichida faqat interaktiv “orollar” jonlanadi | Juda kam JS | Orollar orasida holat almashish qiyin | Kontent ko‘p, interaktivlik kam (Astro, Nuxt islands) |
-| **Streaming SSR / RSC** | HTML bo‘laklab oqadi; React’da server komponentlar JS’siz | Tez TTFB, sekin qism boshqasini kutmaydi | Murakkab model, yangi xavf turlari (9-bob) | Next.js App Router |
+| **MPA** | Har sahifa serverda, har o‘tishda to‘liq yuklanadi | Oddiy, Google o‘qiydi | O‘tganda hamma narsa qaytadan yuklanadi | Matnli saytlar, oddiy formalar |
+| **SPA / CSR** | Bo‘sh HTML va katta JavaScript, hammasi brauzerda | Dasturdek ishlaydi, server oddiy | Birinchi ochilish sekin, Google uchun yomon | Admin panel, ichki tizim |
+| **SSR + hydration** | Har so‘rovda serverda HTML, keyin brauzerda jonlanadi | Tez ko‘rinadi, ma’lumot yangi | Server doim ishlaydi | Katalog, ochiq profil |
+| **SSG** (prerender) | HTML loyiha yig‘ilganda tayyorlanadi | Eng tez, eng arzon | Yangilash uchun qayta yig‘ish kerak | Bosh sahifa, hujjatlar, blog |
+| **ISR / SWR** | Saqlangan nusxa beriladi, orqa fonda yangilanadi | SSG kabi tez, o‘zi yangilanadi | Qisqa vaqt eskirgan bo‘ladi | Mahsulot sahifasi, yangiliklar |
+| **Islands** | Sahifa oddiy HTML, faqat kerakli bo‘laklari jonlanadi | JavaScript juda kam | Bo‘laklar ma’lumot almashishi qiyin | Matn ko‘p, tugma kam (Astro, Nuxt islands) |
+| **Streaming SSR / RSC** | HTML bo‘lib-bo‘lib keladi; React’da ba’zi komponentlar faqat serverda ishlaydi | Sekin bo‘lak qolganini kutdirmaydi | Tushunish qiyin, o‘ziga xos xavflari bor (9-bob) | Next.js |
 
-::: why Nega Nuxt’da “bitta tanlov” shart emas
-Nuxt `routeRules` bilan har route uchun alohida strategiya beradi: landing — prerender, blog — SWR, `/app/**` — CSR, katalog — SSR (6-bob). Shuning uchun real loyihada savol “SSR yoki SPA?” emas, balki “qaysi sahifa guruhi uchun qaysi biri?”.
+::: why Nuxt’da bittasini tanlash shart emas
+`routeRules` bilan har sahifaga alohida usul berasiz: bosh sahifa — oldindan, blog — saqlangan nusxadan, `/app/**` — brauzerda, katalog — serverda (6-bob). Shuning uchun savol “SSR yoki SPA?” emas, “qaysi sahifaga qaysi biri?”.
 :::
 
-### Qaror qabul qilish: 4 savol
+### Tanlash uchun 4 savol
 
-1. **Sahifa qidiruv tizimida chiqishi kerakmi?** Ha → SSR, SSG yoki ISR. Yo‘q (login ortida) → CSR yetarli.
-2. **Ma’lumot qanchalik tez eskiradi?** Hech qachon/kam → SSG. Daqiqalar → ISR/SWR. Har foydalanuvchiga xos va real vaqt → SSR yoki CSR.
-3. **Sahifa qanchalik interaktiv?** Kam → islands yoki SSG. Ko‘p (dashboard, editor) → SSR/CSR + to‘liq hydration.
-4. **Hosting cheklovi bormi?** Faqat statik hosting/CDN → SSG + CSR. Node yoki edge mavjud → hammasi mumkin.
+1. **Sahifa Google’da chiqishi kerakmi?** Ha — SSR, SSG yoki ISR. Yo‘q, faqat kirganlar ko‘radi — CSR yetadi.
+2. **Ma’lumot qanchalik tez eskiradi?** Deyarli o‘zgarmaydi — SSG. Daqiqalarda — ISR. Har odamga har xil — SSR yoki CSR.
+3. **Bosiladigan narsa ko‘pmi?** Kam — SSG yoki islands. Ko‘p (doska, muharrir) — SSR yoki CSR.
+4. **Serverda dastur ishlata olasizmi?** Faqat tayyor fayl qo‘yish mumkin bo‘lsa — SSG va CSR. Node server bo‘lsa — hammasi mumkin.
 
-::: sim render-tanlov | Loyihangizdan bitta sahifani tanlang va daraxt bo‘ylab yuring.
+::: sim render-tanlov | Loyihangizdan bitta sahifani o‘ylang va savollarga javob bering.
 :::
 
 ## Kod tuzilmasi: papkalar arxitekturasi
 
-Kod tuzilmasi faqat “tartib” emas — u qaysi kod qaysi kodga bog‘lanishi mumkinligini belgilaydi. Yaxshi tuzilmada bitta feature’ni o‘zgartirish uchun bitta papkaga kirish yetarli.
+**Nega kerak.** Fayllarni qanday joylashingiz ikki narsani belgilaydi: kerakli kodni qancha tez topasiz va bitta joyni o‘zgartirsangiz nechta joy sinadi. Yaxshi tuzilmada bitta imkoniyatni o‘zgartirish uchun bitta papka yetadi. To‘rt usul bor, oddiysidan boshlaymiz.
 
 ### 1. Tur bo‘yicha (type-based) — Nuxt standarti
+
+Fayl **nima ekaniga** qarab joylanadi: komponentlar bitta papkada, composable’lar boshqasida.
 
 ```text
 app/
@@ -71,9 +75,11 @@ app/
   pages/        index.vue, projects/[id].vue
 ```
 
-Kichik va o‘rta loyihalar uchun eng yaxshi: Nuxt auto-import bilan ishlaydi, o‘rganish oson. Muammo: 100+ komponentda `components/` papkasi “hamma narsa” omboriga aylanadi va feature chegaralari ko‘rinmaydi.
+Kichik va o‘rta loyihaga eng mosi: Nuxt fayllarni o‘zi topadi, o‘rganish oson. Kamchiligi: komponentlar 100 tadan oshsa, `components/` omborga aylanadi va qaysi fayl qaysi ishga tegishli ekani ko‘rinmaydi.
 
 ### 2. Feature bo‘yicha (feature-based)
+
+Fayl **qaysi imkoniyatga (feature) tegishli ekaniga** qarab joylanadi: vazifalarga oid hamma narsa — `tasks/` papkasida.
 
 ```text
 app/
@@ -90,13 +96,15 @@ app/
   pages/           feature’larni yig‘adigan yupqa sahifalar
 ```
 
-Bitta feature — bitta papka. Boshqa feature faqat `index.ts` orqali import qiladi, ichki fayllarga emas. Nuxt’da `components.dirs` va `imports.dirs` ga `features/*/components` va `features/*/composables` qo‘shiladi.
+Boshqa papkalar vazifalar kodini faqat `index.ts` orqali oladi, ichidagi fayllarga to‘g‘ridan-to‘g‘ri kirmaydi. Shunda ichkarini bemalol o‘zgartirasiz. Nuxt bu papkalarni ham o‘zi topishi uchun `components.dirs` va `imports.dirs` ga `features/*/components` va `features/*/composables` qo‘shiladi.
 
 ### 3. Feature-Sliced Design (FSD)
 
-Katta jamoalar uchun standartlashtirilgan metodologiya: kod **qatlamlarga** (layers), qatlam ichida **slice**’larga (biznes domen), slice ichida **segment**’larga (`ui`, `model`, `api`, `lib`) bo‘linadi. Asosiy qoida: **qatlam faqat o‘zidan pastdagi qatlamlardan import qiladi**, bir qatlamdagi slice’lar bir-birini import qilmaydi.
+Katta jamoalar uchun tayyor qoidalar to‘plami. Kod qavatlarga bo‘linadi: yuqorida — sahifalar, pastda — umumiy tugma va funksiyalar. Bitta asosiy qoida bor: **yuqoridagi pastdagini ishlatadi, aksincha emas**. Bir qavatdagi qo‘shnilar ham bir-birini ishlatmaydi.
 
-::: sim import-qoida | Import qiluvchini, keyin import qilinadiganni bosing. Qoida nega aynan pastga yo‘naltirilganini his qiling.
+Shunda pastdagi narsa yuqoridagiga bog‘lanmaydi va uni istalgan joyda ishlatish mumkin.
+
+::: sim import-qoida | Avval ishlatuvchini, keyin ishlatiladiganni bosing va nega mumkin yoki mumkin emasligini ko‘ring.
 :::
 
 ```ts
@@ -110,7 +118,7 @@ import { UiSelect } from '@/shared/ui'
 
 ### 4. Nuxt Layers — modulli monolit
 
-Har domen yoki umumiy qism — alohida **layer**: o‘z `components/`, `composables/`, `server/api/`, `pages/` va `nuxt.config.ts` ga ega mini-Nuxt ilova. Asosiy ilova ularni `extends` bilan birlashtiradi.
+**Layer** — asosiy loyihaga ulanadigan kichik Nuxt loyihasi. Har mavzu (kirish, vazifalar, to‘lov) alohida layer bo‘ladi: o‘z sahifalari, komponentlari va API’si bilan. Asosiy loyiha ularni `extends` bilan birlashtiradi.
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -122,26 +130,26 @@ export default defineNuxtConfig({
 })
 ```
 
-| Tuzilma | Jamoa / hajm | Afzalligi | Narxi |
+| Tuzilma | Qancha odam | Yaxshi tomoni | Narxi |
 |---|---|---|---|
-| Tur bo‘yicha | 1–3 dasturchi, < 50 komponent | Oddiy, Nuxt standarti | Kattalashganda chegaralar yo‘qoladi |
-| Feature bo‘yicha | 3–10 dasturchi | Bitta o‘zgarish — bitta papka | Umumiy kodni qayerga qo‘yish bo‘yicha kelishuv kerak |
-| FSD | 5+ dasturchi, uzoq muddatli mahsulot | Qat’iy qoidalar, linter bilan tekshiriladi | O‘rganish egri chizig‘i, kichik loyihada ortiqcha |
-| Nuxt Layers | Bir nechta domen yoki bir nechta ilova | Domenlarni alohida paket qilib ajratish mumkin | Layer’lar orasidagi bog‘liqliklarni boshqarish |
+| Tur bo‘yicha | 1–3 dasturchi, 50 tagacha komponent | Oddiy, Nuxt’da odatiy | Kattalashganda chalkashadi |
+| Feature bo‘yicha | 3–10 dasturchi | Bitta o‘zgarish — bitta papka | Umumiy kod qayerda turishini kelishish kerak |
+| FSD | 5+ dasturchi, uzoq yashaydigan loyiha | Qoidalar aniq, dastur tekshiradi | O‘rganish kerak, kichik loyihada ortiqcha |
+| Nuxt Layers | Bir necha katta mavzu yoki bir necha sayt | Mavzuni alohida paket qilib chiqarsa bo‘ladi | Layer’lar orasidagi bog‘liqlikni kuzatish |
 
-::: tip Chegaralarni linter bilan himoya qiling
-Kelishuv yozilgan qoida bo‘lmasa, tez buziladi. `eslint-plugin-boundaries` yoki `import/no-restricted-paths` qoidalari “feature ichki fayliga import” yoki “yuqori qatlamga import” holatlarini CI’da to‘xtatadi. FSD uchun maxsus `steiger` linteri bor.
+::: tip Qoidani dastur tekshirsin
+Og‘zaki kelishuv tez unutiladi. `eslint-plugin-boundaries` yoki `import/no-restricted-paths` taqiqlangan `import` ni ko‘rib, xato beradi. FSD uchun alohida `steiger` asbobi bor.
 :::
 
 ## Komponent arxitekturasi
 
-Komponentlarni vazifasiga qarab uch darajaga ajratish kodni tushunarli qiladi:
+Komponentlarni uch darajaga ajrating. Farqi — har biri nimani **bilishi**:
 
 | Daraja | Vazifasi | Nimani biladi | Misol |
 |---|---|---|---|
-| **UI kit** (base) | Ko‘rinish va accessibility | Faqat props va slot’lar; domen haqida hech narsa | `UiButton`, `UiModal`, `UiSelect` |
-| **Domen komponentlari** | Bitta biznes obyektini ko‘rsatish | `Task`, `Project` tiplari; ma’lumotni o‘zi yuklamaydi | `TaskCard`, `TaskStatusBadge` |
-| **Sahifa / konteyner** | Ma’lumot yuklash, holat, komponentlarni yig‘ish | Composables, route, store | `pages/projects/[id].vue`, `TaskBoard` |
+| **UI kit** | Ko‘rinish: tugma, oyna, ro‘yxat | Faqat o‘ziga berilgan props. Loyiha haqida hech narsa | `UiButton`, `UiModal`, `UiSelect` |
+| **Domen komponenti** | Bitta narsani ko‘rsatish: vazifa, loyiha | Vazifa qanday tuzilganini. Ma’lumotni o‘zi yuklamaydi | `TaskCard`, `TaskStatusBadge` |
+| **Sahifa** | Ma’lumotni yuklash va qolganlarini birga yig‘ish | Manzil, store, composable | `pages/projects/[id].vue`, `TaskBoard` |
 
 ```vue [app/pages/projects/[id]/board.vue]
 <script setup lang="ts">
@@ -166,15 +174,22 @@ const columns = computed(() => Object.groupBy(props.tasks, t => t.status))   // 
 </script>
 ```
 
-::: tip Logika composable’da, ko‘rinish komponentda
-Vue 3’da “smart/dumb” ajratishning zamonaviy shakli: biznes logika va ma’lumot yuklash — composable (`useProjectTasks`), komponent esa uni chaqirib natijani chizadi. Composable’ni komponentsiz testlash mumkin (10-bob).
+::: izoh Ikki faylning farqi
+Birinchisi — **sahifa**: ma’lumotni oladi va qaysi ko‘rinishni chiqarishni hal qiladi. Ikkinchisi — **ko‘rinish**: tayyor ro‘yxatni oladi va chizadi, uni qayerdan olishni bilmaydi.
+`defineProps<{ tasks: Task[] }>()` :: Vazifalar tashqaridan beriladi. Shuning uchun komponentni soxta ro‘yxat bilan ham tekshirsa bo‘ladi.
+`defineEmits<{ move:…` :: Karta ko‘chirilganda faqat xabar beradi, saqlashni sahifa qiladi.
+`Object.groupBy(props.tasks, t => t.status)` :: Vazifalarni holati bo‘yicha ustunlarga ajratadi.
+:::
+
+::: tip Ish composable’da, ko‘rinish komponentda
+Ma’lumot yuklash va hisoblash — composable’da (`useProjectTasks`), chizish — komponentda. Composable’ni ekransiz ham test qilish mumkin (10-bob).
 :::
 
 ## Ma’lumot qatlami: API bilan ishlash arxitekturasi
 
-`$fetch('/api/tasks')` ni har komponentda to‘g‘ridan-to‘g‘ri yozish kichik loyihada ishlaydi, lekin URL, header, xato formati va validatsiya o‘nlab joyga tarqaladi. Yechim — qatlamlar:
+**Muammo.** `$fetch('/api/tasks')` ni har komponentda yozsangiz, manzil o‘zgarganda o‘nlab faylni tuzatasiz va xatoni har kim har xil ushlaydi. **Yechim** — so‘rovni alohida faylga chiqarish: komponent faqat “vazifalarni ber” deydi, qayerdan va qanday olishni boshqa fayl biladi.
 
-::: sim qatlamlar | Kartani surish: muvaffaqiyatli yo‘l va hamkasb oldinroq o‘zgartirgan holat (409).
+::: sim qatlamlar | Kartani ko‘chirish: hammasi joyida bo‘lgan holat va hamkasb oldinroq o‘zgartirib qo‘ygan holat (409).
 :::
 
 ```ts [app/features/tasks/api.ts]
@@ -213,25 +228,35 @@ export function useProjectTasks(projectId: MaybeRefOrGetter<string>) {
 }
 ```
 
-| Qatlam | Javobgarligi | Bilmasligi kerak |
-|---|---|---|
-| Komponent | Chizish, foydalanuvchi hodisalari | URL, header, xato formati |
-| Composable | Holat, kesh kaliti, optimistic update, loading/error | HTTP tafsilotlari |
-| API moduli (repository) | Endpoint, parametrlar, javobni Zod bilan tekshirish | UI, Vue reaktivligi |
-| HTTP klient (`$fetch` instance) | Base URL, header, `onResponseError`, retry | Domen |
-| BFF / API | Autentifikatsiya, **avtorizatsiya**, biznes qoidalar | Brauzerdagi UI |
+::: izoh Ikki fayl nima qiladi
+Birinchisi serverga so‘rov yuborishni biladi, ikkinchisi natijani saqlaydi va ekranga beradi.
+`createTaskApi(useRequestFetch())` :: So‘rov yuboradigan funksiya tashqaridan beriladi. Testda uning o‘rniga soxtasini berasiz.
+`` () => `tasks:${toValue(projectId)}` `` :: Saqlash kaliti: har loyihaning ro‘yxati alohida turadi.
+`task.status = status` :: Kartani server javobini kutmasdan ko‘chiradi.
+`task.status = prev; throw normalizeError(e)` :: Server rad etsa, eski joyiga qaytaradi va xatoni bir xil ko‘rinishda yuqoriga uzatadi.
+:::
 
-::: sec Chegarada validatsiya — ikki tomonda
-Serverdan kelgan javobni Zod bilan tekshirish frontendni buzilgan yoki kutilmagan ma’lumotdan himoya qiladi (masalan, API versiyasi o‘zgarganda). Lekin bu **xavfsizlik chorasi emas**: brauzerdagi har qanday tekshiruvni foydalanuvchi chetlab o‘tadi. Kiruvchi ma’lumotni server (Nitro handler yoki NestJS) yana tekshiradi va avtorizatsiyani faqat server qiladi.
+| Qatlam | Ishi | Bilmasligi kerak |
+|---|---|---|
+| Komponent | Chizish, bosilganda xabar berish | Manzil, header, xato ko‘rinishi |
+| Composable | Ma’lumotni saqlash, yuklanish va xato holati, orqaga qaytarish | So‘rov tafsilotlari |
+| API moduli | Qaysi manzilga nima yuborish, javobni Zod bilan tekshirish | Ekran va Vue |
+| HTTP klient (`$fetch`) | Umumiy manzil, header, qayta urinish | Vazifa nima ekanini |
+| BFF / API | Kim ekani, **ruxsati bormi**, biznes qoidalar | Ekran qanday ko‘rinishini |
+
+::: sec Ma’lumotni ikki tomonda tekshiring
+Brauzerda javobni Zod bilan tekshirish ekranni kutilmagan ma’lumotdan saqlaydi: masalan, API o‘zgarib ketsa. Lekin bu **himoya emas**: brauzerdagi tekshiruvni foydalanuvchi chetlab o‘ta oladi. Kelgan ma’lumotni server yana tekshiradi, ruxsatni esa faqat server hal qiladi.
 :::
 
 ## Katta loyihalar: monorepo va micro-frontendlar
 
-| Yondashuv | Nima | Qachon asosli | Narxi |
+Loyiha o‘sganda uni bo‘lish kerak bo‘ladi. Uch usul bor, oddiysidan murakkabiga:
+
+| Usul | Nima bu | Qachon kerak | Narxi |
 |---|---|---|---|
-| **Modulli monolit** | Bitta ilova, ichida qat’iy chegaralangan modullar (FSD yoki layer’lar) | Ko‘p hollarda — standart tanlov | Chegaralar intizomi kerak |
-| **Monorepo** | Bir nechta ilova va paket bitta repo’da (`apps/web`, `apps/admin`, `packages/ui`, `packages/shared`) | Umumiy UI kit va tiplar bir nechta ilovada; frontend + backend bitta jamoada | Build orkestratsiyasi (Turborepo/Nx), CI sozlash |
-| **Micro-frontendlar** | Sahifa yoki uning qismlari alohida jamoalar tomonidan alohida deploy qilinadi (Module Federation, iframe, Web Components) | Ko‘p mustaqil jamoalar, alohida reliz sikllari, eski va yangi texnologiyani birga ishlatish | Bundle takrorlanishi, versiya mosligi, umumiy dizayn va auth murakkabligi |
+| **Modulli monolit** | Bitta dastur, ichida aniq chegarali bo‘limlar | Deyarli har doim — shundan boshlang | Chegaraga rioya qilish |
+| **Monorepo** | Bitta repo’da bir necha dastur va umumiy paketlar: `apps/web`, `apps/admin`, `packages/ui` | Sayt va admin panel bir xil tugma va tiplarni ishlatsa | Yig‘ish va tekshirishni sozlash (Turborepo, Nx) |
+| **Micro-frontend** | Bitta sahifaning qismlarini turli jamoalar alohida chiqaradi | Ko‘p mustaqil jamoa, har birining o‘z reliz vaqti | Takroriy kod, dizayn va kirishni moslash qiyin |
 
 ```yaml [pnpm-workspace.yaml]
 packages:
@@ -243,26 +268,28 @@ packages:
 { "dependencies": { "@acme/shared": "workspace:*", "@acme/ui": "workspace:*" } }
 ```
 
-::: warn Micro-frontend — tashkiliy yechim, texnik emas
-Micro-frontend jamoalar soni va mustaqilligi muammosini hal qiladi. Bitta jamoa yoki bitta reliz sikli bo‘lsa, u faqat murakkablik qo‘shadi: bir nechta Vue nusxasi, sinxron bo‘lmagan dizayn, tarqoq autentifikatsiya. Avval modulli monolit va Nuxt Layers bilan boshlang.
+::: warn Micro-frontend odamlar muammosini hal qiladi, kod muammosini emas
+U ko‘p jamoa bir-birini kutmasligi uchun kerak. Jamoa bitta bo‘lsa, faqat qiyinchilik qo‘shadi: bir necha Vue nusxasi, har xil dizayn, chalkash kirish tizimi. Avval modulli monolit yoki Nuxt Layers bilan ishlang.
 :::
 
 ## Qaror matritsasi: loyiha turi bo‘yicha
 
-| Loyiha turi | Rendering | Tuzilma | Holat va ma’lumot | Sababi |
+Loyihangizga eng yaqin qatorni toping:
+
+| Loyiha | Sahifa qanday tayyorlanadi | Papkalar | Ma’lumot | Nega shunday |
 |---|---|---|---|---|
-| Landing, marketing sayt | SSG (prerender) | Tur bo‘yicha | Deyarli yo‘q; formalar server route’ga | SEO va tezlik eng muhim, ma’lumot kam o‘zgaradi |
-| Blog, hujjatlar | SSG yoki SWR; Nuxt Content | Tur bo‘yicha | Markdown kontent, qidiruv indeksi | Kontent build vaqtida ma’lum, CDN’dan arzon |
-| Internet-do‘kon | Katalog — SWR/ISR; savat va checkout — SSR/CSR | Feature bo‘yicha | Server holati keshi; savat — cookie/server | SEO + yangi narx va qoldiq; to‘lov xavfsizligi |
-| SaaS dashboard (login ortida) | Marketing qismi — SSG; `/app/**` — SSR yoki CSR | Feature yoki FSD | `useAsyncData`/Pinia Colada; Pinia — user, tashkilot | SEO kerak emas, interaktivlik ko‘p, BFF orqali token himoyasi |
-| Admin panel, ichki vosita | CSR (SPA) | Tur yoki feature | Jadval, filtr — URL’da | Eng oddiy hosting, foydalanuvchilar kam, SEO kerak emas |
-| Real vaqt (chat, kanban birgalikda) | SSR qobiq + CSR | Feature | WebSocket/SSE + server holati keshini yangilash | Ma’lumot soniyalarda o‘zgaradi; optimistic update |
-| AI chat ilova | SSR qobiq + streaming | Feature | Streaming javob (SSE), suhbat tarixi serverda | Token’lab oqim, API kalit faqat serverda (4-tom) |
-| Ko‘p jamoali korporativ portal | Route bo‘yicha aralash | Monorepo + Nuxt Layers; zarurat bo‘lsa micro-frontend | Umumiy auth va dizayn tizimi paketlari | Jamoalar mustaqilligi va umumiy tajriba |
+| Bosh sahifa, reklama sayti | Oldindan (SSG) | Tur bo‘yicha | Deyarli yo‘q, forma server funksiyasiga | Google va tezlik muhim, kam o‘zgaradi |
+| Blog, hujjatlar | SSG yoki SWR, Nuxt Content | Tur bo‘yicha | Markdown fayllar | Matn oldindan ma’lum |
+| Internet-do‘kon | Katalog — SWR/ISR, savat va to‘lov — SSR/CSR | Feature bo‘yicha | Saqlangan server javobi, savat cookie yoki serverda | Google kerak, narx yangi bo‘lsin, to‘lov xavfsiz |
+| SaaS (kirib ishlatiladigan xizmat) | Bosh sahifa — SSG, `/app/**` — SSR yoki CSR | Feature yoki FSD | `useAsyncData` yoki Pinia Colada; kim kirgani — Pinia | Ichkarisi Google’ga kerak emas, bosiladigan narsa ko‘p |
+| Admin panel | CSR | Tur yoki feature | Jadval filtri — manzilda | Foydalanuvchi kam, eng oddiy yechim yetadi |
+| Real vaqt: chat, umumiy doska | Karkasi SSR, qolgani CSR | Feature | WebSocket yoki SSE | Ma’lumot har soniyada o‘zgaradi |
+| AI chat | Karkasi SSR, javob oqib keladi | Feature | SSE; suhbat tarixi serverda | API kaliti faqat serverda bo‘lishi shart (4-tom) |
+| Ko‘p jamoali katta portal | Sahifaga qarab aralash | Monorepo va Nuxt Layers | Umumiy kirish va dizayn paketlari | Jamoalar bir-birini kutmasin |
 
 ## Arxitektura qarorlarini yozib borish: ADR
 
-Arxitektura qarori nima uchun qabul qilinganini olti oydan keyin hech kim eslamaydi. **ADR** (Architecture Decision Record) — har muhim qaror uchun qisqa Markdown fayl, repo’da `docs/adr/` papkasida saqlanadi.
+**Nima bu.** ADR (Architecture Decision Record) — bitta muhim qaror yozilgan qisqa fayl: vaziyat qanday edi, nima tanlandi, oqibati nima. Olti oydan keyin “nega bunday qilinganmiz?” degan savolga javob shu yerda bo‘ladi. Fayllar repo’dagi `docs/adr/` papkasida turadi.
 
 ```markdown [docs/adr/0003-rendering-strategiyasi.md]
 # 3. Rendering strategiyasi: route bo‘yicha aralash
@@ -284,37 +311,37 @@ Ko‘rib chiqilgan muqobil: butun ilova SPA — SEO yo‘qolgani uchun rad etild
 
 ## Tipik xatolar (anti-patternlar)
 
-| Anti-pattern | Belgisi | Yechim |
+| Xato | Qanday tanish mumkin | Nima qilish kerak |
 |---|---|---|
-| “Xudo” komponent | 800+ qatorli `.vue` fayl, 15 ta `ref` | Composable’larga va kichik komponentlarga ajratish |
-| Props drilling | Prop 4–5 daraja pastga o‘zgarishsiz uzatiladi | `provide/inject`, composable yoki store |
-| Hamma narsa global store’da | Pinia’da modal holati, forma qoralamasi, server ma’lumoti | Holat turini aniqlash (5-bob): lokal, URL, server keshi |
-| Har joyda to‘g‘ridan-to‘g‘ri `$fetch` | URL va xato formati o‘nlab faylda | API moduli + composable |
-| `utils/` axlatxonasi | 60 funksiyali `helpers.ts` | Funksiyani ishlatadigan feature yoniga ko‘chirish |
-| Feature’lar bir-birining ichiga kiradi | `features/a` → `features/b/components/X.vue` | Public API (`index.ts`) va linter qoidasi |
-| Muddatidan oldingi murakkablik | 2 dasturchi uchun micro-frontend | Modulli monolit, keyinroq ajratish |
-| Avtorizatsiya faqat UI’da | Tugma yashirilgan, lekin API tekshirmaydi | Har endpoint’da server tekshiruvi |
+| Hamma ishni qiladigan komponent | 800 qatorli `.vue`, 15 ta `ref` | Composable va kichik komponentlarga bo‘lish |
+| Props’ni qavatma-qavat uzatish | Bir xil prop 4–5 komponentdan o‘tadi, o‘rtadagilar ishlatmaydi | `provide/inject`, composable yoki store |
+| Hamma narsa Pinia’da | Oyna ochiqligi, forma matni, server ma’lumoti — bir joyda | Har birining joyini aniqlash (5-bob) |
+| Har joyda `$fetch` | API manzili o‘nlab faylda | API moduli va composable |
+| `utils/` ombori | 60 funksiyali `helpers.ts` | Funksiyani ishlatiladigan joyi yoniga ko‘chirish |
+| Papkalar bir-birining ichiga kiradi | `features/a` ichida `features/b/components/X.vue` | `index.ts` orqali olish, linter qoidasi |
+| Erta murakkablashtirish | 2 dasturchi, micro-frontend | Bitta dasturdan boshlash |
+| Ruxsat faqat ekranda | Tugma yashirilgan, API esa tekshirmaydi | Har API manzilida server tekshiruvi |
 
 ## Xavfsizlik arxitekturasi: ishonch chegaralari
 
-::: sec Brauzer — ishonchsiz muhit
-Brauzerdagi har narsani foydalanuvchi ko‘radi va o‘zgartiradi: JS kod, `localStorage`, Pinia holati, so‘rov parametrlari. Shuning uchun arxitekturada uchta qoida bor:
+::: sec Brauzerga ishonmang
+Brauzerdagi hamma narsani foydalanuvchi ko‘ra oladi va o‘zgartira oladi: kod, `localStorage`, Pinia, yuborilayotgan so‘rov. Bundan uch qoida chiqadi:
 
-1. **Avtorizatsiya — faqat serverda.** Route middleware va yashirilgan tugmalar — UX uchun; ruxsatni har API endpoint tekshiradi.
-2. **Maxfiy ma’lumot brauzerga chiqmaydi.** API kalitlar, boshqa foydalanuvchi ma’lumotlari, ichki xatolar — server javobidan oldin filtrlanadi (BFF, `pick`, DTO).
-3. **Token’lar JS’dan uzoqda.** Sessiya — `HttpOnly; Secure; SameSite` cookie’da, tashqi API token’i — BFF’da (6-bob). Shunda XSS bo‘lsa ham token o‘g‘irlanmaydi.
+1. **Ruxsatni faqat server tekshiradi.** Yashirilgan tugma — qulaylik, himoya emas.
+2. **Maxfiy ma’lumot brauzerga bormaydi.** API kaliti, boshqa odamlarning ma’lumoti, ichki xato matni serverda olib tashlanadi.
+3. **Token JavaScript’ga ko‘rinmaydi.** Sessiya — `HttpOnly; Secure; SameSite` cookie’da, tashqi API tokeni — serverda (6-bob). Shunda sahifaga begona skript tushsa ham, tokenni olib keta olmaydi.
 
-Rendering tanlovi ham xavfsizlikka ta’sir qiladi: SSR va server komponentlari serverda kod ishlatadi, demak server tomonidagi zaifliklar (SSRF, kesh orqali ma’lumot sizishi, payload’da maxfiy ma’lumot) paydo bo‘ladi. Batafsil — 9-bob.
+Sahifani serverda tayyorlashning ham o‘z xavflari bor: server begona manzilga so‘rov yuborib qo‘yishi (SSRF), saqlangan sahifa orqali birovning ma’lumoti chiqishi. Batafsil — 9-bobda.
 :::
 
 ## Yangi tendensiyalar
 
-::: new 2026: arxitekturaga ta’sir qilayotgan o‘zgarishlar
-- **Route bo‘yicha rendering** — standartga aylandi: Nuxt `routeRules`, Next.js’da `cacheComponents` va partial prerendering.
-- **Kamroq JS**: Vue 3.6 Vapor Mode (RC) — VNode’siz render; islands va server komponentlar — hydration qilinadigan kod hajmini kamaytirish.
-- **Rust asosidagi toolchain**: Vite 8 (Rolldown), Vite+ — monorepo’da build va lint tezligi arxitektura tanloviga kamroq to‘sqinlik qiladi.
-- **Nuxt Layers** modulli monolit uchun asosiy vosita sifatida keng qo‘llanmoqda; Nuxt 4’da `app/` va `server/` ajratilgani tufayli chegaralar aniqroq.
-- **Server qismidagi zaifliklar ko‘paydi**: 2025–2026-yillarda React Server Components va Nuxt server islands bilan bog‘liq jiddiy CVE’lar (9-bob) — server rendering arxitekturasi xavfsizlik kuzatuvini talab qiladi.
+::: new 2026-yilda nima o‘zgarayapti
+- **Har sahifaga alohida usul** odatiy bo‘ldi: Nuxt’da `routeRules`, Next.js’da `cacheComponents`.
+- **JavaScript kamayyapti:** Vue 3.6 Vapor Mode (hali sinovda), islands va faqat serverda ishlaydigan komponentlar.
+- **Yig‘ish asboblari tezlashdi:** Vite 8, Vite+ — katta repo’ni yig‘ish endi kamroq to‘siq.
+- **Nuxt Layers** katta loyihani bo‘limlarga ajratishning asosiy usuli bo‘lib boryapti.
+- **Server tomonidagi zaifliklar ko‘paydi:** React Server Components va Nuxt islands’da jiddiy xatolar topildi (9-bob). Serverda tayyorlanadigan saytni yangilab turish shart.
 :::
 
 ## Mashqlar

@@ -8,51 +8,53 @@ zonename: Xavfsizlik
 roadmap: 3- va 14-haftalar · capstone
 time: 8–10 soat
 versions: OWASP Top 10:2025 · CSP Level 3 · Trusted Types · nuxt-security 2.7 · DOMPurify 3.5
-lead: Oldingi boblarda har texnologiyaning o‘ziga xos xavflari ko‘rsatildi. Bu bob ularni bitta tizimga yig‘adi: frontendga qayerdan hujum qilinadi, har hujum qanday ishlaydi, qaysi himoya qatlami uni to‘xtatadi va Nuxt loyihasida bularning hammasi qanday sozlanadi. 2025–2026-yillarda eng ko‘p zarar keltirgan ikki yo‘nalish — server rendering zaifliklari va npm supply chain hujumlari — alohida ko‘riladi.
+lead: Oldingi boblardagi xavflar bu yerda bir joyga yig‘iladi: saytga qayerdan hujum qilishadi, har hujum qanday ishlaydi va uni nima to‘xtatadi. Har himoyaning Nuxt’dagi tayyor kodi bor. 2025–2026-yillarda eng ko‘p zarar keltirgan ikki yo‘nalish — serverda tayyorlanadigan sahifalardagi zaifliklar va zararli npm paketlar — alohida ko‘riladi.
 ---
 
 ## Tahdid modeli: hujum qayerdan keladi
 
-Xavfsizlik “bitta sozlama” emas, balki savollar ketma-ketligi: **nimani himoya qilamiz** (foydalanuvchi ma’lumoti, sessiya, pul, kod), **kimdan** (tashqi hujumchi, boshqa foydalanuvchi, zararli paket), **qaysi yo‘l bilan** va **qaysi qatlam to‘xtatadi**.
+**Nima bu.** Tahdid modeli — himoyani boshlashdan oldin beriladigan to‘rt savol: **nimani** himoya qilamiz (parol, pul, shaxsiy ma’lumot), **kimdan** (notanish hujumchi, boshqa foydalanuvchi, zararli paket), u **qaysi yo‘l bilan** kirishi mumkin va **nima uni to‘xtatadi**.
 
-::: sim hujum-yuzasi | To‘rt joyni aylanib chiqing: har birida avval hujum, keyin uni uzadigan himoya.
+::: sim hujum-yuzasi | To‘rt joyni aylanib chiqing: har birida avval hujum, keyin uni to‘xtatadigan himoya.
 :::
 
-| OWASP Top 10:2025 | Frontend dasturchi uchun ma’nosi | Bob |
-|---|---|---|
-| A01 Broken Access Control | UI’da yashirilgan tugma — himoya emas; har endpoint ruxsatni tekshiradi; IDOR | 8, 9 |
-| A02 Security Misconfiguration | CSP yo‘q, ochiq source map, production’da DevTools, noto‘g‘ri CORS | 1, 6, 9 |
-| A03 Software Supply Chain Failures | Zararli npm paketlar, CI token’lari, lockfile | 7, 9 |
-| A04 Cryptographic Failures | HTTP, token `localStorage` da, zaif sessiya kaliti | 1, 9 |
-| A05 Injection | XSS (HTML/JS injection), template injection | 4, 9 |
-| A06 Insecure Design | Avtorizatsiyani brauzerda “qilish”, token’ni JS’ga berish | 8 |
-| A07 Authentication Failures | Rate limit yo‘q login, uzoq yashaydigan token, sessiya fixation | 9 |
-| A08 Software or Data Integrity Failures | SRI’siz CDN skript, imzolanmagan yangilanish | 9 |
-| A09 Security Logging & Alerting Failures | CSP buzilishlari va xatolar kuzatilmaydi | 9 |
-| A10 Mishandling of Exceptional Conditions | Xato xabarida stack trace, `catch` da jim “davom etish” | 6 |
+**OWASP Top 10** — veb-saytlardagi eng xavfli o‘n xatoning xalqaro ro‘yxati. Frontend dasturchi uchun ular nimani anglatadi:
 
-::: rule Asosiy qoida: chuqur himoya (defense in depth)
-Hech bir chora 100% emas. XSS’ga qarshi: framework escaping + xavfli joylardan qochish + sanitizatsiya + CSP + Trusted Types + HttpOnly cookie. Bitta qatlam buzilsa, keyingisi zararni cheklaydi.
+| OWASP Top 10:2025 | Amalda bu nima | Bob |
+|---|---|---|
+| A01 Broken Access Control | Tugma yashirilgan, lekin API ruxsatni tekshirmaydi; manzildagi `id` ni almashtirsa, birovniki ochiladi | 8, 9 |
+| A02 Security Misconfiguration | CSP yo‘q, asl kod ochiq, noto‘g‘ri CORS | 1, 6, 9 |
+| A03 Software Supply Chain Failures | Zararli npm paketlar | 7, 9 |
+| A04 Cryptographic Failures | `http` ishlatish, token `localStorage` da, oson topiladigan kalit | 1, 9 |
+| A05 Injection | Foydalanuvchi matni kod bo‘lib ishlab ketishi (XSS) | 4, 9 |
+| A06 Insecure Design | Ruxsatni brauzerda hal qilish | 8 |
+| A07 Authentication Failures | Parolni cheksiz urinib ko‘rish mumkin, token muddati juda uzoq | 9 |
+| A08 Software or Data Integrity Failures | Begona saytdan olingan skript o‘zgartirilganini hech kim tekshirmaydi | 9 |
+| A09 Security Logging & Alerting Failures | Hujum bo‘lganini hech kim bilmay qoladi | 9 |
+| A10 Mishandling of Exceptional Conditions | Xato matnida ichki tafsilotlar; xato e’tiborsiz qoldiriladi | 6 |
+
+::: rule Bitta himoyaga ishonmang
+Hech bir chora yuz foiz emas, shuning uchun ular ustma-ust qo‘yiladi (**defense in depth**). XSS’ga qarshi: matnni xavfsiz chiqarish + HTML’ni tozalash + CSP + `HttpOnly` cookie. Biri ishlamasa, keyingisi zararni kamaytiradi.
 :::
 
 ## XSS: begona kodni sahifangizda bajarish
 
-**Nima:** hujumchi o‘z JavaScript kodini sizning sahifangiz kontekstida bajartiradi. Bu kod foydalanuvchi nomidan istalgan so‘rov yuborishi, sahifadagi ma’lumotni o‘qishi, `localStorage` dagi token’ni o‘g‘irlashi, soxta login formasini ko‘rsatishi mumkin. Amalda XSS = foydalanuvchi hisobi ustidan nazorat.
+**Nima bu.** Hujumchi o‘z JavaScript kodini sizning sahifangizda ishga tushiradi. Bu kod foydalanuvchi nomidan ishlaydi: so‘rov yuboradi, ekrandagi ma’lumotni o‘qiydi, `localStorage` dagi tokenni o‘g‘irlaydi, soxta kirish formasini ko‘rsatadi. Ya’ni hisobni egallab oladi.
 
 | Turi | Qanday ishlaydi | Misol |
 |---|---|---|
-| **Stored** | Zararli kontent bazaga saqlanadi va boshqa foydalanuvchilarga ko‘rsatiladi | Vazifa izohida `<img src=x onerror=…>` + `v-html` |
-| **Reflected** | URL parametri javobga aks etadi | `/search?q=<script>…` serverda escape’siz chiqarilsa |
-| **DOM-based** | Brauzerdagi JS ishonchsiz manbani xavfli “sink” ga yozadi | `location.hash` → `innerHTML`; `?next=javascript:…` → `location.href` |
+| **Stored** (saqlangan) | Zararli matn bazaga yoziladi va hamma ochgan odamda ishlaydi | Izohdagi `<img src=x onerror=…>` va `v-html` |
+| **Reflected** (qaytgan) | Kod havolaning ichida bo‘ladi, server uni sahifaga qo‘shib beradi | `/search?q=<script>…` |
+| **DOM-based** | Server qatnashmaydi: sahifadagi kodning o‘zi manzildan olgan matnni HTML qilib qo‘yadi | `location.hash` → `innerHTML` |
 
 ::: sim xss | Bir xil hujum: himoyasiz, `{{ }}` va CSP bilan.
 :::
 
 ### Himoya qatlamlari
 
-**1. Framework escaping.** Vue `{{ }}` va `:attr` ni avtomatik escape qiladi. Xavf faqat bu himoya chetlab o‘tiladigan joylarda: `v-html`, `innerHTML`, `:href` ga foydalanuvchi URL’i, `<component :is>`, runtime template kompilyatsiyasi (4-bob jadvali).
+**1. Matnni xavfsiz chiqarish.** Vue `{{ }}` va `:attr` dagi matnni o‘zi **escape** qiladi: `<` belgisini teg emas, oddiy belgi qilib chiqaradi. Xavf faqat bu himoya ishlamaydigan joylarda: `v-html`, `innerHTML`, foydalanuvchi bergan `:href`, `<component :is>` (4-bobdagi jadval).
 
-**2. Sanitizatsiya** — HTML ko‘rsatish haqiqatan kerak bo‘lsa (Markdown izohlar, rich text):
+**2. HTML’ni tozalash (sanitizatsiya).** Ba’zan HTML haqiqatan kerak: Markdown izoh, matn muharriri. Unda undan xavfli teg va atributlar olib tashlanadi, zararsizlari qoladi:
 
 ```ts [app/utils/render-markdown.ts]
 import DOMPurify from 'isomorphic-dompurify'   // SSR’da ham ishlaydi (serverda jsdom ishlatadi)
@@ -69,18 +71,26 @@ export function renderMarkdown(md: string): string {
 // <div class="prose" v-html="renderMarkdown(comment.body)" />
 ```
 
-::: tip Sanitizatsiyani qayerda qilish kerak
-Eng ishonchli: **ko‘rsatishda** (chiqishda) — chunki bazadagi eski yoki boshqa yo‘l bilan kelgan ma’lumot ham tozalanadi. Serverda saqlashdan oldin tozalash — qo‘shimcha qatlam. DOMPurify’ni muntazam yangilang: mutation XSS (mXSS) bilan bog‘liq chetlab o‘tishlar vaqti-vaqti bilan topiladi va tuzatiladi.
+::: izoh
+Markdown matnni HTML’ga aylantiradi va undan xavfli narsalarni olib tashlaydi.
+`marked.parse(md, { async: false }) as string` :: `**qalin**` ni `<strong>` ga aylantiradi. Natijada hujumchi yozgan `<script>` ham bo‘lishi mumkin.
+`DOMPurify.sanitize(html, {` :: Skript, `onerror` kabi atributlar va `javascript:` havolalarni olib tashlaydi.
+`FORBID_TAGS: ['style', 'form']` :: Qo‘shimcha taqiq: izoh ichida soxta forma yoki sahifani buzadigan uslub bo‘lmasin.
+= Qaytgan matnni `v-html` ga berish xavfsiz.
 :::
 
-**Brauzerning o‘z sanitizeri:** `element.setHTML(untrusted)` — Sanitizer API. Standart sozlamada skriptlar va event handler atributlarini olib tashlaydi. Firefox 148 (2026-fevral) va Chrome/Edge 146 (2026-mart) qo‘llab-quvvatlaydi, Safari hali yo‘q — shuning uchun hozircha DOMPurify bilan birga, progressive enhancement sifatida:
+::: tip Qachon tozalash kerak
+Matnni **ekranga chiqarayotganda** tozalang: bazada ilgari saqlangan yoki boshqa yo‘l bilan tushgan matn ham tozalanadi. Saqlashdan oldin tozalash — qo‘shimcha qadam. DOMPurify’ni yangilab turing: uni aldaydigan usullar vaqti-vaqti bilan topiladi va tuzatiladi.
+:::
+
+**Brauzerning o‘z tozalagichi:** `element.setHTML(matn)` — skript va xavfli atributlarni o‘zi olib tashlaydi. Firefox 148 va Chrome/Edge 146 dan (2026-yil bahori) bor, Safari’da hali yo‘q. Shuning uchun hozircha DOMPurify bilan birga:
 
 ```ts
 if ('setHTML' in Element.prototype) el.setHTML(userHtml)
 else el.innerHTML = DOMPurify.sanitize(userHtml)
 ```
 
-**3. Content Security Policy (CSP)** — brauzerga qaysi manbadan skript, stil, rasm yuklash va qayerga so‘rov yuborish mumkinligini aytadigan header. To‘g‘ri sozlangan CSP XSS topilgan taqdirda ham inline va begona skriptlar bajarilishini to‘xtatadi.
+**3. CSP (Content Security Policy)** — server yuboradigan header. U brauzerga aytadi: skript faqat shu yerdan, rasm faqat shu yerdan, so‘rov faqat shu manzillarga. Zararli kod sahifaga tushib qolsa ham, brauzer uni ishlatmaydi.
 
 ```http
 Content-Security-Policy:
@@ -96,20 +106,20 @@ Content-Security-Policy:
   report-to csp-endpoint
 ```
 
-| Direktiva | Vazifasi |
+| Direktiva | Nima qiladi |
 |---|---|
-| `script-src 'nonce-…' 'strict-dynamic'` | Faqat server har so‘rovda bergan nonce’li skriptlar va ular yuklagan skriptlar bajariladi. Inline `onerror=` va kiritilgan `<script>` — yo‘q |
-| `object-src 'none'`, `base-uri 'none'` | Plaginlar va `<base>` orqali skript manzilini o‘zgartirishni taqiqlash |
-| `frame-ancestors 'none'` | Sahifani boshqa saytda iframe ichida ochishni taqiqlash (clickjacking) |
-| `connect-src` | `fetch`/WebSocket faqat ruxsat etilgan manzillarga — ma’lumotni tashqariga yuborishni qiyinlashtiradi |
-| `require-trusted-types-for 'script'` | DOM sink’lariga oddiy string yozishni taqiqlash (keyingi bo‘lim) |
-| `report-to` | Buzilishlar haqida hisobot — monitoring uchun |
+| `script-src 'nonce-…' 'strict-dynamic'` | Faqat server belgisi (**nonce**, har so‘rovda yangi) bor skriptlar ishlaydi. Izohga yozilgan `<script>` va `onerror=` da bunday belgi yo‘q |
+| `object-src 'none'`, `base-uri 'none'` | Skript manzilini almashtirishning ikki eski yo‘lini yopadi |
+| `frame-ancestors 'none'` | Saytingizni boshqa sayt ichida ramkada ochib bo‘lmaydi (clickjacking) |
+| `connect-src` | So‘rov faqat ruxsat berilgan manzillarga ketadi: ma’lumotni tashqariga chiqarish qiyinlashadi |
+| `require-trusted-types-for 'script'` | `innerHTML` ga oddiy matn yozishni taqiqlaydi (keyingi band) |
+| `report-to` | Taqiq buzilganda sizga xabar yuboradi |
 
 ::: warn CSP’ni birdaniga yoqmang
-Avval `Content-Security-Policy-Report-Only` header bilan 1–2 hafta hisobotlarni yig‘ing: qaysi analytics, chat widget yoki shrift bloklanishini ko‘rasiz. Nonce faqat har so‘rovda HTML yaratiladigan joyda ishlaydi (SSR). Prerender qilingan sahifalarda — skript hash’lari (nuxt-security buni `ssg.hashScripts` bilan qiladi). `'unsafe-inline'` va `'unsafe-eval'` qo‘shish CSP foydasini deyarli yo‘qqa chiqaradi.
+Avval 1–2 hafta `Content-Security-Policy-Report-Only` bilan ishlating: u hech narsani to‘xtatmaydi, faqat xabar beradi. Shunda statistika yoki chat vidjetingiz to‘xtab qolmaydi. Nonce har so‘rovda yangi bo‘lishi kerak, shuning uchun faqat SSR sahifada ishlaydi. Oldindan tayyorlangan sahifalarda skriptning hash’i yoziladi (nuxt-security: `ssg.hashScripts`). `'unsafe-inline'` va `'unsafe-eval'` qo‘shsangiz, CSP deyarli foydasiz bo‘ladi.
 :::
 
-**4. Trusted Types** — `innerHTML`, `outerHTML`, `document.write`, `script.src` kabi xavfli DOM sink’lariga **oddiy string** yozishni taqiqlaydi: faqat siz yaratgan “policy” orqali o‘tgan qiymat qabul qilinadi. Natijada kod bazasidagi barcha xavfli joylar bitta policy’ga yig‘iladi va audit qilinadi. 2026-yil fevralidan **Baseline** — barcha asosiy brauzerlarda mavjud.
+**4. Trusted Types** — brauzer qoidasi: `innerHTML`, `document.write` kabi xavfli joylarga **oddiy matn yozib bo‘lmaydi**, faqat tekshiruvdan o‘tgan qiymat yoziladi. Tekshiruvni (**policy**) siz bitta joyda yozasiz. 2026-yil fevralidan hamma asosiy brauzerlarda bor.
 
 ```ts [app/plugins/trusted-types.client.ts]
 import DOMPurify from 'dompurify'
@@ -128,26 +138,33 @@ export default defineNuxtPlugin(() => {
 })
 ```
 
-::: tip Trusted Types’ni qanday joriy qilish
-`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` bilan boshlang va hisobotlarga qarab kutubxonalar mosligini tekshiring. React 19.3 Trusted Types bilan ishlashni qo‘llab-quvvatlaydi; Vue va boshqa kutubxonalarda ichki `innerHTML` ishlatilishini report-only rejimda aniqlang.
+::: izoh
+`if (!window.trustedTypes?.createPolicy) return` :: Eski brauzerda bu imkoniyat yo‘q, u yerda hech narsa qilinmaydi.
+`createPolicy('default', {` :: `default` — loyihadagi hamma `innerHTML` shu tekshiruvdan o‘tadi.
+`createHTML: (input) => DOMPurify.sanitize(input)` :: HTML bo‘lsa, tozalab beradi.
+`if (u.origin === location.origin) return u.href` :: Skript manzili bo‘lsa, faqat o‘z saytingizdan bo‘lsa ruxsat beradi.
 :::
 
-**5. HttpOnly cookie.** Sessiya cookie’si `HttpOnly` bo‘lsa, XSS uni o‘qiy olmaydi. Lekin XSS shu sahifadan foydalanuvchi nomidan so‘rov yubora oladi — shuning uchun bu “zararni cheklash”, oldini olish emas.
+::: tip Trusted Types’ni qanday yoqish kerak
+Avval `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` bilan boshlang: qaysi kutubxona `innerHTML` ishlatayotganini xabarlardan ko‘rasiz. React 19.3 bu qoidaga mos ishlaydi.
+:::
+
+**5. HttpOnly cookie.** JavaScript sessiya cookie’sini o‘qiy olmaydi, demak o‘g‘irlay olmaydi. Lekin zararli kod sahifadan foydalanuvchi nomidan so‘rov yubora oladi. Bu himoya hujumni to‘xtatmaydi, zararini kamaytiradi.
 
 ## CSRF: foydalanuvchi nomidan soxta so‘rov
 
-**Nima:** foydalanuvchi `app.uz` ga login qilgan. U `evil.com` sahifasini ochadi, u yerdagi yashirin forma `app.uz/api/projects/p_1/delete` ga POST yuboradi. Brauzer cookie’ni avtomatik qo‘shsa — server so‘rovni foydalanuvchidan deb hisoblaydi.
+**Nima bu.** Siz `app.uz` ga kirgansiz. `evil.com` ni ochdingiz, u yerdagi yashirin forma `app.uz` ga “loyihani o‘chir” degan so‘rov yubordi. Brauzer `app.uz` cookie’sini o‘zi qo‘shadi va server so‘rovni siz yubordingiz deb o‘ylaydi.
 
 ::: sim csrf | `SameSite=None`, `Lax` va `Origin` tekshiruvi.
 :::
 
-| Himoya | Qanday ishlaydi | Izoh |
+| Himoya | Qanday ishlaydi | E’tibor bering |
 |---|---|---|
-| `SameSite=Lax` (standart) yoki `Strict` | Boshqa saytdan kelgan POST/fetch’ga cookie qo‘shilmaydi | Asosiy himoya; `SameSite=None` faqat zarur bo‘lsa va `Secure` bilan |
-| Holatni o‘zgartiruvchi amal — faqat POST/PUT/PATCH/DELETE | GET hech narsani o‘zgartirmaydi | `Lax` GET navigatsiyada cookie yuboradi |
-| `Origin` / `Sec-Fetch-Site` tekshiruvi | Server so‘rov qaysi saytdan kelganini tekshiradi | Oddiy va samarali qo‘shimcha qatlam |
-| CSRF token (synchronizer yoki double submit) | Sahifaga berilgan maxfiy token har so‘rovda qaytariladi | Eski brauzerlar yoki murakkab subdomen holatlari uchun |
-| JSON API + maxsus header | Boshqa sayt `Content-Type: application/json` va maxsus headerni CORS ruxsatisiz yubora olmaydi | CORS to‘g‘ri sozlangan bo‘lishi shart |
+| Cookie’da `SameSite=Lax` yoki `Strict` | Boshqa saytdan kelgan so‘rovga cookie qo‘shilmaydi | Asosiy himoya. `None` faqat zarur bo‘lsa va `Secure` bilan |
+| O‘zgartiradigan ish faqat POST, PUT, PATCH, DELETE bilan | GET hech narsani o‘zgartirmaydi | `Lax` da havola bosilsa, cookie baribir ketadi |
+| `Origin` yoki `Sec-Fetch-Site` ni tekshirish | Server so‘rov qaysi saytdan kelganini ko‘radi | Oddiy va kuchli qo‘shimcha |
+| CSRF token | Sahifaga maxfiy qiymat beriladi va har so‘rovda qaytarilishi kerak | Eski brauzerlar va murakkab holatlar uchun |
+| Faqat JSON qabul qilish | Oddiy forma `application/json` yubora olmaydi | CORS to‘g‘ri sozlangan bo‘lsin |
 
 ```ts [server/middleware/csrf.ts]
 // Holat o‘zgartiruvchi so‘rovlar faqat o‘z saytimizdan
@@ -164,37 +181,52 @@ export default defineEventHandler((event) => {
 })
 ```
 
+::: izoh
+`if (['GET', 'HEAD', 'OPTIONS'].includes(event.method)) return` :: Bu so‘rovlar hech narsani o‘zgartirmaydi, tekshirish shart emas.
+`getHeader(event, 'sec-fetch-site')` :: So‘rov qaysi saytdan ketganini brauzerning o‘zi yozadi, sahifa uni o‘zgartira olmaydi.
+`if (site !== 'same-origin') throw…` :: O‘z saytimizdan bo‘lmasa — 403.
+`if (origin !== useRuntimeConfig(event).public.siteUrl)` :: Eski brauzer bu headerni yubormasa, `Origin` tekshiriladi.
+:::
+
 ## Token va sessiyani qayerda saqlash
+
+Foydalanuvchi kirgach, brauzerda “bu men” degan belgi qoladi: token yoki sessiya. Uni qayerda saqlash xavfsizlikni belgilaydi:
 
 | Joy | XSS o‘g‘irlay oladimi | CSRF xavfi | Izoh |
 |---|---|---|---|
-| `localStorage` | **Ha** — har qanday skript o‘qiydi | Yo‘q | Eng ko‘p uchraydigan, lekin eng xavfli tanlov |
+| `localStorage` | **Ha**, har qanday skript o‘qiydi | Yo‘q | Ko‘p ishlatiladi, lekin eng xavfli |
 | `sessionStorage` | Ha | Yo‘q | Faqat tab yopilganda o‘chadi |
-| JS xotirasida (o‘zgaruvchi) | Qiyinroq, lekin XSS so‘rov yubora oladi | Yo‘q | Sahifa yangilanganda yo‘qoladi → refresh token cookie’da |
-| `HttpOnly; Secure; SameSite` cookie | **Yo‘q** | Bor → SameSite + Origin tekshiruvi | Veb ilovalar uchun tavsiya |
-| **BFF** (token serverda, brauzerda faqat sessiya cookie) | Yo‘q | SameSite bilan himoyalangan | Eng xavfsiz; Nuxt’da tabiiy (6-bob) |
+| Oddiy o‘zgaruvchida | Qiyinroq | Yo‘q | Sahifa yangilansa yo‘qoladi |
+| `HttpOnly; Secure; SameSite` cookie | **Yo‘q** | Bor, `SameSite` va `Origin` yopadi | Saytlar uchun tavsiya |
+| **BFF**: token serverda, brauzerda faqat sessiya cookie’si | Yo‘q | `SameSite` yopadi | Eng xavfsizi, Nuxt’da oson (6-bob) |
 
 ```http
 Set-Cookie: __Host-session=eyJ…; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800
 ```
 
-`__Host-` prefiksi brauzerni cookie faqat `Secure`, `Path=/` va `Domain`siz bo‘lishini talab qilishga majbur qiladi — subdomen orqali cookie’ni almashtirish (cookie tossing) mumkin bo‘lmaydi.
+::: izoh
+`__Host-session` :: `__Host-` bilan boshlangan nom — brauzerga shart: cookie faqat shu saytniki, subdomen uni almashtira olmaydi.
+`Secure` :: Faqat `https` orqali ketadi.
+`HttpOnly` :: JavaScript o‘qiy olmaydi.
+`SameSite=Lax` :: Boshqa saytdan kelgan formaga qo‘shilmaydi.
+`Max-Age=604800` :: 7 kun yashaydi (soniyada).
+:::
 
-::: sec OAuth va SPA
-Brauzer ilovalari uchun **Authorization Code + PKCE** oqimi ishlatiladi; eski Implicit flow (token URL’da qaytadi) tavsiya etilmaydi. Eng yaxshi variant — OAuth almashinuvini BFF’da qilish: token brauzerga umuman kelmaydi. Token’larni hech qachon URL’ga (`?token=…`) qo‘ymang — ular log, tarix va `Referer` orqali sizib chiqadi.
+::: sec Google yoki GitHub orqali kirish (OAuth)
+Brauzer uchun **Authorization Code + PKCE** usuli ishlatiladi. Eski Implicit usulida token manzilda qaytadi, uni ishlatmang. Eng yaxshisi — bu ishni serverda bajarish: token brauzerga umuman kelmaydi. Tokenni hech qachon manzilga (`?token=…`) qo‘ymang: u brauzer tarixida, server jurnallarida qoladi.
 :::
 
 ## Boshqa brauzer tomonidagi hujumlar
 
 | Hujum | Qanday ishlaydi | Himoya |
 |---|---|---|
-| **Clickjacking** | Saytingiz shaffof iframe’da ochiladi, foydalanuvchi bilmasdan tugmani bosadi | `frame-ancestors 'none'` (yoki `X-Frame-Options: DENY`) |
-| **Open redirect** | `/login?next=https://evil.com` — login’dan keyin fishing saytiga | Faqat nisbiy yo‘llar yoki allowlist |
-| **postMessage** | Har qanday oyna sizning oynangizga xabar yuboradi | `event.origin` ni tekshirish, `targetOrigin` ni aniq ko‘rsatish |
-| **Prototype pollution** | `{"__proto__": {"isAdmin": true}}` chuqur merge orqali barcha obyektlarga tushadi | Zod bilan validatsiya, `structuredClone`, `Object.create(null)`, xavfsiz merge |
-| **Uchinchi tomon skriptlari** (Magecart) | Analytics yoki chat widget buzilsa, to‘lov formasidan ma’lumot o‘g‘irlanadi | SRI (`integrity`), CSP, kam skript, to‘lov sahifasida — hech qanday tashqi skript |
-| **CORS xatosi** | Server har qanday `Origin` ni `credentials: true` bilan qaytaradi | Aniq allowlist; `*` va credentials — birga emas |
-| **Maxfiy ma’lumot mijozda** | `localStorage` da shaxsiy ma’lumot, `console.log(user)`, ochiq source map | Minimal ma’lumot, log tozalash, `sourcemap: 'hidden'` |
+| **Clickjacking** | Saytingiz ko‘rinmas ramkada ochiladi, odam boshqa narsani bosyapman deb o‘ylaydi | `frame-ancestors 'none'` |
+| **Open redirect** | `/login?next=https://evil.com` — kirgandan keyin soxta saytga o‘tadi | Faqat o‘z saytingiz ichidagi yo‘llar |
+| **postMessage** | Istalgan oyna sahifangizga xabar yubora oladi | Kimdan kelganini (`event.origin`) tekshirish |
+| **Prototype pollution** | `{"__proto__": {"isAdmin": true}}` obyektlarni birlashtirishda hamma obyektga ta’sir qiladi | Zod bilan tekshirish, faqat kutilgan maydonlarni olish |
+| **Begona skriptlar** | Statistika yoki chat skripti buzilsa, karta ma’lumoti o‘g‘irlanadi | To‘lov sahifasida begona skript bo‘lmasin; `integrity`, CSP |
+| **CORS xatosi** | Server har qanday saytga cookie bilan ruxsat beradi | Aniq ro‘yxat; `*` va `credentials` birga emas |
+| **Brauzerda qolgan maxfiy narsa** | `localStorage` da shaxsiy ma’lumot, `console.log(user)`, ochiq asl kod | Kerakmasini saqlamaslik, `sourcemap: 'hidden'` |
 
 ```ts [app/utils/safe-redirect.ts]
 // Faqat o‘z saytimiz ichidagi nisbiy yo‘l: "/app/tasks" ✓, "//evil.com" ✕, "https://evil.com" ✕, "/\\evil.com" ✕
@@ -205,6 +237,13 @@ export function safeRedirect(target: unknown, fallback = '/app'): string {
 }
 // await navigateTo(safeRedirect(route.query.next))
 ```
+
+::: izoh Yo‘naltirishdan oldin manzilni tekshirish
+`if (typeof target !== 'string') return fallback` :: Manzil umuman berilmagan bo‘lsa — odatdagi sahifa.
+`!target.startsWith('/')` :: `/` bilan boshlanmasa, bu begona sayt.
+`target.startsWith('//')` :: `//evil.com` ham begona sayt: brauzer oldiga `https:` ni o‘zi qo‘shadi.
+`target.startsWith('/\\')` :: Ba’zi brauzerlar `/\` ni ham `//` deb tushunadi.
+:::
 
 ```ts
 // postMessage: faqat kutilgan origin’dan va kutilgan shakldagi xabar
@@ -219,23 +258,23 @@ iframe.contentWindow?.postMessage({ type: 'init' }, 'https://pay.provider.uz')  
 
 ## SSR va server tomonidagi xavflar
 
-Server rendering frontend kodini serverda ishlatadi — demak server zaifliklari ham frontend dasturchining mas’uliyatiga kiradi.
+Nuxt sahifani serverda tayyorlaydi, demak yozgan kodingiz serverda ham ishlaydi. Shuning uchun serverga xos xavflar ham sizga tegishli:
 
-| Xavf | Qanday yuzaga keladi | Himoya |
+| Xavf | Qanday paydo bo‘ladi | Himoya |
 |---|---|---|
-| **SSRF** | Server route foydalanuvchi bergan URL’ga so‘rov yuboradi → ichki tarmoq, bulut metadata (`169.254.169.254`) | Domenlar allowlist’i, ichki IP’larni bloklash, redirect’larni kuzatmaslik |
-| **Payload orqali sizish** | `useFetch` to‘liq user obyektini oladi → `__NUXT_DATA__` da parol hash’i, email | `pick`/`transform`, server DTO |
-| **Shaxsiy sahifani keshlash** | CDN yoki `swr` shaxsiy sahifani boshqa foydalanuvchiga beradi | `Cache-Control: private, no-store`; shaxsiy route’larga `swr`/`isr` yo‘q |
-| **So‘rovlararo holat aralashuvi** | Modul darajasidagi `ref` (6-bob) | `useState`, Pinia |
-| **Framework zaifliklari** | Server komponentlari, islands, middleware’dagi xatolar | Tez yangilash, advisory’larga obuna |
-| **Xato tafsilotlari** | Stack trace va SQL xatosi foydalanuvchiga ko‘rinadi | Production’da umumiy xabar, tafsilot — log’da |
+| **SSRF** | Serveringiz foydalanuvchi bergan manzilga so‘rov yuboradi, u esa ichki tarmoqni ko‘rsatgan (`169.254.169.254`) | Ruxsat berilgan domenlar ro‘yxati, yo‘naltirishlarga ergashmaslik |
+| **Sahifa bilan ortiqcha ma’lumot ketishi** | `useFetch` foydalanuvchining hamma maydonini oldi, `__NUXT_DATA__` da email ko‘rinib turibdi | `pick`, `transform`, serverda faqat kerakli maydonlar |
+| **Shaxsiy sahifani saqlab qo‘yish** | CDN bir odamning sahifasini boshqasiga beradi | `Cache-Control: private, no-store` |
+| **Foydalanuvchilar ma’lumoti aralashishi** | Fayl boshidagi `ref` (6-bob) | `useState`, Pinia |
+| **Freymvorkning o‘z xatosi** | Nuxt yoki Next.js’da zaiflik topiladi | Tez yangilash |
+| **Xato matni** | Foydalanuvchi SQL yoki fayl yo‘llarini ko‘radi | Umumiy xabar, tafsilot serverdagi jurnalda |
 
-::: sec 2025–2026: server rendering bilan bog‘liq jiddiy CVE’lar
-- **React2Shell (CVE-2025-55182, 2025-yil 3-dekabr, CVSS 10.0)** — React Server Components protokolidagi deserializatsiya xatosi autentifikatsiyasiz masofadan kod bajarishga olib kelgan. Next.js App Router va boshqa RSC framework’lari ta’sirlangan; tuzatish: React 19.0.1 / 19.1.2 / 19.2.1 va tegishli Next.js patch’lari. 11-dekabrda shu sohada DoS va manba kodi ochilishi bo‘yicha qo‘shimcha advisory’lar chiqdi.
-- **Next.js middleware bypass (CVE-2025-29927, 2025-mart)** — ichki `x-middleware-subrequest` headerini yuborish orqali middleware’dagi avtorizatsiyani chetlab o‘tish mumkin bo‘lgan.
-- **Nuxt (2026)** — island endpoint’lari orqali middleware’ni chetlab o‘tish, server island props orqali kod bajarish, keshlangan payload’ning boshqa foydalanuvchiga ochilishi (jadval — 6-bobda).
+::: sec 2025–2026-yillardagi jiddiy zaifliklar
+- **React2Shell (CVE-2025-55182, 2025-yil 3-dekabr, eng yuqori baho 10.0)** — React Server Components’dagi xato tufayli istalgan odam serverda o‘z kodini ishga tushira olgan. Next.js ham zararlangan. Tuzatilgan: React 19.0.1, 19.1.2, 19.2.1.
+- **Next.js (CVE-2025-29927, 2025-yil mart)** — so‘rovga bitta maxsus header qo‘shib, middleware’dagi ruxsat tekshiruvini chetlab o‘tish mumkin edi.
+- **Nuxt (2026)** — middleware’ni chetlab o‘tish, serverda kod bajarish va birovning ma’lumotini ko‘rish (jadval 6-bobda).
 
-Umumiy saboq: **avtorizatsiyani faqat middleware yoki route qoidalariga ishonib qoldirmang** — ma’lumot qaytaradigan har handler o‘zi tekshiradi; framework’ni kunlar ichida yangilay oladigan jarayon bo‘lsin.
+Ikki saboq: **ruxsatni faqat middleware’ga ishonib qoldirmang** va freymvorkni bir necha kun ichida yangilay oladigan bo‘ling.
 :::
 
 ```ts [server/api/preview.get.ts]
@@ -252,64 +291,73 @@ export default defineEventHandler(async (event) => {
 })
 ```
 
+::: izoh
+Rasm manzilini qabul qilib, uni server orqali yuklaydi. Faqat ruxsat berilgan ikki domendan.
+`const ALLOWED = new Set([…` :: Ruxsat berilgan domenlar. Taqiqlanganlarni sanash emas, ruxsat berilganlarni yozish xavfsizroq.
+`if (u.protocol !== 'https:' || !ALLOWED.has(u.hostname))` :: Boshqa domen yoki `https` bo‘lmasa — 400.
+`redirect: 'manual', timeout: 5000` :: Ruxsat berilgan sayt boshqa manzilga yo‘naltirsa, ergashmaydi. 5 soniyadan ortiq kutmaydi.
+:::
+
 ## Supply chain: 2025–2026 xronologiyasi
 
-npm paketi o‘rnatilganda uning `preinstall`/`postinstall` skriptlari dasturchi kompyuteri yoki CI runner’ida **sizning huquqlaringiz bilan** ishlaydi. Hujumchilar shundan foydalanib, maintainer akkauntlari va CI pipeline’larini egallab, mashhur paketlarning zararli versiyalarini chiqarishdi.
+npm paketi o‘rnatilganda uning ichidagi skript kompyuteringizda **sizning huquqingiz bilan** ishlashi mumkin. Hujumchilar mashhur paket egalarining hisobini egallab, shunday skriptli versiyalar chiqarishdi.
 
 ::: sim paket-qurti | Avval qurt qanday tarqalishini, keyin har himoya qaysi halqani uzishini ko‘ring.
 :::
 
-| Sana | Hodisa | Hujum yo‘li | Nimani o‘g‘irlagan |
+| Oy | Nima bo‘ldi | Qanday kirishdi | Nimani o‘g‘irladi |
 |---|---|---|---|
-| 2025-sentyabr | `chalk`, `debug` va boshqa mashhur paketlar | Maintainer’ga fishing xati | Brauzerda kripto hamyon manzillarini almashtirish |
-| 2025-sentyabr | Shai-Hulud — birinchi o‘z-o‘zidan tarqaluvchi npm worm | O‘g‘irlangan token bilan qurbonning boshqa paketlarini zararlash | npm/GitHub token’lari, bulut kalitlari |
-| 2025-noyabr | Shai-Hulud 2.0 | `preinstall` skript; yuzlab paketlar | Token’lar, maxfiy ma’lumotlar ommaviy GitHub repo’larga |
-| 2026-mart | Axios | O‘g‘irlangan token orqali qayta publish | npm token’lari, GitHub PAT |
-| 2026-aprel | `@bitwarden/cli`, SAP CAP paketlari | `preinstall` skript (Bun asosidagi stealer) | Token’lar, bulut kalitlari, **Claude va MCP konfiguratsiya fayllari** |
-| 2026-may | TanStack (373 versiya, 169 paket) va `@antv` (639 versiya, 323 paket) | GitHub Actions “pwn request”, kesh zaharlanishi, OIDC token’ni runner xotirasidan olish; maintainer akkaunti | CI/CD sirlari, parol menejerlari, bulut kalitlari |
-| 2026-iyun | `@redhat-cloud-services` (32+ paket) | Xodimning GitHub akkaunti; **haqiqiy SLSA provenance** bilan | GitHub/npm/SSH, bulut, CI sirlari |
-| 2026-iyul | AsyncAPI paketlari | Himoyalanmagan release branch → release workflow token’lari | RAT; bitta kompyuter AI assistent loyiha bog‘liqliklarini yuklaganda zararlangan |
+| 2025-yil sentyabr | `chalk`, `debug` va boshqa mashhur paketlar | Muallifga soxta xat | Kripto hamyon manzillarini almashtirgan |
+| 2025-yil sentyabr | Shai-Hulud — npm’dagi birinchi o‘zi tarqaladigan qurt | O‘g‘irlangan token bilan qurbonning boshqa paketlariga o‘tgan | npm va GitHub tokenlari, bulut kalitlari |
+| 2025-yil noyabr | Shai-Hulud 2.0 | `preinstall` skripti, yuzlab paket | Tokenlarni ochiq GitHub repo’larga chiqargan |
+| 2026-yil mart | Axios | O‘g‘irlangan token | npm va GitHub tokenlari |
+| 2026-yil aprel | `@bitwarden/cli`, SAP CAP paketlari | `preinstall` skripti | Tokenlar, bulut kalitlari, **Claude va MCP sozlamalari** |
+| 2026-yil may | TanStack (169 paket) va `@antv` (323 paket) | GitHub Actions’dagi xato sozlama; muallif hisobi | CI maxfiy qiymatlari, parol menejerlari |
+| 2026-yil iyun | `@redhat-cloud-services` (32 dan ortiq paket) | Xodimning GitHub hisobi; paketlarda **haqiqiy tasdiq belgisi** ham bor edi | GitHub, npm, SSH, bulut kalitlari |
+| 2026-yil iyul | AsyncAPI paketlari | Himoyalanmagan reliz branch’i | Kompyuterni masofadan boshqarish; bittasi AI yordamchi paket yuklaganda zararlangan |
 
-::: rule Xulosalar
-1) **Provenance zarur, lekin yetarli emas** — buzilgan pipeline ham “haqiqiy” imzo beradi. 2) Zararli versiyalar odatda bir necha soat ichida aniqlanadi — **kechiktirish** (`minimumReleaseAge` 1–3 kun) eng arzon va samarali himoya. 3) **Install skriptlarini o‘chirish** zararli kodning ishga tushishini to‘xtatadi. 4) Dasturchi kompyuteri — nishon: undagi token’lar, SSH kalitlari va AI agent konfiguratsiyalari ham himoyalanishi kerak.
+::: rule To‘rt xulosa
+1) Paketdagi tasdiq belgisi (**provenance**) “qayerda yig‘ilgan”ini aytadi, “zararsiz”ligini emas. 2) Zararli versiya odatda bir necha soatda topiladi: yangi versiyani 1–3 kun **kutib olish** — eng arzon himoya. 3) **O‘rnatish skriptlarini o‘chirish** zararli kodni ishga tushirmaydi. 4) Kompyuteringizdagi tokenlar, SSH kalitlari va AI sozlamalari ham nishon.
 :::
 
-| Himoya (7-bobdagi sozlamalar bilan) | Kim uchun |
+| Himoya (sozlamalari 7-bobda) | Kimga |
 |---|---|
-| Lockfile + `--frozen-lockfile` / `npm ci`; lockfile diff’ini review qilish | Har loyiha |
-| `minimumReleaseAge` (pnpm 12 standart — 1 kun; tavsiya 3 kun) | Har loyiha |
-| Install skriptlari o‘chiq, faqat `allowBuilds` ro‘yxati | Har loyiha |
-| npm’ga publish — faqat trusted publishing (OIDC), 2FA | Paket chiqaruvchilar |
-| CI: `pull_request_target` dan ehtiyot bo‘lish, minimal `permissions`, release branch himoyasi, egress filtrlash | CI egalari |
-| Private registry proxy, ichki scope’lar faqat ichki registry’dan | Jamoalar |
-| SBOM (`@cyclonedx/cyclonedx-npm`), Dependabot/Renovate, Socket yoki OSV-Scanner | Jamoalar |
-| Hodisa bo‘lsa: barcha token va kalitlarni almashtirish, shu jumladan AI vositalar konfiguratsiyasidagilarni | Hamma |
+| Lock fayl va `--frozen-lockfile` yoki `npm ci`; pull request’da lock fayldagi o‘zgarishga qarash | Hammaga |
+| `minimumReleaseAge` (pnpm 12 da odatda 1 kun, tavsiya — 3 kun) | Hammaga |
+| O‘rnatish skriptlari o‘chiq, faqat ruxsat berilganlari ishlaydi (`allowBuilds`) | Hammaga |
+| Paketni faqat CI chiqarsin (trusted publishing), hisobda ikki bosqichli kirish | O‘z paketini chiqaradiganlarga |
+| CI’da `pull_request_target` ga ehtiyot bo‘lish, eng kam `permissions`, reliz branch’ini himoyalash | CI sozlaydiganlarga |
+| Ichki paketlar faqat ichki omborda | Jamoalarga |
+| Hamma paketlar ro‘yxati (SBOM), Dependabot yoki Renovate, Socket yoki OSV-Scanner | Jamoalarga |
+| Hodisa bo‘lsa, hamma token va kalitni almashtirish, AI vositalaridagini ham | Hammaga |
 
 ## AI coding vositalari: yangi hujum yuzasi
 
-AI assistentlar va agentlar kod yozadi, buyruq bajaradi, paket o‘rnatadi — demak ular ham hujum yo‘li bo‘lishi mumkin.
+AI yordamchi sizning kompyuteringizda buyruq bajaradi va paket o‘rnatadi. Demak, uni aldagan odam sizning kompyuteringizga ta’sir qiladi.
 
 | Xavf | Misol | Himoya |
 |---|---|---|
-| **Agent konfiguratsiyasi — nishon** | 2026 stealer’lari `~/.claude.json`, MCP sozlamalarini o‘g‘irlagan: ularda API kalitlar va token’lar bo‘ladi | Kalitlarni konfiguratsiya fayllarida emas, secret manager’da; hodisadan keyin almashtirish |
-| **Prompt injection** | README, issue yoki kod izohidagi yashirin ko‘rsatma agentni buyruq bajarishga yoki paket qo‘shishga undaydi | Buyruq va o‘rnatish uchun tasdiqlash; ishonchsiz repo’da avtomatik rejimni o‘chirish |
-| **Slopsquatting** | AI mavjud bo‘lmagan paket nomini taklif qiladi, hujumchi o‘sha nom bilan zararli paket chiqaradi | Har yangi bog‘liqlikni qo‘lda tekshirish: npm sahifasi, yoshi, yuklashlar, repo |
-| **Xavfli kod generatsiyasi** | `v-html`, server handler’da ruxsat tekshiruvi yo‘q, maxfiy kalit frontendda | Code review, ESLint qoidalari, xavfsizlik testlari |
-| **Repo’dagi agent fayllari** | Zararli PR `.claude/`, `.vscode/`, `.github/` fayllarini o‘zgartiradi | Bu fayllarni ham code review’dan o‘tkazish, CODEOWNERS |
+| **Sozlama fayllari o‘g‘irlanishi** | Zararli paketlar `~/.claude.json` va MCP sozlamalarini olgan, ularda API kalitlari bo‘ladi | Kalitni faylda emas, maxsus omborda saqlash |
+| **Prompt injection** | README yoki issue ichiga yashirilgan ko‘rsatma AI’ni begona buyruqni bajarishga undaydi | Har buyruqni o‘zingiz tasdiqlash; notanish repo’da avtomatik rejimni o‘chirish |
+| **Slopsquatting** | AI yo‘q paket nomini aytadi, hujumchi aynan shu nom bilan zararli paket chiqarib qo‘ygan | Yangi paketni npm sahifasida tekshirish: yoshi, yuklashlar soni, repo’si |
+| **Xavfli kod** | AI `v-html` yozadi yoki ruxsat tekshiruvini unutadi | Kodni o‘qib chiqish, ESLint, testlar |
+| **Repo’dagi sozlamalar** | Pull request `.claude/` yoki `.vscode/` faylini o‘zgartiradi | Bu fayllarni ham ko‘rib chiqish |
 
 ## Security headerlar va Nuxt konfiguratsiyasi
 
-| Header | Tavsiya qiymat | Nimadan himoya |
+**Header** — server javobga qo‘shadigan qisqa ko‘rsatma. Quyidagilar brauzerga saytingizni qanday himoya qilishni aytadi:
+
+| Header | Tavsiya qiymat | Nimadan himoya qiladi |
 |---|---|---|
-| `Content-Security-Policy` | nonce + `strict-dynamic` (yuqorida) | XSS, ma’lumot sizishi |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | HTTPS’dan HTTP’ga tushirish (MITM) |
-| `X-Content-Type-Options` | `nosniff` | MIME sniffing orqali skript bajarish |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | URL’dagi ma’lumot sizishi |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Keraksiz brauzer API’laridan foydalanish |
-| `frame-ancestors` / `X-Frame-Options` | `'none'` / `DENY` | Clickjacking |
-| `Cross-Origin-Opener-Policy` | `same-origin` | Boshqa oyna orqali hujumlar (XS-Leaks) |
-| `Cross-Origin-Resource-Policy` | `same-origin` (API, shaxsiy fayllar) | Boshqa saytlar resursingizni yuklashi |
-| `Cache-Control` (shaxsiy sahifa/API) | `private, no-store` | Umumiy keshda sizish |
+| `Content-Security-Policy` | nonce + `strict-dynamic` (yuqorida) | Begona skript ishlashi |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | Saytning `http` orqali ochilishi |
+| `X-Content-Type-Options` | `nosniff` | Oddiy faylni brauzer skript deb o‘ylab ishlatishi |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | To‘liq manzil boshqa saytlarga ko‘rinishi |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Kamera, mikrofon, joylashuv so‘ralishi |
+| `frame-ancestors` / `X-Frame-Options` | `'none'` / `DENY` | Sayt boshqa sayt ichida ochilishi |
+| `Cross-Origin-Opener-Policy` | `same-origin` | Boshqa oyna sahifangizni kuzatishi |
+| `Cross-Origin-Resource-Policy` | `same-origin` (API, shaxsiy fayllar) | Boshqa sayt fayllaringizni yuklab olishi |
+| `Cache-Control` | `private, no-store` | Shaxsiy sahifa umumiy joyda saqlanib qolishi |
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -343,44 +391,54 @@ export default defineNuxtConfig({
 })
 ```
 
-::: tip nuxt-security standartlari
-Modul o‘rnatilishi bilan CSP (nonce, `strict-dynamic`), HSTS, `X-Frame-Options: SAMEORIGIN`, rate limiter (5 daqiqada 150 so‘rov), so‘rov hajmi cheklovi va CORS handler yoqiladi; CSRF himoyasi standart holatda **o‘chiq** (`csrf: false`). Standart `script-src` dagi `'unsafe-inline'` faqat eski brauzerlar uchun: nonce yoki `strict-dynamic` qo‘llab-quvvatlanadigan brauzerlar uni e’tiborsiz qoldiradi. Natijani `securityheaders.com` yoki Mozilla Observatory bilan tekshiring.
+::: izoh
+`nonce: true` :: Har sahifada skriptlarga yangi maxfiy belgi qo‘yiladi, CSP faqat shularni ishlatadi.
+`sri: true` :: Har faylga uning hash’i yoziladi. Fayl yo‘lda o‘zgartirilsa, brauzer uni ishlatmaydi.
+`rateLimiter: { tokensPerInterval: 100, interval: 60_000 }` :: Bitta foydalanuvchi bir daqiqada 100 tagacha so‘rov yubora oladi.
+`'/app/**': { headers: { 'cache-control': 'private, no-store' } }` :: Shaxsiy sahifalar hech qayerda saqlanmaydi.
+`rateLimiter: { tokensPerInterval: 5, interval: 60_000 }` :: Kirish sahifasida daqiqasiga 5 ta urinish: parolni tanlab topib bo‘lmaydi.
+:::
+
+::: tip Modul o‘zi nimalarni yoqadi
+O‘rnatilishi bilan: CSP, HSTS, `X-Frame-Options: SAMEORIGIN`, so‘rovlar cheklovi (5 daqiqada 150 ta) va so‘rov hajmi cheklovi. CSRF himoyasi esa odatda **o‘chiq** (`csrf: false`). Odatdagi `script-src` da `'unsafe-inline'` ko‘rinadi — u faqat eski brauzerlar uchun, yangilari e’tibor bermaydi. Natijani `securityheaders.com` yoki Mozilla Observatory’da tekshiring.
 :::
 
 ## Zaifliklarni kuzatish jarayoni
 
-1. **Obuna:** `nuxt/nuxt`, `vuejs/core` va asosiy bog‘liqliklar uchun GitHub Security Advisories; Dependabot alerts yoqilgan.
-2. **Avtomatik tekshiruv:** CI’da `pnpm audit --prod` yoki OSV-Scanner; har reliz uchun SBOM.
-3. **Muddatlar:** critical — 24–72 soat ichida yangilash, high — bir hafta ichida, qolganlari — rejali yangilanish bilan.
-4. **Monitoring:** CSP `report-to` hisobotlari, xato monitoringi (Sentry va o‘xshashlar), login urinishlari.
-5. **Hodisa rejasi:** kim qaror qiladi, qaysi kalitlar almashtiriladi, foydalanuvchilarga qanday xabar beriladi — oldindan yozilgan bo‘lsin.
+1. **Xabar olish.** GitHub’da `nuxt/nuxt` va `vuejs/core` ning xavfsizlik xabarlariga obuna bo‘ling, repo’da Dependabot’ni yoqing.
+2. **O‘zi tekshirsin.** CI’da `pnpm audit --prod` yoki OSV-Scanner ishlasin.
+3. **Muddat.** Eng xavflisi (critical) — 1–3 kunda, xavflisi (high) — bir haftada, qolgani — navbatdagi yangilanishda.
+4. **Kuzatuv.** CSP xabarlari, xatolar (Sentry), ko‘p muvaffaqiyatsiz kirish urinishlari.
+5. **Hodisa rejasi.** Kim qaror qiladi, qaysi kalitlar almashtiriladi, foydalanuvchilarga nima deyiladi — oldindan yozilgan bo‘lsin.
 
 ## Tekshiruv ro‘yxati
 
-| Soha | Tekshiruv |
+Saytni chiqarishdan oldin har qatorni belgilab chiqing:
+
+| Soha | Nima bo‘lishi kerak |
 |---|---|
-| XSS | `v-html` faqat sanitizatsiya bilan; foydalanuvchi URL’lari `safeUrl` orqali; ESLint `vue/no-v-html` |
-| CSP | nonce + `strict-dynamic`, `object-src 'none'`, `frame-ancestors`; report-only bilan sinalgan |
-| Sessiya | `__Host-` + `HttpOnly; Secure; SameSite=Lax`; token `localStorage` da emas |
-| CSRF | SameSite + `Sec-Fetch-Site`/`Origin` tekshiruvi; GET holatni o‘zgartirmaydi |
-| Avtorizatsiya | Har server handler sessiya va resursga ruxsatni tekshiradi |
-| Ma’lumot | Payload’da faqat kerakli maydonlar; `runtimeConfig.public` da sir yo‘q; source map yashirin |
+| XSS | `v-html` faqat tozalangan matn bilan; foydalanuvchi manzillari `safeUrl` orqali; ESLint `vue/no-v-html` yoqilgan |
+| CSP | nonce, `object-src 'none'`, `frame-ancestors` bor; avval xabar rejimida sinalgan |
+| Sessiya | `__Host-` cookie, `HttpOnly; Secure; SameSite=Lax`; token `localStorage` da emas |
+| CSRF | `SameSite` va `Origin` tekshiruvi; GET hech narsani o‘zgartirmaydi |
+| Ruxsat | Har server funksiyasi kim ekanini va ruxsatini tekshiradi |
+| Ma’lumot | Sahifaga faqat kerakli maydonlar ketadi; `runtimeConfig.public` da maxfiy narsa yo‘q; asl kod yashirin |
 | Kesh | Shaxsiy sahifa va API — `private, no-store` |
-| Redirect | `safeRedirect`; `external: true` faqat allowlist bilan |
-| Supply chain | Lockfile, `minimumReleaseAge`, install skriptlari o‘chiq, audit CI’da |
-| Yangilash | Nuxt/Vue advisory’lariga obuna; critical — 72 soat ichida |
-| AI vositalar | Agent buyruqlari tasdiq bilan; yangi paket qo‘lda tekshiriladi; agent fayllari review’da |
+| Yo‘naltirish | `safeRedirect`; `external: true` faqat ro‘yxatdagi saytlarga |
+| Paketlar | Lock fayl, `minimumReleaseAge`, o‘rnatish skriptlari o‘chiq, CI’da tekshiruv |
+| Yangilash | Xavfsizlik xabarlariga obuna; eng xavflisi 72 soatda |
+| AI vositalari | Buyruqlar tasdiq bilan; yangi paket qo‘lda tekshiriladi |
 
 ## Yangiliklar (2025–2026)
 
-::: new Xavfsizlik sohasidagi muhim o‘zgarishlar
-- **OWASP Top 10:2025** — “Software Supply Chain Failures” A03 o‘ringa ko‘tarildi; yangi A10 — “Mishandling of Exceptional Conditions”.
-- **Trusted Types — Baseline** (2026-fevral): barcha asosiy brauzerlarda.
-- **Sanitizer API (`setHTML`)** — Firefox 148 (2026-fevral), Chrome/Edge 146 (2026-mart); Safari’da hali yo‘q.
-- **npm 12** (2026-iyul): dependency install skriptlari, git va URL bog‘liqliklari standart holatda o‘chiq; npm klassik token’lari 2025-dekabrda bekor qilingan.
-- **pnpm 11–12**: `minimumReleaseAge` standart holatda yoqilgan; `allowBuilds`, `trustPolicy`.
-- **React 19.3**: Trusted Types qo‘llab-quvvatlash. **Nuxt 4.6**: `useSession` — shifrlangan cookie sessiya va `runtimeConfig.appSecret`.
-- **AI agent konfiguratsiyalari** stealer’larning doimiy nishoniga aylandi (2026-aprel va keyin).
+::: new Xavfsizlikdagi muhim o‘zgarishlar
+- **OWASP Top 10:2025** — zararli paketlar (A03) uchinchi o‘ringa chiqdi, xatolarni noto‘g‘ri qayta ishlash (A10) yangi qo‘shildi.
+- **Trusted Types** 2026-yil fevralidan hamma asosiy brauzerlarda.
+- **`setHTML`** — Firefox 148 va Chrome/Edge 146 da; Safari’da hali yo‘q.
+- **npm 12** (2026-yil iyul): o‘rnatish skriptlari, git va URL paketlari odatda o‘chiq. Eski turdagi tokenlar 2025-yil dekabrda bekor qilingan.
+- **pnpm 11–12**: `minimumReleaseAge` odatda yoqilgan.
+- **React 19.3** Trusted Types bilan ishlaydi. **Nuxt 4.6** da shifrlangan sessiya — `useSession`.
+- **AI vositalari sozlamalari** 2026-yil apreldan beri zararli paketlarning doimiy nishoni.
 :::
 
 ## Mashqlar

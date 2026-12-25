@@ -8,37 +8,39 @@ zonename: Muhandislik
 roadmap: 1–3-haftalar · capstone
 time: 10–12 soat
 versions: Vite 8 · Tailwind CSS 4.3 · npm 12 · pnpm 12 · ESLint 10
-lead: Kodning sifati faqat komponentlarda emas — uni quradigan, tekshiradigan va o‘rnatadigan asboblarda ham. Bu bobda paket menejer buyruqlari, Vite sozlamalari, zamonaviy CSS (Flexbox, Grid, container queries), Tailwind CSS’ning ishda ishlatiladigan utility va direktivalari hamda kod sifati vositalari alohida kartalarda tushuntiriladi; oxirida 2025–2026-yillarning asosiy xavfi — supply chain hujumlaridan himoya.
+lead: Kod yozishdan tashqari uni o‘rnatadigan, yig‘adigan va tekshiradigan asboblar ham bor. Bu bobda paket menejer buyruqlari, Vite, zamonaviy CSS (Flexbox, Grid), Tailwind klasslari va kodni tekshiradigan ESLint tushuntiriladi. Oxirida — zararli paketlardan qanday himoyalanish.
 ---
 
 ## Paket menejerlar
 
-| | npm | pnpm | Yarn (Berry) | Bun |
+**Nima bu.** Paket — boshqalar yozib qo‘ygan tayyor kod: Vue, Zod, Pinia. Paket menejer ularni internetdan yuklaydi, versiyalarini kuzatadi va yangilaydi. To‘rttasi bor, vazifasi bir xil:
+
+| | npm | pnpm | Yarn | Bun |
 |---|---|---|---|---|
-| Node bilan keladi | ✓ | corepack orqali | corepack orqali | alohida runtime |
-| `node_modules` tuzilmasi | tekis | symlink + global store (diskni tejaydi) | PnP yoki `node_modules` | tekis |
-| Tezlik | o‘rtacha | tez | tez | eng tez |
-| Monorepo (workspaces) | ✓ | ✓ eng qulay | ✓ | ✓ |
-| “Fantom” bog‘liqliklar | mumkin | qat’iy taqiqlangan | PnP’da taqiqlangan | mumkin |
-| Supply chain sozlamalari | `allowScripts`, `min-release-age` (kunlarda) | `allowBuilds`, `minimumReleaseAge` (daqiqalarda, standart: 1 kun), `trustPolicy` | `npmMinimalAgeGate` | `minimumReleaseAge` |
-| Tavsiya | oddiy loyihalar | **Nuxt/Vue loyihalar va monorepo uchun** | mavjud loyihalar | tajriba, tezlik |
+| Node bilan birga keladimi | ✓ | `corepack` orqali yoqiladi | `corepack` orqali yoqiladi | Alohida o‘rnatiladi |
+| Paketlarni qanday saqlaydi | Har loyihada alohida nusxa | Bitta umumiy joyda, loyihalar unga ulanadi — disk tejaladi | O‘z formati yoki `node_modules` | Har loyihada alohida |
+| Tezlik | O‘rtacha | Tez | Tez | Eng tez |
+| Bitta repo’da bir necha loyiha | ✓ | ✓ eng qulay | ✓ | ✓ |
+| Ro‘yxatda yo‘q paketni ishlatib yuborish | Mumkin (keyin sinadi) | Yo‘l qo‘ymaydi | O‘z formatida yo‘l qo‘ymaydi | Mumkin |
+| Zararli paketdan himoya sozlamasi | `allowScripts`, `min-release-age` (kunda) | `allowBuilds`, `minimumReleaseAge` (daqiqada, odatda 1 kun), `trustPolicy` | `npmMinimalAgeGate` | `minimumReleaseAge` |
+| Tavsiya | Oddiy loyiha | **Nuxt/Vue va katta loyihalar** | Allaqachon ishlatayotganlar | Sinab ko‘rish uchun |
 
 ::: api pnpm add · pnpm install · pnpm update · pnpm remove · pnpm why · pnpm dlx · pnpm --filter
-Kundalik buyruqlar (npm ekvivalenti — 14-bobdagi jadvalda).
+Har kuni kerak bo‘ladigan buyruqlar (npm’dagi muqobillari — 14-bob jadvalida).
 
 | Buyruq | Nima qiladi |
 |---|---|
-| `pnpm add zod` | `dependencies` ga qo‘shadi (production’da kerak) |
-| `pnpm add -D vitest` | `devDependencies` ga (faqat ishlab chiqish va build) |
-| `pnpm install` | `package.json` + lockfile bo‘yicha o‘rnatadi |
-| `pnpm install --frozen-lockfile` | lockfile’ni **o‘zgartirmasdan** aniq o‘rnatish — CI uchun (npm: `npm ci`) |
-| `pnpm update --interactive --latest` | eskirganlarni ko‘rib, tanlab yangilash |
-| `pnpm outdated` | qaysi paketlar eskirgan |
-| `pnpm remove lodash` | paketni olib tashlash |
-| `pnpm why vue` | paket nega o‘rnatilgan (qaysi paket talab qiladi) |
-| `pnpm dlx nuxi@latest init app` | paketni o‘rnatmasdan bir marta ishga tushirish (npx kabi) |
-| `pnpm --filter web dev` | monorepo’da faqat `web` paketida buyruq |
-| `pnpm run build` / `pnpm build` | `package.json` dagi skript |
+| `pnpm add zod` | Paketni qo‘shadi. Tayyor saytda ham kerak bo‘ladigan kutubxona uchun |
+| `pnpm add -D vitest` | Faqat ishlab chiqishda kerak bo‘lgan paketni qo‘shadi |
+| `pnpm install` | `package.json` dagi hamma paketni o‘rnatadi |
+| `pnpm install --frozen-lockfile` | Aynan lock fayldagi versiyalarni o‘rnatadi, faylni o‘zgartirmaydi. Server va CI uchun (npm’da — `npm ci`) |
+| `pnpm update --interactive --latest` | Eskirganlarini ko‘rsatadi, qaysi birini yangilashni tanlaysiz |
+| `pnpm outdated` | Eskirgan paketlar ro‘yxati |
+| `pnpm remove lodash` | Paketni olib tashlaydi |
+| `pnpm why vue` | Bu paket nega bor: uni kim talab qilgan |
+| `pnpm dlx nuxi@latest init app` | Paketni o‘rnatmasdan bir marta ishga tushiradi (npm’da — `npx`) |
+| `pnpm --filter web dev` | Bir necha loyihali repo’da faqat `web` ichida bajaradi |
+| `pnpm build` | `package.json` dagi `build` skriptini ishga tushiradi |
 
 ```bash
 pnpm add zod @pinia/nuxt
@@ -47,32 +49,32 @@ pnpm why esbuild                 # kim olib kelgan?
 pnpm install --frozen-lockfile   # CI
 ```
 
-**Qachon `dependencies`, qachon `devDependencies`:** brauzer yoki serverda runtime’da ishlatiladigan kutubxona — `dependencies`; build, test, lint vositalari va tiplar — `devDependencies`. Nuxt/Vite loyihasida bundle’ga kiradigan hamma narsa build vaqtida olinadi, lekin Docker’da `--prod` o‘rnatishda farq muhim.
+**`dependencies` yoki `devDependencies`:** tayyor sayt ishlayotganda kerak bo‘lsa — birinchisi (Vue, Zod). Faqat yig‘ish va tekshirishda kerak bo‘lsa — ikkinchisi (Vitest, ESLint). Serverga `--prod` bilan o‘rnatganda ikkinchisi tashlab ketiladi.
 
-**Tipik xato:** paketni `pnpm add` siz qo‘lda `package.json` ga yozish yoki lockfile’ni `.gitignore` ga qo‘shish.
+**Tipik xato:** paketni `package.json` ga qo‘lda yozish yoki lock faylni `.gitignore` ga qo‘shish.
 :::
 
 ::: api "^1.2.3" · "~1.2.3" · "1.2.3" — semver diapazonlari
-**Semver** — `MAJOR.MINOR.PATCH`: major — buzuvchi o‘zgarish, minor — yangi imkoniyat (orqaga mos), patch — tuzatish. `package.json` dagi belgi qaysi yangilanishlarga ruxsat berilishini aytadi.
+**Semver** — versiya raqamini yozish qoidasi: `KATTA.KICHIK.TUZATISH`. Birinchi raqam oshsa — eski kodingiz sinishi mumkin, ikkinchisi — yangi imkoniyat qo‘shilgan, uchinchisi — xato tuzatilgan. `package.json` dagi `^` va `~` qaysi yangilanishlarni o‘zi olishi mumkinligini aytadi.
 
-| Yozuv | Ruxsat etilgan versiyalar | Xavf |
+| Yozuv | Qaysi versiyalarga ruxsat | Xavfi |
 |---|---|---|
-| `"vue": "3.5.48"` | faqat aynan shu | yangilanishlarni qo‘lda kuzatish kerak |
-| `"vue": "~3.5.48"` | 3.5.x (patch) | kam |
-| `"vue": "^3.5.48"` | 3.x.x (minor + patch) | standart; buzilgan minor reliz kirishi mumkin |
-| `"vue": "latest"` / `"*"` | istalgan | **hech qachon** |
-| `"tiny-lib": "^0.4.1"` | 0.4.x — 0.x’da `^` faqat patch’ga ruxsat beradi | 0.x — beqaror API |
-| `"@acme/ui": "workspace:*"` | monorepo ichidagi paket | — |
+| `"vue": "3.5.48"` | Faqat shu | Yangilanishni o‘zingiz kuzatasiz |
+| `"vue": "~3.5.48"` | 3.5.48 dan 3.5.x gacha: faqat tuzatishlar | Kam |
+| `"vue": "^3.5.48"` | 3.5.48 dan 3.x.x gacha | Odatiy tanlov, ba’zan nosoz yangilanish kelib qoladi |
+| `"vue": "latest"` / `"*"` | Istalgan | **Hech qachon yozmang** |
+| `"tiny-lib": "^0.4.1"` | Faqat 0.4.x | 0 bilan boshlangan paket hali o‘zgarib turadi |
+| `"@acme/ui": "workspace:*"` | Shu repo’ning o‘zidagi paket | — |
 
-**Tipik xato:** diapazonni “o‘rnatiladigan versiya” deb o‘ylash — haqiqiy versiyani **lockfile** belgilaydi.
+**Tipik xato:** bu yozuvni “shu versiya o‘rnatiladi” deb tushunish. Aynan qaysi versiya o‘rnatilishini **lock fayl** belgilaydi.
 :::
 
-::: rule Lockfile — kod
-`pnpm-lock.yaml` / `package-lock.json` repo’ga commit qilinadi va code review’da ko‘riladi. CI faqat lockfile bo‘yicha o‘rnatadi. Lockfile’dagi kutilmagan o‘zgarish (yangi paket, boshqa registry URL’i) — tekshirish uchun signal.
+::: rule Lock faylni ham repo’ga qo‘shing
+`pnpm-lock.yaml` yoki `package-lock.json` da hamma paketning aniq versiyasi yozilgan. U repo’da tursa, jamoadagi hamma va server bir xil paketni oladi. Pull request’da bu faylda kutilmagan yangi paket paydo bo‘lsa, nega kelganini tekshiring.
 :::
 
 ::: api package.json → "scripts": { … }
-Loyihaning buyruqlari bir joyda — har dasturchi va CI bir xil buyruqni ishlatadi.
+Loyihaning buyruqlarini qisqa nom bilan yozib qo‘yasiz: `pnpm dev`, `pnpm build`. Hamma dasturchi va server bir xil buyruqni ishlatadi.
 
 ```json [package.json]
 {
@@ -90,18 +92,18 @@ Loyihaning buyruqlari bir joyda — har dasturchi va CI bir xil buyruqni ishlata
 }
 ```
 
-**Qachon:** har loyihada. `pnpm check` — commit va merge request’dan oldin bitta buyruq bilan hamma tekshiruvlar.
+**Qachon:** har loyihada. `check` kabi bitta buyruq kodni yuborishdan oldin hamma tekshiruvni birdan bajaradi.
 :::
 
 ## Vite: dev server va build
 
-**Vazifasi:** dev paytida kodni deyarli bir zumda ishga tushirish va o‘zgarishlarni sahifani qayta yuklamasdan qo‘llash (HMR); production uchun optimallashtirilgan, kontent hash’li fayllar to‘plamini yaratish. Nuxt, Vitest, Vue loyihalari — hammasi Vite ustida.
+**Nima bu.** Vite — yozgan kodingizni brauzer tushunadigan ko‘rinishga aylantiradigan asbob. Brauzer `.vue` va TypeScript’ni bilmaydi. Vite ishlab chiqishda ularni yo‘l-yo‘lakay o‘giradi va o‘zgarishni darhol ko‘rsatadi, saytni serverga qo‘yishda esa hamma faylni yig‘ib, yengil qiladi. Nuxt va Vitest ham uning ustiga qurilgan.
 
 ::: sim vite | Uchta rejimni almashtiring: dev, HMR va build. Deploy’dan keyingi 404 tuzog‘iga ham e’tibor bering.
 :::
 
 ::: api defineConfig({ plugins, resolve.alias, server.proxy, build }) ¦ Vite 8
-`vite.config.ts` — Vite sozlamalari. Nuxt’da xuddi shu sozlamalar `nuxt.config.ts` dagi `vite: { … }` kaliti ichida yoziladi.
+Vite sozlamalari turadigan fayl. Nuxt’da shu sozlamalar `nuxt.config.ts` dagi `vite: { … }` ichiga yoziladi.
 
 ```ts [vite.config.ts]
 import { defineConfig } from 'vite'
@@ -119,19 +121,19 @@ export default defineConfig({
 })
 ```
 
-| Sozlama | Vazifasi |
+| Sozlama | Nima qiladi |
 |---|---|
-| `plugins` | Vue SFC, Tailwind, auto-import va boshqalar |
-| `resolve.alias` | `@/components/…` kabi qisqa yo‘llar (TS’da ham `paths` kerak) |
-| `server.proxy` | dev’da `/api` ni backend’ga uzatish — CORS muammosiz |
-| `build.sourcemap` | `'hidden'` — fayl yaratiladi, lekin bundle’da havola yo‘q |
-| `build.target` | qaysi brauzerlar uchun |
+| `plugins` | Vite o‘zi bilmaydigan narsalarni o‘rgatadi: `.vue` fayl, Tailwind |
+| `resolve.alias` | `../../components` o‘rniga `@/components` yozish. TypeScript’ga ham aytish kerak (`paths`) |
+| `server.proxy` | Ishlab chiqishda `/api` so‘rovlarini boshqa portdagi serverga o‘tkazadi, CORS xatosi chiqmaydi |
+| `build.sourcemap` | Yig‘ilgan koddan asl kodga ko‘rsatkich fayl. `'hidden'` — fayl bor, lekin saytda unga havola yo‘q |
+| `build.target` | Qaysi brauzerlarda ishlashi kerak |
 
-**Tipik xato:** production’da `sourcemap: true` — manba kodingiz hammaga ochiq.
+**Tipik xato:** tayyor saytda `sourcemap: true`: asl kodingizni istalgan odam o‘qiy oladi.
 :::
 
 ::: api import.meta.env.MODE · .DEV · .PROD · .VITE_*
-Build paytida qiymat qo‘yiladigan muhit o‘zgaruvchilari. `.env`, `.env.local`, `.env.production` fayllaridan faqat `VITE_` prefiksli qiymatlar kodga kiradi.
+Muhitga qarab o‘zgaradigan qiymatlar: masalan, API manzili kompyuteringizda bitta, serverda boshqa. Ular `.env` fayllarida turadi. Kodga faqat `VITE_` bilan boshlanganlari kiradi va qiymat sayt **yig‘ilayotganda** yozib qo‘yiladi.
 
 ```bash [.env]
 VITE_API_URL=https://api.app.uz
@@ -143,36 +145,36 @@ const api = import.meta.env.VITE_API_URL
 if (import.meta.env.DEV) console.debug('dev rejim')
 ```
 
-**Tipik xato:** maxfiy kalitni `VITE_` bilan yozish — pastdagi xavfsizlik qutisi. Nuxt’da `import.meta.env` o‘rniga `runtimeConfig` ishlating (6-bob) — u runtime’da almashtiriladi, qayta build kerak emas.
+**Tipik xato:** maxfiy kalitni `VITE_` bilan yozish — pastdagi qutiga qarang. Nuxt’da buning o‘rniga `runtimeConfig` ishlating (6-bob): u saytni qayta yig‘masdan o‘zgaradi.
 :::
 
-| Boshqa Vite imkoniyatlari | Izoh |
+| Yana nimalar bor | Nima qiladi |
 |---|---|
-| `public/` | Build’ga o‘zgarishsiz nusxalanadi (`/robots.txt`) |
-| `src/assets/` | Build orqali o‘tadi: hash, optimallashtirish |
-| `import.meta.glob('./x/*.ts')` | Bir nechta modulni dinamik import |
-| `?url`, `?raw`, `?worker` | Import qo‘shimchalari: fayl URL’i, matn, Web Worker |
+| `public/` | Ichidagi fayllar o‘zgarishsiz ko‘chiriladi: `/robots.txt` |
+| `src/assets/` | Rasm va uslublar qayta ishlanadi, nomiga hash qo‘shiladi |
+| `import.meta.glob('./x/*.ts')` | Papkadagi hamma faylni birdan import qilish |
+| `?url`, `?raw`, `?worker` | Import oxiriga yoziladi: faylning manzilini, matnini yoki Web Worker’ini olish |
 
-::: sec `VITE_` prefiksi — ommaviy degani
-`VITE_API_KEY=...` qiymati build paytida JS faylga matn sifatida yoziladi va saytga kirgan har kim uni ko‘radi. Frontend `.env` ga faqat ommaviy qiymatlar (API manzili, public key) qo‘yiladi. Maxfiy kalitlar faqat serverda (Nuxt’da — ildiz `runtimeConfig`). Source map’larni production’da ochiq qoldirmang (`sourcemap: 'hidden'` — fayllar yaratiladi, lekin havola qo‘shilmaydi; xato monitoringiga yuklanadi).
+::: sec `VITE_` bilan boshlangan qiymatni hamma ko‘radi
+`VITE_API_KEY=...` sayt yig‘ilganda JavaScript fayliga matn bo‘lib yoziladi, uni saytga kirgan istalgan odam ochib o‘qiydi. Bu yerga faqat ochiq narsalar: API manzili, ochiq kalit. Maxfiy kalitlar faqat serverda tursin. Source map uchun `sourcemap: 'hidden'` yozing va faylni faqat xatolarni kuzatish xizmatiga yuklang.
 :::
 
 ## CSS: zamonaviy asoslar
 
-Tailwind ishlatsangiz ham, uning ostida oddiy CSS turadi — Flexbox va Grid’ni tushunmasdan utility klasslar faqat yodlangan ro‘yxat bo‘lib qoladi.
+**CSS** — elementlarning ko‘rinishi va joylashuvi. Tailwind ishlatsangiz ham, har klass ortida oddiy CSS turadi. Flexbox va Grid’ni tushunmasangiz, Tailwind yodlanadigan so‘zlar ro‘yxati bo‘lib qoladi.
 
 ::: api display: flex · gap · justify-content · align-items · flex: 1
-**Flexbox** — elementlarni **bir o‘q** bo‘ylab (qator yoki ustun) joylashtirish: tugmalar guruhi, navbar, karta ichidagi sarlavha va belgi.
+**Flexbox** — elementlarni **bir qatorga yoki bir ustunga** teradi va ular orasidagi bo‘sh joyni taqsimlaydi. Tugmalar qatori, tepa menyu, kartochka sarlavhasi uchun.
 
-| Xususiyat | Nima qiladi | Tez-tez qiymatlar |
+| Xossa | Nima qiladi | Ko‘p ishlatiladigan qiymati |
 |---|---|---|
-| `flex-direction` | asosiy o‘q | `row` (standart), `column` |
-| `gap` | elementlar orasidagi masofa | `8px`, `1rem` |
-| `justify-content` | asosiy o‘q bo‘ylab joylashuv | `space-between`, `center`, `flex-end` |
-| `align-items` | ko‘ndalang o‘q bo‘ylab | `center`, `stretch`, `flex-start` |
-| `flex-wrap` | sig‘masa keyingi qatorga | `wrap` |
-| `flex: 1` (bolada) | bo‘sh joyni egallash | qidiruv maydoni |
-| `min-width: 0` (bolada) | uzun matn qisqarishi uchun | `text-overflow: ellipsis` bilan |
+| `flex-direction` | Qaysi tomonga teriladi: qator yoki ustun | `row` (odatiy), `column` |
+| `gap` | Elementlar orasidagi masofa | `8px`, `1rem` |
+| `justify-content` | Terilgan yo‘nalish bo‘ylab qayerda turadi | `space-between`, `center`, `flex-end` |
+| `align-items` | Unga ko‘ndalang yo‘nalishda: qatorda — balandlik bo‘yicha | `center`, `stretch`, `flex-start` |
+| `flex-wrap` | Sig‘masa, keyingi qatorga tushsin | `wrap` |
+| `flex: 1` (ichidagi elementga) | Qolgan bo‘sh joyni egallasin | Qidiruv maydoni |
+| `min-width: 0` (ichidagi elementga) | Uzun matn siqilib, tashqariga chiqmasin | `text-overflow: ellipsis` bilan |
 
 ```css
 .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -180,11 +182,17 @@ Tailwind ishlatsangiz ham, uning ostida oddiy CSS turadi — Flexbox va Grid’n
 .search { flex: 1; min-width: 0; }
 ```
 
-**Tipik xato:** flex bolasidagi uzun matn konteynerdan chiqib ketadi — bolaga `min-width: 0` qo‘yilmagan.
+::: izoh
+`justify-content: space-between` :: Sarlavha chapga, belgi o‘ngga suriladi, bo‘sh joy o‘rtada qoladi.
+`flex-wrap: wrap` :: Tor ekranda sig‘magan tugmalar keyingi qatorga tushadi.
+`.search { flex: 1; min-width: 0; }` :: Qidiruv maydoni qolgan hamma joyni egallaydi, lekin matn uzun bo‘lsa ham tashqariga chiqmaydi.
+:::
+
+**Tipik xato:** uzun matn qutidan tashqariga chiqib ketadi. Sababi: ichidagi elementga `min-width: 0` yozilmagan.
 :::
 
 ::: api display: grid · grid-template-columns · repeat(auto-fit, minmax(…))
-**Grid** — **ikki o‘q** bo‘ylab joylashtirish: sahifa karkasi, kartalar to‘ri, forma ustunlari.
+**Grid** — elementlarni **qator va ustunlardan iborat to‘rga** joylaydi. Sahifa karkasi, kartochkalar to‘ri, ikki ustunli forma uchun.
 
 ```css
 .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100dvh; }   /* sidebar + kontent */
@@ -194,13 +202,20 @@ Tailwind ishlatsangiz ham, uning ostida oddiy CSS turadi — Flexbox va Grid’n
 .board { display: grid; grid-auto-flow: column; grid-auto-columns: 280px; overflow-x: auto; }   /* kanban ustunlari */
 ```
 
-**Qachon:** flex — bitta qator/ustun; grid — qator **va** ustun birga, aniq to‘r.
+::: izoh
+`grid-template-columns: 260px 1fr` :: Ikki ustun: chapdagisi doim 260px, o‘ngdagisi qolgan hamma joy. `1fr` — “bo‘sh joyning bir ulushi”.
+`repeat(auto-fit, minmax(240px, 1fr))` :: Har kartochka kamida 240px. Nechtasi sig‘sa, shuncha ustun bo‘ladi: telefonda bitta, kompyuterda to‘rtta.
+`.form .full { grid-column: 1 / -1; }` :: Birinchi chiziqdan oxirgisigacha: maydon butun qatorni egallaydi.
+`grid-auto-flow: column; grid-auto-columns: 280px` :: Har yangi ustun o‘ngga qo‘shiladi va 280px bo‘ladi — doska shunday quriladi.
+:::
 
-**Tipik xato:** `1fr` ustunda uzun so‘z yoki jadval to‘rni kengaytirib yuboradi — `minmax(0, 1fr)` ishlating.
+**Qachon qaysi biri:** bitta qator yoki ustun — Flexbox. Qator **va** ustun birga — Grid.
+
+**Tipik xato:** uzun so‘z yoki jadval ustunni kengaytirib, sahifani buzadi. `1fr` o‘rniga `minmax(0, 1fr)` yozing.
 :::
 
 ::: api --o‘zgaruvchi: qiymat · var(--o‘zgaruvchi, zaxira)
-**CSS custom properties** — CSS o‘zgaruvchilari. Mavzu (yorug‘/qorong‘i), dizayn tokenlari va komponent variantlari uchun.
+**CSS o‘zgaruvchisi** — qiymatni nom bilan saqlash. Rangni bir joyda yozasiz, yuz joyda ishlatasiz. Bitta joyda o‘zgartirsangiz, hammasi o‘zgaradi. Qorong‘i rejim shu bilan qilinadi.
 
 ```css
 :root { --color-primary: #1d4ed8; --radius: 8px; --space: 4px; }
@@ -213,11 +228,11 @@ Tailwind ishlatsangiz ham, uning ostida oddiy CSS turadi — Flexbox va Grid’n
 <div class="progress" :style="{ '--value': progress + '%' }" />   <!-- Vue’dan qiymat uzatish -->
 ```
 
-**Qachon:** mavzular, tokenlar, JS’dan uslubga dinamik qiymat uzatish.
+**Qachon:** mavzu ranglari, umumiy o‘lchamlar, JavaScript’dan CSS’ga qiymat uzatish.
 :::
 
 ::: api @container (min-width: …) · :has(…)
-**Container queries** — komponent **o‘z konteyneri** kengligiga moslashadi (ekran kengligiga emas): bir xil karta tor sidebar’da va keng kontentda turlicha ko‘rinadi. **`:has()`** — ota elementni ichidagi holatga qarab uslublash.
+**Container query** — komponent ekranga emas, **o‘zi turgan qutining kengligiga** qarab o‘zgaradi: bitta kartochka tor yon panelda ustun, keng joyda qator bo‘lib ko‘rinadi. **`:has()`** — “ichida shunday element bor bo‘lsa” degan shart.
 
 ```css
 .card-wrap { container-type: inline-size; }
@@ -229,18 +244,24 @@ Tailwind ishlatsangiz ham, uning ostida oddiy CSS turadi — Flexbox va Grid’n
 .card:has(input[type="checkbox"]:checked) { opacity: .6; }    /* belgilangan vazifa kartasi */
 ```
 
-**Qachon:** qayta ishlatiladigan komponentlar (UI kit), forma holatlari — JS’siz.
+::: izoh
+`container-type: inline-size` :: “Mening kengligimni kuzatinglar” degan belgi. Busiz `@container` ishlamaydi.
+`@container (min-width: 420px)` :: Quti 420px dan keng bo‘lsa, kartochka ikki ustunli bo‘ladi.
+`.field:has(input:invalid) label` :: Ichidagi maydon noto‘g‘ri to‘ldirilgan bo‘lsa, uning yozuvi qizaradi. JavaScript kerak emas.
 :::
 
-| Boshqa zamonaviy CSS | Misol |
-|---|---|
-| Native nesting | `.card { &:hover { … } .title { … } }` |
-| Logical properties | `margin-inline`, `padding-block` — RTL uchun ham to‘g‘ri |
-| `clamp()` | `font-size: clamp(16px, 2vw, 20px)` |
-| `dvh` birligi | mobil brauzer paneli hisobga olingan balandlik |
+**Qachon:** turli joylarda ishlatiladigan komponentlar, forma holatlarini JavaScript’siz ko‘rsatish.
+:::
+
+| Yana foydali | Misol | Nima qiladi |
+|---|---|---|
+| Ichma-ich yozish | `.card { &:hover { … } .title { … } }` | Bir komponent uslubi bir joyda turadi |
+| Yo‘nalishga bog‘liq xossalar | `margin-inline`, `padding-block` | O‘ngdan chapga yoziladigan tillarda ham to‘g‘ri |
+| `clamp()` | `font-size: clamp(16px, 2vw, 20px)` | O‘zgaradi, lekin 16 dan kichik, 20 dan katta bo‘lmaydi |
+| `dvh` | `min-height: 100dvh` | Telefonda brauzer paneli hisobga olingan balandlik |
 
 ::: api <style scoped> · :deep(.x) · :slotted(.x) · v-bind() ¦ Vue SFC
-Vue komponentida uslublar. `scoped` — uslub faqat shu komponent elementlariga tegadi (Vue har elementga maxsus atribut qo‘shadi). `:deep()` — bola komponent ichiga ta’sir qilish. `:slotted()` — slot orqali kelgan kontent. `v-bind()` — CSS ichida reaktiv qiymat.
+Vue faylidagi uslublar. `scoped` — faqat shu komponentga ta’sir qiladi, boshqa joydagi bir xil nomli klassga tegmaydi. `:deep()` — ichidagi boshqa komponentga ham ta’sir qilish. `:slotted()` — tashqaridan berilgan mazmunga. `v-bind()` — CSS’da Vue qiymatini ishlatish.
 
 ```vue
 <style scoped>
@@ -251,27 +272,29 @@ Vue komponentida uslublar. `scoped` — uslub faqat shu komponent elementlariga 
 </style>
 ```
 
-**Tipik xato:** `:deep()` ni ko‘p ishlatish — bola komponentning ichki tuzilmasiga bog‘lanib qolasiz. Variant prop (`<UiBadge variant="danger">`) yaxshiroq.
+**Tipik xato:** `:deep()` ni ko‘p ishlatish. Ichki komponent o‘zgarsa, uslubingiz sinadi. Unga ko‘rinishni tanlaydigan prop qo‘shing: `<UiBadge variant="danger">`.
 :::
 
 ## Tailwind CSS v4
 
-**Vazifasi:** HTML/template ichida kichik “utility” klasslar bilan uslub berish. Afzalligi: CSS fayl o‘smaydi (faqat ishlatilgan klasslar yaratiladi), dizayn tokenlari bir joyda, komponentlar orasida nom to‘qnashuvi yo‘q. Kamchiligi: template’lar uzunlashadi, jamoa konvensiyasi kerak.
+**Nima bu.** Tailwind — har biri bitta ish qiladigan tayyor klasslar to‘plami: `p-4` — ichki bo‘shliq, `flex` — qatorga terish. CSS faylni alohida yozmaysiz, klasslarni HTML’ga qo‘yasiz.
+
+**Yaxshi tomoni:** klassga nom o‘ylab topmaysiz, ishlatilmagan klass saytga tushmaydi, ranglar bir joyda. **Yomon tomoni:** `class` uzun bo‘ladi, boshida klass nomlarini o‘rganish kerak.
 
 ::: api Utility klasslar: joylashuv, o‘lcham, matn, rang, chegara
-Har klass — bitta CSS xususiyati. O‘lchamlar shkalasi: `1` = `0.25rem` (4px), `4` = 16px, `8` = 32px.
+Har klass — bitta CSS xossasi. O‘lchamdagi son 4px ga ko‘paytiriladi: `p-1` = 4px, `p-4` = 16px, `p-8` = 32px.
 
-| Guruh | Klasslar | CSS |
+| Guruh | Klasslar | Nimani boshqaradi |
 |---|---|---|
-| Joylashuv | `flex`, `grid`, `items-center`, `justify-between`, `gap-4`, `grid-cols-3`, `flex-1` | flex/grid xususiyatlari |
-| Bo‘shliq | `p-4`, `px-3`, `py-2`, `m-2`, `mt-4`, `space-y-3` | padding, margin |
-| O‘lcham | `w-full`, `w-64`, `max-w-prose`, `h-10`, `min-h-dvh`, `size-8` | width, height |
-| Matn | `text-sm`, `text-lg`, `font-medium`, `font-semibold`, `leading-6`, `truncate`, `line-clamp-2` | font, line-height |
-| Rang | `text-slate-900`, `bg-white`, `bg-brand-600`, `border-slate-200`, `text-red-600/80` | color, background (`/80` — shaffoflik) |
-| Chegara | `border`, `rounded-lg`, `rounded-full`, `ring-2`, `divide-y` | border, radius, outline |
-| Effekt | `shadow-sm`, `opacity-60`, `transition`, `duration-200` | shadow, transition |
-| Pozitsiya | `relative`, `absolute`, `inset-0`, `top-2`, `z-10`, `sticky top-0` | position |
-| Ko‘rinish | `hidden`, `block`, `sr-only` | display, ekran o‘quvchi uchun matn |
+| Joylashuv | `flex`, `grid`, `items-center`, `justify-between`, `gap-4`, `grid-cols-3`, `flex-1` | Elementlar qanday teriladi |
+| Bo‘shliq | `p-4`, `px-3`, `py-2`, `m-2`, `mt-4`, `space-y-3` | `p` — ichki, `m` — tashqi; `x` — yonlari, `y` — tepa-past, `t` — tepa |
+| O‘lcham | `w-full`, `w-64`, `max-w-prose`, `h-10`, `min-h-dvh`, `size-8` | `w` — eni, `h` — bo‘yi, `size` — ikkalasi |
+| Matn | `text-sm`, `text-lg`, `font-medium`, `font-semibold`, `leading-6`, `truncate`, `line-clamp-2` | Kattaligi, qalinligi, qator oralig‘i, sig‘masa “…” bilan kesish |
+| Rang | `text-slate-900`, `bg-white`, `bg-brand-600`, `border-slate-200`, `text-red-600/80` | Matn, fon, chegara rangi (`/80` — 80% ko‘rinsin) |
+| Chegara | `border`, `rounded-lg`, `rounded-full`, `ring-2`, `divide-y` | Chiziq, burchak yumaloqligi, halqa |
+| Effekt | `shadow-sm`, `opacity-60`, `transition`, `duration-200` | Soya, xiralik, silliq o‘zgarish |
+| O‘rni | `relative`, `absolute`, `inset-0`, `top-2`, `z-10`, `sticky top-0` | Odatdagi tartibdan tashqari joylash |
+| Ko‘rinish | `hidden`, `block`, `sr-only` | Yashirish; `sr-only` — faqat ekran o‘qigich uchun matn |
 
 ```vue
 <article class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -283,21 +306,30 @@ Har klass — bitta CSS xususiyati. O‘lchamlar shkalasi: `1` = `0.25rem` (4px)
 </article>
 ```
 
-**Tipik xato:** bir xil xususiyatga ikki klass (`p-2 p-4`) — qaysi biri ishlashi klass tartibiga emas, CSS’dagi tartibga bog‘liq. Komponentga tashqaridan klass qo‘shilganda `tailwind-merge` bilan birlashtiring.
+::: izoh Vazifa kartochkasi
+`flex flex-col gap-3` :: Ichidagilar ustun bo‘lib teriladi, orasi 12px.
+`rounded-xl border border-slate-200 bg-white p-4 shadow-sm` :: Yumaloq burchak, och kulrang chegara, oq fon, 16px ichki bo‘shliq, yengil soya.
+`truncate` :: Sarlavha sig‘masa, oxiri “…” bilan kesiladi.
+`:class="statusClass[task.status]"` :: Belgi rangi vazifa holatidan olinadi.
+`shrink-0` :: Joy yetmasa ham belgi siqilmaydi, sarlavha qisqaradi.
+`line-clamp-2` :: Izohning faqat ikki qatori ko‘rinadi.
+:::
+
+**Tipik xato:** bir xossaga ikki klass: `p-2 p-4`. Qaysi biri ishlashi siz yozgan tartibga emas, Tailwind faylidagi tartibga bog‘liq. Komponentga tashqaridan klass berilsa, `tailwind-merge` bilan birlashtiring: keyingisi yutadi.
 :::
 
 ::: api hover: · focus-visible: · disabled: · md: · dark: · group-hover: · data-[…]: — variantlar
-**Variant** — klassni shartga bog‘laydigan prefiks: holat, ekran kengligi, mavzu, ota yoki qo‘shni element holati.
+**Variant** — klass oldiga yoziladigan shart: “sichqoncha ustida bo‘lsa”, “ekran katta bo‘lsa”, “qorong‘i rejimda”.
 
-| Variant | Ma’nosi |
+| Variant | Qachon ishlaydi |
 |---|---|
-| `hover:`, `focus-visible:`, `active:`, `disabled:` | Holatlar (`focus-visible` — klaviatura fokusida) |
-| `sm:` `md:` `lg:` `xl:` | Breakpoint’lar, **mobile-first**: `md:` — 768px va undan katta |
-| `@container` + `@md:` | Konteyner o‘lchamiga qarab |
-| `dark:` | Qorong‘i rejim |
-| `group-hover:`, `peer-checked:` | Ota (`group`) yoki qo‘shni (`peer`) element holatiga qarab |
-| `data-[state=open]:`, `aria-expanded:` | Atributlar — headless komponentlar bilan |
-| `first:`, `last:`, `odd:` | Ro‘yxatdagi o‘rni |
+| `hover:`, `focus-visible:`, `active:`, `disabled:` | Sichqoncha ustida; klaviatura bilan tanlanganda; bosilganda; o‘chirilgan bo‘lsa |
+| `sm:` `md:` `lg:` `xl:` | Ekran shu o‘lchamdan **katta** bo‘lsa: `md:` — 768px dan |
+| `@container` + `@md:` | Ekran emas, quti kengligi bo‘yicha |
+| `dark:` | Qorong‘i rejimda |
+| `group-hover:`, `peer-checked:` | Ota elementga (`group`) sichqoncha kelganda; yonidagi katak (`peer`) belgilanganda |
+| `data-[state=open]:`, `aria-expanded:` | Elementda shunday atribut bo‘lsa, masalan, menyu ochiq |
+| `first:`, `last:`, `odd:` | Ro‘yxatdagi birinchi, oxirgi, toq element |
 
 ```vue
 <button class="rounded-lg bg-brand-600 px-4 py-2 text-white hover:bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50">
@@ -310,11 +342,11 @@ Har klass — bitta CSS xususiyati. O‘lchamlar shkalasi: `1` = `0.25rem` (4px)
 </li>
 ```
 
-**Tipik xato:** mobile-first’ni teskari tushunish: `md:hidden` — **katta** ekranda yashiradi; prefikssiz klass — eng kichik ekran uchun.
+**Tipik xato:** `md:hidden` ni “telefonda yashir” deb tushunish. Aksincha: u **katta** ekranda yashiradi. Prefikssiz klass hamma ekranga, `md:` li esa 768px dan kattasiga tegishli.
 :::
 
 ::: api @import "tailwindcss" · @theme { … } · @utility · @custom-variant ¦ Tailwind 4
-Tailwind 4 da sozlama — **CSS faylida** (`tailwind.config.js` shart emas). `@theme` — dizayn tokenlari (ranglar, shriftlar, radiuslar) — ulardan avtomatik utility’lar yaratiladi. `@utility` — o‘z klassingiz. `@custom-variant` — o‘z variantingiz.
+Tailwind 4 da sozlamalar CSS faylining o‘zida yoziladi (`tailwind.config.js` kerak emas). `@theme` — loyihangiz ranglari, shriftlari: bitta rang yozsangiz, `bg-…`, `text-…`, `border-…` klasslari o‘zi paydo bo‘ladi. `@utility` — o‘z klassingiz. `@custom-variant` — o‘z shartingiz.
 
 ```css [app/assets/css/main.css]
 @import "tailwindcss";
@@ -335,18 +367,18 @@ Tailwind 4 da sozlama — **CSS faylida** (`tailwind.config.js` shart emas). `@t
 }
 ```
 
-**Qachon:** loyiha boshida — brend ranglari va shriftlar bir joyda. Vite’da `@tailwindcss/vite` plagini; Nuxt UI ishlatilsa, u Tailwind’ni o‘zi ulaydi.
+**Qachon:** loyiha boshida, brend ranglari va shriftini bir joyga yozish uchun. Vite’da `@tailwindcss/vite` plagini kerak. Nuxt UI ishlatsangiz, Tailwind o‘zi ulanadi.
 :::
 
 ::: api w-[372px] · bg-(--brand) · grid-cols-[200px_1fr] — ixtiyoriy qiymatlar
-Shkalada yo‘q qiymat kerak bo‘lsa — kvadrat qavsda aniq qiymat yoki oddiy qavsda CSS o‘zgaruvchi.
+Tayyor klasslar orasida yo‘q o‘lcham kerak bo‘lganda: kvadrat qavsda aniq qiymatni, oddiy qavsda CSS o‘zgaruvchisini yozasiz.
 
 ```vue
 <div class="w-[372px] grid-cols-[200px_1fr] top-[calc(100%+4px)]">
 <div class="bg-(--status-color)" :style="{ '--status-color': color }">
 ```
 
-**Qachon:** kamdan-kam — doimiy qiymat bo‘lsa, uni `@theme` ga token sifatida qo‘shing.
+**Qachon:** kamdan-kam. Bir xil qiymat ikkinchi marta kerak bo‘lsa, uni `@theme` ga qo‘shing.
 :::
 
 ```ts
@@ -358,17 +390,19 @@ const statusClass: Record<TaskStatus, string> = {
 }
 ```
 
-::: warn Dinamik klass nomlari ishlamaydi
-`` `bg-${color}-500` `` kabi yig‘ilgan nomlarni Tailwind build paytida topa olmaydi — klass yaratilmaydi. Yechim: to‘liq klass nomlari bilan map (yuqoridagi `statusClass`) yoki CSS o‘zgaruvchi (`bg-(--status-color)`). Klasslar to‘qnashsa (`p-2` va `p-4`), `tailwind-merge` yordamida birlashtiring.
+::: warn Bo‘laklardan yig‘ilgan klass nomi ishlamaydi
+Tailwind kodingizni matn sifatida o‘qib, tayyor klass nomlarini qidiradi. `` `bg-${color}-500` `` da u to‘liq nomni topa olmaydi va uslub yaratilmaydi. To‘liq nomlardan iborat ro‘yxat yozing (yuqoridagi `statusClass`) yoki CSS o‘zgaruvchisidan foydalaning: `bg-(--status-color)`.
 :::
 
-| Yondashuv | Qachon tanlanadi | Kamchiligi |
+Uslub yozishning boshqa usullari ham bor:
+
+| Usul | Qachon tanlanadi | Kamchiligi |
 |---|---|---|
-| **Tailwind** | Komponent kutubxonasi bilan (Nuxt UI), tez prototip, katta jamoa | Uzun template’lar |
-| **Vue `<style scoped>` + CSS o‘zgaruvchilar** | Kichik loyiha, dizayner CSS yozadi | Tokenlarni qo‘lda boshqarish |
-| **UnoCSS** | Tailwind’ga o‘xshash, lekin moslashuvchanroq | Kichikroq ekotizim |
-| **SCSS** | Eski loyihalar, murakkab mixin’lar | Native CSS ko‘p narsani qopladi |
-| **CSS Modules** | Tashqi kutubxona uchun izolyatsiya | Vue’da scoped bilan deyarli bir xil |
+| **Tailwind** | Ko‘p odam ishlaydigan loyiha, tez boshlash, Nuxt UI | `class` uzun bo‘ladi |
+| **Vue `<style scoped>` + CSS o‘zgaruvchilari** | Kichik loyiha, CSS’ni dizayner yozsa | Ranglar tartibini o‘zingiz saqlaysiz |
+| **UnoCSS** | Tailwind’ga o‘xshash, ko‘proq moslash kerak bo‘lsa | Qo‘shimchalari kamroq |
+| **SCSS** | Eski loyihalar | Ko‘p imkoniyati endi oddiy CSS’da bor |
+| **CSS Modules** | React loyihalari | Vue’da `scoped` shu ishni qiladi |
 
 ::: rare
 `@apply` (utility’larni CSS ichida qayta ishlatish — kamroq tavsiya), `@source` (qo‘shimcha fayllarni skanerlash), `@plugin`, `@layer`, 4.3 dagi `scrollbar-*`, `zoom-*`, `tab-*` utility’lari, animatsiya utility’lari (`animate-spin`), `prose` (typography plagini). [Tailwind CSS documentation](https://tailwindcss.com/docs)
@@ -377,7 +411,7 @@ const statusClass: Record<TaskStatus, string> = {
 ## Kod sifati: lint, format, tip tekshiruvi
 
 ::: api eslint.config.mjs — flat config ¦ ESLint 10
-ESLint kodda xatoga olib keladigan patternlarni topadi. ESLint 10 faqat **flat config** (`eslint.config.mjs` — konfiguratsiyalar massivi). Nuxt loyihasida `@nuxt/eslint` moduli loyihaga mos tayyor sozlamani yaratadi.
+**ESLint** — kodni ishga tushirmasdan o‘qib, xatoga olib keladigan joylarni ko‘rsatadigan asbob: ishlatilmagan o‘zgaruvchi, xavfli `v-html`. Qoidalar `eslint.config.mjs` faylida yoziladi. Nuxt’da `@nuxt/eslint` moduli tayyor sozlamani beradi.
 
 ```js [eslint.config.mjs]
 // @nuxt/eslint — Nuxt loyihasiga moslangan flat config
@@ -396,33 +430,35 @@ pnpm lint            # eslint .
 pnpm lint --fix      # avtomatik tuzatiladiganlarni tuzatish
 ```
 
-**Qachon:** har loyihada, editor’da (saqlashda) va CI’da.
+**Qachon:** har loyihada: muharrirda saqlaganda va serverdagi tekshiruvda.
 
-**Tipik xato:** qoidani o‘chirish uchun fayl boshiga `/* eslint-disable */` — butun fayl tekshiruvsiz qoladi. Kerak bo‘lsa — bitta qatorga, sabab izohi bilan: `// eslint-disable-next-line vue/no-v-html -- DOMPurify’dan o‘tgan`.
+**Tipik xato:** fayl boshiga `/* eslint-disable */` yozish: butun fayl tekshirilmay qoladi. Kerak bo‘lsa, bitta qatorga, sababi bilan yozing: `// eslint-disable-next-line vue/no-v-html -- DOMPurify’dan o‘tgan`.
 :::
 
-| Vosita | Vazifasi |
+| Asbob | Nima qiladi |
 |---|---|
-| ESLint (flat config) | Xatoga olib keladigan patternlar, Vue qoidalari, xavfsizlik qoidalari |
-| Prettier (yoki ESLint Stylistic) | Formatlash — bahslarni yo‘qotish uchun |
-| `vue-tsc` / `nuxt typecheck` | SFC’lar bilan birga tip tekshiruvi |
-| `lint-staged` + git hook | Commit’dan oldin faqat o‘zgargan fayllarni tekshirish |
-| EditorConfig | Bo‘shliq, qator oxiri — editorlar orasida bir xil |
+| ESLint | Xatoga va xavfsizlik muammosiga olib keladigan kodni topadi |
+| Prettier (yoki ESLint Stylistic) | Kodni bir xil ko‘rinishga keltiradi: bo‘shliqlar, tirnoqlar |
+| `vue-tsc` / `nuxt typecheck` | TypeScript tiplarini `.vue` fayllar bilan birga tekshiradi |
+| `lint-staged` + git hook | Commit’dan oldin faqat o‘zgargan fayllarni tekshiradi |
+| EditorConfig | Hamma muharrirda bo‘shliq va qator oxiri bir xil bo‘lsin |
 
 ## Supply chain xavfsizligi
 
-2025–2026-yillarda npm ekotizimi eng ko‘p hujumga uchragan joylardan biri bo‘ldi: o‘g‘irlangan maintainer akkauntlari va CI token’lari orqali mashhur paketlarning zararli versiyalari chiqarildi. Ular o‘rnatilish paytida skript ishga tushirib, npm/GitHub token’lari, SSH kalitlari va bulut kalitlarini o‘g‘irlagan, so‘ng o‘g‘irlangan token bilan qurbonning o‘z paketlarini zararlab tarqalgan (“worm”). Batafsil xronologiya — 9-bobda.
+**Nima bu.** Loyihangizga o‘rnatgan har paket — begona odam yozgan va sizning kompyuteringizda ishlaydigan kod. **Supply chain hujumi** — hujumchi sizga emas, siz ishlatadigan mashhur paketga zararli kod qo‘shib yuborishi.
+
+2025–2026-yillarda npm’da bunday hujumlar ko‘p bo‘ldi: paket egasining akkaunti yoki tokeni o‘g‘irlanib, zararli versiya chiqarildi. U o‘rnatilayotgandayoq ishga tushib, kompyuterdagi token va SSH kalitlarni o‘g‘irladi, keyin o‘sha tokenlar bilan boshqa paketlarga o‘tdi. Voqealar tafsiloti 9-bobda.
 
 ::: sec Paket menejer darajasidagi himoya
-| Chora | Qanday |
+| Nima qilish kerak | Qanday |
 |---|---|
-| Install skriptlarni o‘chirish | npm 12 da standart holatda o‘chiq (`allowScripts`); pnpm’da `allowBuilds` ro‘yxati — faqat ishonchli paketlar |
-| Yangi chiqqan versiyani darhol olmaslik | pnpm `minimumReleaseAge` (standart 1440 daqiqa), npm `min-release-age=3` (`.npmrc`, kunlarda), Renovate’da ham kechiktirish |
-| Git va URL bog‘liqliklarini bloklash | npm 12: `--allow-git`/`--allow-remote` standart holatda yo‘q; pnpm: `blockExoticSubdeps` |
-| Ishonch darajasi pasayishini aniqlash | pnpm `trustPolicy: no-downgrade` (avval provenance bilan chiqqan paket endi provenance’siz) |
-| Aniq o‘rnatish | lockfile + `--frozen-lockfile` / `npm ci` |
-| Zaifliklarni kuzatish | `pnpm audit`, Dependabot/Renovate, GitHub advisories |
-| Akkaunt himoyasi | 2FA, npm’ga publish faqat trusted publishing (OIDC) orqali |
+| Paket o‘rnatilayotganda o‘z skriptini ishga tushirmasin | npm 12 da odatda o‘chiq (`allowScripts`); pnpm’da ruxsat berilganlar ro‘yxati — `allowBuilds` |
+| Yangi chiqqan versiyani darhol olmaslik: zararlisi odatda bir necha kunda topiladi | pnpm `minimumReleaseAge` (odatda 1440 daqiqa), npm `min-release-age=3` (`.npmrc`, kunda) |
+| Paketni git yoki URL’dan olishni taqiqlash | npm 12 da odatda taqiqlangan (`--allow-git`, `--allow-remote`); pnpm: `blockExoticSubdeps` |
+| Avval tasdiqlangan paket birdan tasdiqsiz chiqsa, to‘xtash | pnpm `trustPolicy: no-downgrade` |
+| Hamma joyda aynan bir xil versiya | Lock fayl va `--frozen-lockfile` yoki `npm ci` |
+| Ma’lum zaifliklarni kuzatish | `pnpm audit`, Dependabot yoki Renovate |
+| O‘z akkauntingizni himoyalash | Ikki bosqichli kirish; paket chiqarish faqat CI orqali, parolsiz (trusted publishing) |
 :::
 
 ```yaml [pnpm-workspace.yaml]
@@ -436,25 +472,25 @@ blockExoticSubdeps: true
 trustPolicy: no-downgrade
 ```
 
-::: warn AI agentlar ham hujum yo‘li
-2026-yildagi ba’zi zararli paketlar AI coding vositalarining konfiguratsiya fayllarini (`.claude/`, MCP sozlamalari) o‘g‘irlagan yoki repo’ga yozgan, bittasi esa editor workspace yuklanganda o‘z-o‘zidan ishga tushgan. Repo’dagi agent va editor konfiguratsiyalarini ham code review’dan o‘tkazing va noma’lum repo’ni ochishda ehtiyot bo‘ling.
+::: warn AI yordamchi sozlamalari ham nishon
+2026-yildagi ba’zi zararli paketlar AI vositalarining sozlama fayllarini (`.claude/`, MCP) o‘g‘irladi yoki ularga o‘z buyrug‘ini yozdi, bittasi esa papka muharrirda ochilishi bilan ishga tushdi. Pull request’da bunday fayllarni ham ko‘rib chiqing, notanish repo’ni ochishda ehtiyot bo‘ling.
 :::
 
 ## Yangi relizlar
 
 ::: new Vite 8 — 2026-yil 12-mart
-Rolldown (Rust) — yagona bundler (esbuild + Rollup juftligi o‘rniga); Oxc kompilyatori; o‘rnatilgan Devtools; `resolve.tsconfigPaths`; Node 20.19+ / 22.12+. Ko‘p loyihalarda build bir necha barobar tezlashgan; eski `esbuild`/`rollupOptions` konfiguratsiyasi avtomatik o‘giriladi. Dekabr holatida — 8.4.
+Butun yig‘ish endi bitta tez asbobda — **Rolldown** (Rust tilida), ilgari ikkita alohida asbob ishlatilardi. Ko‘p loyiha bir necha baravar tez yig‘iladi, eski sozlamalar o‘zi moslanadi. Node 20.19 yoki 22.12 dan yangisi kerak. Dekabrda — 8.4.
 :::
 
-| Asbob | Sana | Yangilik |
+| Asbob | Sana | Nima yangi |
 |---|---|---|
-| Vite 8 | 2026-mart | Rolldown, Oxc, Devtools |
-| Vite+ 1.0 | 2026-sentyabr | Vite ustidagi yagona Rust asosidagi toolchain |
-| Tailwind CSS 4.2 / 4.3 | 2026 / 2026-may | Webpack plagini, yangi palitralar va logical utility’lar; 4.3: `scrollbar-*`, `@container-size`, `zoom-*`, `tab-*`, ichma-ich `@variant` |
-| npm 12 | 2026-iyul | Dependency install skriptlari, git va URL bog‘liqliklari standart holatda o‘chiq |
-| npm (2025–2026) | — | Klassik token’lar bekor qilindi (2025-dekabr); `min-release-age` (2026-fevral, npm 11.10); 2027-yanvardan granular token’lar faqat “staged publish” |
-| pnpm 11 → 12 | 2026 | `minimumReleaseAge` standart holatda yoqilgan |
-| ESLint 10 | 2026 | Faqat flat config |
+| Vite 8 | 2026-yil mart | Rolldown bilan tezroq yig‘ish, o‘zining Devtools’i |
+| Vite+ 1.0 | 2026-yil sentyabr | Yig‘ish, test va tekshirish bitta asbobda |
+| Tailwind CSS 4.2 / 4.3 | 2026 / 2026-yil may | Yangi ranglar; 4.3: `scrollbar-*`, `@container-size`, `zoom-*`, `tab-*` klasslari |
+| npm 12 | 2026-yil iyul | Paket skriptlari, git va URL paketlari odatda taqiqlangan |
+| npm (2025–2026) | — | Eski turdagi tokenlar bekor qilindi (2025-yil dekabr); `min-release-age` (npm 11.10); 2027-yil yanvardan oddiy token faqat tasdiqlash bilan paket chiqaradi |
+| pnpm 11 → 12 | 2026 | `minimumReleaseAge` odatda yoqilgan |
+| ESLint 10 | 2026 | Faqat `eslint.config.mjs` ko‘rinishidagi sozlama |
 
 ## Mashqlar
 

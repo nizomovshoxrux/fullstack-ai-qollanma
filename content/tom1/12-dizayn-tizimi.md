@@ -8,22 +8,22 @@ zonename: Muhandislik
 roadmap: 3-hafta · capstone interfeysi
 time: 8–10 soat
 versions: DTCG 2025.10 · Tailwind CSS 4.3 · Reka UI 2.12 · Storybook 11.1
-lead: Dizayn tizimi — interfeys haqidagi qarorlarni bitta joyga yozib, maketda ham, kodda ham bir xil ishlatish usuli. Bu bobda tokenlardan boshlab o‘z komponentlar kutubxonangizgacha boramiz: rang va kontrast, shrift shkalasi, harakat, komponent API’si, klaviatura va ekran o‘quvchi, hujjat, vizual testlar, versiyalar va yangi komponentga qachon “yo‘q” deyish.
+lead: Dizayn tizimi — saytning ranglari, o‘lchamlari, tugma va oynalari hamda ularni ishlatish qoidalari bitta joyda yig‘ilgani. Bobda ranglarga nom qo‘yishdan boshlab o‘z komponentlar kutubxonangizgacha boramiz: kontrast, shrift, animatsiya, klaviatura bilan ishlash, hujjat, testlar va versiyalar.
 ---
 
 ## Dizayn tizimi nima
 
-**Vazifasi:** bir marta qabul qilingan qarorni — qaysi ko‘k, qancha oraliq, oyna qanday yopiladi — hamma ekranga bir xil yetkazish.
+**Nima bu.** Bir marta qabul qilingan qarorni — qaysi ko‘k, qancha masofa, oyna qanday yopiladi — hamma sahifada bir xil ishlatish usuli.
 
-Uchta narsa ko‘p aralashtiriladi:
+**Nega kerak.** Usiz har dasturchi tugmani o‘zicha yasaydi: saytda besh xil ko‘k va yetti xil tugma paydo bo‘ladi. Uchta narsani aralashtirmang:
 
-| | Bu nima | Nimasi yetishmaydi |
+| | Nima bu | Nimasi yetishmaydi |
 |---|---|---|
-| **UI kit** | Figma’dagi tayyor shakllar | Kod bilan bog‘lanmagan: bir necha oyda ikkisi ikki xil bo‘lib qoladi |
-| **Komponentlar kutubxonasi** | Kod paketi: `UiButton`, `UiDialog` | Qaysi birini qachon ishlatish va nega shunday ekani yozilmagan |
-| **Dizayn tizimi** | Tokenlar, komponentlar, qoidalar, hujjat va **egasi** | Doimiy mehnat: u loyiha emas, mahsulot |
+| **UI kit** | Figma’dagi tayyor shakllar | Kodga ulanmagan: bir necha oyda ikkisi har xil bo‘lib qoladi |
+| **Komponentlar kutubxonasi** | Kod: `UiButton`, `UiDialog` | Qaysi birini qachon ishlatish yozilmagan |
+| **Dizayn tizimi** | Ranglar, komponentlar, qoidalar, hujjat va **mas’ul odam** | Doimiy ish: bir marta qilib tugatib bo‘lmaydi |
 
-Foydasi yangi sahifa chizishda emas, **o‘zgarishda** bilinadi. Brend rangini almashtirish kerak bo‘lgan kunni ko‘ring:
+Foydasi yangi sahifa chizishda emas, **o‘zgarish** kerak bo‘lganda bilinadi. Brend rangi almashgan kunni ko‘ring:
 
 ::: sim dizayn-tizimi | Avval “Tizim bilan”, keyin “Tizimsiz”: bir xil topshiriq, bir kun va uch hafta.
 :::
@@ -32,52 +32,54 @@ Foydasi yangi sahifa chizishda emas, **o‘zgarishda** bilinadi. Brend rangini a
 
 | Vaziyat | Nima qilish kerak |
 |---|---|
-| Bitta ilova, 1–3 dasturchi, MVP | Tayyor to‘plam (Nuxt UI) va o‘z tokenlaringiz. Kutubxona yozmang |
-| Bitta ilova, 5+ dasturchi, brend bor | Tokenlar, `components/ui` papkasi va hujjat — shu loyihaning ichida |
-| Ikki va undan ko‘p ilova yoki jamoa | Alohida paket: versiya, changelog, vizual test, egasi |
-| Bir nechta brend yoki “oq yorliq” | Umumiy komponentlar, har brendga alohida semantik tokenlar |
+| Bitta sayt, 1–3 dasturchi | Tayyor to‘plam (Nuxt UI) va o‘z ranglaringiz. Kutubxona yozmang |
+| Bitta sayt, 5 dan ortiq dasturchi, o‘z brendi bor | Ranglarga nom, `components/ui` papkasi va hujjat — shu loyihaning ichida |
+| Ikki va undan ko‘p sayt | Alohida paket: versiyasi, o‘zgarishlar ro‘yxati, testlari va mas’uli bor |
+| Bir necha brend | Komponentlar umumiy, har brendning o‘z ranglari |
 
-::: rule Qoida: tokenlardan boshlang, komponentlardan emas
-Ellikta komponentli kutubxona yozish oylab vaqt oladi va u tayyor bo‘lguncha mahsulot o‘zgarib ketadi. Tokenlar esa bir haftada kiritiladi va foydasi o‘sha zahoti bilinadi: qorong‘i mavzu, brend almashishi, bir xil oraliqlar. Komponentlar keyin, bittadan qo‘shiladi.
+::: rule Komponentlardan emas, ranglardan boshlang
+Ellikta komponent yozish oylab vaqt oladi, sayt esa shu vaqtda o‘zgarib ketadi. Ranglarga nom qo‘yish bir haftalik ish va foydasi darhol bilinadi: qorong‘i rejim, brend almashishi, bir xil masofalar. Komponentlarni keyin bittadan qo‘shasiz.
 :::
 
 ## Dizayn tokenlari
 
-**Vazifasi:** dizayn qarorini nomlash. Kodda `#2261dd` emas, `action.bg` yoziladi: qiymat bir joyda o‘zgaradi, ma’nosi esa hamma joyda ko‘rinib turadi.
+**Nima bu.** **Token** — dizayn qiymatiga qo‘yilgan nom. Kodda `#2261dd` emas, `action.bg` (“tugma foni”) yoziladi. Rang bitta joyda o‘zgaradi, nomidan esa vazifasi ko‘rinib turadi.
 
 ### Uch qavat
 
-| Qavat | Nimani aytadi | Misol | Kim ishlatadi |
+| Qavat | Qaysi savolga javob | Misol | Kim ishlatadi |
 |---|---|---|---|
-| **Primitiv** | Nima bor | `brand.600`, `gray.900`, `space.4` | Faqat semantik tokenlar |
-| **Semantik** | Nima uchun | `action.bg`, `text.muted`, `surface.card` | Komponentlar va sahifalar |
-| **Komponent** | Aynan qayerda | `button.bg`, `input.border` | Bitta komponent, faqat zarur bo‘lsa |
+| **Primitiv** | Qanday ranglar bor | `brand.600`, `gray.900`, `space.4` | Faqat keyingi qavat |
+| **Semantik** | Nima uchun ishlatiladi | `action.bg`, `text.muted`, `surface.card` | Komponentlar va sahifalar |
+| **Komponent** | Aynan qayerda | `button.bg`, `input.border` | Bitta komponent, faqat kerak bo‘lsa |
 
-::: sim token-lab | Kartadagi istalgan qismni bosing va ipdan pastga yuring. Keyin mavzuni almashtiring.
+::: sim token-lab | Kartadagi istalgan qismni bosing va u qaysi rangga ulanganini ko‘ring. Keyin mavzuni almashtiring.
 :::
 
-Uchinchi qavat shart emas. Ko‘p tizim ikki qavat bilan yashaydi va komponent tokenini faqat bitta komponent boshqacha bo‘lishi kerak bo‘lganda qo‘shadi. Har tokenga uch nom o‘ylab topish — ortiqcha yuk.
+Uchinchi qavat shart emas. Ko‘p tizimda ikkitasi yetadi: komponentga alohida nom faqat u boshqalardan farq qilishi kerak bo‘lganda qo‘shiladi.
 
-::: warn Tipik tuzoq: komponent primitivni chaqiradi
+::: warn Tipik xato: komponentda aniq rang yozish
+`background: var(--blue-600)` ishlaydi, lekin qorong‘i mavzuda tugma eski rangda qoladi: “tugma foni” degan umumiy nom yo‘q, almashtiradigan joy ham yo‘q. Yuqoridagi simulyatsiyada “Xato usul”ni belgilab, mavzuni almashtiring.
+
 `background: var(--blue-600)` ishlaydi, lekin mavzu almashtiriladigan joyning o‘zi yo‘qoladi. Qorong‘i mavzuda bu tugma eski rangda qoladi. Yuqoridagi simulyatsiyada “Xato” katagini belgilab, mavzuni almashtiring — aynan shu holat.
 :::
 
 ### Nom qo‘yish
 
-Nom ko‘rinishni emas, **vazifani** aytadi: ko‘rinish o‘zgaradi, vazifa qoladi.
+Nom rangni emas, **vazifani** aytsin: rang o‘zgaradi, vazifa qoladi.
 
 | Yomon | Yaxshi | Nega |
 |---|---|---|
-| `gray-text-2` | `text.muted` | Qorong‘i mavzuda bu rang och kulrang bo‘ladi |
-| `red` | `text.danger`, `surface.danger` | Matn va fon uchun ikki xil qizil kerak |
-| `big-padding` | `space.6` | “Katta” nechta ekanini hech kim eslamaydi |
-| `blue-button` | `action.bg` | Brend yashilga o‘tsa, nom yolg‘on gapiradi |
+| `gray-text-2` | `text.muted` | Qorong‘i mavzuda bu rang butunlay boshqa bo‘ladi |
+| `red` | `text.danger`, `surface.danger` | Matn uchun bir qizil, fon uchun boshqasi kerak |
+| `big-padding` | `space.6` | “Katta” necha piksel ekanini hech kim eslamaydi |
+| `blue-button` | `action.bg` | Brend yashil bo‘lsa, nom yolg‘on gapiradi |
 
-Qolip: **toifa → vazifa → holat**. Masalan: `action.bg`, `action.bg-hover`, `text.on-action`, `border.focus`.
+Tartib: **toifa → vazifa → holat**. Masalan: `action.bg`, `action.bg-hover` (ustiga kelganda), `text.on-action` (tugma ustidagi matn), `border.focus`.
 
 ### Fayl formati: DTCG
 
-Ilgari har vosita tokenni o‘zicha yozardi. 2025-yil 28-oktabrda Design Tokens Community Group birinchi **barqaror** versiyani chiqardi: `2025.10`. Endi Figma, kod va hujjat bitta faylni tushunadi.
+Ilgari har asbob tokenni o‘zicha yozardi. 2025-yil 28-oktabrda umumiy formatning birinchi **barqaror** versiyasi chiqdi: DTCG `2025.10`. Endi Figma, kod va hujjat bitta JSON faylni o‘qiydi.
 
 ```json [tokens/light.tokens.json]
 {
@@ -98,20 +100,27 @@ Ilgari har vosita tokenni o‘zicha yozardi. 2025-yil 28-oktabrda Design Tokens 
 }
 ```
 
-| Qoida | Tafsiloti |
-|---|---|
-| `$value` majburiy | Ichida `$value` bor obyekt — token, yo‘g‘i — guruh |
-| `$type` meros bo‘ladi | Tokenning o‘zi → havola qilingan token → eng yaqin guruh |
-| `{a.b}` — havola | Aylana havola — xato |
-| `$deprecated` | `true` yoki izoh matni |
-| Nomlar | `$` bilan boshlanmaydi, ichida `{`, `}` va `.` bo‘lmaydi |
-| Fayl | `.tokens.json`, turi `application/design-tokens+json` |
-
-::: note Bu W3C standartimi?
-Yo‘q. Bu — hamjamiyat guruhining yakuniy hisoboti: standartlar yo‘lida emas, lekin barqaror deb e’lon qilingan va aynan ishlatish uchun yozilgan. Vositalar uni qo‘llay boshlagan.
+::: izoh
+`"$type": "color"` :: Shu guruhdagi hamma qiymat — rang.
+`"$value": { "colorSpace": "srgb",…` :: Rangning o‘zi. `hex` — odatdagi yozuvi.
+`"bg": { "$value": "{brand.600}"` :: Rang yozilmagan, boshqa tokenga **havola** qilingan: `brand.600` o‘zgarsa, bu ham o‘zgaradi.
+`"$deprecated": "action.bg ishlating"` :: Eski nom hali ishlaydi, lekin yangisiga o‘tish kerakligi aytilgan.
 :::
 
-Mavzular uchun alohida modul bor — **resolver**. U qaysi fayllar qaysi sharoitda birlashishini aytadi:
+| Qoida | Izohi |
+|---|---|
+| `$value` majburiy | Ichida `$value` bor bo‘lsa — token, bo‘lmasa — guruh |
+| `$type` ni har joyda yozish shart emas | O‘zida bo‘lmasa, havola qilgan tokenidan yoki guruhidan olinadi |
+| `{a.b}` | Boshqa tokenga havola. Aylanib o‘ziga qaytsa — xato |
+| `$deprecated` | Eskirgan: `true` yoki izoh |
+| Nomlar | `$` bilan boshlanmaydi, ichida `{`, `}` va `.` bo‘lmaydi |
+| Fayl nomi | `.tokens.json` bilan tugaydi |
+
+::: note Bu W3C standartimi?
+Yo‘q, lekin W3C qoshidagi guruhning yakuniy va barqaror hujjati. Asboblar uni qo‘llay boshlagan.
+:::
+
+Yorug‘ va qorong‘i mavzu uchun ikkinchi fayl bor — **resolver**. U qaysi mavzuda qaysi fayllar ishlatilishini aytadi:
 
 ```json [tokens/theme.resolver.json]
 {
@@ -127,18 +136,20 @@ Mavzular uchun alohida modul bor — **resolver**. U qaysi fayllar qaysi sharoit
 }
 ```
 
-`dark.tokens.json` da faqat farq yoziladi: `action.bg` endi `{brand.400}`. Keyingi manba oldingisini almashtiradi.
+`dark.tokens.json` da faqat farqi yoziladi: `action.bg` endi `{brand.400}`. Keyingi fayl oldingisidagi qiymatni almashtiradi.
 
-### Quvur: JSON’dan CSS’gacha
+### JSON’dan CSS’gacha
 
-::: sim token-quvuri | Uch ssenariy: rang o‘zgardi, nom o‘chirildi, nom bosqichma-bosqich almashtirildi.
+Sayt JSON’ni tushunmaydi, unga CSS o‘zgaruvchilari kerak. Ularni maxsus asbob yasaydi:
+
+::: sim token-quvuri | Uch holat: rang o‘zgardi, nom o‘chirildi, nom asta-sekin almashtirildi.
 :::
 
-| Vosita | Qisqacha |
+| Asbob | Nima qiladi |
 |---|---|
-| **Terrazzo 2** | DTCG 2025.10 ni resolver bilan birga to‘liq tushunadi; CSS, Tailwind, JS chiqaradi |
-| **Style Dictionary 5** | Eng ko‘p tarqalgani: veb, iOS, Android uchun tayyor formatlar, o‘zingiznikini yozish oson |
-| **Tokens Studio** | Figma plagini: tokenlarni maket ichida boshqaradi va repo bilan sinxronlaydi |
+| **Terrazzo 2** | DTCG 2025.10 faylini mavzulari bilan o‘qiydi; CSS, Tailwind, JS chiqaradi |
+| **Style Dictionary 5** | Eng ko‘p ishlatiladigani: sayt, iOS, Android uchun tayyor natija |
+| **Tokens Studio** | Figma plagini: tokenlarni Figma ichida boshqaradi va repo’ga yuboradi |
 
 ```ts [terrazzo.config.ts]
 import { defineConfig } from '@terrazzo/cli'
@@ -159,7 +170,7 @@ export default defineConfig({
 })
 ```
 
-`npx tz build` natijasi (qisqartirilgan). Havolalar `var()` bo‘lib qolganiga e’tibor bering — zanjir CSS’da ham saqlanadi:
+`npx tz build` natijasi (qisqartirilgan). Havola CSS’da ham havola bo‘lib qoldi: `var(--brand-600)`.
 
 ```css [dist/tokens.css]
 :root {
@@ -172,8 +183,8 @@ export default defineConfig({
 }
 ```
 
-::: tip Generatorsiz ham bo‘ladi
-Bitta veb-ilova uchun tokenlarni to‘g‘ridan-to‘g‘ri CSS o‘zgaruvchilari qilib yozing. JSON va generator ikkinchi platforma (mobil, email, hujjat) yoki Figma bilan almashinuv kerak bo‘lganda o‘zini oqlaydi.
+::: tip JSON va asbob shart emas
+Bitta sayt bo‘lsa, ranglarni to‘g‘ridan-to‘g‘ri CSS o‘zgaruvchilari qilib yozing. JSON mobil dastur, email yoki Figma bilan almashish kerak bo‘lgandagina foyda beradi.
 :::
 
 ### CSS’da mavzu
@@ -195,7 +206,14 @@ Bitta veb-ilova uchun tokenlarni to‘g‘ridan-to‘g‘ri CSS o‘zgaruvchilar
 }
 ```
 
-Komponent faqat o‘zgaruvchini biladi, mavzu haqida esa hech narsa bilmaydi. Tugmani bosib ko‘ring:
+::: izoh
+`--action-bg: #2261dd` :: Yorug‘ mavzudagi tugma foni.
+`[data-theme='dark']` :: Sahifaga shu atribut qo‘yilganda pastdagi qiymatlar ishlaydi.
+`--action-bg: #6c9fff` :: Qorong‘i mavzuda **o‘sha nom**, boshqa rang. Komponent kodi o‘zgarmaydi.
+`color-scheme: dark` :: Brauzerning o‘z elementlari ham qorong‘i bo‘ladi: aylantirish chizig‘i, forma maydonlari.
+:::
+
+Komponent faqat nomni biladi, qaysi mavzu yoqilganini bilmaydi. Tugmani bosib ko‘ring:
 
 ```vue
 <script setup>
@@ -226,17 +244,17 @@ const dark = ref(false)
 
 | Usul | Qachon |
 |---|---|
-| `[data-theme]` atributi | Foydalanuvchi o‘zi tanlaydi, uchinchi mavzu ham bo‘lishi mumkin |
-| `light-dark(#fff, #303339)` | Faqat ikki mavzu bor va u `color-scheme` ga ergashadi |
-| `@media (prefers-color-scheme: dark)` | Faqat tizim sozlamasi, sahifada tugmasi yo‘q |
+| `[data-theme]` atributi | Foydalanuvchi mavzuni o‘zi tanlaydi |
+| `light-dark(#fff, #303339)` | Faqat ikki mavzu bor, qisqa yozish uchun |
+| `@media (prefers-color-scheme: dark)` | Faqat qurilma sozlamasiga ergashadi, saytda tugma yo‘q |
 
-::: warn Tipik tuzoq: sahifa ochilganda “oq chaqnash”
-Mavzu `localStorage` dan Vue ishga tushgandan keyin o‘qilsa, qorong‘i mavzudagi odam har safar yorug‘ sahifani bir lahza ko‘radi. Atribut birinchi chizishdan **oldin** qo‘yilishi kerak: `<head>` dagi kichik inline skript yoki Nuxt’da `@nuxtjs/color-mode` moduli (CSP uchun unga nonce kerak, [9-bob](#bob-9)).
+::: warn Tipik xato: sahifa ochilganda oq chaqnash
+Mavzu Vue ishga tushgandan keyin o‘qilsa, qorong‘i mavzudagi odam har safar bir lahza oq sahifani ko‘radi. Atribut sahifa chizilishidan **oldin** qo‘yilishi kerak: `<head>` dagi kichik skript yoki Nuxt’da `@nuxtjs/color-mode` moduli (CSP uchun nonce kerak, [9-bob](#bob-9)).
 :::
 
 ### Tailwind bilan
 
-Tailwind 4 o‘z tokenlarini `@theme` dan oladi. `inline` so‘zi muhim: utility ichiga qiymat emas, **sizning o‘zgaruvchingiz** yoziladi va mavzu almashganda o‘zi yangilanadi.
+Tailwind 4 ranglarni `@theme` dan oladi. `inline` so‘zi muhim: klass ichiga rangning o‘zi emas, **o‘zgaruvchingiz nomi** yoziladi, shuning uchun mavzu almashganda klass ham o‘zgaradi.
 
 ```css [assets/main.css]
 @import "tailwindcss";
@@ -252,13 +270,13 @@ Tailwind 4 o‘z tokenlarini `@theme` dan oladi. `inline` so‘zi muhim: utility
 }
 ```
 
-Endi `bg-action text-on-action` ishlaydi, `bg-blue-500` esa umuman klass yaratmaydi. Bitta qator butun jamoani palitradan tashqariga chiqishdan to‘xtatadi.
+Endi `bg-action text-on-action` ishlaydi, `bg-blue-500` esa ishlamaydi: tayyor ranglar o‘chirilgan. Bitta qator butun jamoani begona rang ishlatishdan to‘xtatadi.
 
 ## Rang va kontrast
 
 ### Palitra: nega OKLCH
 
-`hsl()` da 50 % yorqinlikdagi sariq va ko‘k ko‘zga butunlay boshqacha ko‘rinadi. **OKLCH** da esa `L` — ko‘z sezadigan yorqinlik: har tusning 600-pog‘onasi oq fonda deyarli bir xil o‘qiladi.
+`hsl()` da yorqinligi 50 % bo‘lgan sariq va ko‘k ko‘zga butunlay har xil ko‘rinadi: sariq ancha yorqin. **OKLCH** da birinchi son (`L`) — ko‘z sezadigan yorqinlik. Shuning uchun har rangning 600 raqamlisi oq fonda deyarli bir xil o‘qiladi.
 
 ```css
 :root {
@@ -268,23 +286,25 @@ Endi `bg-action text-on-action` ishlaydi, `bg-blue-500` esa umuman klass yaratma
 }
 ```
 
-Tajribada foydali qoida: palitrani shunday tuzingki, **600 va undan to‘q** pog‘onalar oq fonda matn uchun, **400 va undan och** pog‘onalar qorong‘i fonda matn uchun yarasin. Shunda dizayner ham, dasturchi ham kontrastni har safar hisoblamaydi.
+Foydali qoida: ranglarni shunday tanlangki, **600 va undan to‘q** oq fonda matn uchun, **400 va undan och** qorong‘i fonda matn uchun yarasin. Shunda har safar hisoblash shart emas.
 
-::: sim kontrast | Tusni suring: chegaradan o‘tadigan pog‘ona deyarli o‘zgarmaydi. Fonni almashtirsangiz-chi?
+::: sim kontrast | Rangni suring, keyin fonni almashtiring: qaysi ustunlar talabdan o‘tadi?
 :::
 
 ### Kontrast talablari (WCAG 2.2)
 
-| Nima | Kamida | Mezon |
+**Kontrast** — matn bilan fon yorqinligining farqi. **WCAG** — sayt hamma uchun qulay bo‘lishi haqidagi xalqaro qoidalar. Talab qilinadigan eng kam qiymatlar:
+
+| Nima | Kamida | Qoida |
 |---|---|---|
 | Oddiy matn | 4,5 : 1 | 1.4.3, AA |
 | Yirik matn: 24 px dan yoki 18,66 px qalin | 3 : 1 | 1.4.3, AA |
-| Ikonka, maydon chegarasi, fokus halqasi | 3 : 1 | 1.4.11, AA |
-| Kuchaytirilgan talab, oddiy matn | 7 : 1 | 1.4.6, AAA |
+| Belgi, maydon chegarasi, fokus halqasi | 3 : 1 | 1.4.11, AA |
+| Oddiy matn, kuchaytirilgan talab | 7 : 1 | 1.4.6, AAA |
 
-O‘chirilgan tugma, logotip va bezak bu talabga kirmaydi. Rang **yagona** belgi bo‘lmasin: xato maydonda qizil chegaradan tashqari matn va ikonka ham bo‘ladi (1.4.1).
+O‘chirilgan tugma, logotip va bezakka bu talab yo‘q. Rang **yagona** belgi bo‘lmasin: xato maydonda qizil chegaradan tashqari matn yoki belgi ham chiqsin (1.4.1), chunki hamma ham qizilni ajrata olmaydi.
 
-Formulasi qisqa: har rangning yorqinligi topiladi, keyin ochrog‘i to‘qrog‘iga bo‘linadi.
+Hisobi: har rangning yorqinligi topiladi, keyin ochrog‘i to‘qrog‘iga bo‘linadi.
 
 ```js
 const luminance = hex => {
@@ -305,35 +325,35 @@ console.log(contrast('#d00000', '#008000').toFixed(2))   // 1.11 — rang boshqa
 ```
 
 ::: api contrast-color(<rang>) ¦ CSS, Baseline 2026-aprel
-Berilgan fon uchun qora yoki oqdan kontrasti kattasini tanlaydi. Foydalanuvchi o‘zi rang tanlaydigan joyda qo‘l keladi: teg, avatar, kalendar hodisasi.
+Fon rangiga qarab matnni qora yoki oq qiladi — qaysi biri yaxshiroq o‘qilsa. Foydalanuvchi rangni o‘zi tanlaydigan joyda kerak: teg, avatar, kalendar.
 
 ```css
 .tag { background: var(--tag-color); color: contrast-color(var(--tag-color)); }
 ```
 
-**Qachon:** fon rangi oldindan noma’lum. **Qachon emas:** tizimning o‘z ranglari — ularda matn rangi tokenda yozilgan va tekshirilgan.
+**Qachon:** fon rangi oldindan noma’lum. **Qachon emas:** o‘z ranglaringizda — ularda matn rangi oldindan tanlangan.
 
-**Tipik xato:** natijani tekshirmaslik. O‘rtacha yorqinlikdagi fonda (masalan, `#808080`) qora ham, oq ham juda baland kontrast bermaydi.
+**Tipik xato:** natijani tekshirmaslik. O‘rtacha kulrang fonda (`#808080`) qora ham, oq ham juda yaxshi o‘qilmaydi.
 :::
 
 ::: note WCAG 3 haqida
-WCAG 3 — hali qoralama. W3C uni “yana bir necha yil”dan keyin standart bo‘ladi deydi va u chiqqach ham WCAG 2 darhol bekor bo‘lmaydi. Shuning uchun hozir tayanadigan hujjat — WCAG 2.2.
+U hali qoralama, tayyor bo‘lishiga yana bir necha yil bor. Hozir WCAG 2.2 ga tayaning.
 :::
 
-### Qorong‘i mavzu — teskari ranglar emas
+### Qorong‘i mavzu — ranglarni teskari qilish emas
 
-- **Balandlikni yorug‘lik ko‘rsatadi.** Qora fonda soya ko‘rinmaydi: dialog kartadan, karta sahifadan biroz ochroq bo‘ladi.
-- **To‘yinganlik kamayadi.** Oq fondagi `brand.600` qorong‘ida “yonib” ketadi, o‘rniga `brand.400` olinadi.
-- **Toza oq matn emas.** `#ffffff` o‘rniga `gray.50`: uzoq o‘qiganda ko‘z charchamaydi.
-- **Rasm va logotip.** Oq fonli PNG qora sahifada to‘rtburchak bo‘lib qoladi — shaffof SVG yoki ikkinchi nusxa kerak.
+- **Yaqinroq narsa ochroq.** Qora fonda soya ko‘rinmaydi, shuning uchun oyna kartadan, karta sahifadan biroz ochroq bo‘ladi.
+- **Rang yumshoqroq.** Oq fondagi `brand.600` qorong‘ida ko‘zni oladi, o‘rniga `brand.400`.
+- **Matn toza oq emas.** `#ffffff` o‘rniga `gray.50`: uzoq o‘qiganda ko‘z charchamaydi.
+- **Rasm va logotip.** Oq fonli PNG qora sahifada oq to‘rtburchak bo‘lib qoladi, foni shaffof SVG kerak.
 
 ## Shrift, oraliq va harakat
 
 ### Shrift va oraliq shkalasi
 
-Shkala — oldindan kelishilgan qiymatlar ro‘yxati. Shrift o‘lchamlari **ko‘paytirish** bilan (`16 × 1,25`), oraliqlar esa 4 ga karrali sonlar bilan o‘sadi.
+**Shkala** — oldindan kelishilgan o‘lchamlar ro‘yxati: har safar “necha piksel?” deb o‘ylamaysiz. Matn o‘lchamlari **ko‘paytirish** bilan o‘sadi (`16 × 1,25`), masofalar 4 ga karrali sonlar bilan.
 
-::: sim shkala | Nisbatni 1,333 qiling, ekranni 360 px gacha suring: “Autentifikatsiya” sig‘maydi. Keyin `clamp()` ni yoqing.
+::: sim shkala | Nisbatni 1,333 qiling va ekranni 360 px gacha toraytiring: “Autentifikatsiya” sig‘maydi. Keyin `clamp()` ni yoqing.
 :::
 
 ```css
@@ -344,34 +364,34 @@ Shkala — oldindan kelishilgan qiymatlar ro‘yxati. Shrift o‘lchamlari **ko�
 }
 ```
 
-- **`rem`, `px` emas.** Brauzerda shriftni kattalashtirgan odam uchun `px` dagi matn o‘zgarmaydi.
-- **Qator balandligi ham token.** Matn uchun 1,5 atrofida, sarlavha uchun 1,15–1,25.
-- **Raqamlar jadvalda** — `font-variant-numeric: tabular-nums`: ustunlar “sakramaydi”.
-- **O‘zbekcha matn uzunroq.** “Save” — 4 harf, “Saqlash” — 7; “Settings” va “Sozlamalar”. Tugma va tablarga qat’iy en bermang, uzun so‘zga `overflow-wrap: anywhere` qo‘ying. `hyphens: auto` ga tayanmang: brauzerlarda `uz` uchun bo‘g‘in ko‘chirish lug‘ati odatda yo‘q.
+- **`rem` yozing, `px` emas.** Brauzerda shriftni kattalashtirgan odam uchun `px` dagi matn o‘zgarmaydi, `rem` dagisi kattalashadi.
+- **Qator balandligi:** matn uchun 1,5 atrofida, sarlavha uchun 1,15–1,25.
+- **Jadvaldagi sonlar:** `font-variant-numeric: tabular-nums` — hamma raqam bir xil enda, ustun tekis turadi.
+- **O‘zbekcha matn uzunroq.** “Save” — 4 harf, “Saqlash” — 7. Tugmaga qat’iy en bermang, uzun so‘zga `overflow-wrap: anywhere` qo‘ying. `hyphens: auto` ga ishonmang: brauzerlarda o‘zbekcha bo‘g‘in ko‘chirish lug‘ati odatda yo‘q.
 
 ### Soya, radius, qatlam
 
 | Token | Nima uchun |
 |---|---|
-| `radius.sm/md/lg/full` | Element qanchalik katta bo‘lsa, radius ham shuncha katta. Ichki burchak = tashqi radius − chekinish |
-| `shadow.1/2/3` | Balandlik: karta, ochilgan menyu, dialog. Uchtasi yetadi |
-| `z.menu`, `z.dialog`, `z.toast` | Tartib ro‘yxati bitta joyda. `z-index: 9999` poygasi shu bilan tugaydi |
+| `radius.sm/md/lg/full` | Burchak yumaloqligi. Element katta bo‘lsa, u ham kattaroq |
+| `shadow.1/2/3` | Soya: karta, ochilgan menyu, oyna. Uchtasi yetadi |
+| `z.menu`, `z.dialog`, `z.toast` | Qaysi biri ustida turishi bitta ro‘yxatda. `z-index: 9999` yozish kerak bo‘lmaydi |
 
 ### Harakat
 
-Harakat ham token: **davomiylik** va **egri chiziq** (easing). Ular kelishilmagan bo‘lsa, bir ilovada menyu 100 ms da, ikkinchisi yarim soniyada ochiladi.
+Animatsiyaning ham ikki tokeni bor: **qancha davom etadi** va **qanday tezlashadi** (easing). Kelishilmagan bo‘lsa, bir menyu 100 ms da, boshqasi yarim soniyada ochiladi.
 
-::: sim harakat | Yo‘lakni bosib tanlang. Nuqtalar teng vaqt oralig‘ida: qayerda siyrak bo‘lsa, o‘sha yerda tez.
+::: sim harakat | Yo‘lakni bosib tanlang. Nuqtalar teng vaqt oralig‘ida: orasi uzoq bo‘lgan joyda tez yurgan.
 :::
 
 | Token | Qiymat | Qayerda |
 |---|---|---|
-| `duration.fast` | 100–150 ms | Hover, bosilish, rang |
-| `duration.base` | 200–300 ms | Menyu, tooltip, akkordeon |
-| `duration.slow` | 350–500 ms | Dialog, yon panel, katta ko‘chish |
-| `ease.enter` | `cubic-bezier(.16, 1, .3, 1)` | Paydo bo‘lish |
-| `ease.exit` | `cubic-bezier(.7, 0, .84, 0)` | Yo‘qolish, taxminan chorakka qisqaroq |
-| `ease.move` | `cubic-bezier(.65, 0, .35, 1)` | Ekrandagi narsa joyini o‘zgartirganda |
+| `duration.fast` | 100–150 ms | Sichqoncha ustiga kelganda, bosilganda |
+| `duration.base` | 200–300 ms | Menyu, kichik izoh oynasi |
+| `duration.slow` | 350–500 ms | Katta oyna, yon panel |
+| `ease.enter` | `cubic-bezier(.16, 1, .3, 1)` | Paydo bo‘lganda: tez boshlanib, sekin to‘xtaydi |
+| `ease.exit` | `cubic-bezier(.7, 0, .84, 0)` | Yo‘qolganda, taxminan chorakka tezroq |
+| `ease.move` | `cubic-bezier(.65, 0, .35, 1)` | Joyini o‘zgartirganda |
 
 ```css
 .panel { transition: transform var(--duration-slow) var(--ease-enter), opacity var(--duration-base) linear; }
@@ -381,36 +401,36 @@ Harakat ham token: **davomiylik** va **egri chiziq** (easing). Ular kelishilmaga
 }
 ```
 
-Animatsiyani faqat `transform` va `opacity` da qiling: ular layout’ni qayta hisoblatmaydi ([1-bobdagi](#bob-1) rendering zanjiri). `prefers-reduced-motion` esa bezak emas: vestibulyar muammosi bor odamda katta siljishlar bosh aylantiradi.
+Animatsiyani faqat `transform` va `opacity` bilan qiling: ular sahifadagi boshqa elementlarni siljitmaydi, shuning uchun silliq ishlaydi ([1-bob](#bob-1)). `prefers-reduced-motion` ni ham hisobga oling: ba’zi odamlarda katta harakat boshini aylantiradi.
 
 ## Komponentlar
 
-### Anatomiya
+### Oddiy tugma nimalardan iborat
 
-Oddiy tugma ham bir nechta qavatdan iborat va har biri o‘z tokeniga ega:
+Tugma bitta to‘rtburchakdek ko‘rinadi, lekin besh qavatdan iborat va har birining vazifasi bor:
 
 ::: sim tugma-anatomiya | Qavatlarni birma-bir ajrating. Qaysi biri ko‘rinmaydi, lekin baribir kerak?
 :::
 
 ### API: variant, o‘lcham, slot
 
-Komponentning prop’lari — uning **ommaviy API’si**. Bir marta chiqarilgan prop’ni o‘chirish hamma mijozni buzadi, shuning uchun u kam va aniq bo‘ladi.
+Komponentning prop’lari — uni ishlatadiganlar bilan **kelishuv**. Bir marta chiqarilgan prop’ni o‘chirsangiz, uni ishlatgan hamma sahifa buziladi. Shuning uchun prop kam va aniq bo‘lsin.
 
-| Qaror | Yaxshi | Yomon |
+| Nima | Yaxshi | Yomon |
 |---|---|---|
-| Ko‘rinish turi | `variant="danger"` | `danger outlined rounded` — uchta boolean |
-| O‘lcham | `size="sm"` | `height="32"` |
-| Mazmun | slot: `<template #icon>` | `iconName`, `iconColor`, `iconSize` prop’lari |
-| Teg | `as="a"` yoki `asChild` | `UiButtonLink`, `UiButtonRouter` nusxalari |
-| Tashqi uslub | faqat joylashuv: `class="mt-4"` | `class="bg-red-500"` bilan bo‘yash |
+| Ko‘rinishi | `variant="danger"` | `danger outlined rounded` — uchta alohida sozlama |
+| O‘lchami | `size="sm"` | `height="32"` |
+| Ichidagi belgi | slot: `<template #icon>` | `iconName`, `iconColor`, `iconSize` |
+| Havola bo‘lib ishlashi | `as="a"` yoki `asChild` | `UiButtonLink`, `UiButtonRouter` degan nusxalar |
+| Tashqaridan uslub berish | Faqat joylashuvi: `class="mt-4"` | `class="bg-red-500"` bilan bo‘yash |
 
-Boolean prop’lar nega xavfli ekanini ko‘ring:
+“Ha/yo‘q” sozlamalar nega xavfli ekanini ko‘ring:
 
 ::: sim matritsa | “Yana boolean prop”ni 3 gacha suring. Keyin “Har o‘qni alohida” ni tanlang: nechta surat yetadi?
 :::
 
 ::: api tv({ base, variants, compoundVariants, defaultVariants }) ¦ tailwind-variants 4
-Variantlarni bitta obyektda e’lon qiladi va klass satrini qaytaradigan **tiplangan** funksiya beradi. Zid klasslarni (`px-4` va `px-8`) ichidagi `tailwind-merge` hal qiladi.
+Tugmaning hamma ko‘rinishini bitta joyda yozasiz: qaysi variantda qaysi klasslar. Natijada klasslarni qaytaradigan funksiya chiqadi, mavjud bo‘lmagan variantni yozsangiz TypeScript xato beradi. Bir-biriga zid klasslardan (`px-4` va `px-8`) keyingisi qoladi.
 
 ```ts [components/ui/button.variants.ts]
 import { tv, type VariantProps } from 'tailwind-variants'
@@ -434,9 +454,17 @@ button({ variant: 'ghost', size: 'sm' })   // '… h-8 text-sm px-2'
 button({ class: 'px-8 mt-4' })             // px-4 yo‘qoldi, px-8 qoldi
 ```
 
-**Qachon:** Tailwind ishlatadigan har qanday kutubxona. **Muqobili:** `class-variance-authority` — kichikroq, lekin zid klasslarni o‘zi birlashtirmaydi.
+::: izoh
+`base: 'inline-flex…` :: Hamma tugmada bo‘ladigan klasslar.
+`variant: {` :: Ko‘rinish turlari: asosiy, shaffof, xavfli.
+`size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4' }` :: O‘lchamlar.
+`compoundVariants: [{ variant: 'ghost', size: 'sm', class: 'px-2' }]` :: Faqat shu ikkisi birga kelganda qo‘shiladigan klass.
+`defaultVariants: { variant: 'primary', size: 'md' }` :: Hech narsa ko‘rsatilmasa, shu tanlanadi.
+:::
 
-**Tipik xato:** klassni bo‘laklab yig‘ish (`` `bg-${color}` ``): Tailwind uni topa olmaydi ([7-bob](#bob-7)).
+**Qachon:** Tailwind ishlatadigan har qanday komponentlar to‘plamida. **O‘rnini bosadigani:** `class-variance-authority` — kichikroq, lekin zid klasslarni o‘zi hal qilmaydi.
+
+**Tipik xato:** klass nomini bo‘laklab yig‘ish (`` `bg-${color}` ``): Tailwind uni topa olmaydi ([7-bob](#bob-7)).
 :::
 
 ```vue [components/ui/UiButton.vue]
@@ -457,19 +485,27 @@ const { as = 'button', asChild, variant, size, loading = false } =
 </template>
 ```
 
-`asChild` teg almashtiradi, ko‘rinish esa qoladi: `<UiButton as-child><NuxtLink to="/new">Yangi vazifa</NuxtLink></UiButton>` — natijada bitta `<a>` chiqadi, ichma-ich tugma emas.
+::: izoh
+`const { as = 'button', asChild, variant, size, loading = false }` :: Komponent oladigan sozlamalar va ularning odatiy qiymatlari.
+`<Primitive :as="as" :as-child="asChild"` :: Qaysi teg bo‘lib chiqishini tanlaydi: odatda `<button>`.
+`:class="button({ variant, size })"` :: Yuqoridagi funksiya kerakli klasslarni beradi.
+`:aria-busy="loading || undefined"` :: Yuklanayotganini ekran o‘qigichga aytadi.
+`<slot name="icon" />` :: Belgi uchun joy, pastdagi `<slot />` — matn uchun.
+:::
+
+`asChild` tegni almashtiradi, ko‘rinishi esa qoladi: `<UiButton as-child><NuxtLink to="/new">Yangi vazifa</NuxtLink></UiButton>` — natijada tugmaga o‘xshagan bitta havola chiqadi.
 
 ### Uslubsiz (headless) asos
 
-Dialog, menyu, combobox kabi komponentlarda ko‘rinish — ishning kichik qismi. Qolgani: fokus, klaviatura, ekran o‘quvchi.
+Oyna, menyu, qidiriladigan ro‘yxatda ko‘rinish — ishning kichik qismi. Qolgani ko‘rinmaydi: fokus, klaviatura, ekran o‘qigich.
 
 ::: sim headless | Avval “Qo‘lbola div” ni ko‘ring: oyna chiroyli, lekin klaviatura bilan ishlab bo‘lmaydi.
 :::
 
-**Headless kutubxona** shu xulqni beradi, uslubni esa bermaydi. Vue’da bu — **Reka UI**: Nuxt UI ham, shadcn-vue ham uning ustiga qurilgan.
+**Headless kutubxona** — shu ko‘rinmaydigan ishni tayyor beradi, ko‘rinishini esa siz yozasiz. Vue’da bu **Reka UI**: Nuxt UI ham, shadcn-vue ham uning ustiga qurilgan.
 
 ::: api <DialogRoot> · <DialogContent> · data-state ¦ Reka UI 2
-Komponent bo‘laklarga ajratilgan: har birini o‘zingiz joylashtirasiz va bo‘yaysiz. Holat `data-state="open | closed"` atributi bilan beriladi.
+Oyna bo‘laklarga ajratilgan: fon, oynaning o‘zi, sarlavha, yopish tugmasi. Har birini o‘zingiz joylab, bo‘yaysiz. Ochiq yoki yopiqligi `data-state="open | closed"` atributida ko‘rinadi.
 
 ```vue [components/ui/UiDialog.vue]
 <script setup lang="ts">
@@ -498,46 +534,46 @@ defineProps<{ title: string; description?: string }>()
 </template>
 ```
 
-**Tekin keladi:** `role="dialog"`, nom va tavsif bog‘lanishi, fokusni ichkariga ko‘chirish, ushlab turish va qaytarish, Esc, orqa fonni o‘chirish.
+**Tayyor keladi:** oyna ekanini ekran o‘qigichga aytish, sarlavhani unga ulash, fokusni ichkariga o‘tkazish va qaytarish, Esc bilan yopish, orqa sahifani to‘sish.
 
-**Tipik xato:** `DialogTitle` ni tashlab ketish. Ko‘rinmasin desangiz — `VisuallyHidden` ichiga oling, lekin o‘chirmang.
+**Tipik xato:** `DialogTitle` ni olib tashlash: oyna nomsiz qoladi. Ko‘rinmasin desangiz, `VisuallyHidden` ichiga oling.
 :::
 
 ::: tip Oddiy oynaga kutubxona shart emas
-Brauzerning `<dialog>` elementi `showModal()` bilan ochilsa, orqa sahifa `inert` bo‘ladi, Esc ishlaydi va fokus qaytadi. Popover uchun `popover` atributi bor ([0-tom, 5-bob](#t0-bob-5)). Kutubxona combobox, menyu, sana tanlagich kabi murakkablariga kerak.
+Brauzerning `<dialog>` elementi `showModal()` bilan ochilsa, orqa sahifa to‘siladi, Esc ishlaydi va fokus qaytadi. Kichik oynacha uchun `popover` atributi bor ([0-tom, 5-bob](#t0-bob-5)). Kutubxona qidiriladigan ro‘yxat, menyu, sana tanlagich kabi murakkablariga kerak.
 :::
 
 ### Komponentlarni qayerdan olamiz
 
-::: sim kutubxona-tanlov | Uch savolga javob bering. Javob texnologiyaga emas, jamoangizga bog‘liq.
+::: sim kutubxona-tanlov | Uch savolga javob bering: tanlov jamoangizga bog‘liq.
 :::
 
 ## Hamma uchun qulaylik
 
-Dizayn tizimining eng katta foydasi shu: qulaylik (accessibility) bir marta, komponent ichida hal qilinadi va hamma sahifaga tarqaladi.
+**Accessibility** — saytni hamma ishlata olishi: ko‘rmaydigan, sichqoncha ishlatmaydigan, rangni ajratmaydigan odam ham. Dizayn tizimida bu ish bir marta, komponent ichida qilinadi va hamma sahifaga tarqaladi.
 
 | Talab | WCAG 2.2 | Qayerda hal bo‘ladi |
 |---|---|---|
-| Matn va chegara kontrasti | 1.4.3, 1.4.11 | Tokenlarda |
-| Hamma narsa klaviaturada ishlaydi | 2.1.1 | Headless asosda |
-| Fokus ko‘rinadi | 2.4.7 | Komponentda: `:focus-visible` |
-| Fokusni yopishqoq header to‘sib qo‘ymaydi | 2.4.11, AA | Sahifa tuzilishida: `scroll-padding-top` |
-| Bosish maydoni kamida 24 × 24 px | 2.5.8, AA | Komponentda |
-| Nom, rol, holat dasturga ma’lum | 4.1.2 | Komponentda |
-| Xato matni maydonga bog‘langan | 1.3.1, 3.3.1 | `UiField` da |
+| Matn va chegara fondan ajralib tursin | 1.4.3, 1.4.11 | Ranglarda |
+| Hamma narsa klaviaturada ishlasin | 2.1.1 | Headless kutubxonada |
+| Fokus ko‘rinib tursin | 2.4.7 | Komponentda: `:focus-visible` |
+| Yopishib turadigan tepa qism fokusni to‘smasin | 2.4.11, AA | Sahifada: `scroll-padding-top` |
+| Bosish joyi kamida 24 × 24 px | 2.5.8, AA | Komponentda |
+| Nomi, turi va holati ekran o‘qigichga ma’lum bo‘lsin | 4.1.2 | Komponentda |
+| Xato matni maydonga bog‘langan bo‘lsin | 1.3.1, 3.3.1 | `UiField` da |
 
-Tizim **hal qilmaydigan** narsalar ham bor: sarlavhalar tartibi, havola matnining ma’nosi, sahifadagi fokus tartibi. Bular mahsulot jamoasida qoladi.
+Tizim hal qilmaydigan ishlar ham bor: sarlavhalar tartibi, havola matnining tushunarliligi. Ularga har sahifada o‘zingiz qaraysiz.
 
-::: sec Kutubxona ham hujum yuzasi
-Paketni yangilaganingizda uning butun daraxti yangilanadi. `UiMarkdown` yoki `UiRichText` kabi komponent ichidagi `v-html` bitta joyda tozalanmasa, XSS hamma mahsulotga birdan tarqaladi. Bunday komponent bitta bo‘lsin, ichida DOMPurify, atrofida testlar ([9-bob](#bob-9)).
+::: sec Umumiy komponentdagi xato hamma joyga tarqaladi
+`UiMarkdown` kabi komponent ichidagi `v-html` tozalanmagan bo‘lsa, begona kod uni ishlatgan hamma saytga birdan yo‘l topadi. Bunday komponent bitta bo‘lsin, ichida DOMPurify, atrofida testlar ([9-bob](#bob-9)).
 :::
 
 ## Hujjat: Storybook
 
-Hujjat bo‘lmasa, odamlar bor komponentni topolmaydi va yangisini yozadi. Storybook har ko‘rinishni alohida sahifada ko‘rsatadi, prop’lar jadvalini tiplardan o‘zi chiqaradi.
+**Nima bu.** Storybook — har komponentni saytdan alohida, hamma ko‘rinishida ko‘rsatadigan sahifa. Hujjat bo‘lmasa, odamlar tayyor komponent borligini bilmay, yangisini yozadi. Prop’lar jadvalini Storybook o‘zi tiplardan yasaydi.
 
 ::: api preview.meta() · meta.story() ¦ Storybook 11, CSF 4
-Bitta **story** — komponentning bitta ko‘rinishi. U hujjat, qo‘lda sinash maydoni va avtomatik test bo‘lib bir vaqtda xizmat qiladi.
+Bitta **story** — komponentning bitta ko‘rinishi: “xavfli tugma”, “yuklanayotgan tugma”. U bir vaqtda hujjat, qo‘lda sinash joyi va avtomatik test.
 
 ```ts [components/ui/UiButton.stories.ts]
 import preview from '../../.storybook/preview'
@@ -563,21 +599,28 @@ export const Klaviatura = meta.story({
 })
 ```
 
-**Qo‘shimchalar:** `@storybook/addon-a11y` — axe tekshiruvi, `@storybook/addon-vitest` — har story’ni haqiqiy brauzerda test qilib yurgizadi.
+::: izoh
+`component: UiButton` :: Qaysi komponent haqida.
+`argTypes: { variant: { control: 'select'…` :: Sahifada variantni ro‘yxatdan tanlab ko‘rish mumkin bo‘ladi.
+`args: { default: 'Saqlash', onClick: fn() }` :: Odatiy matn va bosilganini kuzatadigan soxta funksiya.
+`play: async ({ args, canvas, userEvent }) => {` :: Bu story ochilganda bajariladigan test: Tab bosadi, fokus tugmada ekanini tekshiradi, Enter bosadi.
 :::
 
-Yaxshi komponent sahifasida olti narsa bo‘ladi: **qachon** ishlatiladi, **qachon emas**, jonli misollar, prop’lar, klaviatura, matn qoidalari (“Ha” emas, “Loyihani o‘chirish”). Eng ko‘p unutiladigani — “qachon emas”.
+**Qo‘shimchalar:** `@storybook/addon-a11y` — qulaylikni tekshiradi, `@storybook/addon-vitest` — har story’ni haqiqiy brauzerda test qiladi.
+:::
+
+Yaxshi sahifada olti narsa bo‘ladi: **qachon** ishlatiladi, **qachon ishlatilmaydi**, jonli misollar, prop’lar, klaviatura tugmalari, matn qoidalari (“Ha” emas, “Loyihani o‘chirish”). Eng ko‘p unutiladigani — “qachon ishlatilmaydi”.
 
 ## Testlar
 
-| Qatlam | Vosita | Nimani ushlaydi |
+| Test turi | Asbob | Nimani topadi |
 |---|---|---|
 | Tiplar | TypeScript, `vue-tsc` | Yo‘q variant, unutilgan majburiy prop |
-| Xulq | Vitest brauzer rejimi, story’dagi `play` | Klaviatura, fokus, hodisalar |
-| Qulaylik | axe | Rol, nom, kontrast. Faqat bir qismini: qolganini odam klaviatura va ekran o‘quvchi bilan sinaydi |
-| Ko‘rinish | Playwright `toHaveScreenshot`, Chromatic | Kutilmagan siljish, yo‘qolgan halqa, o‘ralib ketgan matn |
+| Ishlashi | Vitest, story’dagi `play` | Klaviatura, fokus, bosilish |
+| Qulaylik | axe | Nomi, turi, kontrast. Faqat bir qismini topadi, qolganini odam klaviatura bilan tekshiradi |
+| Ko‘rinishi | Playwright `toHaveScreenshot`, Chromatic | Kutilmagan siljish, yo‘qolgan halqa |
 
-::: sim vizual-test | Tugma chekinishini o‘zgartiring va 24 ta suratdan haqiqiy xatoni toping. “Hammasini tasdiqlash”ga shoshilmang.
+::: sim vizual-test | Tugma ichidagi masofani o‘zgartiring va 24 ta suratdan haqiqiy xatoni toping. “Hammasini tasdiqlash”ga shoshilmang.
 :::
 
 ```ts [tests/visual.spec.ts]
@@ -595,7 +638,14 @@ for (const theme of ['light', 'dark'])
     })
 ```
 
-Namuna suratlar CI bilan **bir xil muhitda** olinadi: macOS va Linux shriftni boshqacha chizadi. Odatda buning uchun Playwright’ning rasmiy Docker image’i ishlatiladi.
+::: izoh
+`for (const theme of ['light', 'dark'])` :: Har komponent ikki mavzuda ham suratga olinadi.
+`page.evaluate(() => document.fonts.ready)` :: Shrift yuklanishini kutadi, aks holda surat har safar har xil chiqadi.
+`toHaveScreenshot({` :: Suratga olib, saqlangan namuna bilan solishtiradi. Farq bo‘lsa, test yiqiladi.
+`maxDiffPixelRatio: 0.001` :: Piksellarning 0,1 foizigacha farqqa ruxsat.
+:::
+
+Namuna suratlarni server bilan **bir xil muhitda** oling: macOS va Linux shriftni biroz boshqacha chizadi. Buning uchun Playwright’ning tayyor Docker image’i ishlatiladi.
 
 ## Paket va versiyalar
 
@@ -626,96 +676,104 @@ apps/
 }
 ```
 
-::: warn Tipik tuzoq: ikki nusxa Vue
-`vue` paketning `dependencies` ida tursa, ilovada ikkita Vue paydo bo‘lishi mumkin: `inject()` bo‘sh qaytaradi, reaktivlik “ba’zan ishlamaydi”. Framework doim **peer** bog‘liqlik bo‘ladi, build’da esa `external`.
+::: izoh
+`"exports": {` :: Paketdan nimalarni `import` qilsa bo‘ladi: komponentlar va `tokens.css`.
+`"sideEffects": ["*.css"]` :: Yig‘ishda ishlatilmagan komponentlarni tashlab yuborsa bo‘ladi, CSS fayllarni esa yo‘q.
+`"peerDependencies": { "vue": "^3.5" }` :: Vue’ni paket o‘zi olib kelmaydi, saytdagi Vue ishlatiladi.
 :::
 
-### Nima buzuvchi o‘zgarish?
+::: warn Tipik xato: saytda ikkita Vue paydo bo‘lishi
+`vue` paketning `dependencies` ida tursa, sayt ikkita Vue’ni yuklashi mumkin: `inject()` bo‘sh qaytaradi, ekran ba’zan yangilanmaydi. Vue doim `peerDependencies` da bo‘lsin.
+:::
 
-UI paketida “buzuvchi” degani faqat TypeScript xatosi emas:
+### Qaysi o‘zgarish katta versiya hisoblanadi?
+
+Kutubxonangizni yangilagan odamning sayti buzilsa — bu katta (**major**) o‘zgarish. TypeScript xato bermasa ham:
 
 | O‘zgarish | Versiya |
 |---|---|
-| Prop yoki token nomi o‘chdi | major |
-| Standart `size` boshqacha bo‘ldi | major: kod o‘zgarmaydi, ekran o‘zgaradi |
-| `peerDependencies` dagi eng kichik versiya ko‘tarildi | major |
-| Yangi ixtiyoriy prop, yangi variant | minor |
-| Eski nom `$deprecated` bo‘ldi, ikkalasi ham ishlaydi | minor |
-| Fokus halqasi yoki ARIA tuzatildi | patch |
+| Prop yoki token nomi o‘chirildi | major |
+| Odatiy `size` boshqacha bo‘ldi | major: kod o‘zgarmaydi, ekran o‘zgaradi |
+| Yangiroq Vue talab qilinadigan bo‘ldi | major |
+| Yangi ixtiyoriy prop yoki variant | minor |
+| Eski nom “eskirgan” deb belgilandi, ikkalasi ham ishlaydi | minor |
+| Fokus halqasi yoki ekran o‘qigich bilan ishlashi tuzatildi | patch |
 
-Versiyani qo‘lda hisoblamaslik uchun **changesets** ishlatiladi: har PR’da `npx changeset` o‘zgarish turini va izohini so‘raydi, relizda esa `changeset version` raqamni oshirib, `CHANGELOG.md` ni yozadi.
+Versiyani qo‘lda hisoblamaslik uchun **changesets** ishlatiladi: har pull request’da `npx changeset` o‘zgarish turini so‘raydi, relizda `changeset version` raqamni oshirib, `CHANGELOG.md` ni yozadi.
 
-Eskirtirish yo‘li doim uch bosqich: **qo‘shish** (yangi nom, eskisi unga havola), **ko‘chirish** (linter va codemod), **olib tashlash** (keyingi major).
+Eski nomdan voz kechish uch qadamda: yangisini **qo‘shish**, hammani **ko‘chirish**, keyingi katta versiyada eskisini **olib tashlash**.
 
 ## Boshqaruv: kim qaror qiladi
 
-::: sim yangi-komponent | O‘z loyihangizdagi oxirgi “buni kutubxonaga qo‘shaylik” degan gapni shu daraxtdan o‘tkazing.
+::: sim yangi-komponent | Loyihangizdagi oxirgi “buni kutubxonaga qo‘shaylik” degan gapni shu savollardan o‘tkazing.
 :::
 
-| Model | Qanday ishlaydi | Xavfi |
+| Kim yozadi | Qanday ishlaydi | Xavfi |
 |---|---|---|
-| Markazlashgan | Alohida jamoa hammasini yozadi | Navbat: mahsulotlar kutib qoladi |
-| Federativ | Mahsulot jamoalari hissa qo‘shadi, kichik yadro ko‘rib chiqadi | Yadroga vaqt ajratilmasa, sifat tarqalib ketadi |
-| “Yulduzli odam” | Bitta ishqiboz | U ketsa, tizim to‘xtaydi |
+| Alohida jamoa | Hammasini o‘zi yozadi | Navbat: qolganlar kutib qoladi |
+| Hamma birga | Har jamoa qo‘shadi, kichik guruh ko‘rib chiqadi | Ko‘rib chiqishga vaqt berilmasa, sifat pasayadi |
+| Bitta ishqiboz | Hammasi uning qo‘lida | U ketsa, ish to‘xtaydi |
 
-Tizim ishlayotganini uch raqam ko‘rsatadi:
+Tizim ishlayotganini uch son ko‘rsatadi:
 
-- **Qamrov** — ekrandagi komponentlarning necha foizi kutubxonadan.
-- **Xom qiymatlar** — koddagi hex va shkaladan tashqari piksellar soni. U kamayishi kerak.
-- **Yangilanish kechikishi** — mahsulotlar oxirgi versiyadan nechta major orqada.
+- **Qamrov** — ekrandagi komponentlarning necha foizi kutubxonadan olingan.
+- **Aniq yozilgan qiymatlar** — koddagi `#1d4ed8` kabi ranglar soni. Kamayib borishi kerak.
+- **Orqada qolish** — saytlar oxirgi versiyadan nechta katta versiya orqada.
 
-Qoidani odam emas, CI eslatadi: xom rang va oraliqni linter to‘xtatadi, Reka UI’ni kutubxonadan tashqarida to‘g‘ridan-to‘g‘ri import qilishni ESLint’dagi `no-restricted-imports` taqiqlaydi. Istisno kerak bo‘lsa — sababi yozilgan izoh bilan.
+Qoidani odam emas, CI eslatsin: aniq rang yozilsa — linter xato beradi, Reka UI’ni to‘g‘ridan-to‘g‘ri ishlatishni ESLint’dagi `no-restricted-imports` taqiqlaydi. Istisno kerak bo‘lsa, sababi izohda yozilsin.
 
 ## Figma va kod
+
+Dizaynerdagi narsaning koddagi nomi:
 
 | Figma’da | Kodda |
 |---|---|
 | O‘zgaruvchi (variable) | Token |
-| Rejim (mode): yorug‘, qorong‘i | Resolver konteksti, `[data-theme]` |
+| Rejim (mode): yorug‘, qorong‘i | `[data-theme]` |
 | Komponent xossasi | Prop |
 | Slot | Slot |
-| Code Connect | Maketdagi komponent yonida haqiqiy kod namunasi |
+| Code Connect | Maketdagi komponent yonida haqiqiy kodi ko‘rinadi |
 
-2025-yil oxiridan Figma o‘zgaruvchilarni JSON qilib import va eksport qiladi, shuning uchun alohida plagin har doim ham shart emas. Lekin eng muhimi vosita emas, **yo‘nalish**: manba bitta bo‘ladi va o‘zgarish undan ikkinchisiga PR orqali boradi. Ikki tomonga ham erkin yoziladigan “sinxron”da kim yutishi tasodifga qoladi.
+2025-yil oxiridan Figma o‘zgaruvchilarni JSON qilib chiqaradi va qabul qiladi. Eng muhimi asbob emas, **yo‘nalish**: bitta joy asosiy bo‘ladi va o‘zgarish undan ikkinchisiga pull request orqali o‘tadi. Ikkalasini ham erkin o‘zgartirsangiz, qaysi biri to‘g‘ri ekanini hech kim bilmaydi.
 
 ## AI agentlar va dizayn tizimi
 
-Kod agenti qoidani bilmasa, eng ko‘p uchraydigan yo‘ldan ketadi: `bg-blue-600`, yangi `<div class="modal">`, tasodifiy oraliq. Uni tizim ichida ushlaydigan to‘rt narsa:
+AI yordamchi qoidangizni bilmasa, eng ko‘p uchraydigan kodni yozadi: `bg-blue-600`, yangi `<div class="modal">`. Uni to‘g‘ri yo‘lda ushlaydigan to‘rt narsa:
 
-1. **`CLAUDE.md` da uch qator:** “Faqat `@taskflow/ui`. Xom rang yozma. Yangi komponentdan oldin hujjatdan qidir” ([5-tom, 4-bob](#t5-bob-4)).
-2. **Mashina o‘qiydigan hujjat.** Storybook 11 da agentlar uchun rasmiy skill’lar chiqdi: story yozish, sinash va ko‘rinishni tekshirish.
+1. **`CLAUDE.md` da uch qator:** “Faqat `@taskflow/ui`. Aniq rang yozma. Yangi komponentdan oldin hujjatdan qidir” ([5-tom, 4-bob](#t5-bob-4)).
+2. **AI o‘qiy oladigan hujjat.** Storybook 11 da agentlar uchun tayyor ko‘rsatmalar (skill) bor.
 3. **Figma MCP serveri** — agent maketdagi rangni emas, **token nomini** o‘qiydi.
-4. **Linter xabarida yechim.** “`#1d4fd8` o‘rniga `var(--action-bg)`”: agent ham, odam ham shu zahoti tuzatadi.
+4. **Linter xabarida yechim ham bo‘lsin:** “`#1d4fd8` o‘rniga `var(--action-bg)`”.
 
 ## TaskFlow’da birinchi oy
 
-1. **Sanab chiqing.** `grep -rhoiE '#[0-9a-f]{6}' src | sort | uniq -c | sort -rn | head -30` — nechta “bir xil ko‘k” borligini ko‘rsatadi. Shu ro‘yxat bilan rahbarni ham ishontirish oson.
-2. **Tokenlar.** 12–15 ta semantik rang, 8 ta oraliq, 7 ta shrift, 3 ta radius. Qorong‘i mavzu shu bosqichda tekinga chiqadi.
+1. **Sanab chiqing.** `grep -rhoiE '#[0-9a-f]{6}' src | sort | uniq -c | sort -rn | head -30` — koddagi ranglarni va har biri necha marta yozilganini ko‘rsatadi. Nechta “bir xil ko‘k” borligini ko‘rasiz.
+2. **Nom qo‘ying.** 12–15 ta rang, 8 ta masofa, 7 ta matn o‘lchami, 3 ta burchak. Qorong‘i mavzu shu bosqichda deyarli tayyor bo‘ladi.
 3. **To‘rtta komponent:** `UiButton`, `UiField`, `UiDialog`, `UiToast`. Ular ekranlarning katta qismini yopadi.
-4. **Hujjat va testlar:** Storybook, axe, vizual suratlar CI’da.
-5. **Linter “ogohlantirish” rejimida,** keyin yangi fayllar uchun “xato” rejimida. Eski kod sahifama-sahifa ko‘chadi.
+4. **Hujjat va testlar:** Storybook, axe, suratlarni solishtirish.
+5. **Linter avval ogohlantirsin,** keyin yangi fayllarda xato bersin. Eski kodni sahifama-sahifa ko‘chirasiz.
 
 ## Tipik xatolar
 
-| Xato | Oqibati | To‘g‘risi |
+| Xato | Nima bo‘ladi | Qanday qilish kerak |
 |---|---|---|
-| Birdan 50 ta komponent rejalash | Yarim yil ish, hech kim ishlatmaydi | Tokenlar, keyin eng ko‘p takrorlangan 4–5 tasi |
-| Har so‘rovga yangi prop | `UiButton` da 27 ta prop | Slot, kompozitsiya, yangi variant uchun RFC |
-| Qorong‘i mavzuni “keyin” ga qoldirish | Xom ranglar yuzlab joyda | Semantik tokenlar birinchi kundan |
-| Hujjat faqat prop’lar jadvali | “Toast’mi, dialogmi?” degan savol har hafta | “Qachon” va “qachon emas” bo‘limlari |
-| Majburlash bilan kiritish | Jamoalar aylanib o‘tadi | Kutubxona ishni tezlashtirsin, keyin qoida |
+| Birdan 50 ta komponent yozish | Yarim yil ketadi, hech kim ishlatmaydi | Avval ranglar, keyin eng ko‘p takrorlangan 4–5 tasi |
+| Har so‘rovga yangi prop | `UiButton` da 27 ta prop | Slot yoki yangi variant |
+| Qorong‘i mavzuni keyinga qoldirish | Aniq ranglar yuzlab joyda | Birinchi kundan nomli ranglar |
+| Hujjatda faqat prop’lar jadvali | “Xabarmi yoki oynami?” degan savol har hafta | “Qachon” va “qachon emas” bo‘limlari |
+| Majburlash | Jamoalar aylanib o‘tadi | Kutubxona ishni osonlashtirsin, qoida keyin |
 
 ::: rare
 `@property` bilan tiplangan o‘zgaruvchi · `@container style()` so‘rovlari · CSS `@scope` · web component’larda `::part` · `forced-colors` (Windows kontrast rejimi) · Style Dictionary’da o‘z transform’ingiz · Tokens Studio matematikasi · Chromatic’ning TurboSnap’i · ko‘p brendli Figma’da extended collections.
 :::
 
-::: new 2025–2026: nima o‘zgardi
-- **2025-oktabr:** DTCG’ning birinchi barqaror versiyasi — format, rang va resolver modullari.
-- **2025-oktabr:** Figma o‘zgaruvchilarni JSON bilan import/eksport qilish, kengaytiriladigan kolleksiyalar va slotlarni e’lon qildi.
-- **2026-mart:** Terrazzo 2 — resolverlar bilan to‘liq DTCG 2025.10.
-- **2026-aprel:** `contrast-color()` — Baseline, hamma asosiy brauzerda.
-- **2026-oktabr:** tailwind-variants 4.
-- **2026-dekabr:** Storybook 11 — CSF 4 barqaror, `@storybook/test-runner` o‘rniga `addon-vitest`, agentlar uchun skill’lar.
+::: new 2025–2026-yillarda nima o‘zgardi
+- **2025-yil oktabr:** token fayllari uchun birinchi barqaror umumiy format (DTCG).
+- **2025-yil oktabr:** Figma o‘zgaruvchilarni JSON bilan chiqarish va qabul qilishni, slotlarni e’lon qildi.
+- **2026-yil mart:** Terrazzo 2 — DTCG 2025.10 ni to‘liq tushunadi.
+- **2026-yil aprel:** `contrast-color()` hamma asosiy brauzerda.
+- **2026-yil oktabr:** tailwind-variants 4.
+- **2026-yil dekabr:** Storybook 11 — yangi story formati (CSF 4) barqaror, agentlar uchun ko‘rsatmalar.
 :::
 
 ## Mashqlar

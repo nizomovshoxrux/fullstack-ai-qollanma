@@ -8,26 +8,28 @@ zonename: Vue
 roadmap: 2-hafta
 time: 12–14 soat
 versions: Vue Router 5 · Pinia 4 · Pinia Colada 2 · VueUse 15
-lead: Vue o‘zi faqat UI qatlami. Haqiqiy ilova uchun marshrutlash, umumiy holat, tayyor composables va formalar kerak. Bu bobda shu to‘rt qismning ishda ishlatiladigan har bir API’si alohida kartada to‘liq tushuntiriladi va har biri qachon kerak emasligi ko‘rsatiladi.
+lead: Vue’ning o‘zi faqat ekranni chizadi. Haqiqiy saytga yana to‘rt narsa kerak: sahifalar orasida o‘tish (Vue Router), umumiy ma’lumotni saqlash (Pinia), tayyor kichik funksiyalar (VueUse) va formalarni tekshirish. Bobda har biri nima qilishi, qachon kerak va qachon kerak emasligi ko‘rsatiladi.
 ---
 
 ## Vue Router: sahifalar va navigatsiya
 
-**Vazifasi:** URL’ni komponentga bog‘lash, sahifalar orasida qayta yuklanmasdan o‘tish va o‘tishlarni nazorat qilish (guard’lar). Nuxt’da router avtomatik sozlanadi (`pages/` papkasidan, 6-bob), lekin ichida aynan Vue Router ishlaydi — `useRoute`, `useRouter`, guard’lar bir xil.
+**Nima bu.** Vue Router — manzil qatoridagi yo‘lga qarab kerakli sahifani ko‘rsatadigan kutubxona. `/projects` da bir komponent, `/login` da boshqasi chiqadi. O‘tishda sahifa qaytadan yuklanmaydi, faqat o‘zgargan qismi almashadi.
+
+**Nega kerak.** Router’siz saytda bitta ekran bo‘ladi: havolani ulashib, “orqaga” tugmasini bosib bo‘lmaydi. Router ruxsatsiz odamni sahifaga kiritmaslikni ham bajaradi. Nuxt’da u o‘zi sozlanadi (`pages/` papkasidan, 6-bob), lekin funksiyalari aynan shu.
 
 ::: api createRouter({ history, routes, scrollBehavior })
-Router nusxasini yaratadi. `routes` — URL shablonlari va komponentlar ro‘yxati.
+Qaysi manzilda qaysi sahifa ochilishini yozib chiqasiz. `routes` — manzillar ro‘yxati, har biri **route** deyiladi.
 
-| Route maydoni | Ma’nosi |
+| Route maydoni | Nima qiladi |
 |---|---|
-| `path: '/projects/:projectId'` | `:projectId` — dinamik parametr |
-| `name: 'board'` | nomli route — havolalarda yo‘l o‘rniga ishlatiladi |
-| `component: () => import(…)` | lazy yuklash — har sahifa alohida chunk |
-| `children: [...]` | ichki route’lar — ota komponentdagi `<RouterView />` ichida |
-| `redirect` | boshqa route’ga yo‘naltirish |
-| `meta: { requiresAuth: true }` | guard’lar uchun ixtiyoriy ma’lumot |
-| `props: true` | parametrlarni komponentga props sifatida berish |
-| `'/:pathMatch(.*)*'` | qolgan hamma yo‘llar — 404 sahifa |
+| `path: '/projects/:projectId'` | Manzil shakli. `:projectId` — o‘zgaruvchan qism: har loyihada har xil |
+| `name: 'board'` | Route’ga nom. Havolada manzil o‘rniga nom yozsangiz, manzil o‘zgarganda havola buzilmaydi |
+| `component: () => import(…)` | Ochiladigan sahifa. Kodi faqat shu sahifaga kirilganda yuklanadi |
+| `children: [...]` | Ichki sahifalar: ular ota sahifadagi `<RouterView />` o‘rnida chiqadi |
+| `redirect` | Boshqa manzilga yo‘naltiradi |
+| `meta: { requiresAuth: true }` | O‘zingizning belgingiz. Guard uni o‘qib qaror qiladi |
+| `props: true` | Manzildagi `:projectId` ni komponentga prop qilib beradi |
+| `'/:pathMatch(.*)*'` | Boshqa hech qaysi route’ga mos kelmagan manzil — 404 sahifa |
 
 ```ts [router/index.ts]
 import { createRouter, createWebHistory } from 'vue-router'
@@ -52,11 +54,19 @@ export const router = createRouter({
 })
 ```
 
-**Tipik xato:** `createWebHistory` bilan server har qanday yo‘l uchun `index.html` qaytarishi kerak (SPA fallback) — aks holda `/projects/p1` sahifasi yangilanganda 404. Nuxt buni o‘zi hal qiladi. Vue Router 5 da fayl asosidagi routing ham mavjud (`vue-router/vite` plagini).
+::: izoh
+`history: createWebHistory()` :: Manzillar odatdagidek ko‘rinadi: `/projects/p1`.
+`{ path: '/', redirect: '/projects' }` :: Bosh sahifaga kirgan odam darhol loyihalar ro‘yxatiga o‘tadi.
+`meta: { guestOnly: true }` :: “Faqat kirmaganlar uchun” degan belgi. O‘zi hech narsa qilmaydi, pastdagi guard uni tekshiradi.
+`children: [` :: Loyiha sahifasi ichida ochiladigan ikki sahifa: doska va bitta vazifa. Umumiy qism (`ProjectLayout`) joyida qoladi.
+`scrollBehavior: (to, from, saved)…` :: O‘tgandan keyin sahifa qayerdan ko‘rinadi: “orqaga” bosilsa — avvalgi joyidan, `#izoh-5` bo‘lsa — o‘sha elementdan, aks holda tepadan.
+:::
+
+**Tipik xato:** sayt serverga qo‘yilgach, `/projects/p1` ni yangilasangiz 404 chiqadi, chunki serverda bunday fayl yo‘q. Server har qanday manzilga `index.html` ni qaytarishi kerak (bu **SPA fallback** deyiladi), keyin router kerakli sahifani o‘zi ochadi. Nuxt’da bu tayyor. Vue Router 5 da sahifalarni fayllardan yaratish ham bor (`vue-router/vite` plagini).
 :::
 
 ::: api <RouterLink :to="…"> · <RouterView />
-`RouterLink` — sahifa qayta yuklanmasdan navigatsiya qiladigan havola (`<a>` render qiladi, Ctrl+bosish va “yangi tabda ochish” ishlaydi). `RouterView` — joriy route komponenti chiziladigan joy.
+`RouterLink` — sayt ichidagi havola: bosilganda sahifa qaytadan yuklanmaydi. Brauzerda oddiy `<a>` bo‘lib chiqadi, shuning uchun “yangi tabda ochish” ham ishlaydi. `RouterView` — hozirgi manzilga mos sahifa chiqadigan **joy**.
 
 ```vue
 <RouterLink to="/projects">Loyihalar</RouterLink>
@@ -69,22 +79,22 @@ export const router = createRouter({
 </RouterView>
 ```
 
-Faol havola avtomatik `router-link-active` (va aniq moslikda `router-link-exact-active`) klassini oladi — menyuda joriy sahifani belgilash uchun.
+Hozirgi sahifaga olib boradigan havola `router-link-active` sinfini o‘zi oladi. Unga uslub yozib, menyuda “siz shu yerdasiz” deb ko‘rsatasiz.
 
-**Tipik xato:** ichki sahifalar uchun oddiy `<a href>` — sahifa to‘liq qayta yuklanadi, holat yo‘qoladi. Nomli route’lar afzal: yo‘l o‘zgarsa havolalar buzilmaydi.
+**Tipik xato:** ichki sahifaga oddiy `<a href>` qo‘yish. Sayt butunlay qayta yuklanadi va eslab turgan ma’lumotlari yo‘qoladi.
 :::
 
 ::: api const route = useRoute() · route.params · route.query · route.name · route.meta
-Joriy route haqidagi **reaktiv** ma’lumot.
+Hozirgi sahifa manzilidagi ma’lumotni beradi. U **reaktiv**: manzil o‘zgarsa, qiymatlar ham yangilanadi.
 
-| Xususiyat | Misol (`/projects/p1/tasks/t2?tab=comments`) |
+| Maydon | `/projects/p1/tasks/t2?tab=comments` manzilida |
 |---|---|
 | `route.path` | `'/projects/p1/tasks/t2'` |
 | `route.params` | `{ projectId: 'p1', taskId: 't2' }` |
 | `route.query` | `{ tab: 'comments' }` |
 | `route.fullPath` | `'/projects/p1/tasks/t2?tab=comments'` |
 | `route.name` | `'task'` |
-| `route.meta` | route va ota route’lar `meta` sining birlashmasi |
+| `route.meta` | Shu route va uning ota route’lariga qo‘yilgan belgilar |
 | `route.hash` | `'#izoh-5'` |
 
 ```ts
@@ -94,11 +104,11 @@ watch(() => route.params.taskId, id => loadTask(id as string), { immediate: true
 const tab = computed(() => (route.query.tab as string) ?? 'details')
 ```
 
-**Tipik xato:** `const id = route.params.id` — bir martalik qiymat; `/tasks/1` → `/tasks/2` da komponent qayta yaratilmaydi va `id` eskirib qoladi. `computed` yoki `watch(() => route.params.id, …)`. `params` va `query` qiymatlari `string | string[]` — tekshirmasdan son deb ishlatmang.
+**Tipik xato:** `const id = route.params.id` — bu qiymatning bir martalik nusxasi. `/tasks/1` dan `/tasks/2` ga o‘tilganda komponent qayta yaratilmaydi va `id` 1 bo‘lib qoladi. `computed` yoki `watch(() => route.params.id, …)` yozing. `params` va `query` doim matn (yoki matnlar massivi) bo‘ladi, son kerak bo‘lsa, o‘zingiz aylantiring va tekshiring.
 :::
 
 ::: api const router = useRouter() · router.push(to) · router.replace(to) · router.back()
-Dasturiy navigatsiya. `push` — tarixga yangi yozuv qo‘shadi, `replace` — joriy yozuvni almashtiradi (“orqaga” tugmasi uni o‘tkazib yuboradi). Ikkalasi Promise qaytaradi.
+Boshqa sahifaga **koddan** o‘tkazadi, havola bosilmasdan. `push` — o‘tadi va tarixga yozadi, “orqaga” tugmasi ishlaydi. `replace` — hozirgi yozuvning o‘rniga yozadi, “orqaga” unga qaytmaydi. Ikkalasi ham Promise qaytaradi.
 
 ```ts
 const router = useRouter()
@@ -109,18 +119,20 @@ router.replace({ query: { ...route.query, q: undefined } })      // undefined �
 router.back()                                                    // brauzer “orqaga”
 ```
 
-**Qachon:** forma saqlangandan keyin o‘tish, filtrlarni URL’ga yozish, login’dan keyin yo‘naltirish.
+**Qachon:** forma saqlangach boshqa sahifaga o‘tish, filtrni manzilga yozish, kirgandan keyin yo‘naltirish.
 
-**Tipik xato:** `router.push(...)` dan keyin `route` darhol yangilangan deb o‘ylash — `await` qiling. Foydalanuvchi bergan `?next=` qiymatiga tekshirmasdan `push` — ochiq yo‘naltirish (pastdagi xavfsizlik qutisi).
+**Tipik xato:** `router.push(...)` dan keyingi qatorda `route` ni o‘qish: u hali eski bo‘ladi, `await` yozing. Yana biri — manzildagi `?next=` ga tekshirmasdan o‘tish: foydalanuvchi begona saytga ketib qolishi mumkin (pastdagi xavfsizlik qutisi).
 :::
 
-### Guard’lar: navigatsiya qanday tasdiqlanadi
+### Guard’lar: sahifaga kirishdan oldingi tekshiruv
+
+**Nima bu.** Guard — har o‘tishdan oldin ishlaydigan funksiya. U “o‘tsin”, “o‘tmasin” yoki “boshqa sahifaga bor” deb javob beradi.
 
 ::: sim router-guard | Havola bosilgandan sahifa chiqquncha: kim ruxsat beradi, kod qachon yuklanadi, URL qachon o‘zgaradi.
 :::
 
 ::: api router.beforeEach((to, from) => undefined | false | RouteLocation)
-Har navigatsiyadan oldin ishlaydigan global guard. Qaytargan qiymati natijani belgilaydi: hech narsa (`undefined`/`true`) — davom etish; `false` — bekor qilish; route — boshqa joyga yo‘naltirish. `async` bo‘lishi mumkin.
+Har o‘tishdan oldin ishlaydigan umumiy tekshiruv. Natija u qaytargan qiymatga bog‘liq: hech narsa qaytmasa yoki `true` — o‘tadi; `false` — joyida qoladi; route — o‘sha sahifaga yo‘naltiriladi. `async` bo‘lishi mumkin.
 
 ```ts [router/guards.ts]
 declare module 'vue-router' {
@@ -136,13 +148,21 @@ router.beforeEach(async to => {
 })
 ```
 
-**Qachon:** autentifikatsiya, rollar, til, sahifa sarlavhasi. `afterEach` — analytics va fokusni boshqarish (navigatsiyadan keyin fokusni sahifa sarlavhasiga o‘tkazish — accessibility).
+::: izoh
+`interface RouteMeta { requiresAuth?: boolean;…` :: `meta` ga qanday belgilar yozish mumkinligini TypeScript’ga aytadi.
+`if (!auth.ready) await auth.fetchMe()` :: Sahifa yangilanganda dastur kim kirganini bilmaydi. Avval serverdan so‘raydi va javobini kutadi.
+`return { name: 'login', query: { next: to.fullPath } }` :: Kirmagan odamni kirish sahifasiga yuboradi va qayerga bormoqchi bo‘lganini manzilga yozib qo‘yadi.
+`if (to.meta.guestOnly && auth.user)` :: Kirgan odam yana kirish sahifasini ochsa, uni doskaga qaytaradi.
+`!to.meta.roles.includes(auth.user!.role)` :: Roli mos kelmasa, “topilmadi” sahifasi.
+:::
 
-**Tipik xato:** cheksiz yo‘naltirish — login sahifasining o‘zi ham `requiresAuth` talab qilsa. Maqsad route’ni tekshiring. Eski `next()` callback uslubini qaytish qiymati bilan aralashtirish.
+**Qachon:** kirgan-kirmaganini, rolini, tilini tekshirish. `afterEach` — o‘tib bo‘lingandan keyin: sahifa sarlavhasi, tashrif hisobi, fokusni yangi sarlavhaga o‘tkazish (ekran o‘qigich sahifa almashganini bilsin).
+
+**Tipik xato:** cheksiz aylanish — kirish sahifasining o‘zi ham `requiresAuth` talab qilsa. Yana biri — eski `next()` usulini qiymat qaytarish bilan aralashtirish; bittasini tanlang: qiymat qaytaring.
 :::
 
 ::: api onBeforeRouteLeave((to, from) => …) · onBeforeRouteUpdate((to) => …)
-Komponent ichidagi guard’lar. `Leave` — sahifadan chiqib ketishdan oldin (`false` qaytarsa — qoladi). `Update` — xuddi shu komponent boshqa parametr bilan qayta ishlatilganda (`/tasks/1` → `/tasks/2`).
+Bitta komponent ichida yoziladigan guard’lar. `Leave` — foydalanuvchi shu sahifadan chiqib ketayotganda ishlaydi, `false` qaytarsa, qoladi. `Update` — sahifa o‘sha-o‘sha, lekin manzildagi parametr o‘zgarganda: `/tasks/1` dan `/tasks/2` ga.
 
 ```ts
 onBeforeRouteLeave(() => {
@@ -151,20 +171,20 @@ onBeforeRouteLeave(() => {
 onBeforeRouteUpdate(to => loadTask(to.params.taskId as string))
 ```
 
-**Qachon:** saqlanmagan forma ogohlantirishi; bir komponentda parametr o‘zgarishiga javob berish (yoki `watch(() => route.params…)`).
+**Qachon:** “Saqlanmagan o‘zgarishlar bor” deb ogohlantirish; bir xil sahifada boshqa vazifani ochish.
 :::
 
-| Guard | Qayerda | Qachon ishlatiladi |
+| Guard | Qayerda yoziladi | Nima uchun |
 |---|---|---|
-| `beforeEach` | global | Auth, rollar, til, sahifa sarlavhasi |
-| `beforeEnter` | route konfiguratsiyasi | Faqat shu route uchun tekshiruv |
-| `onBeforeRouteUpdate` | komponent | `/tasks/1` → `/tasks/2`: komponent qayta yaratilmaydi |
-| `onBeforeRouteLeave` | komponent | Saqlanmagan forma |
-| `beforeResolve` | global | Hamma guard’lar o‘tgach, oxirgi tekshiruv |
-| `afterEach` | global | Analytics, fokus boshqaruvi (accessibility) |
+| `beforeEach` | Router sozlamasida, hammaga umumiy | Kirgan-kirmagani, roli, tili |
+| `beforeEnter` | Bitta route ichida | Faqat shu sahifaga tegishli tekshiruv |
+| `onBeforeRouteUpdate` | Komponentda | Sahifa o‘sha, parametri o‘zgardi |
+| `onBeforeRouteLeave` | Komponentda | Saqlanmagan forma haqida ogohlantirish |
+| `beforeResolve` | Router sozlamasida | Hamma tekshiruvdan keyingi oxirgi tekshiruv |
+| `afterEach` | Router sozlamasida | O‘tib bo‘lingach: sarlavha, tashrif hisobi, fokus |
 
-::: sec Route guard — UX, xavfsizlik emas
-Brauzerdagi har qanday tekshiruvni foydalanuvchi chetlab o‘tishi mumkin (DevTools, to‘g‘ridan-to‘g‘ri API so‘rovi). Guard faqat keraksiz sahifani ko‘rsatmaslik uchun. Ma’lumotni himoya qilish — **API’dagi avtorizatsiya**. Shuningdek `?next=` parametri bilan yo‘naltirishda faqat ichki yo‘llarga ruxsat bering (ochiq yo‘naltirish, 9-bob).
+::: sec Guard qulaylik uchun, himoya uchun emas
+Brauzerdagi har qanday tekshiruvni foydalanuvchi chetlab o‘ta oladi: DevTools’da kodni o‘zgartiradi yoki serverga to‘g‘ridan-to‘g‘ri so‘rov yuboradi. Guard faqat odamga keraksiz sahifani ko‘rsatmaydi. Ma’lumotni **server** himoya qiladi: har so‘rovda ruxsatni o‘zi tekshiradi. `?next=` bilan yo‘naltirganda faqat o‘z saytingiz ichidagi yo‘llarga ruxsat bering (9-bob).
 :::
 
 ::: rare
@@ -172,15 +192,17 @@ Nomli view’lar (`<RouterView name="sidebar">`), alias’lar, `router.addRoute`
 :::
 
 ::: new Vue Router 5 — 2026-yil yanvar
-`unplugin-vue-router` yadroga qo‘shildi: **file-based routing** (`vue-router/vite` plagini), avtomatik yaratiladigan **typed routes** va eksperimental data loader’lar (`vue-router/experimental`). Fayl asosidagi routing ishlatmaydigan v4 loyihalari uchun buzuvchi o‘zgarish yo‘q. Keyingi major (v6) faqat ESM bo‘ladi.
+Sahifalarni fayllardan yaratish (**file-based routing**) endi routerning o‘zida: `pages/tasks/[id].vue` fayli `/tasks/:id` manzilini beradi (`vue-router/vite` plagini). Route nomlari va parametrlari uchun tiplar ham o‘zi yaratiladi. Eski usulda yozilgan loyihalar o‘zgarishsiz ishlaydi. Keyingi katta versiya (v6) faqat ESM bo‘ladi.
 :::
 
 ## Pinia: umumiy holat
 
-**Vazifasi:** bir nechta komponent yoki sahifa ishlatadigan holatni (joriy foydalanuvchi, tanlangan loyiha, UI sozlamalari) bitta joyda saqlash, DevTools’da kuzatish va SSR bilan to‘g‘ri ishlash.
+**Nima bu.** Pinia — bir necha sahifa va komponentga kerak bo‘ladigan ma’lumot turadigan umumiy joy. Har bir shunday joy **store** deyiladi: ichida ma’lumot (**state**), undan hisoblanadigan qiymatlar (**getter**) va uni o‘zgartiradigan funksiyalar (**action**).
+
+**Nega kerak.** Kim kirgani, qaysi loyiha tanlangani menyuga ham, sahifaga ham, sozlamalarga ham kerak. Pinia’siz buni har bir komponent orqali props qilib uzatib o‘tirasiz.
 
 ::: api defineStore('id', () => { …; return { … } })
-Store e’lon qiladi va uni ishlatish uchun `useXStore()` funksiyasini qaytaradi. **Setup store** ichida: `ref` — state, `computed` — getter, funksiya — action. Qaytarilgan hamma narsa store’da ko‘rinadi.
+Store yaratadi va uni ishlatish uchun `useXStore()` funksiyasini qaytaradi. Ichida oddiy Vue kodi yoziladi: `ref` — ma’lumot, `computed` — hisoblanadigan qiymat, funksiya — amal. Oxirida `return` qilingan hamma narsa tashqaridan ko‘rinadi.
 
 ```ts [stores/board.ts]
 import { defineStore, acceptHMRUpdate } from 'pinia'
@@ -223,18 +245,31 @@ export const useBoardStore = defineStore('board', () => {
 if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useBoardStore, import.meta.hot))
 ```
 
+::: izoh Bu store nima qiladi
+Doskadagi vazifalarni saqlaydi, yuklaydi va ustundan ustunga ko‘chiradi.
+`const byStatus = computed(() => Object.groupBy(…` :: Vazifalarni holatiga qarab guruhlaydi: har ustunga o‘z ro‘yxati.
+`async function load(projectId: string) {` :: Vazifalarni serverdan oladi. `pending` — “yuklanyapti” belgisi, xato bo‘lsa ham `finally` da o‘chadi.
+`const prev = tasks.value[i]!` :: Eski holatini eslab qoladi, xato bo‘lsa kerak bo‘ladi.
+`tasks.value = tasks.value.with(i, { ...prev, status })` :: Server javobini **kutmasdan** ekranda darhol ko‘chiradi. Bu usul optimistic update deyiladi: sayt tez ishlayotgandek seziladi.
+`version: prev.version` :: Serverga “men shu versiyani o‘zgartiryapman” deydi. Boshqa odam ulgurgan bo‘lsa, server rad etadi.
+`tasks.value = tasks.value.with(i, prev)` :: Server rad etsa, kartochka eski joyiga qaytadi.
+`import.meta.hot.accept(…` :: Faqat ishlab chiqishda: store kodi o‘zgarsa, sahifani yangilamasdan almashtiradi.
+:::
+
+Store’ni ikki xil yozish mumkin:
+
 | | Setup store | Option store |
 |---|---|---|
-| Sintaksis | `defineStore('id', () => {...})` | `defineStore('id', { state, getters, actions })` |
-| Composables ishlatish | ✓ to‘liq (`useRoute`, VueUse, watch) | cheklangan |
-| `$reset()` | qo‘lda yoziladi | avtomatik |
-| Kimga mos | Composition API’ga o‘rganganlar — **tavsiya** | Options API’dan o‘tayotganlar |
+| Ko‘rinishi | `defineStore('id', () => {...})` | `defineStore('id', { state, getters, actions })` |
+| Composable ishlatish | To‘liq: `useRoute`, VueUse, `watch` | Cheklangan |
+| `$reset()` (boshlang‘ich holatga qaytarish) | O‘zingiz yozasiz | Tayyor |
+| Kimga | Composition API’da yozadiganlarga — **tavsiya** | Eski Options API’dan o‘tayotganlarga |
 
-**Tipik xato:** state’ni qaytarishni unutish — u store’da bo‘lmaydi, DevTools va SSR ko‘rmaydi. Store ichida boshqa store’ni modul darajasida chaqirish — faqat action yoki getter ichida `useOtherStore()`.
+**Tipik xato:** biror `ref` ni `return` qilishni unutish: u store’da ko‘rinmaydi va serverda tayyorlangan sahifa bilan kelmaydi. Store ichida boshqa store kerak bo‘lsa, `useOtherStore()` ni funksiya ichida chaqiring.
 :::
 
 ::: api storeToRefs(store)
-Store’dan state va getter’larni **reaktivlikni yo‘qotmasdan** destructure qilish. Action’lar oddiy destructure qilinadi.
+Store’dan qiymatlarni alohida o‘zgaruvchilarga olish, lekin ular **yangilanib turishi** uchun. Har qiymat `ref` bo‘lib chiqadi. Funksiyalarni esa oddiy usulda olasiz.
 
 ```ts
 const board = useBoardStore()
@@ -244,11 +279,11 @@ const { load, move } = board                               // funksiyalar — od
 board.pending                                              // destructure qilmasdan ham bo‘ladi
 ```
 
-**Tipik xato:** `const { pending } = useBoardStore()` — store `reactive` obyekt, undan olingan qiymat oddiy nusxa va hech qachon yangilanmaydi (4-bobdagi `reactive` destructure qoidasi).
+**Tipik xato:** `const { pending } = useBoardStore()`. Bu qiymatning o‘sha paytdagi nusxasi va hech qachon yangilanmaydi. `storeToRefs` orqali oling.
 :::
 
 ::: api store.$patch({ … }) · store.$subscribe((mutation, state) => …)
-`$patch` — bir nechta state maydonini bitta o‘zgarish sifatida yangilaydi (DevTools’da bitta yozuv). `$subscribe` — state o‘zgarishlarini kuzatadi (masalan, saqlash uchun); komponent yo‘q qilinganda o‘zi o‘chadi.
+`$patch` — bir necha maydonni birdan o‘zgartiradi, DevTools’da bitta o‘zgarish bo‘lib ko‘rinadi. `$subscribe` — store’dagi har o‘zgarishda funksiyangizni chaqiradi, masalan, uni saqlab qo‘yish uchun. Komponent olib tashlanganda kuzatish o‘zi to‘xtaydi.
 
 ```ts
 settings.$patch({ theme: 'dark', pageSize: 50 })
@@ -259,36 +294,36 @@ settings.$subscribe((_, state) => {
 }, { detached: true })                                       // komponentdan keyin ham ishlasin
 ```
 
-**Qachon:** `$patch` — bog‘liq maydonlarni birga yangilash. `$subscribe` — sozlamalarni saqlash, sinxronizatsiya (yoki `pinia-plugin-persistedstate`).
+**Qachon:** `$patch` — bir-biriga bog‘liq maydonlarni birga o‘zgartirish. `$subscribe` — sozlamalarni brauzerda saqlash (buning uchun tayyor `pinia-plugin-persistedstate` ham bor).
 :::
 
-::: warn Pinia — hamma narsa uchun emas
-Serverdan kelgan ma’lumotni (vazifalar ro‘yxati) Pinia’da qo‘lda boshqarish — kesh, qayta yuklash, eskirish, so‘rovlarni takrorlamaslik kabi muammolarni o‘zingiz hal qilishingizni anglatadi. Buning uchun maxsus qatlamlar bor: Nuxt’da `useFetch`/`useAsyncData`, Vue’da **Pinia Colada** yoki **TanStack Query**. Pinia’da **mijoz holati** qolsin: kim kirgan, tanlangan loyiha, UI sozlamalari, ko‘p bosqichli forma.
+::: warn Hamma ma’lumotni Pinia’ga qo‘ymang
+Vazifalar ro‘yxati kabi **serverdan keladigan** ma’lumotda ko‘p ish bor: nusxasini saqlash, eskirganda yangilash, bir xil so‘rovni ikki marta yubormaslik. Pinia’da bularni o‘zingiz yozasiz. Tayyor yechimlar: Nuxt’da `useFetch` va `useAsyncData`, Vue’da **Pinia Colada** yoki **TanStack Query**. Pinia’da brauzerning o‘ziga tegishli ma’lumot qolsin: kim kirgan, qaysi loyiha tanlangan, sozlamalar, ko‘p bosqichli forma.
 :::
 
-### Holat qayerda yashashi kerak
+### Ma’lumotni qayerda saqlash kerak
 
 ::: sim holat-joyi | Loyihangizdagi bitta holatni o‘ylang va savollarga javob bering.
 :::
 
-| Holat turi | Misol | Joyi |
+| Ma’lumot turi | Misol | Qayerda |
 |---|---|---|
-| **Server holati** | vazifalar, izohlar, foydalanuvchilar ro‘yxati | `useFetch` (Nuxt), Pinia Colada / TanStack Query |
-| **Global mijoz holati** | joriy foydalanuvchi, tanlangan tashkilot, mavzu | Pinia |
-| **URL holati** | filtr, sahifa, saralash, ochiq tab | `route.query` — ulashish va orqaga tugmasi ishlaydi |
-| **Lokal UI holati** | modal ochiqmi, hover, dropdown | komponent ichidagi `ref` |
-| **Forma holati** | qoralama, xatolar, “o‘zgargan” belgisi | komponent yoki forma composable’i |
+| **Serverdan kelgan** | Vazifalar, izohlar, foydalanuvchilar | `useFetch` (Nuxt), Pinia Colada yoki TanStack Query |
+| **Butun saytga umumiy** | Kim kirgan, tanlangan tashkilot, mavzu | Pinia |
+| **Manzil qatoridagi** | Filtr, sahifa raqami, saralash, ochiq tab | `route.query` |
+| **Bitta komponentniki** | Oyna ochiqmi, ro‘yxat yoyilganmi | Komponent ichidagi `ref` |
+| **Forma** | Yozilayotgan matn, xatolar | Komponent yoki forma uchun composable |
 
-::: tip URL — eng kam baholangan holat ombori
-Filtrlar va pagination’ni `route.query` da saqlash uchta muammoni birdaniga hal qiladi: sahifa yangilanganda holat saqlanadi, havolani hamkasbga yuborish mumkin, brauzerning “orqaga” tugmasi kutilgandek ishlaydi.
+::: tip Filtrni manzilda saqlang
+Filtr va sahifa raqami `route.query` da tursa, uch narsa birdan ishlaydi: sahifa yangilansa filtr yo‘qolmaydi, havolani hamkasbga yuborsa bo‘ladi, “orqaga” tugmasi avvalgi filtrga qaytaradi.
 :::
 
-### Server holati uchun: Pinia Colada
+### Serverdan kelgan ma’lumot uchun: Pinia Colada
 
 ::: api useQuery({ key, query, staleTime, enabled }) ¦ Pinia Colada 2
-Server ma’lumotini yuklaydi, **kalit** bo‘yicha keshlaydi, bir xil kalitli so‘rovlarni birlashtiradi va eskirganda fonda yangilaydi.
+Ma’lumotni serverdan oladi va nusxasini **kalit** ostida saqlab qo‘yadi. Shu kalit bilan yana so‘ralsa, saqlangan nusxani beradi. Eskirgan bo‘lsa, orqa fonda yangilaydi. Bir xil so‘rov bir vaqtda ikki joydan ketmaydi.
 
-**Qaytaradi:** `data`, `error`, `status` (`'pending' | 'success' | 'error'`), `isPending`, `isLoading` (so‘rov ketmoqda), `refresh()`, `refetch()`.
+**Qaytaradi:** `data` — ma’lumot, `error` — xato, `isPending` — hali hech narsa kelmagan, `isLoading` — so‘rov ketyapti, `status` — umumiy holat (`'pending' | 'success' | 'error'`), `refresh()` — eskirgan bo‘lsa yangilash, `refetch()` — baribir qayta so‘rash.
 
 ```ts
 import { useQuery } from '@pinia/colada'
@@ -301,13 +336,13 @@ const { data: tasks, isPending, error, refresh } = useQuery({
 })
 ```
 
-**Qachon:** Nuxt’siz Vue SPA’da server ma’lumoti (Nuxt’da `useFetch`/`useAsyncData` shu vazifani bajaradi — 6-bob).
+**Qachon:** Nuxt ishlatilmagan Vue loyihasida. Nuxt’da shu ishni `useFetch` va `useAsyncData` bajaradi (6-bob).
 
-**Tipik xato:** kalitga so‘rovga ta’sir qiladigan parametrni qo‘shmaslik — filtr o‘zgarsa ham eski kesh ko‘rsatiladi.
+**Tipik xato:** filtrni kalitga qo‘shmaslik. Filtr o‘zgarsa ham kalit o‘sha bo‘lgani uchun eski ro‘yxat ko‘rinib turaveradi.
 :::
 
 ::: api useMutation({ mutation, onSettled }) · queryCache.invalidateQueries({ key })
-Ma’lumotni o‘zgartiradigan so‘rov (POST/PATCH/DELETE) va undan keyin tegishli keshni “eskirgan” deb belgilash — keyingi o‘qishda yangilanadi.
+`useMutation` — ma’lumotni **o‘zgartiradigan** so‘rov: qo‘shish, tahrirlash, o‘chirish. `invalidateQueries` — saqlab qo‘yilgan nusxani “eskirgan” deb belgilaydi, shunda ro‘yxat serverdan qayta olinadi.
 
 ```ts
 import { useMutation, useQueryCache } from '@pinia/colada'
@@ -320,17 +355,17 @@ const { mutate: createTask, mutateAsync, isLoading } = useMutation({
 createTask({ title: 'Yangi', priority: 2 })
 ```
 
-**Tipik xato:** mutatsiyadan keyin keshni yangilamaslik — ro‘yxatda yangi vazifa ko‘rinmaydi.
+**Tipik xato:** qo‘shgandan keyin nusxani eskirgan deb belgilamaslik: yangi vazifa ro‘yxatda ko‘rinmaydi.
 :::
 
-| | Pinia (qo‘lda) | Pinia Colada | TanStack Query (Vue) | Nuxt `useFetch` |
+| | Pinia (hammasini o‘zingiz) | Pinia Colada | TanStack Query (Vue) | Nuxt `useFetch` |
 |---|---|---|---|---|
-| Kesh va kalitlar | o‘zingiz | ✓ | ✓ | ✓ (key bo‘yicha) |
-| Takroriy so‘rovlarni birlashtirish | o‘zingiz | ✓ | ✓ | ✓ (dedupe) |
-| Fonda yangilash, eskirish | o‘zingiz | ✓ | ✓ | `refresh`, `getCachedData` |
-| Mutatsiya va invalidatsiya | o‘zingiz | ✓ | ✓ | `refreshNuxtData` |
-| SSR | qo‘lda | ✓ | ✓ | ✓ tug‘ma |
-| Qachon | kichik ilova | Pinia ishlatayotgan Vue SPA | ko‘p framework’li jamoa | Nuxt loyihasi |
+| Nusxani saqlash | o‘zingiz | ✓ | ✓ | ✓ |
+| Bir xil so‘rovni birlashtirish | o‘zingiz | ✓ | ✓ | ✓ |
+| Eskirganda orqa fonda yangilash | o‘zingiz | ✓ | ✓ | `refresh`, `getCachedData` |
+| O‘zgartirgandan keyin yangilash | o‘zingiz | ✓ | ✓ | `refreshNuxtData` |
+| Serverda tayyorlangan sahifa (SSR) | o‘zingiz | ✓ | ✓ | ✓ tayyor |
+| Qachon tanlanadi | Juda kichik dastur | Pinia bor Vue loyihasi | React va Vue’da birga ishlaydigan jamoa | Nuxt loyihasi |
 
 ::: rare
 Option store sintaksisi, `$onAction` (action’lar atrofida log/analytics), Pinia plaginlari va `pinia-plugin-persistedstate`, `$dispose`, store’ni komponentdan tashqarida ishlatish (`useStore(pinia)`), Pinia Colada’ning `useInfiniteQuery` va optimistic update yordamchilari. [Pinia](https://pinia.vuejs.org/) · [Pinia Colada](https://pinia-colada.esm.dev/)
@@ -338,10 +373,10 @@ Option store sintaksisi, `$onAction` (action’lar atrofida log/analytics), Pini
 
 ## VueUse: tayyor composables
 
-**Vazifasi:** brauzer API’lari, hodisalar, taymerlar va tez-tez kerak bo‘ladigan patternlar uchun 200 dan ortiq tayyor composable. Ular tozalashni o‘zi qiladi (komponent yo‘q qilinganda listener va taymerlar o‘chadi) va SSR’ga mos. Ko‘p hollarda o‘zingiz yozmoqchi bo‘lgan composable allaqachon shu yerda bor. Nuxt’da `@vueuse/nuxt` moduli bilan auto-import qilinadi.
+**Nima bu.** VueUse — 200 dan ortiq tayyor composable: brauzer xotirasi, taymer, sahifa o‘lchami, nusxalash va boshqalar. O‘zingiz yozmoqchi bo‘lgan kichik funksiya ko‘pincha shu yerda bor. Ular taymer va tinglovchilarini o‘zi o‘chiradi va SSR’da ham ishlaydi. Nuxt’da `@vueuse/nuxt` moduli qo‘shilsa, `import` yozish shart emas.
 
 ::: api useStorage(kalit, default) · useLocalStorage · useSessionStorage
-`localStorage` (yoki `sessionStorage`) bilan sinxron ref. Qiymatni o‘zgartirsangiz — saqlanadi; boshqa tabda o‘zgarsa — bu yerda ham yangilanadi. Obyektlarni o‘zi JSON’ga aylantiradi.
+Brauzer xotirasiga ulangan `ref`. Unga yangi qiymat bersangiz, o‘zi saqlanadi va sahifa yangilangandan keyin ham joyida bo‘ladi. Boshqa tabda o‘zgartirilsa, bu yerda ham yangilanadi. `useSessionStorage` — tab yopilguncha saqlaydi.
 
 ```ts
 const columns = useStorage('board:columns', { todo: 280, in_progress: 280, done: 280 })
@@ -350,13 +385,13 @@ const theme = useLocalStorage<'light' | 'dark'>('theme', 'light')
 const draft = useSessionStorage('task:draft', { title: '', description: '' })   // tab yopilguncha
 ```
 
-**Qachon:** UI sozlamalari, forma qoralamalari.
+**Qachon:** ko‘rinish sozlamalari, yozib tugatilmagan matn.
 
-**Tipik xato:** token yoki shaxsiy ma’lumotni saqlash — `localStorage` sahifadagi har qanday skript uchun ochiq. SSR’da serverda `localStorage` yo‘q: server default qiymatni, brauzer saqlangan qiymatni ko‘rsatadi — hydration farqi; bunday UI’ni `<ClientOnly>` ichiga oling.
+**Tipik xato:** token yoki shaxsiy ma’lumotni saqlash: `localStorage` ni sahifadagi istalgan skript o‘qiy oladi. SSR’da yana bir muammo: serverda bu xotira yo‘q, u standart qiymatni chizadi, brauzer esa saqlanganini — ikkisi farq qilib, ogohlantirish chiqadi. Bunday bo‘lakni `<ClientOnly>` ichiga oling.
 :::
 
 ::: api refDebounced(ref, ms) · watchDebounced(src, cb, { debounce }) · useDebounceFn(fn, ms)
-Debounce (oxirgi o‘zgarishdan `ms` o‘tgach bir marta) uch xil shaklda: kechikkan **qiymat**, kechikkan **watch**, kechikkan **funksiya**. `useThrottleFn` — muntazam, lekin cheklangan chastota.
+**Debounce** — foydalanuvchi yozishdan to‘xtaguncha kutish: oxirgi o‘zgarishdan `ms` o‘tgach bir marta ishlaydi. Uch ko‘rinishi bor: kechikadigan qiymat, kechikadigan `watch`, kechikadigan funksiya. `useThrottleFn` — boshqacha: to‘xtashni kutmaydi, lekin belgilangan vaqtda bir martadan ko‘p ishlamaydi.
 
 ```ts
 const q = ref('')
@@ -370,11 +405,11 @@ const autosave = useDebounceFn(() => saveDraft(form), 800)
 const onScroll = useThrottleFn(() => updateShadow(), 100)
 ```
 
-**Qachon:** qidiruv maydoni, avtomatik saqlash (debounce); scroll, resize, drag (throttle).
+**Qachon:** debounce — qidiruv va avtomatik saqlash, har harfda so‘rov yubormaslik uchun. Throttle — aylantirish, o‘lcham o‘zgartirish, sudrash.
 :::
 
 ::: api useEventListener(target, hodisa, handler, opsiyalar)
-Listener qo‘shadi va komponent yo‘q qilinganda **o‘zi olib tashlaydi**. `target` ref bo‘lsa — element o‘zgarganda listener ko‘chadi.
+Hodisani tinglaydi va komponent olib tashlanganda tinglashni **o‘zi to‘xtatadi**. `onMounted` da qo‘shib, `onUnmounted` da olib tashlash haqida o‘ylamaysiz.
 
 ```ts
 useEventListener(window, 'keydown', e => {
@@ -384,11 +419,11 @@ useEventListener(document, 'visibilitychange', () => { if (!document.hidden) ref
 useEventListener(window, 'beforeunload', e => { if (form.dirty) e.preventDefault() })
 ```
 
-**Qachon:** `window`/`document` hodisalari — `onMounted` + `onUnmounted` juftligi o‘rniga.
+**Qachon:** `window` va `document` dagi hodisalar: klaviatura tugmalari, tabning yashirilishi, sahifani yopish.
 :::
 
 ::: api onClickOutside(elRef, handler, { ignore })
-Element **tashqarisiga** bosilganda handler’ni chaqiradi.
+Element **tashqarisiga** bosilganda funksiyangizni chaqiradi. Ochilgan menyuni yopish uchun.
 
 ```ts
 const menu = useTemplateRef<HTMLElement>('menu')
@@ -396,11 +431,11 @@ const trigger = useTemplateRef<HTMLElement>('trigger')
 onClickOutside(menu, () => { open.value = false }, { ignore: [trigger] })   // ochish tugmasini e’tiborsiz qoldirish
 ```
 
-**Qachon:** dropdown, popover, kontekst menyu. Esc bilan yopishni ham qo‘shing (accessibility).
+**Qachon:** ochiladigan menyu, kichik oyna. Esc tugmasi bilan yopishni ham qo‘shing: hamma ham sichqoncha ishlatmaydi.
 :::
 
 ::: api useIntersectionObserver(el, ([entry]) => …, opsiyalar) · useElementVisibility(el)
-Element ko‘rinish maydoniga kirganini kuzatadi; tozalashni o‘zi qiladi. `useElementVisibility` — oddiy `Ref<boolean>`.
+Element ekranda **ko‘ringan paytni** bildiradi. Ro‘yxat oxiriga yetganda keyingi qismini yuklash uchun qulay. `useElementVisibility` — soddaroq turi: ko‘rinyaptimi, `true` yoki `false`.
 
 ```ts
 const sentinel = useTemplateRef<HTMLElement>('sentinel')
@@ -412,11 +447,11 @@ const chartEl = useTemplateRef<HTMLElement>('chart')
 const chartVisible = useElementVisibility(chartEl)     // ko‘ringanda grafikni yaratish
 ```
 
-**Qachon:** cheksiz scroll, lazy yuklash, ko‘ringanda animatsiya.
+**Qachon:** pastga tushgan sari yuklanadigan ro‘yxat, og‘ir grafikni ko‘ringandagina chizish.
 :::
 
 ::: api useBreakpoints(breakpointsTailwind) · useMediaQuery('(…)')
-Ekran o‘lchamiga bog‘liq reaktiv qiymatlar — JavaScript logikasi uchun (faqat ko‘rinish o‘zgarsa CSS media query yetarli).
+Ekran kengligini **kodda** bilish: telefonmi yoki kompyutermi. Faqat ko‘rinish o‘zgarsa, bu kerak emas, CSS media query yetadi.
 
 ```ts
 import { breakpointsTailwind, useBreakpoints, useMediaQuery } from '@vueuse/core'
@@ -426,13 +461,13 @@ const prefersDark = useMediaQuery('(prefers-color-scheme: dark)')
 const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 ```
 
-**Qachon:** mobil’da boshqa komponent (drawer o‘rniga sidebar), drag-and-drop’ni mobil’da o‘chirish.
+**Qachon:** telefonda butunlay boshqa komponent ko‘rsatish, sudrab ko‘chirishni telefonda o‘chirib qo‘yish.
 
-**Tipik xato:** SSR’da server ekran o‘lchamini bilmaydi — serverda va brauzerda turli markup chiqadi. Faqat ko‘rinishga ta’sir qilsa — CSS ishlating.
+**Tipik xato:** SSR’da ishlatish. Server ekran o‘lchamini bilmaydi, shuning uchun u yuborgan sahifa brauzerdagidan farq qiladi.
 :::
 
 ::: api useClipboard({ copiedDuring }) · useIntervalFn(fn, ms) · useTimeAgo(sana)
-Uchta kichik, tez-tez kerak bo‘ladigan composable. `useClipboard` — nusxalash va `copied` holati. `useIntervalFn` — `pause()`/`resume()` bilan boshqariladigan interval. `useTimeAgo` — “5 daqiqa oldin” kabi avtomatik yangilanadigan matn.
+Uchta kichik funksiya. `useClipboard` — matnni nusxalaydi va `copied` bilan “Nusxalandi” deb ko‘rsatishga yordam beradi. `useIntervalFn` — to‘xtatib, davom ettirsa bo‘ladigan takroriy ish. `useTimeAgo` — “5 daqiqa oldin” kabi o‘zi yangilanadigan matn.
 
 ```ts
 const { copy, copied } = useClipboard({ copiedDuring: 1500 })
@@ -446,14 +481,14 @@ const ago = useTimeAgo(() => comment.createdAt)        // UI tili uchun messages
 ```
 :::
 
-| Boshqa foydali composables | Nima qiladi |
+| Yana foydalilari | Nima qiladi |
 |---|---|
-| `useElementSize` / `useResizeObserver` | Element o‘lchami (moslashuvchan grafik) |
-| `useDark` / `useColorMode` | Qorong‘i rejim (Nuxt’da `@nuxtjs/color-mode`) |
-| `useVirtualList` | Minglab qatorli ro‘yxat |
-| `useOnline` / `useDocumentVisibility` | Tarmoq va tab holati |
-| `whenever` / `until` | Shart bajarilganda ishlash / shartni kutish |
-| `useFocusTrap` (`@vueuse/integrations`) | Modal ichida fokusni ushlab turish |
+| `useElementSize` / `useResizeObserver` | Elementning o‘lchamini kuzatadi, masalan, grafik uchun |
+| `useDark` / `useColorMode` | Qorong‘i rejimni yoqadi va eslab qoladi (Nuxt’da `@nuxtjs/color-mode`) |
+| `useVirtualList` | Minglab qatordan faqat ko‘ringanlarini chizadi |
+| `useOnline` / `useDocumentVisibility` | Internet bormi, tab ochiqmi |
+| `whenever` / `until` | Shart bajarilganda ishlaydi / shart bajarilishini kutadi |
+| `useFocusTrap` (`@vueuse/integrations`) | Tab tugmasi ochiq oynadan tashqariga chiqib ketmasin |
 
 ::: rare
 VueUse’ning sensor, animatsiya, Firebase, RxJS va elektron integratsiyalari, `createGlobalState`, `createSharedComposable` (umumiy holat uchun Pinia aniqroq). [VueUse functions](https://vueuse.org/functions.html)
@@ -461,11 +496,11 @@ VueUse’ning sensor, animatsiya, Firebase, RxJS va elektron integratsiyalari, `
 
 ## Formalar va validatsiya
 
-Forma — frontend’dagi eng ko‘p xato chiqadigan joy. Yaxshi forma: boshlang‘ich qiymatlar, mijoz validatsiyasi (tez javob), server validatsiyasi (haqiqiy tekshiruv), yuborish holati, xatolarni maydonlarga bog‘lash va “saqlanmagan o‘zgarishlar” ogohlantirishi. Uchta keng tarqalgan yo‘l bor.
+**Validatsiya** — kiritilgan ma’lumot to‘g‘riligini tekshirish. Forma saytdagi eng ko‘p xato chiqadigan joy, chunki unda ko‘p ish bor: tez tekshirib xatoni maydon yonida ko‘rsatish, yuborilayotganini bildirish, server xatosini chiqarish, saqlanmagan matn haqida ogohlantirish. Buning uch yo‘li bor.
 
 ### 1. O‘z composable’ingiz + Zod
 
-Kam va oddiy formalar uchun kutubxonasiz yechim — hamma narsa ko‘rinib turadi:
+Forma kam va oddiy bo‘lsa, kutubxona shart emas. **Zod** — ma’lumot qanday bo‘lishi kerakligini yozib qo‘yadigan kutubxona (3-bob):
 
 ```ts [composables/useTaskForm.ts]
 import { CreateTaskSchema } from '#shared/schemas/task'
@@ -497,10 +532,20 @@ export function useTaskForm(initial: Input, submit: (data: z.output<typeof Creat
 }
 ```
 
+::: izoh Bu composable nima qiladi
+Formaning qiymatlari, xatolari va yuborilishini boshqaradi.
+`const values = reactive<Input>(structuredClone(initial))` :: Boshlang‘ich qiymatlarning nusxasi. Foydalanuvchi shu nusxani o‘zgartiradi, asli buzilmaydi.
+`const dirty = computed(…` :: Biror narsa o‘zgartirilganmi. “Saqlanmagan o‘zgarishlar” ogohlantirishi uchun.
+`CreateTaskSchema.safeParse(values)` :: Qiymatlarni sxema bilan tekshiradi. Xato bo‘lsa, dastur to‘xtamaydi, natijada qaytadi.
+`i => [i.path[0], i.message]` :: Har xatoni o‘z maydoniga bog‘laydi: `{ title: 'Kamida 3 belgi' }`.
+`if (e?.statusCode === 422 && e.data?.errors)` :: Server “ma’lumot noto‘g‘ri” deb javob bersa, uning xatolari ham maydonlar yonida chiqadi. Boshqa xato yuqoriga uzatiladi.
+`finally { saving.value = false }` :: Muvaffaqiyat bo‘lsin, xato bo‘lsin, tugma yana ishlaydigan bo‘ladi.
+:::
+
 ### 2. Nuxt UI `<UForm>`
 
 ::: api <UForm :schema :state @submit> · <UFormField name label> ¦ Nuxt UI 4
-Nuxt UI’ning forma komponenti: istalgan **Standard Schema** (Zod 4, Valibot) bilan validatsiya qiladi, xatolarni `name` bo‘yicha tegishli `UFormField` ostida ko‘rsatadi va faqat to‘g‘ri ma’lumot bilan `@submit` ni chaqiradi.
+Tayyor forma komponenti. Unga Zod (yoki Valibot) sxemasini berasiz: u maydonlarni tekshiradi, xatoni kerakli maydon tagida ko‘rsatadi va faqat hammasi to‘g‘ri bo‘lsa `@submit` ni chaqiradi.
 
 ```vue
 <script setup lang="ts">
@@ -529,15 +574,15 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 </template>
 ```
 
-**Qachon:** Nuxt UI ishlatayotgan loyiha — eng kam kod bilan to‘liq forma (accessibility, xato xabarlari, yuborish holati).
+**Qachon:** loyihada Nuxt UI bor bo‘lsa. Eng kam kod bilan to‘liq forma chiqadi.
 
-**Tipik xato:** `name` atributini `UFormField` ga bermaslik — xato maydon ostida chiqmaydi. Server xatolarini ko‘rsatish uchun forma ref’ining `setErrors([...])` metodi.
+**Tipik xato:** `UFormField` ga `name` bermaslik: xato qaysi maydonniki ekani noma’lum bo‘lib, ko‘rinmaydi. Server qaytargan xatolarni formadagi `setErrors([...])` bilan ko‘rsatasiz.
 :::
 
 ### 3. VeeValidate
 
 ::: api useForm({ validationSchema, initialValues }) · defineField(nom) · handleSubmit(fn) ¦ VeeValidate 4.15
-Ko‘p va murakkab formalar uchun composable kutubxona: maydon holati (`touched`, `dirty`), validatsiya vaqti, massiv maydonlar, ko‘p bosqichli formalar.
+Katta formalar uchun kutubxona. Har maydonga tegilganini (`touched`) va o‘zgarganini (`dirty`) kuzatadi, qo‘shib-o‘chiriladigan maydonlar ro‘yxati va ko‘p bosqichli formalarni boshqaradi.
 
 ```ts
 import { useForm } from 'vee-validate'
@@ -563,36 +608,38 @@ const onSubmit = handleSubmit(async values => {          // faqat validatsiyadan
 </form>
 ```
 
-**Zod versiyasi haqida:** rasmiy `@vee-validate/zod` adapteri (`toTypedSchema`) 4.15.1 da Zod 3 (`^3.24`) ni talab qiladi. Zod 4 bilan to‘g‘ridan-to‘g‘ri Standard Schema qo‘llab-quvvatlash VeeValidate 5 da (2026-dekabr holatida — beta). Zod 4 loyihasida hozircha: o‘z composable’ingiz yoki `<UForm>`, yoki VeeValidate’ning funksiya ko‘rinishidagi validatorlari.
+**Zod versiyasi haqida:** VeeValidate 4.15.1 dagi rasmiy ulagich (`@vee-validate/zod`, `toTypedSchema`) faqat Zod 3 bilan ishlaydi (`^3.24`). Zod 4 ni to‘g‘ridan-to‘g‘ri qabul qiladigan VeeValidate 5 2026-yil dekabrda hali beta. Loyihangizda Zod 4 bo‘lsa, hozircha o‘z composable’ingizni, `<UForm>` ni yoki tekshiruvni oddiy funksiya qilib yozishni tanlang.
 
-**Qachon:** ko‘p bosqichli formalar, dinamik maydonlar ro‘yxati (`useFieldArray`), har maydon uchun “touched” mantiqi muhim bo‘lgan katta formalar.
+**Qachon:** ko‘p bosqichli forma, foydalanuvchi maydon qo‘shib-o‘chiradigan ro‘yxat (`useFieldArray`).
 :::
 
-| Kutubxona | Yondashuv | Qachon tanlanadi |
+| Kutubxona | Qanday ishlaydi | Qachon tanlanadi |
 |---|---|---|
-| O‘z composable + Zod | Minimal, to‘liq nazorat | 3–10 maydonli formalar, kam forma |
-| **Nuxt UI `<UForm>`** | UI kutubxona bilan integratsiya, Standard Schema | Nuxt UI ishlatayotgan loyiha |
-| **VeeValidate** | Composable’lar (`useForm`, `defineField`) | Ko‘p va murakkab formalar |
-| **FormKit** | Sxema asosida forma generatsiyasi, tayyor inputlar | Admin panel, ko‘p CRUD formalar |
-| **TanStack Form** | Framework’dan mustaqil, kuchli tiplash | Ko‘p framework’li jamoa |
+| O‘z composable + Zod | Hammasi o‘zingizda, kod qisqa | 3–10 maydonli bir nechta forma |
+| **Nuxt UI `<UForm>`** | Tayyor maydonlar va xato ko‘rsatish | Nuxt UI ishlatayotgan loyiha |
+| **VeeValidate** | Composable’lar: `useForm`, `defineField` | Formalar ko‘p va murakkab |
+| **FormKit** | Formani ro‘yxat ko‘rinishidagi tavsifdan yasaydi | Admin panel, bir xil formalar ko‘p |
+| **TanStack Form** | Vue’ga ham, React’ga ham yaraydi | Turli freymvorkda ishlaydigan jamoa |
 
 ::: rule Qoida
-Mijoz validatsiyasi — **qulaylik**, server validatsiyasi — **haqiqat**. Bir xil Zod sxemasini frontend va backend’da (`shared/` papkasi) ishlatish ikkalasini sinxron saqlaydi.
+Brauzerdagi tekshiruv — **qulaylik**: foydalanuvchi xatosini darhol ko‘radi. Serverdagi tekshiruv — **himoya**: brauzerdagisini chetlab o‘tsa bo‘ladi. Bitta Zod sxemasini `shared/` papkasiga qo‘yib, ikkala joyda ishlating — qoidalar hech qachon farq qilmaydi.
 :::
 
 ## UI kutubxonalari va i18n
 
-| Kutubxona | Xarakteri | Kuchli tomoni | E’tibor beradigan joyi |
+**UI kutubxona** — tayyor tugma, oyna, jadval va maydonlar to‘plami. **i18n** — saytni bir necha tilda chiqarish (internationalization so‘zining qisqartmasi).
+
+| Kutubxona | Nima bu | Yaxshi tomoni | E’tibor bering |
 |---|---|---|---|
-| **Nuxt UI** (v4) | Tailwind v4 + Reka UI, Nuxt va Vue uchun | Bepul to‘liq to‘plam, formalar, jadval, dark mode | Tailwind’ga bog‘liq |
-| **PrimeVue** | Katta to‘plam, mavzular, “unstyled” rejim | Murakkab jadval va enterprise komponentlar | Bundle hajmi, dizaynni moslash |
-| **Vuetify** | Material Design | Tayyor, izchil ko‘rinish | Material uslubidan chiqish qiyin |
-| **Element Plus / Naive UI** | Admin panellar uchun | Tez CRUD interfeys | Brend dizayni bilan moslash |
-| **shadcn-vue** | Kodni loyihaga nusxalash (Reka UI asosida) | To‘liq nazorat, kutubxona qulfi yo‘q | Yangilanishlarni o‘zingiz kuzatasiz |
-| **Reka UI** | Headless (uslubsiz) primitivlar | Accessibility, o‘z dizayn tizimingiz uchun | Hamma uslubni o‘zingiz yozasiz |
+| **Nuxt UI** (v4) | Tailwind v4 va Reka UI asosidagi to‘plam, Nuxt va Vue uchun | Bepul va to‘liq: formalar, jadval, qorong‘i rejim | Tailwind kerak |
+| **PrimeVue** | Katta to‘plam, tayyor mavzular | Murakkab jadvallar | Hajmi katta, dizaynni moslash vaqt oladi |
+| **Vuetify** | Google’ning Material Design uslubi | Hammasi bir xil ko‘rinishda tayyor | Boshqa uslubga o‘tkazish qiyin |
+| **Element Plus / Naive UI** | Admin panellar uchun | Ichki tizimni tez qurish | O‘z brendingizga moslash qiyinroq |
+| **shadcn-vue** | Komponent kodi loyihangizga nusxalanadi | Xohlagancha o‘zgartirasiz | Yangilanishlarni o‘zingiz kuzatasiz |
+| **Reka UI** | Uslubi yo‘q komponentlar: faqat xatti-harakati | Klaviatura va ekran o‘qigich bilan ishlashi tayyor | Hamma uslubni o‘zingiz yozasiz |
 
 ::: api const { t, locale } = useI18n() · t(kalit, parametrlar, son) ¦ vue-i18n / @nuxtjs/i18n
-Ko‘p tilli ilovada matnlarni kod o‘rniga **kalit** bo‘yicha lokal fayllardan olish. `t` — tarjima funksiyasi (parametrlar va ko‘plik shakllari bilan), `locale` — joriy til (o‘zgartirsa, butun UI yangilanadi).
+Saytni bir necha tilda chiqaradi. Kodda matn o‘rniga **kalit** yoziladi (`tasks.title`), matnning o‘zi har til uchun alohida faylda turadi. `t` — kalit bo‘yicha matnni oladi. `locale` — hozirgi til, uni o‘zgartirsangiz, hamma matn almashadi.
 
 ```json [i18n/locales/uz.json]
 {
@@ -612,38 +659,38 @@ t('tasks.assigned', { name: user.name })           // parametr
 locale.value = 'ru'
 ```
 
-**Qachon:** O‘zbekiston bozoridagi ko‘p loyihalar (o‘zbek lotin, rus, ingliz). Boshidan i18n kalitlari bilan yozing — keyinroq matnlarni koddan ajratib olish bir necha barobar qimmat. Sana va sonlar — `Intl` (2-bob) yoki `$d`/`$n`.
+**Qachon:** O‘zbekistondagi ko‘p loyihalarda: o‘zbek, rus, ingliz tillari kerak bo‘ladi. Boshidan kalitlar bilan yozing: keyin yuzlab matnni koddan ajratib olish ancha qimmat. Sana va sonlar uchun `Intl` (2-bob) yoki `$d`, `$n`.
 
-**Tipik xato:** tarjima matniga HTML qo‘yib `v-html` bilan chiqarish — XSS yo‘li. Matnni bo‘laklarga bo‘ling yoki `<i18n-t>` komponenti va slot’lardan foydalaning.
+**Tipik xato:** tarjima matniga HTML qo‘shib, `v-html` bilan chiqarish — begona kod ishlab ketishiga yo‘l ochiladi. Ichida havola kerak bo‘lsa, `<i18n-t>` komponentidan foydalaning.
 :::
 
 ## Tipik xatolar
 
-| Xato | Oqibati | Tuzatish |
+| Kodda nima bor | Nima bo‘ladi | Qanday yozish kerak |
 |---|---|---|
-| `const { user } = useAuthStore()` | Reaktivlik yo‘qoladi | `storeToRefs` |
-| Hamma ma’lumot Pinia’da | Qo‘lda kesh, eskirgan ma’lumot, ortiqcha kod | Server holati — `useFetch` yoki query kutubxonasi |
-| Filtrlar faqat `ref` da | Yangilanganda yo‘qoladi, havola bilan ulashib bo‘lmaydi | `route.query` |
-| `const id = route.params.id` | Parametr o‘zgarsa eskiradi | `computed` yoki `watch(() => route.params.id)` |
-| `router.push` dan keyin `route` darhol yangilangan deb o‘ylash | Eski qiymat | `await router.push(...)` |
-| Guard ichida cheksiz yo‘naltirish | “Infinite redirect” xatosi | Maqsad route’ni tekshirish (`to.name !== 'login'`) |
-| Store’da tokenni `localStorage` ga persist qilish | XSS’da o‘g‘irlanadi | `HttpOnly` cookie |
-| Forma xatolarini faqat mijozda tekshirish | Server noto‘g‘ri ma’lumot qabul qiladi | Bir xil sxema serverda ham |
+| `const { user } = useAuthStore()` | Qiymat yangilanmaydi | `storeToRefs` |
+| Hamma ma’lumot Pinia’da | Eskirgan ro‘yxat, ortiqcha kod | Serverdan kelgani uchun `useFetch` yoki Pinia Colada |
+| Filtr faqat `ref` da | Sahifa yangilansa yo‘qoladi, havola bilan ulashib bo‘lmaydi | `route.query` |
+| `const id = route.params.id` | Boshqa vazifaga o‘tilganda eski `id` qoladi | `computed` yoki `watch(() => route.params.id)` |
+| `router.push` dan keyin darhol `route` o‘qilgan | Eski qiymat | `await router.push(...)` |
+| Guard har doim `login` ga yuboradi | Cheksiz aylanish, oq sahifa | `to.name !== 'login'` shartini qo‘shish |
+| Token `localStorage` da | Begona skript o‘g‘irlaydi | `HttpOnly` cookie |
+| Forma faqat brauzerda tekshirilgan | Serverga noto‘g‘ri ma’lumot tushadi | O‘sha sxema serverda ham |
 
 ## Yangi relizlar
 
 ::: new Pinia 4 — 2026-yil iyul
-Faqat ESM; `@vue/devtools-api` endi Pinia bilan yonma-yon o‘rnatilishi kerak; xato va ogohlantirishlar qayta ishlangan. API darajasida buzuvchi o‘zgarishlar deyarli yo‘q.
+Paket endi faqat ESM ko‘rinishida; `@vue/devtools-api` ni alohida o‘rnatish kerak; xato va ogohlantirish matnlari aniqroq. Store yozish usuli deyarli o‘zgarmagan.
 :::
 
-| Paket | Joriy barqaror | Asosiy yangilik |
+| Paket | Hozirgi versiya | Asosiy yangilik |
 |---|---|---|
-| Vue Router | 5.6 | File-based routing va typed routes yadroda (5.0 — 2026-yanvar) |
-| Pinia | 4.1 | ESM-only, yangi xato tizimi |
-| Pinia Colada | 2.0 | Server holati uchun Pinia’ga asoslangan qatlam |
+| Vue Router | 5.6 | Sahifalarni fayllardan yaratish va route tiplari ichida (5.0 — 2026-yil yanvar) |
+| Pinia | 4.1 | Faqat ESM, aniqroq xatolar |
+| Pinia Colada | 2.0 | Serverdan kelgan ma’lumot uchun Pinia ustiga qurilgan qatlam |
 | VueUse | 15.1 | 15.0 — 2026-yil sentyabr |
 | Nuxt UI | 4.13 | Tailwind v4 va Reka UI asosida |
-| VeeValidate | 4.15 (5.0 — beta) | v5: Standard Schema’ni to‘g‘ridan-to‘g‘ri qo‘llab-quvvatlash |
+| VeeValidate | 4.15 (5.0 — beta) | 5-versiya Zod 4 sxemasini to‘g‘ridan-to‘g‘ri qabul qiladi |
 
 ## Mashqlar
 

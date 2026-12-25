@@ -8,21 +8,23 @@ zonename: Muhandislik
 roadmap: 3- va 31-haftalar · capstone
 time: 10–12 soat
 versions: Vitest 5.1 · @vue/test-utils 2.6 · @nuxt/test-utils 4.5 · MSW 3.0 · Playwright 1.66
-lead: Test — o‘zgartirishdan qo‘rqmaslik uchun vosita. Yaxshi test to‘plami refaktoringni xavfsiz qiladi, xatoni foydalanuvchidan oldin topadi va kodning qanday ishlatilishini hujjatlashtiradi. Bu bobda Vitest, Vue Test Utils, Nuxt test utilitalari, MSW va Playwright’ning ishda ishlatiladigan har bir API’si alohida kartada tushuntiriladi, so‘ng qaysi narsani qaysi darajada testlash kerakligi ko‘riladi.
+lead: Test — kodingizni tekshiradigan kod. Uni bir marta yozasiz, keyin har o‘zgarishdan so‘ng bir buyruq bilan hammasi joyida ekanini bilasiz. Bobda Vitest, Vue Test Utils, MSW va Playwright funksiyalari alohida kartada tushuntiriladi, keyin nimani qaysi test bilan tekshirish kerakligi ko‘riladi.
 ---
 
 ## Test turlari va ularning narxi
 
-| Tur | Nimani tekshiradi | Vosita | Tezlik | Qachon |
+**Nega kerak.** Bitta joyni tuzatib, boshqa joyni bilmasdan buzib qo‘yish oson. Test buni foydalanuvchidan oldin aytadi. Testlar qanchalik katta qismni tekshirishiga qarab bo‘linadi:
+
+| Tur | Nimani tekshiradi | Asbob | Tezligi | Misol |
 |---|---|---|---|---|
-| **Statik** | Tiplar, xato patternlar | `vue-tsc`, ESLint | Soniyalar | Har saqlashda, CI’da |
-| **Unit** | Bitta funksiya, composable, store | Vitest (`node` muhiti) | Millisekundlar | Biznes logika, util’lar, formatlash |
-| **Komponent** | Komponent render, props, hodisalar | Vitest + Vue Test Utils / Testing Library; Nuxt’da `mountSuspended` | Tez | UI holatlari: bo‘sh, xato, yuklanmoqda |
-| **Integratsion** | Bir nechta qism birga, API mock bilan | Vitest + MSW yoki `registerEndpoint` | O‘rtacha | Sahifa + composable + API qatlami |
-| **E2E** | Butun ilova real brauzerda | Playwright | Sekin | Asosiy oqimlar: login, vazifa yaratish, to‘lov |
+| **Statik** | Kodni ishga tushirmasdan o‘qiydi | TypeScript, ESLint | Soniyalar | Nomda xato, noto‘g‘ri tip |
+| **Unit** | Bitta funksiya | Vitest | Millisekund | Muddat o‘tganini to‘g‘ri hisoblaydimi |
+| **Komponent** | Bitta komponent: nima chiqadi, bosilsa nima bo‘ladi | Vitest va Vue Test Utils | Tez | Ro‘yxat bo‘sh bo‘lsa, “Vazifa yo‘q” chiqadimi |
+| **Integratsion** | Bir necha qism birga, soxta server bilan | Vitest va MSW | O‘rtacha | Sahifa ma’lumotni yuklab, ko‘rsatadimi |
+| **E2E** | Butun sayt haqiqiy brauzerda | Playwright | Sekin | Kirish, vazifa yaratish, to‘lov |
 
 ::: rule Qancha test kerak
-Maqsad — foiz emas, ishonch. Amaliy taqsimot: ko‘p unit va komponent testlar (tez, aniq), kamroq integratsion, eng muhim 5–15 ta foydalanuvchi oqimi uchun E2E. Coverage 100% ga intilish ko‘pincha implementation tafsilotlarini testlashga olib keladi.
+Maqsad — foiz emas, xotirjamlik. Tez testlar ko‘p bo‘lsin (unit va komponent), sekinlari kam: brauzerda faqat eng muhim 5–15 ta yo‘l. Kodning 100 foizini test bilan qoplashga urinish ko‘pincha foydasiz testlarga olib keladi.
 :::
 
 ::: sim test-toplam | Sakkizta xato, uch tur test, ikki daqiqa vaqt. Muvozanatni topa olasizmi?
@@ -30,10 +32,10 @@ Maqsad — foiz emas, ishonch. Amaliy taqsimot: ko‘p unit va komponent testlar
 
 ## Vitest: asoslar
 
-**Vazifasi:** Vite ustida ishlaydigan test runner — loyihangizning `vite.config` va aliaslarini ishlatadi, TypeScript va ESM’ni sozlamasiz tushunadi, Jest bilan deyarli bir xil API. Test fayllari: `*.test.ts` yoki `*.spec.ts`.
+**Nima bu.** Vitest — testlarni ishga tushiradigan dastur. Loyihangizdagi Vite sozlamalarini o‘zi oladi, TypeScript’ni tushunadi. Test fayllari `*.test.ts` yoki `*.spec.ts` deb nomlanadi. Buyrug‘lari Jest bilan deyarli bir xil.
 
 ::: api describe(nom, fn) · it(nom, fn) / test(…) · expect(qiymat).matcher()
-Test tuzilmasi. `describe` — bog‘liq testlarni guruhlaydi, `it` — bitta tekshiriladigan xatti-harakat, `expect` — natijani kutilgan qiymat bilan solishtiradi. Test nomi — **xatti-harakatni** tasvirlaydi (“muddati o‘tgan vazifa — overdue”).
+Testning uch qismi. `describe` — bir mavzudagi testlarni birga yig‘adi. `it` — bitta tekshiruv. `expect` — “natija shunday bo‘lishi kerak”. Test nomiga nima bo‘lishi kerakligini yozing: “muddati o‘tgan vazifa — overdue”.
 
 ```ts [app/utils/task-utils.test.ts]
 import { describe, it, expect } from 'vitest'
@@ -62,11 +64,19 @@ pnpm vitest run task-utils   # nomi bo‘yicha filtrlash
 pnpm vitest run --coverage
 ```
 
-**Tipik xato:** bitta `it` ichida ko‘p narsani tekshirish — birinchi xatoda qolgani bajarilmaydi va nima buzilgani noaniq. Testda `it.only` ni commit qilib qo‘yish — CI’da qolgan testlar ishlamaydi.
+::: izoh
+`const today = '2026-12-01'` :: Bugungi sana qo‘lda berilgan. Aks holda test ertaga boshqacha natija berardi.
+`expect(isOverdue({ dueDate: '2026-11-30'…` :: Muddati kecha tugagan, bajarilmagan vazifa — funksiya `true` qaytarishi kerak. Boshqa narsa qaytsa, test yiqiladi.
+`it.skip(` :: Bu testni vaqtincha o‘tkazib yuboradi.
+`it.todo(` :: Hali yozilmagan test uchun eslatma.
+`pnpm vitest run` :: Hamma testni bir marta ishlatadi (serverda). `run` siz — faylni saqlaganingizda qayta ishlaydi.
+:::
+
+**Tipik xato:** bitta `it` ichida ko‘p narsani tekshirish: birinchisi yiqilsa, qolgani tekshirilmaydi. Yana biri — `it.only` ni qoldirib ketish: serverda faqat shu bitta test ishlaydi.
 :::
 
 ::: api it.each(jadval)('nom $maydon', (qator) => …)
-Bir xil testni turli kirishlar bilan ishga tushirish — har qator alohida test sifatida ko‘rinadi.
+Bitta testni turli qiymatlar bilan takrorlaydi. Har qator hisobotda alohida test bo‘lib ko‘rinadi.
 
 ```ts
 it.each([
@@ -79,24 +89,24 @@ it.each([
 })
 ```
 
-**Qachon:** chegaraviy holatlar ro‘yxati, validatsiya qoidalari, formatlash funksiyalari.
+**Qachon:** bir funksiyaning ko‘p holatlari: bo‘sh qiymat, chegara, noto‘g‘ri kirish.
 :::
 
 ::: api toBe · toEqual · toMatchObject · toContain · toThrow · resolves / rejects
-Eng ko‘p ishlatiladigan matcher’lar.
+Natijani solishtirish usullari (ular **matcher** deyiladi).
 
-| Matcher | Ishlatilishi |
+| Matcher | Nimani tekshiradi |
 |---|---|
-| `toBe(x)` | Primitivlar, aynan shu havola (`Object.is`) |
-| `toEqual(obj)` / `toStrictEqual` | Obyekt va massiv tarkibi (strict — `undefined` maydonlar va klasslarni ham) |
-| `toMatchObject({ … })` | Obyektning bir qismi |
-| `toContain(x)`, `toHaveLength(n)` | Massiv va satr |
-| `toBeNull()`, `toBeUndefined()`, `toBeTruthy()` | Bo‘sh qiymatlar |
-| `toThrow(/xabar/)` | Xato tashlanishi (funksiyani o‘rab: `expect(() => f()).toThrow()`) |
-| `await expect(p).resolves.toEqual(…)` / `.rejects.toThrow()` | Promise natijasi — **await shart** |
-| `toHaveBeenCalledWith(…)`, `toHaveBeenCalledTimes(n)` | Mock chaqiruvlari |
-| `expect.any(String)`, `expect.objectContaining({…})` | Moslashuvchan solishtirish |
-| `.not.` | Inkor: `expect(x).not.toBe(y)` |
+| `toBe(x)` | Oddiy qiymat aynan tengmi: son, matn, `true` |
+| `toEqual(obj)` / `toStrictEqual` | Obyekt yoki massivning ichi bir xilmi (`Strict` — `undefined` maydonlarni ham hisobga oladi) |
+| `toMatchObject({ … })` | Obyektda shu maydonlar bormi, qolgani ahamiyatsiz |
+| `toContain(x)`, `toHaveLength(n)` | Ichida bormi, uzunligi nechta |
+| `toBeNull()`, `toBeUndefined()`, `toBeTruthy()` | Bo‘shmi |
+| `toThrow(/xabar/)` | Xato tashlaydimi. Funksiyani o‘rab yozing: `expect(() => f()).toThrow()` |
+| `await expect(p).resolves.toEqual(…)` / `.rejects.toThrow()` | Promise nima bilan tugaydi — **`await` shart** |
+| `toHaveBeenCalledWith(…)`, `toHaveBeenCalledTimes(n)` | Soxta funksiya nima bilan va necha marta chaqirildi |
+| `expect.any(String)`, `expect.objectContaining({…})` | “Istalgan matn”, “shu maydonlari bor obyekt” |
+| `.not.` | Teskarisi: `expect(x).not.toBe(y)` |
 
 ```ts
 expect(createTask('Dizayn')).toMatchObject({ title: 'Dizayn', status: 'todo', id: expect.any(String) })
@@ -104,11 +114,11 @@ expect(() => parsePriority('x')).toThrow(/noto‘g‘ri/)
 await expect(api.update('t1', { version: 0 })).rejects.toMatchObject({ statusCode: 409 })
 ```
 
-**Tipik xato:** obyektlarni `toBe` bilan solishtirish — ikki xil obyekt, test yiqiladi. `toEqual`. `resolves`/`rejects` dan oldin `await` ni unutish.
+**Tipik xato:** obyektlarni `toBe` bilan solishtirish: ichi bir xil bo‘lsa ham ular ikki alohida obyekt, test yiqiladi. `toEqual` yozing.
 :::
 
 ::: api vi.fn() · vi.spyOn(obj, 'metod') · mockReturnValue · mockResolvedValue
-**Mock funksiya** — chaqiruvlarni yozib boradigan va kerakli qiymatni qaytaradigan soxta funksiya. `spyOn` — mavjud metodni kuzatadi (va xohlasangiz almashtiradi).
+**Mock** — haqiqiy funksiya o‘rniga qo‘yiladigan soxtasi. U necha marta va nima bilan chaqirilganini yozib boradi va siz aytgan natijani qaytaradi. `spyOn` — mavjud funksiyani kuzatadi.
 
 ```ts
 import { vi } from 'vitest'
@@ -126,13 +136,20 @@ expect(spy).toHaveBeenCalledTimes(1)
 spy.mockRestore()
 ```
 
-**Qachon:** callback props’ni tekshirish, tarmoq va vaqtga bog‘liq funksiyalarni almashtirish.
+::: izoh
+`const onSave = vi.fn()` :: Bo‘sh soxta funksiya. Hech narsa qilmaydi, faqat chaqirilganini eslab qoladi.
+`mockResolvedValue({ data: []…` :: Chaqirilsa, shu natijani qaytaradi — server javob bergandek.
+`mockRejectedValue(new Error('500'))` :: Chaqirilsa, xato beradi: xato holatini tekshirish uchun.
+`spy.mockRestore()` :: Asl funksiyani joyiga qaytaradi.
+:::
 
-**Tipik xato:** Vitest 5 da `clearMocks` standart holatda yoqilgan — mock chaqiruvlari har testdan oldin tozalanadi; testlar orasida chaqiruvlar soniga tayanmang.
+**Qachon:** tugma bosilganda kerakli funksiya chaqirilganini tekshirish; internet yoki vaqtga bog‘liq narsani almashtirish.
+
+**Tipik xato:** oldingi testdagi chaqiruvlar soniga suyanish. Vitest 5 har testdan oldin ularni o‘zi tozalaydi (`clearMocks`).
 :::
 
 ::: api vi.mock('modul', () => ({ … })) · vi.mocked(fn)
-Butun modulni soxta versiya bilan almashtiradi — test qilinayotgan kod import qilgan modul ham almashadi. Vitest 5 da faqat **fayl yuqori darajasida** yoziladi (u import’lardan oldin ko‘tariladi).
+Butun bir faylni soxtasi bilan almashtiradi: tekshirilayotgan kod uni `import` qilsa, soxtasini oladi. Faqat test faylining eng tepasida yoziladi.
 
 ```ts
 import { vi, it, expect } from 'vitest'
@@ -149,13 +166,13 @@ it('bo‘sh ro‘yxat', async () => {
 })
 ```
 
-**Qachon:** tashqi modul (SDK, analytics, vaqt) — tarmoq so‘rovlari uchun esa MSW afzal (pastda): kod o‘zgarishsiz, haqiqiy `fetch` bilan.
+**Qachon:** tashqi kutubxona (to‘lov, statistika). Server so‘rovlari uchun MSW yaxshiroq (pastda): kod haqiqiy `fetch` bilan ishlayveradi.
 
-**Tipik xato:** o‘z ichki modullaringizni ko‘p mock qilish — test faqat mock’ni tekshiradi va refaktoringda sinadi.
+**Tipik xato:** o‘zingizning fayllaringizni ko‘p almashtirish. Test unda haqiqiy kodni emas, soxtasini tekshiradi.
 :::
 
 ::: api vi.useFakeTimers() · vi.advanceTimersByTime(ms) · vi.setSystemTime(sana) · vi.useRealTimers()
-Taymerlar va joriy vaqtni boshqarish: `setTimeout`, `setInterval`, `Date.now()` (Vitest 5 da Temporal ham) — haqiqiy kutishsiz.
+Vaqtni qo‘lda boshqarish: 300 millisekundni kutmasdan, “300 ms o‘tdi” deysiz. `setTimeout`, `setInterval` va `Date.now()` shunga bo‘ysunadi.
 
 ```ts
 import { beforeEach, afterEach, it, expect, vi } from 'vitest'
@@ -172,13 +189,13 @@ it('debounce 300 ms dan keyin qidiradi', () => {
 })
 ```
 
-**Qachon:** debounce/throttle, polling, muddat hisoblari, “3 daqiqa oldin” matnlari.
+**Qachon:** kechiktirilgan qidiruv, takroriy so‘rov, muddat hisobi, “3 daqiqa oldin” degan yozuv.
 
-**Tipik xato:** `useRealTimers` ni qaytarmaslik — keyingi testlarda `await` va Promise’lar “osilib” qoladi.
+**Tipik xato:** `useRealTimers` bilan vaqtni joyiga qaytarmaslik: keyingi testlar hech qachon tugamay qoladi.
 :::
 
 ::: api beforeEach(fn) · afterEach(fn) · beforeAll(fn) · afterAll(fn)
-Har testdan oldin/keyin (yoki fayldagi barcha testlardan oldin/keyin bir marta) ishlaydigan tayyorlov va tozalash.
+Testlar atrofida ishlaydigan tayyorgarlik. `beforeEach` va `afterEach` — har testdan oldin va keyin. `beforeAll` va `afterAll` — fayldagi hamma test uchun bir marta.
 
 ```ts
 beforeAll(() => server.listen())                 // bir marta: MSW server
@@ -187,19 +204,19 @@ afterEach(() => server.resetHandlers())          // test ichidagi o‘zgarishlar
 afterAll(() => server.close())
 ```
 
-**Qachon:** har test mustaqil bo‘lishi uchun umumiy holatni qayta yaratish.
+**Qachon:** har test toza holatdan boshlansin, oldingisidan qolgan narsa ta’sir qilmasin.
 :::
 
-::: warn Vitest 5 dagi o‘zgarishlar — eski testlar sinishi mumkin
-- `clearMocks` endi **standart holatda yoqilgan**: har testdan oldin mock chaqiruvlari tozalanadi.
-- `await` qilinmagan `resolves`/`rejects` va `toMatchFileSnapshot` endi testni **yiqitadi** (oldin faqat ogohlantirish edi).
-- `vi.mock` faqat fayl yuqori darajasida; `expect.poll` muddat ichida natija bermasa reject qiladi; fake timer’lar Temporal API’ni ham mock qiladi.
-- Hisobotlar `.vitest/` papkasiga yoziladi; talab: Node 22.12+ va Vite 6.4+.
+::: warn Vitest 5 ga o‘tganda eski testlar yiqilishi mumkin
+- Har testdan oldin soxta funksiyalarning chaqiruvlari o‘zi tozalanadi (`clearMocks`).
+- `resolves` va `rejects` oldida `await` unutilsa, test **yiqiladi** (ilgari faqat ogohlantirardi).
+- `vi.mock` faqat fayl tepasida yoziladi; `expect.poll` vaqtida javob bo‘lmasa, xato beradi.
+- Kerak: Node 22.12 va Vite 6.4 dan yangisi.
 :::
 
 ## Composable va store’ni testlash
 
-Composable — oddiy funksiya, shuning uchun komponentsiz testlanadi. Lifecycle hook yoki `inject` ishlatsa, uni vaqtinchalik komponent yoki `effectScope` ichida chaqirish kerak.
+Composable — oddiy funksiya, uni ekransiz tekshirsa bo‘ladi. Ichida `onMounted` yoki `inject` bo‘lsa, uni kichik vaqtinchalik komponent ichida chaqirish kerak.
 
 ```ts [app/composables/useTaskFilters.test.ts]
 import { describe, it, expect } from 'vitest'
@@ -221,7 +238,7 @@ it('status bo‘yicha filtrlaydi va filtr o‘zgarsa qayta hisoblaydi', async ()
 ```
 
 ::: api setActivePinia(createPinia()) · createTestingPinia({ initialState, stubActions })
-Pinia store’ni testlash. Unit testda — har test uchun yangi Pinia. Komponent testida — `@pinia/testing` dagi `createTestingPinia`: boshlang‘ich holat beriladi, action’lar avtomatik mock bo‘ladi.
+Pinia store’ni tekshirish. `setActivePinia(createPinia())` — har testga yangi, bo‘sh Pinia. `createTestingPinia` — komponent testi uchun: boshlang‘ich ma’lumotni o‘zingiz berasiz, funksiyalari esa soxta bo‘ladi va haqiqiy so‘rov ketmaydi.
 
 ```ts [app/stores/auth.test.ts]
 import { setActivePinia, createPinia } from 'pinia'
@@ -252,19 +269,19 @@ expect(board.move).toHaveBeenCalledWith('t1', 'done')          // action — moc
 
 ## Komponent testlari
 
-**Asosiy tamoyil:** komponentni foydalanuvchi ko‘rgandek testlang — matn, rol, label orqali; ichki `ref` yoki metod nomlari orqali emas. Shunda refaktoring testni sindirmaydi.
+**Asosiy qoida:** komponentni foydalanuvchi ko‘rgandek tekshiring — matn, tugma nomi, maydon yozuvi orqali. Ichki o‘zgaruvchi nomlariga tayanmang: ular o‘zgarsa, sayt ishlayotgan bo‘lsa ham test yiqiladi.
 
 ::: api mount(Komponent, { props, slots, global }) ¦ @vue/test-utils 2.6
-Komponentni test muhitida (happy-dom/jsdom) render qiladi va `wrapper` qaytaradi.
+Komponentni test ichida “sahifaga qo‘yadi” (haqiqiy brauzer emas, uning yengil nusxasi). Natijasi — `wrapper`: undan elementni topasiz, bosasiz, matnini o‘qiysiz.
 
-| Opsiya | Ma’nosi |
+| Sozlama | Nima beradi |
 |---|---|
-| `props` | Props |
-| `slots: { default: 'Matn', footer: '<b>…</b>' }` | Slot kontenti |
-| `global.plugins` | Pinia, router, i18n |
-| `global.stubs` | Bola komponentlarni soxta bilan almashtirish (`{ HeavyChart: true }`) |
-| `global.provide` | `inject` uchun qiymatlar |
-| `attachTo: document.body` | Fokus va hodisalar haqiqiy DOM’da kerak bo‘lsa |
+| `props` | Komponentga tashqaridan beriladigan qiymatlar |
+| `slots: { default: 'Matn', footer: '<b>…</b>' }` | Ichiga qo‘yiladigan mazmun |
+| `global.plugins` | Pinia, router, tarjima |
+| `global.stubs` | Og‘ir ichki komponent o‘rniga bo‘sh joy: `{ HeavyChart: true }` |
+| `global.provide` | `inject` qilinadigan qiymatlar |
+| `attachTo: document.body` | Fokusni tekshirish uchun haqiqiy sahifaga qo‘yish |
 
 ```ts [app/components/TaskCard.test.ts]
 import { mount } from '@vue/test-utils'
@@ -281,11 +298,11 @@ it('sarlavha va muddati o‘tgan belgisini ko‘rsatadi', () => {
 })
 ```
 
-**Tipik xato:** `shallowMount` ni standart qilish — bola komponentlar stub bo‘ladi va integratsiya xatolari ko‘rinmaydi.
+**Tipik xato:** doim `shallowMount` ishlatish: ichki komponentlar chizilmaydi va ular orasidagi xato ko‘rinmaydi.
 :::
 
 ::: api wrapper.get(sel) · find(sel) · findAll(sel) · text() · html() · attributes()
-Element qidirish va o‘qish. `get` — topilmasa testni darhol yiqitadi (aniq xato xabari); `find` — `exists()` bilan tekshirish uchun.
+Komponent ichidan element topish. `get` — topilmasa test darhol yiqiladi. `find` — bor-yo‘qligini tekshirish uchun: `exists()`.
 
 ```ts
 wrapper.get('button[aria-label="Bajarildi deb belgilash"]')   // bo‘lishi shart
@@ -295,11 +312,11 @@ wrapper.get('a').attributes('href')                            // atribut
 wrapper.findComponent(UiBadge).props('variant')                // bola komponent props’i
 ```
 
-**Tipik xato:** CSS klasslari bo‘yicha qidirish (`.btn-primary`) — dizayn o‘zgarsa test sinadi. Rol, `aria-label` yoki `data-testid` barqarorroq.
+**Tipik xato:** `.btn-primary` kabi CSS klassi bilan qidirish: dizayn o‘zgarsa, test yiqiladi. Tugma nomi, `aria-label` yoki `data-testid` bo‘yicha qidiring.
 :::
 
 ::: api await el.trigger('click') · await el.setValue(qiymat) · wrapper.emitted('hodisa') · await wrapper.setProps({…})
-Foydalanuvchi harakatini simulyatsiya qilish va natijani tekshirish. `trigger` va `setValue` Promise qaytaradi — DOM yangilanishini kutish uchun `await`.
+Foydalanuvchi harakatini takrorlash: bosish, yozish. Vue ekranni darhol emas, birozdan keyin yangilaydi, shuning uchun `await` kerak. `emitted` — komponent qanday xabar yuborganini ko‘rsatadi.
 
 ```ts
 it('“Bajarildi” bosilganda status-change hodisasini chiqaradi', async () => {
@@ -324,11 +341,11 @@ it('XSS: sarlavhadagi HTML bajarilmaydi', () => {
 })
 ```
 
-**Tipik xato:** `await` siz `trigger` — keyingi `expect` eski DOM’ni ko‘radi. Asinxron ma’lumot uchun `await flushPromises()` (`@vue/test-utils`).
+**Tipik xato:** `await` siz `trigger`: keyingi `expect` hali yangilanmagan ekranni ko‘radi. Ma’lumot yuklanishini kutish uchun — `await flushPromises()`.
 :::
 
 ::: api render(C, opts) · screen.getByRole(rol, { name }) · getByLabelText · userEvent ¦ @testing-library/vue
-**Testing Library** — elementlarni foydalanuvchi kabi topadi: rol va ko‘rinadigan nom, label, matn. Bir vaqtda accessibility’ni ham tekshiradi: label’siz input’ni topib bo‘lmaydi.
+Elementni odam qanday topsa, shunday topadigan kutubxona: “Saqlash” degan tugma, “Sarlavha” degan maydon. Qo‘shimcha foydasi bor: yozuvi yo‘q maydonni topa olmaydi, ya’ni ekran o‘qigich ham topolmaydigan joyni ko‘rsatadi.
 
 ```ts
 import { render, screen } from '@testing-library/vue'
@@ -343,18 +360,18 @@ it('forma bo‘sh sarlavhada xato ko‘rsatadi', async () => {
 })
 ```
 
-| Qidiruv | Qachon |
+| Qidiruv | Nima uchun |
 |---|---|
-| `getByRole('button', { name })` | Birinchi tanlov — tugma, havola, sarlavha, checkbox |
-| `getByLabelText('Sarlavha')` | Forma maydonlari |
+| `getByRole('button', { name })` | Birinchi tanlov: tugma, havola, sarlavha, katak |
+| `getByLabelText('Sarlavha')` | Forma maydoni |
 | `getByText('…')` | Oddiy matn |
-| `queryBy…` | Element **yo‘qligini** tekshirish (`null` qaytaradi) |
-| `findBy…` | Asinxron paydo bo‘ladigan element (Promise) |
+| `queryBy…` | Element **yo‘qligini** tekshirish |
+| `findBy…` | Birozdan keyin paydo bo‘ladigan element (kutadi) |
 :::
 
 ## Nuxt loyihasida testlash
 
-`@nuxt/test-utils` testlarni haqiqiy Nuxt muhitida ishlatadi: auto-import, plaginlar, `useFetch`, `useState`, router. Testlar project’larga ajratiladi: tez `unit` (node), Nuxt muhitidagi `nuxt` va `e2e`.
+Oddiy testda `useFetch`, `useRoute` kabi Nuxt funksiyalari yo‘q. `@nuxt/test-utils` testni haqiqiy Nuxt ichida ishlatadi. Sekinroq bo‘lgani uchun testlar guruhlarga (**project**) ajratiladi: Nuxt kerak bo‘lmaganlari tez guruhda.
 
 ```ts [vitest.config.ts]
 import { defineConfig } from 'vitest/config'
@@ -374,7 +391,7 @@ export default defineConfig({
 ```
 
 ::: api await mountSuspended(Komponent, { props, route }) ¦ @nuxt/test-utils 4
-Komponentni **Nuxt kontekstida** mount qiladi va asinxron `setup` (masalan, `await useFetch(...)`) tugashini kutadi. `route` — sahifa qaysi URL’da ochilganini belgilaydi.
+Komponentni Nuxt ichida ochadi va ma’lumoti yuklanguncha kutadi. `route` — sahifa qaysi manzilda ochilgandek bo‘lishi.
 
 ```ts [test/nuxt/project-page.test.ts]
 import { mountSuspended } from '@nuxt/test-utils/runtime'
@@ -387,13 +404,13 @@ it('loyiha vazifalarini ko‘rsatadi', async () => {
 })
 ```
 
-**Qachon:** `useFetch`, `useRoute`, `useState`, auto-import ishlatadigan komponent va sahifalar. `renderSuspended` — xuddi shu, Testing Library uslubida.
+**Qachon:** `useFetch`, `useRoute`, `useState` ishlatadigan sahifa va komponentlar.
 
-**Tipik xato:** Nuxt komponentini oddiy `mount` bilan testlash — `useFetch is not defined` yoki kontekst xatolari.
+**Tipik xato:** ularni oddiy `mount` bilan ochish: `useFetch is not defined` xatosi chiqadi.
 :::
 
 ::: api registerEndpoint(url, handler | { method, handler })
-Test uchun **soxta server endpoint** — `$fetch` va `useFetch` uni haqiqiy API o‘rniga chaqiradi.
+Test uchun **soxta API manzili** yaratadi: `$fetch` va `useFetch` haqiqiy server o‘rniga shundan javob oladi.
 
 ```ts
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
@@ -405,11 +422,11 @@ registerEndpoint('/api/tasks', {
 })
 ```
 
-**Qachon:** Nuxt muhitidagi komponent/sahifa testlarida backend’siz ishlash.
+**Qachon:** sahifani serversiz tekshirish.
 :::
 
 ::: api mockNuxtImport('nom', () => soxtaFn) · mockComponent('Nom', () => …)
-Auto-import qilingan composable yoki komponentni soxta versiya bilan almashtirish (fayl yuqori darajasida).
+Nuxt o‘zi ulaydigan funksiya yoki komponentni soxtasi bilan almashtiradi. Fayl tepasida yoziladi.
 
 ```ts
 import { mockNuxtImport, mockComponent } from '@nuxt/test-utils/runtime'
@@ -424,23 +441,23 @@ mockComponent('BurndownChart', async () => {
 })
 ```
 
-**Qachon:** autentifikatsiya, vaqt, og‘ir komponentlar (grafik, xarita) — test mavzusiga aloqasi yo‘q qismlarni olib tashlash.
+**Qachon:** kim kirgani, vaqt, og‘ir grafik — tekshirilayotgan narsaga aloqasi yo‘q qismlarni almashtirish.
 
-**Tipik xato:** har test uchun boshqacha qiymat kerak bo‘lsa — `vi.hoisted` bilan mock funksiyani tashqariga chiqarib, testda `mockReturnValue` bilan o‘zgartiring.
+**Tipik xato:** har testga boshqa qiymat kerak bo‘lganda uni almashtirolmaslik. Soxta funksiyani `vi.hoisted` bilan tashqariga chiqaring va testda `mockReturnValue` bering.
 :::
 
-| `@nuxt/test-utils/e2e` | Vazifasi |
+| `@nuxt/test-utils/e2e` | Nima qiladi |
 |---|---|
-| `await setup({ rootDir, browser })` | Ilovani build qilib, haqiqiy server ishga tushiradi |
-| `await $fetch('/')` | Server render qilgan HTML yoki API javobi |
-| `await createPage('/projects')` | Playwright sahifasi |
+| `await setup({ rootDir, browser })` | Saytni yig‘ib, haqiqiy server ishga tushiradi |
+| `await $fetch('/')` | Server tayyorlagan sahifa yoki API javobi |
+| `await createPage('/projects')` | Sahifani Playwright brauzerida ochadi |
 
 ## API’ni mock qilish: MSW
 
-**Vazifasi:** tarmoq darajasida so‘rovlarni ushlab, soxta javob qaytarish. Kod o‘zgarmaydi — `fetch` haqiqiy ishlaydi, faqat javob MSW’dan keladi. Bir xil handler’lar testlarda (Node), brauzerda (dev’da backend’siz ishlash) va Storybook’da ishlatiladi.
+**Nima bu.** MSW so‘rovni yo‘lda ushlab, haqiqiy server o‘rniga soxta javob beradi. Kodingiz o‘zgarmaydi: `fetch` odatdagidek chaqiriladi. Shu javoblarni testda ham, server tayyor bo‘lmagan paytda brauzerda ham ishlatsa bo‘ladi.
 
 ::: api http.get(url, resolver) · http.post · http.patch · HttpResponse.json(data, { status }) ¦ MSW 3
-**Handler** — qaysi so‘rovga qanday javob berishni tasvirlaydi. `resolver` — `{ request, params, cookies }` oladi va `HttpResponse` qaytaradi.
+Qaysi so‘rovga qanday javob berilishini yozasiz. Bunday yozuv **handler** deyiladi. Funksiya so‘rov ma’lumotini oladi va `HttpResponse` qaytaradi.
 
 ```ts [test/mocks/handlers.ts]
 import { http, HttpResponse, delay } from 'msw'
@@ -460,11 +477,18 @@ export const handlers = [
 ]
 ```
 
-**Qachon:** komponent, composable va sahifa testlari — haqiqiy HTTP klient bilan; xato holatlarini (401, 409, 500, sekin tarmoq) sinash.
+::: izoh
+`http.get('/api/projects/:id/tasks', ({ params }) =>` :: Shu manzilga so‘rov ketsa, bitta vazifali ro‘yxat qaytadi. `:id` — manzildagi qiymat.
+`if (body.version !== 1) return…` :: Eski versiya yuborilsa — 409. Ziddiyat holatini shunday tekshirasiz.
+`await delay(50)` :: Javobni 50 ms kechiktiradi: “yuklanmoqda” holati ko‘rinsin.
+`new HttpResponse(null, { status: 401 })` :: Kirmagan foydalanuvchi javobi.
+:::
+
+**Qachon:** haqiqiy serverda chaqirish qiyin bo‘lgan holatlar: 401, 409, 500, sekin internet.
 :::
 
 ::: api setupServer(...handlers) · server.listen() · server.use(…) · server.resetHandlers()
-Node’da (Vitest) handler’larni faollashtiradi. `server.use` — **bitta test** uchun vaqtinchalik handler (xato holati); `resetHandlers` — ularni bekor qiladi.
+Yozilgan javoblarni testlarda yoqadi. `server.use` — faqat **bitta test** uchun boshqa javob (masalan, xato). `resetHandlers` — uni bekor qiladi.
 
 ```ts [test/setup.ts]
 import { setupServer } from 'msw/node'
@@ -485,19 +509,19 @@ it('server 500 qaytarsa xato holati ko‘rsatiladi', async () => {
 })
 ```
 
-**Tipik xato:** mock qilinmagan so‘rovlarni jim o‘tkazib yuborish — test haqiqiy tarmoqqa chiqadi yoki kutilmagan natija beradi. `onUnhandledFrame: 'error'` ularni darhol ko‘rsatadi.
+**Tipik xato:** soxta javobi yozilmagan so‘rovni e’tiborsiz qoldirish: test internetga chiqib ketadi. `onUnhandledFrame: 'error'` bunday so‘rovda testni yiqitadi.
 :::
 
 ::: new MSW 3.0 — 2026-yil 28-sentyabr
-Faqat ESM, Node 22+, TypeScript 5.9+. `onUnhandledRequest` → `onUnhandledFrame`; WebSocket hodisasi `connection` → `websocket:connection`; Node’da cookie’lar boshqarilmaydi (resolver’dagi `cookies` argumenti ishlatiladi). Yangi: sahifa navigatsiyasi va forma yuborishni ushlash, Vite plagini, `msw/utils`.
+Node 22 va TypeScript 5.9 dan yangisi kerak, faqat ESM. Sozlama nomi o‘zgargan: `onUnhandledRequest` → `onUnhandledFrame`; WebSocket hodisasi: `connection` → `websocket:connection`. Yangi: sahifa o‘tishi va forma yuborilishini ham ushlaydi, Vite plagini.
 :::
 
 ## E2E: Playwright
 
-**Vazifasi:** ilovani haqiqiy brauzerlarda (Chromium, Firefox, WebKit) foydalanuvchi kabi boshqarish: sahifa ochish, bosish, yozish, natijani tekshirish. Elementlar tayyor bo‘lishini o‘zi kutadi (auto-waiting) — `sleep` kerak emas.
+**Nima bu.** Playwright haqiqiy brauzerni ochib, saytni odam kabi ishlatadi: bosadi, yozadi, natijani tekshiradi. Chromium, Firefox va Safari yadrosida (WebKit) ishlaydi. Element tayyor bo‘lishini o‘zi kutadi, “2 soniya kut” deb yozish kerak emas. Bunday tekshiruv **E2E** (end-to-end) deyiladi — boshidan oxirigacha.
 
 ::: api test('nom', async ({ page }) => …) · page.goto(url) · test.describe · test.beforeEach
-E2E test tuzilmasi. Har test **yangi, toza brauzer konteksti** oladi (cookie, storage — alohida). `page` — brauzer sahifasi.
+Test yozish. Har test **yangi, toza brauzerda** boshlanadi: oldingi testning cookie’si qolmaydi. `page` — ochilgan sahifa.
 
 ```ts [test/e2e/tasks.spec.ts]
 import { test, expect } from '@playwright/test'
@@ -527,16 +551,16 @@ pnpm exec playwright codegen localhost:3000   # harakatlarni yozib kod generatsi
 :::
 
 ::: api page.getByRole · getByLabel · getByText · getByTestId · locator.filter({ hasText })
-**Locator** — elementni topish usuli (darhol emas, ishlatilganda qidiriladi va kutiladi). Foydalanuvchi ko‘radigan narsalar bo‘yicha — barqaror.
+**Locator** — elementni topish qoidasi. U darhol emas, ishlatilgan paytda qidiradi va kerak bo‘lsa kutadi.
 
 | Locator | Qachon |
 |---|---|
 | `getByRole('button', { name: 'Saqlash' })` | Birinchi tanlov |
-| `getByLabel('Email')` | Forma maydonlari |
+| `getByLabel('Email')` | Forma maydoni |
 | `getByText('Vazifa yaratildi')` | Matn |
-| `getByTestId('kanban-column-todo')` | Boshqa usul bo‘lmasa (`data-testid`) |
-| `.filter({ hasText: '…' })`, `.nth(0)`, `.first()` | Bir nechtasidan tanlash |
-| `locator.getByRole(…)` | Element ichida qidirish |
+| `getByTestId('kanban-column-todo')` | Boshqa yo‘li bo‘lmasa (`data-testid` atributi) |
+| `.filter({ hasText: '…' })`, `.nth(0)`, `.first()` | Bir nechtasidan keraklisini tanlash |
+| `locator.getByRole(…)` | Topilgan elementning ichidan qidirish |
 
 ```ts
 await page.getByLabel('Email').fill('ali@app.uz')
@@ -545,11 +569,11 @@ await page.getByRole('checkbox', { name: 'Faqat menga' }).check()
 await page.getByRole('row').filter({ hasText: 'Dizayn' }).getByRole('button', { name: 'O‘chirish' }).click()
 ```
 
-**Tipik xato:** uzun CSS/XPath selektorlar (`div > ul li:nth-child(3) .btn`) — dizayn o‘zgarsa sinadi.
+**Tipik xato:** `div > ul li:nth-child(3) .btn` kabi uzun yo‘l: sahifaga bitta element qo‘shilsa, test yiqiladi.
 :::
 
 ::: api await expect(locator).toBeVisible() · toHaveText · toHaveURL · toHaveCount · toHaveScreenshot
-**Web-first assertions** — shart bajarilguncha (standart 5 s) avtomatik qayta tekshiradi. Shuning uchun `waitForTimeout` kerak emas.
+Shart bajarilguncha **kutib turadigan** tekshiruv (odatda 5 soniyagacha). Shuning uchun `waitForTimeout` yozish shart emas.
 
 ```ts
 await expect(page).toHaveURL(/\/projects\/p_1/)
@@ -559,11 +583,11 @@ await expect(page.getByRole('button', { name: 'Saqlash' })).toBeDisabled()
 await expect(page).toHaveScreenshot('board.png')            // vizual regressiya
 ```
 
-**Tipik xato:** `expect(await locator.textContent()).toBe(...)` — bir marta o‘qiydi va qayta urinmaydi; flaky testlarning eng ko‘p sababi.
+**Tipik xato:** `expect(await locator.textContent()).toBe(...)`: matnni bir marta o‘qiydi va kutmaydi. Goh o‘tib, goh yiqiladigan testlarning eng ko‘p sababi shu.
 :::
 
 ::: api defineConfig({ use: { baseURL, trace, storageState }, projects, webServer })
-`playwright.config.ts` — brauzerlar, qurilmalar, umumiy sozlamalar va ilovani test oldidan ishga tushirish.
+Playwright sozlamalari: qaysi brauzer va qurilmalarda tekshirish, saytni testdan oldin qanday ishga tushirish.
 
 ```ts [playwright.config.ts]
 import { defineConfig, devices } from '@playwright/test'
@@ -582,16 +606,16 @@ export default defineConfig({
 })
 ```
 
-| Sozlama | Ma’nosi |
+| Sozlama | Nima qiladi |
 |---|---|
-| `storageState` + `setup` project | Bir marta login, cookie’lar faylga saqlanadi va hamma testlarda qayta ishlatiladi |
-| `trace: 'on-first-retry'` | Yiqilgan test qayta urinilganda trace yoziladi (`show-trace`) |
-| `webServer` | Testdan oldin ilovani ishga tushirish |
-| `projects` | Har brauzer/qurilma uchun alohida ishga tushirish |
+| `storageState` + `setup` | Bir marta kiradi, cookie’ni faylga saqlaydi, qolgan testlar uni ishlatadi |
+| `trace: 'on-first-retry'` | Yiqilgan testni qayta ishlatganda har qadamni yozib oladi |
+| `webServer` | Testdan oldin saytni o‘zi ishga tushiradi |
+| `projects` | Har brauzer va qurilmada alohida ishlatadi |
 :::
 
 ::: api page.route('**/api/**', route => route.fulfill(…) | route.abort())
-Brauzer darajasida tarmoqni ushlash: javobni almashtirish, xato yoki sekinlikni simulyatsiya qilish.
+Brauzerdan ketayotgan so‘rovni ushlaydi: boshqa javob berish, xato yoki sekin internetni ko‘rsatish.
 
 ```ts
 test('server ishlamasa xato xabari', async ({ page }) => {
@@ -601,11 +625,11 @@ test('server ishlamasa xato xabari', async ({ page }) => {
 })
 ```
 
-**Qachon:** backend’ga bog‘liq bo‘lmagan UI holatlari, uchinchi tomon xizmatlarini (to‘lov, xarita) o‘chirish.
+**Qachon:** xato holatining ekranini tekshirish; to‘lov, xarita kabi begona xizmatlarni o‘chirib qo‘yish.
 :::
 
 ::: sec Testlardagi maxfiy ma’lumotlar
-`storageState` fayli (`test/.auth/user.json`) haqiqiy sessiya cookie’sini saqlaydi — uni `.gitignore` ga qo‘shing. Test foydalanuvchisi parollari — CI secret’larida, kodda emas. E2E testlarni production ma’lumotlariga qarshi ishlatmang; alohida test muhiti va test akkauntlari bo‘lsin. Trace va video fayllarida ham token va shaxsiy ma’lumot bo‘lishi mumkin — artefaktlarni ommaviy qilmang.
+`test/.auth/user.json` faylida haqiqiy sessiya turadi, uni `.gitignore` ga qo‘shing. Test foydalanuvchisining paroli kodda emas, CI’ning maxfiy qiymatlarida bo‘lsin. Haqiqiy foydalanuvchilar bazasida test o‘tkazmang. Yozib olingan trace va videolarda ham token bo‘lishi mumkin, ularni ochiq joyga qo‘ymang.
 :::
 
 ```ts
@@ -622,7 +646,9 @@ Vitest: snapshot testlar (`toMatchSnapshot`, `toMatchInlineSnapshot` — faqat k
 
 ## CI’da testlar
 
-::: sim test-quvur | Yashil yo‘l, tip xatosi va goh o‘tib, goh yiqiladigan test.
+**CI** — kod GitHub’ga yuborilganda serverda o‘zi ishlaydigan tekshiruv. Test yiqilsa, kod asosiy branch’ga qo‘shilmaydi.
+
+::: sim test-quvur | Hammasi joyida, tipda xato bor va goh o‘tib, goh yiqiladigan test.
 :::
 
 ```yaml [.github/workflows/ci.yml]
@@ -645,35 +671,43 @@ jobs:
         with: { name: playwright-report, path: playwright-report/ }
 ```
 
+::: izoh
+`permissions: { contents: read }` :: Bu ish faqat kodni o‘qiy oladi, hech narsani o‘zgartira olmaydi.
+`pnpm install --frozen-lockfile` :: Paketlarni lock fayldagi versiyalarda o‘rnatadi.
+`pnpm lint && pnpm typecheck` :: Avval eng tez tekshiruvlar. `&&` — birinchisi o‘tsa, ikkinchisi ishlaydi.
+`playwright install --with-deps chromium` :: Test uchun brauzerni yuklab oladi.
+`if: failure()` :: Faqat test yiqilganda: hisobotni saqlab qo‘yadi, siz uni yuklab ko‘rasiz.
+:::
+
 ## Nimani testlash kerak
 
-| Testlang | Testlamang |
+| Tekshiring | Tekshirmang |
 |---|---|
-| Biznes qoidalari (muddat o‘tganmi, ruxsat bormi, narx hisobi) | Framework’ning o‘zi (`v-if` ishlashini) |
-| Foydalanuvchi ko‘radigan natija va hodisalar | Ichki `ref` nomlari, private funksiyalar |
-| Chegaraviy holatlar: bo‘sh ro‘yxat, xato, 409, uzun matn | Har CSS klassi |
-| Xavfsizlik: XSS qatori matn bo‘lib chiqishi, 401/403, redirect | Uchinchi tomon kutubxonasining ichki ishlashi |
-| Regressiya: topilgan har bug uchun test | Katta snapshot’lar (hech kim o‘qimaydi) |
+| Qoidalar: muddati o‘tganmi, ruxsati bormi, narx to‘g‘rimi | Vue’ning o‘zini: `v-if` ishlashini |
+| Foydalanuvchi ko‘radigan natija | Ichki o‘zgaruvchi nomlari |
+| Noqulay holatlar: bo‘sh ro‘yxat, xato, 409, juda uzun matn | Har bir CSS klassi |
+| Xavfsizlik: zararli matn oddiy matn bo‘lib chiqishi, 401 va 403 | Begona kutubxonaning ichki ishi |
+| Topilgan har xato uchun bitta test: qaytib kelmasin | Hech kim o‘qimaydigan katta nusxalar (snapshot) |
 
 ## Tipik xatolar
 
-| Xato | Natija | To‘g‘risi |
+| Xato | Nima bo‘ladi | Qanday qilish kerak |
 |---|---|---|
-| Implementation tafsilotini testlash (`wrapper.vm.internalState`) | Har refaktoringda test sinadi | Ko‘rinadigan natija va hodisalar |
-| `await` unutilgan (`trigger`, `nextTick`, `resolves`) | Test doim “o‘tadi” yoki tasodifan yiqiladi | Har async amaldan keyin `await`; Vitest 5 endi buni ushlaydi |
-| `setTimeout`/`waitForTimeout` bilan kutish | Sekin va beqaror (flaky) testlar | Fake timer’lar; Playwright’da auto-waiting tekshiruvlar |
-| Testlar orasida umumiy holat | Tartibga bog‘liq yiqilishlar | `beforeEach` da yangi Pinia, `resetHandlers` |
-| Hamma narsani mock qilish | Test faqat mock’ni tekshiradi | Tarmoq chegarasida mock (MSW), ichki modullarni emas |
-| CSS selektorlar E2E’da (`.btn-primary > span`) | Dizayn o‘zgarsa sinadi | `getByRole`, `getByLabel`, zarur bo‘lsa `data-testid` |
+| Ichki holatni tekshirish (`wrapper.vm.internalState`) | Kodni qayta yozsangiz, test yiqiladi | Ekranda ko‘ringan natijani tekshirish |
+| `await` unutilgan | Test doim o‘tadi yoki tasodifan yiqiladi | Har async amalda `await`; Vitest 5 buni ushlaydi |
+| `waitForTimeout` bilan kutish | Sekin va ishonchsiz | Soxta vaqt; Playwright’ning o‘zi kutadigan tekshiruvlari |
+| Testlar umumiy ma’lumot ishlatadi | Tartib o‘zgarsa, yiqiladi | `beforeEach` da yangi Pinia, `resetHandlers` |
+| Hamma narsa soxta | Test haqiqiy kodni tekshirmaydi | Faqat server javobini almashtirish (MSW) |
+| E2E’da CSS selektorlar | Dizayn o‘zgarsa, yiqiladi | `getByRole`, `getByLabel` |
 
 ## Yangiliklar
 
-| Vosita | Holat (2026-dekabr) | Muhim yangilik |
+| Asbob | Holati (2026-yil dekabr) | Nima yangi |
 |---|---|---|
-| Vitest 5 | 2026-yil 3-sentyabr; 5.1 | Tezlik (53% gacha), browser mode’da Trace View, `vi.when`, ichma-ich project’lar, `vitest doctor`, Temporal mock |
-| MSW 3 | 2026-yil 28-sentyabr | ESM-only, navigatsiya va formalarni ushlash, Vite plagini |
-| @nuxt/test-utils 4 | 4.5 | `defineVitestProject` bilan project’larga ajratilgan konfiguratsiya |
-| Playwright | 1.66 | 1.56 (2025-oktyabr) dan beri **Playwright Agents** — test rejalashtirish, generatsiya va “tuzatish” uchun AI agentlar |
+| Vitest 5 | 5.1 (5.0 — 3-sentyabr) | 53% gacha tezroq, `vi.when`, `vitest doctor` |
+| MSW 3 | 28-sentyabrda chiqdi | Sahifa o‘tishi va formalarni ushlash |
+| @nuxt/test-utils 4 | 4.5 | Testlarni guruhlarga ajratish (`defineVitestProject`) |
+| Playwright | 1.66 | 1.56 dan beri testni rejalashtiradigan, yozadigan va tuzatadigan AI agentlar |
 
 ## Mashqlar
 

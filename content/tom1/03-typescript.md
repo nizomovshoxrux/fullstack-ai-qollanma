@@ -8,30 +8,32 @@ zonename: Poydevor
 roadmap: 1-hafta
 time: 10–12 soat
 versions: TypeScript 7.1 (6.0 — Vue tooling uchun) · Zod 4.6
-lead: TypeScript xatolarni foydalanuvchidan oldin, kod yozilayotgan paytda topadi. Lekin u faqat kompilyatsiya paytida ishlaydi — runtime’da tiplar yo‘q. Bu bobda kundalik ishda ishlatiladigan har bir tip konstruksiyasi, utility tip va Zod metodi alohida kartada tushuntiriladi, keyin narrowing, generics va “ishonchsiz chegaralarda” runtime validatsiya ko‘riladi.
+lead: TypeScript — JavaScript’ga qo‘shilgan tekshiruv. Har qiymat qanday bo‘lishini yozib qo‘yasiz (bu matn, bu son, bunda shu maydonlar bor), u esa xatoni siz kod yozayotgan paytda ko‘rsatadi. Bobda tiplarni yozishni, noma’lum qiymatni aniqlashtirishni va tashqaridan kelgan ma’lumotni Zod bilan tekshirishni o‘rganasiz.
 ---
 
 ## TypeScript nima qiladi va nima qilmaydi
 
-TypeScript — JavaScript ustiga qo‘shilgan **statik tiplar** tizimi. Kompilyator (`tsc`, `vue-tsc`) kodni tekshiradi, keyin tiplarni **o‘chirib** oddiy JavaScript chiqaradi. Bu ikki muhim xulosaga olib keladi:
+**Nima bu.** JavaScript’da `task.titel` deb harf xatosi qilsangiz, dastur ishga tushadi va faqat foydalanuvchi oldida buziladi. TypeScript’da esa `task` qanday maydonlardan iboratligi yozilgan bo‘ladi, shuning uchun xato muharrirning o‘zida qizil chiziq bilan ko‘rinadi. Shu yozuv — **tip**.
+
+**Qanday ishlaydi.** Maxsus dastur (`tsc`, Vue uchun `vue-tsc`) kodni tekshiradi, keyin tiplarni **o‘chirib**, oddiy JavaScript chiqaradi. Brauzerda tiplar yo‘q. Bundan muhim xulosa chiqadi: serverdan kelgan ma’lumotni TypeScript tekshira olmaydi.
 
 ::: sim ts-ochirish | `as Task` va Zod: bir xil buzilgan javob, ikki xil oqibat.
 :::
 
-| TypeScript qiladi | TypeScript qilmaydi |
+| TypeScript nima qiladi | TypeScript nima qilmaydi |
 |---|---|
-| Noto‘g‘ri xususiyat, noto‘g‘ri argument, `undefined` ehtimolini ko‘rsatadi | Serverdan kelgan JSON haqiqatan e’lon qilingan shaklda ekanini tekshirmaydi |
-| Refactoring’ni xavfsiz qiladi (nom o‘zgartirish, imzo o‘zgarishi) | Runtime’da `as Task` yolg‘on bo‘lsa, xato chiqarmaydi |
-| Avtomatik to‘ldirish va hujjat vazifasini bajaradi | Kodni tezlashtirmaydi va kichraytirmaydi |
+| Yo‘q maydonni, noto‘g‘ri argumentni, “qiymat bo‘lmasligi mumkin” degan joyni ko‘rsatadi | Serverdan kelgan JSON siz yozgan shaklda ekanini tekshirmaydi |
+| Nom o‘zgartirilganda hamma ishlatilgan joyni topadi | `as Task` noto‘g‘ri bo‘lsa, dastur ishlayotganda xato bermaydi |
+| Yozayotganda maydon nomlarini taklif qiladi | Dasturni tezlashtirmaydi |
 
 ::: rule Qoida
-Ilova **ichidagi** kodga TypeScript tiplari yetarli. Ilovaga **tashqaridan** kiradigan har qanday ma’lumot (API javobi, forma, URL query, `localStorage`, `postMessage`) chegarada runtime validatsiyadan o‘tishi kerak.
+Dastur **ichidagi** kod uchun TypeScript tiplari yetarli. **Tashqaridan** kiradigan ma’lumot (server javobi, forma, manzildagi parametr, `localStorage`) esa kirish joyida haqiqiy tekshiruvdan o‘tishi kerak. Buning uchun bob oxirida Zod o‘rganiladi.
 :::
 
 ## Tiplarni yozish va inference
 
 ::: api let x: Tip = qiymat · function f(a: A): R
-**Tip annotatsiyasi** — o‘zgaruvchi, parametr yoki qaytariladigan qiymatga tip yozish. **Inference** — TypeScript tipni qiymatdan o‘zi chiqaradi; ko‘p joyda annotatsiya kerak emas.
+O‘zgaruvchi, parametr yoki funksiya natijasining tipini yozish: nomdan keyin ikki nuqta va tip. Ko‘p joyda yozish shart emas: TypeScript tipni qiymatning o‘zidan aniqlaydi, bu **inference** deyiladi.
 
 ```ts
 let count = 0                     // inference: number — yozish shart emas
@@ -45,23 +47,25 @@ const items = [] as Task[]        // bo‘sh massiv — tipni ko‘rsatish kerak
 const ids: string[] = []          // yoki shunday
 ```
 
-**Qachon yozish kerak:** funksiya parametrlari (TS ularni chiqara olmaydi), modul eksport qiladigan funksiyalarning qaytish tipi (API kontrakti), bo‘sh massiv va `null` bilan boshlanadigan o‘zgaruvchilar (`ref<Task | null>(null)`).
+**Qachon yozish kerak:** funksiya parametrlarida (TypeScript ularni o‘zi bila olmaydi), boshqa fayllar ishlatadigan funksiyaning natijasida, bo‘sh massivda va boshida `null` bo‘ladigan o‘zgaruvchida: `ref<Task | null>(null)`.
 
-**Qachon kerak emas:** qiymatdan aniq ko‘rinib turgan lokal o‘zgaruvchilar — ortiqcha annotatsiya shovqin.
+**Qachon shart emas:** tip qiymatdan ko‘rinib turgan bo‘lsa: `let count = 0`.
 
 **Tipik xato:** `let x = []` — tip `any[]` (yoki noaniq) bo‘ladi; keyin noto‘g‘ri element qo‘shilsa ham xato chiqmaydi.
 :::
 
-| Tip | Misol | Izoh |
+**Asosiy tiplar:**
+
+| Tip | Yozilishi | Izoh |
 |---|---|---|
-| Primitivlar | `string`, `number`, `boolean`, `bigint`, `symbol` | `String` (katta harf) emas |
-| `null`, `undefined` | `string \| null` | `strict` rejimda alohida tiplar |
-| Massiv | `Task[]` yoki `Array<Task>` | |
-| Tuple | `[number, number]` | qat’iy uzunlik va tartib |
-| `void` | `(): void` | funksiya hech narsa qaytarmaydi |
+| Oddiy qiymatlar | `string`, `number`, `boolean`, `bigint`, `symbol` | Kichik harf bilan: `String` emas |
+| Yo‘q qiymat | `string \| null` | “Matn yoki `null`” deb alohida yoziladi |
+| Massiv | `Task[]` yoki `Array<Task>` | Vazifalar ro‘yxati |
+| Tuple | `[number, number]` | Uzunligi va tartibi aniq massiv: masalan, koordinata |
+| `void` | `(): void` | Funksiya hech narsa qaytarmaydi |
 
 ::: api { id: string; title?: string; readonly createdAt: string }
-**Obyekt tipi** — obyekt shaklini tasvirlaydi. `?` — ixtiyoriy maydon (`T | undefined`), `readonly` — faqat o‘qish uchun (tip darajasida).
+**Obyekt tipi** — obyektda qanday maydonlar bo‘lishini yozish. `?` — maydon bo‘lmasligi ham mumkin. `readonly` — faqat o‘qish mumkin, o‘zgartirib bo‘lmaydi.
 
 ```ts
 interface Task {
@@ -77,13 +81,13 @@ t.id = 'x'                         // ✗ readonly
 t.status = 'done'                  // ✗ Task’da status yo‘q — xato yozuvni ushlaydi
 ```
 
-**Farqi:** `description: string | null` — maydon har doim bor (server `null` yuboradi). `dueDate?: string` — maydon umuman bo‘lmasligi mumkin. API kontraktiga mos tanlang.
+**Ikki xil “yo‘q”.** `description: string | null` — maydon doim bor, faqat bo‘sh bo‘lishi mumkin. `dueDate?: string` — maydonning o‘zi bo‘lmasligi mumkin. Server aslida qanday yuborishiga qarab tanlang.
 
-**Tipik xato:** hamma maydonni `?` qilish — har foydalanishda `undefined` tekshiruvi kerak bo‘ladi va tip hech narsani kafolatlamaydi.
+**Tipik xato:** har ehtimolga qarshi hamma maydonga `?` qo‘yish. Unda har safar “bormi?” deb tekshirishga to‘g‘ri keladi va tip hech narsani kafolatlamaydi.
 :::
 
 ::: api type Nom = … · interface Nom { … } · interface B extends A
-Tipga nom berish. `type` — istalgan tip uchun alias (union, tuple, primitiv, obyekt). `interface` — faqat obyekt shakli; `extends` bilan kengaytiriladi va qayta e’lon qilinsa birlashadi (declaration merging).
+Tipga nom berishning ikki usuli. `interface` — faqat obyekt shaklini yozadi, `extends` bilan boshqasini kengaytiradi. `type` — istalgan tipga nom beradi: obyektga ham, “uch qiymatdan biri” degan tipga ham.
 
 ```ts
 type TaskStatus = 'todo' | 'in_progress' | 'done'      // faqat type bilan
@@ -100,17 +104,17 @@ declare global {                                          // faqat interface: ku
 
 | | `interface` | `type` |
 |---|---|---|
-| Obyekt shakli | ✓ | ✓ |
-| Union, tuple, primitiv alias | ✗ | ✓ |
-| Kengaytirish | `extends` | `&` (intersection) |
-| Declaration merging | ✓ | ✗ |
-| Mapped, conditional tiplar | ✗ | ✓ |
+| Obyekt shakli | ha | ha |
+| “Shulardan biri”, tuple, oddiy tipga nom | yo‘q | ha |
+| Boshqa tipni kengaytirish | `extends` | `&` |
+| Bir nomni ikki marta yozib, maydon qo‘shish | ha | yo‘q |
+| Boshqa tipdan hisoblab chiqarish | yo‘q | ha |
 
-**Amaliy tanlov:** obyekt shakllari uchun `interface`, qolgan hamma narsa uchun `type` — yoki jamoada bitta qoida. Vue’da `defineProps<Props>()` ikkalasini ham qabul qiladi.
+**Amaliy tanlov:** obyektlar uchun `interface`, qolgan hammasi uchun `type`. Muhimi — jamoada bir xil bo‘lsin. Vue’da `defineProps<Props>()` ikkalasini ham qabul qiladi.
 :::
 
 ::: api A | B · 'todo' | 'done'
-**Union** — qiymat bir nechta tipdan biri. **Literal tip** — aniq qiymat (`'todo'`, `1`, `true`). Ikkalasi birga — cheklangan qiymatlar to‘plami (enum o‘rniga).
+**Union** (`A | B`) — qiymat shu tiplardan biri. **Literal tip** — aniq bitta qiymat: `'todo'`. Ikkalasi birga cheklangan ro‘yxat beradi: `'todo' | 'done'` — faqat shu ikki matndan biri, boshqasini yozsangiz, xato chiqadi.
 
 ```ts
 type TaskStatus = 'todo' | 'in_progress' | 'done'
@@ -128,17 +132,17 @@ function show(id: Id) {
 }
 ```
 
-**Qachon:** status, rol, rejim, variant (`'primary' | 'ghost'`) — cheklangan qiymatlar. Union’dagi har tipga xos ishni qilish uchun avval narrowing kerak (pastda).
+**Qachon:** holat, rol, tugma turi — qiymatlari sanoqli narsalar. Union’dagi qiymat bilan ishlashdan oldin qaysi biri ekanini tekshirish kerak (keyingi bo‘lim).
 :::
 
 ::: api unknown · any · never
-Uch maxsus tip.
+Oddiy tiplarga o‘xshamaydigan uchta maxsus tip bor.
 
 | Tip | Ma’nosi | Qachon |
 |---|---|---|
-| `unknown` | “nimaligi noma’lum” — ishlatishdan oldin tekshirish **shart** | tashqi ma’lumot: `JSON.parse`, `catch (e)`, API javobi |
-| `any` | tekshiruvni **o‘chiradi** — hamma narsaga ruxsat | deyarli hech qachon (eski JS kodni bosqichma-bosqich o‘tkazishda) |
-| `never` | hech qachon bo‘lmaydigan qiymat | exhaustive tekshiruv, doim xato tashlaydigan funksiya |
+| `unknown` | “Nimaligi noma’lum”. Ishlatishdan oldin tekshirish **majburiy** | Tashqi ma’lumot: `JSON.parse`, `catch (e)`, server javobi |
+| `any` | “Hech narsani tekshirma”. TypeScript bu qiymat uchun o‘chiriladi | Deyarli hech qachon. Faqat eski JavaScript kodini asta-sekin o‘tkazayotganda |
+| `never` | “Bunday qiymat bo‘lishi mumkin emas” | Hamma holat ko‘rib chiqilganini tekshirishda; doim xato beradigan funksiyada |
 
 ```ts
 function parseLimit(raw: unknown): number {
@@ -155,11 +159,11 @@ y.toUpperCase()                    // ✗ — avval: if (typeof y === 'string')
 function fail(msg: string): never { throw new Error(msg) }
 ```
 
-**Tipik xato:** xatoni yo‘qotish uchun `any` qo‘yish — xato yo‘qolmaydi, faqat runtime’ga ko‘chadi. ESLint `@typescript-eslint/no-explicit-any` buni ushlaydi.
+**Tipik xato:** qizil chiziqni yo‘qotish uchun `any` yozish. Xato yo‘qolmaydi, faqat endi uni foydalanuvchi ko‘radi.
 :::
 
 ::: api (a: A, b?: B) => R · function f(...args: T[]): R
-**Funksiya tipi** — parametrlar va qaytariladigan qiymat. Callback va props’dagi funksiyalarni tiplash uchun.
+Funksiyaning tipi: qanday parametrlar oladi va nima qaytaradi. Boshqa funksiyaga beriladigan yoki `props` orqali keladigan funksiyalar uchun kerak.
 
 ```ts
 type OnSelect = (id: string) => void
@@ -180,13 +184,13 @@ const fetchTask = async (id: string): Promise<Task> => { … }     // async → 
 
 ## Narrowing: tipni toraytirish
 
-**Union** bilan ishlaganda TypeScript tekshiruvlardan keyin tipni **toraytiradi**: `if` bloki ichida qiymat aniqroq tipga ega bo‘ladi.
+**Nima bu.** Qiymat `string | Date | null` bo‘lsa, uning ustida `toUpperCase()` chaqirib bo‘lmaydi: u sana bo‘lib chiqishi mumkin. Avval tekshirasiz: `if (typeof due === 'string')`. Shundan keyin TypeScript shu blok ichida `due` aniq matn ekanini biladi. Tipning shu tarzda aniqlashishi **narrowing** (toraytirish) deyiladi.
 
 ::: sim ts-torayish | Har qatorda kompilyator nimani biladi va brauzerda aslida nima bor? `as` va `0` tuzoqlarini ham ko‘ring.
 :::
 
 ::: api typeof · instanceof · in · === · truthiness
-TypeScript tushunadigan tekshiruvlar.
+Tipni aniqlashtiradigan oddiy JavaScript tekshiruvlari. `typeof` — oddiy qiymatlar uchun, `instanceof` — klasslar uchun, `in` — obyektda shunday maydon bormi, `===` — aniq qiymat bilan solishtirish.
 
 ```ts
 function label(due: string | Date | null): string {
@@ -217,9 +221,9 @@ function upper(s?: string) {
 :::
 
 ::: api type U = { kind: 'a'; … } | { kind: 'b'; … } · switch (u.kind)
-**Discriminated union** — har variantda bir xil nomli, lekin har xil literal qiymatli **kalit maydon** (discriminant). `switch` yoki `if` bilan shu maydon tekshirilganda TypeScript aniq variantni biladi.
+**Discriminated union** — bir nechta obyekt shaklidan biri, har birida ajratib turadigan bitta umumiy maydon bor (bu yerda `state`). Shu maydonni `switch` bilan tekshirsangiz, TypeScript qaysi shakl ekanini va unda qanday maydonlar borligini biladi.
 
-Yuklash holatini `loading: boolean; error?: string; data?: T` bilan ifodalash “imkonsiz holatlar”ga yo‘l qo‘yadi (`loading: true` va `error` bir vaqtda). Discriminated union buni tip darajasida taqiqlaydi.
+**Nima uchun kerak.** Yuklash holatini `loading`, `error`, `data` degan uchta alohida maydon bilan yozsangiz, “ham yuklanyapti, ham xato” degan bema’ni holat paydo bo‘lishi mumkin. Bu usulda bunday holatni yozib ham bo‘lmaydi.
 
 ```ts
 type RemoteData<T> =
@@ -242,13 +246,13 @@ function render(r: RemoteData<Task[]>) {
 }
 ```
 
-**Qachon:** holat mashinalari (yuklash, to‘lov, yuklab olish), har xil turdagi elementlar ro‘yxati (bildirishnomalar, faollik lentasi), WebSocket xabarlari.
+**Qachon:** bir nechta aniq holati bor narsalar: yuklash, to‘lov, fayl yuklash. Har xil turdagi elementlar ro‘yxati: bildirishnomalar, faollik lentasi.
 
 **Tipik xato:** `default` da `never` tekshiruvini qo‘ymaslik — yangi variant qo‘shilganda unutilgan `case` jim o‘tib ketadi.
 :::
 
 ::: api function isX(v: unknown): v is X · function assertX(v): asserts v is X
-**Type guard** (type predicate) — `true` qaytarsa, TypeScript argumentni `X` deb hisoblaydi. **Assertion funksiya** — shart bajarilmasa xato tashlaydi, keyingi kodda qiymat toraytirilgan.
+Tekshiruvni alohida funksiyaga chiqarish. **Type guard** (`v is X`) — `true` qaytarsa, TypeScript qiymatni `X` deb hisoblaydi. **Assertion funksiya** (`asserts v is X`) — shart bajarilmasa xato beradi, bajarilsa, undan keyingi hamma qatorda tip aniq.
 
 ```ts
 function isTask(x: unknown): x is Task {
@@ -266,11 +270,11 @@ assertDefined(el)                               // keyin: Element (null emas)
 
 **Qachon:** bir xil tekshiruv ko‘p joyda kerak bo‘lsa; `filter` natijasini toraytirish.
 
-**Tipik xato:** guard ichidagi tekshiruv yolg‘on bo‘lishi — TypeScript guard’ning to‘g‘riligini tekshirmaydi. Murakkab shakllar uchun qo‘lda guard o‘rniga Zod sxemasi ishonchliroq.
+**Tipik xato:** funksiya ichidagi tekshiruvning o‘zi noto‘g‘ri bo‘lishi. TypeScript siz yozgan guard to‘g‘riligini tekshirmaydi, shunchaki ishonadi. Maydonlari ko‘p obyektlar uchun Zod sxemasi ishonchliroq.
 :::
 
 ::: api qiymat as Tip · qiymat! ¦ ehtiyot bo‘ling
-**Type assertion** (`as`) — kompilyatorga “bu qiymat shu tipda, menga ishon” deyish. **Non-null assertion** (`!`) — “bu `null`/`undefined` emas”. Ikkalasi **hech narsani tekshirmaydi**.
+TypeScript’ga “men yaxshiroq bilaman” deyish. `as Tip` — “bu qiymat shu tipda”. `!` — “bu `null` yoki `undefined` emas”. Ikkalasi ham **hech narsani tekshirmaydi**: adashsangiz, xato dastur ishlayotganda chiqadi.
 
 ```ts
 const input = document.querySelector('#title') as HTMLInputElement   // DOM tipini aniqlashtirish
@@ -284,15 +288,15 @@ const data = (await res.json()) as Task[]        // ✗ yolg‘on bo‘lishi mum
 
 **Qachon:** TypeScript bilmaydigan, lekin siz aniq biladigan holat (DOM elementining aniq turi). Iloji bo‘lsa — tekshiruv bilan almashtiring.
 
-**Tipik xato:** API javobi va `JSON.parse` natijasiga `as` qo‘yish; `!` ni har joyda ishlatish — xato tip tizimidan runtime’ga ko‘chadi.
+**Tipik xato:** server javobi va `JSON.parse` natijasiga `as` qo‘yish. Boshqa narsa kelsa, bilmay qolasiz. `!` ni har joyda yozish ham shunday.
 :::
 
 ## Generics
 
-**Generic** — tipni parametr sifatida qabul qiladigan funksiya yoki tip. U “har qanday tip”, lekin **bog‘langan**: kiruvchi va chiquvchi tip o‘rtasidagi aloqani saqlaydi.
+**Nima bu.** Generic — tipni parametr qilib oladigan funksiya yoki tip. Masalan, “massivning birinchi elementini ber” degan funksiya matnlar uchun ham, vazifalar uchun ham bir xil. Uni har tip uchun qaytadan yozmaymiz: `T` degan o‘rinbosar qo‘yamiz. `Task[]` berilsa, natija ham `Task` bo‘ladi, `string[]` berilsa — `string`.
 
 ::: api function f<T>(x: T): T · <T extends Cheklov> · interface Box<T = Default>
-Funksiya, interfeys yoki tip uchun tip parametri. Chaqiruvda `T` odatda argumentdan avtomatik aniqlanadi. `extends` — `T` ga cheklov qo‘yadi, `= Default` — standart tip.
+`<T>` — tip parametri, uning o‘rniga chaqirilganda haqiqiy tip qo‘yiladi. Odatda TypeScript uni argumentdan o‘zi aniqlaydi. `T extends { id: string }` — “`T` da `id` bo‘lishi shart”, `T = Default` — ko‘rsatilmasa, shu tip.
 
 ```ts
 function first<T>(items: readonly T[]): T | undefined {
@@ -320,12 +324,12 @@ const page = await getJson<TaskPage>('/api/tasks')   // T qo‘lda berilgan
 
 **Qachon:** qayta ishlatiladigan yordamchi funksiyalar (`groupBy`, `byId`), API klient, composables (`useAsyncState<T>`), generic komponentlar (4-bob: `<script setup generic="T">`).
 
-**Tipik xato:** tip parametri faqat bir joyda ishlatilsa (`function log<T>(x: T): void`), u hech narsani bog‘lamaydi — `unknown` yetarli. `getJson<Task[]>` — tekshiruv emas, faqat tipni e’lon qilish.
+**Tipik xato:** `T` faqat bitta joyda ishlatilgan: `function log<T>(x: T): void`. Bunda u hech narsani bog‘lamaydi, `unknown` yozish yetadi. Yana biri: `getJson<Task[]>(…)` ma’lumotni tekshiradi deb o‘ylash — u faqat tipni e’lon qiladi.
 :::
 
 ## Utility tiplar
 
-Mavjud tipdan yangisini yasash — tiplarni takrorlamaslikning asosiy usuli. Quyidagi misollarda bitta `Task` tipi ishlatiladi:
+**Nima bu.** Bor tipdan yangisini yasab beradigan tayyor vositalar. “Vazifa, lekin hamma maydoni ixtiyoriy” yoki “vazifaning faqat nomi va holati” degan tipni qo‘lda qaytadan yozmaysiz, `Task` dan hosil qilasiz. `Task` ga yangi maydon qo‘shilsa, qolganlari o‘zi yangilanadi. Misollar shu tip ustida:
 
 ```ts
 interface Task {
@@ -336,7 +340,7 @@ interface Task {
 ```
 
 ::: api Partial<T> · Required<T> · Readonly<T>
-`Partial` — barcha maydonlarni ixtiyoriy qiladi. `Required` — barchasini majburiy. `Readonly` — barchasini faqat o‘qish uchun. Faqat **1-daraja** ga ta’sir qiladi.
+`Partial` — hamma maydon ixtiyoriy bo‘ladi (`?`). `Required` — hammasi majburiy. `Readonly` — hech birini o‘zgartirib bo‘lmaydi. Uchalasi ham faqat birinchi qavatga ta’sir qiladi, ichidagi obyektlarga emas.
 
 ```ts
 type TaskPatch = Partial<Task>
@@ -356,7 +360,7 @@ function show(task: Readonly<Task>) {
 :::
 
 ::: api Pick<T, 'a' | 'b'> · Omit<T, 'a' | 'b'>
-`Pick` — faqat ko‘rsatilgan maydonlardan iborat tip. `Omit` — ko‘rsatilganlardan **tashqari** barcha maydonlar.
+`Pick` — faqat sanab o‘tilgan maydonlarni oladi. `Omit` — sanab o‘tilganlardan **boshqa** hammasini oladi.
 
 ```ts
 type TaskPreview = Pick<Task, 'id' | 'title' | 'status'>        // ro‘yxat uchun qisqa shakl
@@ -367,13 +371,13 @@ type UpdateTaskInput =
   & Pick<Task, 'version'>                                        // version majburiy, qolgani ixtiyoriy
 ```
 
-**Qachon:** DTO’lar (yaratish, yangilash), komponent props’i uchun kerakli qism, API javobining qisqa shakli.
+**Qachon:** serverga yuboriladigan ma’lumotning shakli (yaratishda `id` yo‘q, uni server beradi), komponentga kerakli maydonlar.
 
 **Tipik xato:** `Omit` da kalit nomini xato yozish xato bermaydi (`Omit<Task, 'idd'>` — jim o‘tadi). `Pick` noto‘g‘ri kalitda xato beradi — shuning uchun mumkin bo‘lsa `Pick` xavfsizroq.
 :::
 
 ::: api Record<K, V>
-Kalitlari `K` tipidagi, qiymatlari `V` tipidagi obyekt.
+Kalitlari va qiymatlari ma’lum tipda bo‘lgan obyekt. `Record<Task['status'], string>` — “har bir holat uchun bitta matn bo‘lsin”. Birortasi unutilsa, xato chiqadi.
 
 ```ts
 type Board = Record<Task['status'], Task[]>
@@ -388,13 +392,13 @@ const STATUS_LABEL: Record<Task['status'], string> = {
 const cache: Record<string, Task> = {}           // istalgan satr kalit
 ```
 
-**Qachon:** union’ning har qiymati uchun mapping (yorliqlar, ranglar, ikonkalar) — yangi qiymat qo‘shilganda unutilgan joy kompilyatsiyada topiladi.
+**Qachon:** har holatga yorliq, rang yoki belgi biriktirish. Yangi holat qo‘shilganda unutilgan joyni TypeScript o‘zi ko‘rsatadi.
 
 **Tipik xato:** `Record<string, Task>` dan o‘qilgan qiymatni har doim bor deb hisoblash — `cache['yo‘q']` tip bo‘yicha `Task`, aslida `undefined`. `noUncheckedIndexedAccess` yoqing (pastda) yoki `Map` ishlating.
 :::
 
 ::: api Exclude<U, X> · Extract<U, X> · NonNullable<T>
-Union’lar bilan ishlash. `Exclude` — union’dan `X` ga mos a’zolarni olib tashlaydi. `Extract` — faqat mos a’zolarni qoldiradi. `NonNullable` — `null` va `undefined` ni olib tashlaydi.
+“Shulardan biri” degan tip (union) bilan ishlaydi. `Exclude` — ba’zi variantlarni olib tashlaydi. `Extract` — faqat ko‘rsatilganlarini qoldiradi. `NonNullable` — `null` va `undefined` ni olib tashlaydi.
 
 ```ts
 type Status = Task['status']                       // 'todo' | 'in_progress' | 'done'
@@ -407,7 +411,7 @@ type AssigneeId = NonNullable<Task['assigneeId']>  // string
 :::
 
 ::: api ReturnType<F> · Parameters<F> · Awaited<T>
-Funksiyadan tip olish. `ReturnType` — qaytaradigan tip, `Parameters` — argumentlar tuple’i, `Awaited` — Promise ichidagi tip.
+Tayyor funksiyadan tip olish. `ReturnType` — nima qaytaradi, `Parameters` — qanday argumentlar oladi, `Awaited` — Promise ichida nima bor. `typeof` kerak, chunki funksiyaning o‘zi emas, tipi so‘raladi.
 
 ```ts
 function useTasks() { const tasks = ref<Task[]>([]); async function load() { … ; return tasks.value }; return { tasks, load } }
@@ -423,7 +427,7 @@ type FetchArgs = Parameters<typeof fetch>           // [input: RequestInfo | URL
 ### `keyof`, `typeof` va indexed access
 
 ::: api keyof T · typeof qiymat · T['maydon'] · T[number]
-`keyof` — obyekt tipi kalitlarining union’i. Tip pozitsiyasidagi `typeof` — **qiymatdan** tip olish. `T['k']` — maydon tipi. `T[number]` — massiv elementi tipi.
+`keyof Task` — `Task` ning hamma maydon nomlari: `'id' | 'title' | …`. `typeof qiymat` — tayyor qiymatdan uning tipini olish. `Task['id']` — bitta maydonning tipi. `T[number]` — massiv elementining tipi.
 
 ```ts
 type TaskKey = keyof Task                          // 'id' | 'projectId' | 'title' | …
@@ -446,7 +450,7 @@ getField(task, 'titel')                            // ✗ — xato kalit
 :::
 
 ::: api { [K in keyof T]: … } · T extends U ? X : Y
-**Mapped type** — boshqa tipning har maydoni uchun yangi tip yasaydi. **Conditional type** — shartga qarab tip tanlaydi (`infer` bilan ichidagi tipni ajratib olish mumkin). Utility tiplar aynan shular bilan yozilgan.
+**Mapped type** — boshqa tipning har maydoni uchun yangi maydon yasaydi: “har maydonga xato matni”. **Conditional type** — shartga qarab tip tanlaydi: “massiv bo‘lsa, elementining tipi”. Yuqoridagi `Partial`, `Pick` va boshqalar aynan shular bilan yozilgan.
 
 ```ts
 type FormErrors<T> = { [K in keyof T]?: string }
@@ -464,7 +468,7 @@ type T1 = ElementOf<Task[]>                       // Task
 ## `as const`, `satisfies` va `import type`
 
 ::: api qiymat as const ¦ TS 3.4
-Qiymatni eng **tor** tip bilan belgilaydi: satrlar literal tip, massivlar `readonly` tuple, obyekt maydonlari `readonly` bo‘ladi.
+Qiymatni “hech qachon o‘zgarmaydi” deb belgilaydi va tipini eng aniq holatda saqlaydi: `['todo', 'done']` oddiy holda “matnlar ro‘yxati”, `as const` bilan esa “aynan `todo` va `done`”.
 
 ```ts
 const statuses = ['todo', 'in_progress', 'done']            // string[]
@@ -481,7 +485,7 @@ ROUTES.tasks                                                // tip: '/tasks' (st
 :::
 
 ::: api qiymat satisfies Tip ¦ TS 4.9
-Qiymat tipga **mosligini tekshiradi**, lekin qiymatning aniq (tor) tipini saqlab qoladi. `: Tip` annotatsiyasi esa tipni kengaytirib yuboradi.
+Qiymat tipga **mosligini tekshiradi**, lekin aniq tipini yo‘qotmaydi. Oddiy `: Tip` yozuvidan farqi: u qiymatni o‘sha umumiy tipga kengaytirib yuboradi va siz bilgan tafsilot yo‘qoladi.
 
 ```ts
 type RouteMap = Record<string, string | ((id: string) => string)>
@@ -502,7 +506,7 @@ routes2.task('t1')              // ✗ string | (id) => string — avval tekshir
 :::
 
 ::: api import type { T } from '…' · import { type T, f } from '…'
-Faqat tipni import qilish. Build’da to‘liq o‘chiriladi — runtime’da modul yuklanmaydi.
+Boshqa fayldan faqat tipni olish. Loyiha yig‘ilganda bu qator butunlay o‘chiriladi, faylning o‘zi yuklanmaydi.
 
 ```ts
 import type { Task } from '#shared/types/task'
@@ -512,12 +516,14 @@ import { type Task, TaskSchema } from '#shared/schemas/task'   // aralash
 **Qachon:** har doim, faqat tip kerak bo‘lsa. `verbatimModuleSyntax: true` buni majburiy qiladi va bundler bilan muammolarni oldini oladi.
 :::
 
-| | `enum Status { Todo = 'todo' }` | `type Status = 'todo' \| 'done'` + `as const` obyekt |
+**`enum` yoki “shulardan biri”?** Boshqa tillarda sanoqli qiymatlar uchun `enum` ishlatiladi. TypeScript’da ham bor, lekin yangi kodda kerak emas:
+
+| | `enum Status { Todo = 'todo' }` | `type Status = 'todo' \| 'done'` va `as const` obyekt |
 |---|---|---|
-| Runtime kodi | yaratadi (obyekt) | yo‘q (faqat tip) |
-| `erasableSyntaxOnly` / Node type stripping | mos emas | mos |
-| JSON bilan ishlash | qiymatni o‘girish kerak | to‘g‘ridan-to‘g‘ri |
-| Tavsiya | yangi kodda kerak emas | ✓ |
+| Brauzerga kod qo‘shadimi | ha | yo‘q, faqat tip |
+| Node.js’da TypeScript’ni to‘g‘ridan-to‘g‘ri ishga tushirsa | ishlamaydi | ishlaydi |
+| JSON’dan kelgan qiymat | o‘girish kerak | shunday ishlayveradi |
+| Tavsiya | yangi kodda yozmang | shuni ishlating |
 
 ::: rare
 `enum`, `namespace`, function overload’lar, abstract klasslar, dekoratorlar (NestJS’da kerak — 2-tom), template literal tiplar (`` `${Entity}:created` ``), `declare module` (kutubxona tiplarini kengaytirishda), `unique symbol`, variance annotatsiyalari (`in`/`out`). [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html)
@@ -525,20 +531,22 @@ import { type Task, TaskSchema } from '#shared/schemas/task'   // aralash
 
 ## Runtime chegarasi: Zod
 
-**Zod** — runtime’da ma’lumotni tekshiradigan va undan TypeScript tipini chiqaradigan sxema kutubxonasi. Bitta sxema — ham validatsiya, ham tip. 4-versiyadan boshlab tezroq va kichikroq (`zod/mini` — tree-shaking uchun).
+**Nima bu.** Zod — ma’lumot kutilgan shaklda ekanini **dastur ishlayotgan paytda** tekshiradigan kutubxona. Shaklni bir marta yozasiz (bu **sxema** deyiladi): “`title` — matn, kamida 1 belgi”. Undan ham tekshiruv, ham TypeScript tipi chiqadi.
+
+**Qayerda kerak.** Ma’lumot tashqaridan kelgan joyda: server javobi, forma, manzildagi parametrlar, `localStorage`.
 
 ::: api z.string() · z.number() · z.boolean() · z.object({…}) · z.array(s) ¦ Zod 4
-Sxema quruvchilari. Har biri zanjir metodlari bilan aniqlashtiriladi.
+Sxema shu bo‘laklardan yig‘iladi. Har birining ketidan qo‘shimcha talab yoziladi: `z.string().min(1).max(200)` — 1 dan 200 belgigacha matn.
 
-| Quruvchi | Tez-tez ishlatiladigan zanjirlar |
+| Bo‘lak | Ko‘p ishlatiladigan talablar |
 |---|---|
-| `z.string()` | `.min(1)`, `.max(200)`, `.trim()`, `.toLowerCase()`, `.regex(re)` |
-| `z.email()`, `z.url()`, `z.uuid()` | format tekshiruvlari (Zod 4: yuqori darajadagi funksiyalar) |
-| `z.iso.date()`, `z.iso.datetime()` | ISO sana va vaqt satri |
-| `z.number()` | `.int()`, `.min(0)`, `.max(100)`, `.positive()` |
+| `z.string()` — matn | `.min(1)`, `.max(200)`, `.trim()` (chetdagi bo‘sh joyni olib tashlaydi), `.toLowerCase()`, `.regex(re)` |
+| `z.email()`, `z.url()`, `z.uuid()` | Matnning tayyor ko‘rinishlari |
+| `z.iso.date()`, `z.iso.datetime()` | `"2026-12-15"` ko‘rinishidagi sana va vaqt |
+| `z.number()` — son | `.int()` (butun), `.min(0)`, `.max(100)`, `.positive()` |
 | `z.boolean()`, `z.date()` | |
-| `z.array(S)` | `.min(1)`, `.max(10)`, `.nonempty()` |
-| `z.object({...})` | `.strict()` — noma’lum maydonlarni rad etish |
+| `z.array(S)` — ro‘yxat | `.min(1)`, `.max(10)`, `.nonempty()` |
+| `z.object({...})` — obyekt | `.strict()` — ortiqcha maydon bo‘lsa, xato |
 
 ```ts [shared/schemas/task.ts]
 import { z } from 'zod'
@@ -558,11 +566,11 @@ export const TaskSchema = z.object({
 })
 ```
 
-**Tipik xato:** `z.object` standart holatda noma’lum maydonlarni **jim olib tashlaydi** (strip) — xato bermaydi. Kiruvchi so‘rovda ortiqcha maydon xato bo‘lishi kerak bo‘lsa — `.strict()`.
+**Tipik xato:** `z.object` ro‘yxatda yo‘q maydonlarni xato bermasdan **olib tashlaydi**. Ortiqcha maydon ham xato bo‘lishi kerak bo‘lsa, `.strict()` qo‘shing.
 :::
 
 ::: api z.enum([…]) · z.literal(v) · z.union([…]) · z.discriminatedUnion(key, […])
-Cheklangan qiymatlar va variantlar. `z.enum` — satr literallari to‘plami (eng ko‘p ishlatiladi). `z.literal` — bitta aniq qiymat. `z.union` — bir nechta sxemadan biri. `z.discriminatedUnion` — kalit maydon bo‘yicha tez va aniq xato xabarli union.
+Sanoqli qiymatlar va variantlar. `z.enum` — shu matnlardan biri. `z.literal` — aynan shu qiymat. `z.union` — bir nechta sxemadan biri. `z.discriminatedUnion` — bitta umumiy maydonga qarab tanlaydi, xato xabari ham aniqroq chiqadi.
 
 ```ts
 const TaskStatus = z.enum(['todo', 'in_progress', 'done'])
@@ -577,7 +585,7 @@ const Notification = z.discriminatedUnion('type', [
 :::
 
 ::: api .optional() · .nullable() · .nullish() · .default(v)
-Bo‘sh qiymatlar. `optional` — `undefined` (maydon bo‘lmasligi) mumkin. `nullable` — `null` mumkin. `nullish` — ikkalasi. `default` — `undefined` bo‘lsa berilgan qiymat qo‘yiladi.
+“Qiymat bo‘lmasligi mumkin” degan belgilar. `optional` — maydonning o‘zi bo‘lmasligi mumkin. `nullable` — `null` bo‘lishi mumkin. `nullish` — ikkalasi ham. `default` — kelmasa, shu qiymat qo‘yiladi.
 
 ```ts
 z.object({
@@ -591,7 +599,7 @@ z.object({
 :::
 
 ::: api schema.parse(x) · schema.safeParse(x) · z.infer<typeof S>
-`parse` — mos bo‘lsa tiplangan ma’lumotni qaytaradi, aks holda `ZodError` tashlaydi. `safeParse` — xato tashlamaydi: `{ success: true, data }` yoki `{ success: false, error }`. `z.infer` — sxemadan TypeScript tipi.
+`parse` — ma’lumotni tekshiradi: mos bo‘lsa qaytaradi, mos bo‘lmasa xato beradi. `safeParse` — xato bermaydi, natijani obyekt qilib qaytaradi: `success: true` va `data` yoki `success: false` va `error`. `z.infer` — sxemadan TypeScript tipini oladi.
 
 ```ts
 export type Task = z.infer<typeof TaskSchema>      // tip sxemadan — qo‘lda takrorlanmaydi
@@ -612,13 +620,13 @@ const r = CreateTaskSchema.safeParse(formValues)
 if (!r.success) errors.value = z.flattenError(r.error).fieldErrors   // { title: ['Sarlavha majburiy'] }
 ```
 
-**Qachon:** `parse` — kutilmagan ma’lumot dasturchi xatosi bo‘lgan joyda (API kontrakti, konfiguratsiya). `safeParse` — foydalanuvchi kiritgan ma’lumot (formalar, URL query): xatoni ko‘rsatish kerak.
+**Qachon:** `parse` — noto‘g‘ri ma’lumot kelishi dasturdagi nosozlik bo‘lgan joyda (server javobi, sozlama fayli). `safeParse` — foydalanuvchi yozgan ma’lumotda: xatoni unga ko‘rsatish kerak.
 
 **Tipik xato:** `parse` natijasini olmasdan asl qiymatni ishlatish — `transform`, `default`, `trim` faqat **natijada** qo‘llanadi.
 :::
 
 ::: api .pick({…}) · .omit({…}) · .extend({…}) · .partial()
-Sxemalarni qayta ishlatish — `Pick`, `Omit`, intersection va `Partial` ning runtime ekvivalentlari.
+Bitta asosiy sxemadan boshqalarini hosil qilish: faqat kerakli maydonlar, ba’zilarisiz, qo‘shimchasi bilan yoki hammasi ixtiyoriy.
 
 ```ts
 export const CreateTaskSchema = TaskSchema
@@ -635,7 +643,7 @@ const PublicUser = UserSchema.omit({ passwordHash: true, email: true })   // jav
 :::
 
 ::: api z.coerce.number() · .transform(fn) · .refine(fn, xabar)
-`coerce` — qiymatni avval tipga o‘giradi (`Number(x)`), keyin tekshiradi. `transform` — validatsiyadan keyin shaklni o‘zgartiradi. `refine` — maxsus qoida.
+`coerce` — avval kerakli turga o‘giradi, keyin tekshiradi: manzildagi `'2'` matni 2 soniga aylanadi. `transform` — tekshiruvdan keyin qiymatni o‘zgartiradi. `refine` — o‘zingizning qoidangiz: “ikki parol bir xil bo‘lsin”.
 
 ```ts
 const FilterSchema = z.object({
@@ -655,7 +663,7 @@ const DateRange = z.object({ from: z.iso.date(), to: z.iso.date() })
 :::
 
 ::: note Standard Schema
-Zod, Valibot va ArkType umumiy **Standard Schema** interfeysini qo‘llab-quvvatlaydi. Shuning uchun ko‘plab kutubxonalar (forma kutubxonalari, Nuxt’ning validatsiyalangan `runtimeConfig`’i, h3’ning `readValidatedBody`’si) istalgan mos sxemani qabul qiladi.
+Zod’dan boshqa shunga o‘xshash kutubxonalar ham bor: Valibot, ArkType. Ularning hammasi **Standard Schema** degan umumiy ko‘rinishni qo‘llaydi, shuning uchun forma kutubxonalari va Nuxt istalganini qabul qiladi.
 :::
 
 ::: rare
@@ -664,7 +672,7 @@ Zod, Valibot va ArkType umumiy **Standard Schema** interfeysini qo‘llab-quvvat
 
 ## Xatolarni tiplash: `Result` patterni
 
-`throw` qilingan xato tipda ko‘rinmaydi — chaqiruvchi uni unutishi mumkin. Kutiladigan xatolar uchun **natija tipi** qulay:
+**Muammo nimada.** Funksiya `throw` bilan xato bersa, bu uning tipida ko‘rinmaydi va chaqirgan odam `catch` yozishni unutadi. Kutiladigan xatolar uchun boshqa yo‘l bor: funksiya xato tashlamaydi, “o‘tdi yoki o‘tmadi” degan natija qaytaradi.
 
 ```ts
 type Result<T, E = string> = { ok: true; value: T } | { ok: false; error: E }
@@ -679,18 +687,26 @@ if (!r.ok) showToast(r.error)
 else tasks.value = r.value.data
 ```
 
+::: izoh
+`type Result<T, E = string>` :: Ikki holatdan biri: `ok: true` va qiymat yoki `ok: false` va xato matni.
+`async function safeCall<T>` :: Berilgan funksiyani ishga tushiradi. Xato chiqsa, uni ushlab, oddiy natijaga aylantiradi.
+`if (!r.ok) showToast(r.error)` :: TypeScript avval `ok` ni tekshirishni talab qiladi, aks holda `r.value` ga murojaat qilib bo‘lmaydi. Xatoni unutib bo‘lmaydi.
+:::
+
 ## `tsconfig`: eng muhim sozlamalar
 
-| Sozlama | Tavsiya | Nima uchun |
+**Nima bu.** `tsconfig.json` — TypeScript qanchalik qattiq tekshirishini belgilaydigan sozlama fayli.
+
+| Sozlama | Tavsiya | Nima beradi |
 |---|---|---|
-| `strict` | `true` (TS 6+ da standart) | `null` tekshiruvi, implicit `any` taqiqi va boshqalar |
-| `noUncheckedIndexedAccess` | `true` | `arr[0]` va `obj[key]` → `T \| undefined` |
-| `exactOptionalPropertyTypes` | ixtiyoriy | `?:` va `\| undefined` farqini qat’iy qiladi |
-| `verbatimModuleSyntax` | `true` | `import type` ni majburlaydi, bundler bilan muammolarni kamaytiradi |
-| `moduleResolution` | `bundler` | Vite/Nuxt loyihalari uchun |
-| `isolatedModules` | `true` | Har fayl alohida transpilyatsiya qilinadi (Vite shunday ishlaydi) |
-| `skipLibCheck` | `true` | `node_modules` tiplarini qayta tekshirmaslik — tezlik |
-| `paths` | Nuxt o‘zi yaratadi | `~/`, `@/` alias’lar |
+| `strict` | `true` (6-versiyadan standart) | `null` bo‘lishi mumkin bo‘lgan joylarni va tipi yozilmagan parametrlarni ko‘rsatadi |
+| `noUncheckedIndexedAccess` | `true` | `arr[0]` topilmasligi mumkinligini hisobga oladi: tipiga `undefined` qo‘shiladi |
+| `exactOptionalPropertyTypes` | xohishga ko‘ra | “Maydon yo‘q” va “maydon `undefined`” ni ajratadi |
+| `verbatimModuleSyntax` | `true` | Tipni `import type` bilan olishni majburiy qiladi |
+| `moduleResolution` | `bundler` | Vite va Nuxt loyihalari uchun |
+| `isolatedModules` | `true` | Har fayl alohida o‘giriladi, Vite shunday ishlaydi |
+| `skipLibCheck` | `true` | Kutubxonalar ichini qayta tekshirmaydi, tezroq ishlaydi |
+| `paths` | Nuxt o‘zi yozadi | `~/` va `@/` kabi qisqa yo‘llar |
 
 ::: tip Nuxt loyihasida
 Nuxt `.nuxt/tsconfig.*.json` fayllarini o‘zi yaratadi; root `tsconfig.json` ularga havola qiladi. Aliaslar va auto-import tiplari shu yerdan keladi — ularni qo‘lda takrorlamang. Tip tekshiruvi: `npx nuxt typecheck` (ichida `vue-tsc`).
@@ -710,12 +726,19 @@ const emit = defineEmits<{
 </script>
 ```
 
+::: izoh
+`lang="ts"` :: Shu komponentda TypeScript ishlatiladi.
+`defineProps<{ task: Task; compact?: boolean }>()` :: Komponent ota komponentdan nima oladi: majburiy `task` va ixtiyoriy `compact`.
+`withDefaults(…` :: `compact` berilmasa, `false` bo‘ladi.
+`defineEmits<{` :: Komponent yuqoriga qanday xabarlar yuboradi: `select` bilan `id`, `statusChange` bilan `id` va yangi holat.
+:::
+
 Batafsil — 4-bobda: typed `defineModel`, `InjectionKey`, generic komponentlar (`<script setup lang="ts" generic="T">`).
 
 ::: warn TypeScript 7 va Vue loyihalari
-TypeScript 7 (Go’dagi yangi kompilyator) 8–12 baravar tez, lekin `vue-tsc` va Volar eski kompilyatorning JavaScript API’siga tayanadi, u 7 da yo‘q. Shuning uchun Vue loyihasi hozircha **6.0 da qoladi**. Loyihada `typescript` 7 ham kerak bo‘lsa, 6.0 ni yoniga `@typescript/typescript6` nomi bilan o‘rnatasiz.
+TypeScript 7 boshqa tilda (Go) qaytadan yozilgan va 8–12 baravar tez. Lekin Vue’ning tekshiruvchisi (`vue-tsc`) va muharrir plagini eski versiyaning ichki imkoniyatlariga tayanadi, ular 7 da yo‘q. Shuning uchun Vue loyihasi hozircha **6.0 da qoladi**.
 
-7.1 (2026-yil dekabr) boshqa yo‘lni ochdi — **content mapper**: begona fayl turini TypeScript’ga aylantirib beradigan plagin. Vue’niki — `@vue/content-mapper`, hozircha **alpha**. Alohida branch’da sinab ko‘rsa bo‘ladi:
+7.1 da (2026-yil dekabr) boshqa yo‘l ochildi — **content mapper**: `.vue` faylini TypeScript tushunadigan ko‘rinishga aylantirib beradigan qo‘shimcha. Vue uchun `@vue/content-mapper` bor, lekin hozircha sinov holatida (**alpha**). Alohida branch’da sinab ko‘rish mumkin:
 
 ```sh
 npm i -D typescript @vue/content-mapper@alpha
@@ -726,42 +749,42 @@ npx tsc --runExternalCode --noEmit     # .vue fayllarning template’i ham teksh
 { "contentMappers": [{ "package": "@vue/content-mapper" }] }
 ```
 
-`--runExternalCode` bejiz emas: mapper — sizning kompyuteringizda ishlaydigan begona kod, uni TypeScript faqat ochiq ruxsat bilan ishga tushiradi.
+`--runExternalCode` bu qo‘shimchaga ruxsat beradi: u kompyuteringizda ishlaydigan begona kod, TypeScript uni ruxsatsiz ishga tushirmaydi.
 :::
 
 ## Tipik xatolar
 
-| Xato | Muammo | Tuzatish |
+| Kodda nima bor | Muammo | Qanday yozish kerak |
 |---|---|---|
-| `any` bilan “tuzatish” | Xato yo‘qolmaydi, faqat yashirinadi | `unknown` + narrowing |
-| `as Task` API javobida | Runtime’da tekshirilmaydi | Zod `parse` / `safeParse` |
-| `!` (non-null assertion) hamma joyda | `undefined` xatosi runtime’ga ko‘chadi | Aniq tekshiruv yoki `assertDefined` |
-| Tiplarni qo‘lda takrorlash | Sxema va tip ajralib ketadi | `z.infer`, utility tiplar |
-| `// @ts-ignore` | Keyingi qatordagi hamma xatoni yashiradi | `// @ts-expect-error` + izoh, yoki asl sababni tuzatish |
-| Boolean flaglar bilan holat | Imkonsiz holatlar | Discriminated union |
-| `enum` | Runtime kodi, type stripping bilan mos emas | Literal union + `as const` |
-| `Function`, `object`, `{}` tiplari | Deyarli hech narsani tekshirmaydi | Aniq imzo: `(id: string) => void` |
+| Xatoni `any` bilan yo‘qotish | Xato yashirinadi va foydalanuvchida chiqadi | `unknown` va tekshiruv |
+| Server javobida `as Task` | Hech narsa tekshirilmaydi | Zod: `parse` yoki `safeParse` |
+| Hamma joyda `!` | Qiymat yo‘q bo‘lsa, dastur yiqiladi | Aniq tekshiruv yoki `assertDefined` |
+| Bir tip ikki joyda qo‘lda yozilgan | Biri o‘zgaradi, ikkinchisi unutiladi | `z.infer` yoki `Pick`, `Omit` |
+| `// @ts-ignore` | Keyingi qatordagi hamma xatoni yashiradi | Sababini tuzatish; ilojsiz bo‘lsa `// @ts-expect-error` va izoh |
+| Holat bir nechta `boolean` bilan | Bema’ni holatlar paydo bo‘ladi | Discriminated union |
+| `enum` | Ortiqcha kod | `'a' \| 'b'` va `as const` |
+| `Function`, `object`, `{}` tiplari | Deyarli hech narsani tekshirmaydi | Aniq yozuv: `(id: string) => void` |
 
 ## Xavfsizlik: tiplar himoya emas
 
 ::: sec “Tiplangan” degani “tekshirilgan” degani emas
-- **Tashqi ma’lumot** — API javobi, `route.query`, `localStorage`, WebSocket xabari — kompilyator nazoratidan tashqarida. Hujumchi yoki noto‘g‘ri versiyadagi server istalgan shakl yuborishi mumkin. Chegarada Zod bilan tekshiring.
-- **`as` va `any`** xavfli joylarni yashiradi: `JSON.parse(x) as Settings` dan keyin `settings.redirectUrl` bilan yo‘naltirish — ochiq yo‘naltirishga olib kelishi mumkin.
-- **Ruxsatlar tip emas.** `user.role === 'admin'` tekshiruvi frontendda faqat UI uchun; haqiqiy avtorizatsiya serverda.
-- **Supply chain.** `@types/*` paketlar ham npm paketi — ularni ham lockfile va yangilash siyosati qamrab olishi kerak (7- va 9-boblar).
+- **Tashqi ma’lumotni TypeScript ko‘rmaydi.** Server javobi, manzildagi parametr, `localStorage` — istalgan narsa bo‘lib chiqishi mumkin, hujumchi ham yuborishi mumkin. Kirish joyida Zod bilan tekshiring.
+- **`as` va `any` xavfli joyni yashiradi.** `JSON.parse(x) as Settings` dan keyin `settings.redirectUrl` ga o‘tkazsangiz, foydalanuvchi soxta saytga tushib qolishi mumkin.
+- **Ruxsat tip bilan berilmaydi.** Frontenddagi `user.role === 'admin'` faqat tugmani yashirish uchun. Haqiqiy tekshiruv serverda.
+- **`@types/…` ham begona paket.** Ularni ham boshqa kutubxonalar kabi yangilab va tekshirib boring (7- va 9-boblar).
 :::
 
 ## Yangi: TypeScript 6 va 7
 
 ::: new TypeScript 7.0 — 2026-yil 8-iyul
-Kompilyator Go tiliga ko‘chirildi: to‘liq build 8–12 baravar tez, xotira 6–26% kam. `npm i -D typescript` endi 7.0 ni o‘rnatadi (`tsc` buyrug‘i o‘sha). 6.0 dagi standart qiymat o‘zgarishlari saqlangan: `strict: true`, `module: esnext`, `types: []`; eskirgan sozlamalar (`target: es5`, `moduleResolution: node`, `baseUrl` va boshqalar) endi qat’iy xato. Editor qo‘llab-quvvatlashi LSP orqali. Dasturiy API bu versiyada yo‘q edi — u 7.1 da keldi.
+Tekshiruvchi dastur Go tilida qaytadan yozildi: 8–12 baravar tez, xotirani 6–26 % kam oladi. `npm i -D typescript` endi 7-versiyani o‘rnatadi, buyruq nomi o‘sha — `tsc`. 6.0 dagi yangi standart sozlamalar saqlangan (`strict: true`, `module: esnext`, `types: []`), eskirganlari (`target: es5`, `moduleResolution: node`, `baseUrl`) endi xato beradi. Boshqa dasturlar ishlatadigan ichki imkoniyatlar bu versiyada yo‘q edi, ular 7.1 da keldi.
 :::
 
 ::: new TypeScript 7.1 — 2026-yil 17-dekabr
-- **Yangi dasturiy API**: `typescript/sync` va `typescript/async` — kompilyatorga boshqa dasturdan murojaat qilish uchun. Eski `ts.createProgram(…)` uslubidagi kod o‘zgarishsiz ishlamaydi.
+- **Yangi dasturiy API**: `typescript/sync` va `typescript/async`. Boshqa dasturlar tekshiruvchidan shu orqali foydalanadi, eski usulda yozilganlari ishlamaydi.
 - **Content mapper’lar**: `.vue`, `.svelte`, `.astro` fayllarni `tsc` ning o‘zi tekshira oladi (yuqoridagi izohga qarang).
-- **`target: es2026`** va yangi `lib`: `Math.sumPrecise`, `Iterator.concat`, `Array.fromAsync`.
-- `declare module '*.css' with { type: 'css' }` — import atributlariga qarab tip berish.
+- **`target: es2026`** — yangi JavaScript imkoniyatlari: `Math.sumPrecise`, `Iterator.concat`, `Array.fromAsync`.
+- `declare module '*.css' with { type: 'css' }` — import qilinadigan fayl turiga qarab tip berish.
 - 7.0 ga nisbatan tekshiruv 1,2–2,2 baravar tez, xotira 27–49 % kam.
 :::
 

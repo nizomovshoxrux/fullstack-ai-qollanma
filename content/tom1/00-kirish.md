@@ -8,11 +8,11 @@ lead: Bu tom roadmapning frontend qismi uchun o‘quv qo‘llanma va mashqlar ki
 
 ## Bu tom kim uchun va nimani beradi
 
-Qo‘llanma frontendni tizimli o‘rganib, Vue 3 va Nuxt’da production darajasidagi loyiha qilmoqchi bo‘lgan dasturchi uchun. Maqsad ikki bosqichli: avval ishda kerak bo‘ladigan **har bir asosiy metod, funksiya va API’ni to‘liq tushunish** (nima qiladi, nima qaytaradi, qanday natija beradi, qayerda xato qilinadi), keyin “**nega aynan shunday ishlashini tushuntira olaman va to‘g‘ri tanlov qila olaman**” darajasiga o‘tish: qaysi API qachon, qaysi arxitektura qaysi loyihaga, qaysi xato qayerdan keladi.
+Bu tom frontendni tizimli o‘rganib, Vue 3 va Nuxt’da haqiqiy loyiha qilmoqchi bo‘lgan odam uchun. **Frontend** — saytning foydalanuvchi ko‘radigan va bosadigan qismi, u brauzerda ishlaydi.
 
-Nimani o‘rgatish va nimani o‘rgatmaslik bitta mezon bilan tanlangan: **real loyihalarda muntazam ishlatiladimi?** Ishlatilsa — to‘liq tushuntiriladi. Kamdan-kam kerak bo‘ladigan yoki eskirgan narsalar o‘rgatilmaydi, faqat bo‘lim oxiridagi “Kamroq kerak bo‘ladi” ro‘yxatida nomi va hujjat havolasi bilan qoladi.
+Tom ikki narsani beradi. Birinchisi — har kuni ishlatiladigan funksiya va imkoniyatlarning har biri: nima qiladi, nima qaytaradi, natijasi qanday, qayerda xato qilinadi. Ikkinchisi — tanlay olish: qaysi holatda qaysi biri kerak va nega.
 
-Qo‘llanma roadmapdagi **1-bosqich (1–3-haftalar)** uchun asosiy material, keyin esa capstone loyihaning (26–32-haftalar) frontend qismi uchun ma’lumotnoma bo‘lib xizmat qiladi.
+Kam ishlatiladigan yoki eskirgan narsalar batafsil o‘tilmaydi. Ular bo‘lim oxiridagi “Kamroq kerak bo‘ladi” ro‘yxatida nomi va hujjat havolasi bilan turadi.
 
 ## Har mavzu bitta shablon bo‘yicha yozilgan
 
@@ -48,7 +48,7 @@ API kartasi: bitta metod yoki funksiya to‘liq. Sarlavhada — chaqirish shakli
 :::
 
 ::: rare
-Ikkinchi darajali narsalar: nomi, bir jumla va hujjat havolasi. Ularni yodlash shart emas — kerak bo‘lganda topa olish yetarli.
+Kam uchraydigan imkoniyatlar: nomi, bir gaplik izohi va hujjat havolasi. Yodlash shart emas, kerak bo‘lganda shu yerdan topasiz.
 :::
 
 ::: note Eslatma
@@ -64,7 +64,7 @@ Ko‘p uchraydigan xato yoki chalg‘ituvchi xatti-harakat.
 :::
 
 ::: sec Hujum va himoya
-Xavfsizlikka oid ma’lumot. Bu qutilar har bobda bor; 9-bob ularni bitta tizimga jamlaydi.
+Bunday qutida xavfsizlik haqida yoziladi: qanday hujum bo‘lishi mumkin va undan qanday himoyalaniladi. 9-bobda hammasi bir joyga yig‘ilgan.
 :::
 
 ::: new Yangi relizlar
@@ -93,9 +93,9 @@ Qo‘llanma quyidagi barqaror versiyalarga tayanadi. Ular npm reyestri va rasmiy
 | Zod | 4.6 | `z.compile()` — 4.5 dan |
 | npm / pnpm | npm 12 · pnpm 12 | install skriptlar standart holatda o‘chirilgan |
 
-## Barcha misollar bitta domenda
+## Barcha misollar bitta loyiha haqida
 
-Kod misollari roadmapdagi **Project Management** domeniga tayanadi: loyihalar, vazifalar, foydalanuvchilar. Bu misollarni bir-biriga bog‘laydi va ularni to‘g‘ridan-to‘g‘ri capstone’da qayta ishlatish mumkin. Asosiy tiplar:
+Hamma kod misollari bitta dastur haqida: jamoa uchun vazifalar ro‘yxati. Unda loyihalar, vazifalar va foydalanuvchilar bor. Shuning uchun har misolda yangi mavzuni emas, faqat yangi kodni tushunasiz. Tomning oxirida shu dasturni o‘zingiz yozasiz. Eng ko‘p ishlatiladigan tuzilma — vazifa (`Task`):
 
 ```ts [shared/types/task.ts]
 export type TaskStatus = 'todo' | 'in_progress' | 'done'
@@ -120,12 +120,23 @@ export interface Paginated<T> {
 }
 ```
 
+::: izoh Bu yozuv nimani bildiradi
+Bu — TypeScript: qaysi ma’lumotda qanday maydonlar borligini oldindan yozib qo‘yish. Hozir faqat maydonlarning ma’nosini bilib oling, tilning o‘zi 3-bobda.
+`TaskStatus` :: Vazifa holati faqat uch qiymatdan biri: qilinadigan, bajarilayotgan, tugagan.
+`Priority = 1 | 2 | 3` :: Muhimligi: 1 — eng muhim.
+`id: string` :: Vazifaning takrorlanmas belgisi, matn turida.
+`description: string | null` :: Tavsif: matn yoki `null` — “yozilmagan”.
+`dueDate` :: Muddat, matn ko‘rinishida: `"2026-12-15"`.
+`version: number` :: Vazifa necha marta o‘zgarganini sanaydi. Ikki kishi bir vaqtda tahrirlasa, shu son yordamida bilinadi.
+`Paginated<T>` :: Uzun ro‘yxatning bitta sahifasi: `data` — elementlar, `nextCursor` — keyingi sahifa qayerdan boshlanishi.
+:::
+
 ## Qanday o‘qish va mashq qilish kerak
 
-1. **Birinchi o‘qish — tez.** Bobning boshidagi simulyatsiyani o‘ynating va jadvallarni ko‘ring. Maqsad — xarita, detal emas.
-2. **Ikkinchi o‘qish — kod bilan.** Misol ustidagi **▶ Sinab ko‘rish** tugmasini bosing, kodni o‘zgartirib, natija qanday o‘zgarishini oldindan aytib ko‘ring. Yangi narsani [Konsol](#konsol) da qo‘lda yozing: shunda esda qoladi.
-3. **Mashqlar — javobga qaramasdan.** Avval o‘zingiz yeching. Test yiqilsa, xabarini o‘qing: unda nima kutilgani va nima chiqqani yozilgan. Javobni eng oxirida oching.
-4. **Nazorat savollari — ovoz chiqarib.** Har bob oxiridagi savollarga konspektsiz javob bering. Ularni “socratic-tutor” skill bilan ham ishlatish mumkin: “4-bob nazorat savollari bo‘yicha meni sina”.
+1. **Birinchi marta tez o‘qing.** Bob boshidagi simulyatsiyani ishga tushiring, sarlavha va jadvallarga qarang. Maqsad — nima haqida ekanini bilish.
+2. **Ikkinchi marta kod bilan o‘qing.** Misol ustidagi **▶ Sinab ko‘rish** tugmasini bosing, kodni o‘zgartiring va natija qanday bo‘lishini oldindan ayting. Kod ostidagi “Bu kod nima qiladi” ro‘yxatida qatorni bossangiz, koddagi joyi bo‘yaladi.
+3. **Mashqni javobga qaramasdan yeching.** Test o‘tmasa, xabarini o‘qing: unda nima kutilgani va nima chiqqani yozilgan. Javobni eng oxirida oching.
+4. **Nazorat savollariga ovoz chiqarib javob bering.** Tutilib qolgan joyingiz — qayta o‘qish kerak bo‘lgan joy.
 
 | Bob | Roadmap haftasi | Capstone’dagi o‘rni |
 |---|---|---|

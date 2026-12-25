@@ -8,115 +8,119 @@ zonename: Ma’lumotnoma
 roadmap: har oy qayta ko‘rib chiqish
 time: 2 soat
 versions: holat — 2026-yil 25-dekabr
-lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 15 oyda TypeScript kompilyatori Go’da qayta yozildi, Vite yagona Rust bundlerga o‘tdi, npm install skriptlarini standart holatda o‘chirdi va bir nechta jiddiy server rendering zaifliklari topildi. Bu bob barcha muhim o‘zgarishlarni bir joyga yig‘adi va ularni qanday kuzatib borishni ko‘rsatadi. Versiyalar npm reyestri va rasmiy e’lonlar bo‘yicha tekshirilgan.
+lead: Frontend asboblari tez o‘zgaradi. Bu bobda so‘nggi 15 oyda nima o‘zgargani, hozir qaysi versiya ishlatilishi va sizga nimasi muhimligi bir joyda. Oxirida — yangiliklarni qayerdan va qancha vaqtda bir kuzatish. Versiyalar npm va rasmiy e’lonlar bo‘yicha tekshirilgan.
 ---
 
 ## 15 oylik xronologiya
 
-::: sim yangilik-frontend | Yigirma bekat: har birida nima o‘zgargani va sizga ta’siri.
+::: sim yangilik-frontend | Yigirma voqea: har birida nima o‘zgargani va sizga ta’siri.
 :::
 
 ## Joriy versiyalar
 
-| Texnologiya | Barqaror (2026-12-25) | Keyingisi | Muhim eslatma |
+**Barqaror** — haqiqiy loyihada ishlatsa bo‘ladigan versiya. **LTS** — uzoq vaqt tuzatib turiladigan, **EOL** — endi tuzatilmaydigan versiya.
+
+| Texnologiya | Barqaror (2026-12-25) | Keyingisi | Eslatma |
 |---|---|---|---|
-| Node.js | 26 (Active LTS) | — | 24 va 22 — Maintenance, 20 — EOL |
-| ECMAScript | ES2026 | ES2027: Temporal | `Math.sumPrecise`, `Iterator.concat`, `Error.isError`, `Map.getOrInsert` |
-| TypeScript | 7.1.2 | — | Vue tooling hali 6.0 da (`@typescript/typescript6`); 7.1 uchun content mapper — alpha |
-| Vue | 3.5.48 | 3.6.0-rc.20 | Vapor Mode — ixtiyoriy, komponent darajasida |
-| Vue Router | 5.7 | — | File-based routing yadroda (`vue-router/vite`) |
+| Node.js | 26 (LTS) | — | 24 va 22 ga faqat tuzatishlar chiqadi, 20 — EOL |
+| ECMAScript | ES2026 | ES2027: Temporal | JavaScript tilining yillik versiyasi |
+| TypeScript | 7.1.2 | — | Vue asboblari hali 6.0 da (`@typescript/typescript6`) |
+| Vue | 3.5.48 | 3.6.0-rc.20 | Vapor Mode ixtiyoriy, hali sinovda |
+| Vue Router | 5.7 | — | Sahifalarni fayllardan yaratish ichida (`vue-router/vite`) |
 | Pinia | 4.1 | — | Faqat ESM |
 | VueUse | 15.1 | — | — |
 | Nuxt | 4.7.1 | Nuxt 5 (sana yo‘q) | Nuxt 3 — EOL 2026-07-31 |
 | Nuxt UI | 4.13 | — | — |
-| Vite | 8.4 | — | Rolldown + Oxc; Node 20.19+ / 22.12+ |
-| Vitest | 5.1 | — | Node 22.12+, Vite 6.4+ |
-| Tailwind CSS | 4.3 | — | CSS-first konfiguratsiya |
-| Zod | 4.6 | — | `z.compile()` (4.5 dan) |
-| npm / pnpm | 12.2 / 12.30 | — | Install skriptlari standart holatda o‘chiq |
-| ESLint | 10.17 | — | Faqat flat config |
-| Playwright | 1.66 | — | Test agents (1.56 dan) |
-| Reka UI | 2.12 | 3.0 (alpha) | Nuxt UI va shadcn-vue asosi |
-| Storybook | 11.1 | — | CSF 4; `test-runner` o‘rniga `addon-vitest` |
-| MSW | 3.0 | — | ESM-only, Node 22+ |
+| Vite | 8.4 | — | Node 20.19 yoki 22.12 dan yangisi kerak |
+| Vitest | 5.1 | — | Node 22.12 va Vite 6.4 dan yangisi |
+| Tailwind CSS | 4.3 | — | Sozlamalar CSS faylida |
+| Zod | 4.6 | — | `z.compile()` tekshirishni tezlashtiradi (4.5 dan) |
+| npm / pnpm | 12.2 / 12.30 | — | O‘rnatish skriptlari odatda o‘chiq |
+| ESLint | 10.17 | — | Faqat `eslint.config.mjs` |
+| Playwright | 1.66 | — | Test yozadigan agentlar (1.56 dan) |
+| Reka UI | 2.12 | 3.0 (sinovda) | Nuxt UI va shadcn-vue asosi |
+| Storybook | 11.1 | — | Yangi story formati (CSF 4) |
+| MSW | 3.0 | — | Faqat ESM, Node 22 dan yangisi |
 | React | 19.3.1 | — | `<ViewTransition>`, Trusted Types |
-| Next.js | 16.5 | — | Turbopack, Cache Components, `proxy.ts` |
+| Next.js | 16.5 | — | Turbopack, `'use cache'`, `proxy.ts` |
 
 ## Framework’lar
 
-::: new Vue 3.6 — Vapor Mode (release candidate)
-Vapor Mode komponentni VNode va virtual DOM’siz, to‘g‘ridan-to‘g‘ri DOM operatsiyalariga kompilyatsiya qiladi: kamroq xotira, tezroq yangilanish, kichikroq runtime. U **ixtiyoriy** va komponent darajasida yoqiladi (`<script setup vapor>`), oddiy komponentlar bilan birga ishlaydi. Dekabr o‘rtasida 3.6.0-rc.20 chiqdi; barqaror reliz sanasi e’lon qilinmagan. Amaliy tavsiya: production’da 3.5 da qoling, Vapor’ni alohida, performance kritik komponentlarda sinang.
+::: new Vue 3.6 — Vapor Mode (sinov versiyasi)
+Odatda Vue avval sahifa tavsifini tuzadi, keyin farqini topadi. **Vapor Mode** bu bosqichsiz, sahifani to‘g‘ridan-to‘g‘ri o‘zgartiradi: tezroq va xotira kam ketadi. Alohida komponentda yoqiladi: `<script setup vapor>`. Dekabrda 3.6.0-rc.20 chiqdi, barqaror versiya sanasi aytilmagan. Tavsiya: haqiqiy loyihada 3.5 da qoling, Vapor’ni bitta og‘ir komponentda sinab ko‘ring.
 :::
 
 | Yangilik | Nima o‘zgardi | Sizga ta’siri |
 |---|---|---|
-| **Vue Router 5** (2026-yanvar) | `unplugin-vue-router` yadroga qo‘shildi: file-based routing, tiplangan route’lar, eksperimental data loader’lar | Vue SPA’da ham Nuxt’dagidek `pages/` papkasi; v4 dan migratsiya oson |
-| **Pinia 4** (2026-iyul) | Faqat ESM, `@vue/devtools-api` peer dependency | CommonJS loyihalar uchun moslashtirish kerak |
-| **Nuxt 4.5 → 4.7** | Vite 8, SSR streaming (eksperimental), `useSession`, tiplangan `$fetch`, Nitro v3 builder, WebMCP, validatsiyalangan `runtimeConfig` | Batafsil — 6-bob |
-| **Nuxt 3 EOL** (2026-07-31) | Xavfsizlik tuzatishlari to‘xtadi (oxirgisi 3.21.11) | Nuxt 3 loyihalarni 4 ga ko‘chirish — majburiy |
-| **React 19.3** (2026-sentyabr) | `<ViewTransition>` barqaror, Fragment ref’lari, Trusted Types | 11-bob |
-| **Next.js 16 → 16.5** | Turbopack standart, Cache Components, `proxy.ts`, Instant Navigations | 11-bob |
+| **Vue Router 5** (2026-yil yanvar) | Sahifalarni fayllardan yaratish va route tiplari routerning o‘zida | Nuxt’siz ham `pages/` papkasi; v4 dan o‘tish oson |
+| **Pinia 4** (2026-yil iyul) | Faqat ESM, `@vue/devtools-api` ni alohida o‘rnatish kerak | Eski `require()` ishlatadigan loyihada moslash kerak |
+| **Nuxt 4.5 → 4.7** | Vite 8, `useSession`, `$fetch` tiplari, sozlamalarni tekshirish, WebMCP | Batafsil 6-bobda |
+| **Nuxt 3 EOL** (2026-07-31) | Xavfsizlik tuzatishlari to‘xtadi (oxirgisi 3.21.11) | Nuxt 4 ga o‘tish shart |
+| **React 19.3** (2026-yil sentyabr) | Sahifa o‘tishini silliq ko‘rsatish, Trusted Types | 11-bob |
+| **Next.js 16 → 16.5** | Tezroq yig‘ish, `'use cache'`, `proxy.ts` | 11-bob |
 
 ## Til va asboblar
 
 ::: new TypeScript 7.0 — 2026-yil 8-iyul
-Kompilyator Go tilida qayta yozildi: build va tip tekshiruvi **8–12 barobar** tezroq, editor xotirasi ancha kam. Eski JavaScript API’si yo‘q, shuning uchun Volar va `vue-tsc` hozircha TypeScript 6.0 da qoladi. Vue loyihalarida: `tsc` uchun 7, `vue-tsc` uchun `@typescript/typescript6` paketi (6.0 nusxasi, `tsc6` buyrug‘i). Batafsil — 3-bob.
+Butunlay Go tilida qayta yozildi: tekshirish va yig‘ish **8–12 baravar** tez, muharrir kamroq xotira oladi. Eski JavaScript API’si yo‘q, shuning uchun Vue’ning asbobi `vue-tsc` hozircha 6.0 bilan ishlaydi (`@typescript/typescript6` paketi). Batafsil 3-bobda.
 :::
 
 ::: new TypeScript 7.1 — 2026-yil 17-dekabr
-Yangi dasturiy API (`typescript/sync`, `typescript/async`) va **content mapper’lar** keldi: `tsc` endi `.vue` faylni plagin orqali o‘zi tekshira oladi. Vue plagini (`@vue/content-mapper`) hali alpha — production’da `vue-tsc` + 6.0 qoladi, yangisini alohida branch’da sinab ko‘ring. Tekshiruv 7.0 dan ham 1,2–2,2 baravar tez.
+**Content mapper** qo‘shildi: `tsc` endi `.vue` kabi fayllarni plagin orqali o‘zi tekshira oladi. Vue plagini (`@vue/content-mapper`) hali sinovda, shuning uchun haqiqiy loyihada `vue-tsc` va 6.0 da qoling. 7.0 dan yana 1,2–2,2 baravar tez.
 :::
 
-| Yangilik | Nima o‘zgardi |
+| Yangilik | Nima beradi |
 |---|---|
-| **ES2026** (2026-iyun) | `Math.sumPrecise`, `Iterator.concat`, `Array.fromAsync`, `Error.isError`, `Map/WeakMap.getOrInsert(Computed)`, `Uint8Array` base64/hex, JSON.parse source text |
-| **Temporal — Stage 4** (2026-mart) | ES2027 ga kiradi; Chrome 144 va Node 26 da mavjud, Safari’da to‘liq emas |
-| **Vite 8** (2026-mart) | Rolldown — yagona Rust bundler, Oxc, o‘rnatilgan Devtools |
-| **Vite+ 1.0** (2026-sentyabr oxiri) | Vite ustida yagona toolchain: dev, build, test, lint, format |
-| **Vitest 5** (2026-sentyabr) | Tezlik, Trace View, `vi.when`, `clearMocks` standart holatda yoqilgan |
-| **Tailwind CSS 4.3** (2026-may) | `scrollbar-*`, `@container-size`, `zoom-*`, `tab-*` utility’lari |
-| **Zod 4.5** (2026-avgust) | `z.compile()` — sxemani tezkor validatorga kompilyatsiya |
-| **MSW 3** (2026-sentyabr) | ESM-only, navigatsiya va formalarni ushlash |
-| **DTCG 2025.10** (2025-oktabr) | Dizayn tokenlari formatining birinchi barqaror versiyasi ([12-bob](#bob-12)) |
-| **Storybook 11** (2026-dekabr) | CSF 4 barqaror, agentlar uchun rasmiy skill’lar |
+| **ES2026** (2026-yil iyun) | `Math.sumPrecise` — aniq yig‘indi, `Map.getOrInsert` — bor bo‘lsa ol, bo‘lmasa qo‘sh, `Error.isError`, `Array.fromAsync`, `Uint8Array` uchun base64 |
+| **Temporal** (2026-yil mart) | Sana bilan ishlashning yangi usuli, ES2027 ga kiradi. Chrome 144 va Node 26 da bor, Safari’da to‘liq emas |
+| **Vite 8** (2026-yil mart) | Bitta tez yig‘uvchi — Rolldown |
+| **Vite+ 1.0** (2026-yil sentyabr) | Yig‘ish, test, linter va formatlash bitta asbobda |
+| **Vitest 5** (2026-yil sentyabr) | Tezroq; testlar orasida soxta funksiyalar o‘zi tozalanadi |
+| **Tailwind CSS 4.3** (2026-yil may) | `scrollbar-*`, `@container-size`, `zoom-*`, `tab-*` klasslari |
+| **Zod 4.5** (2026-yil avgust) | `z.compile()` — ma’lumotni tezroq tekshirish |
+| **MSW 3** (2026-yil sentyabr) | Sahifa o‘tishi va formalarni ham ushlaydi |
+| **DTCG 2025.10** (2025-yil oktabr) | Dizayn tokenlarining umumiy fayl formati ([12-bob](#bob-12)) |
+| **Storybook 11** (2026-yil dekabr) | Yangi story formati, AI agentlar uchun ko‘rsatmalar |
 
 ## Brauzer platformasi
 
-| Imkoniyat | Holat | Foydasi |
+**Baseline** — imkoniyat hamma asosiy brauzerda (Chrome, Edge, Firefox, Safari) ishlaydi degan belgi.
+
+| Imkoniyat | Qayerda bor | Nima beradi |
 |---|---|---|
-| **Trusted Types** | Baseline (2026-fevral) | DOM XSS sink’larini yopish (9-bob) |
-| **Sanitizer API** (`setHTML`) | Firefox 148, Chrome/Edge 146; Safari — yo‘q | Brauzerning o‘z HTML sanitizeri |
-| **Temporal** | Chrome 144+, Firefox; Safari — qisman | `Date` o‘rniga to‘g‘ri sana/vaqt API |
-| **`contrast-color()`** | Baseline (2026-aprel) | Fonga mos qora yoki oq matnni CSS o‘zi tanlaydi ([12-bob](#bob-12)) |
-| **`Map.getOrInsert`** | Baseline (2026-fevral) | “Bor bo‘lsa ol, yo‘q bo‘lsa qo‘y” bitta chaqiruvda |
+| **Trusted Types** | Baseline (2026-yil fevral) | `innerHTML` ga tekshirilmagan matn yozib bo‘lmaydi (9-bob) |
+| **`setHTML`** | Firefox 148, Chrome/Edge 146; Safari’da yo‘q | HTML’ni brauzerning o‘zi tozalaydi |
+| **Temporal** | Chrome 144, Firefox; Safari’da qisman | Sana va vaqtni xatosiz hisoblash |
+| **`contrast-color()`** | Baseline (2026-yil aprel) | Fonga qarab qora yoki oq matnni CSS’ning o‘zi tanlaydi ([12-bob](#bob-12)) |
+| **`Map.getOrInsert`** | Baseline (2026-yil fevral) | “Bor bo‘lsa ol, bo‘lmasa qo‘sh” — bitta chaqiruvda |
 
 ## Xavfsizlik
 
-| Sana | Voqea | Saboq |
+| Sana | Nima bo‘ldi | Saboq |
 |---|---|---|
-| 2025-sentyabr–noyabr | Shai-Hulud va Shai-Hulud 2.0 — o‘z-o‘zidan tarqaluvchi npm worm’lar | Install skriptlari va token’lar — asosiy hujum yo‘li |
-| 2025-dekabr | React2Shell (CVE-2025-55182) — RSC’da autentifikatsiyasiz RCE, CVSS 10 | Server rendering = server xavfsizligi |
-| 2025-dekabr | npm klassik token’lari bekor qilindi | Trusted publishing (OIDC) va granular token’lar |
-| 2026-aprel–iyul | Bitwarden CLI, SAP CAP, TanStack, @antv, Red Hat, AsyncAPI hujumlari | `minimumReleaseAge`, install skriptlarini o‘chirish, CI qattiqlashtirish |
-| 2026-may–noyabr | Nuxt: middleware chetlab o‘tish, server islands orqali RCE, payload sizishi | Ruxsatni har handler’da tekshirish, tez yangilash |
-| 2026-iyul | npm 12: dependency install skriptlari standart holatda o‘chiq | Ekotizim darajasidagi himoya |
-| 2026-dekabr | Next.js 16.5.2: sakkizta zaiflik, beshtasi yuqori darajada. Middleware chetlab o‘tilishi endi zaiflik deb sanalmaydi | Middleware — avtorizatsiya chegarasi emas: ruxsatni ma’lumot yonida tekshiring |
-| 2027-yanvar (reja) | npm granular token’lari to‘g‘ridan-to‘g‘ri publish qila olmaydi | Paket chiqaruvchilar trusted publishing’ga o‘tishi kerak |
+| 2025-yil sentyabr–noyabr | O‘zi tarqaladigan zararli npm paketlar: Shai-Hulud va Shai-Hulud 2.0 | O‘rnatish skriptlari va tokenlar — asosiy yo‘l |
+| 2025-yil dekabr | React2Shell (CVE-2025-55182): serverda begona kod bajarish, baho 10 | Sahifa serverda tayyorlansa, serverni ham himoyalash kerak |
+| 2025-yil dekabr | npm’ning eski turdagi tokenlari bekor qilindi | Paketni CI orqali tokensiz chiqarish |
+| 2026-yil aprel–iyul | Bitwarden CLI, SAP CAP, TanStack, @antv, Red Hat, AsyncAPI paketlariga hujum | Yangi versiyani kutib olish, skriptlarni o‘chirish |
+| 2026-yil may–noyabr | Nuxt: middleware’ni chetlab o‘tish, serverda kod bajarish, ma’lumot chiqib ketishi | Ruxsatni har server funksiyasida tekshirish, tez yangilash |
+| 2026-yil iyul | npm 12 o‘rnatish skriptlarini odatda o‘chirdi | Himoya endi asbobning o‘zida |
+| 2026-yil dekabr | Next.js 16.5.2: sakkizta zaiflik | Middleware — ruxsat tekshiradigan joy emas |
+| 2027-yil yanvar (reja) | Oddiy npm token bilan paket chiqarib bo‘lmaydi | Paket chiqaradiganlar CI’ga (trusted publishing) o‘tsin |
 
 ## Yangiliklarni qanday kuzatish
 
-| Manba | Nima uchun | Qanchalik tez-tez |
+| Manba | Nima uchun | Qancha vaqtda bir |
 |---|---|---|
-| GitHub → Watch → **Releases** va **Security advisories** (`vuejs/core`, `nuxt/nuxt`, `vitejs/vite`) | Relizlar va zaifliklar birinchi qo‘ldan | Avtomatik bildirishnoma |
-| Rasmiy bloglar: blog.vuejs.org, nuxt.com/blog, vite.dev/blog, devblogs.microsoft.com/typescript | Katta relizlar va migratsiya qo‘llanmalari | Har chiqqanda |
-| Dependabot / Renovate | Loyihangizdagi eskirgan va zaif paketlar | Haftalik |
-| web.dev Baseline digest, MDN | Brauzerlarda yangi imkoniyatlar | Oylik |
-| TC39 finished proposals | JavaScript tiliga nima qo‘shilmoqda | Yiliga bir necha marta |
-| JavaScript Weekly, Frontend Focus, Vue.js Developers | Umumiy obzor | Haftalik |
-| Socket, Snyk, Unit 42 bloglari | Supply chain hujumlari haqida tezkor xabar | Hodisa bo‘lganda |
+| GitHub’da Watch → **Releases** va **Security advisories** (`vuejs/core`, `nuxt/nuxt`, `vitejs/vite`) | Yangi versiya va zaifliklar birinchi bo‘lib shu yerda | O‘zi xabar keladi |
+| Rasmiy bloglar: blog.vuejs.org, nuxt.com/blog, vite.dev/blog | Katta yangilanish va unga o‘tish qo‘llanmasi | Chiqqanda |
+| Dependabot yoki Renovate | Loyihangizdagi eskirgan va xavfli paketlar | Haftada bir |
+| web.dev, MDN | Brauzerlarda nima yangi | Oyda bir |
+| TC39 | JavaScript tiliga nima qo‘shilyapti | Yilda bir necha marta |
+| JavaScript Weekly, Frontend Focus | Umumiy xabarlar | Haftada bir |
+| Socket, Snyk, Unit 42 bloglari | Zararli paketlar haqida tez xabar | Voqea bo‘lganda |
 
-::: rule Yangilash strategiyasi
-1) **Patch** — tez (avtomatik PR, testlar o‘tsa merge). 2) **Minor** — har oy, changelog o‘qib. 3) **Major** — rejali: migratsiya qo‘llanmasi, codemod, alohida branch, staging’da sinov. 4) **Xavfsizlik** — 9-bobdagi muddatlar bo‘yicha (critical — 24–72 soat). 5) Hech qachon chiqqan kuni o‘rnatmang: `minimumReleaseAge` 1–3 kun.
+::: rule Qachon yangilash kerak
+1) **Tuzatish** (3.5.47 → 3.5.48) — testlar o‘tsa, darhol. 2) **Kichik** (4.6 → 4.7) — oyda bir, o‘zgarishlar ro‘yxatini o‘qib. 3) **Katta** (3 → 4) — rejalab: qo‘llanmasi bilan, alohida branch’da. 4) **Xavfsizlik** — eng jiddiysi 1–3 kunda (9-bob). 5) Chiqqan kuni o‘rnatmang, 1–3 kun kuting.
 :::
 
 ## Mashqlar

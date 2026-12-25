@@ -8,31 +8,35 @@ zonename: Nuxt
 roadmap: 2–3-haftalar · capstone frontend
 time: 18–20 soat
 versions: Nuxt 4.7 · Nitro 2 (v3 — eksperimental)
-lead: Nuxt Vue’ga uchta narsa qo‘shadi — server rendering, fayl asosidagi konvensiyalar va o‘z backend qatlami (Nitro). Shu sababli Nuxt’dagi eng qimmat xatolar ham shu uchtasida: ikki marta yuklanadigan ma’lumot, foydalanuvchilar o‘rtasida aralashib ketgan holat va clientga sizib chiqqan maxfiy kalitlar. Bu bobda Nuxt’ning ishda ishlatiladigan har bir composable’i, komponenti va server yordamchisi alohida kartada tushuntiriladi.
+lead: Nuxt — Vue ustiga qurilgan freymvork. U sahifani serverda tayyorlaydi, papkalardan manzillar yasaydi va loyihaga o‘z serverini qo‘shadi. Bobda har funksiya, komponent va server yordamchisi alohida kartada: nima qiladi, qachon kerak va ko‘p uchraydigan uch xato — ikki marta so‘ralgan ma’lumot, foydalanuvchilar orasida aralashgan holat va brauzerga chiqib ketgan maxfiy kalit.
 ---
 
 ## Nuxt nima qo‘shadi
 
+**Nima bu.** Vue’ning o‘zi faqat brauzerda ishlaydigan ekranni beradi. Nuxt unga sayt uchun kerak bo‘lgan qolgan hamma narsani qo‘shadi: sahifalar, serverda tayyorlash, ma’lumot yuklash va o‘z API’ngiz.
+
 ::: sim nuxt-tuzilma | Birinchi kirish qaysi papkalardan o‘tadi va maxfiy kalit qanday sizib chiqadi.
 :::
 
-| Vazifa | Faqat Vue (Vite SPA) | Nuxt |
+| Ish | Faqat Vue (Vite) bilan | Nuxt bilan |
 |---|---|---|
-| Routing | Vue Router’ni qo‘lda sozlash | `pages/` papkasidan avtomatik |
-| Rendering | faqat brauzerda (CSR) | SSR, SSG, CSR, gibrid — har route uchun alohida |
-| Ma’lumot yuklash | o‘zingiz (`fetch` + holat) | `useFetch` / `useAsyncData`: SSR, kesh, dedupe |
-| Backend | alohida loyiha | `server/` papkasi — Nitro API route’lari |
-| SEO / meta | qo‘lda | `useSeoMeta`, `useHead` |
-| Importlar | qo‘lda | komponentlar, composables, utils — auto-import |
-| Deploy | statik hosting | Node server, statik, serverless, edge — preset bilan |
+| Manzillar | Vue Router’ni o‘zingiz sozlaysiz | `pages/` papkasidagi fayllardan o‘zi yasaladi |
+| Sahifani tayyorlash | Faqat brauzerda | Serverda, brauzerda yoki oldindan — har sahifa uchun alohida tanlanadi |
+| Ma’lumot yuklash | `fetch` va holatlarni o‘zingiz yozasiz | `useFetch`, `useAsyncData` |
+| Server va API | Alohida loyiha | `server/` papkasi |
+| Google va Telegram uchun sarlavha, rasm | O‘zingiz | `useSeoMeta`, `useHead` |
+| `import` yozish | Har faylda | Komponentlar va funksiyalar o‘zi topiladi |
+| Serverga qo‘yish | Faqat tayyor fayllar | Node server, tayyor fayllar yoki bulut platformasi |
 
-**Qachon Nuxt kerak emas:** faqat login ortidagi ichki vosita, SEO ahamiyatsiz, alohida backend allaqachon bor va jamoa SSR’ni qo‘llab-quvvatlashni istamaydi — oddiy Vite + Vue SPA yetarli. Hatto bunda ham Nuxt’ni `ssr: false` bilan ishlatish konvensiyalar uchun foydali bo‘lishi mumkin.
+**Qachon Nuxt kerak emas:** faqat xodimlar kiradigan ichki tizim, Google’da chiqishi shart emas va alohida server allaqachon bor bo‘lsa. Unda oddiy Vite + Vue yetadi.
 
-::: tip Auto-import
-`app/components/`, `app/composables/`, `app/utils/` dagi hamma narsa, Vue API’lari (`ref`, `computed`, `watch`) va Nuxt composables (`useFetch`, `navigateTo`) **import qilmasdan** ishlatiladi. `components/task/Card.vue` → `<TaskCard />`. Aniq import ham ishlaydi: `import { useFetch } from '#imports'`. Tiplar `.nuxt/` papkasida avtomatik yaratiladi.
+::: tip `import` yozish shart emas
+`app/components/`, `app/composables/`, `app/utils/` papkalaridagi hamma narsa, Vue funksiyalari (`ref`, `computed`) va Nuxt funksiyalari (`useFetch`) **import qilmasdan** ishlaydi. Komponent nomi papka yo‘lidan yasaladi: `components/task/Card.vue` → `<TaskCard />`. Aniq yozmoqchi bo‘lsangiz: `import { useFetch } from '#imports'`.
 :::
 
 ## Loyiha tuzilmasi (Nuxt 4)
+
+Nuxt’da papka nomi — buyruq: faylni qaysi papkaga qo‘ysangiz, Nuxt undan shunga mos narsa yasaydi. Nomlarni o‘zingiz o‘zgartirmaysiz.
 
 ```text
 my-app/
@@ -61,12 +65,14 @@ my-app/
 ```
 
 ::: note Nuxt 3 dan farqi
-Nuxt 4 da ilova kodi `app/` papkasida, `server/` va `shared/` esa ildizda. Bu server va mijoz kodini aniq ajratadi va fayl kuzatuvchisini tezlashtiradi. Nuxt 3 — 2026-yil 31-iyuldan EOL; yangi loyihalar Nuxt 4 da.
+Nuxt 4 da sayt kodi `app/` papkasida, `server/` va `shared/` esa undan tashqarida — qaysi kod brauzerga borishi darhol ko‘rinadi. Nuxt 3 ga 2026-yil 31-iyuldan beri yangilanish chiqmaydi, yangi loyihani Nuxt 4 da boshlang.
 :::
 
 ## Sahifalar, layout’lar va navigatsiya
 
 ### Fayl asosidagi routing
+
+`pages/` ga fayl qo‘shsangiz, shu nomli manzil paydo bo‘ladi, alohida ro‘yxat yozilmaydi. Kvadrat qavsdagi nom — manzilning o‘zgaruvchan qismi.
 
 | Fayl | Route |
 |---|---|
@@ -74,14 +80,14 @@ Nuxt 4 da ilova kodi `app/` papkasida, `server/` va `shared/` esa ildizda. Bu se
 | `pages/projects/index.vue` | `/projects` |
 | `pages/projects/[projectId]/index.vue` | `/projects/:projectId` |
 | `pages/projects/[projectId]/tasks/[taskId].vue` | `/projects/:projectId/tasks/:taskId` |
-| `pages/[[lang]]/about.vue` | `/about` va `/uz/about` (ixtiyoriy parametr) |
-| `pages/[...slug].vue` | qolgan hamma yo‘llar (404, CMS sahifalar) |
-| `pages/settings.vue` + `pages/settings/profile.vue` | ichma-ich route: ota faylda `<NuxtPage />` |
+| `pages/[[lang]]/about.vue` | `/about` va `/uz/about` (qo‘sh qavs — bo‘lmasa ham bo‘ladigan qism) |
+| `pages/[...slug].vue` | Boshqa hech qaysi faylga mos kelmagan hamma manzil: 404 sahifa |
+| `pages/settings.vue` + `pages/settings/profile.vue` | Sahifa ichidagi sahifa: ichkisi `settings.vue` dagi `<NuxtPage />` o‘rnida chiqadi |
 
-Sahifa ichida `useRoute()` va `useRouter()` — 5-bobdagi Vue Router bilan bir xil.
+Manzildagi qiymatlarni `useRoute()`, koddan o‘tishni `useRouter()` beradi — 5-bobdagi Vue Router’ning o‘zi.
 
 ::: api definePageMeta({ layout, middleware, validate, name, alias })
-Sahifa uchun **build vaqtidagi** metama’lumot: qaysi layout, qaysi middleware, parametr tekshiruvi. Kompilyator makrosi — faqat `pages/` dagi komponentlarda, `<script setup>` ning yuqori darajasida.
+Sahifa haqidagi sozlamalar: qaysi umumiy karkas (**layout**) ichida chiqadi, ochilishidan oldin qaysi tekshiruv (**middleware**) ishlaydi. Faqat `pages/` dagi fayllarda yoziladi.
 
 ```vue [app/pages/projects/[projectId]/tasks/[taskId].vue]
 <script setup lang="ts">
@@ -96,11 +102,17 @@ const taskId = computed(() => route.params.taskId as string)
 </script>
 ```
 
-**Tipik xato:** `definePageMeta` ichida reaktiv o‘zgaruvchi yoki sahifadagi funksiyalarni ishlatish — u build vaqtida ajratib olinadi va komponent scope’idan tashqarida. `validate` — xavfsizlik tekshiruvi emas, faqat noto‘g‘ri URL’ni 404 qilish.
+::: izoh
+`layout: 'dashboard'` :: Sahifa `app/layouts/dashboard.vue` ichida chiqadi: yon menyu va tepa qism o‘sha faylda.
+`middleware: ['auth']` :: Sahifa ochilishidan oldin `app/middleware/auth.ts` ishlaydi: kirmagan odamni o‘tkazmaydi.
+`validate: route =>…` :: Manzildagi `taskId` `t_` bilan boshlanmasa, sahifa ochilmaydi va 404 chiqadi.
+:::
+
+**Tipik xato:** ichida sahifadagi o‘zgaruvchi yoki funksiyani ishlatish. Bu sozlamalar loyiha yig‘ilganda sahifadan ajratib olinadi, u paytda o‘zgaruvchilar hali yo‘q. `validate` esa himoya emas: u faqat manzil shaklini tekshiradi, ruxsatni emas.
 :::
 
 ::: api <NuxtLink :to="…" :prefetch> · <NuxtPage /> · <NuxtLayout>
-`NuxtLink` — ichki havolalarda navigatsiya (RouterLink kabi) + ko‘rinishga kelganda sahifa kodini **oldindan yuklash** (prefetch); tashqi havolalarni o‘zi aniqlaydi. `NuxtPage` — joriy sahifa chiziladigan joy (`app.vue` yoki ota sahifada). `NuxtLayout` — layout o‘rovchisi.
+`NuxtLink` — sayt ichidagi havola. Ekranda ko‘ringan zahoti ichidagi sahifa kodini **oldindan yuklab qo‘yadi**, shuning uchun bosilganda tez ochiladi. `NuxtPage` — hozirgi sahifa chiqadigan joy. `NuxtLayout` — sahifani umumiy karkas bilan o‘raydi: tepa qism, menyu.
 
 ```vue [app/app.vue]
 <template>
@@ -126,11 +138,11 @@ const taskId = computed(() => route.params.taskId as string)
 <NuxtLink to="/reports" :prefetch="false">Hisobotlar</NuxtLink>
 ```
 
-**Tipik xato:** ichki havolalar uchun `<a href>` — sahifa to‘liq qayta yuklanadi. Fayl asosidagi route nomlari papka yo‘lidan yasaladi (`projects-projectId`) — yo‘l bilan (`/projects/${id}`) yozish ko‘pincha soddaroq.
+**Tipik xato:** ichki sahifaga oddiy `<a href>` qo‘yish: sayt butunlay qayta yuklanadi. Route nomi papka yo‘lidan yasaladi (`projects-projectId`), shuning uchun ko‘pincha manzilning o‘zini yozish osonroq: `/projects/${id}`.
 :::
 
 ::: api navigateTo(to, { replace, redirectCode, external, open })
-Dasturiy navigatsiya — **komponentda ham, middleware’da ham, serverda ham** ishlaydi (SSR paytida HTTP redirect qaytaradi). Natijasini `return` yoki `await` qiling.
+Koddan boshqa sahifaga o‘tkazadi. Farqi shundaki, u **serverda ham** ishlaydi: sahifa serverda tayyorlanayotgan bo‘lsa, brauzerga “boshqa manzilga bor” degan javob qaytadi. Natijasini doim `return` yoki `await` qiling.
 
 ```ts
 await navigateTo(`/projects/${project.id}`)
@@ -140,28 +152,28 @@ await navigateTo('https://pay.provider.uz/checkout', { external: true })   // ta
 await navigateTo('/reports/42', { open: { target: '_blank' } })
 ```
 
-**Qachon:** forma saqlangandan keyin, middleware’da yo‘naltirish, login’dan keyin. Vue Router’ning `router.push` o‘rniga — SSR’da ham to‘g‘ri ishlaydi.
+**Qachon:** forma saqlangach, kirgandan keyin, middleware ichida yo‘naltirish. Nuxt’da `router.push` o‘rniga shuni ishlating.
 
-**Tipik xato:** middleware’da `navigateTo` natijasini `return` qilmaslik — navigatsiya davom etadi. Foydalanuvchi bergan qiymat bilan `external: true` — ochiq yo‘naltirish va XSS (2026-yil may advisory’si — pastdagi jadval). `safeRedirect` (9-bob) bilan tekshiring.
+**Tipik xato:** middleware’da `return` ni unutish: yo‘naltirish ishlamaydi va sahifa baribir ochiladi. Yana biri — foydalanuvchi bergan manzilga `external: true` bilan o‘tish: begona saytga yoki zararli kodga yo‘l ochiladi (2026-yil may, pastdagi jadval). Avval `safeRedirect` bilan tekshiring (9-bob).
 :::
 
-## Rendering rejimlari
+## Sahifani tayyorlash usullari
 
-Nuxt’da rendering strategiyasi butun ilova uchun emas, **har route uchun** tanlanadi (`routeRules`). Bu Nuxt’ning eng kuchli imkoniyatlaridan biri.
+**Nima bu.** Rendering — komponentlardan tayyor HTML yasash. Uni server ham, brauzer ham qilishi mumkin. Nuxt’da usulni butun sayt uchun emas, **har sahifa uchun alohida** tanlaysiz (`routeRules`).
 
 ::: sim nuxt-render | Kontent va interaktivlik vaqtini to‘rt usulda solishtiring.
 :::
 
-| Rejim | HTML qachon yaratiladi | Afzalligi | Kamchiligi | Misol |
+| Usul | HTML qachon tayyorlanadi | Yaxshi tomoni | Yomon tomoni | Misol |
 |---|---|---|---|---|
-| **SSR** (universal, standart) | Har so‘rovda serverda | Tez birinchi ko‘rinish, SEO, yangi ma’lumot | Server resursi, hydration narxi | Dashboard, katalog |
-| **CSR** (`ssr: false`) | Brauzerda | Oddiy hosting, server yuki yo‘q | Sekin LCP, SEO yo‘q | Admin panel, ichki vosita |
-| **SSG / prerender** | Build vaqtida | Eng tez, CDN’dan, arzon | Ma’lumot build’gacha eski | Landing, hujjatlar, blog |
-| **SWR / ISR** | Birinchi so‘rovda, keyin keshdan, fonda yangilanadi | SSG tezligi + yangilanish | Qisqa muddat eskirgan ma’lumot | Yangiliklar, mahsulot sahifasi |
-| **Islands** | Komponent serverda, JS’siz | Juda kam JS | Interaktivlik yo‘q | Statik bloklar, Markdown |
+| **SSR** (odatiy) | Har so‘rovda, serverda | Matn tez ko‘rinadi, Google o‘qiydi, ma’lumot yangi | Server har safar ishlaydi | Katalog, ochiq profil |
+| **CSR** (`ssr: false`) | Brauzerda | Serverga yuk tushmaydi | Birinchi ko‘rinish sekin, Google uchun yomon | Admin panel |
+| **SSG / prerender** | Bir marta, loyiha yig‘ilganda | Eng tez va arzon | Ma’lumot keyingi yig‘ishgacha eski | Bosh sahifa, hujjatlar |
+| **SWR / ISR** | Birinchi so‘rovda, keyin saqlangani beriladi va orqa fonda yangilanadi | Tez va o‘zi yangilanadi | Qisqa vaqt eskirgan bo‘lishi mumkin | Yangiliklar, mahsulot sahifasi |
+| **Islands** | Komponent faqat serverda, brauzerga JavaScript’siz | Sahifa juda yengil | Bosilmaydi, o‘zgarmaydi | Uzun matn, Markdown |
 
 ::: api routeRules: { '/yo‘l/**': { prerender, swr, isr, ssr, redirect, headers, cors } }
-`nuxt.config.ts` dagi route naqshlari bo‘yicha rendering, kesh, yo‘naltirish va headerlar. `**` — ichidagi barcha yo‘llar.
+Qaysi manzil qanday tayyorlanishi, qancha saqlanishi va qayerga yo‘naltirilishini belgilaydi. `**` — shu yo‘l ichidagi hamma manzil.
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -176,31 +188,31 @@ export default defineNuxtConfig({
 })
 ```
 
-| Qoida | Ma’nosi |
+| Qoida | Nima qiladi |
 |---|---|
-| `prerender: true` | build vaqtida HTML |
-| `swr: 600` / `isr: 600` | sekundlarda kesh, fonda yangilash (`isr` — platforma CDN’ida) |
-| `ssr: false` | shu yo‘llarda faqat CSR |
-| `redirect` | server darajasida yo‘naltirish |
-| `headers`, `cors` | javob headerlari |
+| `prerender: true` | HTML loyiha yig‘ilganda bir marta tayyorlanadi |
+| `swr: 600` / `isr: 600` | 600 soniya saqlangan nusxa beriladi, keyin orqa fonda yangilanadi (`isr` — bulut platformasining CDN’ida) |
+| `ssr: false` | Bu sahifalarni brauzer o‘zi quradi |
+| `redirect` | Eski manzildan yangisiga yo‘naltiradi |
+| `headers`, `cors` | Javobga header qo‘shadi |
 
-**Tipik xato:** shaxsiy ma’lumotli sahifaga `swr`/`isr` — bitta foydalanuvchi sahifasi keshlanib, boshqalarga beriladi. `routeRules` dagi headerlarni avtorizatsiya deb hisoblash — ruxsat har server handler’da tekshiriladi.
+**Tipik xato:** shaxsiy ma’lumotli sahifaga `swr` yoki `isr` qo‘yish: bitta odamning sahifasi saqlanib, boshqalarga beriladi. Yana biri — `routeRules` ni ruxsat tekshiruvi deb o‘ylash: ruxsatni har server funksiyasi o‘zi tekshiradi.
 :::
 
 ### Hydration va uning xatolari
 
-**Hydration** — brauzer server yuborgan HTML’ni qayta chizmasdan, unga Vue’ni “ulab” interaktiv qilishi. Buning uchun mijozdagi birinchi render server render bilan **aynan bir xil** bo‘lishi kerak. Farq bo‘lsa — *hydration mismatch*: ogohlantirish, miltillash yoki noto‘g‘ri DOM.
+**Nima bu.** Serverdan kelgan sahifa ko‘rinadi, lekin tugmalari ishlamaydi. Vue shu tayyor HTML’ga ulanib, uni ishlaydigan qiladi — bu **hydration**. Buning uchun brauzerdagi birinchi natija serverdagisi bilan **aynan bir xil** chiqishi kerak. Farq qilsa — *hydration mismatch*: konsolda ogohlantirish, ekranda miltillash.
 
-| Mismatch sababi | Misol | Yechim |
+| Nega farq qiladi | Misol | Nima qilish kerak |
 |---|---|---|
-| Vaqt | `new Date().toLocaleTimeString()` | Serverda hisoblab payload orqali uzatish yoki `<ClientOnly>` |
-| Tasodifiy qiymat | `Math.random()`, `crypto.randomUUID()` id | `useId()` |
-| Brauzer API | `window.innerWidth`, `localStorage` | `onMounted` ichida o‘qish, `<ClientOnly>` |
-| Vaqt zonasi / lokal | server UTC, brauzer Asia/Tashkent | Zonani aniq ko‘rsatish |
-| Noto‘g‘ri HTML | `<div>` ichida `<p>`, `<table>` siz `<tr>` | To‘g‘ri tuzilma |
+| Vaqt | `new Date().toLocaleTimeString()` | Serverda bir marta olib uzatish yoki `<ClientOnly>` |
+| Tasodifiy qiymat | `Math.random()`, `crypto.randomUUID()` | `useId()` |
+| Faqat brauzerda bor narsa | `window.innerWidth`, `localStorage` | `onMounted` ichida o‘qish yoki `<ClientOnly>` |
+| Vaqt mintaqasi | Server UTC da, brauzer Toshkent vaqtida | Mintaqani aniq ko‘rsatish |
+| Noto‘g‘ri HTML | `<p>` ichida `<div>` | Teglarni to‘g‘ri joylash |
 
 ::: api <ClientOnly> · import.meta.client · import.meta.server
-`<ClientOnly>` — ichidagi kontentni faqat brauzerda render qiladi; serverda `#fallback` slot chiqadi. `import.meta.client` / `import.meta.server` — kod qayerda ishlayotganini bilish (build’da keraksiz shox olib tashlanadi).
+`<ClientOnly>` — ichidagini faqat brauzerda chizadi, serverda o‘rniga `#fallback` dagi narsa chiqadi. `import.meta.client` va `import.meta.server` — kod hozir qayerda ishlayotganini bildiradi: `true` yoki `false`.
 
 ```vue
 <ClientOnly>
@@ -216,13 +228,13 @@ if (import.meta.client) {
 const ua = import.meta.server ? useRequestHeaders(['user-agent'])['user-agent'] : navigator.userAgent
 ```
 
-**Qachon:** brauzer API’siga bog‘liq vidjetlar (xarita, rich text editor, mavzu tugmasi), faqat mijoz kutubxonalari.
+**Qachon:** faqat brauzerda ishlaydigan narsalar: xarita, matn muharriri, mavzu tugmasi.
 
-**Tipik xato:** SEO uchun muhim kontentni `<ClientOnly>` ichiga qo‘yish — serverda u yo‘q. `setup` ichida tekshiruvsiz `window` — serverda `window is not defined`.
+**Tipik xato:** muhim matnni `<ClientOnly>` ichiga qo‘yish: Google uni ko‘rmaydi. Yana biri — `setup` da `window` ni tekshirmasdan ishlatish: serverda `window is not defined` xatosi chiqadi.
 :::
 
 ::: api <LazyKomponent hydrate-on-visible | hydrate-on-interaction | hydrate-on-idle />
-`Lazy` prefiksi — komponent kodi alohida chunk bo‘ladi va kerak bo‘lganda yuklanadi. `hydrate-*` (Nuxt 3.16+ / Vue 3.5) — SSR’da HTML darhol ko‘rinadi, lekin JS va hydration keyinroq: ko‘ringanda, birinchi bosishda yoki brauzer bo‘shaganda.
+`Lazy` qo‘shimchasi — komponent kodini alohida faylga ajratadi va kerak bo‘lganda yuklaydi. `hydrate-*` — HTML darhol ko‘rinadi, lekin JavaScript’i keyinroq keladi: ekranda ko‘ringanda, birinchi marta bosilganda yoki brauzer bo‘shaganda.
 
 ```vue
 <LazyBurndownChart v-if="showStats" :data="burndown" />   <!-- faqat v-if true bo‘lganda yuklanadi -->
@@ -231,25 +243,28 @@ const ua = import.meta.server ? useRequestHeaders(['user-agent'])['user-agent'] 
 <LazyFooterLinks hydrate-on-idle />
 ```
 
-**Qachon:** og‘ir va pastda joylashgan komponentlar (grafik, izohlar, footer), kamdan-kam ochiladigan modal’lar — bosh sahifa JS’ini kamaytirish.
+**Qachon:** og‘ir va sahifaning pastida turgan narsalar: grafik, izohlar; kam ochiladigan oynalar.
 :::
 
 ## Ma’lumot yuklash: `$fetch`, `useFetch`, `useAsyncData`
 
-Bu Nuxt’dagi eng muhim mavzu. Asosiy savol: **ma’lumot SSR paytida (sahifa ochilganda) kerakmi yoki foydalanuvchi harakatidan keyinmi?**
+Bu Nuxt’dagi eng muhim mavzu. Uch funksiya bor, tanlash uchun bitta savol yetadi: **ma’lumot sahifa ochilishi bilan kerakmi yoki foydalanuvchi biror narsani bosgandan keyinmi?**
+
+- Sahifa ochilishi bilan — `useFetch` (bitta so‘rov) yoki `useAsyncData` (bir nechtasi).
+- Tugma bosilgach — `$fetch`.
 
 | | `$fetch` | `useFetch` | `useAsyncData` |
 |---|---|---|---|
-| Nima | oddiy HTTP so‘rov (ofetch) | `useAsyncData` + `$fetch` qulay qobig‘i | istalgan async funksiya uchun SSR-mos holat |
-| SSR payload’ga tushadimi | ✗ | ✓ | ✓ |
-| Holat (`data`, `status`, `error`) | ✗ | ✓ | ✓ |
-| Kalit (kesh, dedupe) | ✗ | URL’dan avtomatik | majburiy yoki avtomatik |
-| Qayerda | hodisa handler’lari (submit, click), server kodi | sahifa/komponent `setup`ida bitta endpoint | bir nechta so‘rov, SDK, murakkab logika |
+| Nima bu | Oddiy so‘rov | Sahifa uchun so‘rov | Istalgan async funksiyani sahifaga moslaydi |
+| Serverda olingan natija brauzerga o‘tadimi | ✗ | ✓ | ✓ |
+| Yuklanish va xato holati | ✗ | ✓ | ✓ |
+| Natija saqlanadigan kalit | ✗ | Manzildan o‘zi yasaladi | O‘zingiz berasiz |
+| Qayerda | Tugma bosilganda, server kodida | Sahifaning `setup` ida | Bir nechta so‘rov, tayyor kutubxona (SDK) |
 
 ::: api $fetch(url, { method, query, body, headers, baseURL, onResponseError })
-Nuxt’ning HTTP klienti (**ofetch**). `fetch` dan farqi: JSON’ni o‘zi parse qiladi, `body` obyektini o‘zi JSON qiladi, **4xx/5xx da xato tashlaydi**, serverda ichki API’ga tarmoqsiz murojaat qiladi va `server/api` route’lari uchun javob tipini biladi.
+Nuxt’ning so‘rov yuboradigan funksiyasi. Oddiy `fetch` dan qulayliklari: JSON’ni o‘zi o‘qiydi va o‘zi yozadi, server **xato qaytarsa (4xx, 5xx), xato tashlaydi**, `server/api` dagi javob tipini biladi.
 
-**Qaytaradi:** Promise — parse qilingan javob. Xato — `FetchError` (`statusCode`, `data` — server javobi).
+**Qaytaradi:** Promise, ichida tayyor javob. Xato bo‘lsa — `FetchError`: `statusCode` va `data` (server aytgan sabab).
 
 ```ts
 const task = await $fetch(`/api/tasks/${id}`)                       // GET; tip server handler’dan
@@ -266,22 +281,23 @@ try {
 const api = $fetch.create({ baseURL: '/api', onResponseError({ response }) { /* umumiy xato ishlash */ } })
 ```
 
-**Qachon:** foydalanuvchi harakatlari (yaratish, saqlash, o‘chirish), server route’lar ichidagi so‘rovlar, `useAsyncData` ichida.
+**Qachon:** foydalanuvchi bosgan ishlar: yaratish, saqlash, o‘chirish; server kodi ichida; `useAsyncData` ichida.
 
-**Qachon emas:** `setup` da sahifa ma’lumotini yuklash — pastdagi ogohlantirish.
+**Qachon emas:** sahifa ma’lumotini `setup` da yuklash uchun — sababi pastda.
 :::
 
-::: warn Eng keng tarqalgan Nuxt xatosi: `setup` ichida `$fetch`
+::: warn Eng ko‘p uchraydigan Nuxt xatosi: `setup` ichida `$fetch`
+
 ```ts [bad: serverda ham, brauzerda ham yuklanadi]
 const tasks = ref(await $fetch('/api/tasks'))
 ```
-SSR paytida so‘rov serverda bajariladi, lekin natija payload’ga tushmaydi — hydration’da brauzer **yana** so‘rov yuboradi. Natija: ikki baravar yuk, miltillash. `setup` ichida doim `useFetch`/`useAsyncData`; `$fetch` — faqat hodisalarda va server kodida.
+So‘rov avval serverda bajariladi, lekin natijasi brauzerga uzatilmaydi. Brauzer sahifani jonlantirayotganda **yana** so‘rov yuboradi: ikki baravar yuk va miltillash. `setup` da doim `useFetch` yoki `useAsyncData` yozing.
 :::
 
 ::: api const { data, status, error, refresh, execute, clear } = await useFetch(url, opsiyalar)
-Sahifa yoki komponent uchun ma’lumot yuklaydi: SSR paytida serverda bajariladi, natija **payload** orqali brauzerga uzatiladi (qayta so‘ralmaydi), URL va `query` dagi reaktiv qiymatlar o‘zgarsa avtomatik qayta yuklaydi.
+Sahifa ma’lumotini yuklaydi. Serverda bir marta so‘raydi va natijani brauzerga sahifa bilan birga beradi, shuning uchun qayta so‘ralmaydi. `query` dagi `ref` o‘zgarsa (masalan, filtr), o‘zi qaytadan yuklaydi.
 
-**Qaytaradi:** `data` (`Ref`, boshida `undefined` yoki `default`), `status` (`'idle' | 'pending' | 'success' | 'error'`), `error`, `refresh()`/`execute()` (qayta yuklash), `clear()`.
+**Qaytaradi:** `data` — ma’lumot, `status` — holati (`'idle' | 'pending' | 'success' | 'error'`), `error` — xato, `refresh()` — qayta yuklash, `clear()` — tozalash.
 
 ```vue [app/pages/projects/[projectId]/index.vue]
 <script setup lang="ts">
@@ -309,29 +325,43 @@ async function create(input: CreateTaskInput) {
 </template>
 ```
 
-| Opsiya | Vazifasi |
+::: izoh
+`query: { projectId, status }` :: Manzilga `?projectId=…&status=…` qo‘shiladi. `ref` ning o‘zi berilgani uchun u o‘zgarsa, ro‘yxat o‘zi qayta yuklanadi.
+`default: () => [] as Task[]` :: Ma’lumot kelguncha `data` bo‘sh ro‘yxat bo‘ladi, `undefined` emas.
+`transform: (res: Paginated<Task>) => res.data` :: Javobdan faqat kerakli qismini oladi.
+`await $fetch('/api/tasks', { method: 'POST'…` :: Yangi vazifa — foydalanuvchi bosgan ish, shuning uchun `$fetch`.
+`await refresh()` :: Qo‘shilgandan keyin ro‘yxatni qaytadan yuklaydi.
+`<p v-if="loadState === 'pending'">` :: To‘rt holat alohida ko‘rsatiladi: yuklanmoqda, xato, bo‘sh, ro‘yxat.
+:::
+
+| Sozlama | Nima qiladi |
 |---|---|
-| `query`, `method`, `body`, `headers` | `$fetch` opsiyalari (reaktiv bo‘lishi mumkin) |
-| `key` | Kesh va dedupe kaliti; bir xil kalitli chaqiruvlar holatni bo‘lishadi |
-| `server: false` | Faqat brauzerda yuklash (SEO kerak bo‘lmagan qism) |
-| `lazy: true` | Navigatsiyani bloklamaydi — yuklanish holatini o‘zingiz ko‘rsatasiz |
-| `immediate: false` | Avtomatik boshlamaydi — `execute()` bilan |
-| `default` | Boshlang‘ich qiymat (`undefined` o‘rniga) |
-| `transform` / `pick` | Payload’ni kichraytirish — faqat keraklisini saqlash |
-| `watch` | Qo‘shimcha reaktiv manbalar (`false` — avtomatik qayta yuklashni o‘chirish) |
-| `deep: true` | `data` ni chuqur reaktiv qilish (standart — `shallowRef`) |
-| `dedupe` | `'cancel'` (standart) yoki `'defer'` — takroriy chaqiruvda |
-| `getCachedData` | Keshdan qaytarish qoidasi (navigatsiyada qayta so‘ramaslik) |
-| `enabled` | Reaktiv shart bajarilguncha yuklamaslik (4.5) |
-| `serialize: false` | Ma’lumotni `__NUXT_DATA__` payload’iga yozmaslik (4.6) |
+| `query`, `method`, `body`, `headers` | So‘rovning o‘zi, `$fetch` dagidek |
+| `key` | Natija saqlanadigan nom. Bir xil kalitli chaqiruvlar bitta natijani bo‘lishadi |
+| `server: false` | Faqat brauzerda yuklaydi |
+| `lazy: true` | Sahifa ma’lumotni kutmasdan ochiladi, “yuklanmoqda” ni o‘zingiz ko‘rsatasiz |
+| `immediate: false` | O‘zi boshlamaydi, `execute()` ni chaqirasiz |
+| `default` | Ma’lumot kelguncha turadigan qiymat |
+| `transform` / `pick` | Faqat kerakli qismini oladi, sahifa yengil bo‘ladi |
+| `watch` | Yana nimalar o‘zgarganda qayta yuklash (`false` — o‘zi qayta yuklamasin) |
+| `deep: true` | `data` ichidagi o‘zgarishlarni ham kuzatadi (odatda faqat butunlay almashsa) |
+| `dedupe` | Bir xil so‘rov ketayotgan bo‘lsa: `'cancel'` — eskisini bekor qiladi, `'defer'` — kutadi |
+| `getCachedData` | Qachon saqlangan nusxani berishni o‘zingiz hal qilasiz |
+| `enabled` | Shart bajarilmaguncha yuklamaydi (4.5) |
+| `serialize: false` | Ma’lumotni sahifa ichiga yozmaydi (4.6) |
 
-**Qachon:** sahifa ochilganda kerak bo‘lgan har qanday ma’lumot (bitta endpoint).
+**Qachon:** sahifa ochilganda kerak bo‘ladigan har qanday ma’lumot.
 
-**Tipik xato:** 1) `await` siz chaqirib, `data` ni darhol ishlatish — navigatsiya kutmaydi; `lazy` bilan esa yuklanish holatini ko‘rsatish shart. 2) `query: { status: status.value }` — `.value` reaktivlikni uzadi; ref’ning o‘zini bering. 3) Bir kalitni turli opsiyalar bilan ishlatish — ma’lumot aralashadi. 4) `data.value.push(x)` — standart `shallowRef`, UI yangilanmaydi (`deep: true` yoki yangi massiv).
+**Tipik xato:**
+
+- `query: { status: status.value }` — bu bir martalik nusxa, filtr o‘zgarsa qayta yuklanmaydi. `ref` ning o‘zini bering.
+- `data.value.push(x)` — ekran yangilanmaydi. Yangi massiv bering yoki `deep: true` yozing.
+- Bitta kalitni har xil sozlama bilan ikki joyda ishlatish — ma’lumotlar aralashadi.
+- `lazy` da “yuklanmoqda” holatini ko‘rsatmaslik — ekran bo‘sh turadi.
 :::
 
 ::: api const { data, … } = await useAsyncData(kalit, () => promise, opsiyalar)
-`useFetch` ning umumiy shakli: **istalgan** async funksiyani SSR-mos qiladi. Bir nechta so‘rovni birlashtirish, SDK chaqiruvi yoki natijani qayta ishlash uchun.
+`useFetch` bitta manzil uchun, `useAsyncData` esa **istalgan** async funksiya uchun: bir necha so‘rovni birga yuborish yoki tayyor kutubxona (SDK) dan ma’lumot olish. Birinchi qiymati — kalit: natija shu nom ostida saqlanadi.
 
 ```ts
 // Bir nechta mustaqil so‘rov — bitta kalit ostida, parallel
@@ -347,13 +377,13 @@ const { data } = await useAsyncData(() => `dashboard:${projectId.value}`, async 
 const { data: user } = await useAsyncData('me', () => useRequestFetch()('/api/me'))
 ```
 
-**Qachon:** `Promise.all`, uchinchi tomon SDK (Supabase, Stripe), bir nechta manbadan yig‘ish, ma’lumotni yuklagandan keyin o‘zgartirish.
+**Qachon:** bir necha so‘rovni birga kutish (`Promise.all`), Supabase yoki Stripe kabi kutubxonalar.
 
-**Tipik xato:** kalitni statik satr qilib, parametrga bog‘liq ma’lumot yuklash (`'project'`) — loyihalar o‘rtasida kesh aralashadi. Kalitga parametrni qo‘shing yoki funksiya bering.
+**Tipik xato:** kalitni o‘zgarmas matn qilib yozish (`'project'`): birinchi loyihaning ma’lumoti ikkinchisida ham ko‘rinadi. Kalitga `id` ni qo‘shing yoki funksiya bering.
 :::
 
 ::: api refreshNuxtData(kalit?) · clearNuxtData(kalit?)
-Kalit bo‘yicha `useFetch`/`useAsyncData` ma’lumotini boshqa joydan yangilash yoki tozalash.
+`refreshNuxtData` — boshqa komponentdagi ma’lumotni kaliti bo‘yicha qayta yuklaydi. `clearNuxtData` — saqlangan ma’lumotni o‘chiradi.
 
 ```ts
 await $fetch('/api/tasks', { method: 'POST', body })
@@ -361,15 +391,15 @@ await refreshNuxtData('tasks')                  // shu kalitli barcha komponentl
 clearNuxtData()                                 // logout’dan keyin hamma keshni tozalash
 ```
 
-**Qachon:** mutatsiya boshqa komponentda bo‘lganda (modal’da vazifa yaratildi — ro‘yxat sahifada).
+**Qachon:** vazifa oynada yaratildi, ro‘yxat esa sahifada — ro‘yxatni yangilash kerak.
 :::
 
-::: note Nuxt 4 dagi data fetching o‘zgarishlari
-`data` endi standart holatda `shallowRef` (chuqur o‘zgarishlarni kuzatish uchun `deep: true`); `data` va `error` ning boshlang‘ich qiymati `undefined` (Nuxt 3 da `null` edi); bir xil kalitli `useFetch` chaqiruvlari bitta ref’ni bo‘lishadi. Shu sababli bir kalitni turli opsiyalar bilan ishlatmang.
+::: note Nuxt 4 da nima o‘zgardi
+`data` ning faqat o‘zi almashsa ekran yangilanadi, ichidagi maydon o‘zgarsa — yo‘q (`deep: true` buni yoqadi). Ma’lumot kelguncha `data` va `error` — `undefined` (Nuxt 3 da `null` edi). Bir xil kalitli chaqiruvlar bitta `data` ni bo‘lishadi.
 :::
 
 ::: api useRequestFetch() · useRequestHeaders(['cookie']) · useRequestEvent()
-SSR paytida `$fetch` serverda bajariladi — u brauzer emas, shuning uchun foydalanuvchi cookie’lari o‘z-o‘zidan qo‘shilmaydi. `useRequestFetch` — joriy kiruvchi so‘rovning headerlari (cookie) bilan ishlaydigan `$fetch`. `useRequestHeaders` — kiruvchi headerlar. `useRequestEvent` — serverdagi h3 event (brauzerda `undefined`).
+Sahifa serverda tayyorlanganda so‘rovni brauzer emas, server yuboradi. Unda foydalanuvchining cookie’si yo‘q, shuning uchun API uni tanimaydi. `useRequestFetch` — foydalanuvchi cookie’si qo‘shilgan `$fetch`. `useRequestHeaders` — brauzerdan kelgan headerlar. `useRequestEvent` — kelgan so‘rovning o‘zi.
 
 ```ts
 const requestFetch = useRequestFetch()            // SSR’da cookie bilan; brauzerda oddiy $fetch
@@ -378,12 +408,14 @@ const { data } = await useAsyncData('me', () => requestFetch('/api/me'))
 const headers = useRequestHeaders(['cookie'])     // tashqi API’ga qo‘lda uzatish uchun
 ```
 
-**Qachon:** foydalanuvchiga bog‘liq ma’lumotni SSR’da yuklash. `useFetch` o‘zi buni qiladi — `useAsyncData` + `$fetch` ichida kerak bo‘ladi.
+**Qachon:** kirgan foydalanuvchining ma’lumotini `useAsyncData` ichida yuklashda. `useFetch` cookie’ni o‘zi qo‘shadi.
 
-**Tipik xato:** `useRequestHeaders()` ni filtrsiz tashqi (uchinchi tomon) API’ga yuborish — foydalanuvchi cookie’lari begona serverga sizib chiqadi. Faqat kerakli headerlar va faqat o‘z backend’ingizga.
+**Tipik xato:** `useRequestHeaders()` ni nomlarni ko‘rsatmasdan begona API’ga yuborish: foydalanuvchining cookie’si ham ketadi. Faqat kerakli headerni va faqat o‘z serveringizga bering.
 :::
 
-## Holat va SSR: `useState`, Pinia va xavfli global o‘zgaruvchi
+## Holat va SSR: nega global o‘zgaruvchi xavfli
+
+Brauzerda har odamning o‘z sahifasi bor. Serverda esa bitta dastur hammaga xizmat qiladi, shuning uchun fayl boshidagi o‘zgaruvchi ham **hammaga bitta** bo‘ladi.
 
 ::: sim holat-aralash | Ikki foydalanuvchi bir vaqtda kirdi. “Modul darajasida” va “useState” ni solishtiring.
 :::
@@ -398,7 +430,7 @@ export const useCurrentUser = () => useState<User | null>('current-user', () => 
 ```
 
 ::: api useState<T>(kalit, () => boshlang‘ich)
-SSR-mos umumiy holat: serverda **har so‘rov uchun alohida**, payload orqali brauzerga uzatiladi, bir xil kalit bilan istalgan komponentda bitta ref qaytaradi.
+Bir necha komponent bo‘lishadigan qiymat. Serverda **har so‘rovga alohida** nusxa yaratiladi, shuning uchun odamlar ma’lumoti aralashmaydi. Bir xil kalit yozilgan hamma joyda bitta `ref` qaytadi.
 
 ```ts [app/composables/useLocale.ts]
 export const useLocale = () => useState<'uz' | 'ru' | 'en'>('locale', () => 'uz')
@@ -409,13 +441,13 @@ const locale = useLocale()
 locale.value = 'ru'                                // hamma joyda yangilanadi
 ```
 
-**Qachon:** kichik umumiy holat (joriy foydalanuvchi, til, mavzu, feature flag’lar). Ko‘p action va getter’li domen holati uchun — Pinia (`@pinia/nuxt`).
+**Qachon:** kichik umumiy qiymatlar: kim kirgan, til, mavzu. Ma’lumot va amallar ko‘p bo‘lsa — Pinia (`@pinia/nuxt`).
 
-**Tipik xato:** qiymat sifatida funksiya, klass nusxasi yoki `Map` saqlash — payload’ga JSON sifatida serializatsiya qilinmaydi. Maxfiy ma’lumot saqlash — payload sahifa manbasida ko‘rinadi.
+**Tipik xato:** ichiga funksiya, klass nusxasi yoki `Map` solish: qiymat brauzerga JSON bo‘lib boradi, ular esa JSON’ga aylanmaydi. Maxfiy narsa ham solmang: sahifa kodida ko‘rinadi.
 :::
 
 ::: api useCookie<T>(nom, { maxAge, sameSite, secure, httpOnly, default })
-Cookie’ni ref sifatida o‘qish va yozish — serverda ham (kiruvchi so‘rovdan), brauzerda ham. Qiymat o‘zgarsa cookie yangilanadi.
+Cookie’ni oddiy `ref` kabi o‘qish va yozish. Cookie har so‘rov bilan serverga borgani uchun qiymat **serverda ham** ma’lum bo‘ladi.
 
 ```ts
 const theme = useCookie<'light' | 'dark'>('theme', {
@@ -428,38 +460,38 @@ theme.value = 'dark'
 const locale = useCookie('i18n_locale')            // SSR’da ham o‘qiladi — hydration farqi yo‘q
 ```
 
-**Qachon:** SSR’da kerak bo‘ladigan foydalanuvchi sozlamalari (til, mavzu) — `localStorage` dan farqli, serverda ham ko‘rinadi va hydration mismatch bo‘lmaydi.
+**Qachon:** sahifa serverda tayyorlanayotganda ham kerak sozlamalar: til, mavzu. `localStorage` serverda yo‘q, shuning uchun u bilan sahifa miltillaydi, cookie bilan — yo‘q.
 
-**Tipik xato:** sessiya token’ini `useCookie` bilan JS’dan yozish — u `HttpOnly` bo‘la olmaydi va XSS o‘qiydi. Sessiya cookie’sini faqat server o‘rnatadi (`setCookie`, `nuxt-auth-utils`, `useSession`).
+**Tipik xato:** kirish tokenini `useCookie` bilan brauzerdan yozish: bunday cookie `HttpOnly` bo‘la olmaydi va begona skript uni o‘qiydi. Sessiya cookie’sini faqat server qo‘ysin.
 :::
 
-| Vosita | Qachon |
+| Nima kerak | Nima ishlatiladi |
 |---|---|
-| `useState(key, init)` | Kichik, SSR-mos umumiy holat (joriy foydalanuvchi, til) |
-| Pinia (`@pinia/nuxt`) | Ko‘p action va getter’li domen holati |
-| `useCookie(name, opts)` | SSR va mijozda o‘qiladigan cookie (til, mavzu) |
-| `useRequestHeaders`, `useRequestEvent` | Serverda kiruvchi so‘rov ma’lumoti |
+| Kichik umumiy qiymat: kim kirgan, til | `useState(key, init)` |
+| Ko‘p ma’lumot va uni o‘zgartiradigan amallar | Pinia (`@pinia/nuxt`) |
+| Serverda ham, brauzerda ham o‘qiladigan sozlama | `useCookie(name, opts)` |
+| Kelgan so‘rovning headerlari | `useRequestHeaders`, `useRequestEvent` |
 
-::: sec Payload — ommaviy ma’lumot
-`useState`, Pinia state va `useFetch` natijalari HTML ichidagi `__NUXT_DATA__` payload’iga yoziladi va **sahifa manbasida ko‘rinadi**. Unga token, parol hash’i, boshqa foydalanuvchilar ma’lumoti yoki ichki maydonlarni qo‘ymang. API javobini `pick`/`transform` bilan kerakli maydonlargacha qisqartiring.
+::: sec Sahifa ichiga yozilgan ma’lumotni hamma ko‘radi
+`useState`, Pinia va `useFetch` dagi qiymatlar HTML ichidagi `__NUXT_DATA__` ga yoziladi. Uni “Sahifa kodini ko‘rish” bilan istalgan odam o‘qiydi. Token, parol, boshqa odamlarning ma’lumoti u yerga tushmasin. API javobidan `pick` yoki `transform` bilan faqat kerakli maydonlarni oling.
 :::
 
 ## Server qatlami: Nitro
 
-`server/` papkasidagi fayllar API endpoint bo‘ladi. Fayl nomidagi metod qo‘shimchasi HTTP metodini cheklaydi.
+**Nima bu.** Nitro — Nuxt ichidagi server. `server/api/` ga fayl qo‘shsangiz, shu nomli API manzili paydo bo‘ladi. Fayl nomidagi `.get`, `.post`, `.delete` — qaysi HTTP metodiga javob berishi.
 
-| Papka / fayl | Vazifasi |
+| Fayl | Natija |
 |---|---|
 | `server/api/x.get.ts` | `GET /api/x` |
 | `server/api/x/[id].delete.ts` | `DELETE /api/x/:id` |
 | `server/api/x/index.post.ts` | `POST /api/x` |
-| `server/routes/sitemap.xml.ts` | `/sitemap.xml` (prefiks siz) |
-| `server/middleware/log.ts` | Har so‘rovda (javob qaytarmasa — davom etadi) |
-| `server/plugins/*.ts` | Nitro ishga tushganda (DB ulanish, hook’lar) |
-| `server/utils/*.ts` | Server kodi uchun auto-import (`assertProjectMember`) |
+| `server/routes/sitemap.xml.ts` | `/sitemap.xml` — oldida `/api` yo‘q |
+| `server/middleware/log.ts` | Har so‘rovdan oldin ishlaydi, hech narsa qaytarmasa, so‘rov davom etadi |
+| `server/plugins/*.ts` | Server ishga tushganda bir marta: bazaga ulanish |
+| `server/utils/*.ts` | Server kodida `import` siz ishlaydigan funksiyalar |
 
 ::: api export default defineEventHandler(async (event) => javob)
-Server route handler’i. `event` — kiruvchi so‘rov va javob konteksti. Qaytarilgan obyekt JSON bo‘lib ketadi; xato — `throw createError(...)`.
+Bitta API manziliga javob beradigan funksiya. `event` — kelgan so‘rov: manzil, cookie, body. Qaytargan obyektingiz JSON bo‘lib ketadi, xato uchun `throw createError(...)`.
 
 ```ts [server/api/tasks/index.get.ts]
 import { z } from 'zod'
@@ -473,13 +505,22 @@ export default defineEventHandler(async event => {
 })
 ```
 
-**Qachon:** frontend uchun API (kichik loyihada — to‘liq backend; capstone’da — BFF), webhook’lar, sitemap, OG rasmlar.
+::: izoh
+Loyiha vazifalarini qaytaradi. Tartib muhim: kim → nima so‘radi → ruxsati bormi → javob.
+`z.object({ projectId: z.string(),…` :: So‘rovda nima bo‘lishi kerak: `projectId` majburiy, `status` ixtiyoriy va faqat shu uch qiymatdan biri.
+`await requireUserSession(event)` :: Kim so‘rayapti. Kirmagan bo‘lsa, 401 qaytadi va qolgani bajarilmaydi.
+`await getValidatedQuery(event, Query.parse)` :: So‘rovni tekshiradi, noto‘g‘ri bo‘lsa — 400.
+`await assertProjectMember(…` :: Shu odam bu loyiha a’zosimi. Bo‘lmasa — 403.
+`return taskRepo.list(query)` :: Bazadan ro‘yxatni olib, JSON qilib qaytaradi.
+:::
 
-**Tipik xato:** handler’ni “faqat bizning sahifa chaqiradi” deb himoyasiz qoldirish — `server/api` dagi har fayl internetdan to‘g‘ridan-to‘g‘ri chaqiriladi. Har handler’da: sessiya → validatsiya → ruxsat.
+**Qachon:** sayt uchun API, tashqi xizmatlar yuboradigan xabarlar (webhook), sitemap.
+
+**Tipik xato:** “buni faqat bizning sahifa chaqiradi” deb himoyasiz qoldirish. `server/api` dagi har manzilni internetdan istalgan odam chaqira oladi. Har birida: kim → ma’lumot to‘g‘rimi → ruxsati bormi.
 :::
 
 ::: api getValidatedQuery(event, s.parse) · readValidatedBody(event, s.parse) · getRouterParam(event, 'id')
-So‘rov ma’lumotini olish: query parametrlari, body va yo‘l parametrlari. `Validated` variantlari sxema bilan tekshiradi va xato bo‘lsa avtomatik 400 qaytaradi.
+So‘rovdan ma’lumot olish: `getValidatedQuery` — manzildagi `?…` dan, `readValidatedBody` — so‘rov tanasidan, `getRouterParam` — yo‘lning o‘zidan. `Validated` li turlari sxema bilan tekshiradi va xato bo‘lsa, o‘zi 400 qaytaradi.
 
 ```ts [server/api/tasks/[id].patch.ts]
 import { UpdateTaskSchema } from '#shared/schemas/task'
@@ -496,13 +537,20 @@ export default defineEventHandler(async event => {
 })
 ```
 
-**Qachon:** har handler’da — `getQuery`/`readBody` (tekshiruvsiz) o‘rniga.
+::: izoh
+`getRouterParam(event, 'id')!` :: Manzildagi `[id]` qismi: `/api/tasks/t1` da — `t1`.
+`readValidatedBody(event, UpdateTaskSchema.parse)` :: Sxemada yo‘q maydonlar olib tashlanadi, foydalanuvchi `role` kabi ortiqcha narsa yubora olmaydi.
+`if (!task) throw createError({ statusCode: 404…` :: Bunday vazifa bo‘lmasa — 404.
+`if (task.version !== body.version)` :: Siz tahrirlayotganda boshqa odam o‘zgartirib ulgurgan. Uning ishini o‘chirib yubormaslik uchun 409 qaytadi.
+:::
 
-**Tipik xato:** `readBody` natijasini to‘g‘ridan-to‘g‘ri bazaga yozish — foydalanuvchi `role`, `organizationId`, `version` kabi maydonlarni ham yuborishi mumkin (mass assignment). Sxema faqat ruxsat etilgan maydonlarni o‘tkazadi.
+**Qachon:** har server funksiyasida, tekshiruvsiz `getQuery` va `readBody` o‘rniga.
+
+**Tipik xato:** `readBody` natijasini to‘g‘ridan-to‘g‘ri bazaga yozish. Foydalanuvchi so‘rovga `role: 'admin'` qo‘shib yuborsa, u ham yoziladi. Bu hujum **mass assignment** deyiladi. Sxema faqat ruxsat etilgan maydonlarni o‘tkazadi.
 :::
 
 ::: api throw createError({ statusCode, statusMessage, data })
-HTTP xatosi yaratish. Serverda — javob statusi bo‘ladi; sahifada — Nuxt xato sahifasini ko‘rsatadi (`fatal: true` bo‘lsa, mijozda ham).
+HTTP xatosini yaratadi: status kodi va izohi. Serverda — javob shu status bilan qaytadi. Sahifada — Nuxt xato sahifasini ko‘rsatadi (brauzerda ham to‘liq xato sahifasi chiqishi uchun `fatal: true`).
 
 ```ts
 throw createError({ statusCode: 404, statusMessage: 'Vazifa topilmadi' })
@@ -512,13 +560,13 @@ throw createError({ statusCode: 422, statusMessage: 'Validatsiya xatosi', data: 
 if (!task.value) throw createError({ statusCode: 404, statusMessage: 'Vazifa topilmadi', fatal: true })
 ```
 
-Mijozda `$fetch` xatosidagi `e.data` — server bergan `data` (formadagi maydon xatolari uchun).
+Brauzerda bu ma’lumot `$fetch` xatosidagi `e.data` da bo‘ladi: forma maydonlari yonida ko‘rsatish uchun.
 
-**Tipik xato:** ichki xato tafsilotlarini (SQL, stack trace, ichki ID’lar) `statusMessage` yoki `data` ga qo‘yish — foydalanuvchiga ko‘rinadi. 500 da umumiy xabar, tafsilot — log’da.
+**Tipik xato:** xatoga ichki tafsilotlarni (SQL matni, fayl yo‘llari) qo‘yish: ularni foydalanuvchi ham, hujumchi ham ko‘radi. 500 da umumiy gap yozing, tafsilotni serverdagi jurnalga.
 :::
 
 ::: api getCookie · setCookie(event, nom, qiymat, opts) · deleteCookie · setHeader · setResponseStatus
-Server tomonida cookie va javobni boshqarish.
+Server javobini boshqarish: cookie o‘qish, qo‘yish, o‘chirish; header va status kodini belgilash.
 
 ```ts
 setCookie(event, 'last_project', projectId, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 30 })
@@ -529,11 +577,11 @@ setResponseStatus(event, 201)
 setHeader(event, 'cache-control', 'private, no-store')
 ```
 
-**Qachon:** server boshqaradigan cookie’lar (sessiya — odatda kutubxona orqali), javob statusi va headerlari.
+**Qachon:** `HttpOnly` cookie qo‘yish (buni faqat server qila oladi), “yaratildi” uchun 201 qaytarish.
 :::
 
 ::: api requireUserSession(event) · useUserSession() ¦ nuxt-auth-utils
-**nuxt-auth-utils** — shifrlangan, `HttpOnly` cookie’da saqlanadigan sessiya. Serverda `requireUserSession` (kirmagan bo‘lsa 401), `setUserSession`, `clearUserSession`; mijozda `useUserSession()` — `loggedIn`, `user`, `fetch`, `clear`.
+**Sessiya** — “bu odam kirgan” degan yozuv. `nuxt-auth-utils` uni shifrlab, `HttpOnly` cookie’da saqlaydi. Serverda: `requireUserSession` — kirmagan bo‘lsa 401, `setUserSession` — kiritish, `clearUserSession` — chiqarish. Brauzerda: `useUserSession()` — kim kirgani.
 
 ```ts [server/api/auth/login.post.ts]
 export default defineEventHandler(async event => {
@@ -552,13 +600,13 @@ const { loggedIn, user, clear } = useUserSession()          // komponentda
 async function logout() { await clear(); await navigateTo('/login') }
 ```
 
-**Qachon:** Nuxt’da sessiya va OAuth (Google, GitHub) — token’ni JS’dan uzoqda saqlash uchun. Nuxt 4.6 da o‘rnatilgan `useSession` (`nuxt/server`) ham bor.
+**Qachon:** saytga kirish, jumladan Google va GitHub orqali. Nuxt 4.6 da o‘zining `useSession` funksiyasi ham bor (`nuxt/server`).
 
-**Tipik xato:** `NUXT_SESSION_PASSWORD` (kamida 32 belgi) ni repo’ga yozish yoki muhitlar orasida bir xil qilish. `user` ichiga maxfiy ma’lumot qo‘yish.
+**Tipik xato:** cookie’ni shifrlaydigan `NUXT_SESSION_PASSWORD` (kamida 32 belgi) ni repo’ga yozish. Yana biri — `user` ichiga maxfiy narsa qo‘yish: u brauzerda ko‘rinadi.
 :::
 
 ::: api defineCachedEventHandler(handler, { maxAge, swr, getKey })
-Handler javobini serverda keshlaydi (Nitro storage’da). Og‘ir, lekin hamma uchun bir xil javoblar uchun.
+Javobni serverda ma’lum vaqt saqlab turadi. Keyingi so‘rovlar bazaga bormaydi, tayyor javobni oladi.
 
 ```ts [server/api/public/stats.get.ts]
 export default defineCachedEventHandler(async () => {
@@ -566,9 +614,9 @@ export default defineCachedEventHandler(async () => {
 }, { maxAge: 60 * 10, swr: true, name: 'public-stats' })
 ```
 
-**Qachon:** ommaviy statistika, katalog, tashqi API natijasi.
+**Qachon:** hammaga bir xil va tayyorlanishi og‘ir javob: umumiy statistika, katalog.
 
-**Tipik xato:** foydalanuvchiga bog‘liq javobni keshlash — standart kesh kaliti foydalanuvchini hisobga olmaydi va bir kishining ma’lumoti boshqasiga beriladi.
+**Tipik xato:** har kimga har xil bo‘ladigan javobni saqlash: birinchi odamning ma’lumoti qolganlarga ham beriladi.
 :::
 
 ::: rare
@@ -577,7 +625,7 @@ export default defineCachedEventHandler(async () => {
 
 ### BFF: Nuxt server alohida backend oldida
 
-Capstone’da asosiy backend — NestJS. Nuxt server esa **BFF** (Backend for Frontend) vazifasini bajaradi: brauzer faqat Nuxt bilan gaplashadi, sessiya `HttpOnly` cookie’da, NestJS tokeni esa serverda qoladi.
+Loyihamizda asosiy server — NestJS. Nuxt server esa **BFF** (Backend for Frontend): brauzer bilan NestJS orasida turadi. Brauzer faqat Nuxt bilan gaplashadi, NestJS’ga kirish tokeni esa serverda qoladi va brauzerga chiqmaydi.
 
 ::: sim bff | Token qayerda turishiga qarab, begona skript nimani o‘g‘irlay oladi.
 :::
@@ -593,10 +641,18 @@ export default defineEventHandler(async event => {
 })
 ```
 
+::: izoh Bu fayl nima qiladi
+`/api/` dan keyin nima yozilgan bo‘lsa, shu so‘rovni NestJS’ga o‘tkazadi va tokenni o‘zi qo‘shadi.
+`const session = await requireUserSession(event)` :: Kirmagan odamning so‘rovi NestJS’ga yetib bormaydi.
+`const { apiBase } = useRuntimeConfig(event)` :: NestJS manzili. Faqat serverda ma’lum.
+`getRouterParam(event, 'path')` :: `/api/tasks/t1` da — `tasks/t1`.
+`headers: { authorization:…` :: Token shu yerda qo‘shiladi. Brauzer uni ko‘rmaydi.
+:::
+
 ## Middleware, plaginlar va konfiguratsiya
 
 ::: api defineNuxtRouteMiddleware((to, from) => …)
-**Route middleware** — sahifaga o‘tishdan oldin ishlaydigan funksiya (Vue Router guard’ining Nuxt ko‘rinishi; SSR’da ham ishlaydi). `navigateTo(...)` qaytarsa — yo‘naltiradi, `abortNavigation()` — to‘xtatadi, hech narsa — davom etadi.
+Sahifa ochilishidan oldin ishlaydigan tekshiruv, Vue Router’dagi guard’ning o‘zi (5-bob), faqat serverda ham ishlaydi. `navigateTo(...)` qaytarsa — boshqa sahifaga yo‘naltiradi, `abortNavigation()` — to‘xtatadi, hech narsa qaytarmasa — sahifa ochiladi.
 
 ```ts [app/middleware/auth.ts]
 export default defineNuxtRouteMiddleware(to => {
@@ -605,17 +661,17 @@ export default defineNuxtRouteMiddleware(to => {
 })
 ```
 
-| Fayl | Qachon ishlaydi |
+| Qayerda yozilgan | Qaysi sahifada ishlaydi |
 |---|---|
-| `middleware/auth.ts` | `definePageMeta({ middleware: ['auth'] })` bo‘lgan sahifalarda |
-| `middleware/analytics.global.ts` | har navigatsiyada (`.global`) |
-| inline `definePageMeta({ middleware: [(to) => …] })` | faqat shu sahifa |
+| `middleware/auth.ts` | `definePageMeta({ middleware: ['auth'] })` yozilgan sahifalarda |
+| `middleware/analytics.global.ts` | Hamma sahifada (`.global`) |
+| `definePageMeta({ middleware: [(to) => …] })` | Faqat shu sahifada |
 
-**Tipik xato:** middleware’ni xavfsizlik deb hisoblash — u faqat sahifani ko‘rsatmaydi, `server/api` endpoint’lari ochiq qoladi. `navigateTo` ni `return` qilmaslik.
+**Tipik xato:** buni himoya deb hisoblash. U faqat sahifani ochmaydi, `server/api` dagi manzillar esa ochiq qoladi. Yana biri — `navigateTo` oldida `return` ni unutish.
 :::
 
 ::: api defineNuxtPlugin((nuxtApp) => { return { provide: { … } } })
-**Plagin** — ilova ishga tushganda bir marta ishlaydigan kod: kutubxonani ulash, global `$fetch` nusxasi, xato tutqichi. `provide` qilingan qiymat `useNuxtApp().$nom` orqali olinadi. Fayl nomidagi `.client` / `.server` — faqat o‘sha tomonda.
+**Plagin** — dastur ishga tushganda bir marta bajariladigan kod: tashqi kutubxonani ulash, umumiy so‘rov funksiyasi, xatolarni yig‘ish. `provide` qilingan narsani istalgan joyda `useNuxtApp().$nom` bilan olasiz. Fayl nomidagi `.client` yoki `.server` — faqat o‘sha tomonda ishlasin.
 
 ```ts [app/plugins/api.ts]
 export default defineNuxtPlugin(() => {
@@ -635,13 +691,13 @@ export default defineNuxtPlugin(nuxtApp => {
 })
 ```
 
-**Qachon:** global HTTP klient, monitoring, uchinchi tomon Vue plaginlari (`nuxtApp.vueApp.use(...)`).
+**Qachon:** umumiy HTTP klient, xatolarni kuzatish xizmati, Vue plaginlarini ulash.
 
-**Tipik xato:** og‘ir ishni plaginda `await` qilish — har sahifa ochilishini sekinlashtiradi. Ko‘p hollarda composable yetarli.
+**Tipik xato:** plaginda uzoq ishni `await` qilish: saytning har ochilishi shuni kutadi. Ko‘pincha oddiy composable yetadi.
 :::
 
 ::: api useRuntimeConfig() · runtimeConfig: { maxfiy, public: { … } }
-Muhitga bog‘liq sozlamalar. Ildizdagi kalitlar — **faqat serverda**; `public` ichidagilar — server va brauzerda (ya’ni hammaga ochiq). Qiymatlar `NUXT_` prefiksli muhit o‘zgaruvchilaridan runtime’da almashtiriladi.
+Muhitga qarab o‘zgaradigan sozlamalar: API manzili, kalitlar. To‘g‘ridan-to‘g‘ri `runtimeConfig` ichiga yozilgani **faqat serverda** ko‘rinadi, `public` ichidagisi — brauzerda ham, ya’ni hammaga. Haqiqiy qiymatlar serverdagi `NUXT_` bilan boshlanadigan o‘zgaruvchilardan olinadi.
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -660,20 +716,20 @@ config.apiBase                               // faqat serverda; brauzerda — un
 // server handler’da: useRuntimeConfig(event)
 ```
 
-| Konfiguratsiya | Qachon o‘qiladi | Maxfiy bo‘lishi mumkinmi | Misol |
+| Qayerda | Qachon o‘qiladi | Maxfiy narsa mumkinmi | Misol |
 |---|---|---|---|
-| `runtimeConfig` (ildiz) | runtime, faqat serverda | ✓ | API kalitlar, DB URL |
-| `runtimeConfig.public` | runtime, server va brauzer | ✗ | API manzili, Sentry DSN |
-| `app.config.ts` (`useAppConfig()`) | build vaqti, hamma joyda | ✗ | mavzu ranglari, UI sozlamalari |
-| `.env` | dev’da yuklanadi | ✓ (repo’ga kirmaydi) | `NUXT_*` qiymatlar |
+| `runtimeConfig` | Dastur ishlaganda, faqat serverda | ✓ | API kaliti, baza manzili |
+| `runtimeConfig.public` | Dastur ishlaganda, brauzerda ham | ✗ | Sayt nomi, Sentry manzili |
+| `app.config.ts` (`useAppConfig()`) | Loyiha yig‘ilganda, hamma joyda | ✗ | Mavzu ranglari |
+| `.env` | Ishlab chiqishda | ✓ (repo’ga qo‘shilmaydi) | `NUXT_*` qiymatlar |
 
-**Tipik xato:** maxfiy kalitni `public` ga qo‘yish — u HTML payload’iga yoziladi. Muhit o‘zgaruvchisi nomini xato yozish (`NUXT_APIBASE`) — qiymat almashtirilmaydi, dev’dagi default production’da qoladi. Nuxt 4.7 dagi validatsiyalangan `runtimeConfig` buni ushlashga yordam beradi.
+**Tipik xato:** maxfiy kalitni `public` ga qo‘yish: u har sahifaning HTML’ida ketadi. Yana biri — o‘zgaruvchi nomida xato (`NUXT_APIBASE`): qiymat almashmaydi va serverda sinov manzili qolib ketadi. Nuxt 4.7 bunday sozlamalarni sxema bilan tekshira oladi.
 :::
 
 ## SEO va meta
 
 ::: api useSeoMeta({ title, description, ogTitle, ogImage, robots }) · useHead({ … })
-Sahifa `<head>` qismini boshqarish. `useSeoMeta` — SEO va ijtimoiy tarmoq meta teglari uchun tiplangan, xatolardan himoyalangan API. `useHead` — boshqa hamma narsa (`htmlAttrs`, `link`, `script`). Qiymatlar reaktiv bo‘lishi mumkin (getter).
+Sahifaning ko‘rinmaydigan ma’lumotlari: brauzer tabidagi sarlavha, Google’dagi izoh, Telegram’ga tashlanganda chiqadigan rasm. `useSeoMeta` — shular uchun, nomlarida xato qilsangiz TypeScript aytadi. `useHead` — `<head>` dagi qolgan hamma narsa.
 
 ```ts
 useSeoMeta({
@@ -688,19 +744,19 @@ useHead({ htmlAttrs: { lang: 'uz' }, link: [{ rel: 'canonical', href: canonicalU
 useSeoMeta({ robots: 'noindex, nofollow' })            // login ortidagi sahifalar
 ```
 
-**Qachon:** ommaviy sahifalar (landing, blog, ochiq profil) — har sahifada. `app.vue` yoki layout’da umumiy `titleTemplate`.
+**Qachon:** hamma ko‘radigan sahifalarda: bosh sahifa, blog, ochiq profil.
 
-**Tipik xato:** meta qiymatini getter’siz berish (`title: project.value?.name`) — ma’lumot yuklangach yangilanmaydi. Foydalanuvchi kiritgan matnni `useHead({ script: [{ innerHTML: … }] })` ga qo‘yish — XSS.
+**Tipik xato:** qiymatni to‘g‘ridan-to‘g‘ri berish: `title: project.value?.name`. Ma’lumot kelgandan keyin yangilanmaydi, funksiya qilib yozing: `() => …`. Foydalanuvchi matnini `script` ichiga qo‘yish esa begona kodni ishga tushiradi.
 :::
 
 ::: tip SEO kerak bo‘lmagan joy
-Login ortidagi sahifalarda SEO ahamiyatsiz — `robots: 'noindex'` qo‘ying va meta uchun ortiqcha ish qilmang. SEO ochiq sahifalar (landing, blog, ochiq profil) uchun muhim.
+Faqat kirgan odamlar ko‘radigan sahifalarga `robots: 'noindex'` qo‘ying: Google ularni ko‘rsatmaydi. Sarlavha va izohlarga ortiqcha vaqt sarflamang.
 :::
 
 ## Xatolar
 
 ::: api app/error.vue · showError(err) · clearError({ redirect })
-`error.vue` — ilova darajasidagi xato sahifasi (404, 500, `fatal` xatolar). `showError` — mijozda xato sahifasini ko‘rsatish, `clearError` — xatoni tozalab, boshqa sahifaga o‘tish.
+`error.vue` — xato bo‘lganda butun sayt o‘rnida chiqadigan sahifa: 404, 500. `showError` — uni koddan ko‘rsatish, `clearError` — xatoni yopib, boshqa sahifaga o‘tkazish.
 
 ```vue [app/error.vue]
 <script setup lang="ts">
@@ -716,11 +772,11 @@ const handle = () => clearError({ redirect: '/' })
 </template>
 ```
 
-**Tipik xato:** `error.vue` da `error.stack` yoki `error.message` ni production’da ko‘rsatish — ichki ma’lumot sizadi.
+**Tipik xato:** foydalanuvchiga `error.stack` yoki `error.message` ni ko‘rsatish: ichki tuzilish oshkor bo‘ladi.
 :::
 
 ::: api <NuxtErrorBoundary @error="fn"> · #error="{ error, clearError }"
-Sahifaning bir qismidagi xatoni izolyatsiya qiladi: ichidagi komponent yiqilsa, faqat shu qism `#error` slotini ko‘rsatadi, sahifaning qolgani ishlayveradi.
+Sahifaning bir bo‘lagidagi xatoni shu bo‘lak ichida ushlab qoladi: grafik chizilmasa, faqat o‘rnida xabar chiqadi, sahifaning qolgani ishlayveradi.
 
 ```vue
 <NuxtErrorBoundary @error="report">
@@ -732,35 +788,37 @@ Sahifaning bir qismidagi xatoni izolyatsiya qiladi: ichidagi komponent yiqilsa, 
 </NuxtErrorBoundary>
 ```
 
-**Qachon:** dashboard vidjetlari, uchinchi tomon komponentlari, ixtiyoriy bloklar.
+**Qachon:** grafiklar, begona vidjetlar — ishlamasa ham sahifa ochilishi kerak bo‘lgan bo‘laklar.
 :::
 
 ## Modullar ekotizimi
 
-| Modul | Vazifasi |
+**Modul** — Nuxt’ga bitta qator bilan qo‘shiladigan tayyor imkoniyat: `nuxt.config.ts` dagi `modules` ro‘yxatiga yoziladi.
+
+| Modul | Nima beradi |
 |---|---|
-| `@nuxt/ui` | Komponentlar, formalar, dark mode (Tailwind v4) |
-| `@pinia/nuxt` | Pinia SSR bilan |
-| `@vueuse/nuxt` | VueUse auto-import |
-| `@nuxt/image` | `<NuxtImg>`: o‘lcham, format, lazy loading |
-| `@nuxt/fonts` | Shriftlarni optimallashtirish (v1 — barqaror) |
-| `@nuxt/content` | Markdown/CMS kontent |
-| `@nuxtjs/i18n` | Ko‘p tillilik, lokal route’lar |
-| `nuxt-auth-utils` | Shifrlangan cookie sessiya, OAuth provayderlar |
-| `nuxt-security` | Security headerlar, CSP, rate limit |
-| `@nuxt/eslint` | ESLint flat config |
-| `@nuxt/test-utils` | Vitest bilan Nuxt testlari |
-| `@nuxtjs/seo` | Sitemap, robots, OG rasmlar |
+| `@nuxt/ui` | Tayyor tugma, forma, jadval, qorong‘i rejim (Tailwind v4) |
+| `@pinia/nuxt` | Pinia, serverda ham xavfsiz ishlaydi |
+| `@vueuse/nuxt` | VueUse funksiyalari `import` siz |
+| `@nuxt/image` | `<NuxtImg>`: rasmni kerakli o‘lcham va yengil formatda beradi |
+| `@nuxt/fonts` | Shriftlarni o‘zi yuklab, tez ko‘rinadigan qiladi (v1 — barqaror) |
+| `@nuxt/content` | Markdown fayllardan sahifalar |
+| `@nuxtjs/i18n` | Bir necha til, har tilga alohida manzil |
+| `nuxt-auth-utils` | Saytga kirish, shifrlangan sessiya, Google va GitHub |
+| `nuxt-security` | Himoya headerlari, so‘rovlar sonini cheklash |
+| `@nuxt/eslint` | Kod qoidalarini tekshirish |
+| `@nuxt/test-utils` | Nuxt kodini test qilish |
+| `@nuxtjs/seo` | Sitemap, robots, ulashish rasmlari |
 
 ## Layer’lar va deploy
 
-**Layer** — boshqa Nuxt loyihasi kabi tuzilgan, asosiy loyihaga “qo‘shiladigan” qism: komponentlar, sahifalar, server route’lar, konfiguratsiya. `layers/` papkasidagi layer’lar avtomatik ulanadi. Katta loyihani domenlar bo‘yicha bo‘lish (`layers/tasks`, `layers/billing`) yoki bir nechta ilova uchun umumiy dizayn tizimi uchun ishlatiladi — 8-bobda arxitektura sifatida.
+**Layer** — asosiy loyihaga qo‘shiladigan kichik Nuxt loyihasi: o‘z sahifalari, komponentlari va API’si bor. `layers/` papkasidagilar o‘zi ulanadi. Katta loyihani mavzular bo‘yicha bo‘lish uchun: `layers/tasks`, `layers/billing` (8-bob).
 
 | Buyruq | Natija | Qachon |
 |---|---|---|
-| `nuxt build` | `.output/` — `node .output/server/index.mjs` | SSR, Docker, VPS |
-| `nuxt generate` | `.output/public/` — statik fayllar | To‘liq SSG sayt |
-| `NITRO_PRESET=vercel nuxt build` | Platformaga moslangan chiqish | Vercel, Netlify, Cloudflare |
+| `nuxt build` | `.output/` papkasi, `node .output/server/index.mjs` bilan ishga tushadi | Serverda ishlaydigan sayt |
+| `nuxt generate` | `.output/public/` — tayyor fayllar, server kerak emas | Blog, hujjatlar |
+| `NITRO_PRESET=vercel nuxt build` | Tanlangan bulut platformasiga mos natija | Vercel, Netlify, Cloudflare |
 
 ```dockerfile [Dockerfile]
 FROM node:26-alpine AS build
@@ -778,71 +836,81 @@ USER node
 CMD ["node", ".output/server/index.mjs"]
 ```
 
+::: izoh Bu Dockerfile nima qiladi
+Ikki bosqich: birinchisida sayt yig‘iladi, ikkinchisiga faqat tayyor natija olinadi. Shunda image kichik chiqadi.
+`COPY package.json pnpm-lock.yaml ./` :: Avval faqat paketlar ro‘yxati ko‘chiriladi. U o‘zgarmasa, keyingi safar paketlar qayta yuklanmaydi.
+`pnpm install --frozen-lockfile` :: Paketlarni lock fayldagi aynan shu versiyalarda o‘rnatadi.
+`COPY --from=build /app/.output ./.output` :: Birinchi bosqichdan faqat tayyor sayt olinadi, manba kod va `node_modules` qolib ketadi.
+`USER node` :: Dastur `root` emas, oddiy foydalanuvchi nomidan ishlaydi — buzib kirilsa, zarar kamroq.
+:::
+
 ## Performance
 
-| Muammo | Yechim |
+| Muammo | Nima qilish kerak |
 |---|---|
-| HTML katta, `__NUXT_DATA__` og‘ir | `pick` / `transform`, `serialize: false` (4.6) |
-| Bosh sahifa JS’i katta | `Lazy` prefiksli komponentlar, lazy hydration |
-| Rasmlar LCP’ni sekinlashtiradi | `<NuxtImg>` (`format`, `sizes`, `preload`) |
-| Har so‘rovda bir xil sahifa render | `routeRules`: `prerender`, `swr` |
-| Navigatsiya sekin | `<NuxtLink>` prefetch (standart), `lazy` fetch + skeleton |
-| TTFB yuqori | SSR streaming (4.5, eksperimental), keshlangan server handler’lar |
+| HTML juda katta | Javobdan faqat kerakli maydonlarni olish: `pick`, `transform`, `serialize: false` (4.6) |
+| Bosh sahifa ko‘p JavaScript yuklaydi | Og‘ir komponentlarga `Lazy` qo‘shish |
+| Katta rasm sekin chiqadi | `<NuxtImg>`: `format`, `sizes`, `preload` |
+| Bir xil sahifa har so‘rovda qayta tayyorlanadi | `routeRules` da `prerender` yoki `swr` |
+| Sahifalar orasida o‘tish sekin | `<NuxtLink>` oldindan yuklaydi; `lazy` va skeleton |
+| Server javobi kech boshlanadi | Bo‘lib-bo‘lib yuborish (SSR streaming, 4.5 da sinov holatida), javoblarni saqlash |
 
 ## Tipik xatolar
 
-| Xato | Belgisi | Tuzatish |
+| Kodda nima bor | Nima ko‘rinadi | Qanday yozish kerak |
 |---|---|---|
-| `setup` ichida `$fetch` | So‘rov ikki marta | `useFetch` |
-| Modul darajasidagi `ref` | Foydalanuvchilar ma’lumoti aralashadi | `useState` / Pinia |
-| `window`/`localStorage` `setup` da | `window is not defined` serverda | `onMounted`, `import.meta.client`, `<ClientOnly>` |
-| Maxfiy kalit `runtimeConfig.public` da | Kalit brauzerda | Ildiz `runtimeConfig` + server route |
-| Bir kalit — turli opsiyalar | Kutilmagan ma’lumot almashinuvi | Har so‘rovga noyob kalit |
-| Auth faqat route middleware’da | API ochiq qoladi | Har server handler’da `requireUserSession` + ruxsat |
-| Shaxsiy sahifaga `swr`/`isr` | Bitta foydalanuvchi sahifasi boshqasiga | Faqat ommaviy sahifalarni keshlash |
-| Katta API javobini to‘liq payload’ga | Sekin hydration, ma’lumot oqishi | `pick` / `transform` |
+| `setup` ichida `$fetch` | So‘rov ikki marta ketadi | `useFetch` |
+| Fayl boshida `ref` | Foydalanuvchilar ma’lumoti aralashadi | `useState` yoki Pinia |
+| `setup` da `window` yoki `localStorage` | Serverda `window is not defined` | `onMounted`, `import.meta.client`, `<ClientOnly>` |
+| Maxfiy kalit `runtimeConfig.public` da | Kalitni hamma ko‘radi | `public` dan tashqariga olib, server faylida ishlatish |
+| Bitta kalit, har xil sozlama | Boshqa ro‘yxat ko‘rinib qoladi | Har so‘rovga o‘z kaliti |
+| Tekshiruv faqat middleware’da | Sahifa yopiq, API ochiq | Har server funksiyasida `requireUserSession` va ruxsat |
+| Shaxsiy sahifaga `swr` yoki `isr` | Birovning sahifasi ko‘rinadi | Faqat hammaga bir xil sahifani saqlash |
+| API javobi to‘liq uzatilgan | Sahifa og‘ir, ortiqcha ma’lumot oshkor | `pick` yoki `transform` |
 
 ## Xavfsizlik: Nuxt’ga xos hujumlar va himoya
 
-::: sec Nuxt ilovasidagi asosiy xavf nuqtalari
-1. **Server route’lar — ommaviy API.** `server/api` dagi har fayl internetdan chaqirilishi mumkin. Har handler’da: sessiya tekshiruvi → kiruvchi ma’lumot validatsiyasi (Zod) → resursga ruxsat (tashkilot a’zoligi). Route middleware faqat sahifalarni himoya qiladi, API’ni emas.
-2. **Maxfiy ma’lumot oqishi:** `runtimeConfig.public`, `VITE_*`/`NUXT_PUBLIC_*` o‘zgaruvchilar, payload, production’da ochiq source map’lar.
-3. **SSR holati aralashuvi:** modul darajasidagi o‘zgaruvchilar va keshlangan shaxsiy sahifalar.
-4. **SSRF:** server route foydalanuvchi bergan URL’ga `$fetch` qilsa, ichki tarmoqqa (`169.254.169.254`, `localhost:5432`) yo‘l ochiladi. Domenlar allowlist’i.
-5. **Ochiq yo‘naltirish va XSS:** `navigateTo(userInput, { external: true })` — faqat tekshirilgan URL bilan.
-6. **Dev vositalar production’da:** DevTools va `nuxt dev --host` faqat ishonchli tarmoqda.
-7. **Yangilanmaslik:** 2026-yilda Nuxt uchun bir necha jiddiy advisory chiqdi — versiyani kuzatish va tez yangilash majburiy.
+::: sec Nuxt loyihasidagi xavfli joylar
+1. **`server/api` hammaga ochiq.** Har faylni internetdan chaqirish mumkin. Har birida: kim → ma’lumot to‘g‘rimi → ruxsati bormi. Middleware faqat sahifalarni yopadi.
+2. **Maxfiy ma’lumot brauzerga chiqishi:** `runtimeConfig.public`, nomi `NUXT_PUBLIC_` yoki `VITE_` bilan boshlanadigan o‘zgaruvchilar, sahifa ichidagi ma’lumot, ochiq qolgan source map.
+3. **Foydalanuvchilar ma’lumoti aralashishi:** fayl boshidagi o‘zgaruvchi va saqlangan shaxsiy sahifalar.
+4. **SSRF** — foydalanuvchi bergan manzilga serveringiz so‘rov yuborishi. Hujumchi shu yo‘l bilan ichki tarmoqqa kiradi (`169.254.169.254`, `localhost:5432`). Faqat ruxsat berilgan domenlar ro‘yxati bo‘lsin.
+5. **Begona saytga yo‘naltirish:** `navigateTo(userInput, { external: true })` — faqat tekshirilgan manzil bilan.
+6. **Ishlab chiqish vositalari:** DevTools va `nuxt dev --host` ochiq tarmoqda ishlamasin.
+7. **Eski versiya:** 2026-yilda Nuxt’da bir necha jiddiy zaiflik topildi, yangilab turish shart.
 :::
 
-| Sana | Muammo (2026) | Turi | Tuzatilgan versiya |
-|---|---|---|---|
-| May | CVE-2026-47200 — island sahifa endpointlari orqali route middleware’ni chetlab o‘tish | Avtorizatsiya | 4.4.6 / 3.21.6 |
-| May | CVE-2026-46342 — island props orqali kesh zaharlanishi → XSS | Kesh / XSS | 4.4.6 / 3.21.6 |
-| May | CVE-2026-45669 — `navigateTo(…, { external: true })` orqali reflected XSS | XSS | 4.4.6 / 3.21.6 |
-| May | CVE-2026-45670 — dev serverda manba kodi ochilishi | Ma’lumot oqishi (dev) | 4.4.6 / 3.21.6 |
-| Iyul | Server island props orqali server tomonida kod bajarish (GHSA-9473-5f9j-94wq) | RCE | 4.5.1 / 3.21.10 |
-| Iyul | Keshlangan payload’lar foydalanuvchilar o‘rtasida ochilishi (4.4.0+) | Ma’lumot oqishi | 4.5.1 |
-| Iyul | Route rule avtorizatsiyasini chetlab o‘tish (oldingi tuzatishdagi regressiya) | Avtorizatsiya | 4.5.1 / 3.21.10 |
-| Iyul | Nuxt DevTools’da kod bajarish (faqat dev) | RCE (dev) | `@nuxt/devtools` 3.3.1 |
-| Noyabr | To‘rtta advisory, jumladan `_payload.json` uchun route rules | Turli | 4.7.0 |
+**2026-yilda topilgan zaifliklar.** Versiyangiz oxirgi ustundagidan eski bo‘lsa, yangilang:
 
-::: rule Xulosa
-1) Avtorizatsiyani **faqat** route middleware yoki `routeRules` ga ishonmang — ma’lumot beradigan har server handler o‘zi tekshiradi. 2) Shaxsiy ma’lumotli sahifa va payload’larni CDN’da keshlamang; yangilagandan keyin kesh tozalang. 3) `npx nuxt upgrade --dedupe` bilan muntazam yangilang va GitHub Security Advisories’ga obuna bo‘ling.
+| Oy | Nima mumkin edi | Turi | Tuzatilgan versiya |
+|---|---|---|---|
+| May | Island sahifalar orqali middleware tekshiruvini chetlab o‘tish (CVE-2026-47200) | Ruxsatsiz kirish | 4.4.6 / 3.21.6 |
+| May | Island orqali saqlangan sahifaga begona kod qo‘shish (CVE-2026-46342) | XSS | 4.4.6 / 3.21.6 |
+| May | `navigateTo(…, { external: true })` orqali kod ishga tushirish (CVE-2026-45669) | XSS | 4.4.6 / 3.21.6 |
+| May | Ishlab chiqish serverida manba kodini ko‘rish (CVE-2026-45670) | Ma’lumot sizishi | 4.4.6 / 3.21.6 |
+| Iyul | Island orqali **serverda** kod bajarish (GHSA-9473-5f9j-94wq) | Eng xavflisi, RCE | 4.5.1 / 3.21.10 |
+| Iyul | Saqlangan sahifa ma’lumoti boshqa odamga ochilishi (4.4.0+) | Ma’lumot sizishi | 4.5.1 |
+| Iyul | `routeRules` dagi ruxsatni chetlab o‘tish | Ruxsatsiz kirish | 4.5.1 / 3.21.10 |
+| Iyul | Nuxt DevTools’da kod bajarish (faqat ishlab chiqishda) | RCE | `@nuxt/devtools` 3.3.1 |
+| Noyabr | To‘rtta zaiflik, biri `_payload.json` va route qoidalari haqida | Turli | 4.7.0 |
+
+::: rule Uch qoida
+1) Ruxsatni ma’lumot beradigan har server funksiyasi o‘zi tekshirsin, middleware yoki `routeRules` ga ishonmang. 2) Shaxsiy sahifalarni CDN’da saqlamang. 3) `npx nuxt upgrade --dedupe` bilan muntazam yangilang va GitHub’dagi xavfsizlik xabarlariga obuna bo‘ling.
 :::
 
 ## Yangi: Nuxt 4.5 – 4.7
 
 ::: new Nuxt 4.7 — 2026-yil 23-noyabr (4.7.1 — 30-noyabr)
-Eksperimental **Nitro v3** builder (`nitro` ni dependency sifatida qo‘shish orqali), **WebMCP** (`experimental.webmcp` — sahifa funksiyalarini AI agentlar uchun brauzer tool’i sifatida ochish), server tomonidagi error boundary (`experimental.ssrErrorBoundary`), Standard Schema bilan **validatsiyalangan `runtimeConfig`**, `builder: 'rsbuild'`, template diagnostikasi va to‘rtta xavfsizlik tuzatishi.
+Serverning yangi avlodi — Nitro v3 (sinov holatida), sahifa funksiyalarini AI agentlarga ochish — **WebMCP** (`experimental.webmcp`), serverdagi xatoni bitta bo‘lak ichida ushlash (`experimental.ssrErrorBoundary`), `runtimeConfig` ni sxema bilan tekshirish, `builder: 'rsbuild'` va to‘rtta xavfsizlik tuzatishi.
 :::
 
 | Versiya | Sana | Asosiy yangiliklar |
 |---|---|---|
-| 4.5 | 2026-yil iyul | Vite 8; eksperimental SSR streaming; barqaror xato kodlari (`NUXT_E1001`); `useLayout()`; named views (`name@view.vue`); `useFetch` uchun `enabled`; unhead v3 |
-| 4.6 | 2026-yil oktyabr | `nuxt/server` import manbai va `useSession` (shifrlangan cookie sessiya); `runtimeConfig.appSecret`; tiplangan `$fetch` (eksperimental); Vue Vapor’ni sinash; `serialize: false`; CLI v4 |
-| 4.7 | 2026-yil noyabr | Nitro v3 builder, WebMCP, SSR error boundary, validatsiyalangan runtime config |
-| Nuxt 3 | 2026-yil 31-iyul | EOL; oxirgi patch 3.21.11 |
-| Nuxt 5 | sana e’lon qilinmagan | Nitro v3 asosida; `future.compatibilityVersion: 5` bilan oldindan sinash mumkin |
+| 4.5 | 2026-yil iyul | Vite 8; sahifani bo‘lib-bo‘lib yuborish (sinov); xatolarga doimiy kodlar (`NUXT_E1001`); `useLayout()`; `useFetch` da `enabled` |
+| 4.6 | 2026-yil oktyabr | O‘z sessiyasi: `useSession` (`nuxt/server`); `runtimeConfig.appSecret`; `$fetch` tiplari (sinov); Vue Vapor’ni sinash; `serialize: false` |
+| 4.7 | 2026-yil noyabr | Nitro v3, WebMCP, serverda xatoni ajratish, sozlamalarni tekshirish |
+| Nuxt 3 | 2026-yil 31-iyul | Yangilanishlar to‘xtadi; oxirgisi 3.21.11 |
+| Nuxt 5 | sanasi aytilmagan | Nitro v3 asosida; `future.compatibilityVersion: 5` bilan oldindan sinash mumkin |
 
 ## Mashqlar
 

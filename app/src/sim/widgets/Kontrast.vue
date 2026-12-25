@@ -22,7 +22,7 @@ const T = computed(() => [['Oddiy matn, 14 px', 4.5], ['Yirik matn, 24 px', 3], 
 watch([hue, sat, bg, step], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Kontrast: qaysi pog‘ona o‘qiladi" intro="Bitta tusning 11 pog‘onasi. Ustun balandligi — tanlangan fon bilan kontrast. Ustunni bosing, fonni almashtiring: o‘qiladiganlar **boshqa tomonga** ko‘chadi." note="Kontrast yorqinliklar nisbati: (L₁ + 0,05) / (L₂ + 0,05). Tus emas, aynan yorqinlik muhim: qizil matn yashil fonda juda “farqli” ko‘rinadi, kontrasti esa 1,2 ham bo‘lishi mumkin.">
+  <WidgetFrame title="Kontrast: matn qaysi rangda o‘qiladi" intro="**Kontrast** — matn bilan fon qanchalik farq qilishi. Oddiy matn uchun kamida 4,5 : 1 kerak, aks holda o‘qish qiyin. Bu yerda bitta rangning och turidan to‘q turigacha 11 ta ustun bor, balandligi — tanlangan fondagi kontrasti. Fonni almashtiring: o‘qiladiganlari **boshqa tomonga** o‘tadi." note="Hisobi: (och rang yorqinligi + 0,05) / (to‘q rang yorqinligi + 0,05). Rang turi emas, yorqinlik muhim: yashil fondagi qizil matn ko‘zga tashlanadi, lekin kontrasti atigi 1,2 bo‘lishi mumkin.">
     <div class="cd-p"><button v-for="(v, k) in BG" :key="k" type="button" class="btn btn-sm ds-br" :class="{ 'btn-soft': bg === k }" @click="bg = k"><i :style="{ background: v[1] }"></i>{{ v[0] }} fon</button></div>
     <div class="wd-c"><label>Tus (hue): <b>{{ hue }}°</b><input v-model.number="hue" type="range" min="0" max="359" /></label><label>To‘yinganlik: <b>{{ sat }} %</b><input v-model.number="sat" type="range" min="0" max="100" /></label></div>
     <Blocks3D :items="items" :h="350" :az="-.2" :el=".34" :floor=".5" :pad="{ x: 16, t: 30, b: 30 }" label="Palitra pog‘onalarining kontrasti" @pick="id => (step = +id.slice(1))" />

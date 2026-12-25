@@ -29,19 +29,19 @@ const items = computed(() => {
   return o
 })
 const pick = id => { const k = id.slice(1); if (id[0] === 'c') sel.value = k; else if (id[0] === 's') { const c = CK.find(x => COMP[x] === k); if (c) sel.value = c } }
-const code = computed(() => { const c = sel.value, p = prim(c), h = val(c), P = raw.value && p.startsWith('brand') ? p.replace('brand', 'blue') : p; return raw.value ? [[name(P), h, 'primitiv'], [name(c), `var(${name(P)})`, 'komponent — semantik qavat yo‘q']] : [[name(P), h, 'primitiv'], [name(COMP[c]), `var(${name(P)})`, theme.value === 'dark' ? 'semantik, qorong‘i mavzu' : 'semantik, yorug‘ mavzu'], [name(c), `var(${name(COMP[c])})`, 'komponent']] })
+const code = computed(() => { const c = sel.value, p = prim(c), h = val(c), P = raw.value && p.startsWith('brand') ? p.replace('brand', 'blue') : p; return raw.value ? [[name(P), h, 'primitiv'], [name(c), `var(${name(P)})`, 'komponent rangni to‘g‘ridan-to‘g‘ri chaqiradi']] : [[name(P), h, 'primitiv'], [name(COMP[c]), `var(${name(P)})`, theme.value === 'dark' ? 'semantik, qorong‘i mavzu' : 'semantik, yorug‘ mavzu'], [name(c), `var(${name(COMP[c])})`, 'komponent']] })
 const cr = computed(() => ({ t: contrast(val('card.title'), val('card.bg')), n: contrast(val('card.note'), val('card.bg')), b: contrast(val('button.text'), val('button.bg')) })), n1 = v => v.toFixed(1).replace('.', ',')
-const say = computed(() => (raw.value ? (theme.value === 'dark' ? 'Sahifa qoraydi, karta esa **oq qoldi**. Komponentlar primitivga yopishib qolgan: mavzu almashtiradigan joyning o‘zi yo‘q.' : brand.value !== 'kok' ? 'Brend almashdi, tugma esa **ko‘k qoldi**: u `blue.600` ni nomi bilan chaqirgan.' : 'Hozircha hammasi joyida ko‘rinadi. Endi mavzuni yoki brendni almashtiring.') : theme.value === 'dark' ? 'Qorong‘i mavzuda birorta komponent o‘zgarmadi. Faqat o‘rta qavatdagi **havolalar** boshqa pog‘onalarga ulandi: iplarga qarang.' : brand.value !== 'kok' ? 'Bitta palitra almashdi, tugma o‘zi yangilandi. Kodda bitta ham komponentga tegilmadi.' : 'Qismni bosing: ipdan komponentdan primitivgacha yuring. Keyin mavzuni almashtirib, iplarni kuzating.'))
+const say = computed(() => (raw.value ? (theme.value === 'dark' ? 'Sahifa qoraydi, karta esa **oq qoldi**. Komponentlarda aniq rang yozilgan, “karta foni” degan umumiy nom yo‘q, almashtiradigan joyning o‘zi yo‘q.' : brand.value !== 'kok' ? 'Brend rangi almashdi, tugma esa **ko‘k qoldi**: uning kodida `blue.600` deb aniq yozilgan.' : 'Hozircha hammasi joyida ko‘rinadi. Endi mavzuni yoki brendni almashtiring.') : theme.value === 'dark' ? 'Qorong‘i mavzuda birorta komponent kodi o‘zgarmadi. Faqat o‘rtadagi nomlar **boshqa ranglarga** ulandi: iplarga qarang.' : brand.value !== 'kok' ? 'Pastdagi rang almashdi va tugma o‘zi yangilandi. Komponent kodiga hech kim tegmadi.' : 'Kartaning istalgan qismini bosing va ip bo‘ylab pastga qarang: u qaysi rangga ulangan. Keyin mavzuni almashtiring.'))
 watch([theme, brand, raw], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Token zanjiri: primitiv, semantik, komponent" intro="Pastda — bor ranglar, o‘rtada — ularning **vazifasi**, tepada — ishlatiladigan joyi. Iplar kim kimga havola qilishini ko‘rsatadi." note="Mavzu va brend almashganda faqat o‘rta qavat qayta ulanadi. Shu sababli komponent hech qachon primitivni to‘g‘ridan-to‘g‘ri chaqirmaydi.">
+  <WidgetFrame title="Rang komponentga uch qavat orqali yetib boradi" intro="**Token** — nom qo‘yilgan qiymat: `#2261dd` o‘rniga `action.bg`. Pastda — bor ranglar, o‘rtada — ularning **vazifasi** (“tugma foni”), tepada — qayerda ishlatilgani. Ip kim kimdan rang olishini ko‘rsatadi." note="Mavzu yoki brend almashganda faqat o‘rta qavat boshqa rangga ulanadi. Shuning uchun komponentda aniq rang yozilmaydi, vazifa nomi yoziladi.">
     <div class="cd-p">
       <button type="button" class="btn btn-sm" :class="{ 'btn-soft': theme === 'light' }" @click="theme = 'light'">Yorug‘</button><button type="button" class="btn btn-sm" :class="{ 'btn-soft': theme === 'dark' }" @click="theme = 'dark'">Qorong‘i</button>
       <span class="ds-sep"></span>
       <button v-for="(v, k) in BR" :key="k" type="button" class="btn btn-sm ds-br" :class="{ 'btn-soft': brand === k }" @click="brand = k"><i :style="{ background: pal(k)[600] }"></i>{{ v[0] }}</button>
     </div>
-    <label class="wd-ch"><input v-model="raw" type="checkbox" /> Xato: komponentlar primitivga to‘g‘ridan-to‘g‘ri bog‘langan</label>
+    <label class="wd-ch"><input v-model="raw" type="checkbox" /> Xato usul: komponentlarda aniq rang yozilgan</label>
     <Blocks3D :items="items" :h="380" :az="-.3" :el=".5" :floor=".5" :pad="{ x: 16, t: 34, b: 34 }" label="Tokenlarning uch qavati" @pick="pick" />
     <div class="ds-2">
       <div class="ds-pv" :style="css">

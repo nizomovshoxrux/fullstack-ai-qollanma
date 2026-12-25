@@ -8,39 +8,39 @@ zonename: Poydevor
 roadmap: 1-hafta
 time: 16–20 soat
 versions: ES2026 · Temporal (ES2027)
-lead: Vue va Nuxt’dagi har bir `ref`, `computed` va `useFetch` ostida oddiy JavaScript turadi. Bu bobda ishda muntazam ishlatiladigan har bir operator, metod va brauzer API’si alohida kartada to‘liq tushuntiriladi — nima qiladi, nima qaytaradi, misol va natijasi, qachon ishlatiladi, qayerda xato qilinadi. Shuningdek tilning ichki mexanizmlari ko‘riladi: qiymat va havola, closure, `this`, asinxronlik va event loop.
+lead: JavaScript — sahifani jonlantiradigan til: tugma bosilganda nima bo‘lishi, ma’lumot qanday olinishi va ko‘rsatilishi shu tilda yoziladi. Vue va Nuxt ham uning ustida ishlaydi. Bobda ishda kerak bo‘ladigan har bir funksiya alohida kartada: nima qiladi, nima qaytaradi, misoli, qachon kerak va qayerda xato qilinadi.
 ---
 
 ## JavaScript qanday ishlaydi
 
-JavaScript **bitta oqimda** (single thread) ishlaydi: bir vaqtning o‘zida faqat bitta funksiya bajariladi. Brauzer bunga **Web API’lar** (taymerlar, tarmoq, DOM hodisalari) va **navbatlar** qo‘shadi. Natijada kod bloklanmasdan tarmoqni kutishi mumkin — lekin og‘ir sikl butun sahifani muzlatadi.
+**Nima bu.** JavaScript — brauzer tushunadigan dasturlash tili. U **bir vaqtda faqat bitta** ish bajaradi (single thread). Serverdan javob kutish kabi uzoq ishlarni esa brauzerga topshiradi va o‘zi keyingi qatorga o‘tadi. Shuning uchun so‘rov ketayotganda sahifa qotmaydi. Lekin og‘ir hisob-kitobni JavaScript’ning o‘zi bajaradi va shu paytda sahifa muzlab qoladi.
 
 ::: sim js-runtime | Avval umumiy manzara. Tartibni qatorma-qator bob oxiridagi “Event loop” simulyatsiyasida ko‘rasiz.
 :::
 
 | Qism | Vazifasi |
 |---|---|
-| **Engine** (V8, SpiderMonkey, JavaScriptCore) | Kodni tahlil qiladi, kompilyatsiya qiladi va bajaradi |
-| **Call stack** | Hozir bajarilayotgan funksiyalar zanjiri. Chuqurligi cheklangan (`Maximum call stack size exceeded`) |
-| **Heap** | Obyektlar, massivlar, funksiyalar saqlanadigan xotira; garbage collector tozalaydi |
-| **Web API** | `setTimeout`, `fetch`, DOM hodisalari — engine’dan tashqarida ishlaydi |
-| **Microtask navbati** | `Promise.then`, `await` davomi, `queueMicrotask` |
-| **Task (macrotask) navbati** | `setTimeout`, `setInterval`, foydalanuvchi hodisalari, `MessageChannel` |
-| **Event loop** | Stack bo‘shaganda avval **barcha** microtask’larni, keyin bitta task’ni oladi; orada brauzer chizishi mumkin |
+| **Engine** (V8 va boshqalar) | Yozgan kodingizni o‘qib, bajaradigan dastur. Chrome va Node.js’da — V8 |
+| **Call stack** | Hozir bajarilayotgan funksiyalar ro‘yxati. Funksiya chaqirilsa qo‘shiladi, tugasa olinadi |
+| **Heap** | Obyekt va massivlar turadigan xotira. Keraksizlarini JavaScript o‘zi tozalaydi (garbage collector) |
+| **Web API** | Brauzer bajaradigan ishlar: taymer (`setTimeout`), tarmoq (`fetch`), bosishlarni kuzatish |
+| **Microtask navbati** | `Promise` va `await` dan keyingi kod kutadigan joy. Birinchi bo‘shatiladi |
+| **Task navbati** | Taymer va bosish funksiyalari kutadigan joy. Bittadan olinadi |
+| **Event loop** | Stack bo‘shaganda navbatdan keyingi ishni olib beradigan mexanizm |
 
-Amaliy xulosa: uzoq hisob-kitob (masalan, 100 000 qatorni saralash) call stack’ni band qiladi va shu vaqt ichida tugma bosilishi ham, animatsiya ham ishlamaydi. Bunday ishni bo‘laklarga bo‘lish yoki Web Worker’ga chiqarish kerak.
+**Amalda nimani bildiradi.** 100 000 qatorni saralaydigan kod ishlayotganda tugma bosilmaydi va animatsiya qotadi. Bunday ishni bo‘laklarga bo‘lish yoki alohida oqimga (Web Worker) chiqarish kerak.
 
 ## O‘zgaruvchilar va scope
 
-O‘zgaruvchi — qiymatga berilgan nom. **Scope** — shu nom ko‘rinadigan kod qismi. JavaScript’da uchta e’lon usuli bor, ular scope va qayta qiymat berish bo‘yicha farq qiladi.
+**Nima bu.** O‘zgaruvchi — qiymatga berilgan nom: `const title = 'Login'`. **Scope** — shu nom ko‘rinadigan joy. Odatda bu jingalak qavslar `{ }` orasi: ichida e’lon qilingan nom tashqarida ko‘rinmaydi. O‘zgaruvchi e’lon qilishning uch so‘zi bor:
 
 | | `var` | `let` | `const` |
 |---|---|---|---|
-| Scope | Funksiya | Blok `{ }` | Blok `{ }` |
-| Qayta e’lon qilish | mumkin | yo‘q | yo‘q |
-| Qayta qiymat berish | mumkin | mumkin | yo‘q |
-| Hoisting | `undefined` bilan | TDZ (e’longacha ishlatsa — xato) | TDZ |
-| Tavsiya | ishlatmang | qiymati o‘zgaradigan bo‘lsa | **standart tanlov** |
+| Qayerda ko‘rinadi | Butun funksiyada | Faqat `{ }` ichida | Faqat `{ }` ichida |
+| Bir nomni ikki marta e’lon qilish | mumkin (xatoga olib keladi) | yo‘q | yo‘q |
+| Boshqa qiymat berish | mumkin | mumkin | yo‘q |
+| E’londan oldin ishlatilsa | `undefined` beradi, xato chiqmaydi | xato | xato |
+| Qachon ishlatiladi | ishlatmang | qiymat keyin o‘zgaradigan bo‘lsa | **odatda shu** |
 
 ```js
 console.log(a)   // undefined — var “ko‘tariladi” (hoisting)
@@ -59,7 +59,15 @@ task.title = 'Ro‘yxatdan o‘tish'   // ✓ const obyekt ICHINI o‘zgartirish
 task = {}                            // ✗ TypeError — o‘zgaruvchini boshqa qiymatga ulab bo‘lmaydi
 ```
 
-**Shadowing** — ichki blokda tashqaridagi bilan bir xil nomli o‘zgaruvchi e’lon qilish. Ichkarida yangisi ko‘rinadi, tashqaridagisi o‘zgarmaydi. Bu ruxsat etilgan, lekin chalkashtiradi — ESLint `no-shadow` qoidasi ogohlantiradi.
+::: izoh
+`console.log(a)` :: `var` bilan e’lon qilingan nom faylning boshidan mavjud, faqat qiymati hali yo‘q. Shuning uchun xato emas, `undefined` chiqadi. Bu hodisa **hoisting** deyiladi.
+`console.log(b)` :: `let` va `const` ni e’lon qilingan qatordan oldin ishlatib bo‘lmaydi: xato chiqadi. E’longacha bo‘lgan oraliq **TDZ** deyiladi.
+`const inner = 'blok ichida'` :: `if` ning jingalak qavsi ichida e’lon qilingan, tashqarida ko‘rinmaydi.
+`task.title = 'Ro‘yxatdan o‘tish'` :: `const` faqat boshqa qiymat berishni taqiqlaydi. Obyektning **ichini** o‘zgartirish mumkin.
+`task = {}` :: Bu esa mumkin emas: `const` ga yangi qiymat berilyapti.
+:::
+
+**Shadowing.** Ichki blokda tashqaridagi bilan bir xil nomli o‘zgaruvchi e’lon qilinsa, ichkarida yangisi ishlaydi, tashqaridagisi o‘zgarmaydi. Taqiqlanmagan, lekin o‘qiganni chalg‘itadi — boshqa nom bering.
 
 ::: rule Qoida
 Hamma joyda `const`. Qiymat haqiqatan qayta beriladigan bo‘lsa (hisoblagich, sikl o‘zgaruvchisi) — `let`. `var` — faqat eski kodni o‘qish uchun bilish kerak.
@@ -67,7 +75,9 @@ Hamma joyda `const`. Qiymat haqiqatan qayta beriladigan bo‘lsa (hisoblagich, s
 
 ## Turlar va qiymatlar
 
-JavaScript’da 7 ta **primitiv** tur (`string`, `number`, `bigint`, `boolean`, `undefined`, `null`, `symbol`) va bitta **obyekt** turi bor (massiv, funksiya, `Date`, `Map` — hammasi obyekt). Eng muhim farq: primitiv **qiymat** bo‘yicha, obyekt **havola** (reference) bo‘yicha uzatiladi.
+**Nima bu.** Har qiymatning turi bor: matn, son, ha-yo‘q va hokazo. JavaScript’da 7 ta oddiy (**primitiv**) tur bor: `string` — matn, `number` — son, `bigint` — juda katta butun son, `boolean` — `true` yoki `false`, `undefined`, `null`, `symbol`. Qolgan hammasi — **obyekt**: massiv, funksiya, sana.
+
+**Eng muhim farq.** Oddiy qiymat o‘zgaruvchining o‘zida turadi, `y = x` uni nusxalaydi. Obyekt esa xotirada alohida turadi, o‘zgaruvchida faqat uning manzili (**havola**) bo‘ladi, `b = a` faqat manzilni nusxalaydi. Shuning uchun ikkala nom bitta obyektni ko‘rsatadi.
 
 ::: sim havola | Xotirada nima sodir bo‘ladi: `=`, spread va `structuredClone`.
 :::
@@ -88,17 +98,26 @@ y = 10
 console.log(x)         // 5
 ```
 
-| Qiymat | Qachon ishlatiladi |
+::: izoh
+`const b = a` :: Yangi obyekt yaratilmadi. `a` va `b` — bitta obyektning ikki nomi.
+`b.status = 'done'` :: Shu yagona obyekt o‘zgardi, shuning uchun `a.status` ham `'done'`.
+`const c = { ...a }` :: Yangi obyekt yaratildi, `a` ning maydonlari unga ko‘chirildi. Endi `c` ni o‘zgartirish `a` ga ta’sir qilmaydi.
+`let y = x` :: Son — oddiy qiymat, u to‘liq nusxalandi. `y` ni o‘zgartirsak, `x` 5 ligicha qoladi.
+:::
+
+**`undefined` va `null` farqi.** Ikkalasi ham “qiymat yo‘q” degani, lekin sababi boshqa:
+
+| Qiymat | Nimani bildiradi |
 |---|---|
-| `undefined` | “Hali qiymat berilmagan”: e’lon qilingan, lekin qiymatsiz o‘zgaruvchi, yo‘q xususiyat, `return` siz funksiya natijasi |
-| `null` | “Ataylab bo‘sh”: dasturchi yoki server “qiymat yo‘q” deb belgilagan (`assigneeId: null`) |
+| `undefined` | Hali hech narsa berilmagan: qiymatsiz e’lon qilingan o‘zgaruvchi, obyektda yo‘q maydon, `return` yozilmagan funksiya natijasi |
+| `null` | Ataylab bo‘sh qoldirilgan: “bu vazifaga hech kim biriktirilmagan” — `assigneeId: null` |
 
 ::: why Nega bu Vue uchun muhim
-Pinia store’dan olingan massivni “nusxa” deb o‘zgartirsangiz, aslida store’ni o‘zgartirasiz. `props` ichidagi obyektni o‘zgartirish ota komponent ma’lumotini buzadi. Vue reaktivligi ham havolalar ustida ishlaydi (4-bob).
+Vue’da ota komponent bolasiga obyekt bersa, bola o‘sha obyektning o‘zini oladi, nusxasini emas. Uni o‘zgartirsangiz, otaning ma’lumoti ham o‘zgaradi. Umumiy ombordan (Pinia store) olingan massivda ham shunday. “Nega boshqa joyda ham o‘zgarib ketdi?” degan xatolarning sababi shu.
 :::
 
 ::: api typeof x
-Qiymat turini string sifatida qaytaradi. Noma’lum qiymatni (masalan, `catch` dagi xato yoki API javobi) tekshirishda ishlatiladi.
+Qiymatning turini matn qilib aytadi. Tashqaridan kelgan, turi noma’lum qiymatni ishlatishdan oldin tekshirish uchun kerak.
 
 **Qaytaradi:** `'string'`, `'number'`, `'boolean'`, `'undefined'`, `'object'`, `'function'`, `'bigint'`, `'symbol'`.
 
@@ -118,7 +137,7 @@ typeof (() => {})     // 'function'
 :::
 
 ::: api a === b · a !== b
-**Qat’iy tenglik**: tur va qiymat bir xil bo‘lsa `true`. Obyektlar uchun — bitta havola bo‘lsa `true`.
+Ikki qiymat tengligini tekshiradi. Turi ham, qiymati ham bir xil bo‘lsa — `true`. Obyektlarda ichidagi ma’lumotni emas, **aynan bitta obyekt** ekanini solishtiradi.
 
 ```js
 1 === 1                 // true
@@ -132,12 +151,12 @@ NaN === NaN             // false — NaN hech narsaga teng emas; Number.isNaN(x)
 
 **Qachon:** har doim. Yagona istisno: `x == null` — `null` va `undefined` ni birga tekshirishning qisqa yozuvi.
 
-**Tipik xato:** obyekt va massivlarni `===` bilan “tarkibi bo‘yicha” solishtirish. Tarkibni solishtirish uchun maydonlarni alohida tekshiring yoki id bo‘yicha solishtiring.
+**Tipik xato:** ichidagi ma’lumoti bir xil ikki obyektni `===` bilan solishtirish. Natija doim `false`, chunki ular xotirada ikki alohida obyekt. Maydonlarini yoki `id` sini solishtiring.
 :::
 
 ### Truthy va falsy
 
-`if (x)`, `&&`, `||`, `!x` qiymatni mantiqiyga aylantiradi. **Falsy qiymatlar** — 8 ta: `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined`, `NaN`. Qolgan hammasi truthy, jumladan `'0'`, `'false'`, `[]`, `{}`.
+**Nima bu.** `if (x)` da `x` `true` yoki `false` bo‘lishi shart emas. JavaScript istalgan qiymatni “ha” yoki “yo‘q” deb baholaydi. “Yo‘q” deb baholanadiganlari (**falsy**) atigi 8 ta: `false`, `0`, `-0`, `0n`, `''` (bo‘sh matn), `null`, `undefined`, `NaN`. Qolgan hammasi “ha” (**truthy**), hatto `'0'`, bo‘sh massiv `[]` va bo‘sh obyekt `{}` ham.
 
 ```js
 if (tasks.length) render()      // bo‘sh massiv uzunligi 0 — falsy
@@ -147,9 +166,9 @@ Boolean(0)                      // false
 ```
 
 ::: api a || b · a && b · !a
-**`a || b`** — `a` truthy bo‘lsa `a` ni, aks holda `b` ni qaytaradi. **`a && b`** — `a` falsy bo‘lsa `a` ni, aks holda `b` ni qaytaradi. **`!a`** — mantiqiy inkor.
+**`a || b`** — “`a` bo‘lsa `a`, bo‘lmasa `b`”. **`a && b`** — “`a` bo‘lsa, `b` ni ol”. **`!a`** — teskarisi: “ha” ni “yo‘q” ga aylantiradi.
 
-**Qaytaradi:** `||` va `&&` — **operandlardan birini** (faqat `true`/`false` emas).
+**Qaytaradi:** `||` va `&&` `true`/`false` emas, ikki qiymatdan **birining o‘zini** qaytaradi. Shuning uchun ular zaxira qiymat berishda ishlatiladi.
 
 ```js
 const name = user.nickname || user.email      // nickname bo‘sh bo‘lsa email
@@ -163,7 +182,7 @@ const label = task.dueDate && formatDate(task.dueDate)   // sana bo‘lmasa — 
 :::
 
 ::: api a ?? b ¦ ES2020
-**Nullish coalescing**: `a` faqat `null` yoki `undefined` bo‘lsa `b` ni qaytaradi. `0`, `''`, `false` — haqiqiy qiymat sifatida saqlanadi.
+“`a` bor bo‘lsa — `a`, yo‘q bo‘lsa — `b`”. `||` dan farqi: faqat `null` va `undefined` ni “yo‘q” deb hisoblaydi. `0`, `''` va `false` esa haqiqiy qiymat bo‘lib qoladi.
 
 ```js
 const limit = query.limit ?? 20       // limit = 0 bo‘lsa → 0 (|| bo‘lganda 20 bo‘lardi)
@@ -179,7 +198,7 @@ cache[key] ||= compute()              // ||= : falsy bo‘lsa beradi
 :::
 
 ::: api obj?.prop · obj?.[key] · fn?.() ¦ ES2020
-**Optional chaining**: chap tomon `null` yoki `undefined` bo‘lsa, xato bermasdan `undefined` qaytaradi va zanjirning qolganini hisoblamaydi.
+“Agar bor bo‘lsa, davom et”. Nuqtadan chapdagi qiymat `null` yoki `undefined` bo‘lsa, xato chiqmaydi, `undefined` qaytadi va qolgani tekshirilmaydi.
 
 ```js
 const city = user?.address?.city        // address yo‘q → undefined (TypeError emas)
@@ -190,19 +209,19 @@ const n = res.data?.items.length ?? 0   // ?. va ?? — doimiy juftlik
 
 **Qachon:** ixtiyoriy ma’lumot (API’dagi nullable maydonlar, ixtiyoriy callback’lar).
 
-**Qachon emas:** qiymat albatta bo‘lishi kerak bo‘lgan joyda — `?.` xatoni yashiradi va `undefined` keyinroq boshqa joyda muammo chiqaradi. Majburiy ma’lumotni validatsiya qiling (3-bobdagi Zod).
+**Qachon emas:** qiymat albatta bo‘lishi kerak bo‘lgan joyda. `?.` xatoni yashirib qo‘yadi: `undefined` jim o‘tib ketadi va muammo butunlay boshqa joyda chiqadi. Majburiy ma’lumotni kelgan joyidayoq tekshiring (3-bobdagi Zod).
 
 **Tipik xato:** chap tomonga qiymat berish: `user?.name = 'Ali'` — sintaksis xatosi.
 :::
 
 ### Sonlar
 
-JavaScript’da barcha oddiy sonlar — 64 bitli suzuvchi nuqtali (`number`). Butun sonlar `Number.MAX_SAFE_INTEGER` (9 007 199 254 740 991) gacha aniq. Kasrli hisobda yaxlitlash xatolari bor.
+JavaScript’da butun son ham, kasr son ham bitta tur — `number`. Butun sonlar 9 007 199 254 740 991 gacha aniq saqlanadi, kasrlarda esa juda kichik xato bo‘ladi: `0.1 + 0.2` natijasi `0.30000000000000004` (sababi — [Poydevor, 4-bob](#t0-bob-4)).
 
 ::: api Number(x) · parseInt(s, 10) · parseFloat(s)
-Satrni songa aylantirish. `Number` — butun satr son bo‘lishi kerak. `parseInt`/`parseFloat` — satr boshidagi sonni o‘qiydi, qolganini tashlab yuboradi.
+Matnni songa aylantiradi. `Number` butun matn son bo‘lishini talab qiladi. `parseInt` va `parseFloat` esa boshidagi sonni o‘qiydi, qolganini tashlab yuboradi: `'12px'` → 12.
 
-**Qaytaradi:** son yoki o‘girib bo‘lmasa `NaN`.
+**Qaytaradi:** son. O‘girib bo‘lmasa — `NaN` (Not a Number, “son emas”).
 
 ```js
 Number('42')          // 42
@@ -221,7 +240,7 @@ parseFloat('3.5 soat')// 3.5
 :::
 
 ::: api Number.isInteger(n) · Number.isFinite(n) · Number.isNaN(n)
-Sonni tekshirish. Argumentni o‘girmaydi — faqat haqiqiy son turidagi qiymat uchun `true` bo‘lishi mumkin.
+Qiymat haqiqatan son ekanini tekshiradi: `isInteger` — butun sonmi, `isFinite` — oddiy (cheksiz emas) sonmi, `isNaN` — `NaN` mi. Matnni songa aylantirib ko‘rmaydi, shuning uchun `'5'` uchun `false`.
 
 ```js
 Number.isInteger(5)       // true
@@ -289,16 +308,18 @@ items[Math.floor(Math.random() * items.length)]   // tasodifiy element
 
 ## Funksiyalar, `this` va closure
 
+**Nima bu.** Funksiya — nom berilgan kod bo‘lagi. Bir marta yozasiz, keyin nomi bilan istalgancha chaqirasiz. Unga qiymat beriladi (**parametr**), u ish bajarib, natija qaytaradi (`return`). Boshqa funksiyaga argument qilib beriladigan funksiya **callback** deyiladi: `setTimeout(callback, 1000)` — “bir soniyadan keyin shuni chaqir”.
+
 ### E’lon qilish usullari
 
-| Turi | Sintaksis | Hoisting | O‘z `this`i | Qachon |
+| Turi | Yozilishi | E’londan oldin chaqirsa bo‘ladimi | O‘zining `this` i | Qachon |
 |---|---|---|---|---|
-| Declaration | `function save() {}` | ✓ butunlay | ✓ (chaqiruvga bog‘liq) | Modul darajasidagi yordamchi funksiyalar |
-| Expression | `const save = function () {}` | ✗ | ✓ | Kamdan-kam |
-| Arrow | `const save = () => {}` | ✗ | ✗ — tashqaridan oladi | Callback’lar, composables, qisqa funksiyalar |
+| Declaration | `function save() {}` | ha | bor | Fayldagi asosiy yordamchi funksiyalar |
+| Expression | `const save = function () {}` | yo‘q | bor | Kam uchraydi |
+| Arrow | `const save = () => {}` | yo‘q | yo‘q, tashqaridan oladi | Callback va qisqa funksiyalar |
 
 ::: api (param) => ifoda · (param) => { … }
-**Arrow funksiya** — qisqa funksiya yozuvi. Tanasi bitta ifoda bo‘lsa, uning natijasi avtomatik qaytariladi; jingalak qavs bo‘lsa — `return` kerak.
+Funksiyaning qisqa yozuvi (strelkali funksiya). Strelkadan keyin bitta ifoda bo‘lsa, uning natijasi o‘zi qaytariladi. Jingalak qavs ochilsa, `return` yozish kerak.
 
 ```js
 const double = n => n * 2                    // bitta parametr — qavssiz
@@ -309,7 +330,7 @@ const log = () => { console.log('ok') }      // return yo‘q → undefined
 tasks.filter(t => t.status === 'todo').map(t => t.title)
 ```
 
-**Farqlari:** o‘z `this`, `arguments` va `new` bilan chaqirilish imkoniyati yo‘q — `this` tashqi scope’dan olinadi.
+**Oddiy funksiyadan farqi:** o‘zining `this` i yo‘q, uni tashqaridagi koddan oladi. `new` bilan chaqirib bo‘lmaydi.
 
 **Qachon:** callback’lar (`map`, `filter`, `then`, `setTimeout`), composables ichidagi funksiyalar.
 
@@ -317,7 +338,7 @@ tasks.filter(t => t.status === 'todo').map(t => t.title)
 :::
 
 ::: api function f(a = 1, { x, y } = {}, ...rest)
-Parametrlar uchun uchta asosiy imkoniyat: **default qiymat**, **destructuring** va **rest**.
+Parametrlarda uch imkoniyat bor. **Default qiymat** (`a = 1`) — berilmasa, shu ishlatiladi. **Destructuring** (`{ x, y }`) — obyekt berilsa, maydonlarini darhol alohida nomlarga ajratadi. **Rest** (`...rest`) — qolgan hamma argumentni massivga yig‘adi.
 
 ```js
 function createTask(title, { priority = 2, status = 'todo' } = {}) {
@@ -340,7 +361,7 @@ sum(...[4, 5])                            // 9 — spread: massivni argumentlarg
 
 ### `this` qanday aniqlanadi
 
-`this` funksiya **qayerda yozilganiga emas**, **qanday chaqirilganiga** bog‘liq (arrow funksiyadan tashqari).
+**Nima bu.** `this` — funksiya ichida “hozir qaysi obyekt bilan ishlayapman” degan so‘z. Uning qiymati funksiya **qayerda yozilganiga emas, qanday chaqirilganiga** bog‘liq. `task.save()` deb chaqirilsa, `this` — `task`. Strelkali funksiya bundan mustasno: u `this` ni o‘zi yozilgan joydan oladi.
 
 | Chaqiruv | `this` | Misol |
 |---|---|---|
@@ -363,8 +384,14 @@ const start = timer.start
 start()                                                  // ✗ metod “uzilib” qoldi, this yo‘q
 ```
 
+::: izoh
+`setInterval(function () { this.seconds++ }, 1000)` :: Oddiy funksiyani `setInterval` chaqiradi, `timer` emas. Shuning uchun `this` bo‘sh va xato chiqadi.
+`setInterval(() => { this.seconds++ }, 1000)` :: Strelkali funksiya `this` ni `start()` dan oladi, u yerda `this` — `timer`. Hisob ishlaydi.
+`const start = timer.start` :: Metod obyektdan ajratib olindi. Endi `start()` deb chaqirilsa, qaysi obyektniki ekani noma’lum — `this` yo‘q.
+:::
+
 ::: api fn.bind(thisArg, ...args)
-`this` doimiy ravishda berilgan obyektga bog‘langan **yangi funksiya** qaytaradi. Qo‘shimcha argumentlar oldindan “mahkamlanadi”.
+Funksiyaning `this` i oldindan biriktirilgan **yangi nusxasini** qaytaradi. Uni keyin kim chaqirsa ham `this` o‘zgarmaydi.
 
 ```js
 const save = api.save.bind(api)          // metodni boshqa joyga uzatishdan oldin
@@ -381,7 +408,9 @@ logError('timeout')                      // [xato] timeout
 
 ### Closure
 
-**Closure** — funksiya o‘zi yaratilgan muhitdagi o‘zgaruvchilarni “eslab qolishi”. Bu tilning eng muhim mexanizmlaridan biri: Vue composables, debounce, factory funksiyalar va maxfiy holat shunga tayanadi.
+**Nima bu.** Closure — funksiya o‘zi yaratilgan joydagi o‘zgaruvchilarni “eslab qolishi”. Tashqi funksiya allaqachon tugagan bo‘lsa ham, ichkaridagisi uning o‘zgaruvchilaridan foydalanaveradi.
+
+**Nega kerak.** Shu yo‘l bilan tashqaridan ko‘rinmaydigan, faqat bitta funksiya o‘zgartira oladigan qiymat yasaladi. Vue’dagi `useCounter()` kabi funksiyalar ham shunga tayanadi.
 
 ::: sim closure | Muhit funksiya bilan birga yashaydi. “var tuzog‘i” ni ham sinang.
 :::
@@ -403,7 +432,12 @@ const c2 = createCounter()   // har chaqiruv — o‘z alohida count’i
 c2.get()       // 0
 ```
 
-Har `createCounter()` chaqiruvi yangi muhit (scope) yaratadi; qaytarilgan funksiyalar shu muhitga havolani saqlaydi. Vue’dagi `useCounter()` composable aynan shunday ishlaydi: har komponent o‘z nusxasini oladi.
+::: izoh
+`let count = start` :: Hisoblagich qiymati. Funksiya tashqarisidan unga murojaat qilib bo‘lmaydi: `c.count` — `undefined`.
+`inc: () => ++count` :: Qaytarilgan funksiya `count` ni eslab qoladi va bittaga oshiradi.
+`c.inc(); c.inc()` :: Ikki marta chaqirildi: 10 → 11 → 12.
+`const c2 = createCounter()` :: Har chaqiruv o‘zining alohida `count` ini yaratadi. `c` va `c2` bir-biriga ta’sir qilmaydi.
+:::
 
 ```js [bad: klassik tuzoq — var bilan sikl]
 for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))   // 3 3 3
@@ -423,7 +457,7 @@ Closure ushlab turgan katta obyekt (masalan, butun ro‘yxat) funksiya tirik eka
 
 ## Obyektlar bilan ishlash
 
-Obyekt — kalit-qiymat juftliklari to‘plami. Frontendda deyarli har bir ma’lumot obyekt: vazifa, foydalanuvchi, forma holati, API javobi.
+**Nima bu.** Obyekt — bir narsaga tegishli ma’lumotlarni nomlari bilan birga saqlash: vazifaning nomi, holati, egasi. Har maydonda **kalit** (nomi) va **qiymat** bor. Serverdan keladigan ma’lumotning deyarli hammasi obyekt ko‘rinishida.
 
 ```js
 const field = 'priority'
@@ -442,7 +476,7 @@ delete task['due-date']          // xususiyatni o‘chirish
 ```
 
 ::: api const { a, b: nom = default, ...rest } = obj ¦ ES2015
-**Destructuring** — obyekt xususiyatlarini alohida o‘zgaruvchilarga ajratib olish. Qayta nomlash, default qiymat va qolganini yig‘ish mumkin.
+**Destructuring** — obyekt maydonlarini bitta qatorda alohida o‘zgaruvchilarga ajratib olish. `const title = task.title` o‘rniga `const { title } = task`. Yo‘l-yo‘lakay nomini o‘zgartirish va zaxira qiymat berish ham mumkin.
 
 ```js
 const task = { id: 't_1', title: 'Dizayn', status: 'todo', assignee: null }
@@ -463,7 +497,7 @@ const [, , third] = ['a', 'b', 'c']                        // o‘tkazib yuboris
 :::
 
 ::: api { ...obj, kalit: qiymat } ¦ ES2018
-**Object spread** — obyekt xususiyatlarini yangi obyektga ko‘chiradi. Keyinroq yozilgan kalit oldingisini bosadi. **Sayoz** nusxa: ichki obyektlar havola bo‘yicha umumiy qoladi.
+**Object spread** — uch nuqta obyektning hamma maydonini yangi obyektga ko‘chiradi. Bir xil nomli maydon ikki marta kelsa, keyin yozilgani qoladi. Nusxa **yuzaki**: ichidagi obyekt va massivlar ko‘chirilmaydi, ikkalasida umumiy bo‘lib qoladi.
 
 ```js
 const updated = { ...task, status: 'done', updatedAt: Date.now() }   // task o‘zgarmaydi
@@ -480,7 +514,7 @@ copy.labels.push('urgent')      // ✗ task.labels ham o‘zgaradi — massiv um
 :::
 
 ::: api Object.keys(obj) · Object.values(obj) · Object.entries(obj)
-Obyektning **o‘z** (prototipdan emas) sanaladigan xususiyatlarini massiv sifatida qaytaradi: kalitlar, qiymatlar yoki `[kalit, qiymat]` juftliklari.
+Obyektni massivga aylantiradi, shunda uni sikl yoki `map` bilan aylanib chiqish mumkin bo‘ladi. `keys` — faqat nomlar, `values` — faqat qiymatlar, `entries` — `[nom, qiymat]` juftliklari.
 
 ```js
 const counts = { todo: 4, in_progress: 2, done: 7 }
@@ -501,7 +535,7 @@ Object.keys(obj).length === 0    // obyekt bo‘shmi
 :::
 
 ::: api Object.fromEntries(juftliklar) ¦ ES2019
-`[kalit, qiymat]` juftliklari ro‘yxatidan (yoki `Map`dan) obyekt yasaydi — `Object.entries` ning teskarisi.
+`Object.entries` ning teskarisi: `[nom, qiymat]` juftliklari ro‘yxatidan obyekt yasaydi. Odatda uchtasi birga ishlatiladi: obyekt → juftliklar → keraksizini olib tashlash → yana obyekt.
 
 ```js
 const filters = { status: 'todo', q: '', assignee: null }
@@ -518,7 +552,7 @@ Object.fromEntries(new URLSearchParams('page=2&q=api'))      // { page: '2', q: 
 :::
 
 ::: api Object.hasOwn(obj, kalit) · kalit in obj ¦ ES2022
-Xususiyat borligini tekshirish. `Object.hasOwn` — faqat obyektning o‘zida. `in` — prototip zanjirida ham qidiradi.
+Obyektda shunday maydon bormi, tekshiradi (qiymati `undefined` bo‘lsa ham). `Object.hasOwn` faqat obyektning o‘ziga qaraydi, `in` esa meros olingan maydonlarni ham hisobga oladi.
 
 ```js
 const patch = { title: 'Yangi', dueDate: undefined }
@@ -534,7 +568,7 @@ Object.hasOwn(patch, 'toString')  // false
 :::
 
 ::: api structuredClone(qiymat) ¦ Baseline 2022
-Qiymatning **chuqur** nusxasini yaratadi: ichki obyektlar, massivlar, `Date`, `Map`, `Set` ham yangi bo‘ladi.
+Qiymatning **to‘liq** (chuqur) nusxasini yaratadi: ichidagi obyekt, massiv, sana, `Map` va `Set` ham yangidan yaratiladi. Nusxani o‘zgartirsangiz, asliga umuman ta’sir qilmaydi.
 
 **Qaytaradi:** mustaqil nusxa. Funksiya, DOM element yoki klass metodlari bo‘lsa — `DataCloneError`; klass prototipi yo‘qoladi (oddiy obyekt bo‘ladi).
 
@@ -556,7 +590,7 @@ structuredClone({ d: new Date(), m: new Map([[1, 'a']]) })   // Date va Map saql
 :::
 
 ::: api JSON.stringify(qiymat, null, bo‘shliq) · JSON.parse(satr)
-Ma’lumotni JSON satrga aylantirish va satrdan qayta o‘qish. Server bilan almashinuv, `localStorage` va loglar uchun asosiy vosita.
+**JSON** — ma’lumotni matn qilib yozish usuli: `{"id":1}`. Tarmoqdan va `localStorage` ga faqat matn o‘tadi, shuning uchun `stringify` obyektni matnga, `parse` matnni obyektga aylantiradi.
 
 ```js
 JSON.stringify({ id: 1, tags: ['ui'] })          // '{"id":1,"tags":["ui"]}'
@@ -574,7 +608,7 @@ JSON.parse('noto‘g‘ri')                          // SyntaxError — try/catc
 :::
 
 ::: api Object.freeze(obj)
-Obyektni o‘zgarmas qiladi: xususiyat qo‘shish, o‘chirish va o‘zgartirish e’tiborsiz qoladi (strict rejimda — `TypeError`). Faqat **1-daraja** muzlaydi.
+Obyektni “muzlatadi”: maydon qo‘shib, o‘chirib yoki o‘zgartirib bo‘lmaydi. Faqat birinchi qavatga ta’sir qiladi, ichidagi obyektlar o‘zgaraveradi.
 
 ```js
 const STATUSES = Object.freeze(['todo', 'in_progress', 'done'])
@@ -592,7 +626,7 @@ cfg.api.url = '/v2'       // ✓ ishlaydi — ichki obyekt muzlamagan
 
 ## Massivlar
 
-Frontend kodining katta qismi — serverdan kelgan ro‘yxatni filtrlash, saralash, guruhlash va ko‘rsatish. Barcha misollar shu ma’lumot ustida:
+**Nima bu.** Massiv — tartib bilan turgan ro‘yxat. Frontend ishining katta qismi shu: serverdan kelgan ro‘yxatdan keraklisini tanlash, tartiblash, guruhlash va ekranga chiqarish. Quyidagi misollarning hammasi shu to‘rtta vazifa ustida:
 
 ```js
 const tasks = [
@@ -603,16 +637,16 @@ const tasks = [
 ]
 ```
 
-Avval asosiy savol: **metod asl massivni o‘zgartiradimi?** Vue’da props yoki store’dagi massivni bilmasdan o‘zgartirish — eng ko‘p uchraydigan xatolardan biri.
+**Avval bir narsani bilib oling: metod massivning o‘zini o‘zgartiradimi yoki yangisini qaytaradimi?** Ota komponentdan yoki umumiy ombordan olingan massivni bilmasdan o‘zgartirib qo‘yish — Vue’dagi eng ko‘p uchraydigan xatolardan biri.
 
-| O‘zgartirmaydi (yangi qiymat qaytaradi) | O‘zgartiradi (joyida) |
+| Aslini o‘zgartirmaydi, yangisini qaytaradi | Aslining o‘zini o‘zgartiradi |
 |---|---|
 | `map`, `filter`, `reduce`, `find`, `some`, `every`, `includes`, `slice`, `concat`, `flat`, `flatMap`, `join`, `toSorted`, `toReversed`, `toSpliced`, `with`, `at` | `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill` |
 
 ::: api arr.map((el, i, arr) => yangi)
-Har elementga funksiyani qo‘llab, natijalardan **bir xil uzunlikdagi yangi massiv** yasaydi.
+Har elementni boshqa narsaga aylantiradi va natijalardan **yangi massiv** yasaydi. Elementlar soni o‘zgarmaydi: 4 ta vazifadan 4 ta sarlavha chiqadi.
 
-**Parametrlar:** callback `(element, indeks, massiv)`. **Qaytaradi:** yangi massiv.
+**Parametrlar:** siz bergan funksiya har element uchun chaqiriladi va uchta narsa oladi: `(element, tartib raqami, massivning o‘zi)`. **Qaytaradi:** yangi massiv.
 
 ```js
 tasks.map(t => t.title)                        // ['Dizayn', 'API', 'Testlar', 'Deploy']
@@ -629,9 +663,9 @@ tasks.map((t, i) => `${i + 1}. ${t.title}`)    // ['1. Dizayn', '2. API', …]
 :::
 
 ::: api arr.filter((el, i) => shart)
-Shartga mos (callback truthy qaytargan) elementlardan **yangi massiv** yasaydi.
+Shartga mos kelgan elementlarni qoldiradi, qolganini tashlaydi. Siz bergan funksiya “ha” (truthy) qaytarsa, element qoladi.
 
-**Qaytaradi:** yangi massiv (bo‘sh bo‘lishi mumkin). Elementlarning o‘zi nusxalanmaydi — havolalar bir xil.
+**Qaytaradi:** yangi massiv, mos element bo‘lmasa — bo‘sh massiv. Elementlarning o‘zi nusxalanmaydi: ular aslidagi o‘sha obyektlar.
 
 ```js
 tasks.filter(t => t.status === 'todo')              // t3, t4
@@ -646,7 +680,7 @@ tasks.filter(t => t.id !== removedId)               // elementni “o‘chirish�
 :::
 
 ::: api arr.find(fn) · arr.findIndex(fn) · arr.findLast(fn)
-Shartga mos **birinchi** elementni (`find`) yoki uning indeksini (`findIndex`) qaytaradi. `findLast` / `findLastIndex` — oxiridan qidiradi (ES2023).
+Shartga mos **birinchi** elementni topadi. `find` elementning o‘zini, `findIndex` uning tartib raqamini qaytaradi. `findLast` va `findLastIndex` oxiridan boshlab qidiradi.
 
 **Qaytaradi:** element yoki `undefined`; indeks yoki `-1`.
 
@@ -668,7 +702,7 @@ if (i !== -1) tasks[i] = { ...tasks[i], status: 'done' }   // topilganini almash
 :::
 
 ::: api arr.some(fn) · arr.every(fn)
-`some` — kamida bitta element shartga mos bo‘lsa `true`. `every` — **barcha** elementlar mos bo‘lsa `true`. Ikkalasi javob aniq bo‘lishi bilan to‘xtaydi.
+Butun ro‘yxat haqida “ha-yo‘q” savoliga javob beradi. `some` — “kamida bittasi mosmi?”, `every` — “hammasi mosmi?”. Javob aniq bo‘lishi bilan to‘xtaydi, qolganini tekshirmaydi.
 
 ```js
 tasks.some(t => t.priority === 1)        // true  — shoshilinch vazifa bormi
@@ -683,7 +717,7 @@ tasks.every(t => t.status === 'done')    // false — hammasi tugaganmi
 :::
 
 ::: api arr.includes(qiymat) · arr.indexOf(qiymat) ¦ ES2016
-Qiymat massivda bormi (`includes` → `boolean`) yoki qayerda (`indexOf` → indeks yoki `-1`). Solishtirish `===` bilan.
+Qiymat ro‘yxatda bormi, tekshiradi. `includes` — `true` yoki `false`, `indexOf` — nechanchi o‘rinda turgani (`-1` — yo‘q). Solishtirish `===` bilan bo‘ladi, shuning uchun obyektlar uchun yaramaydi.
 
 ```js
 const allowed = ['todo', 'in_progress', 'done']
@@ -699,9 +733,9 @@ allowed.includes(route.query.status)     // query qiymatini allowlist bo‘yicha
 :::
 
 ::: api arr.reduce((acc, el, i) => acc, boshlang‘ich)
-Massivni **bitta qiymatga** yig‘adi: son, obyekt, boshqa massiv. Callback har qadamda yangi `acc` (accumulator) qaytaradi; oxirgi `acc` — natija.
+Butun massivni **bitta natijaga** yig‘adi: yig‘indi, sanoq, obyekt. Funksiyangiz har elementda hozirgacha yig‘ilgan natijani (`acc`, accumulator) oladi va yangilangan holatini qaytaradi.
 
-**Parametrlar:** `fn(acc, element, indeks)`, `boshlang‘ich` — birinchi `acc`. **Qaytaradi:** oxirgi `acc`.
+**Parametrlar:** `fn(acc, element, tartib raqami)` va boshlang‘ich qiymat — birinchi `acc`. **Qaytaradi:** oxirgi `acc`.
 
 ```js
 tasks.reduce((sum, t) => sum + t.estimate, 0)
@@ -725,9 +759,9 @@ tasks.reduce((best, t) => (t.priority < best.priority ? t : best))   // t2
 :::
 
 ::: api arr.toSorted(cmp) · arr.sort(cmp) ¦ ES2023
-Massivni saralaydi. `toSorted` — **yangi** saralangan massiv qaytaradi, `sort` — asl massivni **joyida** o‘zgartiradi.
+Massivni tartiblaydi. `toSorted` **yangi** massiv qaytaradi, `sort` esa aslining o‘zini o‘zgartiradi.
 
-**Parametrlar:** `cmp(a, b)` — manfiy son: `a` oldin; musbat: `b` oldin; `0`: tartib saqlanadi.
+**Parametrlar:** ikki elementni solishtiradigan funksiya. U manfiy son qaytarsa, `a` oldin turadi, musbat bo‘lsa — `b`, `0` bo‘lsa — tartibi o‘zgarmaydi. Sonlar uchun qisqasi: `a - b` — o‘sish, `b - a` — kamayish tartibi.
 
 ```js
 tasks.toSorted((a, b) => a.priority - b.priority)            // o‘sish: 1, 1, 2, 3
@@ -746,7 +780,7 @@ tasks.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))     // ISO sana
 :::
 
 ::: api arr.slice(boshi, oxiri)
-Massivning bir qismini **yangi massiv** sifatida qaytaradi. `oxiri` kirmaydi; manfiy indeks oxiridan hisoblanadi.
+Massivning bir bo‘lagini **yangi massiv** qilib beradi. `boshi` kiradi, `oxiri` kirmaydi. Manfiy son oxiridan sanaydi: `slice(-2)` — oxirgi ikkitasi.
 
 ```js
 const arr = ['a', 'b', 'c', 'd', 'e']
@@ -765,7 +799,7 @@ items.slice((page - 1) * size, page * size)   // 2-sahifa elementlari
 :::
 
 ::: api arr.splice(indeks, o‘chirishSoni, ...qo‘shiladigan) · arr.toSpliced(…)
-`splice` — asl massivdan elementlarni **o‘chiradi** va/yoki shu joyga **qo‘shadi**; o‘chirilganlarni qaytaradi. `toSpliced` (ES2023) — xuddi shu, lekin yangi massiv qaytaradi.
+`splice` massivning o‘rtasidan element **o‘chiradi**, shu joyga yangisini **qo‘shadi** yoki ikkalasini birga bajaradi. Massivning o‘zini o‘zgartiradi va o‘chirilganlarni qaytaradi. `toSpliced` xuddi shuni bajaradi, lekin aslini o‘zgartirmay, yangi massiv beradi.
 
 ```js
 const cols = ['todo', 'review', 'done']
@@ -827,7 +861,7 @@ todo.concat(done)                            // spread bilan bir xil
 :::
 
 ::: api arr.flat(chuqurlik) · arr.flatMap(fn) ¦ ES2019
-`flat` — ichki massivlarni yoyadi (standart: 1 daraja). `flatMap` — `map` + `flat(1)` bitta qadamda.
+`flat` ichma-ich massivlarni bitta tekis ro‘yxatga aylantiradi. `flatMap` — har elementdan massiv qaytarib, natijalarni bitta ro‘yxatga birlashtiradi: hamma vazifalarning teglari bitta ro‘yxatda.
 
 ```js
 [[1, 2], [3], []].flat()                    // [1, 2, 3]
@@ -841,7 +875,7 @@ tasks.flatMap(t => t.assigneeId ? [t.assigneeId] : [])   // filter + map bitta q
 :::
 
 ::: api arr.at(indeks) · arr.with(indeks, qiymat) · arr.toReversed() ¦ ES2022–2023
-`at` — indeks bo‘yicha element, manfiy indeks oxiridan. `with` — bitta element almashtirilgan **nusxa**. `toReversed` — teskari tartibli nusxa.
+`at` — tartib raqami bo‘yicha element, manfiy son oxiridan sanaydi. `with` — bitta elementi almashtirilgan **nusxa**. `toReversed` — teskari tartibdagi nusxa. Uchalasi ham asliga tegmaydi.
 
 ```js
 tasks.at(0)                  // birinchi
@@ -854,7 +888,7 @@ tasks.toReversed()           // tasks o‘zgarmaydi
 :::
 
 ::: api Array.from(iterable, mapFn) · Array.isArray(x)
-`Array.from` — massivga o‘xshash yoki iterable qiymatdan (Set, Map, NodeList, satr) massiv yasaydi; ikkinchi argument — `map`. `Array.isArray` — qiymat massivmi.
+`Array.from` massivga o‘xshagan narsadan (`Set`, `Map`, sahifadan topilgan elementlar, matn) haqiqiy massiv yasaydi, chunki `map` va `filter` faqat massivda bor. Ikkinchi argument har elementga qo‘llanadi. `Array.isArray` — “bu massivmi?”.
 
 ```js
 Array.from(new Set(['a', 'a', 'b']))          // ['a', 'b']
@@ -872,7 +906,7 @@ Array.isArray({ length: 0 })                  // false
 :::
 
 ::: api Object.groupBy(arr, fn) · Map.groupBy(arr, fn) ¦ ES2024
-Elementlarni callback qaytargan kalit bo‘yicha guruhlaydi. `Object.groupBy` obyekt, `Map.groupBy` — `Map` qaytaradi (kalit obyekt bo‘lishi mumkin).
+Elementlarni guruhlarga ajratadi. Siz bergan funksiya har element uchun guruh nomini qaytaradi: `t => t.status`. `Object.groupBy` natijani obyekt, `Map.groupBy` — `Map` qilib beradi.
 
 ```js
 const byStatus = Object.groupBy(tasks, t => t.status)
@@ -889,7 +923,7 @@ const byAssignee = Object.groupBy(tasks, t => t.assigneeId ?? 'belgilanmagan')
 :::
 
 ::: api for (const el of arr) · arr.forEach(fn)
-Elementlar ustida aylanish. `for...of` — har qanday iterable (massiv, `Map`, `Set`, satr) uchun; `break`, `continue`, `return` va `await` ishlaydi. `forEach` — callback bilan; to‘xtatib bo‘lmaydi.
+Elementlarni birma-bir aylanib chiqadi. `for...of` ni `break` bilan to‘xtatish, `continue` bilan o‘tkazib yuborish va ichida `await` ishlatish mumkin. `forEach` ni to‘xtatib bo‘lmaydi va u `await` ni kutmaydi.
 
 ```js
 for (const t of tasks) {
@@ -931,6 +965,8 @@ tasks.forEach(async t => await save(t))       // ✗ hech narsa kutilmaydi
 
 ## Map va Set
 
+**Nima bu.** **`Map`** — kalit bo‘yicha qiymat saqlaydigan lug‘at: `id` beriladi, vazifa darhol topiladi. **`Set`** — takrorlanmaydigan qiymatlar to‘plami: bir xil narsani ikki marta qo‘shsangiz ham bitta bo‘lib qoladi. Ikkalasi ham ro‘yxat qancha uzun bo‘lsa ham bir xil tez ishlaydi.
+
 | | Oddiy obyekt `{}` | `Map` |
 |---|---|---|
 | Kalit turi | string / symbol | istalgan qiymat (obyekt ham) |
@@ -941,7 +977,7 @@ tasks.forEach(async t => await save(t))       // ✗ hech narsa kutilmaydi
 | Qachon | qayd (record), konfiguratsiya, API ma’lumoti | kesh, indeks, id → obyekt |
 
 ::: api new Map(juftliklar) · map.get · set · has · delete · size ¦ ES2015
-Kalit-qiymat lug‘ati. Kalit sifatida istalgan qiymat (obyekt ham) ishlatiladi, qidiruv tezligi ro‘yxat uzunligiga bog‘liq emas (O(1)).
+Kalit–qiymat lug‘ati. Obyektdan farqi: kalit istalgan narsa bo‘lishi mumkin (hatto obyekt), soni `size` da turadi va juda ko‘p element bo‘lganda ham tez topadi.
 
 **Asosiy metodlar:** `set(k, v)` (map’ni qaytaradi — zanjir mumkin), `get(k)` (qiymat yoki `undefined`), `has(k)`, `delete(k)` (`boolean`), `clear()`, `size`.
 
@@ -964,7 +1000,7 @@ Object.fromEntries(byId)  // oddiy obyektga (JSON uchun)
 :::
 
 ::: api new Set(qiymatlar) · set.add · has · delete · size ¦ ES2015
-Takrorlanmaydigan qiymatlar to‘plami. `has` tez ishlaydi (O(1)).
+Takrorlanmaydigan qiymatlar to‘plami. “Bu narsa bormi?” (`has`) degan savolga ro‘yxat uzunligidan qat’i nazar darhol javob beradi.
 
 ```js
 const ids = new Set(['t1', 't2'])
@@ -1024,7 +1060,7 @@ sql
 :::
 
 ::: api s.trim() · s.trimStart() · s.trimEnd()
-Satr boshidagi va oxiridagi bo‘shliqlarni (probel, tab, yangi qator) olib tashlaydi.
+Matnning boshi va oxiridagi bo‘sh joylarni olib tashlaydi, o‘rtasidagilariga tegmaydi.
 
 ```js
 '  Dizayn  '.trim()      // 'Dizayn'
@@ -1036,7 +1072,7 @@ if (!title.trim()) error.value = 'Sarlavha bo‘sh'   // faqat bo‘shliqdan ibo
 :::
 
 ::: api s.includes(x) · s.startsWith(x) · s.endsWith(x)
-Satr ichida qism bormi, shu bilan boshlanadimi yoki tugaydimi. Registrga sezgir.
+Matn ichida shu bo‘lak bormi (`includes`), shu bilan boshlanadimi (`startsWith`), shu bilan tugaydimi (`endsWith`). Katta va kichik harfni farqlaydi.
 
 ```js
 'Login sahifasi'.includes('sahifa')     // true
@@ -1050,7 +1086,7 @@ file.name.endsWith('.pdf')              // fayl turi (faqat UI uchun — xavfsiz
 :::
 
 ::: api s.slice(boshi, oxiri) · s.at(i) · s.length
-Satr qismi (`slice` — massivdagi bilan bir xil qoidalar), bitta belgi (`at`, manfiy indeks ham), uzunlik.
+`slice` — matnning bir bo‘lagi (qoidasi massivdagidek), `at` — bitta belgi, `length` — uzunligi.
 
 ```js
 '2026-12-01'.slice(0, 4)     // '2026'
@@ -1065,7 +1101,7 @@ const short = s => (s.length > 40 ? s.slice(0, 39) + '…' : s)   // qisqartiris
 :::
 
 ::: api s.split(ajratgich, limit)
-Satrni ajratgich bo‘yicha bo‘lib, massiv qaytaradi.
+Matnni berilgan belgi bo‘yicha bo‘laklarga ajratib, massiv qaytaradi: `'ui,api'` → `['ui', 'api']`.
 
 ```js
 'ui,api,ops'.split(',')               // ['ui', 'api', 'ops']
@@ -1097,7 +1133,7 @@ title.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()   // slug: harf va raqamdan
 :::
 
 ::: api s.toLowerCase() · s.toUpperCase() · s.localeCompare(b, 'uz')
-Registrni o‘zgartirish va **tilga mos** solishtirish. `localeCompare` saralash uchun manfiy/0/musbat qaytaradi.
+`toLowerCase` va `toUpperCase` harflarni kichik yoki katta qiladi. `localeCompare` ikki matnni **alifbo bo‘yicha** solishtiradi va saralash uchun kerakli sonni qaytaradi: manfiy, 0 yoki musbat.
 
 ```js
 'Dizayn'.toLowerCase()                      // 'dizayn'
@@ -1122,7 +1158,7 @@ String(5).padStart(2, '0')        // '05' — soat, daqiqa
 
 ### Regular expression: eng kerakli minimum
 
-Regex — satrda naqsh (pattern) qidirish tili. Frontendda asosan validatsiya, qidirish va almashtirish uchun kerak.
+**Nima bu.** Regex — matn qolipini yozish usuli: “to‘rtta raqam, chiziqcha, ikkita raqam”. U bilan matn shu qolipga mosligi tekshiriladi, ichidan mos bo‘laklar topiladi yoki almashtiriladi. Qolip ikki `/` orasiga yoziladi: `/^\d{4}-\d{2}$/`.
 
 | Naqsh | Ma’nosi | Naqsh | Ma’nosi |
 |---|---|---|---|
@@ -1136,7 +1172,7 @@ Regex — satrda naqsh (pattern) qidirish tili. Frontendda asosan validatsiya, q
 Bayroqlar: `g` — barcha mosliklar, `i` — registrsiz, `u` — Unicode.
 
 ::: api /naqsh/.test(s) · s.match(re) · s.matchAll(re)
-`test` — moslik bormi (`boolean`). `match` — `g` siz: birinchi moslik va guruhlar; `g` bilan: barcha mosliklar massivi. `matchAll` — barcha mosliklar guruhlari bilan (iterator).
+`test` — matn qolipga mosmi: `true` yoki `false`. `match` — birinchi mos bo‘lakni (`g` bilan — hammasini) beradi, topilmasa `null`. `matchAll` — hamma mos bo‘laklar, qavs ichidagi guruhlari bilan.
 
 ```js
 /^\+998\d{9}$/.test('+998901234567')         // true — telefon formati
@@ -1162,7 +1198,7 @@ for (const [, user] of 'salom @ali va @vali'.matchAll(/@(\w+)/g)) console.log(us
 
 ## Formatlash: `Intl`
 
-Sonlar, valyuta, sana va nisbiy vaqtni qo‘lda formatlamang — `Intl` lokal qoidalarini biladi va kutubxonasiz ishlaydi. Formatlovchi obyektni bir marta yaratib, ko‘p marta ishlatish tezroq.
+**Nima bu.** `Intl` — son, pul va sanani tanlangan til qoidasi bo‘yicha yozib beradigan tayyor vosita: o‘zbekchada minglar bo‘sh joy bilan ajratiladi, inglizchada vergul bilan. Buni qo‘lda yozish shart emas, brauzerning o‘zida bor. `Intl` obyektini bir marta yaratib, qayta-qayta ishlating — har safar yaratish sekin.
 
 ::: api new Intl.NumberFormat(lokal, opsiyalar).format(son)
 Sonni lokal qoidalari bo‘yicha formatlaydi: minglar ajratgichi, valyuta, foiz, qisqa yozuv.
@@ -1230,7 +1266,7 @@ function timeAgo(date, now = Date.now()) {
 ## Sana va vaqt: `Date` va Temporal
 
 ::: api new Date(…) · Date.now() · d.getTime() · d.toISOString()
-`Date` — aniq vaqt nuqtasi (1970-01-01 UTC dan beri millisekundlar). Yaratish usullari va eng kerakli metodlari:
+`Date` — aniq bir lahza. Ichida 1970-yil 1-yanvardan beri o‘tgan millisekundlar soni turadi. Yaratish usullari va eng kerakli metodlari:
 
 ```js
 new Date()                         // hozir
@@ -1259,7 +1295,7 @@ const daysLeft = Math.ceil(diffMs / 86_400_000)    // 1 kun = 86 400 000 ms
 :::
 
 ::: api Temporal.PlainDate · Temporal.Now · date.until · date.add ¦ ES2027
-**Temporal** — `Date` o‘rnini bosuvchi yangi API: o‘zgarmas obyektlar, aniq vaqt zonalari, sana va vaqtni alohida ifodalash. 2026-yil martida Stage 4 ga chiqdi va **ES2027** ga kiradi. Chrome 144+ va Firefox’da mavjud; Safari’da hali to‘liq emas — production’da `temporal-polyfill` bilan.
+**Temporal** — `Date` o‘rnini bosadigan yangi vosita. `Date` sana, vaqt va lahzani bitta turga aralashtirgan, Temporal har biriga alohida tur beradi va qiymatni hech qachon joyida o‘zgartirmaydi. 2026-yil martida til standarti uchun tasdiqlandi va **ES2027** ga kiradi. Chrome 144, Firefox 139 va Safari 27.3 dan boshlab bor. Eskiroq brauzerlar uchun `temporal-polyfill` kutubxonasi qo‘shiladi.
 
 | Tur | Nimani ifodalaydi | Misol |
 |---|---|---|
@@ -1283,8 +1319,10 @@ Temporal.Now.zonedDateTimeISO('Asia/Tashkent').hour
 
 ## Klasslar va prototiplar
 
+**Nima bu.** Klass — bir xil tuzilishdagi obyektlarni yasash uchun qolip: qanday maydonlari va metodlari bo‘lishini bir marta yozasiz, keyin `new` bilan istalgancha obyekt yaratasiz. Bitta klass boshqasidan **meros olishi** (`extends`) mumkin: uning hamma metodlari yangisida ham ishlaydi.
+
 ::: api class Nom extends Ota { #maxfiy; static f() {}; constructor() { super() }; get x() {} } ¦ ES2015–2022
-Klass — obyektlar uchun shablon: konstruktor, metodlar, getter’lar, statik a’zolar va `#` bilan maxfiy maydonlar.
+Klassning qismlari quyidagi jadvalda. Misolda serverdan kelgan xatoni ifodalaydigan `ApiError` klassi yaratiladi: u oddiy xatodan meros oladi va ustiga javob kodini qo‘shadi.
 
 | Qism | Ma’nosi |
 |---|---|
@@ -1327,7 +1365,7 @@ e.#requestId              // SyntaxError — tashqaridan kirib bo‘lmaydi
 **Tipik xato:** metodni callback sifatida uzatganda `this` yo‘qolishi (`setTimeout(obj.method)`) — arrow yoki `bind`. Konstruktorda `super()` dan oldin `this` ga yozish — `ReferenceError`.
 :::
 
-Klass — prototiplar ustidagi qulay sintaksis. Obyektda xususiyat topilmasa, JS uni **prototip zanjiri** bo‘ylab qidiradi.
+**Klass ichida nima bo‘ladi.** Metodlar har obyektga nusxalanmaydi, bitta umumiy obyektda — **prototipda** turadi. Obyektda maydon topilmasa, JavaScript uni prototipidan, keyin prototipning prototipidan qidiradi. Bu yo‘l **prototip zanjiri** deyiladi.
 
 ::: sim prototip | Uchta murojaat, uch xil natija: shar xususiyatni qavatma-qavat qidiradi.
 :::
@@ -1354,7 +1392,7 @@ Prototiplarni qo‘lda boshqarish (`Object.setPrototypeOf`, `__proto__`), mixin�
 
 ## Asinxron JavaScript
 
-Tarmoq so‘rovi, taymer, fayl o‘qish — natijasi keyinroq keladigan amallar. JavaScript ularni kutayotganda boshqa kodni bajarishda davom etadi, natija tayyor bo‘lganda esa callback navbatga qo‘yiladi.
+**Nima bu.** Ba’zi ishlarning natijasi darhol kelmaydi: serverdan javob, taymer, fayl o‘qish. Bunday ishlar **asinxron** deyiladi. JavaScript kutib turmaydi, keyingi qatorga o‘tadi, natija tayyor bo‘lganda esa siz ko‘rsatgan kodni bajaradi.
 
 ::: api setTimeout(fn, ms) · clearTimeout(id) · setInterval(fn, ms) · clearInterval(id)
 `setTimeout` — `fn` ni kamida `ms` millisekunddan keyin **bir marta** chaqiradi. `setInterval` — har `ms` da **takroran**. Ikkalasi id qaytaradi; u orqali bekor qilinadi.
@@ -1376,7 +1414,7 @@ console.log('avval')                             // 'avval', keyin 'keyin' — 0
 :::
 
 ::: api new Promise((resolve, reject) => …) · p.then · p.catch · p.finally ¦ ES2015
-**Promise** — kelajakda tayyor bo‘ladigan natija. Holatlari: `pending` (kutilmoqda) → `fulfilled` (natija bor) yoki `rejected` (xato). Holat bir marta o‘zgaradi.
+**Promise** — hali tayyor bo‘lmagan natija o‘rnida turadigan obyekt, “natijani beraman” degan va’da. Uch holatda bo‘ladi: kutilyapti (`pending`), natija tayyor (`fulfilled`) yoki xato chiqdi (`rejected`). `then` — tayyor bo‘lganda nima qilish, `catch` — xato bo‘lsa, `finally` — ikkalasida ham.
 
 ```js
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))   // callback API’ni Promise’ga o‘rash
@@ -1394,7 +1432,7 @@ fetch('/api/tasks')
 :::
 
 ::: api async function f() { const x = await p } ¦ ES2017
-`async` funksiya **har doim Promise qaytaradi**. Ichidagi `await` Promise tayyor bo‘lguncha shu funksiyani to‘xtatib turadi (boshqa kod ishlayveradi) va natijani qaytaradi; Promise reject bo‘lsa — `throw` qiladi, shuning uchun `try/catch` ishlaydi.
+Asinxron kodni oddiy koddek yuqoridan pastga yozish usuli. `await` natija tayyor bo‘lguncha **shu funksiyani** to‘xtatib turadi, dasturning qolgan qismi ishlayveradi. Xato chiqsa, uni `try/catch` ushlaydi. `async` deb yozilgan funksiya **har doim Promise qaytaradi**.
 
 ```js
 async function loadTask(id) {
@@ -1413,7 +1451,7 @@ loadTask('t2').then(t => …)            // async funksiya natijasi — oddiy Pr
 :::
 
 ::: api try { … } catch (e) { … } finally { … }
-`try` ichidagi xatoni (shu jumladan `await` qilingan Promise’ning reject’ini) ushlaydi. `finally` — natijadan qat’i nazar bajariladi.
+Xato chiqishi mumkin bo‘lgan kodni `try` ichiga yozasiz. Xato chiqsa, dastur yiqilmaydi, `catch` ishlaydi. `finally` ichidagi kod xato bo‘lsa ham, bo‘lmasa ham bajariladi.
 
 ```js
 loading.value = true
@@ -1440,7 +1478,7 @@ loading.value
 :::
 
 ::: api fetch(url, { method, headers, body, signal, credentials })
-Brauzerning HTTP klienti. **Response** obyektini qaytaradi: tarmoq xatosida reject qiladi (`TypeError`), lekin **404 va 500 — muvaffaqiyatli Promise**.
+Serverga so‘rov yuboradigan funksiya. Javob haqidagi ma’lumotni (**Response**) qaytaradi. Diqqat: faqat tarmoq uzilganda xato beradi. Server 404 yoki 500 qaytarsa, `fetch` uchun bu **xato emas** — javob keldi.
 
 | Response | Ma’nosi |
 |---|---|
@@ -1476,7 +1514,7 @@ await fetch('/api/attachments', { method: 'POST', body: fd })
 :::
 
 ::: warn `fetch` 404 da xato bermaydi
-`fetch` faqat **tarmoq** xatosida reject qiladi. 404 yoki 500 javob — “muvaffaqiyatli” Promise. `res.ok` ni har doim tekshiring. Nuxt’dagi `$fetch` (ofetch) esa 4xx/5xx da o‘zi xato tashlaydi.
+Server “topilmadi” yoki “ichki xato” deb javob bersa ham, `fetch` uchun hammasi joyida: javob yetib keldi. Shuning uchun har safar `res.ok` ni tekshiring. Nuxt’dagi `$fetch` esa 4xx va 5xx javoblarda o‘zi xato beradi.
 :::
 
 ### Ketma-ket va parallel
@@ -1492,7 +1530,7 @@ const [user, projects, stats] = await Promise.all([getUser(), getProjects(), get
 ```
 
 ::: api Promise.all(promislar) · Promise.allSettled(promislar)
-`all` — hammasi bajarilganda natijalar massivini (kirish tartibida) qaytaradi; **bittasi** xato bo‘lsa — darhol reject. `allSettled` — hammasi tugashini kutadi va har biri uchun `{ status, value | reason }` qaytaradi, o‘zi hech qachon reject qilmaydi.
+Bir nechta Promise’ni birga kutadi. `all` — hammasi tayyor bo‘lganda natijalar massivini beradi, **bittasi** xato bersa, darhol xato qaytaradi. `allSettled` — hammasi tugashini kutadi va har biri uchun “o‘tdimi yoki yiqildimi” deb yozilgan hisobot beradi.
 
 ```js
 const [user, projects] = await Promise.all([getUser(), getProjects()])
@@ -1515,7 +1553,7 @@ widgets.map(w => w.data ?? w.error.message)
 :::
 
 ::: api Promise.race(promislar) · Promise.any(promislar)
-`race` — **birinchi tugagan** (muvaffaqiyat yoki xato) natijasini oladi. `any` — **birinchi muvaffaqiyatli** natijani; hammasi xato bo‘lsa `AggregateError`.
+Bir nechta Promise’dan bittasini oladi. `race` — **birinchi tugagani** (natija yoki xato bo‘lishidan qat’i nazar). `any` — **birinchi muvaffaqiyatlisi**, faqat hammasi yiqilsa xato beradi.
 
 ```js
 const timeout = ms => new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), ms))
@@ -1542,14 +1580,19 @@ console.log('7')
 // 1 5 7 3 4 6 2
 ```
 
-Tushuntirish: sinxron kod (`1`, `5`, `7`) → microtask’lar qo‘shilish tartibida (`3`, `4`, `6`) → keyingi task (`2`). `async` funksiyaning `await` gacha bo‘lgan qismi sinxron bajariladi, `await` dan keyingisi — microtask.
+::: izoh Nega 1 5 7 3 4 6 2
+`console.log('1')`, `console.log('7')` :: Oddiy qatorlar darhol bajariladi. `5` ham shu qatorda: `async` funksiya `await` gacha oddiy funksiya kabi ishlaydi.
+`Promise.resolve().then` :: `3`, `4` va `6` — microtask’lar. Oddiy kod tugagach, qo‘shilgan tartibida bajariladi.
+`await null` :: `await` dan keyingi qism (`6`) navbatga qo‘yiladi, shuning uchun `7` dan keyin chiqadi.
+`setTimeout(() => console.log('2'), 0)` :: Taymer funksiyasi task navbatida. U hamma microtask’lardan keyin ishlaydi, 0 ms yozilgan bo‘lsa ham.
+:::
 
 ::: tip Vue’dagi `nextTick`
-Vue DOM yangilanishlarini to‘playdi va bitta microtask’da qo‘llaydi. Shuning uchun `count.value++` dan keyin DOM darhol yangilanmagan bo‘ladi; `await nextTick()` shu microtask tugashini kutadi.
+Vue ma’lumot o‘zgarganda ekranni darhol emas, hamma o‘zgarishni yig‘ib, bitta microtask’da yangilaydi. Shuning uchun `count.value++` dan keyingi qatorda sahifadagi matn hali eski bo‘ladi. Yangilangan holatini o‘qish kerak bo‘lsa, `await nextTick()` yozing.
 :::
 
 ::: api new AbortController() · controller.abort() · AbortSignal.timeout(ms) · AbortSignal.any([…])
-So‘rov va listener’larni bekor qilish mexanizmi. `controller.signal` ni `fetch` ga (yoki `addEventListener` ga) berasiz; `abort()` chaqirilganda amal to‘xtaydi va `AbortError` bilan reject bo‘ladi.
+Boshlangan ishni bekor qilish vositasi. `controller.signal` ni `fetch` ga berasiz, keyin `controller.abort()` chaqirilsa, so‘rov to‘xtaydi va `AbortError` xatosi chiqadi. `AbortSignal.timeout(ms)` — vaqti o‘tganda o‘zi bekor bo‘ladi.
 
 ```js
 let controller
@@ -1581,7 +1624,7 @@ await ikkinchi
 
 ### Parallellikni cheklash
 
-100 ta faylni bir vaqtda yuklash serverni va brauzerni bo‘g‘adi. Oddiy “pool”:
+**Muammo nimada.** 100 ta faylni bir vaqtda yuklash serverni ham, brauzerni ham band qilib qo‘yadi. Quyidagi funksiya bir vaqtda faqat belgilangan sondagi ishni bajaradi:
 
 ```js
 async function mapLimit(items, limit, fn) {
@@ -1599,11 +1642,21 @@ async function mapLimit(items, limit, fn) {
 await mapLimit(files, 3, uploadFile)          // bir vaqtda ko‘pi bilan 3 ta
 ```
 
+::: izoh
+`const results = new Array(items.length)` :: Natijalar uchun joy: har natija o‘z elementining o‘rniga yoziladi.
+`async function worker()` :: Bitta “ishchi”: navbatdagi elementni oladi, bajaradi, keyingisini oladi — elementlar tugaguncha.
+`const i = next++` :: Navbatdagi element raqamini olib, hisoblagichni bittaga suradi. Shuning uchun ikki ishchi bitta elementni olmaydi.
+`Array.from({ length: Math.min(limit, items.length) }, worker)` :: `limit` ta ishchini birdan ishga tushiradi.
+= `mapLimit(files, 3, uploadFile)` — hamma fayl yuklanadi, lekin bir vaqtda ko‘pi bilan uchtasi.
+:::
+
 ::: rare
 `Promise.withResolvers()` (ES2024) — `resolve`/`reject` ni tashqariga chiqarish; `Promise.try` (ES2025); `queueMicrotask`; async iterator’lar va `for await…of` (stream o‘qishda kerak bo‘ladi — 4-tomdagi AI streaming); Web Workers. [MDN: Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
 :::
 
 ## Modullar
+
+**Nima bu.** Modul — alohida fayl. Undagi funksiya va o‘zgaruvchilar boshqa fayllarga ko‘rinmaydi. Kerakligini `export` bilan tashqariga chiqarasiz, boshqa faylda `import` bilan olasiz. Shu tufayli katta dastur kichik, tushunarli fayllarga bo‘linadi.
 
 ::: api export · export default · import { a } from · import * as · export { a } from ¦ ES2015
 Har fayl — alohida modul: ichidagi nomlar faqat `export` qilinganda tashqariga ko‘rinadi.
@@ -1630,7 +1683,7 @@ import { listTasks } from '@/features/tasks'        // alias (Vite/TS sozlamasi)
 :::
 
 ::: api await import('./modul.js')
-**Dinamik import** — modulni kerak bo‘lganda yuklaydi. Vite uni alohida fayl (chunk) qiladi, boshlang‘ich bundle kichrayadi.
+Faylni dastur ochilganda emas, **kerak bo‘lganda** yuklaydi. Katta kutubxona birinchi ochilishni sekinlashtirmaydi: foydalanuvchi tugmani bosganda keladi.
 
 ```js
 async function exportPdf(report) {
@@ -1651,7 +1704,7 @@ Top-level `await` (modul darajasida — import qilganlarni ham kutdiradi), impor
 ## Xatolar bilan ishlash
 
 ::: api throw new Error(xabar, { cause }) ¦ ES2022
-Xato yaratish va tashlash. `Error` obyekti `message`, `name` va `stack` (qayerda paydo bo‘lgani) saqlaydi. `cause` — asl xatoni yo‘qotmasdan yangi xabar qo‘shish.
+Xato yaratib, dasturni shu joyda to‘xtatadi. Xato yuqoriga ko‘tarilib, eng yaqin `catch` ga yetadi. `Error` obyektida xabar (`message`), nomi va qaysi qatorda chiqqani (`stack`) saqlanadi. `cause` — asl xatoni yangisiga biriktirish: sababi yo‘qolmaydi.
 
 ```js
 throw new Error('Vazifa topilmadi')            // ✓
@@ -1673,7 +1726,7 @@ function toMessage(e) {                        // noma’lum xatoni matnga aylan
 :::
 
 ::: api window.addEventListener('error' | 'unhandledrejection', fn)
-Ushlanmagan xatolar uchun global tutqichlar — foydalanuvchiga emas, **monitoring** va log uchun.
+Hech qayerda ushlanmagan xatolarni tutib oladi. Foydalanuvchiga ko‘rsatish uchun emas, xatoni yozib borish va dasturchiga xabar yuborish uchun.
 
 ```js
 window.addEventListener('unhandledrejection', e => report(e.reason))   // catch’siz Promise
@@ -1688,10 +1741,10 @@ Xatoni faqat **ma’noli ish qila oladigan** joyda ushlang: foydalanuvchiga xaba
 
 ## DOM va brauzer API’lari
 
-Vue DOM’ni o‘zi boshqaradi, shuning uchun `document.createElement` kabi qo‘lda DOM yaratish kam kerak. Lekin quyidagilar muntazam uchraydi: custom directive, uchinchi tomon kutubxonasi, hodisalar, URL, saqlash, clipboard.
+**Nima bu.** DOM — sahifaning brauzer xotirasidagi ko‘rinishi: har teg — bitta obyekt. JavaScript sahifani shu obyektlar orqali o‘qiydi va o‘zgartiradi. Vue buni o‘zi bajaradi, shuning uchun qo‘lda element yaratish kam kerak bo‘ladi. Lekin quyidagilar Vue’da ham uchraydi: hodisalarni tinglash, manzil bilan ishlash, saqlash, nusxalash.
 
 ::: api document.querySelector(css) · el.querySelectorAll(css) · el.closest(css)
-CSS selektor bo‘yicha element topish. `querySelector` — birinchi mos element yoki `null`. `querySelectorAll` — barcha mos elementlar (`NodeList`). `closest` — elementning o‘zidan boshlab **yuqoriga** qarab birinchi mos ota.
+Elementni CSS selektori bo‘yicha topadi. `querySelector` — birinchi mos kelgani yoki `null`. `querySelectorAll` — hammasi. `closest` — elementning o‘zidan boshlab **yuqoriga** qarab, eng yaqin mos otasi.
 
 ```js
 document.querySelector('#app')
@@ -1708,7 +1761,7 @@ e.target.closest('[data-task-id]')    // bosilgan elementning karta ota-elementi
 :::
 
 ::: api el.addEventListener(tur, fn, { once, passive, signal, capture }) · el.removeEventListener(tur, fn)
-Elementga hodisa tinglovchisini qo‘shish va olib tashlash.
+Elementga “shu voqea bo‘lganda bu funksiyani chaqir” deb aytish (`click` — bosish, `keydown` — tugma bosilishi, `scroll` — aylantirish) va buni bekor qilish.
 
 | Opsiya | Ma’nosi |
 |---|---|
@@ -1793,7 +1846,7 @@ el.scrollIntoView({ behavior: 'smooth', block: 'center' })
 :::
 
 ::: api new URL(url, base) · url.searchParams · new URLSearchParams(…)
-URL’ni xavfsiz tahlil qilish va yasash. Qiymatlarni o‘zi to‘g‘ri kodlaydi (`&`, bo‘shliq, o‘zbekcha harflar).
+Manzil (URL) bilan ishlash: qismlarga ajratish, parametr qo‘shish yoki o‘chirish. Qo‘lda matn ulashdan yaxshi, chunki `&`, bo‘sh joy va o‘zbekcha harflarni o‘zi to‘g‘ri yozadi.
 
 ```js
 const url = new URL('https://app.uz/tasks?status=todo&page=2')
@@ -1816,7 +1869,7 @@ new URL('/api', 'https://app.uz').href        // nisbiy yo‘lni to‘liqqa ayla
 :::
 
 ::: api localStorage.setItem(k, v) · getItem(k) · removeItem(k) · sessionStorage
-Brauzerda kalit-qiymat saqlash. `localStorage` — brauzer yopilsa ham saqlanadi; `sessionStorage` — faqat shu tab yopilguncha. Faqat **satr** saqlanadi, hajmi taxminan 5 MB.
+Brauzerda kichik ma’lumot saqlash. `localStorage` brauzer yopilsa ham qoladi, `sessionStorage` tab yopilguncha yashaydi. Faqat **matn** saqlaydi, sig‘imi taxminan 5 MB.
 
 ```js
 localStorage.setItem('theme', 'dark')
@@ -1852,7 +1905,7 @@ const tempId = crypto.randomUUID()   // '3b241101-e2bb-4255-8caf-4136c566a962' �
 :::
 
 ::: api new IntersectionObserver(callback, { rootMargin, threshold })
-Element ko‘rinish maydoniga (viewport) kirganini yoki chiqqanini kuzatadi — scroll hodisasini qo‘lda hisoblashdan ancha samarali.
+Element ekranda ko‘ringanini yoki chiqib ketganini kuzatadi. Sahifa aylantirilganda qo‘lda hisoblashdan ancha yengil.
 
 ```js
 const io = new IntersectionObserver(([entry]) => {
@@ -1875,6 +1928,8 @@ io.disconnect()                                 // komponent yo‘q qilinganda
 :::
 
 ## Retseptlar: tez-tez kerak bo‘ladigan funksiyalar
+
+Quyidagi kichik funksiyalar deyarli har loyihada kerak bo‘ladi. Ularni nusxalab ishlatish mumkin, lekin avval qanday ishlashini tushunib oling.
 
 ```js [utils/async.js]
 export function debounce(fn, ms = 300) {             // oxirgi chaqiruvdan ms o‘tgach
@@ -1928,33 +1983,46 @@ safeJson('{"a":1}')
 safeJson('buzilgan', {})
 -->
 
-| Qachon | `debounce` | `throttle` |
+::: izoh Oxirgi fayldagi uch funksiya
+`uniqueBy` :: Takrorlarni olib tashlaydi: `key` maydoni bir xil bo‘lsa, oxirgisi qoladi.
+`chunk` :: Ro‘yxatni `n` tadan bo‘laklarga ajratadi: `[1,2,3,4,5]` → `[[1,2],[3,4],[5]]`.
+`safeJson` :: JSON buzilgan bo‘lsa, xato o‘rniga zaxira qiymat qaytaradi.
+:::
+
+**Birinchi fayldagi to‘rt funksiya:**
+
+- `debounce` — tez-tez kelgan chaqiruvlardan faqat **oxirgisini** bajaradi: foydalanuvchi yozishdan 300 ms to‘xtagandan keyin.
+- `throttle` — belgilangan vaqt ichida **ko‘pi bilan bir marta** bajaradi, qolganini o‘tkazib yuboradi.
+- `sleep` — berilgan vaqt kutadi: `await sleep(1000)`.
+- `retry` — xato chiqsa, qayta urinadi. Har safar uzoqroq kutadi (300, 600, 1200 ms) va ozgina tasodifiy vaqt qo‘shadi, shunda hamma foydalanuvchi serverga bir paytda qayta urilmaydi. 400-xatolarda qayta urinmaydi: so‘rovning o‘zi noto‘g‘ri.
+
+| | `debounce` | `throttle` |
 |---|---|---|
-| Misol | qidiruv maydoni, avtomatik saqlash | scroll, resize, drag |
-| Xatti-harakat | yozish to‘xtagach bir marta | muntazam, lekin cheklangan chastotada |
+| Qachon bajariladi | Chaqiruvlar to‘xtagach, bir marta | Muntazam, lekin belgilangandan tez emas |
+| Misol | Qidiruv maydoni, avtomatik saqlash | Sahifani aylantirish, element surish |
 
 ## Tipik xatolar
 
-| Xato | Belgisi | Tuzatish |
+| Kodda nima bor | Nima bo‘ladi | Qanday tuzatiladi |
 |---|---|---|
-| `forEach` ichida `await` | so‘rovlar kutilmaydi, tartib buziladi | `for...of` yoki `Promise.all` |
-| `res.ok` tekshirilmagan | 500 javob “ma’lumot” sifatida ko‘rsatiladi | `if (!res.ok) throw …` yoki `$fetch` |
-| `sort()` props/store’da | ota komponent ma’lumoti o‘zgaradi | `toSorted()` |
-| `\|\|` bilan default | `0` va `''` yo‘qoladi | `??` |
-| Sayoz nusxa | “nusxa”ni o‘zgartirish aslini ham o‘zgartiradi | `structuredClone` yoki o‘zgarmas yangilash |
-| Metodni uzib uzatish | `this` yo‘qoladi | arrow yoki `.bind` |
-| `new Date('2026-12-15')` | vaqt zonasi siljishi | sana uchun string yoki Temporal `PlainDate` |
-| Unutilgan listener/interval | xotira oqishi, ikki marta ishlash | `AbortController`, `onUnmounted` |
-| Kasr bilan pul | `0.1 + 0.2` xatosi | butun son (tiyin) |
+| `forEach` ichida `await` | So‘rovlar kutilmaydi, kod oldinga o‘tib ketadi | `for...of` yoki `Promise.all` |
+| `res.ok` tekshirilmagan | 500 xatosi oddiy ma’lumot deb ko‘rsatiladi | `if (!res.ok) throw …` yoki `$fetch` |
+| `props` yoki store’dagi massivga `sort()` | Ota komponentdagi ma’lumot ham o‘zgarib qoladi | `toSorted()` |
+| Zaxira qiymat `\|\|` bilan berilgan | `0` va bo‘sh matn ham “yo‘q” deb hisoblanadi | `??` |
+| Yuzaki nusxa olingan | Nusxadagi ichki massiv o‘zgarsa, asli ham o‘zgaradi | `structuredClone` |
+| Metod obyektdan ajratib berilgan | `this` yo‘qoladi | Strelkali funksiya yoki `.bind` |
+| `new Date('2026-12-15')` | Vaqt zonasi tufayli sana bir kunga siljishi mumkin | Sanani matn holida yoki `PlainDate` bilan |
+| Tinglovchi yoki taymer to‘xtatilmagan | Komponent yopilgach ham ishlayveradi, xotira to‘ladi | `AbortController`, `onUnmounted` |
+| Pul kasr son bilan hisoblangan | `0.1 + 0.2` xatosi | Tiyinda, butun son |
 
 ## Xavfsizlik: JavaScript darajasidagi xavflar
 
 ::: sec Kod bajarish va HTML kiritish
-`eval(str)`, `new Function(str)`, `setTimeout('kod', …)` — string’ni kod sifatida bajaradi; foydalanuvchi ma’lumoti tushsa, XSS. `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` — HTML’ni tozalamasdan qo‘yadi. Matn uchun `textContent`; HTML zarur bo‘lsa — DOMPurify bilan tozalash (9-bob).
+`eval(str)`, `new Function(str)` va `setTimeout('kod', …)` matnni **kod sifatida bajaradi**. `innerHTML`, `outerHTML` va `document.write` matnni **HTML sifatida** sahifaga qo‘yadi. Shu joylarga foydalanuvchi yozgan matn tushsa, u o‘z skriptini boshqa odamlarning brauzerida ishga tushira oladi (**XSS**). Matn uchun doim `textContent` ishlating. HTML haqiqatan kerak bo‘lsa, avval DOMPurify bilan tozalang (9-bob).
 :::
 
 ::: sec Prototype pollution
-Foydalanuvchidan kelgan JSON’ni “chuqur birlashtirish” (`deepMerge`) `__proto__` kalitini ham nusxalasa, **barcha obyektlar** prototipi o‘zgaradi: `({}).isAdmin === true`. Himoya: `__proto__`, `constructor`, `prototype` kalitlarini o‘tkazib yuborish; `Object.create(null)` yoki `Map` ishlatish; tekshirilgan kutubxona; kiruvchi ma’lumotni sxema (Zod) bilan validatsiya qilish.
+JavaScript’da hamma obyektlar bitta umumiy prototipdan meros oladi. Foydalanuvchidan kelgan JSON’da `__proto__` degan kalit bo‘lsa va uni obyektga ko‘r-ko‘rona ko‘chirsangiz, o‘sha umumiy prototip o‘zgaradi. Natijada **hamma** obyektlarda, masalan, `isAdmin === true` paydo bo‘ladi. Himoya: `__proto__`, `constructor`, `prototype` kalitlarini o‘tkazib yuborish, kelgan ma’lumotni sxema bilan tekshirish (Zod), lug‘at uchun `Map` ishlatish.
 
 ```js
 function safeMerge(target, src) {
@@ -1974,11 +2042,11 @@ safeMerge({}, JSON.parse('{"__proto__": {"isAdmin": true}}')).isAdmin   // undef
 :::
 
 ::: sec Boshqa JS xavflari
-- **`Math.random()`** — token, parol, id uchun emas. `crypto.randomUUID()` yoki `crypto.getRandomValues()`.
-- **ReDoS** — `/(a+)+$/` kabi regex katta kirishda brauzerni muzlatadi. Foydalanuvchi kiritgan matnga murakkab regex qo‘llamang, uzunlikni cheklang.
-- **`postMessage`** — qabul qilishda `event.origin` ni tekshiring, yuborishda `targetOrigin` ni `'*'` qilmang.
-- **Ochiq yo‘naltirish** — `location.href = params.get('next')` tashqi saytga olib ketishi mumkin. Faqat `/` bilan boshlanadigan (lekin `//` emas) ichki yo‘llarga ruxsat bering.
-- **Maxfiy ma’lumot bundle’da** — frontend kodidagi har qanday kalit ommaviy hisoblanadi.
+- **`Math.random()`** natijasini oldindan hisoblash mumkin. Token, parol va id uchun `crypto.randomUUID()` yoki `crypto.getRandomValues()`.
+- **ReDoS** — `/(a+)+$/` kabi regex uzun matnda juda uzoq hisoblaydi va sahifani qotiradi. Foydalanuvchi matnining uzunligini cheklang.
+- **`postMessage`** (oynalar orasida xabar yuborish) — xabar kimdan kelganini `event.origin` bilan tekshiring, yuborayotganda manzil o‘rniga `'*'` yozmang.
+- **Ochiq yo‘naltirish** — `location.href = params.get('next')` foydalanuvchini soxta saytga olib ketishi mumkin. Faqat `/` bilan boshlanadigan (lekin `//` emas) ichki manzillarga ruxsat bering.
+- **Frontend kodidagi kalit maxfiy emas.** Brauzerga yuborilgan hamma narsani istalgan odam ochib o‘qiydi.
 :::
 
 ## Yangi: ES2023–ES2026

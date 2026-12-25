@@ -9,15 +9,15 @@ const R = [
 ]
 export default {
   kind: 'blocks', title: 'Skript qachon yuklanadi va qachon bajariladi', cam: { h: 420, az: -.22, el: .7, floor: .7, pad: { x: 26, t: 26, b: 12 } },
-  intro: 'To‘rt qator — bir xil sahifa va bir xil skript. Farqi faqat atributda. **Qizil** — bajarish: shu paytda sahifa qotib turadi.',
-  watch: ['Qaysi qatorda parse to‘xtab qoldi?', 'Qaysi birida skript DOM’ni to‘liq ko‘radi?'],
+  intro: 'Sahifaga JavaScript faylini ulashda bitta so‘z sahifa qachon ko‘rinishini o‘zgartiradi. To‘rt qatorda bir xil sahifa va bir xil skript, faqat atributi boshqa.\n**Rasmni o‘qish:** qizil bo‘lak — skript bajarilyapti, shu paytda sahifa qotib turadi.',
+  watch: ['Qaysi qatorda HTML o‘qilishi to‘xtab qoldi?', 'Qaysi birida skript hamma elementni topa oladi?'],
   steps: [
-    { t: 'Atributsiz', d: 'Parser `<script>` ga yetdi va **to‘xtadi**: avval yuklab oladi, keyin bajaradi, shundan keyingina davom etadi. `<head>` da bo‘lsa — foydalanuvchi oq ekranga qaraydi.' },
-    { t: 'async', d: 'Yuklash parse bilan **parallel**. Lekin kelgan zahoti bajariladi — parse o‘rtasida ham. Tartib kafolatlanmagan: kim oldin kelsa. Analitika uchun.' },
-    { t: 'defer', d: 'Parallel yuklanadi, bajarilishi esa parse **tugagandan keyin**, hujjatdagi tartibda. DOM tayyor, `querySelector` hammasini topadi.' },
-    { t: 'type="module"', d: 'Standart holatda `defer` kabi. Farqi: `import` qilingan fayllar ham yuklanadi (ikkinchi ko‘k bo‘lak). Vite chiqargan kod shunday; `modulepreload` bu zinapoyani yo‘qotadi.', ask: { q: 'Ikki skript bor: `vendor.js` va unga tayanadigan `app.js`. Ikkalasiga `async` qo‘yildi. Nima bo‘ladi?', o: ['Doim to‘g‘ri ishlaydi', 'Ba’zan `app.js` oldin keladi va yiqiladi', '`async` tartibni saqlaydi'], a: 1, w: 'Bu eng yomon turdagi xato: sizda ishlaydi, sekin internetda yo‘q. Bir-biriga bog‘liq skriptlar — `defer`.' } },
+    { t: 'Atributsiz', d: 'Brauzer HTML’ni o‘qib borayotib, `<script>` ga yetdi va **to‘xtadi**: avval faylni yuklaydi, keyin bajaradi, shundan keyingina davom etadi. Skript sahifa boshida bo‘lsa, foydalanuvchi oq ekranga qarab turadi.' },
+    { t: 'async', d: '`async` — fayl HTML o‘qilishi bilan **birga** yuklanadi, lekin kelishi bilan darhol bajariladi. Bir nechta skript bo‘lsa, qaysi biri oldin kelsa, o‘sha oldin ishlaydi. Boshqalarga bog‘liq bo‘lmagan skript (analitika) uchun mos.' },
+    { t: 'defer', d: '`defer` — fayl birga yuklanadi, bajarilishi esa HTML **to‘liq o‘qilgandan keyin** va yozilgan tartibda. Shu payt hamma element joyida, `querySelector` ularni topadi.' },
+    { t: 'type="module"', d: '`type="module"` ham `defer` kabi ishlaydi. Farqi: skript ichida `import` qilingan fayllar ham yuklanadi (ikkinchi ko‘k bo‘lak). Vite yig‘gan loyihalar shu usulni ishlatadi.', ask: { q: '`app.js` fayli `vendor.js` ga tayanadi. Ikkalasiga `async` qo‘yildi. Nima bo‘ladi?', o: ['Doim to‘g‘ri ishlaydi', 'Ba’zan `app.js` oldin keladi va yiqiladi', '`async` tartibni saqlaydi'], a: 1, w: '`async` da tartib kafolatlanmaydi. `app.js` oldin kelsa, unga kerakli narsa hali yo‘q va xato beradi. Eng yomoni — sizda ishlaydi, sekin internetda yo‘q. Bir-biriga bog‘liq skriptlarga `defer` qo‘ying.' } },
   ],
-  end: { t: 'Tanlash oson', d: 'Ilova kodi — `defer` yoki `type="module"`. Mustaqil begona skript — `async`. Atributsiz `<script>` — deyarli hech qachon.' },
+  end: { t: 'Qaysi birini tanlash', d: 'O‘z dasturingiz kodi — `defer` yoki `type="module"`. Mustaqil begona skript — `async`. Atributsiz `<script>` ni deyarli hech qachon yozmang.' },
   draw(i) {
     const o = [], S = 1.02, x0 = -4.4
     R.forEach((r, q) => { const on = i === q, seen = q <= i, z = (q - 1.5) * 1.75

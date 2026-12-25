@@ -8,42 +8,46 @@ zonename: Ma’lumotnoma
 roadmap: istalgan vaqtda · ish bozori uchun
 time: 3–4 soat
 versions: Vue 3.5 · React 19.3 · Nuxt 4.7 · Next.js 16.5
-lead: Vue’ni bilgan dasturchi React’ni bir necha haftada o‘rganadi — tushunchalar deyarli bir xil, farq asosan “holat o‘zgarganda nima qayta ishlaydi” degan savolda. Bu bob tushunchalar xaritasini, yonma-yon kodni, React’ga xos tuzoqlarni va Nuxt bilan Next.js farqini qisqa va amaliy ko‘rinishda beradi.
+lead: React — Vue kabi sayt ekranini yozadigan kutubxona, dunyoda eng ko‘p ishlatiladigani. Vue’ni bilsangiz, React’dagi ko‘p narsa tanish: nomi boshqa, vazifasi bir xil. Bobda qaysi narsa nimaga to‘g‘ri kelishi, yonma-yon kod, Vue’dan o‘tganda ko‘p qilinadigan xatolar va Nuxt bilan Next.js farqi ko‘rsatiladi.
 ---
 
 ## Asosiy farq: o‘zgarish qanday tarqaladi
 
+Ikkalasi ham bir xil ish qiladi: ma’lumot o‘zgarsa, ekranni yangilaydi. Farq — **buni qanday bilishida**. Vue har qiymatni kim o‘qiganini kuzatadi va faqat o‘shani yangilaydi. React kuzatmaydi: ma’lumot egasi bo‘lgan komponentni va uning ichidagilarni qaytadan ishlatib, natijani solishtiradi.
+
 | | Vue 3 | React 19 |
 |---|---|---|
-| Reaktivlik | **Kuzatiladigan holat** (Proxy): qaysi effekt qaysi qiymatni o‘qiganini biladi | **Qayta render**: `setState` → komponent funksiyasi qaytadan chaqiriladi |
-| Holatni o‘zgartirish | To‘g‘ridan-to‘g‘ri: `task.status = 'done'` | Immutable: `setTasks(prev => prev.map(…))` |
-| Shablon | HTML’ga o‘xshash template (kompilyator optimallashtiradi) | JSX — JavaScript ichida markup |
-| `setup` / komponent tanasi | **Bir marta** ishlaydi | **Har render**da ishlaydi |
-| Memoizatsiya | Avtomatik (`computed` keshlaydi, kompilyator statik qismlarni belgilaydi) | React Compiler (1.0, 2025-oktyabr) avtomatik; aks holda `useMemo`/`useCallback` |
-| Rasmiy yechimlar | Router, Pinia, Devtools — rasmiy | Router, holat — jamoa kutubxonalari (React Router, TanStack, Zustand) |
-| Meta-framework | Nuxt | Next.js (shuningdek React Router v7, TanStack Start) |
+| O‘zgarishni qanday biladi | Qiymatni kim o‘qiganini yozib boradi | `setState` chaqirilganda komponent funksiyasini qaytadan ishlatadi |
+| Qiymatni o‘zgartirish | To‘g‘ridan-to‘g‘ri: `task.status = 'done'` | Yangi nusxa berish kerak: `setTasks(prev => prev.map(…))` |
+| Ko‘rinish qayerda yoziladi | HTML’ga o‘xshash `<template>` | **JSX** — JavaScript ichidagi teglar |
+| Komponent kodi necha marta ishlaydi | **Bir marta** (`setup`) | **Har yangilanishda** |
+| Ortiqcha hisobni kamaytirish | O‘zi: `computed` natijani saqlaydi | React Compiler o‘zi qiladi; busiz `useMemo`, `useCallback` |
+| Sahifalar va umumiy ma’lumot | Router va Pinia — Vue jamoasiniki | Boshqa jamoalar kutubxonalari: React Router, Zustand |
+| Ustiga qurilgan freymvork | Nuxt | Next.js, React Router v7, TanStack Start |
 
-::: sim rerender | Bitta o‘zgarishdan keyin nechta komponent ishlaydi? React Compiler’ni ham yoqib solishtiring.
+::: sim rerender | Bitta o‘zgarishdan keyin nechta komponent qaytadan ishlaydi? React Compiler’ni yoqib ham solishtiring.
 :::
 
 ## Tushunchalar xaritasi
 
-| Vue | React | Izoh |
+Vue’dagi narsaning React’dagi nomi. Chapdagini bilsangiz, o‘ngdagisi nima qilishini ham bilasiz:
+
+| Vue | React | Farqi |
 |---|---|---|
-| `ref(0)`, `reactive({})` | `useState(0)`, `useReducer` | React’da qiymatni faqat setter orqali yangilash |
-| `computed(() => …)` | Oddiy hisoblash yoki `useMemo` | React Compiler bilan ko‘pincha oddiy ifoda yetarli |
-| `watch(src, cb)` / `watchEffect` | `useEffect(cb, [deps])` | Bog‘liqliklar React’da **qo‘lda** yoziladi |
-| `onMounted` / `onUnmounted` | `useEffect(() => { …; return cleanup }, [])` | Bitta hook — ikkala vazifa |
-| `defineProps` / `defineEmits` | Props + callback prop (`onChange`) | React’da “emit” yo‘q — funksiya uzatiladi |
-| `v-model` | `value` + `onChange` | Ikki tomonlama bog‘lash yo‘q |
-| Slot’lar | `children`, render props, element props | Nomli slot → oddiy prop (`header={<X/>}`) |
-| `provide` / `inject` | `createContext` + `use(Ctx)` / `useContext` | |
-| Composable (`useX`) | Custom hook (`useX`) | Hook qoidalari: shartsiz, yuqori darajada chaqiriladi |
-| `v-if` / `v-for` | `cond && <X/>`, `items.map(i => <X key={i.id}/>)` | |
+| `ref(0)`, `reactive({})` | `useState(0)`, `useReducer` | React’da qiymat faqat maxsus funksiya (`setX`) bilan o‘zgaradi |
+| `computed(() => …)` | Oddiy ifoda yoki `useMemo` | Komponent har safar qayta ishlagani uchun oddiy ifoda yetadi |
+| `watch` / `watchEffect` | `useEffect(cb, [deps])` | Nimani kuzatishni React’da **o‘zingiz** yozasiz |
+| `onMounted` / `onUnmounted` | `useEffect(() => { …; return cleanup }, [])` | Bitta funksiya ikkalasini qiladi: `return` — tozalash |
+| `defineProps` / `defineEmits` | Props va funksiya-prop (`onChange`) | Xabar yuborish o‘rniga ota bergan funksiya chaqiriladi |
+| `v-model` | `value` + `onChange` | Ikkisini alohida yozasiz |
+| Slot | `children` yoki oddiy prop | Nomli slot — `header={<X/>}` |
+| `provide` / `inject` | `createContext` + `useContext` yoki `use` | |
+| Composable (`useX`) | Custom hook (`useX`) | `if` ichida chaqirib bo‘lmaydi |
+| `v-if` / `v-for` | `cond && <X/>`, `items.map(i => <X key={i.id}/>)` | Oddiy JavaScript bilan yoziladi |
 | `<Teleport>` | `createPortal` | |
 | `<KeepAlive>` | `<Activity mode="hidden">` (React 19.2) | |
-| `<Suspense>` | `<Suspense>` | React’da ma’lumot yuklashning asosiy mexanizmi |
-| `defineExpose` + template ref | `ref` — oddiy prop sifatida (React 19), `useImperativeHandle` | |
+| `<Suspense>` | `<Suspense>` | React’da ma’lumot yuklashda ko‘p ishlatiladi |
+| `defineExpose` + template ref | `ref` — oddiy prop, `useImperativeHandle` | |
 | Pinia | Zustand, Redux Toolkit, Jotai | |
 | Pinia Colada / `useFetch` | TanStack Query, SWR | |
 | VueUse | usehooks-ts, react-use | |
@@ -51,7 +55,7 @@ lead: Vue’ni bilgan dasturchi React’ni bir necha haftada o‘rganadi — tus
 
 ## Yonma-yon: bitta komponent ikki usulda
 
-Ikkala misolda `type Filter = TaskStatus | 'all'` va `save()` — `localStorage` ga yozadigan kichik yordamchi funksiya.
+Vazifalar ro‘yxati va holat bo‘yicha filtr. Ikkala kod ham bir xil ekran beradi. `Filter` — `TaskStatus | 'all'`, `save()` — qiymatni `localStorage` ga yozadigan kichik funksiya.
 
 :::: cols
 ::: col Vue
@@ -126,7 +130,16 @@ export function TaskList(
 :::
 ::::
 
+**Farqni kodda toping:**
+
+- **Filtr.** Vue: `ref` va `v-model` — bitta bog‘lash. React: `useState`, `value` va `onChange` — uchtasi alohida.
+- **Ko‘rinadigan ro‘yxat.** Vue: `computed`. React: oddiy `const visible = …`, chunki funksiya har safar qaytadan ishlaydi.
+- **Saqlash.** Vue: `watch(filter, …)`. React: `useEffect(…, [filter])` — kvadrat qavsda nima o‘zgarganda ishlashi yoziladi.
+- **Bosilganini aytish.** Vue: `emit('toggle', t.id)`. React: ota bergan `onToggle(t.id)` funksiyasini chaqirish.
+
 ### Holatni yangilash: mutable va immutable
+
+Vue’da massivga element qo‘shsangiz, u buni sezadi. React sezmaydi: unga **yangi massiv** berish kerak, eskisini o‘zgartirsangiz, ekran yangilanmaydi.
 
 ```ts
 // Vue — reaktiv proxy o‘zgarishni o‘zi sezadi
@@ -140,86 +153,88 @@ setTasks(prev => prev.map(t => (t.id === id ? { ...t, status: 'done' } : t)))
 
 ## React’ga o‘tayotgan Vue dasturchisi uchun tuzoqlar
 
-| Tuzoq | Nima bo‘ladi | To‘g‘risi |
+| Nima yoziladi | Nima bo‘ladi | Qanday yozish kerak |
 |---|---|---|
-| Holatni mutatsiya qilish | `tasks.push(x); setTasks(tasks)` — havola o‘zgarmagani uchun render yo‘q | Yangi massiv: `[...tasks, x]` |
-| Eskirgan closure | `setCount(count + 1)` ikki marta → +1 | Funksional yangilash: `setCount(c => c + 1)` |
-| `useEffect` bog‘liqliklari | Ro‘yxatda yo‘q qiymat — eski qiymat bilan ishlaydi; ortiqcha — cheksiz sikl | ESLint `react-hooks` qoidalari; ko‘p hollarda effekt umuman kerak emas |
-| Hook’ni shart ichida chaqirish | `if (x) useState()` — hook tartibi buziladi | Hook’lar har doim yuqori darajada |
-| Effektda hisoblangan holat | `useEffect(() => setVisible(filter(tasks)), [tasks])` — ortiqcha render | Renderda hisoblash (Vue’dagi `computed` o‘rnida) |
-| `key` sifatida index | Ro‘yxat o‘zgarganda holat aralashadi | Barqaror `id` (Vue’da ham xuddi shunday) |
-| StrictMode’da effekt ikki marta | Dev’da effekt mount → cleanup → mount | Cleanup’ni to‘g‘ri yozish — bu xato emas, tekshiruv |
+| `tasks.push(x); setTasks(tasks)` | Massiv o‘sha-o‘sha, React o‘zgarishni ko‘rmaydi | Yangi massiv: `[...tasks, x]` |
+| `setCount(count + 1)` ikki marta | +2 emas, +1: ikkalasi ham eski `count` ni o‘qidi | `setCount(c => c + 1)` |
+| `useEffect` ro‘yxatida qiymat unutilgan | Ichida eski qiymat qolib ketadi; ortiqchasi bo‘lsa, to‘xtovsiz aylanadi | ESLint `react-hooks` qoidalari yordam beradi |
+| `if (x) useState()` | React hook’larni tartibi bilan taniydi, tartib buziladi | Hook’lar doim funksiya boshida |
+| `useEffect(() => setVisible(filter(tasks)), [tasks])` | Ekran ikki marta chiziladi | Oddiy `const visible = …` |
+| `key` ga tartib raqami | Yozilgan matn boshqa qatorga o‘tib qoladi | `id` (Vue’da ham shunday) |
+| Ishlab chiqishda effekt ikki marta ishlaydi | Xato emas: React tozalash to‘g‘ri yozilganini tekshiryapti | `return` da tozalash funksiyasini yozish |
 
-::: tip Yangi React’da nimalar soddalashdi
-**React Compiler** (1.0) memoizatsiyani avtomatik qiladi — `useMemo`/`useCallback` kamdan-kam kerak. **`use()`** Promise va Context’ni o‘qiydi. **Actions** (`useActionState`, `useOptimistic`, `<form action={fn}>`) — formalar va optimistic update uchun tayyor patternlar. **`ref` — oddiy prop**: `forwardRef` kerak emas.
+::: tip React’da nima osonlashdi
+**React Compiler** ortiqcha hisobni o‘zi kamaytiradi, `useMemo` va `useCallback` kam kerak bo‘ladi. **`use()`** Promise va Context qiymatini o‘qiydi. **Actions** (`useActionState`, `useOptimistic`, `<form action={fn}>`) — forma yuborish va natijani oldindan ko‘rsatish uchun tayyor. **`ref`** endi oddiy prop, `forwardRef` kerak emas.
 :::
 
 ## Nuxt va Next.js
 
+Nuxt — Vue uchun, Next.js — React uchun. Ikkalasi ham sahifani serverda tayyorlaydi, papkalardan manzil yasaydi va o‘z serveri bor.
+
 | Mavzu | Nuxt 4.7 | Next.js 16.5 (App Router) |
 |---|---|---|
-| Asos | Vue + Vite 8 + Nitro server | React + Turbopack (standart bundler) |
-| Routing | `app/pages/` — fayl asosida; `layouts/` | `app/` — papka = route; `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` |
-| Ma’lumot yuklash | `useFetch`/`useAsyncData` — SSR’da yuklanadi, payload orqali hydration | **Server Components**: komponent serverda `await fetch()` qiladi; kod brauzerga bormaydi |
-| Mutatsiya | `server/api` endpoint’lari + `$fetch` | **Server Actions** (`'use server'`) — formadan to‘g‘ridan-to‘g‘ri server funksiyasi |
-| Rendering strategiyasi | `routeRules`: `prerender`, `swr`, `isr`, `ssr: false` | Cache Components: `'use cache'`, `cacheLife`; partial prerendering |
-| Server qatlami | Nitro: `server/api`, `server/middleware`, storage, tasks | Route Handlers (`route.ts`), `proxy.ts` (Next 16’da `middleware.ts` o‘rniga) |
-| Holat | `useState`, Pinia | React holati, Context, Zustand; server ma’lumoti — Server Components’da |
-| Deploy | Nitro preset’lari: Node, Docker, Vercel, Netlify, Cloudflare, statik | Vercel’da eng to‘liq; Node/Docker standalone, boshqa platformalar uchun adapterlar |
-| Modullar | Nuxt Modules ekotizimi (UI, Content, Image, Auth Utils, Security) | npm paketlar; konfiguratsiya qo‘lda ko‘proq |
-| O‘rganish | Konvensiyalar va auto-import — tez boshlash | Server/Client komponent chegarasi — yangi mental model |
-| Ish bozori | Kamroq vakansiya, raqobat ham kam; Osiyo va Yevropada kuchli | Eng ko‘p vakansiya; korporativ standart |
+| Asosi | Vue, Vite 8, Nitro server | React, Turbopack |
+| Manzillar | `app/pages/` dagi fayllar | `app/` dagi papkalar: `page.tsx`, `layout.tsx` |
+| Ma’lumot yuklash | `useFetch`, `useAsyncData` | Komponentning o‘zi serverda `await fetch()` qiladi (**Server Components**) |
+| Ma’lumotni o‘zgartirish | `server/api` manziliga `$fetch` | Formadan to‘g‘ridan-to‘g‘ri server funksiyasi (**Server Actions**, `'use server'`) |
+| Sahifani saqlab qo‘yish | `routeRules`: `prerender`, `swr`, `isr` | `'use cache'`, `cacheLife` |
+| Server | `server/api`, `server/middleware` | `route.ts`, `proxy.ts` (ilgari `middleware.ts`) |
+| Umumiy ma’lumot | `useState`, Pinia | Context, Zustand |
+| Qayerda ishlaydi | Node, Docker, Vercel, Netlify, Cloudflare, oddiy fayllar | Vercel’da eng to‘liq; Node va Docker’da ham |
+| Qo‘shimchalar | Bitta qator bilan ulanadigan modullar | npm paketlar, ko‘proq qo‘lda sozlanadi |
+| O‘rganish | Tez boshlanadi | Qaysi kod serverda, qaysi brauzerda ekanini doim o‘ylash kerak |
+| Ish | Vakansiya kamroq, raqobat ham kam | Eng ko‘p vakansiya |
 
-::: why Server Components — eng katta konseptual farq
-Next.js’da komponent standart holatda **serverda** ishlaydi va brauzerga faqat natija (RSC payload) boradi; interaktiv qism `'use client'` bilan belgilanadi. Nuxt’da esa komponent serverda render qilinib, brauzerda **hydration** qilinadi (islands — istisno). Natija: Next.js’da JS hajmi kamroq bo‘lishi mumkin, lekin server/client chegarasini doim o‘ylash kerak va server komponentlar protokoli yangi xavf turlarini keltirdi (9-bob, React2Shell).
+::: why Server Components — eng katta farq
+Next.js’da komponent odatda **faqat serverda** ishlaydi, brauzerga tayyor natijasi boradi, kodi bormaydi. Tugmasi bor komponentga `'use client'` yoziladi. Nuxt’da esa har komponent avval serverda chiziladi, keyin brauzerda jonlanadi. Next.js’da brauzerga kamroq kod ketishi mumkin, lekin chegarani doim kuzatish kerak. Bu usulning o‘z xavflari ham bor (9-bob, React2Shell).
 :::
 
 ## Qachon qaysi birini tanlash
 
-| Vaziyat | Tavsiya | Sababi |
+| Vaziyat | Tavsiya | Nega |
 |---|---|---|
-| Jamoa Vue biladi, SaaS/dashboard | **Nuxt** | Tez ishga tushish, rasmiy ekotizim, `routeRules` |
-| Kontent sayt + interaktiv qismlar | Nuxt (Content, islands) yoki Next.js | Ikkalasi ham kuchli; jamoa tajribasi hal qiladi |
-| Katta korporativ loyiha, ko‘p yollash | Next.js | React dasturchilarni topish oson, ekotizim katta |
-| React Native bilan kod/bilim ulashish | React + Next.js | Bir til va paradigma mobil va veb uchun |
-| Vercel platformasiga to‘liq tayanish | Next.js | Platforma imkoniyatlari birinchi Next uchun chiqadi |
-| Har qanday hostingda (VPS, Docker, edge) | Nuxt | Nitro preset’lari — platformaga bog‘lanmagan |
-| O‘rganish egri chizig‘i muhim (juniorlar) | Vue/Nuxt | Template, kamroq tuzoq (dependency array, immutability) |
+| Jamoa Vue biladi, kirib ishlatiladigan xizmat | **Nuxt** | Tez boshlanadi, hammasi bir joyda |
+| Matnli sayt va biroz tugma | Ikkalasi ham | Jamoa nimani bilsa, shu |
+| Katta kompaniya, ko‘p odam yollanadi | Next.js | React dasturchi topish oson |
+| Mobil dastur ham kerak (React Native) | React va Next.js | Bitta bilim ikkalasiga yetadi |
+| Vercel’da ishlaydi | Next.js | Yangiliklar avval unga chiqadi |
+| O‘z serveringiz, Docker | Nuxt | Bitta platformaga bog‘lanmagan |
+| Yangi o‘rganayotganlar ko‘p | Vue/Nuxt | Chalkashtiradigan joyi kamroq |
 
-::: rule Amaliy xulosa
-Texnologiya tanlovi — jamoa, yollash bozori va mavjud kod haqidagi qaror; “qaysi biri tezroq” emas. Ikkala stack ham 2026-yilda production uchun yetuk. Roadmap Vue/Nuxt’ga asoslangan, lekin React’ni o‘qish va oddiy komponent yozish darajasida bilish ish bozorida muhim afzallik.
+::: rule Xulosa
+Tanlov jamoa, ish bozori va bor kodga bog‘liq, “qaysi biri tezroq”ga emas. Ikkalasi ham jiddiy loyihaga tayyor. Bu qo‘llanma Vue va Nuxt’ga qurilgan, lekin React kodini o‘qiy olish va oddiy komponent yozish ish topishda yordam beradi.
 :::
 
 ## Xavfsizlik bo‘yicha solishtirish
 
 | Mavzu | Vue / Nuxt | React / Next.js |
 |---|---|---|
-| Matnni escape qilish | `{{ }}` — avtomatik | `{value}` — avtomatik |
-| HTML kiritish | `v-html` | `dangerouslySetInnerHTML={{ __html }}` — nomi ogohlantiradi |
-| `javascript:` URL | Bloklanmaydi — o‘zingiz tekshirasiz (`safeUrl`, 4-bob) | React 19 `href`/`src` dagi `javascript:` URL’larni bloklaydi |
-| Trusted Types | Kutubxona mosligini report-only bilan tekshirish | React 19.3 dan qo‘llab-quvvatlanadi |
-| Server tomoni xavflari | Server routes, payload, islands (2026-yil CVE’lari) | Server Components, Server Actions, proxy (React2Shell, middleware bypass) |
-| Server Actions/API ruxsati | Har `server/api` handler’da tekshirish | Har Server Action — **ommaviy endpoint**: ichida auth va validatsiya shart |
-| Maxfiy o‘zgaruvchilar | `runtimeConfig` (ildiz — server, `public` — hammaga) | `process.env` (server), `NEXT_PUBLIC_*` — hammaga |
+| Matnni xavfsiz chiqarish | `{{ }}` — o‘zi | `{value}` — o‘zi |
+| HTML qo‘yish (xavfli) | `v-html` | `dangerouslySetInnerHTML={{ __html }}` |
+| `javascript:` bilan boshlangan havola | To‘xtatmaydi, o‘zingiz tekshirasiz (`safeUrl`, 4-bob) | React 19 `href` va `src` da to‘xtatadi |
+| Trusted Types | Sinab ko‘rish kerak | React 19.3 dan ishlaydi |
+| Serverdagi xavflar | Server funksiyalari, sahifadagi ma’lumot, islands | Server Components, Server Actions |
+| Ruxsatni tekshirish | Har `server/api` faylida | Har Server Action’da: uni **istalgan odam chaqira oladi** |
+| Sozlamalar | `runtimeConfig` — server, `public` — hammaga | `process.env` — server, `NEXT_PUBLIC_*` — hammaga |
 
 ## Yangiliklar
 
 ::: new React 19.3 (2026-yil 9-sentyabr) va Next.js 16.3–16.5
-**React 19.3:** `<ViewTransition>` barqaror, `addTransitionType`, Fragment ref’lari, Trusted Types qo‘llab-quvvatlash, RSC’da Context render. **Next.js 16** (2025-oktyabr): Turbopack standart, Cache Components (`'use cache'`), `proxy.ts`. **16.3** (2026-avgust): Instant Navigations, `partialPrefetching`, TypeScript 7 bilan tip tekshiruvi, Rust’da yozilgan React Compiler (eksperimental). **16.4** — 2026-yil 6-oktyabr. **16.5** (2026-yil 2-dekabr): Turbopack’da sovuq build ~4 baravar tez, `'use cache: remote'` keshi deploy’lar orasida saqlanadi, Route Handler’ni Go’da yozish (eksperimental).
+**React 19.3:** sahifa o‘tishini silliq ko‘rsatadigan `<ViewTransition>` barqaror, Trusted Types bilan ishlaydi. **Next.js 16** (2025-yil oktyabr): Turbopack odatiy, `'use cache'`, `proxy.ts`. **16.3** (2026-yil avgust): sahifalar orasida darhol o‘tish, TypeScript 7 bilan tekshirish. **16.4** — 2026-yil 6-oktyabr. **16.5** (2026-yil 2-dekabr): birinchi yig‘ish taxminan 4 baravar tez, `'use cache: remote'` keshi yangi versiya chiqqanda ham saqlanadi.
 :::
 
 ::: sec Next.js 16.5.2 — xavfsizlik relizi (2026-yil 15-dekabr)
-Sakkizta zaiflik yopildi, beshtasi yuqori darajada: Server Action redirect’i orqali kalit sizishi, HEAD so‘rovi va rasm optimizatsiyasi orqali serverni to‘xtatish. `next@16.5.2` yoki `15.5.31` dan pastda bo‘lsangiz — yangilang.
+Sakkizta zaiflik yopildi, beshtasi jiddiy: Server Action orqali kalit chiqib ketishi, HEAD so‘rovi va rasm xizmati orqali serverni to‘xtatib qo‘yish. Versiyangiz `16.5.2` yoki `15.5.31` dan past bo‘lsa, yangilang.
 
-Muhim qaror ham shu relizda: jamoa endi `proxy.ts` (middleware) chetlab o‘tilishini zaiflik deb **hisoblamaydi**, chunki “Proxy — avtorizatsiya chegarasi emas”. Ruxsatni ma’lumotga yaqin joyda tekshiring: Server Action, Route Handler yoki ma’lumot qatlamida. Nuxt’dagi route middleware uchun ham qoida shu.
+Jamoa yana bir muhim narsani aytdi: `proxy.ts` (middleware) ni chetlab o‘tish endi zaiflik **hisoblanmaydi**, chunki u ruxsat tekshiradigan joy emas. Ruxsatni ma’lumot beriladigan joyda tekshiring. Nuxt’da ham qoida shu.
 :::
 
-| Versiya (2026-dekabr) | Vue tomonda | React tomonda |
+| Hozirgi versiya (2026-yil dekabr) | Vue tomonda | React tomonda |
 |---|---|---|
-| Kutubxona | Vue 3.5.x (3.6 — RC, Vapor Mode) | React 19.3.x |
-| Meta-framework | Nuxt 4.7 | Next.js 16.5 |
-| Kompilyator yo‘nalishi | Vapor Mode — VNode’siz render | React Compiler — avtomatik memoizatsiya |
-| Router | Vue Router 5 (file-based yadroda) | React Router 7, TanStack Router |
+| Kutubxona | Vue 3.5.x (3.6 — sinovda) | React 19.3.x |
+| Freymvork | Nuxt 4.7 | Next.js 16.5 |
+| Tezlashtirish yo‘li | Vapor Mode: sahifa tavsifisiz ishlash | React Compiler: ortiqcha hisobni o‘zi olib tashlaydi |
+| Router | Vue Router 5 | React Router 7, TanStack Router |
 
 ## Mashqlar
 

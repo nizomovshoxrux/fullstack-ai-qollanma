@@ -26,7 +26,7 @@ async function load() {
   try {
     const m = (await e.load()).default
     if (props.id !== e.id) return
-    if (e.kind === 'widget') { comp.value = m } else { data.value = m; comp.value = m.kind === 'term' ? TermLab : BY[m.kind] || FlowSim }
+    if (e.kind === 'widget') { comp.value = m } else { data.value = { ...m, title: e.t }; comp.value = m.kind === 'term' ? TermLab : BY[m.kind] || FlowSim }
   } catch { err.value = 'Simulyatsiyani yuklab bo‘lmadi. Sahifani yangilang.' }
 }
 watch(() => props.id, load, { immediate: true })

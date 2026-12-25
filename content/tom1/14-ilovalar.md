@@ -8,185 +8,187 @@ zonename: Ma’lumotnoma
 roadmap: doimiy foydalanish uchun
 time: ma’lumotnoma
 versions: holat — 2026-yil dekabr
-lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng ko‘p ishlatiladigan API’larning qisqa jadvallari va capstone loyihaning frontend qismi uchun tekshiruv ro‘yxati. Har qatorda batafsil tushuntirilgan bobga havola bor.
+lead: Bu bobni boshidan oxirigacha o‘qimaysiz, kerak bo‘lganda qaytasiz: atamalar lug‘ati, eng ko‘p ishlatiladigan funksiyalar jadvallari va loyihangiz uchun tekshiruv ro‘yxati. Har atama yonida u batafsil tushuntirilgan bob raqami bor.
 ---
 
 ## A. Atamalar lug‘ati
 
 | Atama | Inglizcha | Ma’nosi | Bob |
 |---|---|---|---|
-| ADR | Architecture Decision Record | Arxitektura qarori va uning sababi yozilgan qisqa hujjat | 8 |
-| Auto-import | Auto-import | Nuxt komponent, composable va util’larni `import`siz ishlatish imkoniyati | 6 |
-| Aylanuvchi tabindex | Roving tabindex | Guruhda faqat bitta element Tab navbatida turadi, ichida strelkalar yuritadi | 12 |
-| Baseline | Baseline | Barcha asosiy brauzerlarda mavjud veb imkoniyat (web.dev belgilaydi) | 13 |
-| BFF | Backend for Frontend | Frontend uchun maxsus server qatlami: sessiya, token, ma’lumotni moslash | 6, 8 |
-| Bundler | Bundler | Modullarni brauzer uchun optimallashtirilgan fayllarga yig‘uvchi vosita (Rolldown) | 7 |
-| Closure | Closure | Funksiya o‘zi yaratilgan muhitdagi o‘zgaruvchilarni “eslab qolishi” | 2 |
-| Code splitting | Code splitting | Kodni bo‘laklarga ajratib, kerak bo‘lganda yuklash | 7 |
-| Composable | Composable | `use` bilan boshlanadigan, holatli logikani qayta ishlatish funksiyasi | 4 |
-| Computed | Computed property | Boshqa holatdan hisoblanadigan, keshlangan reaktiv qiymat | 4 |
-| Core Web Vitals | Core Web Vitals | LCP (yuklanish), INP (javob tezligi), CLS (barqarorlik) | 1 |
-| CORS | Cross-Origin Resource Sharing | Boshqa origin’dan so‘rovga server ruxsati; himoya vositasi emas | 1 |
-| CSP | Content Security Policy | Sahifa qaysi manbalardan resurs yuklashi mumkinligini belgilovchi header | 9 |
-| CSR | Client-Side Rendering | HTML brauzerda JS orqali yaratiladi | 6, 8 |
-| CSRF | Cross-Site Request Forgery | Boshqa saytdan foydalanuvchi nomidan soxta so‘rov | 9 |
-| Debounce / Throttle | Debounce / Throttle | Tez-tez hodisani kechiktirish / chastotasini cheklash | 2, 5 |
-| Dizayn tizimi | Design system | Tokenlar, komponentlar, qoidalar va hujjat — bitta egasi bor mahsulot sifatida | 12 |
-| Dizayn token | Design token | Nomlangan dizayn qarori: rang, oraliq, shrift, harakat | 12 |
-| DTCG | Design Tokens Community Group | Token fayllarining umumiy JSON formati (`$value`, `$type`) | 12 |
-| DTO | Data Transfer Object | API qaytaradigan, faqat kerakli maydonlardan iborat obyekt | 8, 9 |
-| E2E test | End-to-end test | Butun ilovani real brauzerda foydalanuvchi kabi tekshirish | 10 |
-| Easing | Easing curve | Animatsiya tezligining vaqt bo‘yicha o‘zgarish egri chizig‘i | 12 |
-| ESM | ECMAScript Modules | `import`/`export` modul tizimi | 2, 7 |
-| Event loop | Event loop | Call stack bo‘shaganda vazifalarni navbatdan bajaruvchi mexanizm | 2 |
-| Flaky test | Flaky test | Kod o‘zgarmasa ham ba’zan o‘tib, ba’zan yiqiladigan test | 10 |
-| FSD | Feature-Sliced Design | Qatlamlar, slice’lar va segmentlarga asoslangan tuzilma metodologiyasi | 8 |
-| Headless kutubxona | Headless UI | Xulqni (fokus, klaviatura, ARIA) beradigan, uslubsiz komponentlar | 12 |
-| HMR | Hot Module Replacement | Sahifani yangilamasdan o‘zgargan modulni almashtirish | 7 |
-| Hook | Hook (React) | `use` bilan boshlanadigan React funksiyasi; komponent yuqori darajasida chaqiriladi | 11 |
-| HttpOnly | HttpOnly | JS o‘qiy olmaydigan cookie atributi | 1, 9 |
-| Hydration | Hydration | Server HTML’ini brauzerda JS bilan “jonlantirish” | 6 |
-| IDOR | Insecure Direct Object Reference | Boshqa foydalanuvchi resursiga ID orqali ruxsatsiz kirish | 8, 9 |
-| Islands | Islands architecture | Statik sahifadagi alohida interaktiv qismlar | 6, 8 |
-| ISR / SWR | Incremental Static Regeneration / Stale-While-Revalidate | Keshdan berib, fonda yangilash | 6, 8 |
-| Kontrast nisbati | Contrast ratio | Matn va fon yorqinliklari nisbati: oddiy matn uchun kamida 4,5 : 1 | 12 |
-| Layer | Nuxt Layer | `extends` bilan ulanadigan mini-Nuxt ilova (modulli monolit uchun) | 6, 8 |
-| Lockfile | Lockfile | O‘rnatilgan aniq versiyalar ro‘yxati (`pnpm-lock.yaml`) | 7 |
-| Microtask | Microtask | Promise callback’lari navbati; macrotask’dan oldin bajariladi | 2 |
-| Middleware | Middleware | Route (sahifa) yoki server (har so‘rov) darajasidagi oraliq funksiya | 5, 6 |
-| Mock | Mock | Testda haqiqiy bog‘liqlik o‘rnini bosuvchi soxta obyekt | 10 |
-| Monorepo | Monorepo | Bir nechta ilova va paket bitta repo’da | 8 |
-| MSW | Mock Service Worker | Tarmoq darajasida so‘rovlarni ushlab, soxta javob beruvchi kutubxona | 10 |
-| Narrowing | Type narrowing | Shart orqali tipni aniqroq tipga toraytirish | 3 |
-| Nitro | Nitro | Nuxt’ning server qatlami va deploy dvigateli | 6 |
-| Nonce | Nonce | CSP’da har so‘rovda yangi, bir martalik tasodifiy qiymat | 9 |
-| OIDC (trusted publishing) | OpenID Connect | CI’dan npm’ga uzoq muddatli token’siz publish qilish | 7, 9 |
-| OKLCH | OKLCH | Yorqinligi ko‘z sezgisiga mos rang yozuvi: yorqinlik, to‘yinganlik, tus | 12 |
-| Optimistic update | Optimistic update | Server javobini kutmasdan UI’ni yangilash, xato bo‘lsa qaytarish | 8 |
-| Payload | Nuxt payload | SSR’da yuklangan ma’lumot, HTML ichida brauzerga uzatiladi | 6, 9 |
-| PKCE | Proof Key for Code Exchange | Brauzer ilovalari uchun xavfsiz OAuth oqimi | 9 |
-| Prerender / SSG | Static Site Generation | HTML build vaqtida yaratiladi | 6, 8 |
-| Promise | Promise | Kelajakdagi natija obyekti: pending → fulfilled/rejected | 2 |
-| Props | Props | Ota komponentdan bolaga uzatiladigan ma’lumot | 4 |
-| Prototype | Prototype | JS obyektlari meros oladigan zanjir | 2 |
-| Provenance | Provenance | Paket qaysi repo va CI’dan build qilinganini tasdiqlovchi imzo | 7, 9 |
-| Proxy | Proxy (JS) | Obyekt amallarini ushlovchi o‘rovchi; Vue reaktivligining asosi | 2, 4 |
-| Reactivity | Reactivity | Holat o‘zgarganda unga bog‘liq qismlarning avtomatik yangilanishi | 4 |
-| RSC | React Server Components | Serverda ishlaydigan, brauzerga JS yubormaydigan React komponentlari | 11 |
-| SameSite | SameSite | Cookie boshqa saytdan so‘rovda yuborilishini cheklovchi atribut | 1, 9 |
-| Sanitization | Sanitization | HTML’dan xavfli teg va atributlarni olib tashlash | 9 |
-| SBOM | Software Bill of Materials | Ilovadagi barcha bog‘liqliklar ro‘yxati | 9 |
-| Scoped style | Scoped CSS | Faqat shu komponentga ta’sir qiladigan uslublar | 7 |
-| Semantik token | Semantic token | Qiymatni emas, vazifani bildiruvchi token: `action.bg`, `text.muted` | 12 |
-| Semver | Semantic Versioning | `MAJOR.MINOR.PATCH` versiyalash qoidasi | 7 |
-| Server Action | Server Action | React/Next.js’da formadan chaqiriladigan server funksiyasi | 11 |
-| Slot | Slot | Ota komponent bolaga beradigan template qismi | 4 |
-| SPA | Single Page Application | Sahifalar orasida to‘liq yuklanmasdan ishlaydigan ilova | 8 |
-| SRI | Subresource Integrity | Tashqi skript hash’ini tekshiruvchi `integrity` atributi | 9 |
-| SSR | Server-Side Rendering | HTML har so‘rovda serverda yaratiladi | 6 |
-| SSRF | Server-Side Request Forgery | Serverni ichki manzillarga so‘rov yuborishga majburlash | 9 |
-| Supply chain attack | Supply chain attack | Bog‘liqlik (npm paket, CI) orqali hujum | 7, 9 |
-| Tree-shaking | Tree-shaking | Ishlatilmagan kodni build’dan olib tashlash | 7 |
-| Trusted Types | Trusted Types | DOM sink’lariga faqat policy’dan o‘tgan qiymatni yozishga ruxsat | 9 |
-| Type guard | Type guard | Tipni toraytiruvchi funksiya (`x is Task`) | 3 |
-| Vapor Mode | Vapor Mode | Vue 3.6 dagi VNode’siz kompilyatsiya rejimi | 4, 13 |
-| Variant | Variant | Komponentning oldindan kelishilgan ko‘rinishi: `primary`, `ghost`, `danger` | 12 |
-| Virtual DOM | Virtual DOM | DOM’ning JS’dagi yengil nusxasi; farqlar real DOM’ga qo‘llanadi | 4 |
-| Vizual regressiya | Visual regression | Komponent suratini saqlangan namuna bilan solishtiradigan test | 12 |
-| XSS | Cross-Site Scripting | Begona skriptni sahifa kontekstida bajarish | 4, 9 |
-| Zod | Zod | Runtime validatsiya va TypeScript tiplarini bitta sxemadan olish | 3 |
+| ADR | Architecture Decision Record | Muhim qaror, uning sababi va oqibati yozilgan qisqa fayl. “Nega bunday qilinganmiz?” degan savolga javob | 8 |
+| Auto-import | Auto-import | Komponent va funksiyalarni `import` yozmasdan ishlatish. Nuxt ularni papkalardan o‘zi topadi | 6 |
+| Aylanuvchi tabindex | Roving tabindex | Tugmalar guruhiga Tab bilan bir marta kiriladi, ichida strelkalar bilan yuriladi | 12 |
+| Baseline | Baseline | Imkoniyat hamma asosiy brauzerlarda ishlaydi degan belgi | 13 |
+| BFF | Backend for Frontend | Brauzer bilan asosiy server orasidagi kichik server. Tokenni o‘zida saqlaydi, brauzerga bermaydi | 6, 8 |
+| Bundler | Bundler | Ko‘p fayldan iborat kodni brauzer uchun bir nechta yengil faylga yig‘adigan asbob | 7 |
+| Closure | Closure | Funksiya o‘zi yaratilgan joydagi o‘zgaruvchilarni eslab qolishi va keyin ham ishlata olishi | 2 |
+| Code splitting | Code splitting | Sayt kodini bo‘laklarga ajratish: har sahifa faqat o‘ziga kerakli bo‘lakni yuklaydi | 7 |
+| Composable | Composable | `use` bilan boshlanadigan Vue funksiyasi. Ma’lumot va u bilan ishlaydigan kodni bir necha komponentda ishlatish uchun | 4 |
+| Computed | Computed property | Boshqa ma’lumotdan hisoblanadigan qiymat. Asosi o‘zgarsa, o‘zi qayta hisoblanadi | 4 |
+| Core Web Vitals | Core Web Vitals | Google sayt qulayligini baholaydigan uch o‘lchov: qancha tez ko‘rinadi (LCP), bosilganda qancha tez javob beradi (INP), elementlar sakraydimi (CLS) | 1 |
+| CORS | Cross-Origin Resource Sharing | Bir saytdagi kod boshqa saytdan ma’lumot o‘qishi uchun server beradigan ruxsat | 1 |
+| CSP | Content Security Policy | Sahifada qaysi manzildagi skript va rasmlar ishlashi mumkinligini aytadigan header. Begona kodni to‘xtatadi | 9 |
+| CSR | Client-Side Rendering | Server bo‘sh sahifa beradi, uni brauzerdagi JavaScript to‘ldiradi | 6, 8 |
+| CSRF | Cross-Site Request Forgery | Begona sayt sizning cookie’ngizdan foydalanib, sizning nomingizdan so‘rov yuborishi | 9 |
+| Debounce / Throttle | Debounce / Throttle | Debounce — harakat to‘xtaguncha kutib, bir marta bajarish. Throttle — belgilangan vaqtda bir martadan ko‘p bajarmaslik | 2, 5 |
+| Dizayn tizimi | Design system | Ranglar, komponentlar va ularni ishlatish qoidalari bitta joyda yig‘ilgani | 12 |
+| Dizayn token | Design token | Dizayn qiymatiga qo‘yilgan nom: `#2261dd` o‘rniga `action.bg` | 12 |
+| DTCG | Design Tokens Community Group | Dizayn tokenlari yoziladigan umumiy JSON formati | 12 |
+| DTO | Data Transfer Object | Server javobida ketadigan obyekt: bazadagi hamma maydon emas, faqat keraklilari | 8, 9 |
+| E2E test | End-to-end test | Haqiqiy brauzerni ochib, saytni foydalanuvchi kabi boshidan oxirigacha tekshirish | 10 |
+| Easing | Easing curve | Animatsiya tezligi qanday o‘zgarishi: tez boshlanib sekin to‘xtashi yoki aksincha | 12 |
+| ESM | ECMAScript Modules | Kodni fayllarga bo‘lib, `import` va `export` bilan ulash usuli | 2, 7 |
+| Event loop | Event loop | JavaScript ishlarni navbat bilan bajarishi: hozirgi kod tugagach, navbatdagisini oladi | 2 |
+| Flaky test | Flaky test | Kod o‘zgarmasa ham goh o‘tib, goh yiqiladigan test | 10 |
+| FSD | Feature-Sliced Design | Papkalarni qavatlarga bo‘lish qoidasi: yuqoridagi pastdagini ishlatadi, aksincha emas | 8 |
+| Headless kutubxona | Headless UI | Komponentning ishlashi (fokus, klaviatura) tayyor, ko‘rinishini o‘zingiz yozadigan kutubxona | 12 |
+| HMR | Hot Module Replacement | Kodni saqlaganingizda faqat o‘zgargan bo‘lak almashishi, sahifa to‘liq yangilanmasligi | 7 |
+| Hook | Hook (React) | React’da `use` bilan boshlanadigan funksiya: `useState`, `useEffect`. Faqat komponent boshida chaqiriladi | 11 |
+| HttpOnly | HttpOnly | Cookie belgisi: sahifadagi JavaScript uni o‘qiy olmaydi, demak begona skript o‘g‘irlay olmaydi | 1, 9 |
+| Hydration | Hydration | Serverdan kelgan tayyor sahifaga JavaScript ulanib, tugmalar ishlay boshlashi | 6 |
+| IDOR | Insecure Direct Object Reference | Manzildagi `id` ni almashtirib, birovning ma’lumotini ochish. Server ruxsatni tekshirmagani uchun mumkin bo‘ladi | 8, 9 |
+| Islands | Islands architecture | Sahifaning ko‘p qismi oddiy HTML, faqat ayrim bo‘laklari JavaScript bilan ishlaydi | 6, 8 |
+| ISR / SWR | Incremental Static Regeneration / Stale-While-Revalidate | Saqlangan sahifani darhol berish va orqa fonda yangisini tayyorlash | 6, 8 |
+| Kontrast nisbati | Contrast ratio | Matn va fon yorqinligining farqi. Oddiy matn uchun kamida 4,5 : 1 | 12 |
+| Layer | Nuxt Layer | Asosiy Nuxt loyihasiga ulanadigan kichik loyiha: o‘z sahifalari va komponentlari bilan | 6, 8 |
+| Lockfile | Lockfile | O‘rnatilgan hamma paketning aniq versiyalari yozilgan fayl. Hamma kompyuterda bir xil versiya bo‘lishi uchun | 7 |
+| Microtask | Microtask | Tugagan Promise’dan keyingi kod turadigan navbat. U taymerlardan oldin bajariladi | 2 |
+| Middleware | Middleware | Sahifa ochilishidan yoki so‘rov bajarilishidan oldin ishlaydigan funksiya | 5, 6 |
+| Mock | Mock | Testda haqiqiy funksiya yoki server o‘rniga qo‘yiladigan soxtasi | 10 |
+| Monorepo | Monorepo | Bir necha loyiha va umumiy paketlar bitta repo’da turishi | 8 |
+| MSW | Mock Service Worker | So‘rovni yo‘lda ushlab, server o‘rniga soxta javob beradigan kutubxona | 10 |
+| Narrowing | Type narrowing | Shart orqali tipni aniqlashtirish: `if (typeof x === 'string')` ichida `x` — matn | 3 |
+| Nitro | Nitro | Nuxt ichidagi server: `server/` papkasidagi kod shunda ishlaydi | 6 |
+| Nonce | Nonce | Har so‘rovda yangi bo‘ladigan tasodifiy belgi. CSP faqat shu belgisi bor skriptlarni ishlatadi | 9 |
+| OIDC (trusted publishing) | OpenID Connect | Paketni CI’dan doimiy tokensiz chiqarish: o‘g‘irlanadigan token qolmaydi | 7, 9 |
+| OKLCH | OKLCH | Rangni yozish usuli: birinchi son — ko‘z sezadigan yorqinlik, keyin to‘yinganlik va rang turi | 12 |
+| Optimistic update | Optimistic update | Server javobini kutmasdan natijani ekranda ko‘rsatish, xato bo‘lsa — orqaga qaytarish | 8 |
+| Payload | Nuxt payload | Serverda olingan ma’lumot, sahifa bilan birga brauzerga boradi. Uni hamma ko‘ra oladi | 6, 9 |
+| PKCE | Proof Key for Code Exchange | Google kabi xizmat orqali kirishda ruxsat kodini boshqa odam ishlata olmasligi uchun qo‘shimcha tekshiruv | 9 |
+| Prerender / SSG | Static Site Generation | Sahifa HTML’i loyiha yig‘ilganda bir marta tayyorlanadi va hammaga o‘sha beriladi | 6, 8 |
+| Promise | Promise | Hali tayyor bo‘lmagan natija: kutilyapti, tayyor yoki xato | 2 |
+| Props | Props | Tashqi komponent ichkisiga beradigan ma’lumot. Ichkisi uni o‘qiydi, o‘zgartirmaydi | 4 |
+| Prototype | Prototype | Obyekt o‘zida yo‘q xossa va metodni qidiradigan boshqa obyekt | 2 |
+| Provenance | Provenance | Paket qaysi repo’dan va qayerda yig‘ilganini tasdiqlaydigan belgi. Zararsizligini bildirmaydi | 7, 9 |
+| Proxy | Proxy (JS) | Obyekt atrofidagi o‘ram: o‘qilganini va o‘zgarganini sezadi. Vue reaktivligi shunga qurilgan | 2, 4 |
+| Reactivity | Reactivity | Ma’lumot o‘zgarsa, undan foydalangan joylar o‘zi yangilanishi | 4 |
+| RSC | React Server Components | Faqat serverda ishlaydigan React komponentlari. Brauzerga kodi emas, tayyor natijasi boradi | 11 |
+| SameSite | SameSite | Cookie belgisi: boshqa saytdan kelgan so‘rovga cookie qo‘shilsinmi yoki yo‘q | 1, 9 |
+| Sanitization | Sanitization | HTML matndan xavfli teg va atributlarni olib tashlash | 9 |
+| SBOM | Software Bill of Materials | Loyihada ishlatilgan hamma paketlar va versiyalar ro‘yxati | 9 |
+| Scoped style | Scoped CSS | Faqat o‘z komponentiga ta’sir qiladigan uslub | 7 |
+| Semantik token | Semantic token | Rangni emas, vazifasini bildiradigan nom: `action.bg` — tugma foni | 12 |
+| Semver | Semantic Versioning | Versiya raqami qoidasi: katta o‘zgarish, yangi imkoniyat, tuzatish — `3.5.48` | 7 |
+| Server Action | Server Action | Next.js’da formadan to‘g‘ridan-to‘g‘ri chaqiriladigan server funksiyasi | 11 |
+| Slot | Slot | Komponent ichida qoldirilgan bo‘sh joy, uni ishlatgan odam to‘ldiradi | 4 |
+| SPA | Single Page Application | Bir marta yuklanib, keyin sahifalar orasida qayta yuklanmasdan o‘tadigan sayt | 8 |
+| SRI | Subresource Integrity | Begona saytdan olingan faylning o‘zgartirilmaganini tekshirish: `integrity` atributi | 9 |
+| SSR | Server-Side Rendering | Sahifa HTML’i har so‘rovda serverda tayyorlanishi | 6 |
+| SSRF | Server-Side Request Forgery | Serveringizni aldab, uning ichki tarmog‘iga so‘rov yubortirish | 9 |
+| Supply chain attack | Supply chain attack | Sizga emas, siz ishlatadigan paketga zararli kod qo‘shish orqali hujum | 7, 9 |
+| Tree-shaking | Tree-shaking | Yig‘ish paytida hech kim ishlatmagan kodni tashlab yuborish | 7 |
+| Trusted Types | Trusted Types | Brauzer qoidasi: `innerHTML` kabi joylarga faqat tekshiruvdan o‘tgan qiymat yoziladi | 9 |
+| Type guard | Type guard | Qiymat qaysi tipda ekanini tekshiradigan funksiya: `x is Task` | 3 |
+| Vapor Mode | Vapor Mode | Vue 3.6 dagi tezroq ishlash usuli: sahifa tavsifini tuzmasdan, to‘g‘ridan-to‘g‘ri o‘zgartiradi | 4, 13 |
+| Variant | Variant | Komponentning oldindan kelishilgan ko‘rinishi: asosiy, shaffof, xavfli tugma | 12 |
+| Virtual DOM | Virtual DOM | Sahifaning JavaScript’dagi tavsifi. Yangi va eski tavsif solishtirilib, faqat farqi sahifaga yoziladi | 4 |
+| Vizual regressiya | Visual regression | Komponent suratini oldingisi bilan solishtirib, kutilmagan o‘zgarishni topadigan test | 12 |
+| XSS | Cross-Site Scripting | Saytingizga begona JavaScript kiritib, uni boshqa odamning brauzerida ishga tushirish | 4, 9 |
+| Zod | Zod | Ma’lumot qanday bo‘lishi kerakligini yozib, kelgan ma’lumotni shunga tekshiradigan kutubxona | 3 |
 
 ## B. Cheat sheet’lar
 
+Yozilishi esdan chiqqanda tez topish uchun. Batafsili — tegishli bobda.
+
 ### JavaScript: eng ko‘p ishlatiladigan API’lar
 
-| Vazifa | Kod |
+| Nima kerak | Kod |
 |---|---|
-| O‘zgartirish / filtr / yig‘ish | `arr.map(f)`, `arr.filter(f)`, `arr.reduce((acc, x) => …, init)` |
+| Har elementni o‘zgartirish, saralab olish, yig‘ish | `arr.map(f)`, `arr.filter(f)`, `arr.reduce((acc, x) => …, init)` |
 | Topish | `find`, `findIndex`, `findLast`, `some`, `every`, `includes` |
-| Nusxa bilan o‘zgartirish (immutable) | `toSorted(cmp)`, `toReversed()`, `toSpliced(i, n)`, `with(i, v)` |
+| Aslini buzmasdan o‘zgartirish | `toSorted(cmp)`, `toReversed()`, `toSpliced(i, n)`, `with(i, v)` |
 | Guruhlash | `Object.groupBy(tasks, t => t.status)`, `Map.groupBy` |
-| Yassilash | `flat()`, `flatMap(f)` |
-| Obyekt | `Object.entries/fromEntries/keys`, spread `{ ...a, b: 1 }`, `structuredClone(obj)` |
-| Xavfsiz kirish | `a?.b?.c`, `x ?? 'default'`, `x ||= 1`, `x ??= []` |
-| Async | `await Promise.all([...])`, `allSettled`, `any`, `race` |
-| Bekor qilish | `const c = new AbortController(); fetch(url, { signal: c.signal }); c.abort()` |
-| Timeout | `AbortSignal.timeout(5000)` |
-| Sana | `new Intl.DateTimeFormat('uz', { dateStyle: 'medium' }).format(d)`; Temporal — yangi API |
-| Son va pul | `new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS' })` |
+| Ichma-ich massivni bitta qilish | `flat()`, `flatMap(f)` |
+| Obyektning kalit va qiymatlari, nusxasi | `Object.entries/fromEntries/keys`, `{ ...a, b: 1 }`, `structuredClone(obj)` |
+| Bo‘lmasligi mumkin bo‘lgan qiymat | `a?.b?.c`, `x ?? 'default'`, `x ||= 1`, `x ??= []` |
+| Bir necha so‘rovni birga kutish | `await Promise.all([...])`, `allSettled`, `any`, `race` |
+| So‘rovni bekor qilish | `const c = new AbortController(); fetch(url, { signal: c.signal }); c.abort()` |
+| Uzoq kutmaslik | `AbortSignal.timeout(5000)` |
+| Sanani chiqarish | `new Intl.DateTimeFormat('uz', { dateStyle: 'medium' }).format(d)` |
+| Son va pulni chiqarish | `new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS' })` |
 
 ### TypeScript
 
-| Kerak | Yozilishi |
+| Nima kerak | Yozilishi |
 |---|---|
-| Ixtiyoriy / majburiy maydonlar | `Partial<T>`, `Required<T>` |
-| Maydonlarni tanlash / chiqarish | `Pick<T, 'id' \| 'title'>`, `Omit<T, 'id'>` |
-| Lug‘at | `Record<TaskStatus, string>` |
-| Funksiya tiplari | `ReturnType<typeof f>`, `Parameters<typeof f>`, `Awaited<P>` |
-| `null` siz | `NonNullable<T>` |
-| Literal tiplarni saqlash | `const STATUSES = ['todo', 'done'] as const` |
-| Tipni tekshirib, toraytirmasdan | `const cfg = { … } satisfies Config` |
-| Type guard | `function isTask(x: unknown): x is Task { … }` |
-| Sxemadan tip | `type Task = z.infer<typeof TaskSchema>` |
+| Hamma maydon ixtiyoriy / majburiy | `Partial<T>`, `Required<T>` |
+| Faqat ayrim maydonlar / ayrimlaridan tashqari | `Pick<T, 'id' \| 'title'>`, `Omit<T, 'id'>` |
+| Kalit va qiymatlar ro‘yxati | `Record<TaskStatus, string>` |
+| Funksiyaning natijasi va kirishlari tipi | `ReturnType<typeof f>`, `Parameters<typeof f>`, `Awaited<P>` |
+| `null` ni olib tashlash | `NonNullable<T>` |
+| Qiymatlarning o‘zini tip qilish | `const STATUSES = ['todo', 'done'] as const` |
+| Mosligini tekshirish, aniq tipini saqlab | `const cfg = { … } satisfies Config` |
+| Tipni tekshiradigan funksiya | `function isTask(x: unknown): x is Task { … }` |
+| Zod sxemasidan tip olish | `type Task = z.infer<typeof TaskSchema>` |
 
 ### Vue
 
-| Kerak | API |
+| Nima kerak | API |
 |---|---|
-| Holat | `ref()`, `reactive()`, `shallowRef()`, `readonly()` |
-| Hisoblangan / kuzatish | `computed()`, `watch(src, cb, { immediate, deep, once })`, `watchEffect()` |
-| Hayot sikli | `onMounted`, `onUpdated`, `onUnmounted`, `onBeforeUnmount` |
-| Makroslar | `defineProps`, `defineEmits`, `defineModel`, `defineSlots`, `defineExpose`, `withDefaults` |
-| Kontekst | `provide(key, val)`, `inject(key, fallback)`, `useTemplateRef('el')`, `useId()` |
+| O‘zgaradigan ma’lumot | `ref()`, `reactive()`, `shallowRef()`, `readonly()` |
+| Hisoblanadigan qiymat / o‘zgarganda ish bajarish | `computed()`, `watch(src, cb, { immediate, deep, once })`, `watchEffect()` |
+| Paydo bo‘lganda, yangilanganda, olib tashlanganda | `onMounted`, `onUpdated`, `onUnmounted`, `onBeforeUnmount` |
+| Komponent kirish va chiqishlari | `defineProps`, `defineEmits`, `defineModel`, `defineSlots`, `defineExpose`, `withDefaults` |
+| Uzoqdagi komponentga berish, elementni olish | `provide(key, val)`, `inject(key, fallback)`, `useTemplateRef('el')`, `useId()` |
 | Yordamchilar | `toRef`, `toRefs`, `toValue`, `unref`, `nextTick`, `markRaw` |
-| Direktivalar | `v-if/else-if/else`, `v-show`, `v-for` + `:key`, `v-model`, `v-bind` (`:`), `v-on` (`@`), `v-slot` (`#`), `v-html` (ehtiyot!), `v-once`, `v-memo` |
+| Shablondagi direktivalar | `v-if/else-if/else`, `v-show`, `v-for` + `:key`, `v-model`, `v-bind` (`:`), `v-on` (`@`), `v-slot` (`#`), `v-html` (ehtiyot!), `v-once`, `v-memo` |
 | Maxsus komponentlar | `<Teleport>`, `<KeepAlive>`, `<Suspense>`, `<Transition>`, `<component :is>` |
 
 ### Nuxt
 
-| Kerak | API |
+| Nima kerak | API |
 |---|---|
-| Ma’lumot | `useFetch(url, { key, query, pick, transform, lazy, server })`, `useAsyncData(key, fn)`, `$fetch`, `useRequestFetch()` |
-| Holat | `useState(key, init)`, Pinia (`@pinia/nuxt`) |
-| Routing | `useRoute()`, `useRouter()`, `navigateTo()`, `definePageMeta({ middleware, layout })` |
-| SEO | `useSeoMeta({ title, description, ogImage })`, `useHead()` |
-| Konfiguratsiya | `useRuntimeConfig()`, `useAppConfig()` |
+| Ma’lumot yuklash | `useFetch(url, { key, query, pick, transform, lazy, server })`, `useAsyncData(key, fn)`, `$fetch`, `useRequestFetch()` |
+| Umumiy ma’lumot | `useState(key, init)`, Pinia (`@pinia/nuxt`) |
+| Sahifalar | `useRoute()`, `useRouter()`, `navigateTo()`, `definePageMeta({ middleware, layout })` |
+| Google va ulashish uchun ma’lumot | `useSeoMeta({ title, description, ogImage })`, `useHead()` |
+| Sozlamalar | `useRuntimeConfig()`, `useAppConfig()` |
 | Xatolar | `createError()`, `showError()`, `clearError()`, `<NuxtErrorBoundary>` |
-| Cookie va sessiya | `useCookie()`, `useUserSession()` (nuxt-auth-utils), `useSession()` (4.6+) |
-| Server | `defineEventHandler`, `readValidatedBody`, `getValidatedQuery`, `getRouterParam`, `setResponseStatus` |
+| Cookie va kirish | `useCookie()`, `useUserSession()` (nuxt-auth-utils), `useSession()` (4.6 dan) |
+| Server funksiyasi | `defineEventHandler`, `readValidatedBody`, `getValidatedQuery`, `getRouterParam`, `setResponseStatus` |
 | Papkalar | `app/pages`, `app/layouts`, `app/components`, `app/composables`, `app/middleware`, `app/plugins`, `server/api`, `server/middleware`, `shared/` |
 | Buyruqlar | `nuxt dev`, `nuxt build`, `nuxt generate`, `nuxt preview`, `nuxt typecheck`, `nuxt upgrade --dedupe`, `nuxt info` |
 
 ### Vue Router va Pinia
 
-| Kerak | Kod |
+| Nima kerak | Kod |
 |---|---|
-| Navigatsiya | `router.push({ name: 'task', params: { id } })`, `router.replace()`, `router.back()` |
-| Query bilan holat | `router.replace({ query: { ...route.query, status: 'done' } })` |
-| Global guard | `router.beforeEach((to) => { if (!auth && to.meta.auth) return { name: 'login' } })` |
-| Setup store | `defineStore('tasks', () => { const items = ref([]); const done = computed(…); function add() {…}; return { items, done, add } })` |
-| Store’dan reaktiv qism | `const { items } = storeToRefs(store)` |
+| Boshqa sahifaga o‘tish | `router.push({ name: 'task', params: { id } })`, `router.replace()`, `router.back()` |
+| Filtrni manzilga yozish | `router.replace({ query: { ...route.query, status: 'done' } })` |
+| Kirmaganlarni to‘xtatish | `router.beforeEach((to) => { if (!auth && to.meta.auth) return { name: 'login' } })` |
+| Umumiy ma’lumot joyi (store) | `defineStore('tasks', () => { const items = ref([]); const done = computed(…); function add() {…}; return { items, done, add } })` |
+| Store’dan yangilanib turadigan qiymat olish | `const { items } = storeToRefs(store)` |
 
 ### Test va sifat
 
-| Kerak | Buyruq / API |
+| Nima kerak | Buyruq yoki funksiya |
 |---|---|
 | Testlarni ishga tushirish | `vitest`, `vitest run`, `vitest run --coverage`, `vitest -p nuxt` |
-| Mock | `vi.fn()`, `vi.spyOn(obj, 'm')`, `vi.mock('mod')`, `vi.useFakeTimers()`, `vi.advanceTimersByTime(ms)` |
-| Komponent | `mount(C, { props })`, `await trigger('click')`, `emitted('x')`, `mountSuspended(C, { route })` |
-| E2E | `npx playwright test`, `--ui`, `--debug`, `codegen <url>`, `show-trace trace.zip` |
-| Lint va tip | `eslint .`, `nuxt typecheck` / `vue-tsc --noEmit` |
+| Soxta funksiya va vaqt | `vi.fn()`, `vi.spyOn(obj, 'm')`, `vi.mock('mod')`, `vi.useFakeTimers()`, `vi.advanceTimersByTime(ms)` |
+| Komponentni ochish va bosish | `mount(C, { props })`, `await trigger('click')`, `emitted('x')`, `mountSuspended(C, { route })` |
+| Brauzerda tekshirish | `npx playwright test`, `--ui`, `--debug`, `codegen <url>`, `show-trace trace.zip` |
+| Kod va tiplarni tekshirish | `eslint .`, `nuxt typecheck` / `vue-tsc --noEmit` |
 
 ### Xavfsizlik
 
-| Kerak | Qiymat |
+| Nima kerak | Qiymati |
 |---|---|
-| Sessiya cookie | `__Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax` |
+| Sessiya cookie’si | `__Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax` |
 | CSP asosi | `script-src 'nonce-…' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'` |
-| Boshqa headerlar | `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` |
-| Shaxsiy javoblar | `Cache-Control: private, no-store` |
-| pnpm himoyasi | `minimumReleaseAge`, `allowBuilds`, `blockExoticSubdeps`, `trustPolicy: no-downgrade` |
-| Tekshiruv | `pnpm audit --prod`, securityheaders.com, Mozilla Observatory |
+| Boshqa himoya headerlari | `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` |
+| Shaxsiy javobni saqlamaslik | `Cache-Control: private, no-store` |
+| Zararli paketdan himoya (pnpm) | `minimumReleaseAge`, `allowBuilds`, `blockExoticSubdeps`, `trustPolicy: no-downgrade` |
+| Tekshirish | `pnpm audit --prod`, securityheaders.com, Mozilla Observatory |
 
 ### Paket menejer
 
@@ -201,31 +203,33 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: atamalar lug‘ati, eng k
 
 ## C. Capstone: frontend qismi uchun tekshiruv ro‘yxati
 
-| Talab | Bob | ✓ |
+**Capstone** — o‘rganganlaringizni birlashtiradigan yakuniy loyiha (bizda TaskFlow). Har qatorni bajarib, belgilab boring:
+
+| Nima bo‘lishi kerak | Bob | ✓ |
 |---|---|---|
-| Nuxt 4 loyihasi, pnpm, TypeScript `strict`, ESLint, typecheck CI’da | 3, 6, 7 | ☐ |
-| Route bo‘yicha rendering: landing — prerender, `/app/**` — SSR yoki CSR; ADR yozilgan | 6, 8 | ☐ |
-| Feature bo‘yicha tuzilma (yoki layer’lar), feature’lar orasida public API | 8 | ☐ |
-| `shared/` da Zod sxemalar va tiplar; API javoblari validatsiya qilinadi | 3, 8 | ☐ |
-| API qatlami: `$fetch` instance, repository, composable’lar; xatolar yagona formatda | 6, 8 | ☐ |
-| Holat: server ma’lumoti — `useAsyncData`/Pinia Colada; global — Pinia; filtrlar — URL | 5 | ☐ |
-| Kanban: optimistic update + 409 konflikt bilan ishlash | 8 | ☐ |
-| Formalar: Zod sxema + `<UForm>` yoki o‘z composable, accessibility (label, xato xabarlari) | 5 | ☐ |
-| Auth: BFF, `__Host-` HttpOnly cookie sessiya, har server handler’da ruxsat | 6, 9 | ☐ |
-| Security headerlar va CSP (nonce), rate limit login’da, CSRF tekshiruvi | 9 | ☐ |
-| Dizayn: ranglar semantik tokenlarda, qorong‘i mavzu, kontrast 4,5 : 1, ko‘rinadigan fokus | 12 | ☐ |
-| Supply chain: lockfile, `minimumReleaseAge`, install skriptlar o‘chiq, Renovate | 7, 9 | ☐ |
-| Testlar: util va composable unit, asosiy komponentlar, 5+ E2E oqim, XSS regressiya testi | 10 | ☐ |
-| Performance: LCP < 2.5 s, INP < 200 ms, lazy komponentlar, rasm optimizatsiyasi | 1, 6 | ☐ |
-| SEO va meta (ommaviy sahifalar), `robots.txt`, sitemap | 6 | ☐ |
-| Docker’da build va deploy, xato monitoringi, CSP hisobotlari | 6, 9 | ☐ |
+| Nuxt 4, pnpm, TypeScript `strict`, ESLint; tiplar CI’da tekshiriladi | 3, 6, 7 | ☐ |
+| Bosh sahifa oldindan tayyorlanadi, `/app/**` — SSR yoki CSR; sababi ADR’da yozilgan | 6, 8 | ☐ |
+| Kod imkoniyatlar bo‘yicha papkalarda, ular bir-birining ichki fayllarini ishlatmaydi | 8 | ☐ |
+| `shared/` da Zod sxemalar; server javobi ham tekshiriladi | 3, 8 | ☐ |
+| So‘rovlar alohida faylda, xatolar bir xil ko‘rinishda | 6, 8 | ☐ |
+| Serverdan kelgan ma’lumot — `useAsyncData` yoki Pinia Colada; umumiysi — Pinia; filtr — manzilda | 5 | ☐ |
+| Doskada karta darhol ko‘chadi, xato yoki 409 bo‘lsa — qaytadi | 8 | ☐ |
+| Formalar Zod bilan tekshiriladi, xato maydon yonida chiqadi, har maydonning yozuvi bor | 5 | ☐ |
+| Token brauzerda emas, sessiya `__Host-` cookie’da; har server funksiyasi ruxsatni tekshiradi | 6, 9 | ☐ |
+| Himoya headerlari va CSP; kirish urinishlari cheklangan; CSRF tekshiriladi | 9 | ☐ |
+| Ranglarga nom qo‘yilgan, qorong‘i rejim bor, kontrast 4,5 : 1, fokus ko‘rinadi | 12 | ☐ |
+| Lock fayl bor, `minimumReleaseAge` sozlangan, o‘rnatish skriptlari o‘chiq, Renovate yoqilgan | 7, 9 | ☐ |
+| Testlar: funksiyalar, asosiy komponentlar, brauzerda kamida 5 ta yo‘l, zararli matn testi | 10 | ☐ |
+| Tezlik: LCP 2,5 soniyadan, INP 200 ms dan kam; og‘ir komponentlar keyin yuklanadi | 1, 6 | ☐ |
+| Ochiq sahifalarda sarlavha, izoh, rasm; `robots.txt` va sitemap | 6 | ☐ |
+| Docker’da ishlaydi, xatolar va CSP xabarlari yig‘iladi | 6, 9 | ☐ |
 
 ## D. Keyingi tomlar
 
-Bu tom roadmapning frontend qismini qamrab oladi. Keyingi tomlar xuddi shu tuzilmada — har texnologiya uchun vazifasi, qachon ishlatilishi, arxitekturasi, muqobillari, xavfsizlik va mashqlar bilan:
+Bu tom frontend qismini yakunlaydi. Keyingilari ham shu tartibda: nima, nega, qachon, xavfsizlik va mashqlar.
 
-| Tom | Mavzular |
+| Tom | Nimalar bor |
 |---|---|
-| **2-tom — Backend** | Node.js runtime, Express (asoslar), NestJS (modullar, DI, guard’lar, pipe’lar), REST va GraphQL, autentifikatsiya, backend arxitekturalari, OWASP API Top 10 |
-| **3-tom — Ma’lumotlar va infratuzilma** | PostgreSQL, Prisma/TypeORM/Drizzle, Redis, navbatlar, Docker va Docker Compose, CI/CD, monitoring |
-| **4-tom — AI Engineering** | LLM API’lar, prompt engineering, RAG, embedding va vektor bazalar, agentlar va MCP, AI xavfsizligi (prompt injection) |
+| **2-tom — Backend** | Server yozish: Node.js, NestJS, REST va GraphQL, kirish va ruxsatlar, server xavfsizligi |
+| **3-tom — Ma’lumotlar va infratuzilma** | PostgreSQL, Redis, navbatlar, Docker, CI/CD, kuzatuv |
+| **4-tom — AI Engineering** | Til modellarini dasturga ulash, prompt yozish, RAG, agentlar va MCP, AI xavfsizligi |
