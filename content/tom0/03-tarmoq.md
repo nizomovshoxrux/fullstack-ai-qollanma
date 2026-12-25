@@ -8,72 +8,88 @@ zonename: Kompyuter ichida
 roadmap: System Design: tarmoq asoslari
 time: 5–6 soat
 versions: IPv4/IPv6 · TLS 1.3 · HTTP/1.1, 2, 3 (RFC 9110–9114)
-lead: “Menda ishlayapti, serverda yo‘q”, “baza ulanmayapti”, “sertifikat xatosi” — bularning hammasi tarmoq. Bu bobda paket kompyuteringizdan chiqib serverga yetguncha nima bo‘lishini bosqichma-bosqich ko‘rasiz va xato matniga qarab, muammo qaysi qatlamda ekanini bir daqiqada topishni o‘rganasiz.
+lead: Brauzer va server, dastur va baza bir-biri bilan tarmoq orqali gaplashadi. “Kompyuterimda ishlayapti, serverda yo‘q”, “baza ulanmayapti”, “sertifikat xatosi” kabi muammolarning sababi ko‘pincha shu yerda. Bobda ma’lumot serverga qanday yetib borishini va xato matniga qarab sababni topishni o‘rganasiz.
 ---
 
 ## Qatlamlar
 
-**Vazifasi.** Murakkab ishni bo‘lish: har qatlam bitta savolga javob beradi va pastdagisining tafsilotini bilmaydi.
+**Nima bu.** Tarmoqdagi ish to‘rt qatlamga bo‘lingan. Har qatlam bitta savolga javob beradi va boshqasining ishiga aralashmaydi:
+
+| Qatlam | Qaysi savolga javob beradi | Nima ishlaydi |
+|---|---|---|
+| Ilova | Nima deymiz? | HTTP, DNS |
+| Transport | Qaysi dasturga, hammasi yetib keldimi? | TCP, UDP, port raqami |
+| Internet | Qaysi kompyuterga? | IP manzil, routerlar |
+| Kanal | Eng yaqin qurilmaga qanday yetkazamiz? | Wi-Fi, kabel |
+
+**Nega kerak.** Xato chiqqanda qaysi qatlamda ekanini bilsangiz, qayerga qarashni ham bilasiz.
 
 ::: sim tarmoq-qatlam | “Yuborish” — konvert ichida konvert, “Tashxis” — muammoni pastdan yuqoriga qidirish.
 :::
 
-Amaliy foydasi — tashxis. Muammoni **pastdan yuqoriga** tekshirasiz: tarmoq bormi → nom manzilga aylanyaptimi → port ochiqmi → shifrlash o‘tyaptimi → ilova nima deyapti.
+**Xatoni qidirish tartibi — pastdan yuqoriga:** tarmoq bormi → nom manzilga aylanyaptimi → port ochiqmi → shifrlash o‘tyaptimi → dastur nima deb javob beryapti. Har qadam bitta qatlamning joyida ekanini isbotlaydi.
 
 ## IP manzil, port va NAT
 
-**Vazifasi.** IP — qaysi kompyuter, port — undagi qaysi dastur.
+**Nima bu.** **IP manzil** — tarmoqdagi kompyuterning manzili, uy manzili kabi. **Port** — shu kompyuterdagi qaysi dastur ekanini bildiradigan raqam, kvartira raqami kabi. Ikkalasi birga yoziladi: `203.0.113.10:443`.
 
-- **IPv4** — 32 bit, `192.168.1.23` ko‘rinishida. Hammasi bo‘lib 4,3 milliard, ya’ni allaqachon yetmaydi.
-- **IPv6** — 128 bit, `2001:db8::1`. Bugun internet trafigining qariyb yarmi; bulut va mobil tarmoqlarda odatiy.
-- **Port** — 0 dan 65535 gacha son. Bitta kompyuterda ko‘p server: 22 — SSH, 80 — HTTP, 443 — HTTPS, 5432 — PostgreSQL, 6379 — Redis, 3000/5173 — ishlab chiqish serverlari. 1024 dan pastlari odatda root talab qiladi.
+- **IPv4** — `192.168.1.23` ko‘rinishidagi manzil. Hammasi bo‘lib 4,3 milliard ta, bu allaqachon yetmaydi.
+- **IPv6** — `2001:db8::1` ko‘rinishidagi yangi manzil. Soni amalda cheksiz. Hozir internet trafigining qariyb yarmi shu manzillarda.
+- **Port** — 0 dan 65535 gacha son. Ko‘p dasturning odatiy porti bor: 22 — SSH, 80 — HTTP, 443 — HTTPS, 5432 — PostgreSQL, 6379 — Redis, 3000 va 5173 — ishlab chiqish serverlari. 1024 dan kichik portni ochish uchun odatda root ruxsati kerak.
 
-Ulanish **to‘rtta** son bilan aniqlanadi: mijoz IP + port, server IP + port. Shuning uchun bitta 443-portga o‘n minglab odam bir vaqtda ulana oladi.
+**Bitta portga ko‘p odam qanday ulanadi.** Server har ulanishni to‘rtta raqam bilan ajratadi: mijozning IP manzili va porti, serverning IP manzili va porti. Mijozlar har xil bo‘lgani uchun bitta 443-portda o‘n minglab ulanish bo‘lishi mumkin.
 
-### CIDR: tarmoqni bo‘lish
+### CIDR: manzillar guruhini yozish
 
-`10.0.0.0/16` — “birinchi 16 bit bir xil bo‘lgan hamma manzillar”. Bulutda VPC va subnet, firewall qoidasi, Docker tarmog‘i shu bilan yoziladi.
+**Nima bu.** Bitta manzilni emas, manzillar guruhini qisqa yozish usuli: `10.0.0.0/16`. `/16` — “boshidagi 16 bit o‘zgarmaydi, qolgani istalgancha”. Ya’ni `10.0.` bilan boshlanadigan hamma manzil. Slashdan keyingi son **prefiks** deyiladi: u qancha katta bo‘lsa, guruh shuncha kichik.
+
+**Qayerda kerak.** Bulutda tarmoq ochishda, firewall’da “kimga ruxsat” deb yozishda, Docker tarmoqlarida.
 
 ::: sim cidr | Prefiksni suring: chegara qayerdan o‘tadi va ikki manzil bitta tarmoqdami?
 :::
 
-| Yozuv | Manzillar | Qayerda uchraydi |
+| Yozuv | Nechta manzil | Qayerda uchraydi |
 |---|---|---|
-| `/32` | 1 | Firewall’da bitta aniq manzil |
-| `/24` | 256 | Uy tarmog‘i, bitta subnet |
-| `/16` | 65 536 | Bulutdagi VPC, Docker |
-| `0.0.0.0/0` | hammasi | “Butun internet” — firewall’da faqat 80 va 443 uchun |
+| `/32` | 1 | Firewall’da bitta aniq kompyuterga ruxsat berish |
+| `/24` | 256 | Uy tarmog‘i: `192.168.1.0` dan `192.168.1.255` gacha |
+| `/16` | 65 536 | Bulutdagi butun tarmoq (VPC), Docker |
+| `0.0.0.0/0` | hammasi | “Butun internet”. Firewall’da faqat 80 va 443 uchun yoziladi |
 
-**Ichki manzillar** internetda ishlamaydi: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. Uydagi hamma qurilma shulardan oladi va tashqariga bitta ochiq manzil bilan chiqadi — buni **NAT** qiladi.
+**Ichki manzillar.** `10.…`, `172.16.…`–`172.31.…` va `192.168.…` bilan boshlanadigan manzillar faqat ichki tarmoqda ishlaydi, internetda ularga yo‘l yo‘q. Uydagi har qurilma shunday manzil oladi. Internetga esa hammasi routerning bitta ochiq manzili bilan chiqadi — buni **NAT** (manzillarni almashtirish) qiladi.
 
 ::: sim nat | Ichkaridan chiqqan so‘rov va tashqaridan kelgan webhook: birida yozuv bor, birida yo‘q.
 :::
 
 ### 127.0.0.1 va 0.0.0.0
 
-Eng ko‘p vaqt oladigan xatolardan biri. `127.0.0.1` (`localhost`) — **faqat shu kompyuterning o‘zi**. `0.0.0.0` — manzil emas, “hamma interfeysda tingla” degan buyruq.
+Ko‘p vaqt oladigan xato shu ikki manzil bilan bog‘liq:
+
+- `127.0.0.1` (uning nomi — `localhost`) — **shu kompyuterning o‘zi**. Server shu manzilda kutsa, unga faqat o‘sha kompyuterdan ulanish mumkin.
+- `0.0.0.0` — server uchun “hamma tarmoqdan kelgan ulanishni qabul qil” degan ko‘rsatma.
 
 ::: sim bind-manzil | Bitta sozlama: ikkala holatda ham log toza, lekin sayt faqat bittasida ochiladi.
 :::
 
-Konteyner ichidagi `localhost` — konteynerning o‘zi, xost emas. Shuning uchun Docker Compose’da API bazaga `localhost:5432` emas, `db:5432` (xizmat nomi) orqali ulanadi.
+**Konteynerda `localhost` boshqa narsani bildiradi.** Har konteyner alohida kompyuterdek ishlaydi: uning ichida `localhost` — o‘sha konteynerning o‘zi. Shuning uchun Docker Compose’da API bazaga `localhost:5432` emas, `db:5432` deb ulanadi: `db` — baza konteynerining nomi.
 
 ## DNS
 
-**Vazifasi.** Nomni manzilga aylantirish: `app.uz` → `203.0.113.10`.
+**Nima bu.** DNS — nomni IP manzilga aylantirib beradigan xizmat, internetning telefon daftari. Odam `app.uz` ni eslab qoladi, kompyuterga esa `203.0.113.10` kerak.
 
-Qidiruv qanday ketishi — [DNS simulyatsiyasida](#lab-dns). Kundalik ishda kerak bo‘ladigan yozuvlar:
+**Yozuv nima.** Domen egasi DNS’ga ma’lumot yozib qo‘yadi: “sayt shu manzilda”, “pochta shu serverda”. Har ma’lumot turining nomi bor. Qidiruv qanday ketishini [DNS simulyatsiyasida](#lab-dns) ko‘ring. Kundalik ishda uchraydigan yozuvlar:
 
-| Tur | Nima | Misol |
+| Tur | Vazifasi | Misol |
 |---|---|---|
-| `A` / `AAAA` | IPv4 / IPv6 manzil | `app.uz. A 203.0.113.10` |
-| `CNAME` | Boshqa nomga taxallus | `www.app.uz. CNAME app.uz.` |
-| `MX` | Pochta serveri | `app.uz. MX 10 mail.app.uz.` |
-| `TXT` | Matn: domen egaligi, SPF, DKIM | `"v=spf1 include:_spf.google.com -all"` |
-| `NS` | Zona kimda | `app.uz. NS ns1.dns-provider.net.` |
-| `CAA` | Qaysi CA sertifikat bera oladi | `app.uz. CAA 0 issue "letsencrypt.org"` |
+| `A` / `AAAA` | Domenning IPv4 / IPv6 manzili | `app.uz. A 203.0.113.10` |
+| `CNAME` | “Bu nom — boshqa nomning taxallusi” | `www.app.uz. CNAME app.uz.` |
+| `MX` | Shu domenga kelgan xatlar qaysi serverga borsin | `app.uz. MX 10 mail.app.uz.` |
+| `TXT` | Erkin matn: domen sizniki ekanini isbotlash, kim sizning nomingizdan xat yubora olishi (SPF, DKIM) | `"v=spf1 include:_spf.google.com -all"` |
+| `NS` | Bu domenning yozuvlari qaysi serverda turadi | `app.uz. NS ns1.dns-provider.net.` |
+| `CAA` | Qaysi tashkilot shu domenga sertifikat bera oladi | `app.uz. CAA 0 issue "letsencrypt.org"` |
 
 ::: api dig <nom> [tur] +short · /etc/hosts ¦ DNS’ni tekshirish
+**Nima bu.** `dig` — DNS’dan yozuvni so‘raydigan buyruq. “Domenim to‘g‘ri sozlanganmi?” degan savolga shu javob beradi.
+
 ```bash
 dig app.uz +short                # 203.0.113.10
 dig app.uz MX +short
@@ -82,95 +98,129 @@ dig +trace app.uz                # ildizdan boshlab butun yo‘l
 echo "127.0.0.1 app.local" | sudo tee -a /etc/hosts   # mahalliy nom, DNS’dan oldin qaraladi
 ```
 
-**Tipik xato.** Yozuvni o‘zgartirdingiz, lekin eski server ochilyapti — TTL tugashini kutyapsiz. Ko‘chirishdan bir kun oldin TTL’ni 60 ga tushiring.
+::: izoh
+`dig app.uz +short` :: `app.uz` ning IP manzilini so‘raydi. `+short` — faqat javobning o‘zi, ortiqcha ma’lumotsiz.
+`dig app.uz MX +short` :: Pochta serverini so‘raydi.
+`dig @1.1.1.1 app.uz +short` :: `@` dan keyin — kimdan so‘rash. Shu yo‘l bilan kompyuteringizda saqlangan eski javobni chetlab o‘tasiz.
+`dig +trace app.uz` :: Javob qaysi serverlardan o‘tib kelganini boshidan ko‘rsatadi.
+`/etc/hosts` :: Shu kompyuterdagi shaxsiy ro‘yxat. U DNS’dan oldin qaraladi: `app.local` deb yozsangiz, o‘z kompyuteringiz ochiladi.
+:::
+
+**Ko‘p uchraydigan holat.** Yozuvni o‘zgartirdingiz, lekin hali ham eski server ochilyapti. Sababi — **TTL**: javobni necha soniya saqlab turish mumkinligi. Shu vaqt tugamaguncha kompyuterlar eski javobni ishlatadi. Serverni ko‘chirishdan bir kun oldin TTL’ni 60 soniyaga tushirib qo‘ying.
 :::
 
 ## TCP va UDP
 
-**Vazifasi.** TCP — ishonchli, tartibli bayt oqimi. UDP — kafolatsiz alohida paketlar.
+**Nima bu.** Ma’lumotni bir dasturdan ikkinchisiga yetkazishning ikki usuli. **TCP** — kafolatli: avval ulanish ochadi, bo‘laklarni raqamlaydi, yo‘qolganini qayta yuboradi. **UDP** — kafolatsiz: yuboradi va yetib borganini tekshirmaydi, evaziga tez.
 
 ::: sim tcp | To‘rt ssenariy: oddiy ulanish, yo‘qolgan paket, yopiq port, UDP.
 :::
 
 | | TCP | UDP |
 |---|---|---|
-| Ulanish | 3 xabarli qo‘l siqish, 1 RTT | yo‘q |
-| Tartib va qayta yuborish | bor | yo‘q |
-| Tezlikni moslash | o‘zi pasaytiradi | ilova o‘zi hal qiladi |
-| Qayerda | HTTP/1.1, HTTP/2, baza, SSH, email | DNS, video qo‘ng‘iroq, o‘yin, QUIC (HTTP/3) |
+| Boshida tanishuv | Uch xabar (qo‘l siqish), bitta borib-kelish vaqti | Yo‘q, darhol yuboradi |
+| Tartib va yo‘qolganini qayta yuborish | Bor | Yo‘q |
+| Tarmoq band bo‘lsa | O‘zi sekinlashadi | Dastur o‘zi hal qiladi |
+| Qayerda ishlatiladi | HTTP/1.1, HTTP/2, baza, SSH, email | DNS, video qo‘ng‘iroq, o‘yin, HTTP/3 (QUIC orqali) |
 
-**Nega ulanishlar qayta ishlatiladi?** Har yangi ulanish — kamida bitta borib-kelish, TLS bilan — ikkita. Shuning uchun `fetch` va brauzer ulanishni ochiq ushlab turadi (keep-alive), API esa bazaga **pool** orqali ulanadi: [3-tom, tranzaksiyalar bobi](#t3-bob-5).
+**Nega ulanish qayta ishlatiladi.** Paketning borib-kelish vaqti **RTT** deyiladi. Har yangi ulanish kamida bitta RTT, HTTPS bo‘lsa ikkita RTT vaqt oladi. Shuning uchun brauzer ulanishni darhol yopmaydi (keep-alive). Server esa bazaga bir nechta ochiq ulanishni tayyor ushlab turadi — bu **pool** deyiladi: [3-tom, tranzaksiyalar bobi](#t3-bob-5).
 
 ## TLS: HTTPS
 
-**Vazifasi.** Yo‘ldagi hech kim o‘qiy olmasin, o‘zgartira olmasin va o‘zini server qilib ko‘rsata olmasin.
+**Nima bu.** TLS — ulanishni shifrlaydigan qoidalar to‘plami. HTTP ustiga TLS qo‘shilsa, HTTPS bo‘ladi. U uch narsani ta’minlaydi: yo‘ldagi odam ma’lumotni o‘qiy olmaydi, o‘zgartira olmaydi va boshqa server o‘zini sizning saytingiz qilib ko‘rsata olmaydi.
+
+**Sertifikat** — “bu kalit rostdan ham `app.uz` niki” degan hujjat. Uni ishonchli tashkilot (CA) domen egasini tekshirib beradi.
 
 ::: sim tls | Kalit tarmoqdan o‘tmasdan qanday kelishiladi? Eskirgan va soxta sertifikat bilan ham sinab ko‘ring.
 :::
 
-Sertifikat olish bugun bepul va avtomatik: Let’s Encrypt va ACME protokoli (Caddy, certbot, Nginx’ning ACME moduli). Muddatlar qisqarib boryapti: 2026-yil 15-martdan ko‘pi bilan 200 kun, 2027-yil 15-martdan 100 kun, 2029-yil 15-martdan 47 kun. Qo‘lda yangilash rejasi endi ishlamaydi.
+**Sertifikat qayerdan olinadi.** Let’s Encrypt uni bepul va avtomatik beradi. Buning uchun serverga certbot yoki Caddy o‘rnatiladi, ular sertifikatni o‘zi oladi va yangilaydi. Qo‘lda yangilab bo‘lmaydi, chunki muddat qisqarib boryapti: 2026-yil 15-martdan ko‘pi bilan 200 kun, 2027-yil 15-martdan 100 kun, 2029-yil 15-martdan 47 kun.
 
 ::: api openssl s_client · curl -v ¦ sertifikatni tekshirish
+**Nima bu.** Serverdagi sertifikat kimga berilgani va qachon tugashini terminaldan ko‘rish.
+
 ```bash
 curl -vI https://app.uz 2>&1 | grep -E "subject|expire|SSL connection|HTTP/"
 echo | openssl s_client -connect app.uz:443 -servername app.uz 2>/dev/null | openssl x509 -noout -dates -issuer
 ```
+
+::: izoh
+`curl -vI https://app.uz` :: `-I` — faqat sarlavhalarni so‘raydi, `-v` — ulanish tafsilotini ko‘rsatadi: sertifikat egasi, muddati.
+`grep -E "subject|expire|SSL connection|HTTP/"` :: Uzun natijadan faqat kerakli qatorlarni qoldiradi.
+`openssl s_client -connect app.uz:443` :: Serverga ulanib, sertifikatini oladi.
+`openssl x509 -noout -dates -issuer` :: Sertifikatni o‘qiydi: `-dates` — qaysi kundan qaysi kungacha, `-issuer` — kim bergan.
+:::
 :::
 
 ## HTTP versiyalari
 
-**Vazifasi.** Bitta til, uch xil tashish usuli. Metod, status, sarlavhalar hammasida bir xil ([1-tom](#bob-1)), farq — baytlar qanday uzatilishida.
+**Nima bu.** HTTP — brauzer va server gaplashadigan til: `GET /tasks`, javob kodi 200, sarlavhalar ([1-tom](#bob-1)). Uning uch versiyasida ham til bir xil. Farqi — xabarlar tarmoqdan qanday uzatilishida, ya’ni tezlikda.
 
 ::: sim http-versiya | Yo‘qotishni 0 dan 3 % ga ko‘taring va HTTP/2 bilan HTTP/3 ni solishtiring.
 :::
 
-| Versiya | Asosiy g‘oya | Kuchsiz tomoni |
+| Versiya | Qanday ishlaydi | Kamchiligi |
 |---|---|---|
-| **HTTP/1.1** (1997) | Matnli, bitta ulanishda navbatma-navbat | Brauzer 6 ta ulanish ochadi, qolgan fayllar kutadi |
-| **HTTP/2** (2015) | Ikkilik kadrlar, bitta ulanishda ko‘p oqim, sarlavhalarni siqish | TCP’da bitta yo‘qolgan paket hamma oqimni to‘xtatadi |
-| **HTTP/3** (2022) | QUIC: UDP ustida, oqimlar mustaqil, ulanish 1 RTT, Wi-Fi’dan 4G’ga o‘tganda uzilmaydi | Ba’zi korporativ tarmoqlar UDP’ni yopadi — brauzer HTTP/2 ga qaytadi |
+| **HTTP/1.1** (1997) | Bitta ulanishda bir vaqtda bitta fayl | Brauzer 6 ta ulanish ochadi, ortiqcha fayllar navbat kutadi |
+| **HTTP/2** (2015) | Bitta ulanishda ko‘p fayl birga keladi, sarlavhalar siqiladi | Bitta paket yo‘qolsa, hamma fayl kutadi: bu TCP’ning xususiyati |
+| **HTTP/3** (2022) | UDP ustidagi QUIC’da ishlaydi: paket yo‘qolsa, faqat o‘sha fayl kutadi. Wi-Fi’dan mobil internetga o‘tganda ulanish uzilmaydi | Ba’zi ofis tarmoqlari UDP’ni yopadi. Unda brauzer HTTP/2 ga qaytadi |
 
-2026-yil noyabrida so‘rovlarning taxminan 52 % i HTTP/2, 27 % i HTTP/1.1, 21 % i HTTP/3 orqali ketgan (Cloudflare Radar). Amalda buni **CDN yoki reverse proxy** hal qiladi: tashqarida HTTP/2 va HTTP/3, ichkarida Node.js’gacha oddiy HTTP/1.1.
+**Sizdan nima talab qilinadi.** Deyarli hech narsa. HTTP/2 va HTTP/3 ni saytingiz oldida turgan server (Nginx, Caddy yoki CDN) yoqadi. U ichkaridagi Node.js dasturingizga oddiy HTTP/1.1 bilan murojaat qiladi. 2026-yil noyabrida so‘rovlarning taxminan 52 % i HTTP/2, 27 % i HTTP/1.1, 21 % i HTTP/3 orqali ketgan (Cloudflare Radar).
 
 ## Diagnostika: xatodan sababga
 
-| Xato matni | Qatlam | Birinchi tekshiruv |
+Terminalda yoki logda chiqqan xato matni muammo qaysi qatlamda ekanini aytadi. Jadvaldan toping va birinchi tekshiruvdan boshlang:
+
+| Xato matni | Nimani bildiradi | Birinchi tekshiruv |
 |---|---|---|
-| `ENOTFOUND`, `Could not resolve host` | DNS | Nomda xato bormi, `dig nom +short` |
-| `ECONNREFUSED` | Transport | Dastur ishlayaptimi, port to‘g‘rimi, `127.0.0.1` ni tinglamayaptimi — `ss -tlnp` |
-| `ETIMEDOUT` | Internet / firewall | Bulutdagi security group, `ufw status`, IP to‘g‘rimi |
-| `ECONNRESET` | Transport | Narigi tomon ulanishni uzdi: server yiqildi, proxy vaqti tugadi |
-| `EADDRINUSE` | Mahalliy | Port band — `lsof -i :3000` |
-| `CERT_HAS_EXPIRED`, `ERR_CERT_AUTHORITY_INVALID` | TLS | Sertifikat muddati, zanjir, server soati |
-| `502 Bad Gateway` | Ilova | Proxy ishlayapti, orqasidagi API — yo‘q |
-| `504 Gateway Timeout` | Ilova | API javob bermayapti: sekin so‘rov, to‘lgan pool |
+| `ENOTFOUND`, `Could not resolve host` | DNS nomni topa olmadi | Nomda imlo xatosi bormi, `dig nom +short` |
+| `ECONNREFUSED` | Kompyuter javob berdi, lekin bu portda dastur yo‘q | Dastur ishlayaptimi, port to‘g‘rimi, `127.0.0.1` da kutmayaptimi — `ss -tlnp` |
+| `ETIMEDOUT` | Hech qanday javob kelmadi | Firewall qoidalari (bulutda — security group, serverda — `ufw status`), IP to‘g‘rimi |
+| `ECONNRESET` | Ulanish bor edi, narigi tomon uzib qo‘ydi | Server yiqilganmi, oradagi proxy kutish vaqti tugaganmi |
+| `EADDRINUSE` | O‘z kompyuteringizda port band | `lsof -i :3000` |
+| `CERT_HAS_EXPIRED`, `ERR_CERT_AUTHORITY_INVALID` | Sertifikat muddati o‘tgan yoki ishonchli tashkilotniki emas | Sertifikat sanasi, serverdagi soat to‘g‘rimi |
+| `502 Bad Gateway` | Oldingi server (Nginx) ishlayapti, orqasidagi dasturingiz javob bermayapti | Dastur ishga tushganmi, uning logi |
+| `504 Gateway Timeout` | Dasturingiz javob berishga ulgurmadi | Sekin so‘rov, bazaga ulanishlar tugab qolganmi |
 
 ::: api curl -v · curl -w ¦ qaysi bosqich sekin
+**Nima bu.** Sayt sekin ochilsa, vaqt qayerga ketayotganini ko‘rsatadigan buyruq: DNS’gami, ulanishgami yoki serverning o‘zigami.
+
 ```bash
 curl -so /dev/null -w 'dns %{time_namelookup}  tcp %{time_connect}  tls %{time_appconnect}  ttfb %{time_starttransfer}  jami %{time_total}\n' https://app.uz
 # dns 0.012  tcp 0.051  tls 0.093  ttfb 0.310  jami 0.342
 ```
 
-Sonlar **yig‘ilib boradi**: `ttfb − tls` = 217 ms — bu serverning ishi. `tcp − dns` katta bo‘lsa — server uzoqda.
+::: izoh
+`-so /dev/null` :: Sahifa matnini ekranga chiqarma, tashlab yubor: bizga faqat vaqtlar kerak.
+`-w '…'` :: Oxirida shu qolipda ma’lumot chiqar.
+`time_namelookup` :: DNS javob berguncha o‘tgan vaqt.
+`time_connect` :: TCP ulanish ochilguncha.
+`time_appconnect` :: Shifrlash (TLS) tayyor bo‘lguncha.
+`time_starttransfer` :: Javobning birinchi bayti kelguncha (**TTFB**).
+`time_total` :: Hammasi tugaguncha.
+= Vaqtlar **yig‘ilib boradi**. Shuning uchun ayirish kerak: `ttfb − tls` = 0,310 − 0,093 = 217 ms — server shuncha vaqt javob tayyorlagan. `tcp − dns` katta bo‘lsa, server uzoqda joylashgan.
+:::
 :::
 
-**Kechikish (latency) va o‘tkazuvchanlik (bandwidth)** — har xil narsa. Birinchisi — quvur uzunligi, ikkinchisi — kengligi. Toshkent–Frankfurt taxminan 90 ms, bitta data-markaz ichida — 0,5 ms. Sahifa uchun ketma-ket 5 ta so‘rov kerak bo‘lsa, 1 Gbit/s internet ham 450 ms ni qisqartirmaydi. Yechim — so‘rovlarni kamaytirish, parallel qilish va foydalanuvchiga yaqin joylashtirish (CDN).
+**Kechikish va o‘tkazuvchanlik — ikki xil narsa.** **Kechikish** (latency) — ma’lumot yetib borish vaqti. **O‘tkazuvchanlik** (bandwidth) — bir soniyada qancha ma’lumot o‘tishi. Internetni “tezlashtirish” ikkinchisini oshiradi, birinchisi esa masofaga bog‘liq: Toshkent–Frankfurt taxminan 90 ms, bitta data-markaz ichida 0,5 ms.
+
+**Bundan chiqadigan xulosa.** Sahifa ketma-ket 5 ta so‘rov yuborsa, 5 × 90 = 450 ms kutiladi, internet qanchalik tez bo‘lmasin. Yechim: so‘rovlarni kamaytirish, bir vaqtda yuborish yoki fayllarni foydalanuvchiga yaqin serverga qo‘yish (**CDN**).
 
 ## Tipik xatolar
 
-- **Konteynerdan `localhost` ga ulanish.** Konteyner ichida `localhost` — konteynerning o‘zi. Xizmat nomini yozing.
-- **Server `127.0.0.1` da tinglayapti**, Docker’da port ochilgan, lekin javob yo‘q. `HOST=0.0.0.0` yoki `listen(port, '0.0.0.0')`.
-- **Firewall’da 5432 yoki 6379 butun internetga ochiq.** Botlar bir necha daqiqada topadi. Baza faqat ichki tarmoqda.
-- **`http://` va `https://` aralashib ketishi** (mixed content): HTTPS sahifadan HTTP so‘rovni brauzer bloklaydi.
-- **Timeout qo‘yilmagan.** Tarmoq so‘rovi cheksiz kutishi mumkin: `fetch(url, { signal: AbortSignal.timeout(5000) })`.
+- **Konteynerdan `localhost` ga ulanish.** Konteyner ichida `localhost` — uning o‘zi. Boshqa konteynerga nomi bilan murojaat qiling: `db:5432`.
+- **Server `127.0.0.1` da kutyapti.** Docker’da port ochilgan, lekin javob yo‘q. `HOST=0.0.0.0` yoki `listen(port, '0.0.0.0')` qo‘ying.
+- **Baza portlari (5432, 6379) butun internetga ochiq.** Internetni doim tekshirib yuradigan dasturlar ularni bir necha daqiqada topadi. Baza faqat ichki tarmoqdan ochilsin.
+- **HTTPS sahifadan `http://` manzilga so‘rov yuborish** (mixed content). Brauzer bunday so‘rovni bloklaydi. Manzilni `https://` qiling.
+- **Kutish vaqti belgilanmagan.** Narigi server javob bermasa, dastur cheksiz kutib qolishi mumkin. Chegara qo‘ying: `fetch(url, { signal: AbortSignal.timeout(5000) })` — 5 soniyadan keyin to‘xtaydi.
 
 ## Xavfsizlik
 
 ::: sec Hujum va himoya
-- **SSRF.** Server foydalanuvchi bergan URL’ni ochsa, hujumchi `http://169.254.169.254/` (bulut metadata) yoki `http://localhost:6379` ni yozadi. Himoya: ichki diapazonlarni **DNS’dan keyin** tekshirish, ruxsat berilgan domenlar ro‘yxati. Quyidagi mashqda o‘zingiz yozasiz.
-- **DNS egallanishi.** O‘chirilgan bulut resursiga qaragan `CNAME` qolsa, uni boshqa odam egallaydi (subdomain takeover). Resursni o‘chirganda yozuvni ham o‘chiring.
-- **`X-Forwarded-For` ga ko‘r-ko‘rona ishonish.** Uni mijoz ham yoza oladi. Faqat o‘z proksingizdan kelganini hisobga oling: [3-tom, Nginx](#t3-bob-10).
-- **Ochiq Wi-Fi** — HTTPS bilan xavfsiz. Xavf sertifikat ogohlantirishini o‘tkazib yuborishda.
+- **SSRF** — hujumchi sizning serveringizni o‘zi xohlagan manzilga so‘rov yuborishga majbur qilishi. Server foydalanuvchi yozgan URL’ni ochsa (masalan, rasm yuklab olish uchun), u `http://localhost:6379` yoki bulutning ichki manzili `http://169.254.169.254/` ni yozadi va ichki ma’lumotni oladi. Himoya: faqat ruxsat berilgan domenlar ro‘yxati va IP manzil ichki emasligini **DNS javobidan keyin** tekshirish. Buni mashqda o‘zingiz yozasiz.
+- **Tashlab ketilgan subdomen.** Bulutdagi xizmatni o‘chirdingiz, lekin unga qaragan `CNAME` yozuvi qoldi. Boshqa odam o‘sha nomni olib, sizning subdomeningizda o‘z saytini ochadi. Xizmat bilan birga DNS yozuvini ham o‘chiring.
+- **`X-Forwarded-For` sarlavhasiga ishonish.** Unda mijozning IP manzili yoziladi, lekin uni mijozning o‘zi ham yozib yuborishi mumkin. Faqat o‘z proxy serveringiz yozgan qiymatni oling: [3-tom, Nginx](#t3-bob-10).
+- **Ochiq Wi-Fi** HTTPS saytlar uchun xavfsiz: ma’lumot shifrlangan. Xavf — sertifikat haqidagi ogohlantirishni o‘qimasdan o‘tkazib yuborishda.
 :::
 
 ## Mashqlar

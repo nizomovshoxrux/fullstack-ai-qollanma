@@ -36,6 +36,8 @@ jobs:
           python app/specs2json.py
       - name: Simulyatsiya ssenariylari
         run: node app/sim-check.mjs
+      - name: Kod izohlari koddagi bo‘laklarga mosmi
+        run: python content/izoh-check.py
       - name: Generatsiya qilingan fayllar commit qilinganmi
         run: |
           if ! git diff --exit-code --stat -- app/public app/src/styles app/src/lib/glossary.json api/src/progress/catalog.json; then

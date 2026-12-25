@@ -31,9 +31,9 @@ function sim({ conns, setup, scope }, R, L, N) {
   return { F, total, half: F.map(f => f.end).sort((a, b) => a - b)[Math.floor(N / 2)], setup: setup * R, stalled, hit: F.filter(f => f.stall.length).length }
 }
 const V = [
-  { id: 'h1', t: 'HTTP/1.1', d: '6 ta parallel TCP ulanish, har birida bir vaqtda bitta fayl', o: { conns: 6, setup: 2, scope: 'slot' } },
-  { id: 'h2', t: 'HTTP/2', d: 'Bitta TCP ulanish, hamma fayl aralash oqadi', o: { conns: null, setup: 2, scope: 'all' } },
-  { id: 'h3', t: 'HTTP/3', d: 'QUIC (UDP): oqimlar mustaqil, ulanish 1 RTT', o: { conns: null, setup: 1, scope: 'stream' } },
+  { id: 'h1', t: 'HTTP/1.1', d: '6 ta ulanish ochadi, har birida bir vaqtda bitta fayl', o: { conns: 6, setup: 2, scope: 'slot' } },
+  { id: 'h2', t: 'HTTP/2', d: 'Bitta ulanish, hamma fayl birga keladi', o: { conns: null, setup: 2, scope: 'all' } },
+  { id: 'h3', t: 'HTTP/3', d: 'Bitta QUIC ulanish (UDP ustida), fayllar bir-birini kutmaydi', o: { conns: null, setup: 1, scope: 'stream' } },
 ]
 const res = computed(() => V.map(v => ({ ...v, r: sim(v.o, rtt.value, loss.value, files.value) })))
 const max = computed(() => Math.max(...res.value.map(x => x.r.total)) * 1.02)
@@ -52,13 +52,15 @@ const items = computed(() => { const o = []; let z = -3.6
   return o.map(i => ({ ...i, p: [i.p[0], i.p[1], i.p[2] - (z - 3.6) / 2] })) })
 const say = computed(() => {
   const [a, b, c] = res.value.map(x => x.r), d = (x, y) => Math.round((x - y) / x * 100)
-  if (loss.value === 0) return b.total < a.total * .97 ? `Yo‘qotish yo‘q: HTTP/2 bitta ulanishda hammasini birga so‘raydi va HTTP/1.1 dan **${d(a.total, b.total)} % tez**. HTTP/3 ustunligi faqat ulanishda: bitta RTT (${rtt.value} ms) kam.` : 'Yo‘qotish yo‘q va fayl kam: uchalasi deyarli teng. HTTP/3 faqat ulanishda bitta RTT yutadi.'
-  if (!b.hit && !c.hit) return 'Bu safar birorta paket yo‘qolmadi. Fayllar sonini yoki yo‘qotishni oshirib ko‘ring.'
-  return `HTTP/2 da yo‘qolgan paket **${b.hit} ta faylni** birdan ushlab turdi: hammasi bitta TCP quvurida, tartib buzilmasligi kerak. HTTP/3 da faqat **${c.hit} ta** fayl kutdi. Fayllarning yarmi HTTP/3 da **${Math.round(c.half)} ms** da tayyor, HTTP/2 da **${Math.round(b.half)} ms** da.` + (b.half > a.half ? ' HTTP/1.1 ham bu yerda oldinda: 6 ta mustaqil quvuri bor.' : '')
+  if (loss.value === 0) return b.total < a.total * .97 ? `Paket yo‘qolmadi. HTTP/2 hamma faylni birdan so‘raydi, HTTP/1.1 esa oltitadan — shuning uchun HTTP/2 **${d(a.total, b.total)} % tez** tugadi. HTTP/3 ulanishni bitta borib-kelishga (${rtt.value} ms) tezroq ochadi.` : 'Paket yo‘qolmadi va fayllar kam, shuning uchun uchalasi deyarli teng. HTTP/3 faqat ulanishni ochishda bitta borib-kelish vaqtini tejaydi.'
+  if (!b.hit && !c.hit) return 'Bu safar birorta ham paket yo‘qolmadi. Fayllar sonini yoki yo‘qotish foizini oshirib ko‘ring.'
+  return `HTTP/2 da bitta paket yo‘qolib, **${b.hit} ta faylni** birdan to‘xtatib qo‘ydi: ular bitta TCP ulanishida ketyapti, TCP esa ma’lumotni faqat tartib bilan beradi. HTTP/3 da faqat **${c.hit} ta** fayl kutdi, qolganlari kelaverdi. Fayllarning yarmi HTTP/3 da **${Math.round(c.half)} ms**, HTTP/2 da **${Math.round(b.half)} ms** da tayyor bo‘ldi.` + (b.half > a.half ? ' Bu holatda HTTP/1.1 ham HTTP/2 dan oldinda: uning 6 ta alohida ulanishi bor, bittasi to‘xtasa, qolganlari ishlayveradi.' : '')
 })
 </script>
 <template>
-  <WidgetFrame title="HTTP/1.1, HTTP/2 va HTTP/3 poygasi" intro="Bitta sahifa, bir xil tarmoq, uch xil protokol. Har yo‘lak — bitta fayl: past kulrang — kutish, ko‘k — kelyapti, **baland qizil** — yo‘qolgan paketni kutib turibdi." note="Model soddalashtirilgan: tiqilinch nazorati (congestion control) va siqish hisobga olinmagan. Nisbatlar haqiqatga yaqin, aniq millisekundlar emas.">
+  <WidgetFrame title="HTTP/1.1, HTTP/2 va HTTP/3: qaysi biri tezroq" intro="Bitta sahifani uch xil HTTP versiyasida yuklaymiz. Internet bir xil, faqat fayllarni uzatish usuli boshqa.
+**Rasmni o‘qish:** har yo‘lak — bitta fayl. Past kulrang — navbat kutyapti, ko‘k — yuklanyapti, **baland qizil** — yo‘lda yo‘qolgan paketni kutib to‘xtab turibdi.
+**Nima qilasiz:** masofa, paket yo‘qolishi va fayllar sonini o‘zgartirib, qaysi versiya oldin tugashini ko‘ring." note="Bu — soddalashtirilgan model: haqiqiy tarmoqda tezlikni sozlash va siqish ham ta’sir qiladi. Versiyalar orasidagi farq haqiqatga yaqin, millisekundlar esa taxminiy.">
     <template #actions><button type="button" class="btn btn-soft btn-sm" @click="play"><Icon name="reset" :size="14" /> Qayta</button></template>
     <div class="wd-c">
       <label>Masofa (RTT): <b>{{ rtt }} ms</b><input v-model.number="rtt" type="range" min="10" max="250" step="10" /></label>

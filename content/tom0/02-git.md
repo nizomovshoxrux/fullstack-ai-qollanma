@@ -8,17 +8,31 @@ zonename: Kundalik asboblar
 roadmap: Boshlashdan oldin
 time: 8–10 soat
 versions: Git 2.98 · GitHub · GitLab
-lead: Git — loyihaning vaqt mashinasi: istalgan paytga qaytasiz, bir vaqtda bir nechta yo‘nalishda ishlaysiz va hamkasbingiz bilan bitta faylni bir-biringizga xalaqit bermay o‘zgartirasiz. Ko‘pchilik beshta buyruqni yodlab oladi va bir narsa noto‘g‘ri ketganda papkani o‘chirib qayta yuklaydi. Bu bob Git’ni **ichidan** tushuntiradi: shundan keyin yodlash shart bo‘lmaydi.
+lead: Git loyihangizning har saqlangan holatini eslab qoladi: istalganiga qaytish, bir vaqtda ikki xil ish qilish va hamkasb bilan bitta faylni birga o‘zgartirish mumkin. Bu bobda har buyruq nima qilishini, xato qilganda qanday qaytarishni va GitHub’da jamoa bilan ishlashni o‘rganasiz.
 ---
 
 ## Git nima qiladi
 
-**Vazifasi.** Loyihaning har holatini saqlash, o‘zgarishlarni solishtirish va bir necha odamning ishini birlashtirish.
+**Nima bu.** Git — fayllardagi o‘zgarishlar tarixini saqlaydigan dastur. Siz “shu holatni saqla” deysiz va unga izoh yozasiz. Keyin istalgan saqlangan holatni ko‘rish, solishtirish yoki qaytarish mumkin.
 
-- **Git** — kompyuteringizda ishlaydigan dastur. Internet shart emas, butun tarix `.git` papkasida.
-- **GitHub**, GitLab, Bitbucket — Git tarixini saqlaydigan va uning ustiga pull request, review, CI qo‘shadigan **xizmat**.
+**Nega kerak.** Git’siz odamlar `loyiha_oxirgi`, `loyiha_oxirgi2` degan papkalar ochishadi. Nima o‘zgargani, kim o‘zgartirgani noma’lum bo‘lib qoladi. Git shu savollarga javob beradi va bir necha odamning ishini birlashtiradi.
 
-Birinchi sozlash — bir marta, har commit’ga muallif shu yerdan yoziladi:
+**Git va GitHub — ikki xil narsa:**
+
+- **Git** — kompyuteringizdagi dastur. Internetsiz ishlaydi, butun tarix loyiha ichidagi `.git` papkasida turadi.
+- **GitHub** — shu tarixning nusxasi turadigan sayt. Hamkasblar kodni shu yerdan oladi, bir-birining ishini ko‘rib chiqadi. O‘xshash saytlar: GitLab, Bitbucket.
+
+Bobda tez-tez uchraydigan so‘zlar:
+
+| So‘z | Ma’nosi |
+|---|---|
+| **Repo** (repository) | Git kuzatadigan loyiha papkasi, tarixi bilan birga |
+| **Commit** | Loyihaning izoh bilan saqlangan holati |
+| **Branch** | Alohida ish yo‘nalishi. Undagi commit’lar asosiysiga ta’sir qilmaydi |
+| **`main`** | Asosiy branch’ning odatdagi nomi |
+| **Merge** | Bir branch’dagi ishni boshqasiga qo‘shish |
+
+Git’ni o‘rnatgach, bir marta o‘zingizni tanishtirasiz. Har commit’ga muallif shu yerdan yoziladi:
 
 ```bash
 git config --global user.name "Aziz Karimov"
@@ -28,17 +42,28 @@ git config --global pull.rebase true          # pull’da keraksiz merge commit 
 git config --global push.autoSetupRemote true # yangi branch’da -u yozish shart emas
 ```
 
+::: izoh
+`git config --global` :: Sozlamani yozadi. `--global` — shu kompyuterdagi hamma loyihalar uchun.
+`user.name`, `user.email` :: Commit’da ko‘rinadigan ism va email. GitHub hisobingizdagi email bilan bir xil bo‘lsa, commit’lar profilingizga bog‘lanadi.
+`init.defaultBranch main` :: Yangi loyihada birinchi branch `main` deb nomlansin.
+`pull.rebase true` :: Hamkasb o‘zgarishlarini olganda tarix to‘g‘ri chiziqda qolsin. Bu nimani anglatishi — “Branch va birlashtirish” bo‘limida.
+`push.autoSetupRemote true` :: Yangi branch’ni birinchi marta GitHub’ga yuborganda qo‘shimcha `-u` yozish shart bo‘lmaydi.
+:::
+
 ::: sim git-joylar | “Oldinga” va “Orqaga”: har buyruq o‘zgarishni bir joydan ikkinchisiga o‘tkazadi.
 :::
 
-Git buyruqlarining deyarli hammasi shu to‘rt joy orasidagi ko‘chirish. Chalkashsangiz, bitta savol yordam beradi: “O‘zgarishim **hozir qaysi joyda** va uni **qayerga** o‘tkazmoqchiman?”
+**Nega to‘rtta joy.** O‘zgarish darhol tarixga tushmaydi: avval uni tanlaysiz (index), keyin saqlaysiz (commit), keyin GitHub’ga yuborasiz (push). Shu tufayli keraksiz fayl tasodifan ketib qolmaydi. Qaysi buyruq kerakligini bilmasangiz, o‘zingizdan so‘rang: “O‘zgarishim **hozir qaysi joyda** va uni **qayerga** o‘tkazmoqchiman?”
 
 ::: sim git-asos | Birinchi commit’dan `.gitignore` gacha: fayllar uch joy orasida ko‘chishini ko‘ring.
 :::
 
-## Kundalik aylana
+## Kundalik ish tartibi
+
+Har kuni bir xil ketma-ketlik takrorlanadi: nima o‘zgarganini ko‘rasiz → keraklisini tanlaysiz → izoh yozib saqlaysiz.
 
 ::: api git status · git diff · git add · git commit ¦ har kuni
+
 ```bash
 git status -sb            # qaysi branch, nima o‘zgargan (qisqa)
 git diff                  # hali index’ga qo‘shilmaganlari
@@ -49,20 +74,30 @@ git commit -m "Login formasiga tekshiruv qo‘shildi"
 git log --oneline --graph --all
 ```
 
-**`git add .` haqida.** Qulay, lekin nimani qo‘shayotganingizni ko‘rmay qolasiz: `.env`, katta video, vaqtinchalik fayl shu yo‘l bilan tarixga tushadi. Commit’dan oldin `git diff --staged` ni bir ko‘rib chiqing.
+::: izoh
+`git status -sb` :: Qaysi branch’dasiz va qaysi fayllar o‘zgargan. `-s` — qisqa ko‘rinishda, `-b` — branch nomi bilan.
+`git diff` :: Fayllarda qaysi qatorlar o‘zgarganini ko‘rsatadi: qizil — o‘chirilgan, yashil — qo‘shilgan. Faqat hali tanlanmagan (index’ga qo‘shilmagan) o‘zgarishlar.
+`git diff --staged` :: Xuddi shu, lekin keyingi commit’ga tanlab qo‘yilganlari uchun.
+`git add src/api.js` :: Shu fayldagi o‘zgarishni keyingi commit’ga tanlaydi.
+`git add -p` :: Har o‘zgarishni bo‘laklab ko‘rsatib, “qo‘shaymi?” deb so‘raydi (`y` — ha, `n` — yo‘q).
+`git commit -m "…"` :: Tanlanganlarni shu izoh bilan tarixga yozadi.
+`git log --oneline --graph --all` :: Hamma branch’lardagi commit’lar tarixi: har biri bitta qatorda, yonida shoxlari chizilgan.
 :::
 
-**Index (staging) nega kerak?** Bir soatlik ishda ikki mavzu aralashgan bo‘ladi: xatoni tuzatdingiz va yo‘l-yo‘lakay nomlarni o‘zgartirdingiz. Index ularni **ikkita alohida commit** qilishga imkon beradi — keyin bittasini qaytarish oson.
+**`git add .` dan ehtiyot bo‘ling.** U papkadagi hamma o‘zgarishni birdan qo‘shadi. Parollar yozilgan `.env`, katta video yoki vaqtinchalik fayl shu yo‘l bilan tarixga tushib qoladi. Commit’dan oldin `git diff --staged` bilan nima ketayotganini ko‘rib chiqing.
+:::
+
+**Index nega kerak.** Bir soatda ikki ish qildingiz: xatoni tuzatdingiz va fayl nomlarini o‘zgartirdingiz. Index ularni **ikkita alohida commit** qilishga imkon beradi: avval birinchisiga tegishli fayllarni qo‘shib saqlaysiz, keyin ikkinchisini. Ertaga nom o‘zgarishini qaytarmoqchi bo‘lsangiz, xato tuzatilgani joyida qoladi.
 
 ### Yaxshi commit
 
-| Qoida | Yomon | Yaxshi |
+| Qoida | Yomon izoh | Yaxshi izoh |
 |---|---|---|
-| Bitta commit — bitta mavzu | “Har xil o‘zgarishlar” | “Vazifa sanasi noto‘g‘ri zonada chiqishi tuzatildi” |
-| Xabar **nega** ekanini aytadi | “fix” | “Safari’da forma ikki marta yuborilardi: tugma bloklandi” |
-| Loyiha har commit’da ishlaydi | “Yarmi bo‘ldi” | Yarim ish — branch’da, birlashtirishda squash |
+| Bitta commit — bitta ish | “Har xil o‘zgarishlar” | “Vazifa sanasi noto‘g‘ri vaqt zonasida chiqishi tuzatildi” |
+| Izoh **nega** qilinganini aytadi | “fix” | “Safari’da forma ikki marta yuborilardi: birinchi bosishdan keyin tugma o‘chiriladi” |
+| Har commit’da loyiha ishga tushadi | “Yarmi bo‘ldi” | Yarim ish o‘z branch’ingizda turadi, `main` ga tugagach qo‘shiladi |
 
-Ko‘p jamoalar [Conventional Commits](https://www.conventionalcommits.org) formatidan foydalanadi: `feat: …`, `fix: …`, `docs: …`, `refactor: …`. Foydasi — CHANGELOG va versiya raqami avtomatik chiqadi.
+Ko‘p jamoalar izohni [Conventional Commits](https://www.conventionalcommits.org) qolipida yozadi: `feat: …` — yangi imkoniyat, `fix: …` — xato tuzatildi, `docs: …` — hujjat, `refactor: …` — kod tartibga keltirildi, ishlashi o‘zgarmadi. Shu qolip bo‘lsa, “bu versiyada nima yangi” ro‘yxatini va versiya raqamini dastur o‘zi chiqaradi.
 
 ### `.gitignore`
 
@@ -76,20 +111,31 @@ dist/
 .DS_Store
 ```
 
-`.gitignore` faqat **hali kuzatilmayotgan** fayllarga ta’sir qiladi. Fayl allaqachon commit qilingan bo‘lsa, uni ro‘yxatdan chiqarish kerak: `git rm --cached .env` — fayl diskda qoladi, Git esa kuzatmay qo‘yadi.
+::: izoh
+Bu fayldagi har qator — Git e’tibor bermaydigan fayl yoki papka. Ular `git status` da ko‘rinmaydi va `git add .` ga tushmaydi.
+`node_modules/` :: Yuklab olingan kutubxonalar: `npm install` ularni istalgan payt qaytadan yuklaydi, tarixda saqlash shart emas.
+`dist/` :: Loyihani yig‘ganda hosil bo‘ladigan tayyor fayllar.
+`.env`, `.env.*` :: Parol va kalitlar turadigan sozlama fayllari — hech qachon GitHub’ga tushmasin.
+`!.env.example` :: `!` — istisno: namuna fayl kuzatilsin. Unda haqiqiy parol emas, faqat o‘zgaruvchi nomlari turadi.
+`*.log`, `.DS_Store` :: Log fayllar va macOS papkalarda yaratadigan xizmat fayli.
+:::
+
+**Fayl allaqachon commit qilingan bo‘lsa**, `.gitignore` ga yozish yetmaydi: u faqat hali kuzatilmayotgan fayllarga ta’sir qiladi. Avval kuzatuvdan chiqaring: `git rm --cached .env`. Fayl diskda qoladi, Git esa uni boshqa kuzatmaydi.
 
 ## Ichida nima bor
 
-**Vazifasi.** Commit — o‘zgarishlar ro‘yxati emas, loyihaning **to‘liq surati** (snapshot) va ota commit’ga ishora.
+**Nega ichini bilish kerak.** Commit, branch va HEAD aslida nima ekanini bilsangiz, “rebase”, “reset” kabi buyruqlar tushunarli bo‘ladi va xato qilganda nima qilishni bilasiz.
+
+**Asosiy fikr.** Commit o‘zgarishlar ro‘yxatini emas, loyihaning o‘sha paytdagi **to‘liq holatini** bildiradi. Har commit o‘zidan oldingisini (ota commit) eslab qoladi, shuning uchun tarix zanjir bo‘ladi.
 
 ::: sim git-obyektlar | Branch’dan faylgacha: beshta qadam. Oxirgisida o‘zgarmagan fayl nima bo‘lishini ko‘ring.
 :::
 
-Bundan uchta muhim xulosa chiqadi:
+Bundan uchta amaliy xulosa chiqadi:
 
-1. **Branch — shunchaki ko‘rsatkich.** `main` — ichida bitta commit xeshi yozilgan fayl. Branch ochish — bir zumlik ish, loyiha nusxalanmaydi.
-2. **HEAD — “siz shu yerdasiz”.** Odatda branch’ga ishora qiladi. To‘g‘ridan-to‘g‘ri commit’ga ishora qilsa — bu **detached HEAD**: yangi commit’lar hech bir branch’ga tegishli bo‘lmaydi. Chiqish: `git switch -c yangi-branch`.
-3. **Commit o‘zgarmaydi.** Xesh mazmun, muallif, vaqt va otadan hisoblanadi. “O‘zgartirish” (`--amend`, `rebase`) aslida **yangi** commit yaratadi, eskisi reflog’da bir necha hafta turadi. Shuning uchun Git’da commit qilingan ishni yo‘qotish juda qiyin.
+1. **Branch — commit’ga qo‘yilgan belgi.** `main` — ichida bitta commit’ning xeshi yozilgan kichkina fayl. Yangi branch ochganda loyiha nusxalanmaydi, faqat yangi belgi qo‘yiladi. Shuning uchun branch ochishdan tortinmang.
+2. **HEAD — “siz hozir shu yerdasiz” belgisi.** Odatda u biror branch’ni ko‘rsatadi. Branch’ni emas, to‘g‘ridan-to‘g‘ri commit’ni ko‘rsatib qolsa, bu **detached HEAD** deyiladi: yozgan yangi commit’laringiz hech qaysi branch’ga tegishli bo‘lmaydi. Chiqish: `git switch -c yangi-branch` — shu joydan branch ochadi.
+3. **Commit o‘zgarmaydi.** Xesh commit’ning mazmunidan hisoblanadi. Uni “o‘zgartiradigan” buyruqlar (`--amend`, `rebase`) aslida **yangi** commit yaratadi. Eskisi esa bir necha hafta saqlanadi va uni `git reflog` orqali topish mumkin. Shuning uchun commit qilingan ishni yo‘qotib qo‘yish qiyin.
 
 ```bash
 git cat-file -p HEAD          # commit ichini ko‘rish
@@ -97,9 +143,17 @@ git cat-file -p HEAD^{tree}   # papka tarkibi
 cat .git/HEAD                 # ref: refs/heads/main
 ```
 
+::: izoh
+`git cat-file -p HEAD` :: Hozirgi commit’ning ichini ko‘rsatadi: papka xeshi, ota commit, muallif, izoh.
+`HEAD^{tree}` :: Shu commit’dagi loyiha papkasi: fayl nomlari va ularning xeshlari.
+`cat .git/HEAD` :: HEAD — oddiy matnli fayl. Ichida qaysi branch’da turganingiz yozilgan.
+:::
+
 ## Branch va birlashtirish
 
-**Vazifasi.** Bir nechta ishni parallel yuritish: `main` ishlab turaveradi, yangi funksiya alohida o‘sadi.
+**Nima bu.** Branch — asosiy koddan ajratilgan ish yo‘nalishi. Unda bemalol tajriba qilasiz: `main` dagi kod o‘zgarmaydi va ishlab turaveradi. Ish tugagach, uni `main` ga qo‘shasiz.
+
+**Qachon ochiladi.** Har yangi vazifa yoki xato uchun bitta branch: `feature/login`, `fix/sana-xatosi`.
 
 ```bash
 git switch -c feature/login    # yaratish va o‘tish
@@ -108,25 +162,34 @@ git merge feature/login        # joriy branch’ga qo‘shish
 git branch -d feature/login    # birlashtirilganini o‘chirish
 ```
 
-Eski darsliklarda `git checkout` uchraydi: u ham branch almashtiradi, ham fayl tiklaydi. 2019-yildan beri bu ikki ish ajratilgan: `git switch` va `git restore`.
+::: izoh
+`git switch -c feature/login` :: Yangi branch yaratadi (`-c`, create) va unga o‘tadi. Keyingi commit’lar shu branch’ga yoziladi.
+`git switch main` :: `main` ga qaytadi. Papkadagi fayllar ham `main` dagi holatiga almashadi.
+`git merge feature/login` :: `feature/login` dagi ishni **siz turgan** branch’ga (bu yerda `main` ga) qo‘shadi.
+`git branch -d feature/login` :: Ishi tugagan branch’ni o‘chiradi. Hali qo‘shilmagan bo‘lsa, Git ogohlantirib, rad etadi.
+:::
+
+Eski darsliklarda `git checkout` uchraydi. U ikki xil ish qilardi: branch almashtirardi va fayl tiklardi. Hozir ular ajratilgan: `git switch` — branch uchun, `git restore` — fayl uchun.
 
 ::: sim git-birlashtirish | Bir xil ikki commit, to‘rt xil tarix. Har usulni alohida o‘ynating.
 :::
 
-| Usul | Natija | Qachon |
+| Usul | Tarixda nima bo‘ladi | Qachon ishlatiladi |
 |---|---|---|
-| **Fast-forward** | Ko‘rsatkich oldinga suriladi | `main` da yangi commit bo‘lmasa, o‘zi shunday bo‘ladi |
-| **Merge commit** | Ikki otali commit, tarix aynan qanday bo‘lgan bo‘lsa | Uzun yashagan branch, umumiy ish |
-| **Rebase** | Commit’laringiz `main` ustiga **qayta yoziladi**, tarix to‘g‘ri chiziq | O‘z branch’ingizni yangilash, push’dan oldin |
-| **Squash merge** | Branch’dagi hamma commit bittaga aylanadi | PR’larni birlashtirish — ko‘p jamoalarning standarti |
+| **Fast-forward** | Yangi commit yaratilmaydi, `main` belgisi oldinga suriladi | `main` da yangi commit bo‘lmasa, Git o‘zi shunday qiladi |
+| **Merge commit** | Ikki yo‘nalishni birlashtiradigan qo‘shimcha commit paydo bo‘ladi | Bir necha odam uzoq ishlagan branch |
+| **Rebase** | Commit’laringiz yangi `main` ustiga **qaytadan yoziladi**, tarix to‘g‘ri chiziq bo‘ladi | O‘z branch’ingizni yangilash uchun |
+| **Squash merge** | Branch’dagi hamma commit bittaga birlashadi | Pull request’ni `main` ga qo‘shish. Ko‘p jamoalar shuni tanlaydi |
 
-::: warn Rebase’ning yagona qoidasi
-Boshqalar foydalanayotgan branch’ni rebase qilmang. Rebase commit’larni yangi xesh bilan qayta yaratadi, hamkasbingizda esa eskilari qoladi va tarix ikkilanadi. O‘z branch’ingiz — bemalol; keyin `git push --force-with-lease` (u boshqa odam push qilgan bo‘lsa, to‘xtaydi; oddiy `--force` to‘xtamaydi).
+::: warn Boshqalar ishlatayotgan branch’ni rebase qilmang
+Rebase commit’larni yangi xesh bilan qaytadan yaratadi. Hamkasbingizning kompyuterida esa eskilari qoladi, natijada bitta ish tarixda ikki marta ko‘rinadi.
+
+O‘zingiz ishlayotgan branch’ni bemalol rebase qiling. Keyin uni GitHub’ga `git push --force-with-lease` bilan yuboring. Bu buyruq avval “o‘rtada boshqa odam ham commit yubormadimi?” deb tekshiradi. Oddiy `--force` tekshirmaydi va hamkasbingizning ishini o‘chirib yuborishi mumkin.
 :::
 
 ### Konflikt
 
-Ikki branch **bir xil qatorlarni** har xil o‘zgartirsa, Git tanlay olmaydi va sizdan so‘raydi:
+**Nima bu.** Ikki branch **bir xil qatorni** har xil o‘zgartirsa, Git qaysi birini qoldirishni bilmaydi. U faylga ikkala variantni yozib, qarorni sizga qoldiradi. Bu xato emas, oddiy savol:
 
 ```text
 <<<<<<< HEAD
@@ -136,44 +199,57 @@ const LIMIT = 100
 >>>>>>> feature/limit
 ```
 
-Yuqorisi — siz turgan branch, pastkisi — qo‘shilayotgani. Ish tartibi:
+::: izoh
+`<<<<<<< HEAD` :: Shu qatordan boshlab — siz turgan branch’dagi variant: `LIMIT = 50`.
+`=======` :: Ikki variant orasidagi chegara.
+`>>>>>>> feature/limit` :: Shu qatorgacha — qo‘shilayotgan branch’dagi variant: `LIMIT = 100`.
+:::
 
-1. `git status` — qaysi fayllar konfliktda.
-2. Faylni ochib, **to‘g‘ri** holatini yozing (ba’zan ikkalasi ham kerak), uchala belgi qatorini o‘chiring.
-3. Testlarni ishga tushiring.
-4. `git add fayl`, keyin `git merge --continue` (rebase’da — `git rebase --continue`).
+Yechish tartibi:
 
-Adashsangiz — `git merge --abort`: hammasi merge’dan oldingi holatga qaytadi.
+1. `git status` — qaysi fayllarda konflikt borligini ko‘rsatadi.
+2. Faylni ochib, qatorni **to‘g‘ri** holatda yozing: birinchisi, ikkinchisi yoki ikkalasining birlashmasi. Uchala belgi qatorini (`<<<`, `===`, `>>>`) o‘chiring.
+3. Testlarni ishga tushirib, kod ishlashini tekshiring.
+4. `git add fayl` — “bu fayl hal bo‘ldi” degani. Keyin `git merge --continue` (rebase paytida `git rebase --continue`).
 
-`git config --global merge.conflictStyle zdiff3` sozlamasi o‘rtaga **ota** variantni ham qo‘shadi: kim nimani o‘zgartirganini ko‘rib turasiz, qaror ancha osonlashadi.
+Chalkashib ketsangiz, `git merge --abort` hammasini merge’dan oldingi holatga qaytaradi.
+
+**Foydali sozlama.** `git config --global merge.conflictStyle zdiff3` yozsangiz, konfliktda uchinchi variant — ikkalangiz o‘zgartirishdan **oldingi** holat ham ko‘rinadi. Shunda kim nimani o‘zgartirgani bilinadi va qaror qilish osonlashadi.
 
 ::: sim git-branch | Branch, fast-forward, merge, konflikt va rebase: graf har buyruqda qayta chiziladi.
 :::
 
 ## Xatoni qaytarish
 
-Git’da “undo” tugmasi bitta emas, chunki savol ham bitta emas. Avval jadvaldan o‘z holatingizni toping:
+**Nega bitta “orqaga” tugmasi yo‘q.** Xato har xil bosqichda bo‘ladi: fayl hali saqlanmagan, commit qilingan yoki GitHub’ga yuborilgan. Har biriga o‘z buyrug‘i bor. Jadvaldan o‘z holatingizni toping:
 
-| Holat | Buyruq | Xavfi |
+| Nima qilmoqchisiz | Buyruq | Xavfi |
 |---|---|---|
-| Fayldagi commit qilinmagan o‘zgarishni bekor qilish | `git restore app.js` | O‘zgarish **butunlay** yo‘qoladi |
-| Index’dan chiqarish, o‘zgarish qolsin | `git restore --staged app.js` | Xavfsiz |
-| Oxirgi commit xabarini yoki tarkibini tuzatish | `git commit --amend` | Push qilingan bo‘lsa — `--force-with-lease` kerak |
-| Oxirgi commit’ni bekor qilish, o‘zgarishlar qolsin | `git reset --soft HEAD~1` | Xavfsiz (push qilinmagan bo‘lsa) |
-| Oxirgi commit va o‘zgarishlarni tashlash | `git reset --hard HEAD~1` | Commit qilinmagan ish yo‘qoladi |
-| **Push qilingan** commit’ni bekor qilish | `git revert <xesh>` | Xavfsiz: teskari commit qo‘shiladi |
+|---|---|---|
+| Fayldagi hali commit qilinmagan o‘zgarishdan voz kechish | `git restore app.js` | Yozganingiz **butunlay** yo‘qoladi |
+| Faylni index’dan chiqarish, o‘zgarish qolsin | `git restore --staged app.js` | Xavfsiz |
+| Oxirgi commit’ning izohini yoki fayllarini tuzatish | `git commit --amend` | GitHub’ga yuborilgan bo‘lsa, `--force-with-lease` kerak bo‘ladi |
+| Oxirgi commit’ni bekor qilish, o‘zgarishlar qolsin | `git reset --soft HEAD~1` | Xavfsiz (hali yuborilmagan bo‘lsa) |
+| Oxirgi commit’ni ham, o‘zgarishlarni ham tashlab yuborish | `git reset --hard HEAD~1` | Commit qilinmagan ish yo‘qoladi |
+| **GitHub’ga yuborilgan** commit’ni bekor qilish | `git revert <xesh>` | Xavfsiz: teskari o‘zgarish yozilgan yangi commit qo‘shiladi |
 | “Yo‘qolgan” commit’ni topish | `git reflog`, keyin `git branch qutqar <xesh>` | Xavfsiz |
-| Ishni vaqtincha chetga olish | `git stash` · `git stash pop` | Stash’larni unutib qo‘ymang |
+| Tugallanmagan ishni vaqtincha chetga olib qo‘yish | `git stash`, qaytarish — `git stash pop` | Chetga olinganini unutib qo‘ymang |
 
-`reset` uch darajali: `--soft` faqat branch ko‘rsatkichini suradi, `--mixed` (standart) index’ni ham, `--hard` ish papkasini ham qaytaradi.
+**`HEAD~1`** — “hozirgidan bitta oldingi commit”. `HEAD~2` — ikkita oldingi.
 
-**Qoida.** Hali push qilinmagan bo‘lsa — `reset` yoki `amend`. Push qilingan bo‘lsa — `revert`.
+**`reset` ning uch turi.** Uchalasi ham branch’ni oldingi commit’ga qaytaradi, farqi — o‘zgarishlaringiz qayerda qolishida:
+
+- `--soft` — index’da qoladi, darhol qayta commit qilish mumkin;
+- `--mixed` (hech narsa yozilmasa, shu ishlaydi) — faqat fayllarda qoladi;
+- `--hard` — hech qayerda qolmaydi, fayllar ham eski holatiga qaytadi.
+
+**Qoida.** Commit hali yuborilmagan bo‘lsa — `reset` yoki `amend`. Yuborilgan bo‘lsa — `revert`, chunki u boshqalardagi tarixni buzmaydi.
 
 ::: sim git-qaytarish | Sakkiz falokat va ularning yechimi. `reset --hard` dan keyin commit’ni reflog orqali qaytaring.
 :::
 
 ::: api git bisect start · bad · good ¦ xatoni kiritgan commit’ni topish
-Oldin ishlagan, endi ishlamaydi, oradan 200 ta commit o‘tgan. `bisect` ikkilik qidiruv qiladi: 200 ta commit uchun 8 ta tekshiruv yetadi.
+**Nima bu.** “Ikki hafta oldin ishlardi, hozir ishlamaydi” degan holatda aybdor commit’ni topadigan buyruq. U oradagi commit’larni teng ikkiga bo‘ladi, o‘rtadagisini tekshiradi va xato bo‘lmagan yarmini tashlab yuboradi. Shu tarzda 200 ta commit uchun 8 ta tekshiruv yetadi.
 
 ```bash
 git bisect start
@@ -182,9 +258,20 @@ git bisect good v1.4.0         # shu versiyada ishlagan
 git bisect run npm test        # qolganini o‘zi topadi
 git bisect reset
 ```
+
+::: izoh
+`git bisect start` :: Qidiruvni boshlaydi.
+`git bisect bad` :: “Hozirgi holatda xato bor”.
+`git bisect good v1.4.0` :: “Shu versiyada xato yo‘q edi”. Endi Git qidiradigan oraliqni biladi.
+`git bisect run npm test` :: Har tekshiruvda `npm test` ni o‘zi ishga tushiradi: o‘tsa — yaxshi, yiqilsa — yomon.
+`git bisect reset` :: Qidiruvni tugatib, avvalgi branch’ga qaytaradi.
+= Oxirida “`3fa91c… is the first bad commit`” deb aybdor commit ko‘rsatiladi.
+:::
 :::
 
 ::: api git blame · git log -S ¦ kod tarixini o‘qish
+**Nima bu.** “Bu qatorni kim, qachon va nega yozgan?” degan savolga javob beradigan buyruqlar.
+
 ```bash
 git blame -L 40,60 src/api.js        # har qatorni kim, qaysi commit’da yozgan
 git log -S "RATE_LIMIT" --oneline    # shu matn qachon paydo bo‘lgan yoki yo‘qolgan
@@ -192,12 +279,19 @@ git log --oneline -- src/api.js      # bitta faylning tarixi
 git show 9b21ca3                     # commit’ning o‘zi
 ```
 
-Maqsad — aybdorni topish emas, **nega** shunday yozilganini tushunish: commit xabari va PR shu yerda javob beradi.
+::: izoh
+`git blame -L 40,60 src/api.js` :: 40–60-qatorlarning har biri yonida oxirgi marta kim va qaysi commit’da o‘zgartirgani yoziladi.
+`git log -S "RATE_LIMIT" --oneline` :: `RATE_LIMIT` so‘zi qo‘shilgan yoki o‘chirilgan commit’larni topadi.
+`git log --oneline -- src/api.js` :: Faqat shu fayl o‘zgargan commit’lar.
+`git show 9b21ca3` :: Bitta commit’ning izohi va hamma o‘zgarishi.
+:::
+
+Maqsad aybdorni topish emas, kod **nega** shunday yozilganini tushunish. Javob ko‘pincha commit izohida yoki pull request muhokamasida bo‘ladi.
 :::
 
 ## Masofaviy repo
 
-**Vazifasi.** Tarixni hamkasblar va server bilan almashish. `origin` — masofaviy repo’ning odatiy nomi.
+**Nima bu.** Masofaviy repo — loyihaning GitHub’dagi nusxasi. Mahalliy va masofaviy nusxa o‘zi sinxronlanmaydi: siz `push` bilan yuborasiz, `fetch` yoki `pull` bilan olasiz. `origin` — masofaviy nusxaning odatdagi nomi.
 
 ```bash
 git clone git@github.com:jamoa/taskflow.git
@@ -207,15 +301,25 @@ git push -u origin feature/login
 git remote -v
 ```
 
-`origin/main` — masofaviy branch’ning **siz oxirgi marta ko‘rgan** holati. `git fetch` uni yangilaydi, xolos. Shuning uchun xavfsiz tartib: `git fetch`, `git log main..origin/main` (nima yangi), keyin birlashtirish.
+::: izoh
+`git clone …` :: GitHub’dagi loyihani butun tarixi bilan kompyuteringizga yuklab oladi. Bir marta qilinadi.
+`git fetch` :: Yangi commit’larni yuklaydi, lekin fayllaringizga tegmaydi.
+`git pull` :: `fetch` qiladi va kelgan ishni darhol sizning branch’ingizga qo‘shadi.
+`git push -u origin feature/login` :: Branch’ingizni GitHub’ga yuboradi. `-u` — keyingi safar oddiy `git push` yozish yetadi.
+`git remote -v` :: Loyiha qaysi manzilga ulanganini ko‘rsatadi.
+:::
 
-`! [rejected] main -> main (fetch first)` — masofada sizda yo‘q commit bor. Yechim: `git pull` (yoki `git pull --rebase`), konflikt bo‘lsa hal qilish, qayta `git push`. `--force` bilan “hal qilish” hamkasbingizning ishini o‘chiradi.
+**`origin/main` nima.** GitHub’dagi `main` ning siz **oxirgi marta olgan** holati. U o‘zi yangilanmaydi, faqat `git fetch` yangilaydi. Ehtiyotkor tartib: `git fetch` → `git log main..origin/main` (kelgan yangi commit’larni ko‘rish) → keyin birlashtirish.
 
-**Kirish.** GitHub parol bilan push’ni 2021-yildan beri qabul qilmaydi. Ikki yo‘l: **SSH kalit** (`ssh-keygen`, ochiq qismini GitHub → Settings → SSH keys) yoki `gh auth login` — brauzer orqali kirish va token.
+**Push rad etilsa:** `! [rejected] main -> main (fetch first)`. Bu GitHub’da sizda yo‘q commit borligini bildiradi: hamkasbingiz oldinroq yuborgan. Yechim: `git pull`, konflikt bo‘lsa hal qilish, keyin yana `git push`. `--force` bilan majburlasangiz, hamkasbingizning ishi o‘chib ketadi.
+
+**GitHub’ga kirish.** `push` uchun oddiy parol ishlamaydi. Ikki yo‘l bor: **SSH kalit** (`ssh-keygen` bilan yaratiladi, ochiq qismi GitHub → Settings → SSH keys ga qo‘yiladi) yoki `gh auth login` — brauzer orqali kirish.
 
 ## Jamoa bilan: GitHub Flow
 
-::: sim github-flow | Odatdagi yo‘l va himoya ishlagan holat.
+**Nima bu.** GitHub Flow — jamoada ishlashning eng ko‘p ishlatiladigan tartibi: `main` ga hech kim to‘g‘ridan-to‘g‘ri yozmaydi. Har ish alohida branch’da qilinadi, hamkasb ko‘rib chiqadi, testlar o‘tadi va shundan keyin qo‘shiladi.
+
+::: sim github-flow | Birinchi ssenariy — odatdagi yo‘l, ikkinchisi — himoya xatoni to‘xtatgan holat.
 :::
 
 ```bash
@@ -226,15 +330,22 @@ git push -u origin HEAD
 gh pr create --fill            # PR ochish (GitHub CLI)
 ```
 
-**Pull request** — “mana shu branch’ni qo‘shaylik” degan taklif. Yaxshi PR:
+::: izoh
+`git switch main && git pull` :: `main` ga o‘tib, uning eng yangi holatini oladi. Yangi branch shu holatdan boshlansin.
+`git switch -c feature/42-login` :: 42-vazifa uchun yangi branch ochadi.
+`git push -u origin HEAD` :: Hozirgi branch’ni o‘z nomi bilan GitHub’ga yuboradi.
+`gh pr create --fill` :: GitHub’ning terminal dasturi (`gh`) orqali pull request ochadi. `--fill` — sarlavha va tavsif commit izohlaridan olinsin.
+:::
 
-- kichik: 300–400 qatordan oshmaydi. Kattasini hech kim diqqat bilan o‘qimaydi;
-- tavsifida **nima**, **nega** va **qanday tekshirish** bor; UI o‘zgargan bo‘lsa skrinshot;
-- CI yashil bo‘lgandan keyin review so‘raydi.
+**Pull request (PR)** — “mana shu branch’dagi ishni `main` ga qo‘shaylik” degan taklif. Hamkasblar o‘zgargan qatorlarni ko‘radi va izoh yozadi. Yaxshi PR:
 
-**Review** qilayotganda: avval to‘g‘rimi va xavfsizmi, keyin tushunarlimi, oxirida uslub (uslubni linter tekshirsin). Savol shaklida yozing: “Bu yerda bo‘sh ro‘yxat kelsa nima bo‘ladi?”
+- kichik: 300–400 qatordan oshmaydi, kattasini hech kim diqqat bilan o‘qimaydi;
+- tavsifida nima qilingani, nega va qanday tekshirish yozilgan; ko‘rinish o‘zgargan bo‘lsa, rasmi bor;
+- avtomatik testlar (CI) o‘tgandan keyin hamkasbga yuboriladi.
 
-`main` ni himoyalash — GitHub’da **Settings → Rules → Rulesets**: to‘g‘ridan-to‘g‘ri push taqiqlansin, CI o‘tishi va kamida bitta ma’qullash shart bo‘lsin, force push yopilsin.
+**Hamkasb kodini ko‘rib chiqish (review).** Tartib: avval kod to‘g‘ri va xavfsizmi, keyin tushunarlimi. Bo‘sh joy va qator uzunligi kabi mayda narsalarni dastur (linter) tekshirsin. Izohni savol qilib yozing: “Bu yerda bo‘sh ro‘yxat kelsa nima bo‘ladi?”
+
+**`main` ni himoyalash.** GitHub’da **Settings → Rules → Rulesets** bo‘limida belgilang: to‘g‘ridan-to‘g‘ri push taqiqlansin, CI o‘tishi va kamida bitta tasdiq shart bo‘lsin, force push yopilsin.
 
 ::: sim git-jamoa | Hamkasbingiz siz bilan bir vaqtda push qiladi: rad etilgan push, konflikt va PR.
 :::
@@ -242,49 +353,49 @@ gh pr create --fill            # PR ochish (GitHub CLI)
 ## Yangiliklar (2026)
 
 ::: new Git 2.54–2.98 va 3.0 ga tayyorgarlik
-- **`git history`** — tarixni interaktiv rebase’siz tahrirlash: `reword` (xabarni o‘zgartirish), `split` (commit’ni bo‘lish), `fixup`, `drop`, `squash`. Hali eksperimental deb belgilangan.
-- **Hook’lar sozlamada:** `[hook "lint"] event = pre-commit, command = npm run lint` — `.git/hooks` ga fayl ko‘chirish shart emas.
-- **`git add --resolved`** faqat konflikti hal qilingan fayllarni qo‘shadi, **`git branch --delete-merged`** birlashtirilgan branch’larni tozalaydi.
-- **`.git-blame-ignore-revs`** avtomatik o‘qiladi: ommaviy formatlash commit’lari `blame` ni buzmaydi.
-- **Git 3.0** 2027-yil bahoriga rejalashtirilgan: yangi repo’larda SHA-256 xesh, `reftable` ombori va standart branch — `main`. Mavjud repo’lar o‘zgarmaydi. GitHub’ning SHA-256 repo’larni qo‘llashini tekshirmasdan o‘tmang.
+- **`git history`** — commit’larni oson tahrirlash: `reword` — izohni o‘zgartirish, `split` — bitta commit’ni ikkiga bo‘lish, `drop` — o‘chirish, `fixup` va `squash` — birlashtirish. Hali sinov holatida.
+- **Hook’lar sozlama faylida.** Hook — commit’dan oldin o‘zi ishga tushadigan buyruq, masalan kodni tekshirish. Endi uni sozlamaga yozish yetadi: `[hook "lint"] event = pre-commit, command = npm run lint`.
+- **`git add --resolved`** — faqat konflikti hal qilingan fayllarni qo‘shadi. **`git branch --delete-merged`** — `main` ga qo‘shilib bo‘lgan branch’larni o‘chiradi.
+- **`.git-blame-ignore-revs`** — bu faylga yozilgan commit’lar `git blame` da ko‘rinmaydi. Butun loyiha formatlangan commit “hamma qatorni shu odam yozgan” deb ko‘rsatib qo‘ymaydi.
+- **Git 3.0** 2027-yil bahoriga rejalashtirilgan: yangi loyihalarda xavfsizroq xesh (SHA-256), tezroq saqlash usuli (`reftable`) va standart branch nomi `main` bo‘ladi. Mavjud loyihalar o‘zgarmaydi. SHA-256’ga o‘tishdan oldin GitHub uni qo‘llashini tekshiring.
 :::
 
 ## Tipik xatolar
 
-| Belgi | Sabab | Yechim |
+| Ekranda ko‘ringan holat | Nima bo‘lgan | Nima qilish kerak |
 |---|---|---|
-| `nothing to commit`, lekin fayl o‘zgargan | Fayl `.gitignore` da yoki saqlanmagan | `git status --ignored`, `git check-ignore -v fayl` |
-| `detached HEAD` | Commit yoki tag’ga `checkout` qilingan | `git switch -c nom` yoki `git switch main` |
-| `fatal: refusing to merge unrelated histories` | Mahalliy va GitHub’dagi repo alohida `init` qilingan | Bo‘sh repo ochib, `git remote add` + `push` |
-| Butun fayl o‘zgargan deb ko‘rinadi | Qator oxirlari (CRLF/LF) | `.gitattributes`: `* text=auto eol=lf` |
-| Push juda sekin yoki `file exceeds 100 MB` | Katta fayl commit qilingan | `git reset --soft`, fayl — `.gitignore` ga; kerak bo‘lsa Git LFS |
-| Commit noto‘g‘ri branch’da | `switch` esdan chiqqan | `git switch to‘g‘ri`, `git cherry-pick <xesh>`, eski branch’da `reset` |
+| `nothing to commit`, lekin fayl o‘zgargan | Fayl `.gitignore` da yozilgan yoki muharrirda saqlanmagan | `git check-ignore -v fayl` — qaysi qoida ushlab turganini ko‘rsatadi |
+| `detached HEAD` | Branch’ga emas, aniq commit yoki tag’ga o‘tib qolgansiz | Ishni saqlash: `git switch -c nom`. Qaytish: `git switch main` |
+| `refusing to merge unrelated histories` | Kompyuterda ham, GitHub’da ham alohida yangi repo yaratilgan | GitHub’da bo‘sh repo oching, keyin `git remote add` va `push` |
+| Bitta qator tahrirlandi, butun fayl o‘zgargan ko‘rinadi | Qator oxirlari almashgan (Windows — CRLF, Linux — LF) | `.gitattributes` fayliga `* text=auto eol=lf` yozing |
+| `file exceeds 100 MB` | Juda katta fayl commit qilingan | `git reset --soft HEAD~1`, faylni `.gitignore` ga yozing. Kerak bo‘lsa Git LFS — katta fayllar uchun alohida ombor |
+| Commit noto‘g‘ri branch’ga yozildi | Boshqa branch’ga o‘tish esdan chiqqan | `git switch to‘g‘ri`, `git cherry-pick <xesh>`, keyin eski branch’da `reset` |
 
 ## Xavfsizlik
 
 ::: sec Sir tarixga tushib qolsa
-**Kalit yoki parol commit qilindimi — u oshkor bo‘ldi.** Keyingi commit’da o‘chirish yordam bermaydi: tarixda qoladi, ochiq repo’larni botlar bir necha soniyada topadi. Tartib:
+**Kalit yoki parol GitHub’ga tushdimi — uni oshkor bo‘lgan deb hisoblang.** Keyingi commit’da o‘chirish yordam bermaydi: u tarixda qoladi. Ochiq repo’larni maxsus dasturlar doim kuzatadi va kalitni bir necha soniyada topadi. Shunday qiling:
 
-1. Kalitni **darhol bekor qiling** va yangisini chiqaring. Bu yagona majburiy qadam.
-2. Xizmat jurnalidan kalit ishlatilgan-ishlatilmaganini tekshiring.
-3. Kerak bo‘lsa tarixni tozalang: `git filter-repo --path .env --invert-paths`, keyin jamoa bilan kelishib force push.
+1. Kalitni bergan xizmatda uni **darhol bekor qiling** va yangisini oling. Eng muhim qadam shu.
+2. Xizmatning ish yozuvlaridan kalitni begona odam ishlatgan-ishlatmaganini tekshiring.
+3. Kerak bo‘lsa, faylni tarixdan butunlay o‘chiring: `git filter-repo --path .env --invert-paths`. Bu hamma commit’ni qayta yaratadi, shuning uchun avval jamoa bilan kelishing.
 
-Oldini olish: `.env` — `.gitignore` da, namunasi — `.env.example`; GitHub’da **secret scanning** va **push protection** yoqilgan; `gitleaks` pre-commit yoki CI’da.
+**Oldini olish:** `.env` `.gitignore` da tursin, o‘rniga qiymatsiz `.env.example` ni saqlang. GitHub’da **secret scanning** (kalit qidirish) va **push protection** (kalit bor push’ni to‘xtatish) ni yoqing.
 
-- **Commit muallifiga ishonmang:** `user.email` ga istalgan narsa yoziladi. Isbot kerak bo‘lsa — SSH kalit bilan imzolangan commit (`git config gpg.format ssh`, `commit.gpgsign true`).
-- **Begona repo’dagi kod** `npm install` paytida bajarilishi mumkin (`postinstall`). Notanish loyihani konteynerda oching.
+- **Commit muallifiga ko‘r-ko‘rona ishonmang.** `user.email` ga istalgan manzilni yozish mumkin. Muallifni isbotlash uchun commit SSH kalit bilan imzolanadi: `git config gpg.format ssh`, `commit.gpgsign true`.
+- **Begona loyihada `npm install` ham xavfli bo‘lishi mumkin:** kutubxona o‘rnatilayotganda o‘z skriptini ishga tushira oladi (`postinstall`). Notanish loyihani alohida konteynerda oching.
 :::
 
 ## Muqobillar
 
-| Vosita | Holati |
+| Vosita | Qisqacha |
 |---|---|
-| **Git** | De-fakto standart, 90 % dan ortiq loyihalar |
-| **Jujutsu (`jj`)** | Git ombori ustida ishlaydi: index yo‘q, har o‘zgarish avtomatik commit, `undo` bitta buyruq. Git’ni bilsangiz, bir kunda o‘rganasiz |
-| **Mercurial, SVN** | Eski loyihalar |
-| **Grafik klientlar** | VS Code, GitHub Desktop, Fork, `lazygit`. Diff va konfliktda qulay; nima bosayotganingizni bilish uchun buyruqlarini baribir bilish kerak |
+| **Git** | Amalda standart: loyihalarning 90 % dan ko‘pi |
+| **Jujutsu (`jj`)** | Git tarixi ustida ishlaydi, lekin index yo‘q: har o‘zgarish o‘zi saqlanadi, bitta `undo` buyrug‘i bilan qaytariladi |
+| **Mercurial, SVN** | Eski loyihalarda uchraydi |
+| **Tugmali dasturlar** | VS Code, GitHub Desktop, Fork, `lazygit`. O‘zgarishni ko‘rish va konfliktda qulay, lekin tugma ortidagi buyruqni bilish baribir kerak |
 
-Xizmat tanlash: **GitHub** — eng katta ekotizim; **GitLab** — o‘z serveringizga bepul o‘rnatiladi, CI ichida; **Forgejo/Gitea** — yengil, bitta binar.
+**Sayt tanlash.** GitHub — eng ko‘p odam va loyiha shu yerda. GitLab — o‘z serveringizga bepul o‘rnatish mumkin. Forgejo va Gitea — juda yengil, kichik serverga ham sig‘adi.
 
 ## Mashqlar
 

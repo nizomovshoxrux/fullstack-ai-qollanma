@@ -14,7 +14,7 @@ const MAPS = {
 }
 const MN = { devor: 'Devor', labirint: 'Labirint', botqoq: 'Botqoq (5 baravar sekin)' }
 const map = ref('devor'), cells = ref(MAPS.devor.replace(/\|/g, '').split('')), alg = ref('bfs'), t = ref(0), on = ref(false)
-const AL = { bfs: ['Kenglikka (BFS)', 'navbat: birinchi kirgan birinchi chiqadi'], dfs: ['Chuqurlikka (DFS)', 'stek: oxirgi kirgan birinchi chiqadi'], dij: ['Dijkstra', 'eng arzon yo‘lli tugun birinchi'], ast: ['A*', 'arzonligi + manzilgacha taxminiy masofa'] }
+const AL = { bfs: ['Kenglikka (BFS)', 'navbat: avval topilgani avval ko‘riladi'], dfs: ['Chuqurlikka (DFS)', 'stek: oxirgi topilgani avval ko‘riladi'], dij: ['Dijkstra', 'hozirgacha eng arzon yetib borilgani avval ko‘riladi'], ast: ['A*', 'narxi va manzilgacha taxminiy masofasi eng kichigi avval'] }
 const cost = i => (cells.value[i] === '~' ? 5 : 1)
 const nb = i => { const x = i % W, y = (i / W) | 0, o = []; if (y > 0) o.push(i - W); if (x < W - 1) o.push(i + 1); if (y < H - 1) o.push(i + W); if (x > 0) o.push(i - 1); return o.filter(j => cells.value[j] !== '#') }
 const hst = i => Math.abs((i % W) - (G % W)) + Math.abs(((i / W) | 0) - ((G / W) | 0))
@@ -50,13 +50,14 @@ const U = .56, XY = i => [((i % W) - (W - 1) / 2) * U, (((i / W) | 0) - (H - 1) 
 const toggle3 = i => { if (i < 0 || i >= W * H || i === S || i === G) return; stop(); paint = cells.value[i] === '#' ? '.' : '#'; put(i); paint = null }
 const ground = q => { const x = Math.round(q.x / U + (W - 1) / 2), y = Math.round(q.z / U + (H - 1) / 2); if (x >= 0 && x < W && y >= 0 && y < H) toggle3(y * W + x) }
 const say = computed(() => {
-  if (!R.value.path.length) return 'Yo‘l yo‘q: devor to‘liq yopib qo‘ygan. BFS buni **hamma** yetib boriladigan tugunni ko‘rib bo‘lgach biladi.'
-  const r = R.value, x = { bfs: 'To‘lqin kabi teng tarqaladi, shuning uchun **eng kam qadamli** yo‘lni kafolatlaydi. Lekin yo‘l narxini (botqoq) hisobga olmaydi.', dfs: 'Bir yo‘nalishda oxirigacha boradi. Topgan yo‘li **eng qisqasi emas**. Aylana (sikl) topish, papkalarni aylanish va tartiblash uchun yaxshi.', dij: 'Har safar boshidan **eng arzon** tugunni oladi: narxlar har xil bo‘lsa ham eng arzon yo‘lni topadi. Navigatorlar shundan boshlangan.', ast: 'Dijkstra + “manzil qaysi tomonda” degan taxmin. Bir xil natija, lekin **kamroq** tugun ko‘riladi.' }[alg.value]
+  if (!R.value.path.length) return 'Yo‘l yo‘q: devor manzilni butunlay to‘sib qo‘ygan. Algoritm buni yetib borish mumkin bo‘lgan **hamma** katakni ko‘rib chiqqandan keyingina biladi.'
+  const r = R.value, x = { bfs: 'BFS suvdagi to‘lqin kabi hamma tomonga bir qadamdan yuradi. Shuning uchun **eng kam qadamli** yo‘lni topadi. Lekin botqoqdan o‘tish qimmatligini hisobga olmaydi.', dfs: 'DFS bitta yo‘nalishda oxirigacha boradi, yo‘l tugasa orqaga qaytadi. Topgan yo‘li **eng qisqasi bo‘lmasligi mumkin**. Papkalarni aylanib chiqish va aylana bog‘lanishni topish uchun yaxshi.', dij: 'Dijkstra har safar boshlanishdan **eng arzon** yetib boriladigan katakni tanlaydi. Shuning uchun botqoq qimmat bo‘lsa, uni aylanib o‘tadigan arzon yo‘lni topadi. Navigatorlar shu usuldan boshlangan.', ast: 'A* — Dijkstra, faqat “manzil qaysi tomonda” degan taxmin ham qo‘shilgan. Natija bir xil, lekin **kamroq** katakni ko‘rib chiqadi.' }[alg.value]
   return x + (r.cost > best.value ? ` Bu yerda narxi **${r.cost}**, eng yaxshisi — ${best.value}.` : '')
 })
 </script>
 <template>
-  <WidgetFrame title="Yo‘l topish: BFS, DFS, Dijkstra, A*" intro="Katak — tugun, qo‘shni kataklar — bog‘lanish. Taxtaning istalgan joyini bosib devor quring yoki devorni olib tashlang." note="Graf faqat xarita emas: do‘stlar, paketlar bog‘liqligi, Git tarixi, CI bosqichlari, veb-sahifalar — hammasi tugun va bog‘lanish.">
+  <WidgetFrame title="Yo‘l topish: BFS, DFS, Dijkstra, A*" intro="**Graf** — nuqtalar (tugun) va ular orasidagi bog‘lanishlar. Bu yerda har katak — tugun, yonidagi kataklarga o‘tish — bog‘lanish. To‘rt algoritm boshlanishdan manzilgacha yo‘l qidiradi.
+**Nima qilasiz:** algoritmni tanlang, kataklarni bosib devor quring yoki olib tashlang va yo‘l qanday o‘zgarishini ko‘ring." note="Graf faqat xarita emas: odamlar orasidagi do‘stlik, kutubxonalar bog‘liqligi, Git tarixi, veb-sahifalar orasidagi havolalar ham graf.">
     <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon name="play" :size="14" /> Boshlash</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in AL" :key="k" type="button" :class="{ on: alg === k }" @click="alg = k">{{ v[0] }}</button></div>
     <div class="cd-p"><button v-for="(v, k) in MN" :key="k" type="button" class="btn btn-sm" :class="{ 'btn-soft': map === k }" @click="map = k">{{ v }}</button></div>

@@ -8,22 +8,22 @@ const nodes = {
   o: { label: 'top.txt', sub: 'natija fayli', icon: 'file', x: 94, y: 86, mx: 80, my: 92, c: 'amber' },
 }
 export default {
-  title: 'Uch oqim va quvur', intro: 'Har dasturda uchta oqim bor: `stdin` (0) — kirish, `stdout` (1) — natija, `stderr` (2) — xatolar. Quvur `|` chapdagining **1**-oqimini o‘ngdagining **0**-oqimiga ulaydi.',
-  watch: ['Xato matni quvurga tushadimi?', 'Dasturlar navbat bilan ishlaydimi yoki birga?'], nodes,
+  title: 'Uch oqim va quvur', intro: 'Terminaldagi har dasturning uchta yo‘li bor: `stdin` (0) — ma’lumot kiradi, `stdout` (1) — natija chiqadi, `stderr` (2) — xato xabarlari chiqadi.\n**Quvur `|`:** chapdagi dasturning natijasini ekranga chiqarmay, o‘ngdagi dasturga kirish qilib beradi.\n**Misol:** log faylidan 500-xatoli qatorlarni topamiz, saralaymiz va sanaymiz.',
+  watch: ['Xato xabari ham quvur orqali o‘tadimi?', 'Dasturlar navbat bilan ishlaydimi yoki bir vaqtda?'], nodes,
   kinds: { out: ['stdout (1)', 'blue'], err: ['stderr (2)', 'coral'], in: ['stdin (0)', 'cyan'], w: ['Faylga', 'amber'] },
   variants: [
     { id: 'ok', label: 'Quvur', steps: [
-      { t: 'Fayl o‘qiladi', d: '`grep 500 app.log` qatorlarni bittalab o‘qiydi. Butun fayl xotiraga olinmaydi — 10 GB ham muammo emas.', m: [{ f: 'f', t: 'g', k: 'in', l: 'qatorlar' }] },
-      { t: 'Natija keyingi dasturga', d: '`|` ekran o‘rniga `sort` ni ulaydi. Uch dastur **bir vaqtda** ishlaydi, faqat `sort` oxirgi qatorni kutadi.', m: [{ f: 'g', t: 's', k: 'out', l: 'mos qatorlar' }, { f: 's', t: 'u', k: 'out', l: 'saralangan' }] },
-      { t: 'Oxirgisi ekranga', d: '`uniq -c` yonma-yon bir xil qatorlarni sanaydi — shuning uchun avval `sort` kerak edi.', m: [{ f: 'u', t: 't', k: 'out', l: '1284 GET /api/tasks' }] },
-    ], end: { t: 'Kichik dasturlar zanjiri', d: 'Har biri bitta ishni qiladi va oldingisining natijasini o‘qiydi. Unix’ning asosiy g‘oyasi shu.' } },
+      { t: 'Fayl o‘qiladi', d: '`grep 500 app.log` faylni qatorma-qator o‘qiydi va `500` bor qatorlarni qoldiradi.\n**Katta fayl ham muammo emas:** butun fayl xotiraga olinmaydi, bir vaqtda bitta qator o‘qiladi.', m: [{ f: 'f', t: 'g', k: 'in', l: 'qatorlar' }] },
+      { t: 'Natija keyingi dasturga', d: 'Topilgan qatorlar ekranga emas, `sort` dasturiga boradi. Bunga `|` belgisi sabab.\n**Bir vaqtda ishlaydi:** `grep` tugashini kutmaymiz, u topgan qator darhol keyingisiga o‘tadi. Faqat `sort` hamma qatorni yig‘ib olgandan keyin javob beradi, chunki oxirgi qator ham tepaga chiqishi mumkin.', m: [{ f: 'g', t: 's', k: 'out', l: 'mos qatorlar' }, { f: 's', t: 'u', k: 'out', l: 'saralangan' }] },
+      { t: 'Oxirgisi ekranga', d: '`uniq -c` bir xil qatorlarni bittaga birlashtirib, oldiga sonini yozadi.\n**Nega oldin `sort` kerak edi:** `uniq` faqat yonma-yon turgan takrorni ko‘radi. `sort` esa bir xil qatorlarni yonma-yon qo‘yadi.', m: [{ f: 'u', t: 't', k: 'out', l: '1284 GET /api/tasks' }] },
+    ], end: { t: 'Kichik dasturlar zanjiri', d: 'Uchta oddiy dastur birga “qaysi xato necha marta bo‘lgan” degan savolga javob berdi. Har biri bitta ish qiladi: qidiradi, saralaydi, sanaydi. Quvur ularni ulaydi.' } },
     { id: 'err', label: 'Xato chiqdi', bad: true, steps: [
-      { t: 'Fayl yo‘q', d: '`grep` xatoni **2**-oqimga yozadi. Quvur esa faqat 1 ni uzatadi — xato to‘g‘ri ekranga chiqadi, hisobga aralashmaydi.', mark: { f: 'bad' }, m: [{ f: 'g', t: 't', k: 'err', l: 'app.log: No such file' }] },
-      { t: 'Qolganlari bo‘sh kirish oldi', d: '`sort` va `uniq` xato haqida bilmaydi: ularga bo‘sh oqim keldi va jim tugadi. Zanjirning chiqish kodi ham **0**.', m: [{ f: 'g', t: 's', k: 'out', l: '(bo‘sh)' }, { f: 's', t: 'u', k: 'out', l: '(bo‘sh)' }], ask: { q: 'Skriptda bunday xato sezilishi uchun nima yoziladi?', o: ['`set -o pipefail`', '`sudo`', '`2>/dev/null`'], a: 0, w: '`pipefail` bilan zanjirdagi istalgan dastur yiqilsa, butun zanjir xato hisoblanadi. `2>/dev/null` esa xatoni yashiradi.' } },
-    ], end: { t: 'Xatolar alohida yo‘lda', d: 'Shuning uchun natijani faylga yozganda ham (`> top.txt`) xato ekranda ko‘rinadi.' } },
+      { t: 'Fayl yo‘q', d: 'Bu safar `app.log` fayli yo‘q. `grep` xato xabarini 2-yo‘lga (`stderr`) yozadi.\n**Quvur xatoni o‘tkazmaydi:** `|` faqat 1-yo‘lni (natijani) uzatadi. Shuning uchun xabar to‘g‘ri ekranga chiqadi va hisobga aralashib ketmaydi.', mark: { f: 'bad' }, m: [{ f: 'g', t: 't', k: 'err', l: 'app.log: No such file' }] },
+      { t: 'Qolganlari bo‘sh kirish oldi', d: '`sort` va `uniq` ga hech narsa kelmadi. Ular buni xato deb bilmaydi va bo‘sh natija bilan tugaydi.\n**Xavfli tomoni:** butun qatorning chiqish kodi `0` — “hammasi joyida” bo‘lib qoladi. Skript xatoni sezmay davom etadi.', m: [{ f: 'g', t: 's', k: 'out', l: '(bo‘sh)' }, { f: 's', t: 'u', k: 'out', l: '(bo‘sh)' }], ask: { q: 'Skript bunday xatoda to‘xtashi uchun boshiga nima yoziladi?', o: ['`set -o pipefail`', '`sudo`', '`2>/dev/null`'], a: 0, w: '`set -o pipefail` yozilsa, quvurdagi istalgan dastur xato bersa, butun qator xato hisoblanadi. `2>/dev/null` esa aksincha, xato xabarini yashiradi.' } },
+    ], end: { t: 'Natija va xato alohida yo‘ldan ketadi', d: 'Shuning uchun natijani faylga yozayotganda ham xato xabari ekranda ko‘rinadi — siz uni o‘tkazib yubormaysiz.' } },
     { id: 'redir', label: 'Yo‘naltirish', steps: [
-      { t: 'Natija faylga', d: '`> top.txt` — 1-oqim faylga ketadi, ekran bo‘sh qoladi. Fayl shu zahoti bo‘shatiladi, dastur ishlashidan **oldin**.', m: [{ f: 'u', t: 'o', k: 'w', l: '> top.txt' }] },
-      { t: 'Xatoni ham qo‘shish', d: '`2>&1` — “2-oqim ham 1 ketayotgan joyga ketsin”. Tartib muhim: avval `> top.txt`, keyin `2>&1`.', m: [{ f: 'g', t: 'o', k: 'err', l: '2>&1' }] },
-    ], end: { t: 'Uch belgi', d: '`|` — dasturga, `>` — faylga, `2>` — faqat xatoni.' } },
+      { t: 'Natija faylga', d: '`> top.txt` natijani (1-yo‘l) ekran o‘rniga faylga yo‘naltiradi. Ekranda hech narsa chiqmaydi.\n**Ehtiyot bo‘ling:** shell faylni dastur ishga tushishidan oldin bo‘shatadi, eski mazmuni yo‘qoladi.', m: [{ f: 'u', t: 'o', k: 'w', l: '> top.txt' }] },
+      { t: 'Xatoni ham qo‘shish', d: '`2>&1` — “2-yo‘l (xatolar) ham 1-yo‘l ketayotgan joyga borsin”. Natijada faylga ham natija, ham xato yoziladi.\n**Tartib muhim:** avval `> top.txt`, keyin `2>&1`. Teskari yozilsa, xatolar baribir ekranga chiqadi.', m: [{ f: 'g', t: 'o', k: 'err', l: '2>&1' }] },
+    ], end: { t: 'Uchta belgini eslab qoling', d: '`|` — natijani keyingi dasturga beradi. `>` — natijani faylga yozadi. `2>` — faqat xatolarni faylga yozadi.' } },
   ],
 }

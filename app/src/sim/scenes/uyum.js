@@ -5,21 +5,21 @@ const H = { push: [['2a', '5b', '7c', '9d', '6e', '12f'], ['2a', '5b', '7c', '9d
 const HOT = { push: [[], ['3g'], ['3g', '7c'], []], pop: [['2a'], ['7c'], ['3g', '7c'], []] }
 export default {
   kind: 'blocks', title: 'Uyum: eng muhimi doim tepada', cam: { h: 420, az: -.3, el: .4, pad: { x: 20, t: 30, b: 12 } },
-  intro: 'Ustuvor navbat: istalgan payt **eng kichigini** O(1) da ko‘rasiz, qo‘shish va olish — O(log n). To‘liq saralanmagan: faqat “ota boladan katta emas” qoidasi bor.',
-  watch: ['Qo‘shilgan son nechta joy almashdi?', 'Pastdagi massiv daraxtni qanday saqlaydi?'],
+  intro: 'Kasalxona navbatini oling: kim birinchi kelgani emas, kimning ahvoli og‘irroq bo‘lsa, o‘sha kiradi. **Uyum** shunday navbat: eng kichik (yoki eng muhim) element doim tepada turadi.\n**Qoidasi bitta:** ota element bolalaridan katta bo‘lmaydi. Qolganlari orasida tartib shart emas, shuning uchun to‘liq saralashdan tezroq.\n**Rasmda:** tepada — daraxt, pastda — shu daraxtning massivda saqlanishi.',
+  watch: ['Qo‘shilgan son necha marta joy almashadi?', 'Pastdagi massiv daraxtni qanday saqlaydi?'],
   variants: [
     { id: 'push', label: '3 ni qo‘shish', steps: [
-      { t: 'Boshlang‘ich uyum', d: 'Tepada 2. Lekin 5 va 7 orasida tartib yo‘q — kerak ham emas.' },
-      { t: 'Oxiriga qo‘yamiz', d: 'Yangi son massivning **oxiriga** tushadi: daraxtda — eng pastki qavatning birinchi bo‘sh joyi. Qoida buzildi: otasi 7 undan katta.' },
-      { t: 'Otasi bilan almashdi', d: '3 < 7 — o‘rin almashdi. Yana otasiga qaraymiz: 2 < 3, to‘xtadik. Eng ko‘pi bilan daraxt balandligicha qadam.' },
-      { t: 'Qoida tiklandi', d: 'Bitta almashish yetdi. Million elementda ham 20 tadan oshmaydi: log₂(1 000 000) ≈ 20.' },
-    ], end: { t: 'O(log n)', d: 'Saralangan massivga qo‘shish uchun o‘rtacha yarmini surish kerak bo‘lardi — O(n).' } },
+      { t: 'Boshlang‘ich uyum', d: 'Tepada 2 — eng kichigi. 5 va 7 yonma-yon turibdi, ularning tartibi muhim emas.' },
+      { t: 'Oxiriga qo‘yamiz', d: 'Yangi son 3 massivning **oxiriga** qo‘yiladi. Daraxtda bu — eng pastki qatorning birinchi bo‘sh joyi.\n**Qoida buzildi:** otasi 7, u 3 dan katta.' },
+      { t: 'Otasi bilan almashdi', d: '3 otasidan kichik, shuning uchun o‘rin almashdi. Endi yangi otasi — 2. U 3 dan kichik, demak to‘xtaymiz.' },
+      { t: 'Qoida tiklandi', d: 'Bitta almashish bilan qoida tiklandi. Element million ta bo‘lganda ham ko‘pi bilan 20 ta almashish kerak bo‘ladi, chunki daraxt atigi 20 qavat.' },
+    ], end: { t: 'Qo‘shish — O(log n)', d: 'Saralangan massivga qo‘shsak, o‘rtacha yarmini surish kerak bo‘lardi — O(n). Uyumda esa faqat bitta yo‘l bo‘ylab yuqoriga chiqiladi.' } },
     { id: 'pop', label: 'Eng kichigini olish', steps: [
-      { t: 'Tepadagisi — javob', d: 'Eng kichik element doim 0-o‘rinda. Olamiz, tepa bo‘sh qoldi.' },
-      { t: 'Oxirgisi tepaga', d: 'Teshik qolmasligi uchun **oxirgi** element (7) tepaga chiqadi. Qoida yana buzildi.' },
-      { t: 'Pastga cho‘kadi', d: 'Bolalarining **kichigi** (3) bilan almashadi. Kattasi bilan almashsa, 5 dan katta son uning otasi bo‘lib qolardi.', ask: { q: 'Nega aynan kichik bola bilan?', o: ['Tezroq ishlaydi', 'Aks holda ikkinchi bola otasidan kichik bo‘lib qoladi', 'Farqi yo‘q'], a: 1, w: '5 bilan almashsa, tepada 5, yonida 3 turardi: “ota boladan katta emas” qoidasi buziladi.' } },
-      { t: 'Yangi eng kichigi tayyor', d: 'Keyingi `pop` 3 ni beradi. Ketma-ket olsangiz — saralangan qator chiqadi (heapsort).' },
-    ], end: { t: 'Qayerda uchraydi', d: 'Muddatli vazifalar navbati, million yozuvdan eng katta 10 tasi, Dijkstra. JavaScript’da tayyori yo‘q — kutubxona yoki BullMQ’dagi `priority`.' } },
+      { t: 'Tepadagisi — javob', d: 'Eng kichik element doim tepada, uni qidirish kerak emas. Olamiz — tepa bo‘sh qoldi.' },
+      { t: 'Oxirgisi tepaga', d: 'Bo‘sh joyga massivdagi **oxirgi** element (7) qo‘yiladi, shunda o‘rtada teshik qolmaydi. Lekin 7 katta — qoida buzildi.' },
+      { t: 'Pastga cho‘kadi', d: '7 bolalaridan **kichigi** (3) bilan o‘rin almashadi va pastga tushadi. O‘z joyini topguncha shu takrorlanadi.', ask: { q: 'Nega aynan kichik bolasi bilan almashadi?', o: ['Tezroq ishlaydi', 'Aks holda ikkinchi bola otasidan kichik bo‘lib qoladi', 'Farqi yo‘q'], a: 1, w: '5 bilan almashsa, tepada 5, uning ostida 3 turib qolardi. Bu “ota boladan katta bo‘lmaydi” degan qoidani buzadi.' } },
+      { t: 'Yangi eng kichigi tayyor', d: 'Tepada endi 3 — keyingi eng kichigi tayyor. Shunday ketma-ket olaversangiz, sonlar saralangan tartibda chiqadi.' },
+    ], end: { t: 'Qayerda uchraydi', d: 'Belgilangan vaqtda bajariladigan vazifalar navbati, million yozuvdan eng katta 10 tasini topish, eng arzon yo‘lni qidirish. JavaScript’da tayyor uyum yo‘q: kutubxona yoki BullMQ’dagi `priority` ishlatiladi.' } },
   ],
   draw(i, v) {
     const k = Math.max(0, i), a = H[v][k], hot = HOT[v][k], o = []

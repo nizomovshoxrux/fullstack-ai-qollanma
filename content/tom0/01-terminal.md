@@ -13,24 +13,39 @@ lead: Serverda oyna va sichqoncha yo‘q. Docker, CI, Git, npm, Claude Code — 
 
 ## Terminal, shell va buyruq
 
-**Vazifasi.** Kompyuterga aniq, takrorlanadigan va avtomatlashtiriladigan buyruq berish.
+**Nima bu.** Terminal — kompyuterga sichqoncha bilan emas, matn yozib buyruq beradigan oyna. Masalan, papka ochish uchun belgisini bosmaysiz, `cd loyiha` deb yozasiz.
 
-Uch so‘z ko‘pincha aralashadi:
+**Nega kerak.** Dasturchining ko‘p asboblarida tugma yo‘q: serverlar, Git, Docker, npm faqat buyruq bilan boshqariladi. Buyruqni yozib qo‘yish, takrorlash va faylga yig‘ib avtomatik bajartirish mumkin, sichqoncha harakatini esa — yo‘q.
 
-- **Terminal** — oyna: matnni ko‘rsatadi va klaviaturani uzatadi (Windows Terminal, iTerm, VS Code ichidagi panel).
-- **Shell** — oyna ichida ishlaydigan dastur: siz yozgan qatorni o‘qiydi, tushunadi va kerakli dasturni ishga tushiradi. Linux serverlarda — **bash**, macOS’da standart — **zsh**. Bu bobdagi hamma narsa ikkalasida ham ishlaydi.
-- **Buyruq** — ishga tushadigan dastur (`ls`, `git`, `node`) yoki shell’ning o‘z amali (`cd`, `export`).
+Uch so‘z ko‘pincha aralashtiriladi:
 
-Shell ishga tayyorligini **prompt** bilan bildiradi: `aziz@dev:~/loyiha$`. Bu yerda `aziz` — foydalanuvchi, `dev` — kompyuter, `~/loyiha` — joriy papka, `$` — oddiy foydalanuvchi (`#` bo‘lsa — root). Hujjatlardagi `$ npm run dev` yozuvida `$` ni **ko‘chirmaysiz**.
+- **Terminal** — oynaning o‘zi. U matnni ko‘rsatadi va siz yozganingizni ichidagi dasturga uzatadi (Windows Terminal, iTerm, VS Code ichidagi panel).
+- **Shell** — oyna ichida ishlaydigan dastur. Siz yozgan qatorni o‘qiydi, tushunadi va kerakli dasturni ishga tushiradi. Linux serverlarda bu **bash**, macOS’da **zsh**. Bobdagi hamma narsa ikkalasida ham ishlaydi.
+- **Buyruq** — siz yozadigan qator. U dasturni ishga tushiradi (`ls`, `git`, `node`) yoki shell’ning o‘z ishini bajaradi (`cd`, `export`).
+
+Shell yangi buyruqni kutayotganini **prompt** bilan bildiradi. Bu — qator boshida turadigan yozuv: `aziz@dev:~/loyiha$`.
+
+| Qismi | Nimani bildiradi |
+|---|---|
+| `aziz` | Foydalanuvchi nomi |
+| `dev` | Kompyuter nomi |
+| `~/loyiha` | Hozir turgan papkangiz |
+| `$` | Oddiy foydalanuvchi. `#` bo‘lsa — **root**, ya’ni hech narsa taqiqlanmagan bosh foydalanuvchi |
+
+Hujjatlarda `$ npm run dev` deb yozilgan bo‘lsa, `$` ni **ko‘chirmaysiz**: u faqat “bu — terminal buyrug‘i” degan belgi.
 
 ::: sim buyruq-qismlari | Uzun buyruqni bo‘laklab o‘qing: har bo‘lakni bosing.
 :::
 
-Qisqa bayroqlar bitta chiziqcha bilan yoziladi va birlashadi: `ls -l -a` = `ls -la`. Uzunlari ikki chiziqcha bilan: `--all`. Buyruqni bilmasangiz: `man ls` (to‘liq qo‘llanma, chiqish — `q`), `ls --help` (qisqa).
+**Bayroqlar qanday yoziladi.** Bayroq — buyruqning ishlashini o‘zgartiradigan sozlama. Qisqasi bitta chiziqcha va bitta harfdan iborat, ularni birlashtirish mumkin: `ls -l -a` bilan `ls -la` bir xil. Uzuni ikki chiziqcha va to‘liq so‘z: `--all`.
+
+**Buyruqni bilmasangiz.** `ls --help` — qisqa yordam, `man ls` — to‘liq qo‘llanma (undan chiqish uchun `q` ni bosing).
 
 ## Fayl tizimi: daraxt va yo‘llar
 
-**Vazifasi.** Har fayl daraxtning aniq joyida turadi. Yo‘l (path) — o‘sha joyning manzili.
+**Nima bu.** Kompyuterdagi hamma fayl papkalar daraxtida turadi: papka ichida papka, uning ichida fayl. **Yo‘l** (path) — faylning shu daraxtdagi manzili, xuddi uy manzili kabi: `/home/aziz/loyiha/app.js`.
+
+**Ikki xil yo‘l bor.** **Mutlaq** yo‘l `/` dan boshlanadi va qayerda turganingizdan qat’i nazar bitta joyni bildiradi. **Nisbiy** yo‘l siz hozir turgan papkadan hisoblanadi: `../docs` — “bir papka yuqoriga chiq, keyin `docs` ga kir”.
 
 | Yozuv | Ma’nosi | Misol |
 |---|---|---|
@@ -40,13 +55,13 @@ Qisqa bayroqlar bitta chiziqcha bilan yoziladi va birlashadi: `ls -l -a` = `ls -
 | `..` | Bitta yuqori | `../docs` — **nisbiy** yo‘l, siz turgan joydan hisoblanadi |
 | `-` | Oldingi papka (faqat `cd` da) | `cd -` |
 
-Linux’da katta va kichik harf **farqlanadi**: `App.vue` va `app.vue` — ikki xil fayl. macOS va Windows’da odatda farqlanmaydi, shuning uchun “menda ishlaydi, serverda yo‘q” xatolarining eng mashhuri — noto‘g‘ri harfli `import`.
+**Katta va kichik harf.** Linux’da `App.vue` va `app.vue` — ikki xil fayl. macOS va Windows’da odatda bitta fayl deb hisoblanadi. Shuning uchun “kompyuterimda ishlaydi, serverda fayl topilmadi” degan xatoning ko‘p uchraydigan sababi — `import` da fayl nomining harfi noto‘g‘ri yozilgani.
 
 ::: sim terminal-asos | Sakkiz topshiriq: papkalar, fayllar, nusxa, o‘chirish, ruxsat. Daraxt har buyruqdan keyin o‘zgaradi.
 :::
 
 ::: api pwd · cd <papka> · ls [-la] ¦ navigatsiya
-`pwd` — qayerdaman, `cd` — boshqa joyga o‘tish, `ls` — bu yerda nima bor.
+**Nima bu.** Terminal har doim bitta papkaning “ichida” turadi. Uch buyruq shu bilan ishlaydi: `pwd` — qayerda turganimni ko‘rsat (print working directory), `cd` — boshqa papkaga o‘t (change directory), `ls` — bu yerda nima bor (list).
 
 ```bash
 pwd                 # /home/aziz/loyiha
@@ -56,10 +71,20 @@ cd ../docs          # qo‘shni papkaga
 cd                  # argumentsiz — uy papkasiga
 ```
 
-**Eslab qoling.** Nomi nuqtadan boshlangan fayl yashirin: `.env`, `.gitignore`, `.git`. Ularni faqat `-a` ko‘rsatadi.
+::: izoh
+`pwd` :: Hozir turgan papkangizning to‘liq yo‘lini chiqaradi: `/home/aziz/loyiha`.
+`ls -la` :: Papkadagi hamma narsani ko‘rsatadi. `-l` — har birining egasi, hajmi, sanasi bilan; `-a` — yashirin fayllar ham.
+`ls -lt | head -5` :: `-t` — oxirgi o‘zgarganlari tepada tursin; `| head -5` — faqat birinchi 5 qatorni qoldir.
+`cd ../docs` :: Bir papka yuqoriga chiqib, yonidagi `docs` ga kiradi.
+`cd` :: Manzil yozilmasa, uy papkangizga (`~`) qaytaradi.
+:::
+
+**Yashirin fayl.** Nomi nuqtadan boshlangan fayl (`.env`, `.gitignore`, `.git`) oddiy `ls` da ko‘rinmaydi. Ularni ko‘rish uchun `-a` qo‘shiladi.
 :::
 
 ::: api mkdir -p · touch · cp -r · mv · rm -r ¦ fayl amallari
+**Nima bu.** Papka va fayllarni yaratish, nusxalash, ko‘chirish va o‘chirish buyruqlari.
+
 | Buyruq | Nima qiladi | Ehtiyot bo‘ling |
 |---|---|---|
 | `mkdir -p src/ui/forms` | Oradagi papkalar bilan yaratadi | `-p` siz ota papka bo‘lmasa xato |
@@ -68,10 +93,12 @@ cd                  # argumentsiz — uy papkasiga
 | `mv eski.js yangi.js` · `mv a.js src/` | Nom o‘zgartirish yoki ko‘chirish | Manzilda shu nomli fayl bo‘lsa — **ustiga yozadi** |
 | `rm a.txt` · `rm -r dist` | O‘chirish | Savat yo‘q. `rm -rf` hech narsa so‘ramaydi |
 
-**Tipik xato.** `rm -rf $PAPKA/` — o‘zgaruvchi bo‘sh bo‘lsa, `rm -rf /` ga aylanadi. Skriptda doim `"${PAPKA:?}"` yozing: bo‘sh bo‘lsa skript to‘xtaydi.
+**Ko‘p uchraydigan xavfli xato.** Skriptda `rm -rf $PAPKA/` deb yozilgan. `PAPKA` o‘zgaruvchisi bo‘sh bo‘lib qolsa, buyruq `rm -rf /` ga aylanadi — butun diskni o‘chirish. Buning oldini olish uchun `"${PAPKA:?}"` yozing: o‘zgaruvchi bo‘sh bo‘lsa, skript o‘chirishga yetmasdan to‘xtaydi.
 :::
 
 ::: api cat · less · head · tail -f ¦ faylni o‘qish
+**Nima bu.** Faylni muharrirda ochmasdan, mazmunini terminalda ko‘rish buyruqlari. Farqi — qancha qismini va qanday ko‘rsatishida.
+
 ```bash
 cat package.json          # butun fayl
 less server.log           # varaqlab: bo‘sh joy — pastga, / — qidirish, q — chiqish
@@ -80,10 +107,10 @@ tail -n 50 server.log     # oxirgi 50 qator
 tail -f server.log        # yangi qatorlarni kutib turadi (Ctrl+C — to‘xtatish)
 ```
 
-**Qachon.** Kichik fayl — `cat`. Log — `tail -f` yoki `less`. Gigabaytlik logni `cat` qilsangiz, terminal bir necha daqiqa band bo‘ladi.
+**Qaysi birini tanlash.** Kichik fayl — `cat`. Katta fayl — `less`. Dastur ishlayotganda yozilayotgan log (dasturning ish yozuvlari) — `tail -f`: yangi qator qo‘shilishi bilan ko‘rsatadi. Bir necha gigabaytli faylni `cat` qilsangiz, terminal uni oxirigacha chiqarguncha band bo‘lib turadi.
 :::
 
-**Naqshlar (glob).** `*.js` ni dastur emas, **shell** yoyadi: `rm *.log` aslida `rm a.log b.log` bo‘lib ishga tushadi. Shu sababli naqshni avval xavfsiz buyruq bilan sinang: `ls *.log`.
+**Naqsh (glob) nima.** Bir nechta faylni bitta yozuv bilan ko‘rsatish: `*.js` — “nomi `.js` bilan tugagan hamma fayl”. Naqshni ro‘yxatga dastur emas, **shell** aylantiradi: siz `rm *.log` deb yozasiz, `rm` esa `a.log b.log` ni oladi. Shuning uchun o‘chirishdan oldin xuddi shu naqshni xavfsiz buyruqda tekshiring: `ls *.log`.
 
 | Naqsh | Mos keladi |
 |---|---|
@@ -94,9 +121,15 @@ tail -f server.log        # yangi qatorlarni kutib turadi (Ctrl+C — to‘xtati
 
 ## Oqimlar va quvurlar
 
-**Vazifasi.** Kichik dasturlarni ulab, katta savolga bitta qatorda javob olish.
+**Nima bu.** Terminaldagi har dasturning uchta “yo‘li” bor, ular **oqim** deyiladi:
 
-Har dasturda uchta oqim bor: **stdin** (0, kirish), **stdout** (1, natija), **stderr** (2, xato). Quvur `|` chapdagining stdout’ini o‘ngdagining stdin’iga ulaydi.
+| Oqim | Raqami | Vazifasi |
+|---|---|---|
+| **stdin** | 0 | Dasturga ma’lumot kiradigan yo‘l (odatda klaviatura) |
+| **stdout** | 1 | Natija chiqadigan yo‘l (odatda ekran) |
+| **stderr** | 2 | Xato xabarlari chiqadigan alohida yo‘l (bu ham ekran) |
+
+**Quvur** (`|`) bir dasturning natijasini ekranga chiqarmasdan, keyingi dasturga kirish qilib beradi. Shu tarzda bir nechta oddiy dastur ulanib, murakkab ishni bajaradi: biri qidiradi, ikkinchisi saralaydi, uchinchisi sanaydi.
 
 ::: sim oqimlar | Uch ssenariy: quvur, xato chiqqani va faylga yo‘naltirish.
 :::
@@ -115,7 +148,7 @@ Har dasturda uchta oqim bor: **stdin** (0, kirish), **stdout** (1, natija), **st
 :::
 
 ::: api grep [-rniEv] <naqsh> [fayl…] ¦ qidirish
-Naqshga mos **qatorlarni** chiqaradi.
+**Nima bu.** Fayl ichidan matn qidiradigan dastur. Butun faylni emas, faqat o‘sha matn bor **qatorlarni** chiqaradi.
 
 ```bash
 grep -n "TODO" src/app.js              # qator raqami bilan
@@ -125,23 +158,44 @@ grep -E "4[0-9]{2}|5[0-9]{2}" access.log            # kengaytirilgan regex
 grep -c "500" access.log                            # faqat soni
 ```
 
-**Chiqish kodi:** topilsa `0`, topilmasa `1`. Shuning uchun `if grep -q "x" fayl; then …` ishlaydi.
+::: izoh
+`grep -n "TODO" src/app.js` :: `app.js` dan `TODO` so‘zi bor qatorlarni topadi, `-n` har qatorning raqamini ham yozadi.
+`grep -rn "useAuth" src --include='*.vue'` :: `-r` — `src` papkasi va uning ichidagi hamma papkalardan qidiradi, `--include` — faqat `.vue` fayllardan.
+`grep -i "error" server.log | grep -v "favicon"` :: `-i` — katta-kichik harfga qaramaydi. Ikkinchi `grep` dagi `-v` teskari ishlaydi: `favicon` so‘zi **yo‘q** qatorlarni qoldiradi.
+`grep -E "4[0-9]{2}|5[0-9]{2}" access.log` :: `-E` — naqsh bilan qidirish (regex). Bu yerda: 4 yoki 5 bilan boshlanadigan uch xonali son, ya’ni xato kodlari.
+`grep -c "500" access.log` :: `-c` — qatorlarni emas, ularning **sonini** chiqaradi.
+:::
+
+**Skriptda ishlatish.** `grep` biror narsa topsa, `0` kodi bilan tugaydi, topmasa — `1`. Shuning uchun uni shart sifatida yozish mumkin: `if grep -q "x" fayl; then …`. `-q` — ekranga hech narsa chiqarma.
 
 **Muqobil:** `rg` (ripgrep) — `.gitignore` ni hisobga oladi va bir necha baravar tez.
 :::
 
 ::: api sort · uniq -c · cut · wc -l ¦ sanash va tartiblash
-Loglardan “eng ko‘p uchragan N ta” savolining klassik quvuri:
+**Nima bu.** Qatorlar bilan ishlaydigan to‘rt dastur: `sort` — saralaydi, `uniq` — takrorlarni birlashtiradi (`-c` — nechta bo‘lganini yozadi), `cut` — qatordan kerakli ustunni kesib oladi, `wc -l` — qatorlarni sanaydi.
+
+Ular birga “eng ko‘p uchragan N ta” degan savolga javob beradi. Masalan, saytga qaysi uch IP manzildan eng ko‘p so‘rov kelgan:
 
 ```bash
 awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -3
 #    IP ustuni                yonma-yon  sanash  ko‘pidan    uchtasi
 ```
 
-`uniq` faqat **yonma-yon** takrorni ko‘radi — undan oldin `sort` shart. `sort -n` son sifatida saralaydi: usiz `10` `9` dan oldin turadi. `cut -d, -f2` — vergul bilan ajratilgan ikkinchi ustun.
+::: izoh
+`awk '{print $1}' access.log` :: Har qatordan birinchi ustunni — IP manzilni — oladi.
+`sort` :: Bir xil IP’larni yonma-yon qo‘yadi. Bu shart: `uniq` faqat **yonma-yon** turgan takrorni ko‘radi.
+`uniq -c` :: Yonma-yon turgan bir xil qatorlarni bittaga birlashtirib, oldiga sonini yozadi: `42 10.0.0.7`.
+`sort -rn` :: Son bo‘yicha saralaydi (`-n`), eng kattasi tepada (`-r`). `-n` bo‘lmasa, matn sifatida solishtiradi va `10` ni `9` dan kichik deb hisoblaydi.
+`head -3` :: Birinchi uchtasini qoldiradi.
+= Uch qator: so‘rovlar soni va IP manzil.
+:::
+
+`cut -d, -f2` — vergul bilan ajratilgan (`-d,`) faylning ikkinchi ustunini (`-f2`) oladi.
 :::
 
 ::: api sed 's/eski/yangi/g' · awk '{print $2}' ¦ matnni o‘zgartirish
+**Nima bu.** `sed` — matndagi so‘zni boshqasiga almashtiradigan dastur. `awk` — ustunlarga bo‘lingan matn (log, CSV) bilan ishlaydigan dastur: keraklisini chiqaradi, shart tekshiradi, yig‘indi hisoblaydi.
+
 ```bash
 sed 's/http:/https:/g' config.js        # natijani ko‘rsatadi, faylga tegmaydi
 sed -i 's/http:/https:/g' config.js     # faylning o‘zini o‘zgartiradi
@@ -150,12 +204,22 @@ awk -F, '{s += $3} END {print s}' sotuv.csv     # uchinchi ustun yig‘indisi
 awk '$9 >= 500 {print $7}' access.log           # shart va amal
 ```
 
-**Qachon qaysi biri.** Almashtirish — `sed`. Ustunlar, sonlar, yig‘indi — `awk`. Undan murakkabi — Node yoki Python skripti: uch qatorli `awk` ni ertaga o‘zingiz ham o‘qiy olmaysiz.
+::: izoh
+`s/http:/https:/g` :: “`http:` ni `https:` ga almashtir” degan ko‘rsatma. `g` — qatordagi hammasini, usiz faqat birinchisini almashtiradi.
+`sed -i` :: `-i` siz natija faqat ekranga chiqadi. `-i` bilan faylning o‘zi o‘zgaradi.
+`sed -n '10,20p' server.log` :: Faqat 10-qatordan 20-qatorgacha chiqaradi.
+`awk -F, '{s += $3} END {print s}'` :: `-F,` — ustunlar vergul bilan ajratilgan. Har qatorda uchinchi ustun (`$3`) `s` ga qo‘shib boriladi, fayl tugagach (`END`) yig‘indi chiqadi.
+`$9 >= 500 {print $7}` :: 9-ustun (javob kodi) 500 yoki undan katta bo‘lgan qatorlarda 7-ustunni (manzil) chiqaradi.
+:::
+
+**Qaysi birini tanlash.** So‘z almashtirish — `sed`. Ustunlar va hisob-kitob — `awk`. Bundan murakkabroq ish bo‘lsa, Node yoki Python’da skript yozing: uni keyin o‘qib tushunish osonroq.
 
 **Tipik xato.** macOS’dagi `sed -i` boshqacha: `sed -i '' 's/…/…/'`. Skript ikkalasida ham ishlashi kerak bo‘lsa — `sed … fayl > yangi && mv yangi fayl`.
 :::
 
 ::: api find <qayerda> [shartlar] · xargs ¦ fayllarni topish
+**Nima bu.** `find` — fayllarni nomi, hajmi yoki sanasi bo‘yicha qidiradi (`grep` esa fayl **ichidan** qidiradi). `xargs` — oldingi buyruq topgan ro‘yxatni keyingi buyruqqa argument qilib beradi.
+
 ```bash
 find . -name "*.test.js" -not -path "*/node_modules/*"
 find . -type f -size +10M                       # 10 MB dan katta
@@ -164,12 +228,23 @@ find src -name "*.js" | xargs grep -l "http:"   # topilganlar ichidan qidirish
 find . -name "*.png" -exec cp {} rasmlar/ \;    # har biriga buyruq
 ```
 
-Naqshni tirnoqqa oling: aks holda shell uni `find` dan oldin yoyib yuboradi. Nomida bo‘shliq bor fayllar uchun: `find … -print0 | xargs -0 …`.
+::: izoh
+`-name "*.test.js"` :: Nomi shu naqshga mos fayllar. Naqsh qo‘shtirnoqda bo‘lsin, aks holda uni `find` dan oldin shell ochib yuboradi.
+`-not -path "*/node_modules/*"` :: `node_modules` ichidagilarni hisobga olma.
+`-type f -size +10M` :: Faqat fayllar (papka emas), hajmi 10 megabaytdan katta.
+`-mtime +30 -delete` :: 30 kundan beri o‘zgarmagan fayllarni topib, o‘chiradi. Avval `-delete` siz ishga tushirib, ro‘yxatni ko‘ring.
+`xargs grep -l "http:"` :: Topilgan har faylning ichidan `http:` ni qidiradi, `-l` — faqat fayl nomini chiqaradi.
+`-exec cp {} rasmlar/ \;` :: Topilgan har fayl uchun `cp` ni ishga tushiradi. `{}` o‘rniga fayl nomi qo‘yiladi, `\;` — buyruq shu yerda tugadi.
+:::
+
+Fayl nomida bo‘shliq bo‘lsa, `xargs` uni ikki faylga bo‘lib yuboradi. Bunday holatda nomlarni maxsus belgi bilan ajratadigan juftlik ishlatiladi: `find … -print0 | xargs -0 …`.
 :::
 
 ## Ruxsatlar va root
 
-**Vazifasi.** Kim faylni o‘qiy, o‘zgartira va bajara olishini cheklash.
+**Nima bu.** Linux’da har faylning egasi bor va uch xil ruxsat belgilanadi: **o‘qish** (`r`, read), **yozish** (`w`, write), **bajarish** (`x`, execute — dastur sifatida ishga tushirish). Ruxsat uch guruhga alohida beriladi: fayl egasiga, uning guruhiga va qolgan hammaga.
+
+**Raqam qayerdan chiqadi.** `r` = 4, `w` = 2, `x` = 1. Yig‘indisi bitta raqam bo‘ladi: `rw` = 4 + 2 = 6. Uch guruh uchun uchta raqam yoziladi: `600` — egasi o‘qiydi va yozadi, qolganlarga hech narsa.
 
 ::: sim chmod | To‘qqizta kubni bosib ko‘ring: raqam va kim nima qila olishi darhol o‘zgaradi.
 :::
@@ -181,11 +256,22 @@ chmod -R u=rwX,go=rX docs # papkalarga x, oddiy fayllarga emas
 sudo chown -R aziz:aziz . # egasini almashtirish (root kerak)
 ```
 
-**root** — cheklovsiz foydalanuvchi. `sudo buyruq` bitta buyruqni root nomidan bajaradi. “Permission denied” chiqsa, birinchi reaksiya `sudo` bo‘lmasin: avval **nega** ruxsat yo‘qligini tushuning. `sudo npm install` — klassik xato: `node_modules` root’niki bo‘lib qoladi va keyingi hamma buyruq yiqiladi.
+::: izoh
+`chmod +x deploy.sh` :: `chmod` ruxsatni o‘zgartiradi. `+x` — bajarish ruxsatini qo‘sh. Shundan keyin `./deploy.sh` ishga tushadi.
+`chmod 600 .env` :: Maxfiy kalitlar turgan faylni faqat egasi o‘qiy olsin.
+`chmod -R u=rwX,go=rX docs` :: `-R` — papka va ichidagi hamma narsa uchun. Katta `X` — bajarish ruxsatini faqat papkalarga ber (papkada `x` “ichiga kirish” degani).
+`sudo chown -R aziz:aziz .` :: `chown` fayl **egasini** o‘zgartiradi: shu papkadagi hamma narsa `aziz` niki bo‘ladi.
+:::
+
+**root va sudo.** `root` — hech qanday cheklovi yo‘q bosh foydalanuvchi. `sudo buyruq` bitta buyruqni root nomidan bajaradi. “Permission denied” (ruxsat yo‘q) chiqsa, darhol `sudo` yozmang, avval nega ruxsat yo‘qligini aniqlang.
+
+**Ko‘p uchraydigan xato** — `sudo npm install`. Yuklangan `node_modules` papkasining egasi root bo‘lib qoladi, keyin oddiy `npm install` unga yoza olmaydi va xato beradi. Tuzatish: yuqoridagi `chown`.
 
 ## Muhit o‘zgaruvchilari
 
-**Vazifasi.** Dasturga sozlamani koddan tashqarida berish: baza manzili, API kaliti, rejim.
+**Nima bu.** Muhit o‘zgaruvchisi — dasturga tashqaridan beriladigan sozlama: nomi va qiymati bor (`PORT=4000`). Dastur ishga tushganda uni o‘qiydi.
+
+**Nega kerak.** Baza manzili, API kaliti, port har joyda boshqa: sizning kompyuteringizda bitta, serverda boshqa. Ularni kod ichiga yozsangiz, har safar kodni o‘zgartirishga to‘g‘ri keladi va maxfiy kalit Git’ga tushib qoladi.
 
 ```bash
 PORT=4000 node server.js            # faqat shu buyruq uchun
@@ -194,11 +280,18 @@ echo "$DATABASE_URL"                # qiymatini ko‘rish
 printenv | grep -i node             # bor o‘zgaruvchilar
 ```
 
-`x=5` faqat shu shell’da yashaydi, `export x=5` esa undan ishga tushgan dasturlarga ham **nusxa** bo‘lib o‘tadi. Teskarisi ishlamaydi: bola jarayon otaning o‘zgaruvchisini o‘zgartira olmaydi.
+::: izoh
+`PORT=4000 node server.js` :: O‘zgaruvchi faqat shu bitta buyruq uchun beriladi. Keyingi buyruqda u yo‘q.
+`export DATABASE_URL=…` :: Shu terminal oynasida keyin ishga tushadigan hamma dasturlar uni ko‘radi. Oyna yopilsa, yo‘qoladi.
+`echo "$DATABASE_URL"` :: Qiymatni ekranga chiqaradi. `$` — “shu nomli o‘zgaruvchining qiymati”.
+`printenv | grep -i node` :: Hamma o‘zgaruvchilar ro‘yxatidan `node` so‘zi borlarini qoldiradi.
+:::
 
-**PATH** — shell dasturlarni qidiradigan papkalar ro‘yxati. `command not found` ikki narsani bildiradi: dastur o‘rnatilmagan **yoki** papkasi `PATH` da yo‘q.
+**`x=5` va `export x=5` farqi.** Birinchisi faqat shell’ning o‘zida qoladi. `export` esa o‘zgaruvchini shu terminaldan ishga tushadigan dasturlarga ham nusxa qilib beradi. Teskarisi bo‘lmaydi: dastur o‘z ichida o‘zgartirsa, terminaldagi qiymat o‘zgarmaydi.
 
-Doimiy sozlamalar shell ishga tushganda o‘qiladigan faylda: bash — `~/.bashrc`, zsh — `~/.zshrc`. O‘zgartirgandan keyin `source ~/.bashrc` yoki yangi terminal.
+**PATH nima.** Shell dasturlarni qidiradigan papkalar ro‘yxati, u ham muhit o‘zgaruvchisi. `node` deb yozsangiz, shell shu papkalarni birma-bir ko‘rib, `node` faylini topadi. `command not found` chiqsa, ikki sababdan biri: dastur o‘rnatilmagan yoki uning papkasi `PATH` da yo‘q.
+
+**Sozlamani doimiy qilish.** Terminal har ochilganda bitta faylni o‘qiydi: bash — `~/.bashrc`, zsh — `~/.zshrc`. Unga yozilgan narsa har safar ishlaydi. Faylni o‘zgartirgach, `source ~/.bashrc` deb yozing yoki yangi terminal oching.
 
 ```bash [~/.bashrc]
 export EDITOR="code --wait"
@@ -207,9 +300,17 @@ alias ll="ls -lah"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+::: izoh
+`export EDITOR="code --wait"` :: Git va boshqa dasturlar matn yozdirmoqchi bo‘lsa, VS Code ochilsin.
+`alias gs="git status -sb"` :: Taxallus: endi `gs` deb yozsangiz, o‘rniga `git status -sb` bajariladi.
+`export PATH="$HOME/.local/bin:$PATH"` :: Dasturlar qidiriladigan ro‘yxat boshiga yangi papka qo‘shadi. Oxiridagi `$PATH` — eski ro‘yxat saqlanib qolsin.
+:::
+
 ## Jarayonlar, signallar va portlar
 
-**Vazifasi.** Ishlayotgan dasturlarni ko‘rish, to‘xtatish va “port band” muammosini yechish.
+**Nima bu.** **Jarayon** — hozir ishlab turgan dastur. Har birining raqami bor: **PID**. **Signal** — jarayonga yuboriladigan qisqa xabar, masalan “ishingni tugat”. **Port** — kompyuterdagi raqamli “eshik”: server shu raqamda so‘rov kutadi, bitta portda bir vaqtda faqat bitta dastur turadi.
+
+**Qachon kerak.** Eng ko‘p uchraydigan holat: serverni ishga tushirsangiz, “`EADDRINUSE` — 3000-port band” deydi. Demak, shu portda boshqa jarayon ishlab turibdi: uni topib, to‘xtatish kerak.
 
 | Amal | Buyruq |
 |---|---|
@@ -219,14 +320,16 @@ export PATH="$HOME/.local/bin:$PATH"
 | Kim portni ushlab turibdi | `lsof -i :3000` yoki `ss -tlnp` |
 | To‘xtatish | `kill 3187` (SIGTERM: xushmuomala) → javob bo‘lmasa `kill -9 3187` (SIGKILL) |
 
-`kill -9` dasturga tozalanish imkonini bermaydi: ochiq tranzaksiya, yozilayotgan fayl yarim yo‘lda qoladi. Docker va Kubernetes ham avval SIGTERM yuboradi, bir necha soniyadan keyin SIGKILL — server SIGTERM’ni qanday kutib olishi kerakligi [2-tomda](#t2-bob-1).
+**`kill` va `kill -9` farqi.** `kill` dasturga SIGTERM signalini yuboradi: “tugat, lekin ishingni saqlab ol”. Dastur faylni yozib bo‘ladi va chiqadi. `kill -9` (SIGKILL) uni darhol o‘chiradi: yozilayotgan fayl yarim qolishi mumkin. Shuning uchun avval oddiy `kill`, 5–10 soniyada to‘xtamasa — `kill -9`. Docker va Kubernetes ham shu tartibda ishlaydi. Server SIGTERM kelganda nima qilishi kerakligi [2-tomda](#t2-bob-1).
 
 ::: sim terminal-jarayon | Band port, export, fon jarayoni, curl, SSH kaliti.
 :::
 
 ## Skriptlar
 
-**Vazifasi.** Ketma-ket yoziladigan buyruqlarni bitta faylga yig‘ish: deploy, zaxira, tekshiruv.
+**Nima bu.** Skript — buyruqlar yozilgan matnli fayl. Uni ishga tushirsangiz, buyruqlar tartib bilan bajariladi. Har kuni bir xil besh buyruqni terayotgan bo‘lsangiz, ularni skriptga yozasiz va bitta buyruq qoladi.
+
+Quyidagi skript berilgan papkadan zaxira nusxa oladi va nomiga bugungi sanani qo‘yadi:
 
 ```bash [zaxira.sh]
 #!/usr/bin/env bash
@@ -239,6 +342,18 @@ nom="zaxira-$(date +%F).tar.gz"
 tar -czf "$nom" "$manba"
 echo "Tayyor: $nom"
 ```
+
+::: izoh
+`#!/usr/bin/env bash` :: Birinchi qator (shebang): “bu faylni bash bajarsin”.
+`set -euo pipefail` :: Xavfsizlik sozlamasi. `-e` — biror buyruq xato bersa, to‘xta. `-u` — yaratilmagan o‘zgaruvchi ishlatilsa, xato ber. `pipefail` — quvur ichidagi xato ham hisobga olinsin. Bu qator bo‘lmasa, skript xatoga qaramay davom etaveradi.
+`"${1:?Foydalanish: ./zaxira.sh <papka>}"` :: `$1` — skriptga berilgan birinchi argument. `:?` — berilmagan bo‘lsa, shu xabarni chiqarib to‘xta.
+`[ -d "$manba" ] || {…` :: `-d` — “bunday papka bormi?”. `||` — bo‘lmasa, qavs ichidagini bajar: xabar chiqar va `exit 1` (xato kodi) bilan tugat. `>&2` — xabarni xatolar oqimiga yoz.
+`$(date +%F)` :: `date +%F` buyrug‘ini bajarib, natijasini shu joyga qo‘yadi: `2026-12-25`.
+`tar -czf "$nom" "$manba"` :: Papkani bitta siqilgan faylga yig‘adi: `c` — yarat, `z` — siq, `f` — fayl nomi.
+= `./zaxira.sh rasmlar` deb ishga tushirilsa, `zaxira-2026-12-25.tar.gz` fayli paydo bo‘ladi.
+:::
+
+Skriptda ko‘p uchraydigan yozuvlar:
 
 | Yozuv | Ma’nosi |
 |---|---|
@@ -257,15 +372,24 @@ done
 while read -r ism email; do echo "$ism → $email"; done < odamlar.txt
 ```
 
-::: warn Tirnoqlar haqida bitta qoida
-O‘zgaruvchini **doim** qo‘sh tirnoqqa oling: `"$f"`. Tirnoqsiz `$f` bo‘shliq bo‘yicha bo‘linadi va `*` lar yoyiladi. `rm $f` da `f="muhim fayl.txt"` bo‘lsa, `muhim` va `fayl.txt` degan ikki fayl o‘chiriladi. Bitta tirnoq `'…'` ichida hech narsa yoyilmaydi.
+::: izoh
+`for f in src/*.js; do` :: `src` papkasidagi har `.js` fayl uchun `do` va `done` orasidagini takrorlaydi. Har safar `f` ga navbatdagi fayl nomi tushadi.
+`if grep -q "console.log" "$f"; then …` :: Fayl ichida `console.log` bo‘lsa, xabar chiqaradi. `fi` — `if` ning oxiri.
+`while read -r ism email; do` :: Faylni qatorma-qator o‘qiydi: birinchi so‘z `ism` ga, qolgani `email` ga tushadi.
+`done < odamlar.txt` :: Qatorlar shu fayldan olinadi.
 :::
 
-Skript 50 qatordan oshsa yoki ichida massiv, JSON, murakkab shart paydo bo‘lsa — Node.js yoki Python’da yozing.
+::: warn O‘zgaruvchini doim qo‘shtirnoqqa oling
+`"$f"` deb yozing, `$f` emas. Qo‘shtirnoqsiz yozilsa, shell qiymatni bo‘sh joylardan bo‘lib yuboradi. Masalan, `f="muhim fayl.txt"` bo‘lsa, `rm $f` bitta faylni emas, `muhim` va `fayl.txt` degan ikki faylni o‘chirishga urinadi. Bitta tirnoq (`'…'`) ichida esa o‘zgaruvchi umuman almashtirilmaydi: `'$f'` — aynan shu ikki belgi.
+:::
+
+**Qachon bash’dan voz kechish kerak.** Skript 50 qatordan oshsa yoki ichida massiv, JSON va murakkab shart bo‘lsa, uni Node.js yoki Python’da yozing: o‘qish va xatosini topish osonroq.
 
 ## SSH: boshqa kompyuterda ishlash
 
-**Vazifasi.** Serverga shifrlangan kanal orqali kirish va fayl uzatish. Parol o‘rniga — kalit juftligi: maxfiy qismi sizda, ochiq qismi serverda.
+**Nima bu.** SSH — boshqa kompyuterdagi (serverdagi) terminalga tarmoq orqali kirish. Siz o‘z klaviaturangizda yozasiz, buyruq esa serverda bajariladi. Hamma ma’lumot shifrlanadi: yo‘lda ushlab olgan odam o‘qiy olmaydi.
+
+**Parol o‘rniga kalit.** Kalit ikki qismdan iborat. **Maxfiy** qismi faqat sizning kompyuteringizda turadi, **ochiq** qismi serverga qo‘yiladi. Server ochiq qism orqali maxfiysi sizda ekanini tekshiradi, lekin uni o‘zi ko‘rmaydi.
 
 ```bash
 ssh-keygen -t ed25519 -C "aziz@app.uz"      # ~/.ssh/id_ed25519 va .pub
@@ -282,40 +406,49 @@ Host prod
   IdentityFile ~/.ssh/id_ed25519
 ```
 
-Kalit qanday ishlashi (imzo, ochiq va maxfiy qism) — [4-bobda](#t0-bob-4).
+::: izoh
+`ssh-keygen -t ed25519` :: Kalit juftligini yaratadi. `ed25519` — zamonaviy kalit turi. Natija: `id_ed25519` (maxfiy) va `id_ed25519.pub` (ochiq) fayllari.
+`ssh-copy-id aziz@203.0.113.10` :: Ochiq qismni serverdagi ro‘yxatga qo‘shadi. Bir marta qilinadi.
+`ssh aziz@203.0.113.10` :: Shu manzildagi serverga `aziz` foydalanuvchisi bo‘lib kiradi. Chiqish — `exit`.
+`ssh prod "docker ps"` :: Serverga kirib, bitta buyruqni bajaradi va qaytadi. `prod` — pastdagi sozlama faylida berilgan qisqa nom.
+`rsync -avz dist/ prod:/var/www/app/` :: Papkani serverga yuboradi. Faqat o‘zgargan fayllar uzatiladi, shuning uchun ikkinchi marta tez ishlaydi.
+`Host prod` :: Shu fayl tufayli uzun manzil o‘rniga `ssh prod` deb yozish yetadi: manzil, foydalanuvchi va kalit fayldan olinadi.
+:::
+
+Ochiq va maxfiy kalit ichida nima borligi va imzo qanday ishlashi — [4-bobda](#t0-bob-4).
 
 ## Tipik xatolar
 
-| Belgi | Sabab | Yechim |
+| Ekranda chiqadigan yozuv | Nima bo‘lgan | Nima qilish kerak |
 |---|---|---|
-| `command not found` | O‘rnatilmagan yoki `PATH` da yo‘q | `which nom`, `echo "$PATH"` |
-| `Permission denied` skriptda | `x` ruxsati yo‘q | `chmod +x`, yoki `bash skript.sh` |
-| `bad interpreter: …^M` | Fayl Windows qator oxirlari (CRLF) bilan | `sed -i 's/\r$//' skript.sh`, muharrirda LF |
-| `EADDRINUSE` | Port band | `lsof -i :3000`, `kill` |
-| `No space left on device` | Disk to‘lgan | `df -h`, `du -sh * \| sort -h`, `docker system prune` |
-| Skript “jim” davom etyapti | Oradagi xato e’tiborsiz qolgan | Boshiga `set -euo pipefail` |
-| `>` faylni bo‘shatib qo‘ydi | `sort a.txt > a.txt`: shell faylni **oldin** tozalaydi | `sort -o a.txt a.txt` yoki vaqtinchalik fayl |
+| `command not found` | Dastur o‘rnatilmagan yoki uning papkasi `PATH` da yo‘q | `which nom` — qayerdaligini ko‘rsatadi, `echo "$PATH"` — ro‘yxatni |
+| `Permission denied` (skriptda) | Faylni bajarishga ruxsat yo‘q | `chmod +x skript.sh` yoki `bash skript.sh` |
+| `bad interpreter: …^M` | Fayl Windows’da yozilgan: qator oxirida Linux tushunmaydigan ortiqcha belgi bor (CRLF) | `sed -i 's/\r$//' skript.sh`. Muharrirda qator oxirini LF qilib qo‘ying |
+| `EADDRINUSE` | Portni boshqa dastur egallagan | `lsof -i :3000` bilan toping, `kill` bilan to‘xtating |
+| `No space left on device` | Disk to‘lgan | `df -h` — bo‘sh joy, `du -sh * \| sort -h` — qaysi papka katta, `docker system prune` — eski Docker fayllari |
+| Skript xatoga qaramay davom etyapti | Oradagi buyruq yiqilgan, lekin skript to‘xtamagan | Boshiga `set -euo pipefail` |
+| Fayl bo‘shab qoldi | `sort a.txt > a.txt`: shell `>` ni ko‘rib, `sort` o‘qishidan **oldin** faylni tozalagan | `sort -o a.txt a.txt` yoki natijani boshqa faylga yozing |
 
 ## Xavfsizlik
 
 ::: sec Hujum va himoya
-- **`curl … | bash`** begona kodni sizning huquqingiz bilan bajaradi. Rasmiy manbadan oling, shubha bo‘lsa avval faylga yuklab o‘qing.
-- **Sirlar tarixda qoladi.** `export API_KEY=…` `~/.bash_history` ga yoziladi va `ps` da argumentlar hammaga ko‘rinadi. Sirni `.env` faylda (`600`) yoki secret menejerda saqlang.
-- **Buyruq injeksiyasi.** Foydalanuvchi kiritgan matnni shell qatoriga qo‘shmang: `; rm -rf ~` oddiy matn bo‘lib kelishi mumkin. Node’da `exec("convert " + nom)` emas, `execFile("convert", [nom])`.
-- **Ko‘chirib qo‘yish hujumi.** Sahifadan nusxalangan matnda ko‘rinmas belgilar yoki yangi qator bo‘lishi mumkin. Shubhali buyruqni avval muharrirga qo‘yib ko‘ring.
-- **Terminal agentlari** (5-tom) ham aynan shu huquqlar bilan ishlaydi. `sudo` parolini saqlab qo‘ygan terminalda ularni ishga tushirmang.
+- **`curl … | bash`** internetdan kelgan skriptni o‘qimasdan ishga tushiradi, u esa siz qila oladigan hamma narsani qila oladi. Faqat rasmiy saytdan oling. Shubha bo‘lsa, avval faylga yuklab, ichini o‘qing.
+- **Maxfiy kalit buyruqlar tarixida qoladi.** `export API_KEY=…` deb yozsangiz, u `~/.bash_history` fayliga tushadi. Buyruq argumentida yozilgan kalitni esa `ps` orqali boshqa foydalanuvchilar ham ko‘rishi mumkin. Kalitni `600` ruxsatli `.env` faylda yoki maxsus saqlagichda (secret menejer) saqlang.
+- **Buyruq injeksiyasi** — foydalanuvchi yozgan matn buyruqning bir qismiga aylanib ketishi. `exec("convert " + nom)` da `nom` o‘rniga `; rm -rf ~` kelsa, ikkinchi buyruq ham bajariladi. Node’da `execFile("convert", [nom])` yozing: matn doim argument bo‘lib qoladi.
+- **Saytdan nusxalangan buyruqda** ko‘rinmas belgi yoki yangi qator yashiringan bo‘lishi mumkin: qo‘yishingiz bilan bajarilib ketadi. Shubhali buyruqni avval muharrirga qo‘yib ko‘ring.
+- **Terminalda ishlaydigan AI agentlar** (5-tom) ham sizning ruxsatlaringiz bilan ishlaydi. Yaqinda `sudo` paroli kiritilgan terminalda ularni ishga tushirmang.
 :::
 
 ## Muqobillar
 
-| Shell | Qachon |
+| Shell | Qachon tanlanadi |
 |---|---|
-| **bash** | Skriptlar va serverlar: hamma joyda bor |
-| **zsh** | Kundalik interaktiv ish, macOS standarti: yaxshi to‘ldirish, plaginlar |
-| **fish** | Sozlamasiz qulay, lekin skript sintaksisi bash’ga mos emas |
-| **PowerShell** | Windows boshqaruvi: matn emas, obyektlar uzatadi |
+| **bash** | Skript va serverlar uchun: deyarli hamma Linux’da tayyor turadi |
+| **zsh** | Kundalik ish uchun, macOS’da standart: buyruqni to‘ldirib berishi qulay, plaginlari ko‘p |
+| **fish** | Sozlamasdan ham qulay, lekin unda yozilgan skript bash’da ishlamaydi |
+| **PowerShell** | Windows’ni boshqarish uchun. Dasturlar orasida matn emas, tayyor obyekt uzatadi |
 
-Klassik asboblarning tezroq avlodi: `rg` (grep), `fd` (find), `bat` (cat), `eza` (ls), `fzf` (interaktiv tanlash), `zoxide` (`cd` o‘rniga), `jq` (JSON). Avval klassiklarini o‘rganing: serverda faqat ular bo‘ladi.
+Klassik dasturlarning tezroq o‘rinbosarlari bor: `rg` (grep o‘rniga), `fd` (find), `bat` (cat, kodni ranglab ko‘rsatadi), `eza` (ls), `fzf` (ro‘yxatdan yozib tanlash), `zoxide` (`cd` o‘rniga, ko‘p kiradigan papkangizni eslab qoladi), `jq` (JSON bilan ishlash). Avval klassiklarini o‘rganing: serverda ko‘pincha faqat ular bo‘ladi.
 
 ## Mashqlar
 

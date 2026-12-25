@@ -16,8 +16,8 @@ const rows = computed(() => Z.map(([z, n]) => { const p = part(z, at.value), o =
 const t2 = x => String(x).padStart(2, '0')
 const say = computed(() => {
   const [t, u] = rows.value
-  if (day.value !== D[0][0]) return day.value === D[1][0] ? 'London 29-mart kuni 01:00 da soatni 02:00 ga suradi: `01:30` bu kunda **umuman bo‘lmaydi**. Slayderni 00:30 va 01:30 UTC orasida suring.' : 'Nyu-York 1-noyabr kuni 02:00 da soatni 01:00 ga qaytaradi: `01:30` bu kunda **ikki marta** bo‘ladi. 05:30 va 06:30 UTC ni solishtiring.'
-  return t.date !== u.date ? `Toshkentda allaqachon **${t.date}**, bazada esa **${u.date}**. “Bugungi buyurtmalar” hisobotini UTC bo‘yicha guruhlasangiz, kechki 5 soat noto‘g‘ri kunga tushadi.` : 'Hamma joyda bitta lahza, faqat ko‘rinishi boshqa. Kechqurun 19:00 UTC dan o‘tkazing — Toshkentda sana almashadi.'
+  if (day.value !== D[0][0]) return day.value === D[1][0] ? 'London 29-mart kuni soat 01:00 da soatni birdan 02:00 ga suradi. Shu kuni `01:30` degan vaqt **umuman bo‘lmaydi**. Surgichni 00:30 va 01:30 UTC orasida suring.' : 'Nyu-York 1-noyabr kuni soat 02:00 da soatni 01:00 ga qaytaradi. Shu kuni `01:30` **ikki marta** bo‘ladi. 05:30 va 06:30 UTC ni solishtiring.'
+  return t.date !== u.date ? `Toshkentda allaqachon **${t.date}**, UTC’da esa hali **${u.date}**. “Bugungi buyurtmalar” hisobotini UTC bo‘yicha hisoblasangiz, tungi 5 soatdagi buyurtmalar noto‘g‘ri kunga tushadi.` : 'Beshala soat bitta lahzani ko‘rsatyapti, faqat har shahar o‘z vaqtida. Surgichni 19:00 UTC dan o‘tkazing: Toshkentda yangi kun boshlanadi.'
 })
 // 3D: har yo‘lak — shaharning 24 soati, balandligi — quyosh. “Hozir” tekisligi hammasini bir lahzada kesadi
 const hourAt = computed(() => Z.map(([z]) => Array.from({ length: 24 }, (_, h) => part(z, new Date(Date.parse(day.value + 'T00:00:00Z') + h * 36e5)))))
@@ -29,7 +29,8 @@ const items = computed(() => { const o = [], X = q => (q / 24 - .5) * 10
 watch([m, day], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Bitta lahza, besh xil soat" intro="Vaqtni suring: ko‘k tekislik — bitta lahza, u beshala shaharni birdan kesadi. Bazada bitta qiymat turadi (UTC), ekranda esa har kim o‘z soatini ko‘radi." note="O‘zbekistonda yozgi vaqt yo‘q — doim +05:00. Lekin foydalanuvchi, server yoki hamkor xizmat boshqa mamlakatda bo‘lishi mumkin.">
+  <WidgetFrame title="Bitta lahza, besh shahar soati" intro="**UTC** — butun dunyo uchun umumiy vaqt. Dasturlar vaqtni UTC’da saqlaydi, ekranda esa har kimga o‘z shahridagi soat ko‘rsatiladi. Toshkent UTC’dan 5 soat oldinda.
+**Nima qilasiz:** vaqtni suring. Ko‘k tekislik — bitta lahza, u beshala shahar soatini birdan ko‘rsatadi." note="**Yozgi vaqt** — ba’zi mamlakatlar yozda soatni bir soat oldinga suradi. O‘zbekistonda bu yo‘q, doim +05:00. Lekin foydalanuvchi yoki server boshqa mamlakatda bo‘lishi mumkin.">
     <div class="jn-tabs"><button v-for="d in D" :key="d[0]" type="button" :class="{ on: day === d[0] }" @click="day = d[0]">{{ d[1] }}</button></div>
     <div class="fl-x"><span>Bazadagi qiymat (<code>timestamptz</code>)</span><code class="ok">{{ at.toISOString().replace('.000', '') }}</code></div>
     <div class="wd-c"><label>UTC vaqt: <b>{{ t2(Math.floor(m / 60)) }}:{{ t2(m % 60) }}</b><input v-model.number="m" type="range" min="0" max="1439" step="10" /></label></div>

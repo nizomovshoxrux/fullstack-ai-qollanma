@@ -13,8 +13,8 @@ const total = computed(() => (bs.value === 'border-box' ? wid.value : wid.value 
 const inner = computed(() => (bs.value === 'border-box' ? Math.max(0, wid.value - 2 * (pad.value + bor.value)) : wid.value))
 const over = computed(() => total.value - PAR)
 const say = computed(() => {
-  if (full.value && bs.value === 'content-box' && over.value > 0) return `\`width: 100%\` + padding = **${total.value}px**: ota elementdan ${over.value}px chiqib ketdi. Telefondagi gorizontal surishning eng ko‘p sababi.`
-  return bs.value === 'content-box' ? `Siz \`width: ${full.value ? '100%' : wid.value + 'px'}\` yozdingiz, ekranda esa **${total.value}px**: standart \`content-box\` da \`width\` — faqat ichki matnning kengligi.` : `\`border-box\`: siz yozgan ${wid.value}px — chegaragacha **hammasi**. Padding ichkariga kiradi, matnga ${inner.value}px qoladi.`
+  if (full.value && bs.value === 'content-box' && over.value > 0) return `Kenglik 100 % qilib berildi, ustiga padding va chegara qo‘shildi: jami **${total.value}px**. Element otasidan ${over.value}px chiqib ketdi — telefonda sahifa yon tomonga surilib qolishining eng ko‘p sababi shu.`
+  return bs.value === 'content-box' ? `Siz \`width: ${full.value ? '100%' : wid.value + 'px'}\` yozdingiz, element esa ekranda **${total.value}px** joy oldi. Sababi: odatda (\`content-box\`) \`width\` faqat matn qismining kengligi, padding va chegara uning ustiga qo‘shiladi.` : `\`border-box\` yoqilgan: siz yozgan ${wid.value}px — chegarasi bilan birga **hamma narsa**. Padding ichkaridan joy oladi, matnga ${inner.value}px qoladi.`
 })
 const a = ref(32), b = ref(20), fix = ref('none')
 const gap = computed(() => (fix.value === 'flex' ? a.value + b.value : Math.max(a.value, b.value)))
@@ -32,7 +32,8 @@ const up = ref(.55), U = 40, items = computed(() => {
 })
 </script>
 <template>
-  <WidgetFrame title="Quti modeli: kenglik aslida qancha" intro="Har element — ichma-ich to‘rtta quti: matn, `padding`, `border`, `margin`. Slayderlarni suring va haqiqiy o‘lchamni kuzating." note="Har loyihaning birinchi qatori: `*, *::before, *::after { box-sizing: border-box }`. Tailwind va hamma reset’lar shuni qiladi.">
+  <WidgetFrame title="Quti modeli: element aslida qancha joy oladi" intro="Sahifadagi har element — ichma-ich to‘rtta quti. Ichkaridan tashqariga: **matn**, `padding` (matn bilan chegara orasidagi bo‘sh joy), `border` (chegara chizig‘i), `margin` (qo‘shni elementgacha masofa).
+**Nima qilasiz:** surgichlarni suring va siz yozgan `width` bilan haqiqiy kenglik qanday farq qilishini ko‘ring." note="**Har loyihaning boshiga yoziladi:** `*, *::before, *::after { box-sizing: border-box }`. Shunda yozgan kengligingiz haqiqiy kenglikka teng bo‘ladi. Tailwind buni o‘zi qo‘shadi.">
     <div class="jn-tabs"><button type="button" :class="{ on: tab === 'box' }" @click="tab = 'box'">Kenglik va box-sizing</button><button type="button" :class="{ on: tab === 'mar' }" @click="tab = 'mar'">Margin qo‘shilib ketishi</button></div>
     <template v-if="tab === 'box'">
       <div class="wd-c">

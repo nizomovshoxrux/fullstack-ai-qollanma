@@ -8,12 +8,14 @@ zonename: Kompyuter ichida
 roadmap: Kompyuter asoslari
 time: 5–6 soat
 versions: IEEE 754 · Unicode · UTF-8 (RFC 3629) · Temporal
-lead: Savatda 0,1 so‘mlik xato, “O‘zbekiston” o‘rniga `Oâ€˜zbekiston`, bir kun kam chiqqan hisobot, muddati o‘tgan-u hali ishlayotgan token. Bularning bitta ildizi bor: ma’lumot aslida qanday saqlanishi bilinmagan. Bu bobda har birini o‘z qo‘lingiz bilan buzib, tuzatib ko‘rasiz.
+lead: Kompyuter faqat 0 va 1 ni saqlaydi: son, matn, sana va rasm ham shular bilan yoziladi. Savatdagi 1 tiyinlik xato, `Oâ€˜zbekiston` bo‘lib chiqqan matn yoki bir kunga adashgan hisobot — shu yozish qoidasini bilmaslikdan. Bobda har birining sababini va to‘g‘ri yo‘lini o‘rganasiz.
 ---
 
 ## Ikkilik va o‘n oltilik
 
-**Vazifasi.** Kompyuter xotirasi — 0 va 1 lar qatori. **Bit** — bitta shunday katak, **bayt** — 8 bit, ya’ni 0 dan 255 gacha son. O‘n oltilik (hex) yozuv — baytlarni qisqa ko‘rsatish usuli: bitta bayt — aynan ikki belgi.
+**Nima bu.** Kompyuter xotirasi 0 yoki 1 turadigan katakchalardan iborat. Bitta katakcha — **bit**. Sakkizta bit — **bayt**, unda 0 dan 255 gacha son saqlash mumkin. Har qanday ma’lumot — baytlar qatori.
+
+**O‘n oltilik (hex) yozuv.** Baytni sakkizta 0 va 1 bilan yozish uzun. Shuning uchun uni ikki belgi bilan yozishadi: raqamlar 0–9 va harflar A–F. Masalan, 255 = `FF`. Rang kodlari (`#FF0000`), xesh va xotira manzillari shunday yoziladi.
 
 | O‘nlik | Ikkilik | Hex | Qayerda uchraydi |
 |---|---|---|---|
@@ -29,20 +31,27 @@ parseInt('ff', 16)       // 255
 0b1010 + 0xff            // 265 — kodda to‘g‘ridan-to‘g‘ri yozish
 ```
 
-**Birliklar.** 1 KB = 1000 bayt, 1 KiB = 1024 bayt. Internet tezligi **bit**da, fayl hajmi **bayt**da o‘lchanadi: 100 Mbit/s kanal sekundiga ko‘pi bilan 12,5 MB yuklaydi.
+::: izoh
+`(255).toString(2)` :: Sonni ikkilik ko‘rinishdagi matnga aylantiradi: `'11111111'`. Qavs ichidagi 2 — sanoq asosi.
+`(255).toString(16)` :: O‘n oltilik ko‘rinishi: `'ff'`.
+`parseInt('ff', 16)` :: Teskarisi: o‘n oltilik matnni oddiy songa o‘giradi — 255.
+`0b1010 + 0xff` :: Kodda to‘g‘ridan-to‘g‘ri yozish: `0b` — ikkilik (10), `0x` — o‘n oltilik (255). Yig‘indisi 265.
+:::
+
+**Birliklar.** 1 KB = 1000 bayt, 1 KiB = 1024 bayt. Internet tezligi **bit**da, fayl hajmi esa **bayt**da aytiladi. 1 bayt = 8 bit, shuning uchun 100 Mbit/s internet bir soniyada ko‘pi bilan 12,5 MB yuklaydi.
 
 ## Sonlar va pul
 
-**Vazifasi.** Cheksiz sonlar 64 bitga sig‘maydi, shuning uchun kompyuter **eng yaqin** qiymatni saqlaydi.
+**Muammo nimada.** Son uchun kompyuterda 64 ta bit ajratiladi. Kasrlarning ko‘pi (0,1 ham) ikkilik yozuvda cheksiz davom etadi va bu joyga sig‘maydi. Shuning uchun kompyuter **eng yaqin** sonni saqlaydi. Farq juda kichik, lekin hisob-kitobda ko‘rinib qoladi.
 
 ::: sim float | 0.1 ni kiriting, keyin bitta bitni bosib ko‘ring. `9007199254740993` nima uchun saqlanmaydi?
 :::
 
-JavaScript’dagi har `number` — IEEE 754 `double`: 1 bit ishora, 11 bit daraja, 52 bit kasr. Bundan uch amaliy xulosa:
+JavaScript’da oddiy son (`number`) doim shu usulda saqlanadi. Uning nomi — IEEE 754 `double`. Bundan uchta amaliy qoida chiqadi:
 
-1. **Kasrlar taxminiy.** `0.1 + 0.2` → `0.30000000000000004`. Kasrlarni `===` bilan solishtirmang: `Math.abs(a - b) < 1e-9`.
-2. **Butun sonlar 2⁵³ gacha aniq** (`Number.MAX_SAFE_INTEGER` = 9 007 199 254 740 991). Bazadagi `bigint` ID’lar, Telegram va Twitter ID’lari undan katta bo‘lishi mumkin — JSON’da ularni **matn** qilib uzating yoki `BigInt` ishlating.
-3. **Pul — butun son yoki `numeric`.** Narxni tiyinda saqlang (`1250050` = 12 500,50 so‘m) yoki PostgreSQL’da `numeric(14,2)`.
+1. **Kasrlar taxminiy.** `0.1 + 0.2` natijasi `0.30000000000000004`. Ikki kasrni `===` bilan solishtirmang, farqi juda kichikligini tekshiring: `Math.abs(a - b) < 1e-9`.
+2. **Butun sonlar 9 007 199 254 740 991 gacha aniq** (2⁵³ − 1, kodda `Number.MAX_SAFE_INTEGER`). Undan katta sonlar yaxlitlanib ketadi. Bazadagi `bigint` ID yoki Telegram ID’si bundan katta bo‘lishi mumkin: ularni JSON’da **matn** qilib uzating yoki `BigInt` ishlating.
+3. **Pulni kasr son qilib saqlamang.** Tiyinda, butun son qilib saqlang: 12 500,50 so‘m = `1250050` tiyin. PostgreSQL’da esa aniq kasrli tur bor: `numeric(14,2)`.
 
 ```js
 0.1 + 0.2 === 0.3                       // false
@@ -52,52 +61,68 @@ Math.round(19.99 * 100)                 // 1999 — tiyinga o‘tkazishda yaxlit
 JSON.parse('{"id":9007199254740993}')   // { id: 9007199254740992 } — ID jim buzildi
 ```
 
+::: izoh
+`0.1 + 0.2 === 0.3` :: `false`: chap tomonda `0.30000000000000004` turibdi.
+`19.99 * 100` :: 1999 o‘rniga `1998.9999999999998`. Bu sonni butunga aylantirsangiz, 1998 bo‘lib qoladi — bir tiyin yo‘qoladi.
+`Math.round(19.99 * 100)` :: Eng yaqin butun songa yaxlitlaydi: 1999. Tiyinga o‘tkazganda doim shunday yozing.
+`9007199254740993` :: Oxiri 3 edi, 2 bo‘lib qoldi: bu son chegaradan katta.
+`JSON.parse('{"id":9007199254740993}')` :: ID ham xuddi shunday buziladi va hech qanday xato chiqmaydi.
+:::
+
 ::: warn Bo‘lishda tiyin yo‘qolmasin
-100 so‘mni uch kishiga bo‘lsangiz: 33,33 × 3 = 99,99. Qoldiqni aniq qoida bilan taqsimlang (birinchi odamga bir tiyin ko‘p) va yig‘indi **doim** asl summaga teng ekanini testda tekshiring. Quyidagi mashqda shuni yozasiz.
+100 so‘mni uch kishiga bo‘lsangiz, har biriga 33,33 so‘mdan tushadi, jami esa 99,99. Bir tiyin yo‘qoldi. Yechim: qoldiqni aniq qoida bilan bering, masalan birinchi odamga bir tiyin ko‘proq. Testda bo‘laklar yig‘indisi **doim** asl summaga teng ekanini tekshiring. Quyidagi mashqda shuni yozasiz.
 :::
 
 ## Matn: Unicode va UTF-8
 
-**Vazifasi.** Unicode har belgiga raqam beradi (**kod nuqta**, `U+02BB`). UTF-8 o‘sha raqamni baytlarga aylantiradi.
+**Nima bu.** Kompyuter harfni emas, sonni saqlaydi. **Unicode** — dunyodagi hamma belgilarga raqam berilgan jadval: `A` — 65, `ʻ` — 699 (`U+02BB` deb yoziladi). Bu raqam **kod nuqta** deyiladi. **UTF-8** — shu raqamni baytlarga aylantirish qoidasi: lotin harfi 1 bayt, kirill harfi 2 bayt, emoji 4 bayt.
 
 ::: sim baytlar | O‘z ismingizni yozing. Keyin “To‘rt xil apostrof” va “Ikki xil é” ni oching.
 :::
 
-**“Uzunlik” to‘rt xil bo‘ladi**, va xatolar aynan ularni adashtirishdan:
+**Matn “uzunligi” to‘rt xil.** Emoji qo‘shilgan matnda ular bir-biriga teng chiqmaydi va ko‘p xato shundan kelib chiqadi:
 
-| Savol | Kod | `"Oʻzbek 👋🏽"` uchun |
+| Nima sanaladi | Kod | `"Oʻzbek 👋🏽"` uchun |
 |---|---|---|
-| Odam nechta belgi ko‘radi | `[...new Intl.Segmenter('uz').segment(s)].length` | 8 |
-| Nechta kod nuqta | `[...s].length` | 9 |
-| JavaScript `length` (UTF-16) | `s.length` | 11 |
-| Bazada, tarmoqda necha bayt | `new TextEncoder().encode(s).length` | 16 |
+| Odam ko‘radigan belgilar | `[...new Intl.Segmenter('uz').segment(s)].length` | 8 |
+| Kod nuqtalar (Unicode raqamlari) | `[...s].length` | 9 |
+| JavaScript’dagi `length` (16 bitlik bo‘laklar) | `s.length` | 11 |
+| Bazada va tarmoqda egallaydigan baytlar | `new TextEncoder().encode(s).length` | 16 |
 
-Emoji’ni `slice` bilan kessangiz, yarmi qoladi va o‘rnida <code>&#xFFFD;</code> (U+FFFD) belgisi chiqadi. SMS, push-xabar yoki sarlavha uchun kesishda `Intl.Segmenter` ishlating.
+**Amalda nima muhim.** Matnni `slice` bilan kesganda emoji o‘rtasidan bo‘linib qolishi mumkin va o‘rnida <code>&#xFFFD;</code> belgisi chiqadi. Push-xabar yoki sarlavhani qisqartirishda `Intl.Segmenter` ishlating: u belgilarni odam ko‘rgandek ajratadi.
 
-### O‘zbekcha matnning maxsus muammosi
+### O‘zbekcha matnning o‘ziga xos muammosi
 
-`o‘` harfidagi belgi kamida to‘rt xil yoziladi: `'` (klaviatura), `‘` va `’` (telefon avtomatik qo‘yadi), `ʻ` (`U+02BB`, rasmiy variant). Odamga bir xil, kompyuterga — to‘rt xil matn. Natija: qidiruvda “o‘quvchi” topilmaydi, bitta foydalanuvchi ikki marta ro‘yxatdan o‘tadi. Yechim — **saqlashdan oldin** bittaga keltirish (normalizatsiya) va qidiruvda ham xuddi shu funksiyani ishlatish.
+`o‘` harfidagi belgi amalda to‘rt xil yoziladi: `'` (klaviaturadan), `‘` va `’` (telefon o‘zi qo‘yadi), `ʻ` (`U+02BB`, rasmiy variant). Odam uchun farqi yo‘q, kompyuter uchun esa to‘rtta boshqa-boshqa so‘z. Natijada qidiruv “o‘quvchi” so‘zini topmaydi, bitta odam ikki xil nom bilan ro‘yxatdan o‘tadi.
 
-Boshqa ko‘rinmas tuzoq: `é` ikki usulda yoziladi — bitta tayyor belgi yoki `e` + ustiga qo‘yiluvchi urg‘u. `s.normalize('NFC')` ikkalasini bir xil qiladi.
+**Yechim — normalizatsiya:** matnni bazaga saqlashdan **oldin** hamma variantni bittasiga almashtirish. Qidiruvga yozilgan matnni ham xuddi shu funksiyadan o‘tkazish kerak.
+
+Shunga o‘xshash yana bir holat: `é` ikki usulda yoziladi — tayyor bitta belgi yoki `e` va ustiga alohida urg‘u belgisi. `s.normalize('NFC')` ikkalasini bir xil ko‘rinishga keltiradi.
 
 ### Buzilgan matn (mojibake)
 
-`Oâ€˜zbek` — UTF-8 baytlari boshqa kodlashda (Windows-1252) o‘qilgan. Sababi doim bitta: yozgan va o‘qigan tomon kelishmagan. Qoida: **hamma joyda UTF-8** — `<meta charset="utf-8">`, `Content-Type: …; charset=utf-8`, baza `UTF8`. Excel uchun CSV’ga boshida BOM (`\uFEFF`) qo‘shiladi, aks holda Excel uni Windows-1251 deb ochadi.
+`Oâ€˜zbek` ko‘rinishidagi matn **mojibake** deyiladi. Sababi: matn UTF-8 da saqlangan, lekin boshqa qoida (Windows-1252) bilan o‘qilgan. Baytlar buzilmagan, faqat noto‘g‘ri o‘qilgan.
+
+**Oldini olish — hamma joyda UTF-8:** sahifada `<meta charset="utf-8">`, server javobida `Content-Type: …; charset=utf-8`, bazada `UTF8`. Excel uchun CSV fayl boshiga maxsus belgi (BOM, `\uFEFF`) qo‘shing, aks holda Excel uni eski kodlashda ochadi.
 
 ## Base64, URL va JSON
 
-| Kodlash | Vazifasi | Narxi |
+**Nima bu.** Ma’lumotni boshqa joyga o‘tkazish uchun yozish usullari. Masalan, JSON ichiga faqat matn yozish mumkin, rasm esa baytlardan iborat. Rasmni JSON’ga solish uchun uni avval harflarga aylantirish kerak — Base64 shuni qiladi.
+
+| Usul | Vazifasi | Narxi |
 |---|---|---|
-| **Base64** | Baytlarni oddiy matn ichida uzatish: JSON’dagi rasm, `data:` URL, JWT | hajm +33 % |
-| **Base64url** | URL uchun xavfsiz varianti: `+/` o‘rniga `-_`, `=` siz | +33 % |
-| **URL kodlash** | Manzildagi maxsus belgilar: bo‘shliq → `%20` | o‘zbekcha matnda 3 baravar |
-| **JSON** | Ma’lumot almashish | sana, `BigInt`, `undefined`, fayl yo‘q |
+| **Base64** | Baytlarni oddiy harf va raqamlar bilan yozish: JSON ichidagi rasm, JWT token | hajm 33 % oshadi |
+| **Base64url** | Shuning manzilda (URL) ishlatsa bo‘ladigan turi: `+` va `/` o‘rniga `-` va `_` | hajm 33 % oshadi |
+| **URL kodlash** | Manzilga sig‘maydigan belgilarni almashtirish: bo‘sh joy → `%20` | o‘zbekcha matn 3 baravar uzayadi |
+| **JSON** | Dasturlar orasida ma’lumot almashish | sana, `BigInt` va fayl uchun alohida turi yo‘q |
 
 ::: sec Base64 — shifrlash emas
-Uni istalgan odam qaytarib o‘qiydi. JWT’ning o‘rta qismi ham shunchaki base64url: unga parol, passport raqami yozilmaydi. Mashqlardan birida JWT ichini kalitsiz o‘qiysiz.
+Uni istalgan odam bir soniyada qaytarib o‘qiydi, kalit kerak emas. JWT tokenning o‘rta qismi ham shunchaki base64url. Shuning uchun u yerga parol yoki passport raqami yozilmaydi. Mashqlardan birida JWT ichini kalitsiz o‘qiysiz.
 :::
 
 ## Xesh, HMAC, imzo, shifrlash
+
+**Nima bu.** Ma’lumotni himoyalashning to‘rt usuli. Hammasi matnni tushunarsiz belgilarga aylantiradi, lekin har biri boshqa savolga javob beradi. Qaysi biri kerakligini quyidagi savol-javobda aniqlang:
 
 ::: sim kripto-tanlov | Vazifangizga qarab javob bering — qaysi vosita kerakligi chiqadi.
 :::
@@ -105,16 +130,22 @@ Uni istalgan odam qaytarib o‘qiydi. JWT’ning o‘rta qismi ham shunchaki bas
 ::: sim xesh | Uch bo‘lim: ko‘chki effekti, webhook imzosi, parolni topish vaqti.
 :::
 
-- **Xesh** (SHA-256) — matnning barmoq izi: doim 32 bayt, orqaga yo‘l yo‘q, bitta harf o‘zgarsa hammasi o‘zgaradi. Git commit’lari, fayl yaxlitligi, kesh kaliti.
-- **HMAC** — xesh + umumiy sir. Xabarni sirni biladigan odam yozgani va yo‘lda o‘zgarmaganini isbotlaydi. Webhook, JWT `HS256`, presigned URL.
-- **Raqamli imzo** — kalit juftligi: maxfiy qism imzolaydi, ochiq qism bilan **hamma** tekshiradi. TLS sertifikati, SSH, passkey, JWT `ES256`.
-- **Shifrlash** — qaytarib o‘qish mumkin, lekin faqat kalit bilan.
+| Usul | Qaysi savolga javob beradi | Kalit bormi | Qayerda ishlatiladi |
+|---|---|---|---|
+| **Xesh** (SHA-256) | Ma’lumot o‘zgardimi? | Yo‘q | Git commit’lari, yuklangan faylni tekshirish |
+| **HMAC** | O‘zgardimi **va** uni kalitni biladigan tomon yubordimi? | Bitta, ikkala tomonda | Webhook, JWT `HS256`, presigned URL |
+| **Raqamli imzo** | Buni aynan shu odam yozganmi? | Ikkita: maxfiy imzolaydi, ochiq tekshiradi | TLS sertifikati, SSH, passkey, JWT `ES256` |
+| **Shifrlash** (AES-GCM) | Begona o‘qiy olmaydimi? | Ha, kaliti bor odam qaytarib o‘qiydi | HTTPS ichidagi ma’lumot, zaxira nusxalar |
 
-**Parol uchun oddiy xesh yaramaydi**: SHA-256 juda tez, bitta videokarta sekundiga 28 milliardta tekshiradi. Parolga ataylab sekin va xotira talab qiladigan funksiya kerak: **Argon2id** (yoki bcrypt) — [2-tom, autentifikatsiya](#t2-bob-8).
+**Xeshning xususiyatlari.** Natija doim bir xil uzunlikda (SHA-256 da 32 bayt), undan asl matnni qaytarib bo‘lmaydi, bitta harf o‘zgarsa, butun natija o‘zgaradi.
 
-**MD5 va SHA-1** xavfsizlik uchun yopilgan: ularda ikki xil faylga bir xil xesh yasash mumkin. Eski fayllarni tekshirishda uchrasa — boshqa gap.
+**Parol uchun oddiy xesh yaramaydi.** SHA-256 juda tez: bitta videokarta soniyasiga 28 milliard variantni sinab chiqadi. Parol uchun ataylab sekin ishlaydigan funksiya kerak: **Argon2id** yoki bcrypt — [2-tom, autentifikatsiya](#t2-bob-8).
+
+**MD5 va SHA-1** xavfsizlik uchun ishlatilmaydi: ularda ikki xil faylga bir xil xesh yasash mumkin.
 
 ::: api crypto.subtle · node:crypto ¦ kodda
+**Nima bu.** `node:crypto` — Node.js’ning xesh, HMAC va tasodifiy qiymatlar uchun tayyor moduli. Quyida to‘rtta eng ko‘p kerak bo‘ladigan amal:
+
 ```js
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
@@ -124,66 +155,85 @@ timingSafeEqual(mac, Buffer.from(imzo, 'hex'))      // === emas: vaqt orqali siz
 randomBytes(32).toString('base64url')               // token uchun; Math.random() emas
 ```
 
-Brauzerda — `crypto.subtle` (asinxron) va `crypto.getRandomValues()`.
+::: izoh
+`createHash('sha256').update(fayl).digest('hex')` :: Fayl xeshini hisoblaydi va o‘n oltilik matn qilib beradi. `update` — ma’lumotni beradi, `digest` — natijani oladi.
+`createHmac('sha256', process.env.WEBHOOK_SECRET)` :: Xuddi shu, lekin maxfiy kalit bilan. Kalit kodda emas, muhit o‘zgaruvchisida turadi.
+`update(rawBody)` :: So‘rovning kelgan holdagi matni. JSON’ni o‘qib, qaytadan yozsangiz, bitta bo‘sh joy farq qilib, xesh mos kelmay qoladi.
+`timingSafeEqual(…)` :: Ikki imzoni solishtiradi. `===` birinchi farqda to‘xtaydi, hujumchi javob vaqtiga qarab imzoni bo‘lak-bo‘lak topishi mumkin. Bu funksiya doim bir xil vaqt ishlaydi.
+`randomBytes(32).toString('base64url')` :: 32 ta tasodifiy bayt — token uchun. `Math.random()` yaramaydi: uning natijasini oldindan hisoblash mumkin.
+:::
+
+Brauzerda shu ishlar `crypto.subtle` va `crypto.getRandomValues()` bilan bajariladi.
 :::
 
 ## Vaqt
 
-**Vazifasi.** Lahzani bir xil saqlash va har kimga o‘z soatida ko‘rsatish.
+**Muammo nimada.** Bir lahzada Toshkentda kech, Londonda kunduz. Vaqtni qaysi soat bo‘yicha yozilganini bilmay saqlasangiz, keyin uni to‘g‘ri ko‘rsatib bo‘lmaydi. **UTC** — butun dunyo uchun umumiy hisob vaqti. Dasturlar vaqtni UTC’da saqlaydi, ekranga chiqarishda esa foydalanuvchining shahri vaqtiga o‘giradi.
 
 ::: sim vaqt | Vaqtni kechga suring: Toshkentda sana almashadi, UTC’da — yo‘q. Keyin yozgi vaqtga o‘tish kunini oching.
 :::
 
-Uch xil tushuncha bor, ularni aralashtirmang:
+“Vaqt” deganda uch xil narsa nazarda tutiladi, har biri boshqacha saqlanadi:
 
-| Tushuncha | Misol | Bazada |
+| Tushuncha | Misol | Bazada qaysi tur |
 |---|---|---|
-| **Lahza** — hamma joyda bitta | to‘lov o‘tgan payt | `timestamptz` (UTC’da saqlanadi) |
-| **Mahalliy vaqt** — joyga bog‘liq | “har dushanba 09:00 Toshkent” | `time` + zona nomi `Asia/Tashkent` |
-| **Sana** — soati yo‘q | tug‘ilgan kun | `date` |
+| **Lahza** — butun dunyoda bitta | To‘lov o‘tgan payt | `timestamptz` (UTC’da saqlanadi) |
+| **Mahalliy vaqt** — joyga bog‘liq | “Har dushanba soat 09:00, Toshkent” | `time` va zona nomi `Asia/Tashkent` |
+| **Sana** — soati yo‘q | Tug‘ilgan kun | `date` |
 
 **Qoidalar:**
 
-1. Saqlash va uzatish — UTC, ISO 8601: `2026-12-24T16:30:00Z`.
-2. Mahalliy vaqtga faqat **ko‘rsatish** paytida o‘tkazing: `Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent' })`.
-3. Kelajakdagi uchrashuvni siljish (`+05:00`) bilan emas, **zona nomi** bilan saqlang: qoidalar o‘zgarishi mumkin.
-4. “Kun bo‘yicha” hisobotda zonani aytib guruhlang: `date_trunc('day', created_at AT TIME ZONE 'Asia/Tashkent')`.
+1. Vaqtni UTC’da saqlang va shu ko‘rinishda uzating: `2026-12-24T16:30:00Z`. Oxiridagi `Z` — “bu UTC”.
+2. Mahalliy vaqtga faqat **ekranga chiqarishda** o‘giring: `Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent' })`.
+3. Kelajakdagi uchrashuvni `+05:00` kabi farq bilan emas, **zona nomi** (`Asia/Tashkent`) bilan saqlang. Mamlakat soat qoidasini o‘zgartirsa, farq noto‘g‘ri bo‘lib qoladi.
+4. Kunlik hisobotda qaysi shahar kuni ekanini yozing: `date_trunc('day', created_at AT TIME ZONE 'Asia/Tashkent')`. Aks holda kun UTC bo‘yicha, ya’ni Toshkentda soat 05:00 da boshlanadi.
 
 ```js
 new Date('2026-12-24')            // UTC yarim tuni → Toshkentda 05:00
 new Date('2026-12-24T00:00')      // mahalliy yarim tun (!) — bitta belgi, boshqa ma’no
 ```
 
-::: new Temporal — `Date` o‘rnini bosadi
-`Date` lahza, mahalliy vaqt va sanani bitta turga aralashtirib yuborgan. **Temporal** ularni ajratadi: `Temporal.Instant`, `Temporal.ZonedDateTime`, `Temporal.PlainDate`. 2026-yil 14-dekabrdan hamma asosiy brauzerda bor (Chrome 144, Firefox 139, Safari 27.3 dan), Node.js’da — 26-versiyadan. Eskiroq brauzerlar uchun polyfill kerak.
+::: izoh
+`new Date('2026-12-24')` :: Faqat sana yozilsa, JavaScript uni UTC yarim tuni deb oladi. Toshkentda bu soat 05:00.
+`new Date('2026-12-24T00:00')` :: Soat ham yozilsa, kompyuterning mahalliy vaqti deb oladi. Ikki yozuv deyarli bir xil ko‘rinadi, natija esa 5 soat farq qiladi.
+:::
+
+::: new Temporal — `Date` o‘rnini bosadigan yangi vosita
+`Date` lahza, mahalliy vaqt va sanani bitta turga aralashtirib yuborgan, xatolarning ko‘pi shundan. **Temporal** har biriga alohida tur beradi: `Temporal.Instant` — lahza, `Temporal.ZonedDateTime` — zonasi bilan vaqt, `Temporal.PlainDate` — sana. 2026-yil 14-dekabrdan hamma asosiy brauzerda bor (Chrome 144, Firefox 139, Safari 27.3 dan), Node.js’da — 26-versiyadan. Eskiroq brauzer uchun uni qo‘shib beradigan kutubxona (polyfill) kerak.
 
 ```js
 const uchrashuv = Temporal.ZonedDateTime.from('2026-12-28T09:00[Asia/Tashkent]')
 uchrashuv.add({ weeks: 1 }).toInstant().toString()   // '2027-01-04T04:00:00Z'
 Temporal.PlainDate.from('2026-12-24').until('2027-01-01').days   // 8
 ```
+
+::: izoh
+`ZonedDateTime.from('2026-12-28T09:00[Asia/Tashkent]')` :: 28-dekabr soat 09:00, Toshkent vaqti bilan.
+`uchrashuv.add({ weeks: 1 })` :: Bir hafta qo‘shadi. `toInstant()` natijani UTC lahzaga o‘giradi: Toshkentda 09:00 — UTC’da 04:00.
+`PlainDate.from('2026-12-24').until('2027-01-01').days` :: Ikki sana orasida necha kun borligi: 8.
+:::
 :::
 
 ## Tipik xatolar
 
-| Belgi | Sabab | Yechim |
+| Nima ko‘rinadi | Sababi | Nima qilish kerak |
 |---|---|---|
-| Savat jami 1 tiyinga farq qiladi | Pul `float` da | Butun tiyin yoki `numeric` |
-| `id` oxiridagi raqamlar nolga aylangan | 2⁵³ dan katta son JSON’da `number` | Matn qilib uzatish |
-| `Oâ€˜zbek`, `????` | Kodlash mos emas | Hamma joyda UTF-8, `charset` sarlavhasi |
-| Qidiruvda “oʻquvchi” topilmaydi | Apostrof variantlari | Saqlashdan oldin normalizatsiya |
-| Hisobotda kechki buyurtmalar ertangi kunda | UTC bo‘yicha guruhlash | `AT TIME ZONE` |
-| Tug‘ilgan kun bir kun oldin chiqadi | `date` ni `Date` ga o‘girish | `PlainDate` yoki matn holida ishlatish |
-| Token `exp` tekshiruvi doim o‘tadi | `exp` — sekundda, `Date.now()` — millisekundda | `exp * 1000` |
+| Savat jami 1 tiyinga farq qiladi | Pul kasr son (`float`) qilib saqlangan | Butun tiyin yoki bazada `numeric` |
+| Uzun `id` ning oxirgi raqamlari o‘zgarib qolgan | 2⁵³ dan katta son JSON’da oddiy son bo‘lib kelgan | ID’ni matn qilib uzatish |
+| `Oâ€˜zbek` yoki `????` | Yozgan va o‘qigan tomon har xil kodlash ishlatgan | Hamma joyda UTF-8, `charset` sarlavhasi |
+| Qidiruv “oʻquvchi” so‘zini topmaydi | Apostrof boshqa belgi bilan yozilgan | Saqlash va qidirishdan oldin bitta ko‘rinishga keltirish |
+| Tungi buyurtmalar boshqa kunga tushgan | Kunlar UTC bo‘yicha guruhlangan | `AT TIME ZONE 'Asia/Tashkent'` |
+| Tug‘ilgan kun bir kun oldin chiqadi | `date` turi `Date` ga o‘girilgan, u esa soat qo‘shib yuborgan | `PlainDate` yoki matn holida ishlatish |
+| Muddati o‘tgan token hali ham qabul qilinadi | Tokendagi `exp` — sekundda, `Date.now()` — millisekundda | `exp * 1000` bilan solishtirish |
 
 ## Xavfsizlik
 
 ::: sec Hujum va himoya
-- **Maxfiy qiymatlarni `===` bilan solishtirish** vaqt orqali sizadi: birinchi farq qilgan belgigacha qancha ko‘p mos kelsa, shuncha uzoq. `timingSafeEqual` ishlating.
-- **`Math.random()`** — bashorat qilinadi. Token, kod, parol havolasi uchun `crypto.randomUUID()` yoki `randomBytes`.
-- **Ko‘rinishi o‘xshash belgilar** (homograph): kirill `а` va lotin `a`. `аdmin` nomi bilan ro‘yxatdan o‘tish mumkin bo‘lsa, aldash ham mumkin. Login uchun ruxsat etilgan belgilarni cheklang.
-- **Ko‘rinmas belgilar** (`U+200B`, yo‘nalish belgilari) kodda va promptda yashirin buyruq tashiydi. Kiritilgan matnni tozalang.
-- **O‘z kriptografiyangizni yozmang.** Tayyor kutubxona va tayyor rejim: AES-GCM, Argon2id, Ed25519.
+- **Maxfiy qiymatni `===` bilan solishtirmang.** `===` birinchi farq qilgan belgida to‘xtaydi. Hujumchi javob qancha vaqtda kelishini o‘lchab, qiymatni bittalab topishi mumkin. `timingSafeEqual` ishlating.
+- **`Math.random()` tasodifiy emas:** natijasini oldindan hisoblash mumkin. Token, tasdiqlash kodi va parol tiklash havolasi uchun `crypto.randomUUID()` yoki `randomBytes`.
+- **Ko‘rinishi bir xil harflar.** Kirillcha `а` va lotincha `a` ko‘zga bir xil. Kimdir kirill harfi bilan `аdmin` deb ro‘yxatdan o‘tib, odamlarni aldashi mumkin. Login uchun ruxsat etilgan belgilarni cheklang.
+- **Ko‘rinmas belgilar** (`U+200B` va boshqalar) matn ichida yashirin turadi, masalan AI’ga beriladigan matnda yashirin buyruq bo‘lishi mumkin. Kelgan matnni tozalang.
+- **O‘zingiz shifrlash usuli o‘ylab topmang.** Tekshirilgan tayyor kutubxona va usullarni ishlating: AES-GCM, Argon2id, Ed25519.
 :::
 
 ## Mashqlar

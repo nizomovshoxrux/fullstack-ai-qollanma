@@ -8,46 +8,90 @@ zonename: Ma’lumotnoma
 roadmap: doimiy
 time: 3–4 soat (+ loyiha 1 hafta)
 versions: bash · Git 2.98 · HTML/CSS Baseline 2026
-lead: Yodlab olish shart emas — shu sahifani ochib qo‘ying. Lug‘at, har kuni kerak bo‘ladigan buyruqlar, tekshiruv ro‘yxatlari va poydevorni sinovdan o‘tkazadigan loyiha: o‘z sahifangizni yozib, internetga chiqarasiz.
+lead: Bu bobni yodlash shart emas — kerak bo‘lganda ochib qarang. Unda atamalar lug‘ati, har kuni ishlatiladigan buyruqlar, tekshiruv ro‘yxatlari va yakuniy loyiha bor: o‘z sahifangizni yozib, internetga chiqarasiz.
 ---
 
 ## A. Lug‘at
 
 | Atama | Inglizcha | Ma’nosi | Bob |
 |---|---|---|---|
-| Shell | shell | Buyruqlarni o‘qib bajaradigan dastur (bash, zsh) | 1 |
-| Quvur | pipe | Bir dastur natijasini ikkinchisiga uzatish: `a \| b` | 1 |
-| Oqim | stream | stdin, stdout, stderr | 1 |
-| Chiqish kodi | exit code | 0 — muvaffaqiyat, qolgani — xato | 1 |
-| Muhit o‘zgaruvchisi | environment variable | Dasturga tashqaridan beriladigan sozlama | 1 |
-| Jarayon | process | Ishlab turgan dastur, raqami — PID | 1 |
-| Signal | signal | Jarayonga xabar: SIGTERM, SIGKILL | 1 |
-| Index | index, staging area | Keyingi commit loyihasi | 2 |
-| Commit | commit | Loyihaning surati va ota commit’ga ishora | 2 |
-| Branch | branch | Commit’ga ko‘rsatkich | 2 |
-| Konflikt | merge conflict | Ikki tomon bir qatorni har xil o‘zgartirgan | 2 |
-| Rebase | rebase | Commit’larni yangi asos ustida qayta yaratish | 2 |
-| PR | pull request | “Shu branch’ni qo‘shaylik” taklifi | 2 |
-| Prefiks | CIDR prefix | Manzilning tarmoqqa tegishli bitlari: `/24` | 3 |
-| NAT | network address translation | Ko‘p qurilmani bitta ochiq manzil ortiga yashirish | 3 |
-| Qo‘l siqish | handshake | Ulanish oldidan kelishuv (TCP, TLS) | 3 |
-| RTT | round-trip time | Paketning borib-kelish vaqti | 3 |
-| Sertifikat | certificate | Domen egaligini CA tasdiqlagan hujjat | 3 |
-| Kod nuqta | code point | Belgining Unicode’dagi raqami | 4 |
-| Xesh | hash | Ma’lumotning qisqa barmoq izi | 4 |
-| HMAC | HMAC | Umumiy sir bilan hisoblangan xesh — imzo | 4 |
-| Normalizatsiya | normalization | Bir xil matnning turli yozuvini bittaga keltirish | 4 |
-| Semantik teg | semantic element | Ma’noni bildiradigan HTML element | 5 |
-| Qulaylik | accessibility, a11y | Hamma foydalana oladigan interfeys | 5 |
-| Landmark | landmark | Sahifa belgisi: `main`, `nav` | 5 |
-| Kaskad | cascade | Qaysi CSS qoida yutishini tanlash tartibi | 6 |
-| Aniqlik | specificity | Selektor kuchi: `(id, sinf, teg)` | 6 |
-| Quti modeli | box model | Mazmun + padding + border + margin | 6 |
-| Konteyner so‘rovi | container query | Ota element kengligiga qarab uslub | 6 |
-| Big-O | Big-O | Ma’lumot o‘sganda ish qancha ko‘payishi | 7 |
-| Hash jadval | hash table | Kalitdan manzilni hisoblab topish | 7 |
-| Stek, navbat, uyum | stack, queue, heap | LIFO, FIFO, eng muhimi birinchi | 7 |
-| Memoizatsiya | memoization | Hisoblangan natijani saqlab qo‘yish | 7 |
+| Terminal | terminal | Kompyuterga matn yozib buyruq beriladigan oyna | 1 |
+| Shell | shell | Terminal ichida ishlab, yozgan buyrug‘ingizni o‘qiydigan va bajaradigan dastur: bash, zsh | 1 |
+| Quvur | pipe | Bir dastur natijasini keyingi dasturga uzatadigan `\|` belgisi | 1 |
+| Oqim | stream | Dasturga ma’lumot kiradigan va chiqadigan yo‘l: stdin — kirish, stdout — natija, stderr — xatolar | 1 |
+| Chiqish kodi | exit code | Dastur tugaganda qaytaradigan son: `0` — muvaffaqiyat, boshqasi — xato | 1 |
+| Muhit o‘zgaruvchisi | environment variable | Dasturga tashqaridan beriladigan sozlama: baza manzili, port, API kaliti | 1 |
+| Jarayon | process | Hozir ishlab turgan dastur. Har birining raqami bor — PID | 1 |
+| Signal | signal | Jarayonga yuboriladigan xabar. SIGTERM — “ishingni tugat”, SIGKILL — darhol o‘chirish | 1 |
+| root | root | Linux’dagi hech qanday cheklovi yo‘q bosh foydalanuvchi | 1 |
+| sudo | sudo | Bitta buyruqni root nomidan bajaradigan dastur | 1 |
+| SSH | secure shell | Boshqa kompyuterdagi terminalga shifrlangan ulanish orqali kirish | 1 |
+| Skript | script | Ketma-ket bajariladigan buyruqlar yozilgan fayl | 1 |
+| Log | log | Dasturning ish yozuvlari: qachon nima bo‘lgani va qanday xato chiqqani | 1 |
+| Regex | regular expression | Matn qidirish naqshi: `[0-9]{4}` — to‘rtta raqam | 1 |
+| Repo | repository | Git kuzatadigan loyiha papkasi, butun tarixi bilan birga | 2 |
+| Commit | commit | Loyihaning izoh bilan saqlangan holati. Unga istalgan payt qaytish mumkin | 2 |
+| Index | index, staging area | Keyingi commit’ga tanlab qo‘yilgan o‘zgarishlar turadigan joy | 2 |
+| Branch | branch | Alohida ish yo‘nalishi: undagi commit’lar asosiysiga ta’sir qilmaydi | 2 |
+| Merge | merge | Bir branch’dagi ishni boshqasiga qo‘shish | 2 |
+| Konflikt | merge conflict | Ikki kishi bir qatorni har xil o‘zgartirgan holat: qaysi biri qolishini odam hal qiladi | 2 |
+| Rebase | rebase | O‘z commit’laringizni boshqa branch’ning eng yangi holati ustiga qaytadan yozish | 2 |
+| Push, pull | push, pull | `push` — commit’larni GitHub’ga yuborish, `pull` — u yerdagi yangi commit’larni olish | 2 |
+| PR | pull request | “Shu o‘zgarishlarimni asosiy kodga qo‘shaylik” degan taklif. Hamkasb ko‘rib, tasdiqlaydi | 2 |
+| CI | continuous integration | Kod yuborilganda testlarni avtomatik ishga tushiradigan xizmat | 2 |
+| Server | server | So‘rovlarga javob beradigan dastur yoki shu dastur ishlab turgan kompyuter | 3 |
+| Protokol | protocol | Ikki dastur bir-birini tushunishi uchun kelishilgan qoidalar | 3 |
+| IP manzil | IP address | Tarmoqdagi kompyuterning manzili: `203.0.113.10` | 3 |
+| Port | port | Kompyuterdagi qaysi dasturga murojaat qilinayotganini bildiradigan raqam: 443 — HTTPS | 3 |
+| Domen | domain | Saytning so‘z bilan yozilgan manzili: `app.uz` | 3 |
+| DNS | domain name system | Domen nomini IP manzilga aylantirib beradigan xizmat | 3 |
+| TTL | time to live | Ma’lumot necha soniya eslab turilishi mumkinligi. Vaqti tugasa, qaytadan so‘raladi | 3 |
+| Prefiks | CIDR prefix | Manzilning qancha qismi tarmoqqa tegishli ekanini bildiradigan son: `/24` | 3 |
+| Router | router | Tarmoqlar orasida paketni manziliga qarab uzatadigan qurilma | 3 |
+| NAT | network address translation | Uydagi hamma qurilmani internetga bitta ochiq manzil bilan chiqaradigan usul | 3 |
+| Firewall | firewall | Ruxsat berilmagan ulanishlarni to‘sadigan dastur yoki qurilma | 3 |
+| TCP | transmission control protocol | Ma’lumotni tartib bilan va yo‘qotmasdan yetkazadigan ulanish turi | 3 |
+| UDP | user datagram protocol | Yetib borganini tekshirmaydigan, lekin tez uzatish usuli | 3 |
+| Qo‘l siqish | handshake | Ma’lumot yuborishdan oldingi qisqa kelishuv: ikki tomon tayyorligini bildiradi | 3 |
+| RTT | round-trip time | Paket serverga borib, javobi qaytguncha o‘tgan vaqt | 3 |
+| Kechikish | latency | So‘rov yuborilganidan javob kelguncha kutilgan vaqt | 3 |
+| TLS | transport layer security | Ulanishni shifrlaydigan protokol. `https://` dagi “s” shuni bildiradi | 3 |
+| Sertifikat | certificate | “Bu kalit shu domenniki” deb ishonchli tashkilot bergan hujjat | 3 |
+| CDN | content delivery network | Fayllar nusxasini dunyo bo‘ylab serverlarda saqlab, foydalanuvchiga eng yaqinidan beradigan xizmat | 3 |
+| Proxy | proxy | Mijoz va server orasida turib, so‘rovni o‘zi orqali o‘tkazadigan server | 3 |
+| Kod nuqta | code point | Belgining Unicode jadvalidagi raqami | 4 |
+| UTF-8 | UTF-8 | Belgilarni baytlarga aylantirish qoidasi: lotin harfi 1 bayt, emoji 4 bayt | 4 |
+| Base64 | base64 | Baytlarni oddiy harflar bilan yozish usuli. Himoya emas: uni istalgan odam qaytarib o‘qiydi | 4 |
+| Xesh | hash | Ma’lumotdan hisoblanadigan qisqa kod, uning “barmoq izi”. Bitta harf o‘zgarsa, kod butunlay o‘zgaradi | 4 |
+| HMAC | HMAC | Maxfiy kalit bilan hisoblangan xesh: xabarni kalit egasi yuborganini isbotlaydi | 4 |
+| Shifrlash | encryption | Ma’lumotni faqat kaliti bor odam o‘qiy oladigan holga keltirish | 4 |
+| Normalizatsiya | normalization | Bir xil ma’noli, lekin har xil yozilgan matnni bitta ko‘rinishga keltirish | 4 |
+| UTC | coordinated universal time | Butun dunyo uchun umumiy hisob vaqti. Toshkent vaqti undan 5 soat oldinda | 4 |
+| Teg | tag | HTML’da element turini bildiradigan yozuv: `<a>` — havola, `<button>` — tugma | 5 |
+| Atribut | attribute | Tegga yoziladigan sozlama: `href="/tasks"` | 5 |
+| DOM | document object model | Sahifaning brauzer xotirasidagi ko‘rinishi. JavaScript sahifani shu orqali o‘zgartiradi | 5 |
+| Semantik teg | semantic element | Vazifasi nomidan bilinadigan teg: `<nav>` — menyu, `<main>` — asosiy mazmun | 5 |
+| Ekran o‘quvchi | screen reader | Ko‘zi ojiz odamga sahifani ovoz chiqarib o‘qib beradigan dastur | 5 |
+| Qulaylik | accessibility, a11y | Saytdan har xil imkoniyatdagi odam foydalana olishi | 5 |
+| ARIA | accessible rich internet applications | Ekran o‘quvchiga qo‘shimcha ma’lumot beradigan `aria-…` atributlari | 5 |
+| Landmark | landmark | Sahifaning katta qismini bildiradigan teg: `<header>`, `<nav>`, `<main>`, `<footer>` | 5 |
+| Fokus | focus | Klaviatura hozir qaysi elementda turgani. Tab bosilsa, keyingisiga o‘tadi | 5 |
+| Selektor | selector | CSS qoidasi qaysi elementlarga tegishli ekanini ko‘rsatadigan yozuv: `.card` | 6 |
+| Kaskad | cascade | Bitta elementga bir nechta CSS qoida to‘g‘ri kelganda qaysi biri ishlashini tanlash tartibi | 6 |
+| Aniqlik | specificity | Selektor kuchi: `#id` sinfdan, sinf tegdan kuchli | 6 |
+| Quti modeli | box model | Element o‘lchami qanday yig‘ilishi: matn, padding, chegara va margin | 6 |
+| Flexbox | flexbox | Elementlarni bitta qatorga yoki ustunga joylash usuli | 6 |
+| Grid | CSS grid | Elementlarni ustun va qatorlarga bo‘lingan kataklarga joylash usuli | 6 |
+| Media so‘rovi | media query | Ekran kengligiga qarab ishlaydigan CSS qoidasi: `@media (width >= 768px)` | 6 |
+| Konteyner so‘rovi | container query | Ekranga emas, element turgan joyning kengligiga qarab ishlaydigan CSS qoidasi | 6 |
+| Big-O | Big-O | Ma’lumot ko‘payganda ish qancha ko‘payishini yozish usuli: `O(n)`, `O(n²)` | 7 |
+| Massiv | array | Tartib bilan turgan qiymatlar ro‘yxati | 7 |
+| Hash jadval | hash table | Qiymatni kaliti bo‘yicha darhol topadigan tuzilma: `Map`, `Set`, obyekt | 7 |
+| Ikkilik qidiruv | binary search | Saralangan ro‘yxatda har qadamda yarmini tashlab qidirish | 7 |
+| Stek, navbat, uyum | stack, queue, heap | Stek — oxirgi kirgan birinchi chiqadi, navbat — birinchi kirgan birinchi, uyum — eng muhimi birinchi | 7 |
+| Rekursiya | recursion | Funksiyaning o‘zini o‘zi chaqirishi. To‘xtash sharti bo‘lishi shart | 7 |
+| Graf | graph | Nuqtalar va ular orasidagi bog‘lanishlar: do‘stlar, yo‘llar, kutubxonalar bog‘liqligi | 7 |
+| Memoizatsiya | memoization | Hisoblangan natijani saqlab qo‘yib, keyingi safar tayyorini berish | 7 |
 
 ## B. Terminal shpargalkasi
 
@@ -99,7 +143,7 @@ lead: Yodlab olish shart emas — shu sahifani ochib qo‘ying. Lug‘at, har ku
 | Sertifikat muddati | `echo \| openssl s_client -connect host:443 2>/dev/null \| openssl x509 -noout -dates` |
 | Yo‘l | `traceroute host` · `mtr host` |
 
-**Xato → qatlam:** `ENOTFOUND` — DNS; `ECONNREFUSED` — dastur yoki port; `ETIMEDOUT` — firewall yoki manzil; `CERT_…` — sertifikat; `502` — proxy orqasidagi dastur yo‘q; `504` — dastur sekin.
+**Xato matnidan sababga:** `ENOTFOUND` — DNS nomni topmadi; `ECONNREFUSED` — kompyuter bor, dastur yoki port yo‘q; `ETIMEDOUT` — firewall to‘sgan yoki manzil noto‘g‘ri; `CERT_…` — sertifikat muammosi; `502` — oldingi server ishlayapti, orqasidagi dastur yo‘q; `504` — dastur javob berishga ulgurmadi.
 
 ## E. HTML va CSS qoliplari
 
@@ -118,15 +162,24 @@ button, input, select, textarea { font: inherit }
 .faqat-oquvchi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 ```
 
-| Kerak | Teg yoki atribut |
+::: izoh
+`.markaz` :: Ichidagi narsani aynan o‘rtaga qo‘yadi.
+`.ustun` :: Matn ustuni: markazda turadi, 720px dan kengaymaydi, telefonda chetlardan 16px qoladi.
+`.katalog` :: Kartochkalar: ekranga nechta sig‘sa, shuncha ustun chiqadi.
+`.kesik` :: Uzun matnni bitta qatorda `…` bilan kesadi.
+`.uch-qator` :: Matnni uch qatordan keyin `…` bilan kesadi.
+`.faqat-oquvchi` :: Ekranda ko‘rinmaydi, lekin ekran o‘quvchi o‘qiydi. Belgi tugmalarga nom berishda kerak bo‘ladi.
+:::
+
+| Nima kerak | Qaysi teg yoki atribut |
 |---|---|
-| Amal | `<button type="button">` |
-| Manzil | `<a href>` |
-| Oyna | `<dialog>` + `commandfor` / `command="show-modal"` |
-| Menyu, tooltip | `popover` + `popovertarget` |
-| Ochilib-yopiladigan | `<details name>` |
-| SMS-kod | `inputmode="numeric" autocomplete="one-time-code"` |
-| Telefon | `type="tel" autocomplete="tel"` |
+| Bosilganda biror ish bajarsin | `<button type="button">` |
+| Boshqa sahifaga o‘tsin | `<a href>` |
+| Sahifa ustida oyna ochilsin | `<dialog>` va `commandfor` / `command="show-modal"` |
+| Menyu yoki maslahat oynasi | `popover` va `popovertarget` |
+| Ochilib-yopiladigan savol | `<details name>` |
+| SMS-kod maydoni | `inputmode="numeric" autocomplete="one-time-code"` |
+| Telefon raqami maydoni | `type="tel" autocomplete="tel"` |
 
 ## F. Naqsh tanlash
 
@@ -156,16 +209,16 @@ Har bandga “ha” deya olsangiz — tayyorsiz:
 
 ## H. Yakuniy loyiha: o‘z sahifangiz internetda
 
-**Maqsad.** Poydevordagi hamma narsani bitta haqiqiy natijaga ulash: o‘zingiz haqingizdagi bir sahifali sayt, manzili `ismingiz.github.io`.
+**Maqsad.** Shu tomda o‘rganganlaringizni bitta haqiqiy natijaga birlashtirish: o‘zingiz haqingizdagi bir sahifali sayt. Manzili `ismingiz.github.io` bo‘ladi va uni istalgan odam ocha oladi.
 
 **Talablar:**
 
-1. **Repo.** GitHub’da `ismingiz.github.io` nomli ochiq repo. Har bo‘lim — alohida branch va PR, kamida 6 ta mazmunli commit.
-2. **HTML.** Ma’noli teglar, bitta `h1`, “Men haqimda”, “Ko‘nikmalar”, “Loyihalar” (kamida 3 kartochka), aloqa formasi yoki havolalar.
-3. **CSS.** Freymvorksiz. 320px dan 1440px gacha surishsiz; yorug‘ va qorong‘i mavzu (`color-scheme`, `light-dark()`); klaviatura fokusi ko‘rinadi.
-4. **Tezlik va qulaylik.** Lighthouse’da to‘rtala ko‘rsatkich 95 dan yuqori. Rasmlar o‘lcham va `alt` bilan.
-5. **Skript.** `tekshir.sh`: HTML’da `alt` siz rasm yoki `href="#"` qolgan bo‘lsa, `1` kodi bilan chiqsin. Uni GitHub Actions har PR’da ishlatsin.
-6. **Deploy.** Settings → Pages → GitHub Actions. `main` ga birlashgan zahoti sayt yangilansin.
+1. **Repo.** GitHub’da `ismingiz.github.io` nomli ochiq repo oching. Har bo‘limni alohida branch’da yozib, PR orqali qo‘shing. Izohi tushunarli kamida 6 ta commit bo‘lsin.
+2. **HTML.** Vazifasiga mos teglar, bitta `h1`. Bo‘limlar: “Men haqimda”, “Ko‘nikmalar”, “Loyihalar” (kamida 3 kartochka), aloqa formasi yoki havolalar.
+3. **CSS.** Tayyor kutubxonasiz. 320px dan 1440px gacha sahifa yon tomonga surilmasin. Kunduzgi va tungi ko‘rinishi bo‘lsin (`color-scheme`, `light-dark()`). Tab bosilganda qaysi element tanlangani ko‘rinsin.
+4. **Tezlik va qulaylik.** Lighthouse (Chrome’dagi tekshiruv vositasi) to‘rtala ko‘rsatkichda 95 dan yuqori bersin. Har rasmning o‘lchami va `alt` matni bo‘lsin.
+5. **Skript.** `tekshir.sh` HTML’dan `alt` yozilmagan rasm yoki `href="#"` qolgan havolani qidirsin, topsa `1` kodi bilan tugasin. GitHub Actions uni har PR’da ishga tushirsin.
+6. **Deploy** (saytni internetga chiqarish). Settings → Pages → GitHub Actions. `main` ga har qo‘shilgan o‘zgarish saytda o‘zi paydo bo‘lsin.
 
 **Baholash (100 ball):** ishlaydi va ochiladi — 25; HTML ma’nosi va qulaylik — 20; moslashuvchanlik — 20; Git tarixi va PR’lar — 15; avtomatik tekshiruv — 10; Lighthouse — 10.
 

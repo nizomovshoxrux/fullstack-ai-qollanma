@@ -2,27 +2,27 @@
 const X = n => -3.6 + n * 1.5
 export default {
   kind: 'blocks', title: 'Branch’ni birlashtirishning to‘rt yo‘li', cam: { h: 400, az: -.24, el: .62, floor: .7, pad: { x: 26, t: 26, b: 12 } },
-  intro: 'Bir xil ikki commit — **D** va **E** — `main` ga to‘rt xil yo‘l bilan tushishi mumkin. Tarix qanday ko‘rinishda qolishini kuzating.',
-  watch: ['Commit’lar joyida qoladimi yoki qaytadan yaratiladimi?', '`main` ko‘rsatkichi qayerga suriladi?'],
+  intro: 'Siz alohida branch’da ikki commit yozdingiz: **D** va **E**. Endi ularni `main` ga qo‘shish kerak. Buning to‘rt usuli bor, kod bir xil chiqadi, tarixning ko‘rinishi esa har xil.',
+  watch: ['Commit’lar o‘zi qoladimi yoki qaytadan yaratiladimi?', '`main` qaysi commit’ga ko‘chadi?'],
   variants: [
     { id: 'ff', label: 'Fast-forward', steps: [
-      { t: 'main joyida turibdi', d: 'Siz branch ochgandan beri `main` da yangi commit bo‘lmadi. **D** va **E** to‘g‘ri uning davomida.' },
-      { t: 'Ko‘rsatkich surildi', d: '`git merge feature` — Git yangi commit yaratmadi, `main` yozuvi **E** ga ko‘chdi, xolos. Konflikt bo‘lishi ham mumkin emas.' },
-    ], end: { t: 'Eng oddiy holat', d: 'Buni majburlash uchun: `git merge --ff-only`. `main` oldinga ketib qolgan bo‘lsa, buyruq xato beradi — tarix tasodifan chigallashmaydi.' } },
+      { t: 'main joyida turibdi', d: 'Siz branch ochganingizdan beri `main` ga hech kim commit qo‘shmagan. **D** va **E** to‘g‘ridan-to‘g‘ri uning davomi.' },
+      { t: 'Ko‘rsatkich surildi', d: '`git merge feature` yozilsa, Git `main` ni **E** ga ko‘chiradi, xolos. Yangi commit yaratilmaydi. Buni **fast-forward** deyishadi (oldinga surish).\n**Konflikt bo‘lmaydi:** `main` da solishtiradigan boshqa o‘zgarish yo‘q.' },
+    ], end: { t: 'Eng oddiy holat', d: '`git merge --ff-only` faqat shu usulga ruxsat beradi. `main` da boshqa commit paydo bo‘lgan bo‘lsa, buyruq xato beradi va tarix siz bilmagan holda chigallashmaydi.' } },
     { id: 'merge', label: 'Merge commit', steps: [
-      { t: 'Ikkala tomonda ish bor', d: 'Siz **D**, **E** ni yozguncha hamkasb `main` ga **C** ni qo‘shdi. Endi yo‘llar ayrilgan.' },
-      { t: 'Ikki otali commit', d: '`git merge` **M** commit’ini yaratdi: uning ikkita otasi bor — **C** va **E**. Tarix aynan qanday bo‘lgan bo‘lsa, shunday saqlandi.' },
-    ], end: { t: 'Haqqoniy, lekin tarmoqli', d: 'Uzoq yashagan umumiy branch uchun to‘g‘ri tanlov. Kichik PR’lar ko‘p bo‘lsa, tarix “metro xaritasi”ga aylanadi.' } },
+      { t: 'Ikkala tomonda ish bor', d: 'Siz **D** va **E** ni yozguncha, hamkasbingiz `main` ga **C** ni qo‘shdi. Endi ikki yo‘nalish bor: `main` da **C**, sizda **D**, **E**.' },
+      { t: 'Ikki otali commit', d: '`git merge` ikkala yo‘nalishni birlashtiradigan yangi commit — **M** ni yaratdi. Oddiy commit’ning bitta otasi bo‘ladi, **M** niki ikkita: **C** va **E**.\n**Foydasi:** tarix aynan qanday bo‘lgan bo‘lsa, shunday qoladi.' },
+    ], end: { t: 'Tarix aniq, lekin tarmoqlangan', d: 'Uzoq davom etgan, bir necha odam ishlagan branch uchun mos. Kichik branch’lar ko‘p bo‘lsa, tarix chalkash chiziqlarga aylanadi va o‘qish qiyinlashadi.' } },
     { id: 'rebase', label: 'Rebase', steps: [
-      { t: 'O‘sha boshlanish', d: '`main` da **C** bor, sizda **D** va **E**.' },
-      { t: 'Commit’lar qayta yozildi', d: '`git rebase main`: Git o‘zgarishlaringizni **C** ustiga birma-bir qo‘yib chiqdi. **D′** va **E′** — yangi xeshli **yangi** commit’lar, eskilari tashlandi.', ask: { q: 'Bu branch’da hamkasbingiz ham ishlayotgan bo‘lsa, nima bo‘ladi?', o: ['Hech narsa, Git o‘zi moslaydi', 'Unda eski D, E qoladi va tarix ikkilanadi', 'Uning commit’lari o‘chadi'], a: 1, w: 'Uning kompyuterida eski xeshlar bor. Shuning uchun qoida: faqat **o‘z** branch’ingizni rebase qiling.' } },
-      { t: 'Endi fast-forward mumkin', d: 'Tarix to‘g‘ri chiziq bo‘ldi: `main` ko‘rsatkichi oddiygina oldinga suriladi. Avval push qilgan bo‘lsangiz — `--force-with-lease`.' },
-    ], end: { t: 'To‘g‘ri chiziq narxi — yangi xeshlar', d: 'Konflikt bo‘lsa, har commit uchun **alohida** yechiladi. O‘z branch’ingizni yangilab turish uchun qulay.' } },
+      { t: 'O‘sha boshlanish', d: 'Xuddi shu holat: `main` da **C** bor, sizda **D** va **E**.' },
+      { t: 'Commit’lar qayta yozildi', d: '`git rebase main` o‘zgarishlaringizni **C** ning ustiga birma-bir qaytadan yozib chiqadi. Natijada **D′** va **E′** — mazmuni o‘sha, lekin xeshi boshqa **yangi** commit’lar. Eskilari tashlanadi.', ask: { q: 'Shu branch’da hamkasbingiz ham ishlayotgan bo‘lsa, nima bo‘ladi?', o: ['Hech narsa, Git o‘zi moslaydi', 'Unda eski D, E qoladi va tarix ikkilanadi', 'Uning commit’lari o‘chadi'], a: 1, w: 'Hamkasbingizning kompyuterida eski **D** va **E** turibdi, sizda esa yangilari. Bitta ish tarixda ikki marta ko‘rinadi. Shuning uchun faqat **o‘zingiz** ishlayotgan branch’ni rebase qiling.' } },
+      { t: 'Endi fast-forward mumkin', d: 'Endi commit’lar bitta to‘g‘ri chiziqda va `main` oddiygina oldinga suriladi.\n**Branch oldin yuborilgan bo‘lsa:** GitHub’da eski commit’lar turibdi, oddiy push rad etiladi. `git push --force-with-lease` yozing.' },
+    ], end: { t: 'Tekis tarix, lekin commit’lar yangi', d: 'O‘z branch’ingizni yangi `main` ga moslab turish uchun qulay. Konflikt chiqsa, har commit uchun alohida yechiladi.' } },
     { id: 'squash', label: 'Squash merge', steps: [
-      { t: 'Branch’da mayda commit’lar', d: '“wip”, “tuzatdim”, “yana tuzatdim” — review paytida normal, tarixda esa shovqin.' },
-      { t: 'Hammasi bittaga siqildi', d: 'GitHub’dagi “Squash and merge”: **S** — ikkalasining yig‘indisi, bitta aniq izoh bilan. Branch’dagi commit’lar `main` ga tushmaydi.' },
-      { t: 'Branch’ni o‘chiramiz', d: 'Git uni “birlashtirilmagan” deb hisoblaydi (`-d` rad etishi mumkin), chunki **S** — boshqa commit. `git branch -D feature` va masofaviysini ham o‘chirish.' },
-    ], end: { t: 'Ko‘p jamoalar standarti', d: '`main` da bitta PR = bitta commit. Xato chiqsa, bitta `git revert` butun PR’ni qaytaradi.' } },
+      { t: 'Branch’da mayda commit’lar', d: 'Branch’da “wip”, “tuzatdim”, “yana tuzatdim” kabi mayda commit’lar yig‘ilgan. Ish paytida bu normal, lekin asosiy tarixda ularning foydasi yo‘q.' },
+      { t: 'Hammasi bittaga siqildi', d: 'GitHub’dagi “Squash and merge” tugmasi hamma commit’ni bittaga birlashtiradi: **S** ichida **D** va **E** ning o‘zgarishi, bitta aniq izoh bilan. Mayda commit’lar `main` ga tushmaydi.' },
+      { t: 'Branch’ni o‘chiramiz', d: 'Ish tugadi, branch kerak emas. `git branch -d feature` uni “hali birlashtirilmagan” deb rad etishi mumkin, chunki **S** — Git uchun boshqa commit. `git branch -D feature` majburan o‘chiradi.' },
+    ], end: { t: 'Ko‘p jamoalar shuni tanlaydi', d: '`main` da bitta pull request — bitta commit bo‘lib turadi. Xato chiqsa, bitta `git revert` butun ishni qaytaradi.' } },
   ],
   draw(i, v) {
     i = Math.max(0, i); const o = [], P = {}

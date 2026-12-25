@@ -8,12 +8,14 @@ zonename: Sahifa
 roadmap: Frontend: CSS
 time: 8–10 soat
 versions: CSS Baseline 2026 · Tailwind 4 bilan mos
-lead: CSS “sehrli” ko‘rinadi, chunki uchta qoidasi aytilmagan: qaysi uslub yutadi (kaskad), o‘lcham qanday hisoblanadi (quti modeli), joy qanday taqsimlanadi (Flexbox va Grid). Bu bobda shu uchtasini qo‘lingiz bilan surib ko‘rasiz — qolgani ma’lumotnomadan topiladi.
+lead: CSS sahifaning ko‘rinishini belgilaydi: rang, o‘lcham, joylashuv. Uch narsani tushunsangiz, qolgani osonlashadi: bir nechta qoidadan qaysi biri ishlaydi (kaskad), element qancha joy oladi (quti modeli) va elementlar qanday joylashadi (Flexbox va Grid). Bobda har birini o‘zingiz o‘zgartirib ko‘rasiz.
 ---
 
 ## Selektor va kaskad
 
-**Vazifasi.** Selektor — qaysi elementlarga, qoida — nima. Bitta elementga bir necha qoida to‘g‘ri kelsa, **kaskad** g‘olibni tanlaydi.
+**Nima bu.** CSS qoidasi ikki qismdan iborat: **selektor** — qaysi elementlarga tegishli, jingalak qavs ichida — ular qanday ko‘rinsin. `.card { padding: 16px }` — “`class="card"` bo‘lgan hamma elementning ichki bo‘sh joyi 16 piksel bo‘lsin”.
+
+**Kaskad nima.** Bitta elementga bir nechta qoida to‘g‘ri kelishi mumkin: biri uni ko‘k, ikkinchisi yashil qilmoqchi. Brauzer bittasini tanlaydigan tartib **kaskad** deyiladi.
 
 ```css
 .card { padding: 16px; border-radius: 12px }     /* sinf — asosiy usul */
@@ -24,17 +26,29 @@ input:user-invalid { border-color: crimson }     /* foydalanuvchi tegib, xato qo
 .list > li + li { margin-top: 8px }              /* birinchisidan boshqalari */
 ```
 
+::: izoh
+`.card` :: Nuqta — sinf (class) bo‘yicha tanlash. HTML’da `class="card"` yozilgan hamma element. Eng ko‘p ishlatiladigan selektor.
+`.card > h2` :: Faqat `.card` ning **bevosita** ichida turgan `<h2>`. Yana ichkaridagilariga tegmaydi.
+`.card:hover` :: Sichqoncha kartochka ustida turgan payt. `:` bilan boshlanadiganlar — elementning holati.
+`#0002` :: Soya rangi: qora, deyarli shaffof. Oxirgi raqam — shaffoflik.
+`.card:has(img)` :: Ichida rasm **bor** kartochka.
+`input:user-invalid` :: Foydalanuvchi to‘ldirib, noto‘g‘ri yozgan maydon. Hali tegilmagan maydon qizarmaydi.
+`.list > li + li` :: Oldida boshqa `<li>` turgan `<li>`, ya’ni birinchisidan boshqa hammasi. Orasiga masofa qo‘yish uchun.
+:::
+
 ::: sim kaskad | `#buy` ni yoqing, keyin `.btn` ga `!important` bering. So‘ng uni `@layer base` ga olib boring — kim yutadi?
 :::
 
-Hakam to‘rt bosqichda, **shu tartibda** qaror qiladi; birinchi farqda to‘xtaydi:
+Brauzer to‘rt narsani **shu tartibda** solishtiradi. Birinchi farq topilgan joyda to‘xtaydi:
 
-1. **Muhimlik** — `!important` bor qoidalar yutadi.
-2. **Qatlam** — qatlamsiz uslub `@layer` dagidan kuchli; qatlamlar orasida — keyin e’lon qilingani.
-3. **Aniqlik** (specificity) — `(id, sinf, teg)` uchlik, chapdan solishtiriladi: `(0,1,0)` har qanday `(0,0,99)` dan kuchli.
-4. **Tartib** — teng bo‘lsa, pastda yozilgani.
+1. **Muhimlik.** `!important` yozilgan qoida yutadi.
+2. **Qatlam.** `@layer` ga solinmagan qoida solinganidan kuchli. Ikkalasi ham qatlamda bo‘lsa, keyin e’lon qilingan qatlam yutadi.
+3. **Aniqlik** (specificity) — selektor qanchalik aniq ko‘rsatgani. Uchta son bilan hisoblanadi: nechta `#id`, nechta sinf, nechta teg. Chapdan solishtiriladi: bitta sinf `(0,1,0)` yigirmata tegdan `(0,0,20)` ham kuchli.
+4. **Tartib.** Hammasi teng bo‘lsa, kodda pastroqda yozilgani yutadi.
 
 ::: api @layer · :where() · :is() ¦ kaskadni boshqarish
+**Nima bu.** `@layer` — qoidalarni qatlamlarga ajratish. Qaysi qatlam kuchliroq ekanini o‘zingiz belgilaysiz, selektorning aniqligi esa ahamiyatini yo‘qotadi.
+
 ```css
 @layer reset, base, ui;                 /* tartib shu yerda belgilanadi */
 @layer base { a { color: var(--link) } }
@@ -43,12 +57,20 @@ Hakam to‘rt bosqichda, **shu tartibda** qaror qiladi; birinchi farqda to‘xta
 :where(ul, ol).toza { padding: 0 }      /* :where aniqligi doim 0 — ustidan yozish oson */
 ```
 
-**Nega kerak.** Kutubxona uslubi bilan “aniqlik urushi”ga kirmaslik uchun: uni `@layer vendor` ga joylasangiz, o‘zingizning oddiy `.btn` ingiz doim yutadi. Tailwind 4 ham `theme, base, components, utilities` qatlamlarini ishlatadi.
+::: izoh
+`@layer reset, base, ui;` :: Qatlamlar ro‘yxati. Keyin yozilgani kuchliroq: `ui` `base` dan, `base` `reset` dan yutadi.
+`@layer base { a {…` :: Shu qoidani `base` qatlamiga soladi.
+`:where(ul, ol).toza` :: `ul` yoki `ol`, sinfi `toza`. `:where()` ichidagilar aniqlikka hisoblanmaydi, shuning uchun bu qoidani keyin oson almashtirsa bo‘ladi. `:is()` ham shunday yoziladi, lekin aniqlikka hisoblanadi.
 :::
 
-**Meros.** Matnga tegishli xossalar (`color`, `font`, `line-height`) bolalarga o‘tadi, quti xossalari (`padding`, `border`, `background`) — yo‘q. Shuning uchun shriftni `body` ga bir marta yozasiz. `button` va `input` bundan mustasno: ularga `font: inherit` kerak.
+**Nega kerak.** Tayyor kutubxona o‘z tugmasiga rang bergan, siz esa boshqa rang xohlaysiz. Kutubxonani `@layer vendor` ga solsangiz, sizning oddiy `.btn` qoidangiz doim yutadi va `!important` yozish shart bo‘lmaydi. Tailwind 4 ham shunday ishlaydi: `theme, base, components, utilities`.
+:::
+
+**Meros nima.** Ba’zi xossalar ota elementdan ichidagilarga o‘tadi: matnga tegishlilari (`color`, `font`, `line-height`) o‘tadi, qutiga tegishlilari (`padding`, `border`, `background`) o‘tmaydi. Shuning uchun shriftni `body` ga bir marta yozish yetadi. Istisno — `button` va `input`: ularga `font: inherit` (“otangnikini ol”) deb yoziladi.
 
 ### O‘zgaruvchilar
+
+**Nima bu.** Ko‘p joyda takrorlanadigan qiymatga nom berish. Rangni bitta joyda o‘zgartirsangiz, hamma joyda o‘zgaradi. Nomi ikki chiziqcha bilan boshlanadi, `var()` bilan ishlatiladi.
 
 ```css
 :root {
@@ -60,14 +82,26 @@ Hakam to‘rt bosqichda, **shu tartibda** qaror qiladi; birinchi farqda to‘xta
 .danger { --brand: #b3261e }            /* faqat shu bo‘lak ichida boshqa qiymat */
 ```
 
-Sass o‘zgaruvchisidan farqi — brauzerda **jonli**: mavzu almashganda, sinf qo‘shilganda darhol qayta hisoblanadi.
+::: izoh
+`:root` :: Butun sahifa. Bu yerda e’lon qilingan o‘zgaruvchi hamma joyda ishlaydi.
+`--brand: #1d4ed8;` :: `--brand` degan nomga rang berildi.
+`clamp(12px, 2vw, 24px)` :: Ekranga qarab o‘zgaradigan masofa: 12px dan kichik, 24px dan katta bo‘lmaydi.
+`var(--brand)` :: O‘zgaruvchining qiymatini shu yerga qo‘yadi.
+`.danger { --brand: #b3261e }` :: `class="danger"` ichida `--brand` boshqa rangda. Shu bo‘lakdagi tugmalar qizil bo‘ladi, qolganlari ko‘kligicha qoladi.
+:::
+
+Sass kabi vositalarning o‘zgaruvchisi sayt yig‘ilganda oddiy songa aylanib ketadi. CSS o‘zgaruvchisi esa brauzerda ishlab turadi: tungi rejim yoqilganda qiymati o‘zgaradi va sahifa darhol yangilanadi.
 
 ## Quti modeli va birliklar
+
+**Nima bu.** Sahifadagi har element — to‘rtburchak quti. U to‘rt qavatdan iborat: ichida matn, atrofida `padding` (ichki bo‘sh joy), `border` (chegara), tashqarisida `margin` (qo‘shnilargacha masofa).
+
+**Nima uchun bilish kerak.** Odatda `width` faqat matn qismining kengligini bildiradi, padding va chegara unga **qo‘shiladi**. `width: 100%` berib, padding qo‘shsangiz, element ekrandan chiqib ketadi. `box-sizing: border-box` buni o‘zgartiradi: `width` chegaragacha bo‘lgan hamma narsani o‘z ichiga oladi.
 
 ::: sim quti | `width: 100%` ni yoqing va paddingni oshiring: element otasidan qachon chiqib ketadi?
 :::
 
-Har loyihaning boshida:
+Shu sababli har loyihaning boshiga quyidagilar yoziladi:
 
 ```css
 *, *::before, *::after { box-sizing: border-box }
@@ -76,29 +110,47 @@ img, video, svg { max-width: 100%; height: auto; display: block }
 button, input, select, textarea { font: inherit }
 ```
 
-| Birlik | Nimaga nisbatan | Qayerda |
+::: izoh
+`*, *::before, *::after` :: `*` — sahifadagi hamma element. Hammasida kenglik padding va chegara bilan birga hisoblansin.
+`body { margin: 0; …` :: Brauzer sahifa chetiga o‘zi 8px joy qo‘yadi, uni olib tashlaydi. `16px/1.6` — harf 16px, qatorlar orasi 1,6 baravar.
+`img, video, svg {…` :: Rasm otasidan keng bo‘lib ketmasin (`max-width: 100%`) va bo‘yi mutanosib o‘zgarsin (`height: auto`).
+`button, input, select, textarea {…` :: Bu elementlar odatda boshqa shriftda chiqadi. `inherit` — sahifadagi shriftni olsin.
+:::
+
+**O‘lchov birliklari.** Bitta masofani har xil birlikda yozish mumkin. Farqi — nimaga qarab o‘zgarishida:
+
+| Birlik | Nimaga qarab hisoblanadi | Qayerda ishlatiladi |
 |---|---|---|
-| `px` | mutlaq | chegara, soya, kichik oraliq |
-| `rem` | `html` shrifti (odatda 16px) | shrift va oraliqlar: foydalanuvchi shriftni kattalashtirsa, hammasi o‘sadi |
-| `em` | shu elementning shrifti | tugma ichidagi padding |
-| `%` | ota element | kenglik |
-| `fr` | grid’dagi bo‘sh joy ulushi | ustunlar |
-| `dvh` / `svh` | ekran balandligi, manzil satri hisobga olingan | to‘liq ekranli sahifa (`100vh` telefonda pastini yashiradi) |
-| `cqi` | konteyner kengligining 1 % i | komponent ichidagi shrift |
-| `ch` | “0” belgisi kengligi | matn ustuni: `max-width: 65ch` |
+| `px` | Hech narsaga, doim bir xil | Chegara chizig‘i, soya, kichik oraliq |
+| `rem` | Sahifaning asosiy harf o‘lchami (odatda 16px): `2rem` = 32px | Harf va oraliqlar. Foydalanuvchi brauzerda harfni kattalashtirsa, hammasi birga kattalashadi |
+| `em` | Shu elementning o‘z harf o‘lchami | Tugma ichidagi padding: harf kattalashsa, tugma ham mos o‘sadi |
+| `%` | Ota elementning o‘lchami | Kenglik |
+| `fr` | Grid’dagi bo‘sh joyning ulushi | Ustunlar |
+| `dvh` / `svh` | Ekran balandligi, telefon brauzerining manzil satri hisobga olingan | Butun ekranni egallaydigan sahifa. `100vh` telefonda pastki qismni yashirib qo‘yadi |
+| `cqi` | Ota konteyner kengligining 1 % i | Komponent ichidagi harf o‘lchami |
+| `ch` | “0” belgisining kengligi | Matn ustuni: `max-width: 65ch` — qatorda taxminan 65 belgi, o‘qish qulay |
 
 ::: api clamp(min, istak, max) · min() · max() ¦ moslashuvchan o‘lcham
+**Nima bu.** Ekranga qarab o‘zi o‘zgaradigan o‘lcham. `clamp` uch qiymat oladi: eng kichigi, xohlagan qiymat, eng kattasi. `min()` berilganlarning kichigini, `max()` kattasini tanlaydi.
+
 ```css
 h1 { font-size: clamp(1.75rem, 1rem + 3vw, 3rem) }   /* telefonda 28px, katta ekranda 48px */
 .box { width: min(100% - 32px, 720px); margin-inline: auto }
 ```
 
-Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kengligi ko‘pi bilan 720px, media query’siz.
+::: izoh
+`clamp(1.75rem, 1rem + 3vw, 3rem)` :: Harf ekran kengaygani sari kattalashadi (`3vw` — ekran kengligining 3 % i), lekin 28px dan kichik va 48px dan katta bo‘lmaydi.
+`width: min(100% - 32px, 720px)` :: Ikki qiymatning kichigi. Telefonda — ekran minus 32px, katta ekranda — 720px.
+`margin-inline: auto` :: Chap va o‘ng masofani teng qiladi, natijada ustun markazda turadi.
+= Matn ustuni har qanday ekranda markazda turadi va ekran kengligi uchun alohida qoida yozish kerak bo‘lmaydi.
+:::
 :::
 
-## Flexbox: bitta o‘q
+## Flexbox: bitta yo‘nalish
 
-**Vazifasi.** Elementlarni **qatorga yoki ustunga** terib, bo‘sh joyni bo‘lishish.
+**Nima bu.** Elementlarni **bitta qatorga yoki bitta ustunga** terib, ular orasidagi bo‘sh joyni boshqaradigan usul. Ota elementga `display: flex` yoziladi, ichidagilar teriladi.
+
+**Qachon ishlatiladi.** Menyu, tugmalar qatori, belgi va matn yonma-yon, elementni markazga qo‘yish.
 
 ::: sim flex-oqlar | `row` va `column` ni almashtiring: `justify` va `align` ham o‘rin almashadi.
 :::
@@ -107,20 +159,25 @@ Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kenglig
 :::
 
 ::: api flex: <o‘sish> <qisqarish> <asos> ¦ element qancha joy oladi
-| Yozuv | Ma’nosi |
-|---|---|
-| `flex: none` | o‘z o‘lchamida, o‘zgarmaydi |
-| `flex: 1` | asos 0, bo‘sh joyni teng bo‘lishadi |
-| `flex: auto` | o‘z o‘lchamidan boshlab o‘sadi |
-| `flex: 0 0 240px` | aynan 240px |
-| `margin-left: auto` | qolgan bo‘sh joyni chapga oladi — element o‘ngga suriladi |
+**Nima bu.** Flex ichidagi bitta elementga yoziladi va uchta savolga javob beradi: bo‘sh joy bo‘lsa, o‘ssinmi; joy yetmasa, kichraysinmi; boshlang‘ich kengligi qancha.
 
-**Tipik xato.** Matnli element qisqarmaydi, chunki standart `min-width: auto`. Yechim — `min-width: 0`.
+| Yozuv | Ma’nosi |
+| Yozuv | Element nima qiladi |
+|---|---|
+| `flex: none` | O‘z kengligida turadi, o‘smaydi va kichraymaydi |
+| `flex: 1` | Bo‘sh joyni egallaydi. Bir nechta elementda yozilsa, teng bo‘lishadi |
+| `flex: auto` | O‘z kengligidan boshlab o‘sadi |
+| `flex: 0 0 240px` | Aynan 240px, o‘zgarmaydi |
+| `margin-left: auto` | Chap tomonidagi hamma bo‘sh joyni oladi, natijada element o‘ngga suriladi |
+
+**Ko‘p uchraydigan xato.** Uzun matnli element kichraymaydi va qo‘shnilarini tashqariga surib yuboradi. Sababi: flex ichidagi element o‘z mazmunidan torroq bo‘la olmaydi (`min-width: auto`). Unga `min-width: 0` yozing.
 :::
 
-## Grid: ikki o‘lcham
+## Grid: ustun va qatorlar
 
-**Vazifasi.** Ustun va qatorlarni birga boshqarish: sahifa qolipi, kartochkalar, jadvalsimon formalar.
+**Nima bu.** Joyni ustun va qatorlarga bo‘lib, elementlarni kataklarga joylaydigan usul, jadvalga o‘xshaydi. Flexbox bitta yo‘nalishni boshqaradi, Grid ikkalasini birga.
+
+**Qachon ishlatiladi.** Kartochkalar ro‘yxati, yon panelli sahifa, ustunlari tekis turishi kerak bo‘lgan forma.
 
 ::: sim grid | Yetti topshiriq: `fr`, `span`, `auto-fit`, nomlangan joylar, ustma-ust qo‘yish.
 :::
@@ -141,18 +198,44 @@ Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kenglig
 .card { display: grid; grid-row: span 3; grid-template-rows: subgrid }   /* sarlavha, matn, tugma — qo‘shni kartochkalar bilan bir chiziqda */
 ```
 
-`auto-fill` bo‘sh ustunlarni **saqlaydi**, `auto-fit` ularni yopib, mavjud kartochkalarni cho‘zadi. Bitta mahsulot butun qatorni egallab ketmasin desangiz — `auto-fill`.
+::: izoh
+`gap: 16px` :: Kataklar orasidagi masofa.
+`repeat(auto-fill, minmax(min(100%, 240px), 1fr))` :: “Ekranga nechta sig‘sa, shuncha ustun yarat. Har biri kamida 240px bo‘lsin, ortiqcha joy teng bo‘linsin”. `min(100%, 240px)` — juda tor ekranda ustun ekrandan keng bo‘lib ketmasin.
+`min-height: 100dvh` :: Sahifa kamida butun ekran balandligida bo‘lsin.
+`"bosh bosh" auto` :: Sahifa xaritasi: har qo‘shtirnoq — bitta qator, har so‘z — bitta katak. `bosh` ikki katakni egallaydi. `auto` — qator balandligi mazmuniga qarab.
+`"yon  asos" 1fr` :: O‘rtadagi qator bo‘sh qolgan hamma balandlikni oladi.
+`/ 240px minmax(0, 1fr)` :: `/` dan keyin — ustunlar kengligi: yon panel 240px, asosiy qism — qolgani.
+`grid-template-rows: subgrid` :: Kartochka o‘z qatorlarini emas, tashqi grid qatorlarini ishlatadi. Shunda yonma-yon kartochkalarning sarlavhasi, matni va tugmasi bir chiziqda turadi.
+:::
 
-**Flex yoki Grid?** Tugmalar qatori, menyu, ikonka + matn — Flex. Kartochkalar ro‘yxati, sahifa, forma — Grid. Bir-birining ichida bemalol ishlaydi.
+**`auto-fill` va `auto-fit` farqi.** Bitta mahsulot qolganda ko‘rinadi. `auto-fill` bo‘sh ustunlarni saqlaydi, kartochka o‘z kengligida qoladi. `auto-fit` bo‘sh ustunlarni yo‘q qiladi va bitta kartochkani butun qatorga cho‘zadi.
+
+**Flexbox yoki Grid?** Bitta qatordagi narsalar (menyu, tugmalar, belgi va matn) — Flexbox. Ustun va qatorlari tekis turishi kerak bo‘lgan narsalar (kartochkalar, sahifa, forma) — Grid. Ularni bir-birining ichida ishlatish mumkin.
 
 ## Joylashtirish: position va qatlamlar
+
+**Nima bu.** `position` elementning **nimaga nisbatan** turishini belgilaydi:
+
+| Qiymati | Nimaga nisbatan | Qayerda kerak |
+|---|---|---|
+| `static` | Oddiy navbat bilan turadi (hech narsa yozilmasa shu) | Deyarli hamma element |
+| `relative` | O‘zining odatdagi joyiga | Ichidagi `absolute` element uchun tayanch bo‘lish |
+| `absolute` | `position` yozilgan eng yaqin otasiga | Kartochka burchagidagi nishon |
+| `fixed` | Brauzer oynasiga | Doim ko‘rinib turadigan tugma |
+| `sticky` | Avval joyida, tepaga yetganda oynaga | Yopishib qoladigan sarlavha |
 
 ::: sim pozitsiya | Sahifani aylantiring: sariq quti nimaga yopishganini ko‘rasiz. Ikkinchi bo‘lim — `z-index`.
 :::
 
-`z-index` faqat **o‘z guruhi** ichida solishtiriladi (stacking context). `opacity < 1`, `transform`, `filter`, `position: sticky` yangi guruh ochadi — shuning uchun `z-index: 9999` ham boshqa guruh ustiga chiqa olmaydi. Oyna va menyularda bu bilan kurashmang: `<dialog>` va `popover` brauzerning eng ustki qatlamida (top layer) chiqadi. Kerak bo‘lsa guruhni ataylab oching: `isolation: isolate`.
+**`z-index` nima.** Elementlar ustma-ust tushganda qaysi biri tepada turishini belgilaydi: soni kattasi ustida.
+
+**Nega `z-index: 9999` ba’zan yordam bermaydi.** Elementlar guruhlarga bo‘linadi (stacking context) va `z-index` faqat **o‘z guruhi ichida** solishtiriladi. Yangi guruhni `opacity` (1 dan kichik), `transform`, `filter` va `position: sticky` ochadi. Guruhning o‘zi pastda bo‘lsa, ichidagi 9999 ham pastda qoladi.
+
+**Yechim.** Oyna va menyu uchun `<dialog>` va `popover` ishlating: brauzer ularni hamma narsaning ustida chiqaradi. Guruhni ataylab ochish kerak bo‘lsa — `isolation: isolate`.
 
 ::: api anchor-name · position-anchor · position-area ¦ tooltip va menyu
+**Nima bu.** Ochiladigan menyuni yoki maslahat oynasini tugmaga “bog‘lash”: tugma qayerda bo‘lsa, menyu ham o‘sha yerda chiqadi.
+
 ```css
 .btn  { anchor-name: --hisob }
 .menu { position: absolute; position-anchor: --hisob;
@@ -160,16 +243,23 @@ Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kenglig
         position-try-fallbacks: flip-block }     /* pastda sig‘masa — tepaga */
 ```
 
-2026-yil dekabridan hamma asosiy brauzerda bor. Ilgari buning uchun Floating UI kutubxonasi kerak edi.
+::: izoh
+`anchor-name: --hisob` :: Tugmaga nom berildi: boshqa element shu nom orqali unga bog‘lanadi.
+`position-anchor: --hisob` :: Menyu aynan shu tugmaga nisbatan joylashsin.
+`position-area: bottom span-left` :: Tugmaning pastida, chapga qarab yoyilgan holda.
+`position-try-fallbacks: flip-block` :: Pastda joy yetmasa, menyu tepada ochilsin.
+:::
+
+2026-yil dekabridan hamma asosiy brauzerda bor. Ilgari buni Floating UI kutubxonasi hisoblab berardi.
 :::
 
 ## Responsiv dizayn
 
-**Vazifasi.** Bitta sahifa 320px telefonda ham, 2560px monitorda ham qulay bo‘lsin.
+**Nima bu.** Bitta sahifa kichik telefonda ham, katta monitorda ham qulay ko‘rinishi. Alohida “mobil versiya” yozilmaydi, bitta kod o‘zi moslashadi.
 
-1. **Telefondan boshlang** (mobile first): asosiy uslub — tor ekran, `@media (width >= 768px)` bilan **qo‘shasiz**.
-2. **Avval media query’siz** yechimni qidiring: `flex-wrap`, `auto-fill`, `clamp`, `min()`.
-3. **Komponent o‘z konteyneriga** qarasin, ekranga emas:
+1. **Telefondan boshlang** (mobile first). Avval tor ekran uchun yozing. Keyin keng ekran uchun **qo‘shing**: `@media (width >= 768px) { … }` — “ekran 768px yoki undan keng bo‘lsa, shu qoidalar ham ishlasin”.
+2. **Avval o‘zi moslashadigan usulni sinang:** `flex-wrap`, `auto-fill`, `clamp`, `min()`. Ko‘p hollarda `@media` umuman kerak bo‘lmaydi.
+3. **Komponent ekranga emas, o‘zi turgan joyga qarasin.** Buning uchun konteyner so‘rovi bor:
 
 ```css
 .panel { container-type: inline-size }
@@ -179,12 +269,19 @@ Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kenglig
 }
 ```
 
-Bitta kartochka asosiy qismda keng, yon panelda tor ko‘rinadi — hech qanday qo‘shimcha sinfsiz.
+::: izoh
+`container-type: inline-size` :: “Shu elementning kengligini kuzat” degani. Ichidagilar endi unga qarab o‘zgara oladi.
+`@container (width >= 420px)` :: Konteyner kengligi 420px yoki undan ortiq bo‘lsa. `@media` dan farqi: ekranga emas, konteynerga qaraydi.
+`grid-template-columns: 160px 1fr` :: Keng joyda rasm va matn yonma-yon turadi.
+= Bitta mahsulot kartochkasi asosiy qismda keng, yon panelda tor ko‘rinadi, qo‘shimcha sinf yozilmaydi.
+:::
 
-4. **Barmoq uchun joy**: bosiladigan narsa kamida 24×24px (WCAG), qulayi — 44×44px.
-5. **Gorizontal surish bo‘lmasin**: 320px da tekshiring. Jadval va kodni o‘z ichida suring: `overflow-x: auto`.
+4. **Barmoq uchun joy qoldiring.** Bosiladigan narsa kamida 24×24px bo‘lsin (WCAG talabi), qulayi — 44×44px.
+5. **Sahifa yon tomonga surilmasin.** 320px kenglikda tekshiring. Jadval va kod keng bo‘lsa, faqat o‘zining ichida surilsin: `overflow-x: auto`.
 
 ## Holatlar, mavzu, harakat
+
+**Nima bu.** Tugma ustiga sichqoncha kelganda, bosilganda yoki o‘chirilganda boshqacha ko‘rinishi kerak — bular **holat**. **Mavzu** — kunduzgi va tungi ranglar. **Harakat** — bir holatdan ikkinchisiga silliq o‘tish.
 
 ```css
 :root { color-scheme: light dark; --bg: light-dark(#fff, #0c1424); --ink: light-dark(#0f1b2d, #e8eef7) }
@@ -201,41 +298,61 @@ body { background: var(--bg); color: var(--ink) }
 }
 ```
 
-`outline: none` yozib qo‘yib, o‘rniga hech narsa bermaslik — klaviatura foydalanuvchisini ko‘r qilish degani.
+::: izoh
+`color-scheme: light dark` :: Sahifada ikkala rejim ham borligini brauzerga aytadi.
+`light-dark(#fff, #0c1424)` :: Kunduzgi rejimda birinchi rang, tungida ikkinchisi.
+`transition: background .15s` :: Fon rangi birdan emas, 0,15 soniyada silliq o‘zgaradi.
+`:hover`, `:active` :: Sichqoncha ustida turganda va bosib turilganda.
+`color-mix(in oklab, var(--brand), black 12%)` :: Asosiy rangga 12 % qora qo‘shadi — tugma biroz to‘qroq bo‘ladi.
+`:focus-visible` :: Tugmaga **klaviatura** bilan o‘tilganda atrofida chiziq chiqadi. Sichqoncha bilan bosilganda chiqmaydi.
+`:disabled` :: O‘chirilgan tugma: xira va “bosib bo‘lmaydi” belgisi bilan.
+`@media (prefers-reduced-motion: reduce)` :: Foydalanuvchi qurilmasida “harakatni kamaytir” sozlamasi yoqilgan bo‘lsa (ba’zi odamlarning animatsiyadan boshi aylanadi), hamma animatsiya o‘chadi.
+:::
 
-**Animatsiyada** faqat `transform` (`translate`, `scale`) va `opacity` ni o‘zgartiring: ular layoutni qayta hisoblamaydi. `height`, `top`, `width` animatsiyasi telefonda qotadi.
+**`outline: none` yozmang.** Bu chiziq klaviatura bilan ishlaydigan odamga hozir qayerda turganini ko‘rsatadi. O‘chirsangiz, u sahifada adashib qoladi.
 
-::: new 2026-yilda hamma brauzerda
-Konteyner uslub so‘rovlari (`@container style(--tur: xavfli)`, may), `contrast-color()` — fonga mos qora yoki oq matn (aprel), `@scope` — uslubni bo‘lak ichida cheklash (mart), `sibling-index()` — nechanchi element ekanini bilish (avgust), skrollga bog‘langan animatsiya (`animation-timeline: scroll()`, oktabr), langarli joylashtirish (dekabr). `if()` va `@function` Safari 27.3 ga ham keldi, lekin hali Baseline emas.
+**Silliq animatsiya uchun** faqat `transform` (`translate`, `scale`) va `opacity` ni o‘zgartiring. `width`, `height` yoki `top` o‘zgarsa, brauzer har kadrda butun sahifani qaytadan hisoblaydi va telefonda animatsiya qotib-qotib yuradi.
+
+::: new 2026-yilda hamma brauzerda ishlay boshlaganlar
+- `@scope` — qoidalar faqat ko‘rsatilgan bo‘lak ichida ishlaydi (mart).
+- `contrast-color()` — fonga qarab qora yoki oq matn rangini o‘zi tanlaydi (aprel).
+- `@container style(--tur: xavfli)` — konteynerdagi o‘zgaruvchi qiymatiga qarab uslub berish (may).
+- `sibling-index()` — element nechanchi ekanini bilish (avgust).
+- `animation-timeline: scroll()` — animatsiya sahifa aylantirilishiga qarab yuradi (oktabr).
+- Langarli joylashtirish — yuqoridagi `anchor-name` (dekabr).
+
+`if()` va `@function` Safari 27.3 ga ham keldi, lekin hali hamma brauzerda yo‘q.
 :::
 
 ## Yozish usullari
 
-| Usul | Qachon |
+CSS’ni loyihada to‘rt xil tashkil qilish mumkin:
+
+| Usul | Qachon tanlanadi |
 |---|---|
-| **Oddiy CSS + `@layer`** | Kichik sayt, o‘rganish |
-| **Vue `<style scoped>` / CSS Modules** | Komponentga bog‘langan uslub, nomlar to‘qnashmaydi |
-| **Tailwind** | Jamoa va dizayn tizimi: qiymatlar cheklangan, o‘lik CSS yo‘q. CSS’ni bilmasdan o‘rganib bo‘lmaydi — [1-tom, 7-bob](#bob-7) |
-| **Tayyor komponentlar** (shadcn-vue, Nuxt UI) | Tez boshlash kerak bo‘lsa |
+| **Oddiy CSS va `@layer`** | Kichik sayt yoki o‘rganish uchun |
+| **Vue `<style scoped>` yoki CSS Modules** | Uslub faqat o‘z komponentida ishlaydi, boshqa joydagi bir xil nomlar bilan aralashmaydi |
+| **Tailwind** | Tayyor sinflar to‘plami: `p-4`, `text-red-600`. Jamoada hamma bir xil qiymat ishlatadi. Lekin CSS’ni bilmasdan ishlatib bo‘lmaydi — [1-tom, 7-bob](#bob-7) |
+| **Tayyor komponentlar** (shadcn-vue, Nuxt UI) | Tugma, oyna, jadval tayyor kerak bo‘lsa |
 
 ## Tipik xatolar
 
-| Belgi | Sabab | Yechim |
+| Nima ko‘rinadi | Sababi | Nima qilish kerak |
 |---|---|---|
-| Telefonda gorizontal surish | `100vw`, qat’iy kenglik, uzun so‘z, `content-box` | DevTools’da eng keng elementni toping; `max-width: 100%`, `overflow-wrap: anywhere` |
-| `margin-top` otasini surib yubordi | Margin qo‘shilib ketishi | `gap`, ota elementga `display: flow-root` yoki padding |
-| `height: 100%` ishlamadi | Otasining balandligi berilmagan | `min-height: 100dvh`, grid yoki flex |
-| `position: sticky` yopishmadi | `top` yo‘q yoki otada `overflow: hidden` | `top: 0`, `overflow: clip` |
-| `z-index: 9999` foyda bermadi | Boshqa stacking context | `popover`/`dialog` yoki `isolation` |
-| Uslub “ishlamayapti” | Boshqa qoida yutgan | DevTools → Styles: chizib tashlangan qator va uni yutgan selektor |
-| Rasm cho‘zilib ketdi | `width` va `height` ikkalasi qat’iy | `object-fit: cover` yoki `aspect-ratio` |
+| Telefonda sahifa yon tomonga suriladi | Biror element ekrandan keng: `100vw`, aniq kenglik, uzun so‘z yoki `border-box` yo‘q | DevTools’da eng keng elementni toping; `max-width: 100%`, `overflow-wrap: anywhere` |
+| Ichidagi `margin-top` otasini pastga surib yubordi | Ota va bola margini qo‘shilib ketadi | `gap` ishlating yoki otaga `display: flow-root` yoxud padding bering |
+| `height: 100%` ishlamadi | Otasining balandligi belgilanmagan, 100 % nimadan olinishi noma’lum | `min-height: 100dvh`, grid yoki flex |
+| `position: sticky` yopishmadi | `top` yozilmagan yoki otalaridan birida `overflow: hidden` bor | `top: 0` yozing, `overflow: hidden` o‘rniga `overflow: clip` |
+| `z-index: 9999` yordam bermadi | Element boshqa guruh (stacking context) ichida | `popover` yoki `dialog` ishlating |
+| Yozgan uslubingiz ishlamayapti | Boshqa qoida kuchliroq | DevTools → Styles: sizniki ustidan chizilgan bo‘ladi, yutgani uning tepasida turadi |
+| Rasm cho‘zilib ketdi | `width` va `height` ikkalasi aniq berilgan, nisbati boshqa | `object-fit: cover` — ortig‘ini kesadi, yoki `aspect-ratio` |
 
 ## Xavfsizlik
 
 ::: sec E’tibor bering
-- **Foydalanuvchi matnini `style` atributiga** qo‘ymang: `background: url(https://yomon.uz/?…)` orqali so‘rov yuboriladi. Rang tanlash kerak bo‘lsa, `#rrggbb` formatini tekshiring.
-- **Clickjacking:** sahifangizni begona sayt shaffof `<iframe>` ga solib, tugmangizni “bostiradi”. Himoya — `Content-Security-Policy: frame-ancestors 'none'`.
-- **`display: none`** maxfiy narsani yashirmaydi: u HTML’da turibdi. Ruxsatsiz ma’lumot serverdan umuman kelmasin.
+- **Foydalanuvchi yozgan matnni `style` atributiga qo‘ymang.** U `background: url(https://yomon.uz/?…)` deb yozsa, sahifani ochgan har odamning brauzeri begona serverga so‘rov yuboradi. Rang tanlash kerak bo‘lsa, faqat `#rrggbb` ko‘rinishini qabul qiling.
+- **Clickjacking** — begona sayt sizning sahifangizni ko‘rinmas `<iframe>` ga solib, ustiga o‘z tugmasini qo‘yadi. Odam boshqa narsani bosyapman deb, sizning saytingizdagi tugmani bosadi. Himoya — sahifani begona iframe’da ochishni taqiqlash: `Content-Security-Policy: frame-ancestors 'none'`.
+- **`display: none` maxfiy narsani yashirmaydi:** u ekranda ko‘rinmaydi, lekin sahifa kodida turadi. Foydalanuvchi ko‘rishi mumkin bo‘lmagan ma’lumotni serverdan umuman yubormang.
 :::
 
 ## Mashqlar

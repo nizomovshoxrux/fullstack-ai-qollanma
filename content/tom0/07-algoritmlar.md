@@ -8,29 +8,31 @@ zonename: Fikrlash
 roadmap: DSA asoslari
 time: 8–10 soat
 versions: JavaScript (ES2026) · LeetCode Easy–Medium darajasi
-lead: Bu bob olimpiada uchun emas. Savol oddiy: 50 ta yozuvda uchgan kod 50 000 tada nega server vaqtini yeb qo‘yadi va qaysi tuzilma buni tuzatadi. Har g‘oyani avval ko‘z bilan ko‘rasiz, keyin yozasiz — suhbatlarda ham aynan shu o‘nta naqsh so‘raladi.
+lead: 50 ta yozuvda bir zumda ishlagan kod 50 000 tada serverni to‘xtatib qo‘yishi mumkin. Bu bobda kod ma’lumot ko‘payganda qancha sekinlashishini oldindan bilishni va qaysi tuzilma uni tezlashtirishini o‘rganasiz. Har g‘oyani avval ko‘rasiz, keyin o‘zingiz yozasiz.
 ---
 
-## Big-O: o‘sish sur’ati
+## Big-O: ish qancha ko‘payadi
 
-**Vazifasi.** Kodni ishga tushirmasdan “ma’lumot 100 baravar ko‘paysa, nima bo‘ladi?” degan savolga javob berish.
+**Nima bu.** Big-O — kodning ma’lumot ko‘payganda **qancha sekinlashishini** yozish usuli. `n` — elementlar soni. `O(n)` — “element 100 baravar ko‘paysa, ish ham 100 baravar ko‘payadi”. `O(n²)` — 10 000 baravar. `O(1)` — element soniga bog‘liq emas, doim bir xil.
 
-::: sim bigo | n ni 10 dan 10 milliongacha suring, keyin o‘z qurilmangizda o‘lchang.
+**Nega kerak.** Kodni ishga tushirmasdan “foydalanuvchi ko‘paysa, nima bo‘ladi?” degan savolga javob berasiz.
+
+::: sim bigo | Elementlar sonini 10 dan 10 milliongacha suring, keyin o‘z qurilmangizda o‘lchang.
 :::
 
-Big-O doimiy ko‘paytuvchini va kichik qo‘shiluvchini tashlaydi: `3n + 20` → `O(n)`. Hisoblash qoidalari:
+**Qanday hisoblanadi.** Faqat eng tez o‘sadigan qismi olinadi, qolgani tashlanadi: `3n + 20` amal ham `O(n)` deyiladi, chunki n katta bo‘lganda 3 va 20 ning ahamiyati qolmaydi. Ko‘p uchraydigan holatlar:
 
-| Kod | Murakkabligi |
-|---|---|
-| Oddiy amal, `map.get(k)`, `arr[i]` | O(1) |
-| Bitta sikl, `filter`, `includes`, `indexOf`, spread `[...a]` | O(n) |
-| Sikl ichida sikl | O(n²) |
-| `sort()` | O(n log n) |
-| Har qadamda yarmini tashlash | O(log n) |
-| Ketma-ket ikki sikl | O(n) + O(n) = O(n) |
+| Kodda nima bor | Yozilishi | Ma’nosi |
+|---|---|---|
+| Oddiy amal, `map.get(k)`, `arr[i]` | O(1) | Element soni muhim emas |
+| Har qadamda yarmini tashlash (ikkilik qidiruv) | O(log n) | Million element uchun 20 qadam |
+| Bitta sikl, `filter`, `includes`, `indexOf`, `[...a]` | O(n) | Ro‘yxat bir marta ko‘rib chiqiladi |
+| Ketma-ket ikkita sikl | O(n) | O(n) + O(n) baribir O(n) |
+| `sort()` | O(n log n) | Bitta siklga qaraganda biroz ko‘proq |
+| Sikl ichida sikl | O(n²) | Har element uchun butun ro‘yxat qayta ko‘riladi |
 
-::: warn Yashirin sikllar
-Eng ko‘p uchraydigan O(n²) ikkita `for` ga o‘xshamaydi:
+::: warn Ko‘rinmaydigan ichki sikllar
+`O(n²)` har doim ham ikkita `for` bo‘lib ko‘rinmaydi. Ba’zi funksiyalar ichida o‘z sikli bor:
 
 ```js
 orders.map(o => users.find(u => u.id === o.userId))        // find — sikl
@@ -39,27 +41,36 @@ for (const id of ids) if (!seen.includes(id)) …            // includes — sik
 for (const o of orders) await db.query('… WHERE id = $1')  // N+1: eng qimmati
 ```
 
-Yechim deyarli doim bitta: **avval `Map` yoki `Set` yasab oling**, keyin bir marta aylaning.
+::: izoh
+`users.find(…)` :: `find` ham ro‘yxatni birma-bir ko‘rib chiqadi. `map` ichida turgani uchun har buyurtmaga butun `users` qayta ko‘riladi: 1000 × 1000 = million.
+`[...acc, f(x)]` :: Har qadamda massiv to‘liq nusxalanadi. O‘rniga `push` yoki oddiy `map`.
+`seen.includes(id)` :: `includes` ham boshidan qidiradi. O‘rniga `Set` va `has`.
+`await db.query(…)` :: Har buyurtma uchun bazaga alohida so‘rov. Bu **N+1** deyiladi va eng qimmati: har so‘rov tarmoqdan o‘tadi.
 :::
 
-**Xotira** ham o‘lchanadi. `Set` yasash O(n) xotira oladi — vaqtni xotira evaziga sotib olasiz. 10 GB faylni xotiraga o‘qish o‘rniga stream ishlatish — teskari savdo.
+Yechim ko‘pincha bitta: **avval `Map` yoki `Set` yasab oling**, keyin ro‘yxatni bir marta aylaning.
+:::
+
+**Xotira ham hisoblanadi.** `Set` yasash qo‘shimcha xotira oladi: vaqtni xotira evaziga tejaysiz. Teskarisi ham bo‘ladi: 10 GB faylni xotiraga to‘liq olish o‘rniga bo‘laklab o‘qilsa (stream), xotira tejaladi.
 
 ## Massiv va hash jadval
 
-**Vazifasi.** Massiv — tartib va raqam bo‘yicha tez olish. Hash jadval (`Map`, `Set`, obyekt) — **kalit** bo‘yicha tez topish.
+**Nima bu.** **Massiv** — tartib bilan turgan ro‘yxat: 5-element qaysi ekanini darhol olasiz, lekin “Aziz qayerda?” degan savolga birma-bir qarab chiqasiz. **Hash jadval** (`Map`, `Set`, obyekt) — kalit bo‘yicha darhol topadigan tuzilma: `map.get('Aziz')`.
 
 ::: sim hash-jadval | Bir necha ism qo‘shing, keyin “Yomon xesh” ni yoqing: zanjirlar qanday uzayadi?
 :::
 
 | Amal | Massiv | `Map` / `Set` |
 |---|---|---|
-| Raqam bo‘yicha olish | O(1) | — |
-| Qiymat bo‘yicha qidirish | O(n) | O(1) |
+| Raqami bo‘yicha olish | O(1) | bunday amal yo‘q |
+| Qiymati yoki kaliti bo‘yicha topish | O(n): birma-bir qaraydi | O(1): darhol |
 | Oxiriga qo‘shish | O(1) | O(1) |
-| **Boshiga** qo‘shish, o‘rtadan o‘chirish | O(n) — hammasi suriladi | O(1) |
-| Tartib | bor | qo‘shilish tartibi |
+| **Boshiga** qo‘shish, o‘rtasidan o‘chirish | O(n): qolgan hammasi suriladi | O(1) |
+| Elementlar tartibi | Bor | Qo‘shilgan tartibda |
 
 ::: api new Map(list.map(x => [x.id, x])) · Object.groupBy() · Map.getOrInsert() ¦ uch qolip
+**Nima bu.** Har kuni kerak bo‘ladigan uchta ish: `id` bo‘yicha tez topish, guruhlash va sanash.
+
 ```js
 const byId = new Map(users.map(u => [u.id, u]))               // indeks
 orders.map(o => ({ ...o, user: byId.get(o.userId) }))         // JOIN, O(n + m)
@@ -69,17 +80,28 @@ const count = new Map()                                       // sanash
 for (const w of words) count.set(w, (count.get(w) ?? 0) + 1)
 ```
 
-2026-yildan hamma brauzerda `count.getOrInsert(w, 0)` ham bor.
+::: izoh
+`new Map(users.map(u => [u.id, u]))` :: Foydalanuvchilar ro‘yxatidan “id → foydalanuvchi” jadvalini yasaydi. Endi `byId.get(5)` darhol topadi.
+`{ ...o, user: byId.get(o.userId) }` :: Har buyurtmaga egasini qo‘shadi. Ichida `find` yo‘q, shuning uchun ro‘yxat bir marta aylaniladi.
+`Object.groupBy(users, u => u.city)` :: Foydalanuvchilarni shahar bo‘yicha guruhlaydi: `{ Toshkent: […], Buxoro: […] }`.
+`(count.get(w) ?? 0) + 1` :: So‘z birinchi marta uchrasa, `get` `undefined` beradi, `?? 0` uni nolga almashtiradi. Keyin bitta qo‘shiladi.
+:::
 
-**Obyektmi yoki `Map`?** Kalitlar oldindan ma’lum bo‘lsa (`user.name`) — obyekt. Kalitlar ma’lumotdan kelsa — `Map`: istalgan turdagi kalit, `size`, va `__proto__` kabi xavfli nomlar muammo emas.
+2026-yildan hamma brauzerda `count.getOrInsert(w, 0)` ham bor: “bo‘lsa ber, bo‘lmasa 0 qo‘shib ber”.
+
+**Obyekt yoki `Map`?** Maydon nomlari oldindan ma’lum bo‘lsa (`user.name`) — obyekt. Kalitlar ma’lumotdan kelsa (foydalanuvchi yozgan so‘zlar) — `Map`: kalit istalgan turda bo‘ladi, soni `size` da turadi va `__proto__` kabi maxsus nomlar muammo chiqarmaydi.
 :::
 
 ## Saralash va ikkilik qidiruv
 
+**Nima bu.** **Saralash** — ro‘yxatni tartibga solish. **Ikkilik qidiruv** — saralangan ro‘yxatda o‘rtadagi elementga qarab, keraksiz yarmini tashlab yuborish. Million element ichidan 20 qadamda topadi.
+
 ::: sim ikkilik | Sonni bosing va `lo`, `mid`, `hi` ni kuzating. Pastda o‘yin bor: 1000 tadan 10 urinishda toping.
 :::
 
-Ikkilik qidiruv faqat “massivdan son topish” emas. Umumiy ko‘rinishi — **“yo‘q, yo‘q, …, ha, ha” chegarasini topish**: `git bisect` (qaysi commit buzdi), “qaysi eng kichik server yetadi”, bazadagi indeks.
+**Yana qayerda ishlaydi.** Ikkilik qidiruv “yo‘q, yo‘q, yo‘q, ha, ha” ko‘rinishidagi har qanday qatorda birinchi “ha” ni topadi. `git bisect` xato paydo bo‘lgan commit’ni shunday topadi, baza indeksi ham shu g‘oyada ishlaydi.
+
+Quyidagi funksiya saralangan massivda `x` dan kichik bo‘lmagan birinchi o‘rinni topadi:
 
 ```js
 // x dan kichik bo‘lmagan birinchi o‘rin
@@ -99,36 +121,63 @@ lowerBound([1, 3, 5, 7], 4)     // 2 — qo‘yiladigan joyi
 lowerBound([1, 3, 5, 7], 9)     // 4 — hammasi kichik
 -->
 
+::: izoh
+`let lo = 0, hi = a.length` :: Qidirilayotgan oraliq: `lo` — boshi, `hi` — oxiridan keyingi joy. Boshida butun massiv.
+`(lo + hi) >> 1` :: O‘rtadagi o‘rin. `>> 1` — ikkiga bo‘lib, kasrini tashlash.
+`if (a[mid] < x) lo = mid + 1` :: O‘rtadagi son kichik ekan, demak javob undan o‘ngda. Chap yarmi tashlanadi.
+`else hi = mid` :: Aks holda javob shu o‘rinda yoki undan chapda. O‘ng yarmi tashlanadi.
+`return lo` :: Oraliq bitta nuqtaga kelganda javob — `lo`.
+:::
+
 ::: sim saralash | “Deyarli saralangan” ma’lumotda kim yutadi? Teskarisida-chi?
 :::
 
 ::: api arr.toSorted((a, b) => …) ¦ amalda
+**Nima bu.** Massivni tartiblangan nusxasini beradigan tayyor funksiya. Unga ikki elementni solishtiradigan funksiya berasiz: manfiy son qaytarsa — `a` oldin, musbat bo‘lsa — `b` oldin.
+
 ```js
 [10, 9, 1].sort()                                   // [1, 10, 9] — matn sifatida!
 [10, 9, 1].toSorted((a, b) => a - b)                // [1, 9, 10], asl massiv o‘zgarmaydi
 users.toSorted((a, b) => a.city.localeCompare(b.city, 'uz') || b.age - a.age)
 ```
 
-`sort()` massivning **o‘zini** o‘zgartiradi — Vue va React holatida xato manbai. Katta jadvalni brauzerda emas, bazada `ORDER BY … LIMIT` bilan saralang.
+::: izoh
+`[10, 9, 1].sort()` :: Solishtirish funksiyasi berilmasa, sonlar **matn** deb solishtiriladi: `"10"` `"9"` dan oldin turadi, chunki `1` belgisi `9` dan kichik.
+`(a, b) => a - b` :: Sonlarni o‘sish tartibida saralaydi. `b - a` — kamayish tartibida.
+`a.city.localeCompare(b.city, 'uz')` :: Matnni o‘zbek alifbosi bo‘yicha solishtiradi.
+`|| b.age - a.age` :: Shahar bir xil bo‘lsa (natija 0), yoshi kattasi oldin tursin.
+:::
+
+**`sort()` va `toSorted()` farqi.** `sort()` massivning **o‘zini** o‘zgartiradi. Vue yoki React’da bu ekranda kutilmagan o‘zgarishga olib keladi. `toSorted()` esa yangi massiv beradi, eskisi joyida qoladi.
+
+**Katta jadvalni** brauzerda emas, bazada saralang: `ORDER BY … LIMIT`.
 :::
 
 ## Stek, navbat, uyum
 
-**Stek** — oxirgi kirgan birinchi chiqadi (`push`/`pop`): undo, qavslarni tekshirish, chuqurlikka yurish. **Navbat** — birinchi kirgan birinchi chiqadi: vazifalar, kenglikka yurish. JavaScript’da `shift()` O(n), katta navbat uchun ko‘rsatkichli massiv yoki bog‘langan ro‘yxat ishlatiladi.
+**Nima bu.** Elementlarni qaysi tartibda olish bilan farq qiladigan uchta tuzilma:
+
+| Tuzilma | Qaysi element birinchi chiqadi | O‘xshatish | Qayerda |
+|---|---|---|---|
+| **Stek** (`push`, `pop`) | Oxirgi qo‘yilgani | Ustma-ust likopchalar | `Ctrl+Z`, qavslarni tekshirish, funksiya chaqiruvlari |
+| **Navbat** | Birinchi qo‘yilgani | Do‘kondagi navbat | Vazifalarni kelgan tartibda bajarish |
+| **Uyum** (heap) | Eng muhimi | Kasalxona navbati: og‘irroq bemor oldin | Muddatli vazifalar, eng katta 10 tasi |
+
+JavaScript’da navbatni massiv bilan yasab, boshidan `shift()` bilan olish mumkin. Lekin `shift()` qolgan hamma elementni suradi, ya’ni O(n). Navbat juda uzun bo‘lsa, boshqa tuzilma kerak.
 
 ::: sim uyum | 3 ni qo‘shing, keyin eng kichigini oling: daraxt va massiv birga o‘zgaradi.
 :::
 
-**Uyum (heap)** — “eng muhimini” tez beradigan navbat: muddatli vazifalar, million yozuvdan eng katta 10 tasi (to‘liq saralash shart emas), Dijkstra.
+**Uyum qachon foydali.** Million yozuvdan eng katta 10 tasi kerak bo‘lsa, hammasini saralash shart emas: uyum faqat eng kattalarini ushlab turadi. Eng arzon yo‘lni qidirish (Dijkstra) ham unga tayanadi.
 
 ## Rekursiya va daraxtlar
 
-**Vazifasi.** O‘ziga o‘xshash qismlardan iborat ma’lumot: papkalar, izohlar, menyu, DOM, JSON.
+**Nima bu.** **Rekursiya** — funksiyaning o‘zini o‘zi chaqirishi. **Daraxt** — ichida o‘ziga o‘xshash qismlar bor ma’lumot: papka ichida papka, izoh ostida izoh, menyu ichida menyu. Necha qavat ekani oldindan noma’lum, shuning uchun oddiy sikl yetmaydi, rekursiya esa har qavatda bir xil ishni takrorlaydi.
 
 ::: sim rekursiya | Stek varaqlarini kuzating. Ikkinchi ssenariy — unutilgan baza, uchinchisi — memo bilan tejash.
 :::
 
-Bazadan daraxt odatda **tekis ro‘yxat** bo‘lib keladi: `{ id, parentId }`. Uni bir yurishda daraxtga aylantirish — eng foydali qoliplardan biri (mashqda yozasiz):
+**Bazadan daraxt qanday keladi.** Bazada daraxt odatda **tekis ro‘yxat** bo‘lib turadi: har qatorda o‘zining `id` si va otasining `parentId` si bor. Uni daraxtga aylantirish kerak (mashqda o‘zingiz yozasiz):
 
 ```js
 const byId = new Map(rows.map(r => [r.id, { ...r, children: [] }]))
@@ -136,63 +185,72 @@ const roots = []
 for (const n of byId.values()) (byId.get(n.parentId)?.children ?? roots).push(n)
 ```
 
-| Yurish | Tuzilma | Qachon |
+::: izoh
+`{ ...r, children: [] }` :: Har qatorga bo‘sh `children` ro‘yxatini qo‘shib, `id` bo‘yicha `Map` ga soladi.
+`const roots = []` :: Otasi yo‘q, ya’ni eng yuqoridagi elementlar uchun.
+`byId.get(n.parentId)?.children ?? roots` :: Otasini topadi va uning `children` ro‘yxatini oladi. Otasi topilmasa (`?.` `undefined` beradi), `roots` olinadi. Keyin element shu ro‘yxatga qo‘shiladi.
+= Ro‘yxat bir marta aylaniladi, daraxt necha qavat bo‘lsa ham.
+:::
+
+Daraxtni ikki tartibda aylanib chiqish mumkin:
+
+| Aylanish usuli | Qanday yuradi | Qachon kerak |
 |---|---|---|
-| Chuqurlikka (DFS) | rekursiya yoki stek | hajm hisoblash, chop etish, sikl topish |
-| Kenglikka (BFS) | navbat | qatlam-qatlam, eng qisqa yo‘l |
+| **Chuqurlikka** (DFS) | Bitta shoxning oxirigacha tushadi, keyin qaytadi. Rekursiya yoki stek bilan | Papka hajmini hisoblash, daraxtni chiqarish |
+| **Kenglikka** (BFS) | Avval hamma yaqin elementlar, keyin ularning bolalari. Navbat bilan | Eng qisqa yo‘l, qavatma-qavat ko‘rsatish |
 
 ## Graflar
 
-**Vazifasi.** Bog‘lanishlar: kim kimga obuna, qaysi paket qaysisiga bog‘liq, qaysi bosqich qaysisidan keyin.
+**Nima bu.** **Graf** — nuqtalar (tugunlar) va ular orasidagi bog‘lanishlar. Daraxtdan farqi: elementning bir nechta “otasi” bo‘lishi va bog‘lanishlar aylana hosil qilishi mumkin. Misollar: kim kimga obuna, qaysi kutubxona qaysisiga bog‘liq, shaharlar orasidagi yo‘llar.
 
 ::: sim graf | Botqoq xaritasida BFS va Dijkstra’ni solishtiring. Keyin o‘zingiz devor chizing.
 :::
 
-| Savol | Algoritm |
+| Savol | Usul |
 |---|---|
-| Eng kam qadamli yo‘l | BFS |
-| Eng arzon yo‘l (narxlar har xil) | Dijkstra, A* |
-| Nima nimadan oldin? (npm, CI, migratsiya) | Topologik tartiblash |
-| Aylana bog‘liqlik bormi? | DFS yoki topologik tartiblashdagi qoldiq |
-| Nechta alohida guruh? | BFS/DFS har ko‘rilmagan tugundan |
+| Eng kam qadamli yo‘l qaysi? | BFS |
+| Eng arzon yo‘l qaysi (yo‘llar narxi har xil)? | Dijkstra, A* |
+| Nimani nimadan oldin bajarish kerak? (npm paketlari, migratsiyalar) | Topologik tartiblash: avval hech narsaga bog‘liq bo‘lmaganlari, keyin ulardan keyingilari |
+| Aylana bog‘liqlik bormi? | DFS |
+| Nechta alohida guruh bor? | Har ko‘rilmagan tugundan BFS yoki DFS boshlash |
 
-`circular dependency` xatosi — aynan grafdagi sikl. Git tarixi — sikli yo‘q graf (DAG).
+`circular dependency` xatosi aynan shu: A fayl B ni, B esa A ni import qiladi — grafda aylana hosil bo‘lgan. Git tarixida esa aylana bo‘lmaydi: har commit faqat oldingisiga ishora qiladi.
 
 ::: sim tuzilmalar | Avval toping, keyin kartochkani aylantiring.
 :::
 
 ## O‘nta naqsh
 
-Ko‘p masalalar shu qoliplardan biriga tushadi. Masalani o‘qib, avval **qaysi naqsh** ekanini ayting:
+Ko‘p masala shu o‘nta qolipdan biriga tushadi. Masalani o‘qib, avval qaysi belgi borligini toping:
 
-| Belgi | Naqsh | Misol |
+| Masaladagi belgi | Nima ishlatiladi | Misol |
 |---|---|---|
-| “Bormi?”, “takrormi?”, “nechta?” | Hash jadval | dublikat email, so‘z chastotasi |
-| Saralangan ma’lumot, “chegara” | Ikkilik qidiruv | narx oralig‘i, `git bisect` |
-| Ketma-ket bo‘lak, “eng uzun / eng ko‘p” | Sirpanuvchi oyna | daqiqadagi so‘rovlar soni |
-| Saralangan massivda juftlik | Ikki ko‘rsatkich | yig‘indi, ikki ro‘yxatni birlashtirish |
-| Ochildi — yopildi | Stek | qavslar, HTML teglari, undo |
-| Eng katta k ta | Uyum | top-10 mahsulot |
-| O‘ziga o‘xshash tuzilma | Rekursiya | izohlar daraxti |
-| Eng qisqa yo‘l, qatlamlar | BFS | do‘stning do‘sti |
-| Oldin — keyin | Topologik tartiblash | CI bosqichlari |
-| Bir xil kichik masala takrorlanadi | Dinamik dasturlash (memo) | matnlar o‘xshashligi, tangalar |
+| “Bormi?”, “takrorlanganmi?”, “nechta?” | Hash jadval | takror email, so‘zlar soni |
+| Ma’lumot saralangan, chegarani topish kerak | Ikkilik qidiruv | narx oralig‘i, `git bisect` |
+| Ketma-ket kelgan bo‘lak, “eng uzun”, “eng ko‘p” | Sirpanuvchi oyna: boshi va oxiri suriladigan oraliq | oxirgi daqiqadagi so‘rovlar soni |
+| Saralangan massivda juftlik | Ikki ko‘rsatkich: biri boshidan, biri oxiridan yuradi | yig‘indisi berilgan ikki son |
+| Ochilgan narsa yopilishi kerak | Stek | qavslar, HTML teglari, `Ctrl+Z` |
+| Eng katta 10 tasi | Uyum | eng ko‘p sotilgan mahsulotlar |
+| Ichida o‘ziga o‘xshash qismi bor | Rekursiya | izohlar daraxti |
+| Eng qisqa yo‘l, qavatma-qavat | BFS | do‘stning do‘stlari |
+| “Avval bu, keyin u” | Topologik tartiblash | CI bosqichlari |
+| Bir xil kichik masala qayta-qayta chiqadi | Natijani saqlab qo‘yish (dinamik dasturlash) | ikki matn o‘xshashligi, pulni tangalarga maydalash |
 
 ::: tip Suhbatda qanday javob berish
-1. Shartni o‘z so‘zingiz bilan qayta ayting, chekka holatlarni so‘rang: bo‘sh, bitta element, takrorlar.
-2. Sodda yechimni ayting va murakkabligini baholang: “O(n²) ishlaydi, lekin…”.
-3. Naqshni toping, yaxshilang, keyin yozing.
-4. Kichik misolda qo‘lda yurib chiqing. Shu yurish jim yozilgan koddan ko‘proq ball beradi.
+1. Shartni o‘z so‘zingiz bilan qayta ayting. Chekka holatlarni so‘rang: ro‘yxat bo‘sh bo‘lsa, bitta element bo‘lsa, takrorlar bo‘lsa-chi?
+2. Avval oddiy yechimni ayting va bahosini bering: “bu O(n²), ishlaydi, lekin katta ma’lumotda sekin”.
+3. Jadvaldagi qaysi naqshga o‘xshashini topib, yaxshilang, keyin yozing.
+4. Kichik misolda kodni qadamma-qadam ovoz chiqarib o‘qib chiqing. Suhbatdosh yozgan kodingizdan ko‘ra qanday o‘ylashingizni ko‘rmoqchi.
 :::
 
 ## Tipik xatolar
 
-- **Erta optimallashtirish.** 200 elementda `find` — muammo emas. Avval o‘lchang (DevTools → Performance, `EXPLAIN ANALYZE`), keyin tuzating.
-- **Aylanayotgan massivni o‘zgartirish.** `forEach` ichida `splice` — elementlar sakrab ketadi. `filter` ishlating.
-- **`<=` va `<`** ikkilik qidiruvda: oraliq `[lo, hi)` mi yoki `[lo, hi]` mi — boshida tanlang va oxirigacha amal qiling.
-- **Rekursiyada baza yo‘q** yoki har chaqiruv bazaga yaqinlashmaydi.
-- **BFS’da tugunni navbatdan olganda belgilash** (qo‘yganda emas): bitta tugun navbatga minglab marta tushadi.
-- **Foydalanuvchi uzunligini boshqaradigan O(n²) yoki regex** — DoS. `(a+)+$` kabi regex 30 ta belgida serverni to‘xtatadi (ReDoS). Uzunlikni cheklang.
+- **Kerak bo‘lmagan joyni tezlashtirish.** 200 ta elementda `find` muammo emas. Avval o‘lchang (DevTools → Performance, bazada `EXPLAIN ANALYZE`), keyin tuzating.
+- **Aylanayotgan massivni o‘zgartirish.** `forEach` ichida `splice` qilinsa, elementlar suriladi va ba’zilari o‘tkazib yuboriladi. `filter` bilan yangi massiv yasang.
+- **Ikkilik qidiruvda `<=` va `<` ni adashtirish.** Oraliqning oxirgi elementi ham kiradimi yoki yo‘qmi — boshida hal qiling va butun funksiyada shunga amal qiling.
+- **Rekursiyada to‘xtash sharti yo‘q** yoki chaqiruvlar unga yaqinlashmaydi: dastur `Maximum call stack size exceeded` bilan yiqiladi.
+- **BFS’da tugunni kech belgilash.** Tugunni navbatdan olganda emas, **qo‘yganda** “ko‘rildi” deb belgilang. Aks holda bitta tugun navbatga minglab marta tushadi.
+- **Foydalanuvchi matni uzunligini cheklamaslik.** O(n²) kod yoki `(a+)+$` kabi regex’ga uzun matn yuborib, serverni to‘xtatib qo‘yish mumkin (bu hujum ReDoS deyiladi). Matn uzunligiga chegara qo‘ying.
 
 ## Mashqlar
 

@@ -28,9 +28,9 @@ const cur = computed(() => (sel.value !== null && G.value[sel.value]) || null)
 const say = computed(() => {
   const s = text.value
   if (!s) return 'Biror matn yozing.'
-  if (cur.value) { const g = cur.value, n = g.cps.reduce((a, c) => a + c.b.length, 0); return g.cps.length > 1 ? `Ekranda **bitta** belgi, ichida **${g.cps.length} ta** kod nuqta va ${n} bayt. O‘rtasidan kesilsa, belgi buziladi.` : `${g.cps[0].u}${g.cps[0].n ? ' (' + g.cps[0].n + ')' : ''} — ${n} bayt. ` + (n === 1 ? 'Lotin harflari, raqamlar va oddiy tinish belgilari UTF-8’da ham 1 bayt — ASCII bilan bir xil.' : 'Birinchi baytdagi birlar soni belgi necha bayt ekanini aytadi, davomchilar doim `10` bilan boshlanadi.') }
+  if (cur.value) { const g = cur.value, n = g.cps.reduce((a, c) => a + c.b.length, 0); return g.cps.length > 1 ? `Ekranda **bitta** belgi, lekin kompyuterda u **${g.cps.length} ta** belgidan yig‘ilgan va ${n} bayt joy oladi. Matn o‘rtasidan kesilsa, bu belgi buzilib chiqadi.` : `${g.cps[0].u}${g.cps[0].n ? ' (' + g.cps[0].n + ')' : ''} — ${n} bayt. ` + (n === 1 ? 'Lotin harfi, raqam va oddiy tinish belgilari 1 baytga sig‘adi. Bu eski ASCII kodlashi bilan bir xil.' : 'Bu belgi bir nechta baytda saqlanadi. Birinchi baytning boshidagi birlar soni nechta bayt ekanini aytadi, qolgan baytlar doim `10` bilan boshlanadi — kompyuter shunga qarab belgilarni ajratadi.') }
   const n = G.value.length, b = all.value.length
-  return b === n ? 'Hamma belgi bir baytdan: shuning uchun faqat inglizcha matnda xatolar ko‘rinmaydi.' : `Odam ${n} ta belgi ko‘radi, JavaScript \`.length\` — ${s.length}, bazaga ${b} bayt ketadi. Kartochkani bosing — ichini ko‘ring.`
+  return b === n ? 'Bu matnda har belgi bir bayt, shuning uchun hamma o‘lchov bir xil chiqdi. O‘zbekcha `ʻ`, kirill harfi yoki emoji qo‘shsangiz, farq paydo bo‘ladi.' : `Odam ${n} ta belgi ko‘radi, JavaScript \`.length\` ${s.length} deydi, bazada esa matn ${b} bayt joy oladi. Belgi kartochkasini bosib, ichini ko‘ring.`
 })
 // 3D: har belgi — ustidagi minora, bitta kub — bitta bayt
 const items = computed(() => { const L = G.value.slice(0, 16), o = [], C = { a: 'gray', h: 'blue', c: 'cyan' }
@@ -39,7 +39,8 @@ const pick = id => { const i = parseInt(id); sel.value = sel.value === i ? null 
 watch(text, () => { sel.value = null; emit('finish') })
 </script>
 <template>
-  <WidgetFrame title="Belgi, kod nuqta, bayt" intro="Matn yozing yoki namunani tanlang. Kompyuter harfni ko‘rmaydi: u faqat baytlarni saqlaydi, qaysi harf ekanini esa kodlash (UTF-8) hal qiladi." note="Apostroflar har xil: klaviaturadagi `'`, telefon qo‘yadigan `‘` va to‘g‘ri o‘zbek belgisi `ʻ` uchta turli kod. Qidiruv va unikal nomlar uchun ularni bittaga keltirish kerak.">
+  <WidgetFrame title="Matn kompyuterda qanday saqlanadi" intro="Kompyuter harfni bilmaydi, faqat sonlarni saqlaydi. Har belgining **Unicode** jadvalida raqami bor (**kod nuqta**), **UTF-8** esa shu raqamni baytlarga aylantirish qoidasi.
+**Nima qilasiz:** matn yozing yoki tayyor namunani tanlang, keyin belgini bosib, uning raqami va baytlarini ko‘ring." note="**O‘zbekcha matn uchun muhim:** klaviaturadagi `'`, telefon qo‘yadigan `‘` va rasmiy `ʻ` — uchta boshqa-boshqa belgi. Ko‘zga bir xil, kompyuter uchun esa har xil so‘z. Shuning uchun saqlashdan oldin bittaga keltiriladi.">
     <div class="cd-p"><button v-for="x in PRE" :key="x[1]" type="button" class="btn btn-soft btn-sm" @click="text = x[0]">{{ x[1] }}</button></div>
     <input v-model="text" class="by-in" type="text" maxlength="40" spellcheck="false" aria-label="Matn" />
     <Blocks3D v-if="G.length" :items="items" :h="320" :az="-.26" :el=".32" :floor=".5" :pad="{ x: 18, t: 40, b: 14 }" label="Belgilar va ularning baytlari, 3D" @pick="pick" />
@@ -55,7 +56,7 @@ watch(text, () => { sel.value = null; emit('finish') })
     <dl class="by-o">
       <div><dt>Base64</dt><dd>{{ b64 }}</dd></div>
       <div><dt>URL ichida</dt><dd>{{ url }}</dd></div>
-      <div class="bad"><dt>UTF-8 ni Windows-1252 deb o‘qisak</dt><dd>{{ moj }}</dd></div>
+      <div class="bad"><dt>UTF-8 matnni Windows-1252 deb o‘qisak</dt><dd>{{ moj }}</dd></div>
     </dl>
   </WidgetFrame>
 </template>

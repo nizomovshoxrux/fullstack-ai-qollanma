@@ -28,11 +28,12 @@ const AL = { sha: ['SHA-256', 28.35e9], bc: ['bcrypt, cost 12', 2380] } // RTX 5
 const secs = computed(() => CS[cs.value][1] ** len.value / AL[alg.value][1] / 2)
 const human = s => { const U = [[31557600 * 1e9, 'mlrd yil'], [31557600 * 1e6, 'mln yil'], [31557600 * 1e3, 'ming yil'], [31557600, 'yil'], [86400, 'kun'], [3600, 'soat'], [60, 'daqiqa'], [1, 'soniya']]; for (const [n, u] of U) if (s >= n) { const v = s / n; return `${v >= 1000 ? 'mingdan ortiq' : v >= 10 ? Math.round(v) : v.toFixed(1).replace('.', ',').replace(',0', '')} ${u}` } return 'bir zumda' }
 const bar = computed(() => Math.max(1, Math.min(100, (Math.log10(secs.value + 1e-3) + 3) / 18 * 100)))
-const sayP = computed(() => `Bitta o‘yin videokartasi sekundiga ${alg.value === 'sha' ? '**28 milliard** SHA-256' : '**2 400** ta bcrypt'} tekshiradi. ` + (alg.value === 'sha' ? 'SHA-256 fayl uchun ajoyib, parol uchun — yomon: u juda **tez**.' : 'Sekinlik — bu yerda xususiyat: foydalanuvchi 0,2 soniyani sezmaydi, hujumchi esa millionlab marta sekinlashadi.'))
+const sayP = computed(() => `Bitta o‘yin videokartasi sekundiga ${alg.value === 'sha' ? '**28 milliard** SHA-256' : '**2 400** ta bcrypt'} tekshiradi. ` + (alg.value === 'sha' ? 'SHA-256 juda **tez** hisoblanadi. Fayl tekshirishda bu yaxshi, parolda esa yomon: hujumchi ham soniyasiga milliardlab variantni sinab ko‘radi.' : 'Bu usul ataylab sekin. Foydalanuvchi kirishda 0,2 soniyani sezmaydi, har variantga shuncha vaqt sarflaydigan hujumchi esa parolni yillab qidiradi.'))
 watch([tab, a, b, body, key, len, cs, alg], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Xesh, imzo va parol" intro="Uchalasi ham matnni tushunarsiz satrga aylantiradi, lekin vazifasi boshqa-boshqa. Adashtirish — eng ko‘p uchraydigan xavfsizlik xatosi." note="Tezliklar: RTX 5090, hashcat benchmark’i. Yangi loyihada parol uchun Argon2id tavsiya qilinadi: u xotirani ham band qiladi va videokartaga yana ham noqulay.">
+  <WidgetFrame title="Xesh, imzo va parol" intro="**Xesh** — matndan hisoblanadigan qisqa kod, uning “barmoq izi”. Undan asl matnni qaytarib bo‘lmaydi.
+Uch bo‘lim xeshning uch xil ishlatilishini ko‘rsatadi: matn o‘zgarganini sezish, xabar kimdan kelganini tekshirish (HMAC) va parolni saqlash. Har birida boshqa usul kerak." note="Tezliklar RTX 5090 videokartasida o‘lchangan (hashcat dasturi). Yangi loyihada parol uchun **Argon2id** ni tanlang: u vaqtdan tashqari ko‘p xotira ham talab qiladi, shuning uchun videokartada parol tanlash yanada qimmatlashadi.">
     <div class="jn-tabs"><button v-for="t in TABS" :key="t[0]" type="button" :class="{ on: tab === t[0] }" @click="tab = t[0]">{{ t[1] }}</button></div>
 
     <template v-if="tab === 'hash'">
@@ -47,8 +48,8 @@ watch([tab, a, b, body, key, len, cs, alg], () => emit('finish'))
       <div class="xs-2"><label>Kelgan xabar tanasi<input v-model="body" type="text" class="by-in mono" maxlength="80" spellcheck="false" /></label><label>Imzolash kaliti<input v-model="key" type="text" class="by-in mono" maxlength="30" spellcheck="false" /></label></div>
       <div class="cd-p"><button type="button" class="btn btn-soft btn-sm" @click="body = BODY.replace('150000', '1500'); key = KEY">Summani o‘zgartirish</button><button type="button" class="btn btn-soft btn-sm" @click="key = 'taxmin'; body = BODY">Kalitni taxmin qilish</button><button type="button" class="btn btn-sm" @click="body = BODY; key = KEY">Asl holat</button></div>
       <div class="xs-h"><span>Sarlavhada kelgan imzo</span><code>{{ sig }}</code><span>Server o‘zi hisoblagan</span><code :class="okSig ? 'ok' : 'no'">{{ got }}</code></div>
-      <div class="cd-v" :class="okSig ? 'ok' : 'no'"><Icon :name="okSig ? 'check' : 'x'" :size="16" /> {{ okSig ? 'Mos: xabar o‘zgarmagan va kalit egasidan kelgan' : 'Mos emas: 401 qaytaring, hech narsa bajarmang' }}</div>
-      <p class="wd-say" v-html="fmt('HMAC = xesh + **maxfiy kalit**. Oddiy xeshni istalgan odam hisoblay oladi, HMAC’ni — faqat kalitni bilgan. Webhook, JWT (`HS256`) va presigned URL shu asosda ishlaydi.')"></p>
+      <div class="cd-v" :class="okSig ? 'ok' : 'no'"><Icon :name="okSig ? 'check' : 'x'" :size="16" /> {{ okSig ? 'Mos keldi: xabar yo‘lda o‘zgarmagan va uni kalitni biladigan tomon yuborgan' : 'Mos kelmadi: xabar o‘zgartirilgan yoki begonadan kelgan. 401 qaytarib, hech narsa bajarmang' }}</div>
+      <p class="wd-say" v-html="fmt('HMAC — xabar va **maxfiy kalit** birga xeshlangani. Oddiy xeshni istalgan odam hisoblay oladi, HMAC’ni esa faqat kalitni biladigan. To‘lov tizimidan kelgan webhook, JWT (`HS256`) va presigned URL shu usulda tekshiriladi.')"></p>
     </template>
 
     <template v-else>
@@ -59,7 +60,7 @@ watch([tab, a, b, body, key, len, cs, alg], () => emit('finish'))
       </div>
       <div class="xs-t"><span>Baza o‘g‘irlansa, o‘rtacha topish vaqti</span><b>{{ human(secs) }}</b><div class="xs-bar"><i :style="{ width: bar + '%' }" :class="{ bad: secs < 86400 * 30, mid: secs >= 86400 * 30 && secs < 31557600 * 100 }"></i></div></div>
       <p class="wd-say" v-html="fmt(sayP)"></p>
-      <p class="wd-hint" v-html="fmt('Bu — tasodifiy parol uchun. `Toshkent2026!` kabi parol lug‘at hujumida bir necha daqiqada topiladi: uzunlik ham, bcrypt ham yordam bermaydi.')"></p>
+      <p class="wd-hint" v-html="fmt('Bu vaqt — tasodifiy belgilardan tuzilgan parol uchun. `Toshkent2026!` kabi so‘z va yildan iborat parol tayyor lug‘atda bor: uni har qanday usulda ham bir necha daqiqada topishadi.')"></p>
     </template>
   </WidgetFrame>
 </template>

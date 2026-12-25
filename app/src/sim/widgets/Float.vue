@@ -30,15 +30,16 @@ const same = computed(() => { const s = raw.value.trim().replace(',', '.').repla
 const say = computed(() => {
   if (Number.isNaN(val.value)) return 'Son yozing: `0.1`, `19.99`, `1e21`.'
   if (Object.is(val.value, -0)) return 'Manfiy nol ham bor: `-0 === 0` — `true`, lekin `Object.is(-0, 0)` — `false`.'
-  if (Math.abs(val.value) > Number.MAX_SAFE_INTEGER) return `Bu yerda qo‘shni sonlar orasi **${ulp.value}**. Bazadan kelgan 64-bitli ID’lar shu yerda buziladi: ularni matn yoki \`BigInt\` qilib o‘tkazing.`
-  return same.value ? 'Bu son **aniq** saqlanadi: u ikkining darajalari yig‘indisi.' : 'Bu son ikkilik sanoqda **cheksiz kasr** (xuddi 1/3 o‘nlikda cheksiz bo‘lgani kabi). Kompyuter eng yaqin qiymatni saqlaydi va farq hisob-kitobda yig‘iladi.'
+  if (Math.abs(val.value) > Number.MAX_SAFE_INTEGER) return `Bunchalik katta sonlar orasida bo‘shliq bor: ikki qo‘shni son orasi **${ulp.value}**. Oradagi sonni yozib bo‘lmaydi, u eng yaqiniga almashadi. Bazadan keladigan uzun ID’lar shu sababli buziladi — ularni matn yoki \`BigInt\` qilib uzating.`
+  return same.value ? 'Bu son **aniq** saqlanadi: uni ikkining darajalari (1/2, 1/4, 1/8…) yig‘indisi qilib yozish mumkin.' : 'Bu sonni 0 va 1 bilan aniq yozib bo‘lmaydi: kasr cheksiz davom etadi, xuddi 1/3 = 0,333… kabi. Kompyuter 64 bitga sig‘adigan **eng yaqin** sonni saqlaydi. Farq juda kichik, lekin hisob-kitobda yig‘ilib, ko‘rinib qoladi.'
 })
 // 3D: 64 ta kub — baland tursa 1, past tursa 0; bosilsa almashadi
 const items = computed(() => bits.value.split('').map((b, i) => ({ id: 'b' + i, p: [(i % 16 - 7.5) * .62, 0, (Math.floor(i / 16) - 1.5) * .72], z: [.52, b === '1' ? .72 : .16, .56], c: b === '0' ? (i ? 'body' : 'gray') : i === 0 ? 'coral' : i < 12 ? 'teal' : 'blue', g: b === '1' ? .08 : 0, pick: true, k: 6, ...(i === 0 ? { l: 'ishora', lc: 'sm', la: 1 } : i === 6 ? { l: 'daraja', lc: 'sm', la: 1 } : i === 40 ? { l: 'kasr', lc: 'sm', la: 1 } : {}) })))
 watch(raw, () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Son kompyuterda: 64 bitlik float" intro="JavaScript’dagi har `number` — shu 64 bit. Son yozing yoki **bitni bosib** o‘zgartiring." note="Pul uchun qoida: eng kichik birlikda (tiyin, sent) butun son yoki bazada `numeric`. `float` va `double` faqat o‘lchovlar uchun.">
+  <WidgetFrame title="Son kompyuterda qanday saqlanadi" intro="JavaScript’da har son 64 ta 0 va 1 bilan saqlanadi. Ular uch qismga bo‘lingan: ishora (musbat yoki manfiy), daraja (son qanchalik katta) va kasr qismi.
+**Nima qilasiz:** son yozing yoki **kubchani bosib**, bitini o‘zgartiring. Yozgan soningiz o‘rniga aslida qaysi son saqlanganini solishtiring." note="**Pulni bunday saqlamang.** Summani eng kichik birlikda (tiyin, sent) butun son qilib yoki bazada `numeric` turida saqlang. Kasr son (`float`, `double`) og‘irlik, harorat kabi o‘lchovlar uchun yaraydi.">
     <div class="cd-p"><button v-for="x in PRE" :key="x" type="button" class="btn btn-soft btn-sm" @click="raw = x"><span class="mono">{{ x }}</span></button></div>
     <input v-model="raw" class="by-in" type="text" inputmode="decimal" maxlength="28" spellcheck="false" aria-label="Son" />
     <Blocks3D :items="items" :h="300" :az="-.28" :el=".7" :floor=".45" :pad="{ x: 14, t: 24, b: 12 }" label="64 bit: baland kub — 1, past — 0" @pick="id => flip(+id.slice(1))" />

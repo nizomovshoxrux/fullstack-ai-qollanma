@@ -36,11 +36,11 @@ const steps = computed(() => {
   if (!l.length) return out
   const cut = (name, keep, why) => { const n = l.filter(keep); if (n.length < l.length) out.push({ name, why, left: n.map(x => x.id), out: l.filter(x => !n.includes(x)).map(x => x.id) }); l = n }
   if (l.some(x => x.imp)) cut('1. Muhimlik', x => x.imp, '`!important` li qoidalar qoldi')
-  if (l.some(x => x.inline)) cut('2. style atributi', x => x.inline, 'elementning o‘ziga yozilgan uslub har qanday selektordan kuchli')
+  if (l.some(x => x.inline)) cut('2. style atributi', x => x.inline, 'elementning `style` atributiga yozilgan uslub har qanday selektordan kuchli')
   const imp = l[0].imp, rank = x => (imp ? -1 : 1) * LI[x.l], top = Math.max(...l.map(rank))
-  cut('2. Qatlam', x => rank(x) === top, imp ? '`!important` da tartib **teskari**: birinchi e’lon qilingan qatlam yutadi' : top === 2 ? 'qatlamsiz uslub har qanday `@layer` dan kuchli' : 'keyin e’lon qilingan qatlam yutadi')
+  cut('2. Qatlam', x => rank(x) === top, imp ? 'ikkalasida ham `!important` bor: bunda tartib **teskari** — birinchi e’lon qilingan qatlam yutadi' : top === 2 ? 'qatlamga (`@layer`) solinmagan qoida qatlamdagisidan kuchli' : 'ikkalasi ham qatlamda: keyin e’lon qilingan qatlam yutadi')
   if (l[0].sp) { const m = l.map(x => x.sp).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0]; cut('3. Aniqlik', x => x.sp.join() === m.join(), `eng aniq selektor: (${m.join(', ')})`) }
-  const lastI = Math.max(...l.map(x => x.i)); cut('4. Tartib', x => x.i === lastI, 'aniqlik teng — pastda yozilgani yutadi')
+  const lastI = Math.max(...l.map(x => x.i)); cut('4. Tartib', x => x.i === lastI, 'selektorlar kuchi teng: kodda pastroqda yozilgani yutadi')
   return out
 })
 const win = computed(() => { const s = steps.value, id = s.length ? s[s.length - 1].left[0] : live.value[0]?.id; return rules.value.find(r => r.id === id) || null })
@@ -57,7 +57,8 @@ const items = computed(() => { const o = [], P = (a, b, y = 0) => { const [x, z]
   return o })
 </script>
 <template>
-  <WidgetFrame title="Kaskad: qaysi qoida yutadi" intro="Bitta tugmaga bir nechta qoida rang bermoqchi. Qoidalarni yoqing, joyini almashtiring, `!important` yoki qatlam qo‘shing va hakam qaysi bosqichda qaror qilganini kuzating." note="Amaliy qoida: `#id` va `!important` ni uslub uchun ishlatmang. Kuch kerak bo‘lsa — `@layer`, kuchsiz standart kerak bo‘lsa — `:where()`.">
+  <WidgetFrame title="Kaskad: bir nechta qoidadan qaysi biri ishlaydi" intro="Bitta tugmaga beshta qoida har xil rang bermoqchi. Brauzer ulardan bittasini tanlashi kerak — bu tanlash tartibi **kaskad** deyiladi.
+**Nima qilasiz:** qoidalarni yoqing va o‘chiring, joyini almashtiring, `!important` yoki qatlam qo‘shing. Pastda qaysi qoida va nima uchun yutgani yoziladi." note="**Kundalik ishda:** rang berish uchun `#id` va `!important` ni ishlatmang — keyin ularni o‘zgartirish qiyin bo‘ladi. Qoidani kuchliroq yoki kuchsizroq qilish kerak bo‘lsa, `@layer` va `:where()` dan foydalaning.">
     <template #actions><button type="button" class="btn btn-sm" @click="rules = START()">Boshidan</button></template>
     <div class="ks">
       <ul class="ks-r">
@@ -76,7 +77,7 @@ const items = computed(() => { const o = [], P = (a, b, y = 0) => { const [x, z]
       <div class="ks-v"><span class="ks-btn" :style="{ background: win ? C[win.c][1] : 'transparent', color: win ? '#fff' : 'var(--ink)' }">Sotib olish</span><code>&lt;button id="buy"<br />&nbsp;class="btn primary"&gt;</code></div>
     </div>
     <Blocks3D :items="items" :h="slim ? 470 : 380" :az="slim ? -.1 : -.32" :el="slim ? .74 : .56" :tor="false" :floor=".6" :pad="{ x: 24, t: 30, b: 14 }" label="Qoidalar to‘rtta darvozadan o‘tadi: muhimlik, qatlam, aniqlik, tartib" />
-    <ol class="ks-st"><li v-for="s in steps" :key="s.name"><b>{{ s.name }}</b> <span v-html="fmt(s.why)"></span> <i>−{{ s.out.length }}</i></li><li v-if="!steps.length"><span>{{ live.length ? 'Raqib yo‘q — yagona qoida ishlaydi.' : 'Birorta qoida yoqilmagan: tugma brauzer standartida.' }}</span></li></ol>
+    <ol class="ks-st"><li v-for="s in steps" :key="s.name"><b>{{ s.name }}</b> <span v-html="fmt(s.why)"></span> <i>−{{ s.out.length }}</i></li><li v-if="!steps.length"><span>{{ live.length ? 'Faqat bitta qoida yoqilgan, shuning uchun u ishlaydi.' : 'Birorta ham qoida yoqilmagan: tugma brauzerning o‘z ko‘rinishida.' }}</span></li></ol>
     <div class="cd-in ks-my"><label style="flex: 1 1 260px">O‘z selektoringizni sinang<input v-model="my" type="text" spellcheck="false" /></label>
       <span class="ks-sp"><b>{{ mySp[0] }}</b><small>#id</small></span><span class="ks-sp"><b>{{ mySp[1] }}</b><small>.class, [atr], :holat</small></span><span class="ks-sp"><b>{{ mySp[2] }}</b><small>teg, ::element</small></span></div>
   </WidgetFrame>

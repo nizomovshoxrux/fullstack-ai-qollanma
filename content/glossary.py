@@ -10,7 +10,8 @@ FILES = [(0, 'tom0/08-ilovalar.md'), (1, 'tom1/14-ilovalar.md'), (2, 'tom2/14-ap
 # Matnda belgilanmaydi: kundalik ma’nosi boshqa bo‘lgan so‘zlar (lug‘at sahifasida bor)
 QUIET = {'oqim', 'jarayon', 'signal', 'aniqlik', 'qulaylik', 'bo‘lak', 'sikl', 'agent', 'asbob', 'navbat', 'stek', 'uyum', 'mehnat darajasi', 'layer', 'image', 'index', 'ishdan chiqarish',
          'spetsifikatsiya', 'normalizatsiya', 'normalization', 'baseline, δ', 'claude.md', 'zod', 'konflikt', 'commit', 'branch', 'token', 'vektor', 'skill', 'hook', 'volume', 'effort', 'checkpoint', 'pr',
-         'agent, sikl', 'loop', 'tool', 'client', 'klient', 'vector', 'ports & adapters', '95th', 'classifier', 'stack', 'heap', 'queue', 'hash', 'bucket'}
+         'agent, sikl', 'loop', 'tool', 'client', 'klient', 'vector', 'ports & adapters', '95th', 'classifier', 'stack', 'heap', 'queue', 'hash', 'bucket',
+         'server', 'teg', 'tag', 'atribut', 'attribute', 'terminal', 'massiv', 'array', 'skript', 'script', 'push', 'pull', 'push, pull', 'merge', 'grid', 'css grid', 'graf', 'graph', 'fokus', 'focus', 'root', 'log', 'router', 'domain', 'port', 'encryption'}
 # Faqat o‘z tomida belgilanadi: boshqa tomda shu so‘z boshqa narsani bildiradi
 LOCAL = {'cap', 'oldindan to‘ldirish', 'pipe', 'guard', 'provider', 'adapter', 'controller', 'slot', 'props', 'payload', 'proxy', 'drift', 'fork', 'baseline', 'prefiks', 'chunk', 'matcher', 'plugin', 'marketplace', 'eval', 'islands',
          'reactivity', 'computed', 'composable', 'headless', 'klassifikator', 'kaskad', 'interceptor', 'exception filter', 'dynamic module', 'image / layer', 'avtomatik xotira', 'n + 1 (zaxira)', 'stream', 'shell', 'quvur',

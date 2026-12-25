@@ -54,7 +54,11 @@ Yechimni ochishdan oldin kamida 10 daqiqa urinib ko‘ring. Xato qilib topilgan 
 
 ## O‘z kompyuteringizni tayyorlash
 
-0-tomni o‘tish uchun brauzer yetadi. Lekin 1-tomdan boshlab haqiqiy loyiha qilasiz, shuning uchun muhitni hozir o‘rnatib qo‘ying.
+0-tomni o‘tish uchun brauzer yetadi. Lekin 1-tomdan boshlab haqiqiy loyiha qilasiz, shuning uchun kerakli dasturlarni hozir o‘rnatib qo‘ying. Uchta narsa kerak:
+
+- **Terminal** — buyruq yoziladigan oyna.
+- **Node.js** — JavaScript’ni brauzersiz, kompyuterning o‘zida ishga tushiradigan dastur. Uning bilan birga **npm** ham o‘rnatiladi: u tayyor kutubxonalarni yuklab beradi.
+- **Git** — loyihadagi har o‘zgarishni saqlab boradigan dastur.
 
 | Tizim | Terminal | O‘rnatish |
 |---|---|---|
@@ -62,9 +66,9 @@ Yechimni ochishdan oldin kamida 10 daqiqa urinib ko‘ring. Xato qilib topilgan 
 | **macOS** | Terminal ilovasi (zsh) | Avval [Homebrew](https://brew.sh), keyin `brew install git node` |
 | **Linux** | Tayyor | `sudo apt update && sudo apt install git curl` |
 
-Windows’da oddiy `cmd` yoki PowerShell ham bor, lekin qo‘llanmadagi hamma buyruqlar, serverlar va Docker — Linux dunyosi. WSL shu farqni yo‘qotadi. Loyihalarni WSL ichidagi `~/` papkada saqlang: `/mnt/c/...` dagi fayllar bilan ishlash bir necha baravar sekin.
+Windows’da oddiy `cmd` yoki PowerShell ham bor. Lekin qo‘llanmadagi buyruqlar, serverlar va Docker Linux uchun yozilgan. **WSL** — Windows ichida haqiqiy Linux’ni ishga tushiradigan imkoniyat, shuning uchun hamma buyruq o‘zgarishsiz ishlaydi. Loyihalarni WSL ichidagi `~/` papkada saqlang: `/mnt/c/...` (Windows diski) dagi fayllar bilan ishlash bir necha baravar sekin.
 
-Ubuntu yoki WSL ichida Node.js’ni versiya menejeri orqali o‘rnating — loyihalar har xil versiya talab qiladi:
+Ubuntu yoki WSL ichida Node.js’ni versiya menejeri orqali o‘rnating. Bu — kompyuterda Node.js’ning bir nechta versiyasini saqlab, keraklisiga o‘tkazib beradigan dastur. U kerak, chunki har loyiha o‘z versiyasini talab qiladi:
 
 ```bash
 curl -fsSL https://fnm.vercel.app/install | bash     # fnm — Node versiya menejeri
@@ -73,7 +77,15 @@ fnm install 26 && fnm default 26
 node -v && npm -v && git --version                    # uchalasi ham versiya chiqarishi kerak
 ```
 
-Muharrir — [VS Code](https://code.visualstudio.com). Windows’da unga “WSL” kengaytmasini qo‘shing, keyin Ubuntu terminalida `code .` deb yozing: muharrir Linux papkasini ochadi.
+::: izoh
+`curl -fsSL …| bash` :: `curl` o‘rnatish skriptini internetdan yuklaydi, `| bash` esa uni darhol ishga tushiradi. Natijada `fnm` o‘rnatiladi.
+`exec bash` :: Terminalni qaytadan ishga tushiradi, shunda u yangi o‘rnatilgan `fnm` ni taniydi.
+`fnm install 26`, `fnm default 26` :: Node.js’ning 26-versiyasini yuklaydi va uni asosiy qilib belgilaydi. `&&` — “birinchisi xatosiz tugasa, ikkinchisini bajar”.
+`node -v`, `npm -v`, `git --version` :: Har dasturning versiyasini so‘raydi.
+= Uch qator raqam chiqsa, masalan `v26.0.0`, hammasi joyida. `command not found` chiqsa, o‘sha dastur o‘rnatilmagan.
+:::
+
+Kod yoziladigan dastur (muharrir) — [VS Code](https://code.visualstudio.com). Windows’da unga “WSL” kengaytmasini qo‘shing, keyin Ubuntu terminalida `code .` deb yozing: nuqta — “shu papka” degani, VS Code uni ochadi.
 
 ::: note Eslatma
 `curl … | bash` ko‘rinishidagi buyruqlar internetdan kelgan skriptni darhol bajaradi. Bunday buyruqni faqat rasmiy sahifadan oling. Bu haqda — 1-bobning xavfsizlik bo‘limida.

@@ -25,8 +25,8 @@ const say = computed(() => {
   if (A.value === null) return 'Manzilni to‘rtta son bilan yozing, har biri 0–255: masalan `10.0.0.5`.'
   if (B.value === null) return 'Ikkinchi manzilni ham kiriting — bir tarmoqdami, tekshiramiz.'
   return same.value
-    ? `Birinchi **${p.value} bit** bir xil — ikkalasi bitta tarmoqda. Paket to‘g‘ridan-to‘g‘ri yetib boradi, router kerak emas.`
-    : `**${firstDiff.value + 1}-bit** farq qilyapti va u tarmoq qismida — bu boshqa tarmoq. Paket avval **shlyuzga** (router) boradi.`
+    ? `Ikkala manzilning birinchi **${p.value} biti** bir xil, demak ular bitta tarmoqda. Bunday kompyuterlar bir-biriga to‘g‘ridan-to‘g‘ri yuboradi, router kerak emas.`
+    : `Ikki manzil **${firstDiff.value + 1}-bitda** farq qiladi va bu bit tarmoq qismida. Demak, ular har xil tarmoqda: paket avval **routerga** boradi, u esa kerakli tarmoqqa uzatadi.`
 })
 // 3D: orqa qator — birinchi manzil, oldingi — ikkinchisi; devor — prefiks chegarasi
 const XB = i => (i - 15.5) * .3 + (Math.floor(i / 8) - 1.5) * .26
@@ -38,7 +38,8 @@ watch([p, ip, other], () => emit('finish'))
 const set = x => { ip.value = x[0]; p.value = x[1]; other.value = x[2] }
 </script>
 <template>
-  <WidgetFrame title="CIDR: manzilning qaysi qismi — tarmoq" intro="`/24` — “birinchi 24 bit tarmoqniki, qolgan 8 biti — qurilmalarniki” degani. Prefiksni suring va chegaraning siljishini kuzating." note="Birinchi manzil — tarmoqning o‘zi, oxirgisi — broadcast (hammaga). Shuning uchun qurilmalarga 2 ta kam qoladi. AWS esa har subnetda 5 tasini o‘ziga oladi.">
+  <WidgetFrame title="CIDR: tarmoq chegarasi qayerda" intro="IP manzil kompyuter uchun 32 ta 0 va 1 (**bit**) dan iborat. CIDR shu qatorni ikkiga bo‘ladi: boshi — tarmoq, oxiri — shu tarmoqdagi qurilma. `/24` — “birinchi 24 bit tarmoqniki”.
+**Nima qilasiz:** sonni suring va sariq devor (chegara) qanday siljishini, ikkinchi manzil shu tarmoqda qolishi yoki chiqib ketishini kuzating." note="**Nega qurilmalar soni 2 ta kam:** guruhdagi birinchi manzil tarmoqning o‘zini, oxirgisi “hammaga yubor” (broadcast) degan xabarni bildiradi. AWS bulutida har tarmoqdan 5 ta manzil band qilinadi.">
     <div class="cd-p"><button v-for="x in PRE" :key="x[3]" type="button" class="btn btn-soft btn-sm" @click="set(x)">{{ x[3] }}</button></div>
     <div class="cd-in">
       <label>Manzil <input v-model="ip" type="text" inputmode="decimal" spellcheck="false" :class="{ bad: A === null }" aria-label="IP manzil" /></label>

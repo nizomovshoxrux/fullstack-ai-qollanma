@@ -6,7 +6,7 @@ import Blocks3D from '../three/Blocks3D.vue'
 import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const NAMES = ['Ali', 'Malika', 'Bekzod', 'Nodira', 'Jasur', 'Zarina', 'Otabek', 'Sevara', 'Aziz', 'Lola', 'Umid', 'Kamola', 'Rustam', 'Dilnoza', 'Sardor', 'Gulnora']
-const size = ref(8), items = ref([]), bad = ref(false), inp = ref(''), say = ref('Kalit qo‘shing. Xesh funksiyasi uni songa, qoldiq esa katak raqamiga aylantiradi: `katak = xesh % ' + 8 + '`.')
+const size = ref(8), items = ref([]), bad = ref(false), inp = ref(''), say = ref('Kalit (ism) qo‘shing. Xesh funksiyasi ismni songa aylantiradi, shu sondan katak raqami chiqadi: `katak = xesh % ' + 8 + '`.')
 const hl = ref(null), calc = ref(null), step = ref(-1)
 const h = k => (bad.value ? k.length : [...k].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7))
 const slot = k => h(k) % size.value
@@ -15,15 +15,15 @@ const load = computed(() => items.value.length / size.value), longest = computed
 function explain(k) { calc.value = { k, h: h(k), s: slot(k) } }
 async function add(k) {
   k = (k || '').trim().slice(0, 12); if (!k) return; emit('finish'); step.value = -1
-  if (items.value.includes(k)) { explain(k); hl.value = k; say.value = `\`${k}\` allaqachon bor: bir xil kalit doim **bir xil katakka** tushadi, shuning uchun takror darhol bilinadi.`; return }
+  if (items.value.includes(k)) { explain(k); hl.value = k; say.value = `\`${k}\` allaqachon bor. Bir xil kalit doim **bir xil katakka** tushadi, shuning uchun takror ekani darhol bilinadi.`; return }
   explain(k); const was = buckets.value[slot(k)].length; items.value = [...items.value, k]; hl.value = k; inp.value = ''
-  if (load.value > .75 && size.value < 64 && !bad.value) { await nextTick(); setTimeout(() => { if (load.value <= .75) return; size.value *= 2; explain(k); say.value = `To‘lish darajasi 0,75 dan oshdi — jadval **${size.value} katakka** kengaydi va hamma kalit qayta joylashdi. Bu qimmat (O(n)), lekin kamdan-kam: o‘rtacha qo‘shish baribir O(1).` }, 700) }
-  say.value = was ? `**To‘qnashuv**: ${slot(k)}-katakda ${was} ta kalit bor edi. Yangisi zanjirga ulanadi; qidirishda ular birma-bir solishtiriladi.` : `Bo‘sh katak. Keyin \`get('${k}')\` ham aynan shu hisobni qiladi va **to‘g‘ridan-to‘g‘ri** shu katakka boradi — qolganlarini ko‘rmaydi.`
+  if (load.value > .75 && size.value < 64 && !bad.value) { await nextTick(); setTimeout(() => { if (load.value <= .75) return; size.value *= 2; explain(k); say.value = `Jadvalning 75 % idan ko‘pi to‘ldi, shuning uchun u **${size.value} katakka** kengaydi va hamma kalit yangi joyiga ko‘chirildi. Bu ko‘p ish, lekin kamdan-kam bo‘ladi, shuning uchun qo‘shish o‘rtacha baribir tez.` }, 700) }
+  say.value = was ? `**To‘qnashuv**: ${slot(k)}-katakda allaqachon ${was} ta kalit bor edi, yangisi ham shu yerga tushdi. Ular zanjir bo‘lib turadi. Qidirishda zanjirdagilar birma-bir solishtiriladi.` : `Bo‘sh katakka tushdi. Keyin \`get('${k}')\` ham xuddi shu hisobni qiladi va **to‘g‘ridan-to‘g‘ri** shu katakka boradi, qolganlarini ko‘rib o‘tirmaydi.`
 }
 const next = () => add(NAMES.find(x => !items.value.includes(x)) || 'Mehmon' + items.value.length)
 let tm = 0
-function find(k) { clearInterval(tm); explain(k); hl.value = k; const b = buckets.value[slot(k)], i = b.indexOf(k); step.value = 0; emit('finish'); tm = setInterval(() => { if (step.value >= i) clearInterval(tm); else step.value++ }, 900); say.value = `\`get('${k}')\`: xesh → ${slot(k)}-katak → **${i + 1} ta** solishtirish. Massivda qidirsak, ${items.value.indexOf(k) + 1} ta bo‘lardi.` }
-function toggle() { bad.value = !bad.value; hl.value = null; calc.value = null; step.value = -1; emit('finish'); say.value = bad.value ? 'Xesh endi faqat **harflar soni**. “Ali” ham, “Aziz” ham qayoqqa tushishini ko‘ring: kataklar notekis to‘ladi, zanjirlar uzayadi va O(1) → **O(n)**.' : 'Yaxshi xesh qaytdi: kalitlar kataklarga bir tekis tarqaladi.' }
+function find(k) { clearInterval(tm); explain(k); hl.value = k; const b = buckets.value[slot(k)], i = b.indexOf(k); step.value = 0; emit('finish'); tm = setInterval(() => { if (step.value >= i) clearInterval(tm); else step.value++ }, 900); say.value = `\`get('${k}')\`: kalitdan ${slot(k)}-katak hisoblandi va **${i + 1} ta** solishtirish bilan topildi. Oddiy massivda birma-bir qidirsak, ${items.value.indexOf(k) + 1} ta solishtirish kerak bo‘lardi.` }
+function toggle() { bad.value = !bad.value; hl.value = null; calc.value = null; step.value = -1; emit('finish'); say.value = bad.value ? 'Endi xesh faqat **harflar sonini** hisoblaydi, bu yomon funksiya: uzunligi bir xil hamma ism bitta katakka tushadi. Zanjirlar uzayadi va qidirish oddiy ro‘yxatdagidek sekinlashadi: O(1) o‘rniga **O(n)**.' : 'Yaxshi xesh funksiyasi qaytdi: ismlar kataklarga bir tekis tarqaladi, zanjirlar qisqa.' }
 function reset() { items.value = []; size.value = 8; hl.value = null; calc.value = null; step.value = -1; say.value = 'Bo‘sh jadval, 8 katak.' }
 ;['Ali', 'Malika', 'Bekzod'].forEach(k => items.value.push(k))
 const blocks = computed(() => { const n = size.value, cols = n <= 8 ? 8 : n <= 16 ? 8 : 16, sx = n <= 16 ? 1.45 : .78, sz = n <= 16 ? 2.3 : 1.5, rows = Math.ceil(n / cols), o = []
@@ -32,7 +32,8 @@ const blocks = computed(() => { const n = size.value, cols = n <= 8 ? 8 : n <= 1
   return o })
 </script>
 <template>
-  <WidgetFrame title="Hash jadval: Map, Set va obyekt ichida nima bor" intro="Million kalit orasidan bittasini **qidirmasdan** topish mumkin: manzilni kalitning o‘zidan hisoblaymiz." note="JavaScript `Map`, Python `dict`, Redis, PostgreSQL hash join — hammasi shu g‘oya. Xavfsizlikda ham muhim: hujumchi ataylab bitta katakka tushadigan kalitlar yuborishi mumkin, shuning uchun til xeshga tasodifiy son qo‘shadi.">
+  <WidgetFrame title="Hash jadval: bir million kalitdan bittasini darhol topish" intro="**Hash jadval** — kalit bo‘yicha tez topadigan tuzilma. `Map`, `Set` va oddiy obyekt ichida shu turadi. U ro‘yxatni ko‘rib chiqmaydi: kalitning o‘zidan qaysi katakda ekanini **hisoblaydi**.
+**Nima qilasiz:** ism qo‘shing va u qaysi katakka tushishini kuzating. Keyin “Yomon xesh” ni yoqib, nima buzilishini ko‘ring." note="Shu usul JavaScript `Map`, Python `dict`, Redis va bazada ikki jadvalni ulashda ishlaydi. Xavfsizlik uchun ham muhim: hujumchi ataylab bitta katakka tushadigan kalitlarni yuborib, serverni sekinlashtirishi mumkin. Shuning uchun dasturlash tillari xeshga tasodifiy son qo‘shadi.">
     <form class="cd-p" @submit.prevent="add(inp)"><input v-model="inp" class="by-in hj-in" type="text" maxlength="12" placeholder="kalit" aria-label="Yangi kalit" /><button class="btn btn-soft btn-sm">Qo‘shish</button><button type="button" class="btn btn-sm" @click="next">Tasodifiy ism</button><button type="button" class="btn btn-sm" :class="{ 'btn-soft': bad }" :aria-pressed="bad" @click="toggle">Yomon xesh</button><button type="button" class="btn btn-sm" @click="reset">Tozalash</button></form>
     <div v-if="calc" class="hj-c"><code>'{{ calc.k }}'</code> → <span>{{ bad ? 'uzunligi' : 'xesh' }}</span> <b>{{ calc.h }}</b> → <span>% {{ size }}</span> → <b class="s">{{ calc.s }}-katak</b></div>
     <Blocks3D :items="blocks" :h="340" :az="-.3" :el=".66" :floor=".6" :pad="{ x: 8, t: 14, b: 16 }" label="Hash jadval kataklari, 3D" @pick="id => find(id.slice(1))"><template #flat><div class="hj" :class="{ many: size > 16 }"><div v-for="(b, i) in buckets" :key="i" class="hj-b" :class="{ on: calc && calc.s === i }"><small>{{ i }}</small><TransitionGroup name="kx"><button v-for="(k, j) in b" :key="k" type="button" :class="{ hl: hl === k && (step < 0 || step >= j), see: calc && calc.s === i && step >= j && k !== hl }" @click="find(k)">{{ k }}</button></TransitionGroup></div></div></template></Blocks3D>

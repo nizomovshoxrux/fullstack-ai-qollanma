@@ -2,22 +2,22 @@
 const J = ['flex-start', 'center', 'space-between'], A = ['flex-start', 'center', 'flex-end']
 export default {
   kind: 'blocks', title: 'Flexbox o‘qlari', cam: { h: 420, az: -.28, el: .82, floor: false, pad: { x: 30, t: 24, b: 24 } },
-  intro: '`justify-content` — **asosiy** o‘q bo‘ylab, `align-items` — unga **ko‘ndalang**. Qaysi biri gorizontal ekanini `flex-direction` hal qiladi.',
+  intro: 'Flexbox elementlarni bitta yo‘nalishda teradi. Shu yo‘nalish **asosiy o‘q** deyiladi, uni `flex-direction` belgilaydi: `row` — chapdan o‘ngga, `column` — tepadan pastga.\n**`justify-content`:** elementlarni asosiy o‘q bo‘ylab joylaydi.\n**`align-items`:** unga ko‘ndalang yo‘nalishda tekislaydi.',
   variants: [
     { id: 'row', label: 'row', steps: [
-      { t: 'Asosiy o‘q — gorizontal', d: '`flex-direction: row` (standart). Elementlar chapdan o‘ngga teriladi, ko‘k strelka — asosiy o‘q.' },
-      { t: 'justify-content: center', d: 'Elementlar **asosiy** o‘q bo‘ylab markazga keldi. Bo‘sh joy ikki chetga teng bo‘lindi.' },
-      { t: 'justify-content: space-between', d: 'Bo‘sh joy elementlar **orasiga** ketdi. Menyu: logo chapda, tugma o‘ngda.' },
-      { t: 'align-items: center', d: 'Endi ko‘ndalang o‘q: hammasi balandlik bo‘yicha o‘rtada. Ikonka va matnni tekislashning eng ko‘p uchraydigan yo‘li.' },
-      { t: 'align-items: flex-end', d: 'Ko‘ndalang o‘qning oxiri — pastki chet.' },
-    ], end: { t: 'Ikki savol', d: 'Qaysi tomonga teriladi? — asosiy o‘q. Unga ko‘ndalang qanday tekislanadi? — ikkinchi o‘q.' } },
+      { t: 'Asosiy o‘q — gorizontal', d: '`flex-direction: row` — hech narsa yozilmasa ham shunday bo‘ladi. Elementlar chapdan o‘ngga teriladi. Ko‘k strelka — asosiy o‘q.' },
+      { t: 'justify-content: center', d: '`justify-content: center` elementlarni asosiy o‘q bo‘ylab, ya’ni chapdan o‘ngga qaraganda o‘rtaga keltirdi. Bo‘sh joy ikki chetga teng bo‘lindi.' },
+      { t: 'justify-content: space-between', d: '`space-between` bo‘sh joyni elementlar **orasiga** qo‘ydi, birinchisi va oxirgisi chetlarga surildi.\n**Qayerda kerak:** sahifa tepasida — logo chapda, tugma o‘ngda.' },
+      { t: 'align-items: center', d: '`align-items: center` ko‘ndalang yo‘nalishda ishlaydi: elementlar balandlik bo‘yicha o‘rtaga keldi.\n**Qayerda kerak:** belgi va matnni bitta chiziqda tekislash.' },
+      { t: 'align-items: flex-end', d: '`flex-end` — ko‘ndalang yo‘nalishning oxiri. `row` da bu pastki chet.' },
+    ], end: { t: 'Ikki savol bering', d: 'Elementlar qaysi tomonga teriladi? Shu yo‘nalishni `justify-content` boshqaradi. Unga ko‘ndalang qanday tekislansin? Buni `align-items` boshqaradi.' } },
     { id: 'column', label: 'column', steps: [
-      { t: 'O‘qlar almashdi', d: '`flex-direction: column`: asosiy o‘q endi **tepadan pastga**. Xossalar o‘zgarmadi, yo‘nalish o‘zgardi.' },
-      { t: 'justify-content: center', d: 'Endi u **vertikal** markazlaydi. Ishlashi uchun konteynerda bo‘sh balandlik bo‘lishi kerak (`min-height`).' },
-      { t: 'justify-content: space-between', d: 'Karta: sarlavha tepada, tugma doim pastda. `margin-top: auto` ham shuni qiladi.' },
-      { t: 'align-items: center', d: 'Gorizontal markaz — `row` dagining teskarisi.', ask: { q: '`column` da elementlarni o‘ng chetga surish uchun?', o: ['`justify-content: flex-end`', '`align-items: flex-end`', '`flex-direction: row-reverse`'], a: 1, w: '`column` da gorizontal yo‘nalish — ko‘ndalang o‘q, uni `align-items` boshqaradi.' } },
-      { t: 'align-items: flex-end', d: 'Hammasi o‘ng chetda, tartib esa tepadan pastga saqlangan.' },
-    ], end: { t: 'Nomlar yo‘nalishga bog‘lanmagan', d: '`left/right` emas, `start/end` deyilishi ham shundan: arab va ibroniy matnda bosh tomon — o‘ngda.' } },
+      { t: 'O‘qlar almashdi', d: '`flex-direction: column` — asosiy o‘q endi **tepadan pastga**. Xossalar o‘sha, faqat ular ishlaydigan yo‘nalish almashdi.' },
+      { t: 'justify-content: center', d: 'Xuddi shu `justify-content: center` endi **tepadan pastga** markazlaydi.\n**Ishlamasa:** ota elementda bo‘sh balandlik yo‘q. Unga `min-height` bering.' },
+      { t: 'justify-content: space-between', d: 'Birinchi element tepada, oxirgisi pastda.\n**Qayerda kerak:** kartochkada sarlavha tepada, tugma doim pastda tursin.' },
+      { t: 'align-items: center', d: '`align-items: center` endi chapdan o‘ngga markazlaydi. `row` da esa u balandlik bo‘yicha ishlagan edi.', ask: { q: '`column` da elementlarni o‘ng chetga surish uchun nima yoziladi?', o: ['`justify-content: flex-end`', '`align-items: flex-end`', '`flex-direction: row-reverse`'], a: 1, w: '`column` da chap-o‘ng — ko‘ndalang yo‘nalish, uni `align-items` boshqaradi. `flex-end` — shu yo‘nalishning oxiri, ya’ni o‘ng chet.' } },
+      { t: 'align-items: flex-end', d: 'Hammasi o‘ng chetda, tepadan pastga tartibi saqlangan.' },
+    ], end: { t: 'Nega “chap” va “o‘ng” deyilmaydi', d: 'Qiymatlar `start` va `end` deb nomlangan, chunki ular yo‘nalishga bog‘liq. Arab va ibroniy matnida “bosh” tomon — o‘ngda.' } },
   ],
   draw(i, v) {
     const col = v === 'column', j = i <= 0 ? 0 : i === 1 ? 1 : 2, a = i < 3 ? 0 : i === 3 ? 1 : 2, W = 8.4, D = 5, S = [[1.5, 1.0], [1.1, 1.5], [1.8, .8]], m = col ? 1 : 0, L = col ? D : W, C = col ? W : D, sum = S.reduce((s, q) => s + q[m], 0), free = L - sum - .5, gap = j === 2 ? free / 2 : .18, st = j === 0 ? -L / 2 + .25 : j === 1 ? -(sum + .36) / 2 : -L / 2 + .25
