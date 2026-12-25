@@ -56,6 +56,7 @@ app/              Vue 3 ilova (Vite)
                     o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js),
                     o‘quv terminali (shell.js — bash va coreutils, git-emu.js — Git obyekt modeli), HTML/CSS oynasi
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
+  src/components/   sahifa qismlari: NetworkMap va RouteMap — 3D xaritalar (WebGL bo‘lmasa SVG), Model3D — sarlavhadagi 3D buyumlar (lib/models3d.js)
   src/review/       nazorat savollari va takrorlash (jadval — src/lib/srs.js)
   src/sim/          simulyatsiyalar: registry.js (ro‘yxat), scenes/ (oqim va kod ijrosi ssenariylari), widgets/ (sozlanadigan),
                     terminal/ (jonli terminal va topshiriqlar), three/ (3D sahna, modellar, Blocks3D), vis/ (qatlam, vaqt o‘qi, anatomiya),

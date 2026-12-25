@@ -166,9 +166,11 @@ lang: js
 --- note
 <code>loadPage()</code> <code>{ user, projects, notifications }</code> qaytarsin va iloji boricha tez ishlasin. <code>getProjects</code> uchun foydalanuvchi id’si kerak. Kechikishlar: user 300 ms, projects 400 ms, notifications 250 ms.
 --- prelude
-const getUser = () => sleep(300).then(() => ({ id: 'u1', name: 'Ali' }))
-const getProjects = userId => sleep(400).then(() => [{ id: 'p1', ownerId: userId }])
-const getNotifications = () => sleep(250).then(() => [{ id: 'n1' }])
+let active = 0, peak = 0 // hozir nechta so‘rov yo‘lda va eng ko‘pi nechta bo‘ldi
+const request = async (ms, data) => { peak = Math.max(peak, ++active); await sleep(ms); active--; return data }
+const getUser = () => request(300, { id: 'u1', name: 'Ali' })
+const getProjects = userId => request(400, [{ id: 'p1', ownerId: userId }])
+const getNotifications = () => request(250, [{ id: 'n1' }])
 --- starter
 // getUser, getProjects(userId), getNotifications — tayyor (yuqoridagi “Tayyor kod”)
 async function loadPage() {
@@ -187,6 +189,11 @@ test('natija to‘liq', async () => {
   expect(r.user).toMatchObject({ id: 'u1' })
   expect(r.projects[0].ownerId).toBe('u1')
   expect(r.notifications).toHaveLength(1)
+})
+test('notifications boshqa so‘rovni kutib turmaydi', async () => {
+  peak = 0
+  await loadPage()
+  expect(peak).toBeGreaterThan(1)
 })
 test('850 ms dan tez (ketma-ket ~950 ms)', async () => {
   const t0 = performance.now()

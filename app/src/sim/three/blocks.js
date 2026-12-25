@@ -87,7 +87,7 @@ export class Blocks {
   ground(x, y) { this.ray.setFromCamera(new Vector2(x / this.sw * 2 - 1, 1 - y / this.sh * 2), this.cam); const { origin: o, direction: d } = this.ray.ray, k = -o.y / d.y; return k > 0 ? { x: o.x + d.x * k, z: o.z + d.z * k } : null }
   tick(now) {
     const ms = now - this.last, dt = Math.max(0, Math.min(.05, ms / 1000)); this.last = now; this.t += dt; let busy = this.t < this.until || this.o.live
-    this.fa = (this.fa ?? 16) * .95 + Math.min(ms, 90) * .05; if ((this.fn = (this.fn || 0) + 1) > 60 && this.fa > 32 && (this.maxDpr || 2) > 1) { this.maxDpr = 1; this.resize() }
+    if (ms < 250) { this.fa = (this.fa ?? 16) * .95 + ms * .05; if ((this.fn = (this.fn || 0) + 1) > 60 && this.fa > 32 && (this.maxDpr || 2) > 1) { this.maxDpr = 1; this.resize() } } // 250 ms dan uzun kadr — fondagi oyna, sekin qurilma emas
     const q3 = this.calm ? 90 : 3, q2 = this.calm ? 90 : 2.2; this.az = mix(this.az, this.azT, q3, dt); this.el = mix(this.el, this.elT, q3, dt); for (const a of ['x', 'y', 'z']) this.look[a] = mix(this.look[a], this.lookT[a], q2, dt); this.dist = mix(this.dist, this.distT, q2, dt); if (far(this.dist, this.distT) || far(this.az, this.azT) || far(this.look.x, this.lookT.x)) busy = true
     this.cam.position.copy(this.look).addScaledVector(this.dir(), this.dist); this.cam.lookAt(this.look); this.cam.updateMatrixWorld()
     for (const e of [...this.map.values()]) if (e.dirty || e.tk || e.hv !== e.ho) { if (this.step(e, dt)) busy = true }

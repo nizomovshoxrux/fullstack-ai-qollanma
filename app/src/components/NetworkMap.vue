@@ -34,7 +34,7 @@ const r = computed(() => (W.value < 420 ? 6 : 8))
 
 /* 3D: har tom — rels, har bob — bekat. O‘qilgan bekat ko‘tariladi, chiroqlar liniya bo‘ylab yuradi */
 const HEAD = ['terminal', 'browser', 'server', 'database', 'sparkle', 'bot', 'layers']
-const slim = computed(() => full.value < 620), tip = ref(null)
+const slim = computed(() => full.value < 620), mid = computed(() => full.value < 820), tip = ref(null)
 const items = computed(() => {
   const o = [], sl = slim.value, len = sl ? 7.2 : 11.6, dz = sl ? 1.66 : 1.3, x0 = sl ? -3.6 : -3.5
   rows.value.forEach((v, i) => {
@@ -42,7 +42,7 @@ const items = computed(() => {
     o.push({ id: 'r' + v.n, s: 'link', p: [X(0), .15, z], b: [X(n - 1), .15, z], z: .06, c: v.color, o: .42, fade: true, pick: true, sh: false, fl: { n: 2, s: .07, c: v.color, r: .1 } })
     if (v.lit > 0) o.push({ id: 'l' + v.n, s: 'link', p: [X(0), .15, z], b: [X(v.lit), .15, z], z: .09, c: v.color, g: .3, sh: false })
     if (!sl) o.push({ id: 'm' + v.n, s: 'model', m: HEAD[v.n] || 'book', p: [x0 - 1.2, 0, z], z: .44, c: v.color, pick: true })
-    o.push({ id: 't' + v.n, p: sl ? [x0 + 1.2, .02, z - .62] : [x0 - 3.55, .02, z], z: [sl ? .01 : 3.6, .01, .2], o: 0, sh: false, l: `${v.n} · ${v.title}`, ls: v.pr ? pct + '%' : STATUS[v.status], lc: sl ? 'row sm' : 'row', la: .5, stay: true })
+    o.push({ id: 't' + v.n, p: sl ? [x0 + 1.2, .02, z - .62] : [x0 - 3.55, .02, z], z: [sl ? .01 : 3.6, .01, .2], o: 0, sh: false, l: `${v.n} · ${v.title}`, ls: mid.value && !sl ? null : v.pr ? pct + '%' : STATUS[v.status], lc: mid.value ? 'row sm' : 'row', la: .5, stay: true })
     v.pts.forEach((p, k) => {
       const id = `s${v.n}-${p.num}`, part = p.pr ? p.pr.pct : 0, done = p.state === 'done', h = done ? .46 : .22 + part * .2, d = sl ? .34 : .42, on = tip.value === id
       o.push({ id, s: 'cyl', p: [X(k), 0, z], z: [d, h, d], c: p.ch ? p.color : v.color, o: p.ch ? 1 : .4, g: done ? .22 : 0, pick: !!p.ch, k: 4, ...(on ? { l: `${p.num}. ${p.short}`, ls: Math.round(part * 100) + '%', lc: 'on', la: 1 } : p.here && !sl ? { l: 'Siz shu yerda', lc: 'on', la: 1, ly: .55 } : {}) })
