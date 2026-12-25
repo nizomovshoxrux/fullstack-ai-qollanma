@@ -505,7 +505,16 @@ Buni haqiqiy PostgreSQL’da test qiling: bazani Docker’da ochib, `prisma migr
 Prisma brauzerda ishlamaydi. Shuning uchun mashqlarning bir qismida sxema va kod yozib, javob bilan solishtirasiz, qolgani brauzerda tekshiriladi: Prisma xatolarini HTTP’ga aylantirish, `findMany` uchun shart yasash va migratsiya SQL’lari.
 
 :::: ex o‘rta | Sxemani yozing
-`Comment` modelini yozing: `id` (uuid, bazada `uuidv7()`), `taskId` → `Task` (vazifa o‘chsa — izohlar ham), `authorId` → `User` (foydalanuvchi o‘chsa — izoh qolsin, muallifsiz), `parentId` → `Comment` (javob; ota izoh o‘chsa — javoblar ham), `body` (matn, 5000 belgigacha), `createdAt` (`timestamptz`). Jadval nomi `comments`, ustunlar `snake_case`; vazifa bo‘yicha va ota izoh bo‘yicha indekslar.
+Vazifaga yoziladigan izohlar uchun Prisma’da `Comment` modelini yozing. Jadval nomi `comments`, ustunlar `snake_case`.
+
+- `id` — uuid, bazaning o‘zi yaratadi: `uuidv7()`;
+- `taskId` → `Task`: vazifa o‘chsa, izohlari ham o‘chadi;
+- `authorId` → `User`: foydalanuvchi o‘chsa, izoh muallifsiz qoladi;
+- `parentId` → `Comment`: bu qaysi izohga javob. Asosiy izoh o‘chsa, javoblar ham o‘chadi;
+- `body` — matn, 5000 belgigacha;
+- `createdAt` — `timestamptz`.
+
+Vazifa va asosiy izoh bo‘yicha indeks qo‘ying.
 ::: ans
 ```prisma
 model Comment {
@@ -542,7 +551,14 @@ const b = await prisma.user.findUnique({ where: { id }, select: { id: true, name
 ::::
 
 :::: ex o‘rta | Prisma xatolari → HTTP
-`mapPrismaError(e)` yozing: `e.code` bo‘yicha `{ status, title }` qaytarsin: `P2002` → `409`, `'Bunday qiymat allaqachon bor'` — agar `e.meta.target` massivida `email` bo‘lsa `'Bu email band'`; `P2003` → `422`, `'Bog‘langan yozuv topilmadi'`; `P2025` → `404`, `'Topilmadi'`; `P2034` → `409`, `'Konflikt, qayta urinib ko‘ring'`; `P1001` yoki `P1017` → `503`, `'Baza vaqtincha ishlamayapti'`; boshqasi — `null` (umumiy 500 ishlovchiga qoldiriladi).
+Prisma xatolarini foydalanuvchiga tushunarli javobga aylantiradigan `mapPrismaError(e)` ni yozing. `e.code` ga qarab `{ status, title }` qaytaradi:
+
+- `P2002` (takrorlangan qiymat) — `409`, `'Bunday qiymat allaqachon bor'`. `e.meta.target` ichida `email` bo‘lsa — `'Bu email band'`;
+- `P2003` (bog‘langan yozuv yo‘q) — `422`, `'Bog‘langan yozuv topilmadi'`;
+- `P2025` (topilmadi) — `404`, `'Topilmadi'`;
+- `P2034` (ikki so‘rov to‘qnashdi) — `409`, `'Konflikt, qayta urinib ko‘ring'`;
+- `P1001` yoki `P1017` (bazaga ulanib bo‘lmadi) — `503`, `'Baza vaqtincha ishlamayapti'`;
+- boshqasi — `null`: uni umumiy ishlovchi 500 qilib qaytaradi.
 ::: ans
 ```js
 function mapPrismaError(e) {
@@ -564,7 +580,13 @@ function mapPrismaError(e) {
 ::::
 
 :::: ex o‘rta | findMany argumentlari
-`buildListArgs({ projectId, status, assigneeId, cursor, limit })` yozing — Prisma `findMany` uchun obyekt: `where` da faqat berilgan filtrlar (`projectId` doim), `orderBy: [{ createdAt: 'desc' }, { id: 'desc' }]`, `take: limit + 1` (`limit` 1–100, standart 20), `cursor` berilsa — `cursor: { id }` va `skip: 1`. `select: { id: true, title: true, status: true }`.
+Vazifalar ro‘yxati uchun Prisma’ning `findMany` funksiyasiga beriladigan obyektni yasang: `buildListArgs({ projectId, status, assigneeId, cursor, limit })`.
+
+- `where` — `projectId` doim, qolgan filtrlar faqat berilsa;
+- `orderBy: [{ createdAt: 'desc' }, { id: 'desc' }]` — yangilari birinchi;
+- `take: limit + 1` — bittasi ortiqcha olinadi, keyingi sahifa bor-yo‘qligini bilish uchun. `limit` 1 dan 100 gacha, odatda 20;
+- `cursor` berilsa — `cursor: { id }` va `skip: 1`;
+- `select: { id: true, title: true, status: true }`.
 ::: ans
 ```js
 function buildListArgs({ projectId, status, assigneeId, cursor, limit = 20 }) {
@@ -634,7 +656,13 @@ export const db = prisma.$extends({
 ::::
 
 :::: ex qiyin | Expand: ustunni to‘xtovsiz qayta nomlash
-`tasks.estimate` (soatlar) ustunini `estimate_hours` ga o‘zgartirish kerak, ilova to‘xtamasligi shart. **1-bosqich (expand)** migratsiya SQL’ini yozing: yangi ustunni qo‘shing, mavjud qiymatlarni ko‘chiring va trigger qo‘shing: eski kod `estimate` ga yozsa — `estimate_hours` ham yangilansin, yangi kod `estimate_hours` ga yozsa — `estimate` ham. Eski ustun hali o‘chirilmaydi.
+`tasks.estimate` (soatlar) ustunining nomini `estimate_hours` ga o‘zgartirish kerak, sayt esa to‘xtamasligi shart. Eski va yangi kod bir muddat birga ishlaydi, shuning uchun avval ikkala ustun ham bo‘ladi. **1-bosqich** SQL’ini yozing:
+
+1. Yangi ustunni qo‘shing.
+2. Mavjud qiymatlarni ko‘chiring.
+3. Trigger qo‘shing: eski kod `estimate` ga yozsa, `estimate_hours` ham yangilansin, yangi kod `estimate_hours` ga yozsa, `estimate` ham.
+
+Eski ustun hali o‘chirilmaydi.
 ::: ans
 ```sql
 ALTER TABLE tasks ADD COLUMN estimate_hours numeric(4,1);
@@ -662,7 +690,10 @@ Keyingi deploy’larda: kod `estimate_hours` ga o‘tadi → bir necha kundan ke
 ::::
 
 :::: ex o‘rta | Prisma bilan bo‘lmaydigan migratsiya
-`prisma migrate dev --create-only` bilan bo‘sh migratsiya yaratildi. Uning SQL’ini yozing: `tasks` ga `priority` oralig‘i uchun `CHECK (priority BETWEEN 1 AND 3)` cheklovini (`tasks_priority_range`) katta jadvalni uzoq qulflamasdan (ikki bosqichda) qo‘shing va ochiq vazifalar uchun partial indeks `tasks_open_due (due_date) WHERE status <> 'done'` yarating.
+Ba’zi narsani Prisma sxemasida yozib bo‘lmaydi, SQL’ni o‘zingiz yozasiz. `prisma migrate dev --create-only` bilan bo‘sh migratsiya yaratildi, uni to‘ldiring:
+
+- `tasks` ga `CHECK (priority BETWEEN 1 AND 3)` qoidasini qo‘shing, nomi `tasks_priority_range`. Jadval katta, uzoq to‘xtab qolmasligi uchun ikki bosqichda: avval tekshirmasdan qo‘shish, keyin tekshirish;
+- ochiq vazifalar uchun kichik indeks: `tasks_open_due (due_date) WHERE status <> 'done'`.
 ::: ans
 ```sql
 ALTER TABLE tasks ADD CONSTRAINT tasks_priority_range CHECK (priority BETWEEN 1 AND 3) NOT VALID;
@@ -698,7 +729,13 @@ CALL backfill_org(700);
 ::::
 
 :::: ex o‘rta | dev, deploy yoki push?
-Uch vaziyat: 1) lokal kompyuterda sxemaga yangi model qo‘shdingiz; 2) GitHub Actions production’ga deploy qilyapti; 3) e2e testlar har ishga tushganda bo‘sh test bazasini tayyorlaydi. Har birida qaysi Prisma buyrug‘i va nega? CI’da migratsiya deploy jarayonining qaysi qismida bajariladi?
+Uch vaziyat:
+
+1. lokal kompyuterda sxemaga yangi model qo‘shdingiz
+2. GitHub Actions production’ga deploy qilyapti
+3. e2e testlar har ishga tushganda bo‘sh test bazasini tayyorlaydi
+
+Har birida qaysi Prisma buyrug‘i va nega? CI’da migratsiya deploy jarayonining qaysi qismida bajariladi?
 ::: ans
 1) `prisma migrate dev --name …` (kerak bo‘lsa avval `--create-only` va SQL’ni ko‘rib chiqish) + `prisma generate` — migratsiya faylini yozadi va PR’ga kiradi.
 2) `prisma migrate deploy` — faqat mavjud migratsiyalarni qo‘llaydi, hech narsa yaratmaydi va so‘ramaydi. Yangi kod ishga tushishidan **oldin** alohida qadam/konteyner sifatida (shu qo‘llanmaning `compose.yaml` idagi `migrate` servisi kabi), migratsiyalar esa expand→contract qoidasi bilan eski kodga ham mos.

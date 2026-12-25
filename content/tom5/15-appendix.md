@@ -283,7 +283,13 @@ Eng kuchli dalil — **o‘lchov**: plugin bilan va usiz farq, hook’dan oldin 
 ## Mashqlar
 
 :::: ex o‘rta | Capstone settings.json
-TaskFlow capstone’ining loyiha `.claude/settings.json` i: `permissions` — `allow` da `Bash(pnpm test *)`, `ask` da `Bash(git push *)`, `deny` da `Read(./.env)` (yoki `Read(.env)`); `hooks` — `PreToolUse` (`Edit|Write`, `protect-files.sh`), `PostToolUse` (`prettier`), `Stop` (`tsc --noEmit` va `exit 2`); `sandbox.enabled: true`; `extraKnownMarketplaces.taskflow-plugins` — `github` manbali (`repo` `egasi/nomi`); `enabledPlugins` da `taskflow-dev@taskflow-plugins: true`.
+Yakuniy loyiha uchun `.claude/settings.json` ni yozing:
+
+- `permissions` — `allow` da `Bash(pnpm test *)`, `ask` da `Bash(git push *)`, `deny` da `Read(./.env)` (yoki `Read(.env)`);
+- `hooks` — `PreToolUse` (`Edit|Write`, `protect-files.sh`): himoya; `PostToolUse` (`prettier`): formatlash; `Stop` (`tsc --noEmit` va `exit 2`): turlarni tekshirish;
+- `sandbox.enabled: true`;
+- `extraKnownMarketplaces.taskflow-plugins` — `github` dan (`repo` `egasi/nomi`);
+- `enabledPlugins` da `taskflow-dev@taskflow-plugins: true`.
 ::: ans
 ```json
 {
@@ -308,7 +314,18 @@ TaskFlow capstone’ining loyiha `.claude/settings.json` i: `permissions` — `a
 ::::
 
 :::: ex qiyin | Muhit auditi
-`auditSetup(files)` — `files` — `{ yo‘l: matn }` (virtual repo). Topilmalar `{ file, level, msg }` tartib bilan: (1) `CLAUDE.md` yo‘q → `error`, `'yo‘q'`; bor va 200 qatordan ko‘p → `warn`, `'200 qatordan uzun'`. (2) `.claude/settings.json` bor bo‘lsa: JSON xato → `error`, `'JSON xato'` (qolgan tekshiruvlar shu fayl uchun o‘tkaziladi); `allow` da `Bash` yoki `Bash(*)` → `error`, `'allow: Bash — hamma buyruq ochiq'`; `deny` da `/^Read\((\.\/)?\.env\)$/` yo‘q → `warn`, `'.env o‘qish yopilmagan'`; `defaultMode` `auto`/`bypassPermissions` → `warn`, `'defaultMode loyiha faylida ishlamaydi'`. (3) `.mcp.json` da `Bearer ` dan keyin `${` emas yoki `://login:parol@` → `error`, `'ochiq sir'`. (4) `.claude/skills/<papka>/SKILL.md` (yo‘l bo‘yicha alifbo tartibida): `name !== papka` → `error`, `'name papka nomiga teng emas'`; `description` yo‘q yoki 20 belgidan qisqa → `warn`, `'description juda qisqa'`. (5) `.claude/agents/<x>.md` (alifbo): `description` yo‘q → `error`, `'description yo‘q'`. (6) `.gitignore` da `.claude/settings.local.json` qatori yo‘q → `warn` (`file: '.gitignore'`), `'settings.local.json gitignore’da emas'`. `frontmatter(text)` — “Yordamchi kod”da.
+Loyiha agent bilan ishlashga xavfsiz tayyorlanganmi? Hamma sozlamalarni tekshirib chiqadigan `auditSetup(files)` ni yozing. `files` — `{ yo‘l: matn }`. Natija — `{ file, level, msg }` lar, shu tartibda (`frontmatter(text)` — “Yordamchi kod”da):
+
+1. `CLAUDE.md` yo‘q → `error`, `'yo‘q'`. Bor va 200 qatordan ko‘p → `warn`, `'200 qatordan uzun'`.
+2. `.claude/settings.json` bor bo‘lsa:
+   - o‘qib bo‘lmaydi → `error`, `'JSON xato'` (qolgani tekshirilmaydi);
+   - `allow` da `Bash` yoki `Bash(*)` → `error`, `'allow: Bash — hamma buyruq ochiq'`;
+   - `deny` da `/^Read\((\.\/)?\.env\)$/` yo‘q → `warn`, `'.env o‘qish yopilmagan'`;
+   - `defaultMode` `auto`/`bypassPermissions` → `warn`, `'defaultMode loyiha faylida ishlamaydi'`.
+3. `.mcp.json` da `Bearer ` dan keyin `${` emas yoki `://login:parol@` → `error`, `'ochiq sir'`.
+4. `.claude/skills/<papka>/SKILL.md` (alifbo tartibida): `name !== papka` → `error`, `'name papka nomiga teng emas'`; `description` yo‘q yoki 20 belgidan qisqa → `warn`, `'description juda qisqa'`.
+5. `.claude/agents/<x>.md` (alifbo tartibida): `description` yo‘q → `error`, `'description yo‘q'`.
+6. `.gitignore` da `.claude/settings.local.json` qatori yo‘q → `warn` (`file: '.gitignore'`), `'settings.local.json gitignore’da emas'`.
 ::: ans
 ```js
 function auditSetup(files) {

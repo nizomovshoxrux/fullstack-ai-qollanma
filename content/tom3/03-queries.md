@@ -617,7 +617,11 @@ WHERE p.id = 1;
 ::::
 
 :::: ex o‘rta | Vazifalardan qidirish
-Bu mashqdagi `tasks (id, title, description)` jadvaliga `search tsvector` generated ustun qo‘shing (`simple` konfiguratsiyasi, `title` — `A` og‘irlik, `description` — `B`) va GIN indeks. Keyin foydalanuvchi yozgan **`hisobot eksport`** so‘rovi bo‘yicha qidiring (`websearch_to_tsquery`, ikkala so‘z ham bo‘lishi shart): `id`, `title`, moslik bo‘yicha kamayish, keyin `id`.
+Vazifalardan so‘z bo‘yicha qidirishni qo‘shing. Jadval: `tasks (id, title, description)`.
+
+1. `search tsvector` ustunini qo‘shing. U o‘zi hisoblanadigan bo‘lsin (generated), `simple` sozlamasi bilan. Sarlavhadagi so‘z muhimroq: `title` — `A`, `description` — `B`.
+2. Unga GIN indeks qo‘ying: qidiruv tez bo‘ladi.
+3. **`hisobot eksport`** deb qidiring (`websearch_to_tsquery`, ikkala so‘z ham bo‘lishi shart). Natija: `id`, `title`, eng mosi birinchi, teng bo‘lsa `id` bo‘yicha.
 ::: ans
 ```sql
 ALTER TABLE tasks ADD COLUMN search tsvector GENERATED ALWAYS AS (
@@ -635,7 +639,12 @@ ORDER BY ts_rank(search, q) DESC, id;
 ::::
 
 :::: ex qiyin | Keyset: keyingi sahifa
-JavaScript’da `listTasks({ limit = 3, after })` yozing: vazifalar `due_date` bo‘yicha (muddatsizlar chiqmaydi), teng bo‘lsa `id` bo‘yicha, o‘sish tartibida. `after` — oldingi javobdagi `nextCursor` (`{ due, id }` obyekti yoki `undefined`). Javob: `{ items: [{ id, title, due }], nextCursor }`; oxirgi sahifada `nextCursor` — `null`. `OFFSET` ishlatmang; `due` — `'YYYY-MM-DD'` satri.
+Uzun ro‘yxatni sahifalab beradigan `listTasks({ limit = 3, after })` ni JavaScript’da yozing. Keyingi sahifa “shundan keyingisi” deb so‘raladi, `OFFSET` ishlatilmaydi: u katta ro‘yxatda sekin.
+
+- Tartib: `due_date` bo‘yicha o‘sish, teng bo‘lsa `id` bo‘yicha. Muddati yo‘qlar chiqmaydi.
+- `after` — oldingi javobdagi `nextCursor`: `{ due, id }` yoki `undefined`.
+- Javob: `{ items: [{ id, title, due }], nextCursor }`. Oxirgi sahifada `nextCursor` — `null`.
+- `due` — `'YYYY-MM-DD'` ko‘rinishidagi satr.
 ::: ans
 ```js
 async function listTasks({ limit = 3, after } = {}) {

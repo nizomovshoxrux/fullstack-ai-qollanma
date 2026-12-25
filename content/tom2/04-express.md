@@ -541,7 +541,12 @@ Uzunlik cheklovi — log injeksiyasi va katta header’lardan himoya; production
 ::::
 
 :::: ex qiyin | Tasks router
-`tasksRouter(repo)` yozing: `GET /` — `?status=` filtri bilan `{ data }`; `GET /:id` — topilmasa 404; `POST /` — `title` bo‘sh bo‘lsa 422, aks holda 201 + `Location` + yaratilgan vazifa (`status: 'todo'`); `DELETE /:id` — 204 yoki 404. `repo` — `list()`, `find(id)`, `create(data)`, `remove(id)` metodli xotiradagi ombor (tayyor).
+Vazifalar uchun Express manzillarini yozing: `tasksRouter(repo)`. `repo` — xotiradagi tayyor ombor, metodlari: `list()`, `find(id)`, `create(data)`, `remove(id)`.
+
+- `GET /` — hammasi `{ data }` ko‘rinishida, `?status=` berilsa, shu bo‘yicha filtrlab;
+- `GET /:id` — bittasi, topilmasa 404;
+- `POST /` — yangi vazifa. `title` bo‘sh bo‘lsa 422, aks holda 201, `Location` sarlavhasi va yaratilgan vazifa (`status: 'todo'`);
+- `DELETE /:id` — o‘chirildi 204, topilmadi 404.
 ::: ans
 ```js
 export function tasksRouter(repo) {

@@ -8,7 +8,7 @@ const layers = [
   { id: 'r', l: 'PR, CI va odam', s: 'merge faqat siz bilan', c: 'green', m: 'user', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Himoya qatlamlari: bittasi o‘tkazsa, ikkinchisi ushlaydi', layers, intro: 'Bitta himoya ham mukammal emas, shuning uchun ular ustma-ust qo‘yiladi. Yuqoridagilari oson, lekin aylanib o‘tsa bo‘ladi, pastdagilari qiyinroq, lekin mustahkam. Shar — xavfli amal.',
+  kind: 'stack', title: 'Oltita himoya: xavfli buyruq qayerda to‘xtaydi?', layers, intro: 'Bitta himoya ham mukammal emas, shuning uchun ular ustma-ust qo‘yiladi. Yuqoridagilari oson, lekin aylanib o‘tsa bo‘ladi, pastdagilari qiyinroq, lekin mustahkam. Shar — xavfli amal.',
   watch: ['Buyruq boshqacha yozilsa, qaysi himoya adashadi?', 'Qaysi biri buyruq matniga umuman qaramaydi?'],
   variants: [
     { id: 'rm', label: 'Xavfli buyruq', steps: [

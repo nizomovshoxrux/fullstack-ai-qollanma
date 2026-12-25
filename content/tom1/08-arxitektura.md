@@ -347,7 +347,11 @@ Sahifani serverda tayyorlashning ham o‘z xavflari bor: server begona manzilga 
 ## Mashqlar
 
 :::: ex oson | Rendering tanlash
-Uchta sahifa uchun rendering strategiyasini tanlang va asoslang: 1) `/pricing` — narxlar oyda bir marta o‘zgaradi; 2) `/app/projects/:id` — login ortidagi kanban; 3) `/blog/:slug` — har kuni yangi maqola.
+Uchta sahifa uchun rendering strategiyasini tanlang va asoslang:
+
+1. `/pricing` — narxlar oyda bir marta o‘zgaradi
+2. `/app/projects/:id` — login ortidagi kanban
+3. `/blog/:slug` — har kuni yangi maqola
 ::: ans
 1) Prerender (SSG): SEO kerak, ma’lumot kam o‘zgaradi — CDN’dan eng tez. 2) SSR yoki CSR: SEO kerak emas, har foydalanuvchiga xos; sessiya cookie’si bilan SSR birinchi ko‘rinishni tezlashtiradi, CSR esa oddiyroq. 3) SWR/ISR (`swr: 600`): SEO kerak, yangi maqola tez paydo bo‘lishi kerak, lekin har so‘rovda render qilish shart emas.
 :::

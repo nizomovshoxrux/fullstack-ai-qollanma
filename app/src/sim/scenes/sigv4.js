@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { d: ['Ma’lumot', 'blue'], k: ['Kalit', 'amber'], h: ['Xesh', 'violet'], ok: ['Mos', 'green'], no: ['Rad', 'coral'] }
 export default {
-  title: 'Presigned URL ichidagi imzo', nodes, kinds, intro: 'Omborning maxfiy kaliti brauzerga berilmaydi. Server shu kalit yordamida **so‘rovning o‘zidan** imzo hisoblaydi va uni havolaga qo‘shadi. Ombor ham xuddi shu hisobni qilib, solishtiradi.', watch: ['Maxfiy kalit internetdan o‘tadimi?', 'Havolada bitta harf o‘zgarsa nima bo‘ladi?'],
+  title: 'Imzolangan havola ichida nima bor', nodes, kinds, intro: 'Omborning maxfiy kaliti brauzerga berilmaydi. Server shu kalit yordamida **so‘rovning o‘zidan** imzo hisoblaydi va uni havolaga qo‘shadi. Ombor ham xuddi shu hisobni qilib, solishtiradi.', watch: ['Maxfiy kalit internetdan o‘tadimi?', 'Havolada bitta harf o‘zgarsa nima bo‘ladi?'],
   variants: [
     { id: 'sign', label: 'Imzolash', steps: [
       { t: '1. Kanonik so‘rov', d: 'So‘rov bir xil ko‘rinishga keltiriladi: amal, manzil, parametrlar **alifbo tartibida**, sayt nomi. Ikki tomonda ham aynan bir xil matn chiqishi shart.', m: [{ f: 'q', t: 'c', k: 'd', l: 'tartibga keltirish', p: [['', '`PUT`'], ['', '`/taskflow/o_7/hisobot.pdf`'], ['', '`X-Amz-Algorithm=…&X-Amz-Credential=…`'], ['', '`host:files.taskflow.uz`'], ['', '`UNSIGNED-PAYLOAD`']] }] },

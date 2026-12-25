@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['Misollar', 'blue'], a: ['Javoblar', 'violet'], m: ['Raqam', 'teal'], ok: ['O‘tdi', 'green'], no: ['To‘xtadi', 'coral'] }
 export default {
-  title: 'Eval sikli: sezgi emas, raqam', nodes, kinds, intro: 'Modelga beriladigan ko‘rsatmada bitta gap o‘zgardi. Yaxshilandimi? Uchta javobni o‘qib “ha” deyish — taxmin. Bir xil 300 ta misolda sinab, nechtasi to‘g‘ri chiqqanini sanash — aniq javob. Shunday sinov **eval** deyiladi.', watch: ['Misollar o‘zgardimi yoki faqat ko‘rsatmami?', 'Yangi misollar qayerdan keladi?'],
+  title: '“Yaxshilandimi?” degan savolga raqam bilan javob', nodes, kinds, intro: 'Modelga beriladigan ko‘rsatmada bitta gap o‘zgardi. Yaxshilandimi? Uchta javobni o‘qib “ha” deyish — taxmin. Bir xil 300 ta misolda sinab, nechtasi to‘g‘ri chiqqanini sanash — aniq javob. Shunday sinov **eval** deyiladi.', watch: ['Misollar o‘zgardimi yoki faqat ko‘rsatmami?', 'Yangi misollar qayerdan keladi?'],
   variants: [
     { id: 'ok', label: 'Yaxshilandi', steps: [
       { t: 'Bir xil misollar', d: 'Misollar **o‘sha-o‘sha**. Faqat bitta narsa o‘zgardi: ko‘rsatmaning 3-versiyasidan 4-siga o‘tildi. Shunda farq nimadan ekani aniq bo‘ladi.', set: { t: { prompt: 'v4' } }, m: [{ f: 's', t: 't', k: 'q', l: '300 murojaat' }] },

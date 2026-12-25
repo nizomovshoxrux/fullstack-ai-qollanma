@@ -6,7 +6,7 @@ const layers = [
   { id: 'b', l: 'button — bosildi', s: '', c: 'blue', m: 'toggle', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Bosish hodisasi qayerlardan o‘tadi', layers, intro: '**Hodisa** (event) — sahifada bo‘lgan voqea: bosish, yozish, aylantirish. `addEventListener` bilan unga funksiya bog‘lanadi.\n**Muhimi:** tugma bosilganda hodisa faqat tugmada bo‘lmaydi. U sahifa tepasidan tugmagacha **tushadi**, keyin orqaga **ko‘tariladi** va yo‘ldagi har elementdan o‘tadi.',
+  kind: 'stack', title: 'Tugma bosilganda hodisa qayerlardan o‘tadi', layers, intro: '**Hodisa** (event) — sahifada bo‘lgan voqea: bosish, yozish, aylantirish. `addEventListener` bilan unga funksiya bog‘lanadi.\n**Muhimi:** tugma bosilganda hodisa faqat tugmada bo‘lmaydi. U sahifa tepasidan tugmagacha **tushadi**, keyin orqaga **ko‘tariladi** va yo‘ldagi har elementdan o‘tadi.',
   watch: ['`target` va `currentTarget` nega farq qiladi?', 'Keyin qo‘shilgan qatorlarda ham bosish ishlaydimi?'],
   variants: [
     { id: 'n', label: 'Odatdagi yo‘l', steps: [

@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { t: ['Ulanish', 'gray'], q: ['So‘rov', 'blue'], ok: ['Javob', 'green'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Bitta POST so‘rovining yo‘li', nodes, kinds, intro: 'So‘rov kodingizga yetguncha bir necha bekatdan o‘tadi. Har biri uni to‘xtatib, xato qaytarishi mumkin. Qaysi biri to‘xtatganini **javob kodi** aytadi.\n**Reverse proxy** — kodingiz oldida turadigan dastur (masalan, Nginx): shifrni ochadi va ortiqcha so‘rovni to‘xtatadi.\n**Middleware** — har so‘rovda sizning funksiyangizdan oldin ishlaydigan kod.', watch: ['Ulanish ochishga qancha vaqt ketdi?', '400, 401 va 502 qaysi bekatda paydo bo‘ladi?'],
+  title: 'Bitta so‘rov serverda qayerlardan o‘tadi', nodes, kinds, intro: 'So‘rov kodingizga yetguncha bir necha bekatdan o‘tadi. Har biri uni to‘xtatib, xato qaytarishi mumkin. Qaysi biri to‘xtatganini **javob kodi** aytadi.\n**Reverse proxy** — kodingiz oldida turadigan dastur (masalan, Nginx): shifrni ochadi va ortiqcha so‘rovni to‘xtatadi.\n**Middleware** — har so‘rovda sizning funksiyangizdan oldin ishlaydigan kod.', watch: ['Ulanish ochishga qancha vaqt ketdi?', '400, 401 va 502 qaysi bekatda paydo bo‘ladi?'],
   variants: [
     { id: 'ok', label: '201 Created', steps: [
       { t: 'Ulanish', d: 'Avval ulanish ochiladi va shifrlash kelishiladi. Buning uchun server bilan ikki marta gaplashiladi. Keyingi so‘rovlar shu **ochiq** ulanishdan ketadi, vaqt tejaladi.', m: [{ f: 'c', t: 'p', k: 't', l: 'TCP + TLS', at: '0 ms' }] },

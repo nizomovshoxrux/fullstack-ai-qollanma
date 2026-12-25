@@ -1,5 +1,5 @@
 export default {
-  kind: 'anatomy', title: 'JWT: uch qism, ikki nuqta',
+  kind: 'anatomy', title: 'JWT token ichida nima bor',
   intro: '**JWT** — server imzo qo‘ygan matn: “bu odam u_42, muddati 9:15 gacha”. U **shifrlangan emas**: ichini istalgan odam o‘qiy oladi. Lekin o‘zgartira olmaydi — imzo mos kelmay qoladi.',
   rows: [[['eyJhbGciOiJIUzI1NiIs…', 'h'], '.', ['eyJzdWIiOiJ1XzQyIi…', 'p'], '.', ['Q2xhdWRlIGlzIG5p…', 's']], [['"alg": "HS256"', 'alg'], ' ', ['"kid": "2026-11"', 'kid']], [['"sub": "u_42"', 'sub'], ' ', ['"aud": "taskflow-api"', 'aud'], ' ', ['"exp": 1798761600', 'exp']]],
   parts: {

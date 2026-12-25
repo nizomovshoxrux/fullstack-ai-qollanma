@@ -7,7 +7,7 @@ const layers = [
   { id: 's', l: 'BFF / API', s: 'ruxsat, biznes qoidalar', c: 'green', m: 'shield', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Bitta bosish besh qatlamdan o‘tadi', layers, intro: 'Kodni **qatlamlarga** bo‘lish — har biriga bitta ish berish:\n**Komponent:** ekranga chizadi.\n**Composable:** ma’lumotni saqlaydi va o‘zgartiradi.\n**API moduli:** qaysi manzilga so‘rov yuborishni biladi.\n**HTTP klient:** so‘rovni yuboradi.\n**Server:** ruxsatni tekshiradi va qaror qiladi.\nManzil o‘zgarsa, o‘ttizta komponentni emas, bitta faylni tuzatasiz.', watch: ['Xato qaysi qatlamda ushlandi?', 'Komponent API manzilini biladimi?'],
+  kind: 'stack', title: 'Bitta tugma bosilishi besh qatlamdan o‘tadi', layers, intro: 'Kodni **qatlamlarga** bo‘lish — har biriga bitta ish berish:\n**Komponent:** ekranga chizadi.\n**Composable:** ma’lumotni saqlaydi va o‘zgartiradi.\n**API moduli:** qaysi manzilga so‘rov yuborishni biladi.\n**HTTP klient:** so‘rovni yuboradi.\n**Server:** ruxsatni tekshiradi va qaror qiladi.\nManzil o‘zgarsa, o‘ttizta komponentni emas, bitta faylni tuzatasiz.', watch: ['Xato qaysi qatlamda ushlandi?', 'Komponent API manzilini biladimi?'],
   variants: [
     { id: 'ok', label: 'Kartani surish', steps: [
       { t: 'Komponent: “surildi”', on: 'k', d: 'Komponent faqat “karta ko‘chirildi” deydi: `moveTask(id, \'done\')`. So‘rov qayerga ketishini u bilmaydi.', go: [['top', 'k', 'blue', 'drop']] },

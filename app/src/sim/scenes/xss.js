@@ -1,6 +1,6 @@
 // Saqlangan XSS: himoyasiz, escape, CSP + HttpOnly
 export default {
-  title: 'XSS: izohga yozilgan kod boshqaning brauzerida ishlaydi',
+  title: 'XSS: izohga yozilgan kod boshqa odamda ishga tushadi',
   intro: '**XSS** — hujumchi saytingizga o‘z JavaScript kodini kiritib, uni boshqa odamning brauzerida ishga tushirishi.\nHujumchi izoh maydoniga oddiy matn emas, kod yozadi. Sayt uni saqlab, boshqa foydalanuvchiga ko‘rsatadi. Agar sahifa bu matnni HTML deb chizsa, kod o‘sha odamning nomidan ishlaydi.',
   facts: [['Turi', 'Saqlangan (stored) XSS'], ['Hujumchi kodi', '`<img src=x onerror="…">`'], ['Nishon', 'Sessiya, shaxsiy ma’lumot, foydalanuvchi nomidan amallar']],
   watch: ['Sayt aynan qayerda xato qildi?', 'CSP ishlaganda zararli kod sahifada qoladimi?', '`HttpOnly` cookie nimani himoya qiladi, nimani yo‘q?'],

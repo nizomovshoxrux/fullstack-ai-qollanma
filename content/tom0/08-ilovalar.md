@@ -296,7 +296,17 @@ Haqiqiy jamoada `merge` ni GitHub’dagi PR bajaradi: kod ko‘rib chiqiladi va 
 ::::
 
 :::: ex qiyin | Profil sahifasi
-Yakuniy loyihaning kichik nusxasi. HTML va CSS yozing: `header` (ism — `h1`), `main` ichida “Loyihalar” (`h2`) va kamida 3 ta `article` kartochka, `footer`. Kartochkalar 900px da kamida 3 ustun, 340px da bitta. Hech qayerda gorizontal surish yo‘q, havolalar fokusi ko‘rinadi, `color-scheme` da `dark` ham bor, mazmun 1100px dan oshmaydi va o‘rtada turadi.
+Yakuniy loyihaning kichik nusxasi: o‘zingiz haqingizda sahifa. HTML va CSS yozing.
+
+**Ichida nima bo‘lsin:** `header` (ism — `h1`), `main` ichida “Loyihalar” (`h2`) va kamida 3 ta `article` kartochka, `footer`.
+
+**Ko‘rinishi:**
+
+- kartochkalar 900px ekranda kamida 3 ustun, 340px da bitta ustun;
+- hech qayerda yon tomonga surish yo‘q;
+- havola klaviatura bilan tanlanganda ko‘rinib tursin;
+- `color-scheme` da `dark` ham bo‘lsin;
+- mazmun 1100px dan kengaymasin va o‘rtada tursin.
 ::: ans
 ```html
 <!doctype html>

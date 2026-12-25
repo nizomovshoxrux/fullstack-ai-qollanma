@@ -1,6 +1,6 @@
 // Token quvuri: Figma → tokens.json → build → veb, mobil, hujjat; nom almashtirishning ikki yo‘li
 export default {
-  title: 'Token qanday yo‘l bosadi', intro: 'Dizayner rangni Figma’da tanlaydi, u saytga, iOS va Android dasturga yetib borishi kerak. Hammasi bitta fayldan oladi: `tokens.json`.\nRang **qiymatini** o‘zgartirish xavfsiz, **nomini** o‘zgartirish esa xavfli. Nega ekanini ko‘ring.',
+  title: 'Rang Figma’dan saytgacha qanday yetadi', intro: 'Dizayner rangni Figma’da tanlaydi, u saytga, iOS va Android dasturga yetib borishi kerak. Hammasi bitta fayldan oladi: `tokens.json`.\nRang **qiymatini** o‘zgartirish xavfsiz, **nomini** o‘zgartirish esa xavfli. Nega ekanini ko‘ring.',
   watch: ['Xato qaysi bosqichda bilindi?', 'Eski nomni hali kim ishlatyapti?'],
   nodes: {
     f: { label: 'Figma', sub: 'o‘zgaruvchilar', icon: 'swatch', x: 12, y: 50, mx: 50, my: 8, c: 'cyan' }, j: { label: 'tokens.json', sub: 'repo, DTCG', icon: 'braces', x: 37, y: 50, mx: 50, my: 32, c: 'amber' }, b: { label: 'CI build', sub: 'tekshiruv', icon: 'cog', x: 62, y: 50, mx: 50, my: 56, c: 'violet' },

@@ -1,6 +1,6 @@
 // Tool calling sikli
 export default {
-  title: 'Tool calling: model so‘raydi, siz bajarasiz',
+  title: 'Model funksiyalaringizni qanday ishlatadi',
   intro: 'Model bazangizga **o‘zi kira olmaydi**. U faqat yozib beradi: “`search_tasks` funksiyasini mana shu qiymatlar bilan chaqir”. Uni bajarish, ruxsatni tekshirish va natijani qaytarish — **sizning kodingiz** ishi. Bu model “bo‘ldi” deguncha takrorlanadi va **tool calling** deyiladi.',
   facts: [['Tool’ni kim bajaradi', 'sizning serveringiz'], ['Signal', '`stop_reason: "tool_use"`'], ['Bog‘lovchi', '`tool_use_id`']],
   watch: ['Model haqiqatan bazaga kirdimi?', 'Ruxsat qayerda tekshiriladi?', 'Funksiya xato bersa nima bo‘ladi?'],

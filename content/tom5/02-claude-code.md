@@ -265,7 +265,17 @@ function nextMode(current, { bypassEnabled = false, autoAvailable = true } = {})
 ::::
 
 :::: ex o‘rta | Sessiya qaysi rejimda boshlanadi
-`startMode({ flag, skipPermissions, settings, surface, version })`: `settings` — `{ managed, local, project, user }` (har biri `defaultMode` li obyekt yoki `undefined`), `surface` — `'terminal'`, `'vscode'`, `'print'` (`-p`) yoki `'sdk'`, `version` — `'2.1.300'` kabi. Qoidalar: 1) `skipPermissions` → `bypassPermissions`; `flag` → `flag`. 2) Sozlamalar `managed`, `local`, `project`, `user` tartibida — birinchi `defaultMode`; lekin `local` va `project` dagi `auto` va `bypassPermissions` o‘tkazib yuboriladi. 3) Standart: `terminal`/`vscode` va versiya ≥ `2.1.283` → `auto`; aks holda `default`.
+Claude Code qaysi ruxsat rejimida boshlanishini aniqlaydigan `startMode({ flag, skipPermissions, settings, surface, version })` ni yozing.
+
+- `settings` — `{ managed, local, project, user }`: tashkilot, shaxsiy, loyiha va foydalanuvchi sozlamalari, har birida `defaultMode` bo‘lishi mumkin;
+- `surface` — qayerda ishlayapti: `'terminal'`, `'vscode'`, `'print'` (`-p`) yoki `'sdk'`;
+- `version` — `'2.1.300'` kabi.
+
+Qoidalar, tartib bilan:
+
+1. `skipPermissions` → `bypassPermissions`; `flag` berilgan → `flag`.
+2. Sozlamalar `managed`, `local`, `project`, `user` tartibida ko‘riladi, birinchi topilgan `defaultMode` olinadi. Lekin `local` va `project` dagi `auto` va `bypassPermissions` o‘tkazib yuboriladi: loyiha o‘ziga ruxsat bera olmasin.
+3. Hech narsa yozilmagan: `terminal`/`vscode` va versiya ≥ `2.1.283` → `auto`, aks holda `default`.
 ::: ans
 ```js
 const cmpVer = (a, b) => {
@@ -292,7 +302,12 @@ Versiyalarni satr sifatida solishtirmang: `'2.1.300' < '2.1.99'` — `true`, chu
 ::::
 
 :::: ex o‘rta | Himoyalangan yo‘llar
-`protectedWrite(path, mode)` — himoyalangan yo‘lga yozish qarori: `null` (himoyalanmagan — oddiy qoidalar), aks holda `default`/`acceptEdits`/`plan` → `'ask'`, `auto` → `'classifier'`, `dontAsk` → `'deny'`, `bypassPermissions` → `'allow'`. Himoyalangan: yo‘lning **papka** qismlaridan biri `PROTECTED_DIRS` da (berilgan) yoki fayl nomi `PROTECTED_FILES` da; istisno — `.claude/worktrees/` ichidagi hamma narsa. Yo‘l `./` bilan boshlanishi mumkin.
+Ba’zi papka va fayllar (`.git` kabi) alohida himoyalangan. Shunday joyga yozmoqchi bo‘lsa, nima bo‘lishini aytadigan `protectedWrite(path, mode)` ni yozing.
+
+- Himoyalanmagan — `null` (oddiy qoidalar ishlaydi).
+- Himoyalangan — rejimga qarab: `default`/`acceptEdits`/`plan` → `'ask'`, `auto` → `'classifier'`, `dontAsk` → `'deny'`, `bypassPermissions` → `'allow'`.
+
+Himoyalangan deb hisoblanadi: yo‘ldagi **papkalardan** biri `PROTECTED_DIRS` da yoki fayl nomi `PROTECTED_FILES` da (ikkalasi tayyor). Istisno — `.claude/worktrees/` ichidagi hamma narsa. Yo‘l `./` bilan boshlanishi mumkin.
 ::: ans
 ```js
 function protectedWrite(path, mode) {
@@ -309,7 +324,16 @@ function protectedWrite(path, mode) {
 ::::
 
 :::: ex oson | Skript uchun buyruq
-`headless({ prompt, tools = [], mode, maxTurns, json = false, bare = false, budget })` → `argv` massivi: `'claude'`, keyin `bare` bo‘lsa `'--bare'`, `'-p'`, `prompt`, `tools` bo‘sh bo‘lmasa `'--allowedTools'` va vergul bilan qo‘shilgan ro‘yxat, `mode` bo‘lsa `'--permission-mode'` va qiymat, `maxTurns` bo‘lsa `'--max-turns'` va satr, `budget` bo‘lsa `'--max-budget-usd'` va satr, `json` bo‘lsa `'--output-format'`, `'json'`.
+Skriptdan Claude Code’ni ishga tushirish uchun buyruqni yig‘adigan `headless({ prompt, tools = [], mode, maxTurns, json = false, bare = false, budget })` ni yozing. Natija — so‘zlar massivi, shu tartibda:
+
+- `'claude'`;
+- `bare` bo‘lsa — `'--bare'`;
+- `'-p'`, `prompt`;
+- `tools` bo‘sh bo‘lmasa — `'--allowedTools'` va vergul bilan qo‘shilgan ro‘yxat;
+- `mode` bo‘lsa — `'--permission-mode'` va qiymati;
+- `maxTurns` bo‘lsa — `'--max-turns'` va son (satr qilib);
+- `budget` bo‘lsa — `'--max-budget-usd'` va son (satr qilib);
+- `json` bo‘lsa — `'--output-format'`, `'json'`.
 ::: ans
 ```js
 function headless({ prompt, tools = [], mode, maxTurns, json = false, bare = false, budget }) {

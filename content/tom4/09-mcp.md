@@ -102,7 +102,7 @@ server.registerTool('get_task', {
 
 ::: izoh
 `outputSchema: z.object({…` :: Natija shu shaklda bo‘lishi shart.
-`throw new Error(`` :: Topilmasa, modelga nima qilish kerakligi aytiladi.
+`` throw new Error(` `` :: Topilmasa, modelga nima qilish kerakligi aytiladi.
 `structuredContent: t` :: Natijaning o‘zi, obyekt ko‘rinishida.
 :::
 
@@ -315,7 +315,10 @@ URI shablonidan kelgan o‘zgaruvchilar — **satr**; raqamga aylantiring va tek
 ::::
 
 :::: ex qiyin | MCP asboblarini Claude’ga ulash
-`claudeTools(mcp)` — `mcp.listTools()` natijasini Claude `tools` formatiga aylantiring (`name`, `description`, `input_schema`; `$schema` kalitini olib tashlang). `ask(question)` — `claude-sonnet-5-6` bilan sikl (≤ 5 so‘rov): har `tool_use` → `mcp.callTool({ name, arguments: input })`; natijaning `text` bloklari birlashtirilib `tool_result` `content` iga, `isError` bo‘lsa `is_error: true`. Yakuniy matnni qaytaring.
+MCP serverdagi funksiyalarni Claude ishlata oladigan qiling.
+
+- `claudeTools(mcp)` — `mcp.listTools()` natijasini Claude `tools` ko‘rinishiga o‘tkazadi: `name`, `description`, `input_schema`. `$schema` kalitini olib tashlang.
+- `ask(question)` — `claude-sonnet-5-6` bilan ko‘pi bilan 5 ta so‘rov. Har `tool_use` uchun `mcp.callTool({ name, arguments: input })` chaqiriladi, natijaning `text` bloklari birlashtirilib `tool_result` ga qo‘yiladi. `isError` bo‘lsa — `is_error: true`. Oxirgi matn qaytadi.
 ::: ans
 ```js
 async function claudeTools(mcp) {

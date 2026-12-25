@@ -198,7 +198,12 @@ Server qaytargan matn — xato xabari, issue, sahifa — **begona matn**. Unda �
 ## Mashqlar
 
 :::: ex o‘rta | .mcp.json
-TaskFlow uchun `.mcp.json` yozing: `mcpServers` ichida `taskflow` (`type: "http"`, `https://` bilan boshlanadigan yoki `${…}` dan keyin `https://` standartli URL, `Authorization` sarlavhasi `${TASKFLOW_TOKEN}` orqali) va `db` (`type: "stdio"`, `command`, `args` ichida `--read-only`, `env.DATABASE_URL` — `${…}` orqali). Hech qayerda ochiq sir yo‘q: `Bearer` dan keyin faqat `${…}`, `postgres://…:…@` yo‘q.
+Agentni ikki tizimga ulaydigan `.mcp.json` ni yozing. `mcpServers` ichida:
+
+- `taskflow` — internetdagi server: `type: "http"`, manzili `https://` bilan (yoki `${…}`, standart qiymati `https://`), `Authorization` sarlavhasi `${TASKFLOW_TOKEN}` orqali;
+- `db` — kompyuterda ishga tushadigan dastur: `type: "stdio"`, `command`, `args` ichida `--read-only` (bazani o‘zgartira olmasin), `env.DATABASE_URL` — `${…}` orqali.
+
+Bu fayl git’ga tushadi, shuning uchun ochiq sir bo‘lmasin: `Bearer` dan keyin faqat `${…}`, `postgres://…:…@` yo‘q.
 ::: ans
 ```json
 {
@@ -221,7 +226,13 @@ TaskFlow uchun `.mcp.json` yozing: `mcpServers` ichida `taskflow` (`type: "http"
 ::::
 
 :::: ex o‘rta | ${VAR} ochish
-`expandEnv(value, env)` — `.mcp.json` qiymatlarida `${VAR}` va `${VAR:-standart}` ni ochadi (satr, massiv va obyektlar ichida, rekursiv). Qoidalar: `VAR` `env` da bor (bo‘sh satr ham) — qiymati; yo‘q va standart bor — standart; yo‘q va standart yo‘q — matn o‘zgarmaydi va `warnings` ga `VAR` qo‘shiladi (takrorsiz, uchragan tartibda). Qaytaradi `{ value, warnings }`; kirish o‘zgarmasin.
+`.mcp.json` dagi `${VAR}` va `${VAR:-standart}` o‘rniga haqiqiy qiymatni qo‘yadigan `expandEnv(value, env)` ni yozing. Satr, massiv va obyektlar ichida, istalgan chuqurlikda ishlasin.
+
+- `VAR` `env` da bor (bo‘sh satr bo‘lsa ham) — uning qiymati.
+- Yo‘q, lekin standart yozilgan — standart.
+- Ikkalasi ham yo‘q — matn o‘zgarmaydi, `VAR` `warnings` ga yoziladi (takrorsiz, uchragan tartibda).
+
+Natija: `{ value, warnings }`. Kirgan obyekt o‘zgarmasin.
 ::: ans
 ```js
 function expandEnv(value, env) {
@@ -262,7 +273,14 @@ function resolveServers(entries) {
 ::::
 
 :::: ex o‘rta | MCP natijasi
-`mcpResult(text, { isError = false, maxTokens = 25000, maxChars } = {})` — natija agentga qanday yetadi. `tok(s) = Math.ceil(s.length / 4)`. Xato: `text.length > 11000` bo‘lsa — `boshidan 5000 + '\n[…N belgi olib tashlandi…]\n' + oxiridan 5000` (N — olib tashlanganlar soni), aks holda o‘zi → `{ kind: 'error', text }`. Muvaffaqiyat: chegara — `maxChars` berilgan bo‘lsa faqat belgi bo‘yicha (`length > maxChars`), aks holda `tok > maxTokens` yoki `length > 50000`; oshsa — `{ kind: 'file' }`, bo‘lmasa `{ kind: 'inline', text, warn }` — `warn` — `tok > 10000`.
+MCP server juda uzun javob qaytarsa, agentga to‘liq berilmaydi. Nima yetib borishini hisoblaydigan `mcpResult(text, { isError = false, maxTokens = 25000, maxChars } = {})` ni yozing. `tok(s) = Math.ceil(s.length / 4)`.
+
+**Xato bo‘lsa** — `{ kind: 'error', text }`. 11000 belgidan uzun bo‘lsa (`text.length > 11000`), o‘rtasi qisqaradi: `boshidan 5000 + '\n[…N belgi olib tashlandi…]\n' + oxiridan 5000`, N — nechta belgi olib tashlangani.
+
+**Oddiy javob:**
+
+- chegaradan oshsa — `{ kind: 'file' }`: faylga saqlanadi. Chegara: `maxChars` berilgan bo‘lsa, faqat u (`length > maxChars`), aks holda `tok > maxTokens` yoki `length > 50000`;
+- oshmasa — `{ kind: 'inline', text, warn }`, `warn` — `tok > 10000`.
 ::: ans
 ```js
 const tok = s => Math.ceil(s.length / 4)

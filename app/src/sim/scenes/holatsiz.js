@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { q: ['So‘rov', 'blue'], w: ['Saqlash', 'amber'], ok: ['Javob', 'green'], no: ['Topilmadi', 'coral'] }
 export default {
-  title: 'Holatsiz servis: istalgan nusxa javob beradi', nodes, kinds, intro: 'Dasturning ikkinchi nusxasini ishga tushirish oson. Lekin birinchi server kim kirganini **o‘z xotirasida** eslab qolgan bo‘lsa, ikkinchisi buni bilmaydi. O‘zida hech narsa saqlamaydigan server **holatsiz** (stateless) deyiladi.', watch: ['Kim kirgani qayerda yozib qo‘yildi?', 'Server o‘chsa, nima yo‘qoladi?'],
+  title: 'Ikkinchi server foydalanuvchini taniydimi?', nodes, kinds, intro: 'Dasturning ikkinchi nusxasini ishga tushirish oson. Lekin birinchi server kim kirganini **o‘z xotirasida** eslab qolgan bo‘lsa, ikkinchisi buni bilmaydi. O‘zida hech narsa saqlamaydigan server **holatsiz** (stateless) deyiladi.', watch: ['Kim kirgani qayerda yozib qo‘yildi?', 'Server o‘chsa, nima yo‘qoladi?'],
   variants: [
     { id: 'bad', label: 'Xotirada', bad: true, steps: [
       { t: 'Kirish: API 1', d: 'Aziz tizimga kirdi. Birinchi server buni o‘z xotirasiga yozib qo‘ydi. Yuklagan rasmi ham shu serverning papkasida.', m: [{ f: 'z', t: 'l', k: 'q', l: 'POST /login' }, { f: 'l', t: 'a', k: 'q', l: 'login', set: { a: { sessiya: 'Aziz', rasm: 'avatar.png' } } }, { f: 'a', t: 'z', via: ['l'], k: 'ok', l: 'cookie' }] },

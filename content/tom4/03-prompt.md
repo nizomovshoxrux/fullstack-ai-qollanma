@@ -388,7 +388,12 @@ async function classify(text) {
 ::::
 
 :::: ex qiyin | Ikki qadamli zanjir
-`triage(ticket)`: 1) `claude-haiku-5-5` (`max_tokens: 300`) — `FACTS_PROMPT` + `ticketPrompt(ticket)` bitta `user` xabarida; javob matni — faktlar. 2) `claude-sonnet-5-6` (`max_tokens: 800`, `system: REPLY_SYSTEM`) — `user` xabari: `<facts>` + faktlar + `</facts>` + bo‘sh qator + `Mijozga javob qoralamasini yoz.`. Natija: `{ facts, reply }`.
+Mijoz murojaatiga javob yozish ishini ikkiga bo‘ling: arzon model faktlarni ajratadi, kuchlirog‘i javob yozadi. `triage(ticket)` ni yozing.
+
+1. `claude-haiku-5-5` (`max_tokens: 300`): bitta `user` xabarida `FACTS_PROMPT` + `ticketPrompt(ticket)`. Javob matni — faktlar.
+2. `claude-sonnet-5-6` (`max_tokens: 800`, `system: REPLY_SYSTEM`): `user` xabari — `<facts>` + faktlar + `</facts>` + bo‘sh qator + `Mijozga javob qoralamasini yoz.`.
+
+Natija: `{ facts, reply }`.
 ::: ans
 ```js
 async function triage(ticket) {
@@ -429,7 +434,11 @@ function render(tpl, vars) {
 ::::
 
 :::: ex o‘rta | Promptni qayta yozing
-Bu promptni yaxshilang va har o‘zgarishni bir jumlada asoslang: *“You are an AI. Analyze the task and write a good description. Don’t make it too long!!! NEVER use English. Task: {{title}}”* — vazifa sarlavhasidan TaskFlow’da vazifa tavsifini (qabul qilish mezonlari bilan) yaratish kerak.
+Vazifa sarlavhasidan TaskFlow uchun tavsif (qachon “tayyor” bo‘lishi bilan birga) yozdirmoqchimiz. Hozirgi prompt yomon:
+
+*“You are an AI. Analyze the task and write a good description. Don’t make it too long!!! NEVER use English. Task: {{title}}”*
+
+Uni yaxshilang va har o‘zgarishni bir gapda tushuntiring.
 ::: ans
 Taxminiy variant:
 ```

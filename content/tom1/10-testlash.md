@@ -712,7 +712,12 @@ jobs:
 ## Mashqlar
 
 :::: ex oson | Test turini tanlang
-Qaysi test turi eng mos: 1) `formatDueDate()` funksiyasi; 2) `TaskForm` bo‘sh sarlavhada xato ko‘rsatadi; 3) login → loyiha → vazifa yaratish oqimi; 4) `useProjectTasks` 409 javobda o‘zgarishni orqaga qaytaradi.
+Qaysi test turi eng mos:
+
+1. `formatDueDate()` funksiyasi
+2. `TaskForm` bo‘sh sarlavhada xato ko‘rsatadi
+3. login → loyiha → vazifa yaratish oqimi
+4. `useProjectTasks` 409 javobda o‘zgarishni orqaga qaytaradi
 ::: ans
 1) Unit (Vitest, node). 2) Komponent (VTU yoki Testing Library). 3) E2E (Playwright). 4) Integratsion: composable + MSW (yoki `registerEndpoint`) bilan 409 javob.
 :::

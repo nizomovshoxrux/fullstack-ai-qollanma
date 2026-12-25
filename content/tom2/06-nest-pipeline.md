@@ -511,14 +511,29 @@ export class TasksController {
 ::::
 
 :::: ex oson | Qaysi qurilma?
-Har vazifa uchun middleware, guard, pipe, interceptor yoki filter’dan birini tanlang: 1) `X-Request-Id` header’ini qo‘yish; 2) faqat `admin` roli `DELETE /users/:id` ni chaqira olsin; 3) `?limit=abc` — 400; 4) har javobni `{ data, meta }` ga o‘rash; 5) `TaskNotFoundError` → 404 problem javob; 6) 3 soniyadan uzun handler → 408; 7) `helmet()` header’lari; 8) obuna rejasi `free` bo‘lsa eksport endpoint’i yopiq.
+Har vazifa uchun middleware, guard, pipe, interceptor yoki filter’dan birini tanlang:
+
+1. `X-Request-Id` header’ini qo‘yish
+2. faqat `admin` roli `DELETE /users/:id` ni chaqira olsin
+3. `?limit=abc` — 400
+4. har javobni `{ data, meta }` ga o‘rash
+5. `TaskNotFoundError` → 404 problem javob
+6. 3 soniyadan uzun handler → 408
+7. `helmet()` header’lari
+8. obuna rejasi `free` bo‘lsa eksport endpoint’i yopiq
 ::: ans
 1) Middleware. 2) Guard (`@Roles('admin')` + `RolesGuard`). 3) Pipe (`ParseIntPipe` yoki sxema). 4) Interceptor (`map`). 5) Exception filter. 6) Interceptor (`timeout`). 7) Middleware (`app.use(helmet())`). 8) Guard (`@RequirePlan('pro')` metadata’si bilan).
 :::
 ::::
 
 :::: ex o‘rta | Rollar guard’i
-`AuthRolesGuard` ni yozing (Nest guard’ining soddalashtirilgan muhitida): `@Public()` belgilangan handler yoki klass — o‘tkazadi; foydalanuvchi yo‘q — `401`; `roles` metadata’si (metod klassdan ustun) bo‘lmasa — o‘tkazadi; foydalanuvchida rollardan biri bo‘lsa — o‘tkazadi, aks holda `403`.
+So‘rovni o‘tkazish yoki rad etishni hal qiladigan `AuthRolesGuard` ni yozing (Nest guard’ining soddalashtirilgan muhitida). Tartib bilan:
+
+- handler yoki klass `@Public()` bilan belgilangan — o‘tkazadi;
+- foydalanuvchi tizimga kirmagan — `401`;
+- `roles` belgilanmagan — o‘tkazadi (metodda ham, klassda ham yozilgan bo‘lsa, metoddagisi hisob);
+- foydalanuvchida kerakli rollardan biri bor — o‘tkazadi;
+- aks holda — `403`.
 ::: ans
 ```js
 class AuthRolesGuard {
@@ -540,7 +555,12 @@ Nest’da `false` qaytarish ham 403 beradi; 401 uchun esa `UnauthorizedException
 ::::
 
 :::: ex o‘rta | Standard Schema pipe
-`StandardSchemaValidationPipe` ning soddalashtirilgan nusxasini yozing: `transform(value, metadata)` — `metadata.schema` bo‘lmasa qiymatni o‘zgartirmaydi; bo‘lsa `schema['~standard'].validate(value)` ni chaqiradi (natija Promise bo‘lishi mumkin). Xatoda `{ statusCode, error: 'Bad Request', message: ['yo‘l: xabar', ...] }` bilan `errorHttpStatusCode` (standart 400) statusli xato; muvaffaqiyatda `transform: true` bo‘lsa sxema chiqishi, aks holda asl qiymat.
+Kelgan ma’lumotni sxema bo‘yicha tekshiradigan `StandardSchemaValidationPipe` ning kichik nusxasini yozing: `transform(value, metadata)`.
+
+- `metadata.schema` yo‘q — qiymat o‘zgarmasdan qaytadi.
+- Sxema bor — `schema['~standard'].validate(value)` chaqiriladi. Natijasi Promise bo‘lishi mumkin.
+- Xato bo‘lsa — `errorHttpStatusCode` (odatda 400) statusli xato tashlanadi, tanasi `{ statusCode, error: 'Bad Request', message: ['yo‘l: xabar', ...] }`.
+- To‘g‘ri bo‘lsa — `transform: true` da sxema bergan qiymat, aks holda asl qiymat qaytadi.
 ::: ans
 ```js
 class SchemaValidationPipe {
@@ -565,7 +585,13 @@ Standard Schema — kutubxonalararo umumiy interfeys: pipe Zod’ni bilmaydi, fa
 ::::
 
 :::: ex o‘rta | Problem filter
-`ProblemFilter` ni yozing: `HttpException` — o‘z statusi, `detail` — javobdagi `message` (massiv bo‘lsa `detail: 'Validatsiya xatosi'` va `errors` maydoni); `code: 'P2002'` li xato — `409`; boshqa har qanday xato — `500`, `detail: 'Kutilmagan xato'`, logger’ga yoziladi. Javob: `application/problem+json`, `type`, `title`, `status`, `detail`, `instance` (so‘rov URL’i), `requestId`.
+Hamma xatolarni bir xil ko‘rinishdagi javobga aylantiradigan `ProblemFilter` ni yozing.
+
+- `HttpException` — o‘z statusi bilan. `detail` — undagi `message`. U massiv bo‘lsa, `detail: 'Validatsiya xatosi'` va qo‘shimcha `errors` maydoni.
+- `code: 'P2002'` li xato (bazada takrorlangan qiymat) — `409`.
+- Boshqa har qanday xato — `500`, `detail: 'Kutilmagan xato'`, asli logger’ga yoziladi: tafsilotini foydalanuvchi ko‘rmasin.
+
+Javob turi — `application/problem+json`, maydonlari: `type`, `title`, `status`, `detail`, `instance` (so‘rov manzili), `requestId`.
 ::: ans
 ```js
 const TITLES = { 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 409: 'Conflict', 422: 'Unprocessable Entity', 500: 'Internal Server Error' }
@@ -593,7 +619,10 @@ class ProblemFilter {
 ::::
 
 :::: ex qiyin | Interceptor zanjiri
-Nest interceptor’lari qanday tizilishini Promise bilan modellashtiring: `runChain(interceptors, ctx, handler)` — har interceptor `{ intercept(ctx, next) }`, `next.handle()` keyingi interceptor’ni (oxirida handler’ni) ishga tushirib Promise qaytaradi; birinchi interceptor eng tashqi. So‘ng `timeoutInterceptor(ms)` ni yozing: handler `ms` dan uzoq ishlasa `status: 408` xato, aks holda natija; taymer har holda tozalansin.
+Interceptor’lar bir-birini o‘rab turadi, piyoz qavatlaridek: birinchisi eng tashqi. Shuni ikki funksiya bilan yozib ko‘ring.
+
+- `runChain(interceptors, ctx, handler)` — har interceptor `{ intercept(ctx, next) }` ko‘rinishida. `next.handle()` keyingisini ishga tushiradi, oxirida esa handler’ni, va Promise qaytaradi.
+- `timeoutInterceptor(ms)` — handler `ms` dan uzoq ishlasa `status: 408` xato, aks holda natijasini beradi. Taymer har holda tozalansin.
 ::: ans
 ```js
 function runChain(interceptors, ctx, handler) {
@@ -616,7 +645,9 @@ Nest’da `next.handle()` Observable qaytaradi — `map`, `tap`, `timeout` opera
 ::::
 
 :::: ex o‘rta | @CurrentUser va @Auth
-1) `@CurrentUser()` dekoratorini yozing: argument berilsa (`@CurrentUser('id')`) faqat o‘sha maydon, aks holda butun `req.user`. 2) `@Auth(...roles)` kompozit dekoratorini yozing: `Roles`, `ApiBearerAuth()` va `ApiUnauthorizedResponse()` ni birlashtirsin. 3) Nega `@Req() req` va `req.user` dan ko‘ra bu yaxshiroq?
+1. `@CurrentUser()` dekoratorini yozing: argument berilsa (`@CurrentUser('id')`) faqat o‘sha maydon, aks holda butun `req.user`
+2. `@Auth(...roles)` kompozit dekoratorini yozing: `Roles`, `ApiBearerAuth()` va `ApiUnauthorizedResponse()` ni birlashtirsin
+3. Nega `@Req() req` va `req.user` dan ko‘ra bu yaxshiroq?
 ::: ans
 ```ts
 export const CurrentUser = createParamDecorator((field: keyof AuthUser | undefined, ctx: ExecutionContext) => {
@@ -659,7 +690,13 @@ Eslatma: timeout faqat javobni to‘xtatadi — handler ichidagi ish (baza so‘
 ::::
 
 :::: ex o‘rta | Validatsiya natijasini bashorat qiling
-`CreateTaskSchema = z.strictObject({ title: z.string().trim().min(1), priority: z.coerce.number().int().min(1).max(3).default(2) })`, global `StandardSchemaValidationPipe()`. Qaysi so‘rov qanday natija beradi? a) `{ "title": " Hisobot " }`; b) `{ "title": "A", "priority": "3" }`; c) `{ "title": "A", "role": "admin" }`; d) `{ "title": "", "priority": 7 }`; e) sxema `z.object` bo‘lsa, (c) qanday bo‘ladi?
+`CreateTaskSchema = z.strictObject({ title: z.string().trim().min(1), priority: z.coerce.number().int().min(1).max(3).default(2) })`, global `StandardSchemaValidationPipe()`. Qaysi so‘rov qanday natija beradi?
+
+- **a)** `{ "title": " Hisobot " }`
+- **b)** `{ "title": "A", "priority": "3" }`
+- **c)** `{ "title": "A", "role": "admin" }`
+- **d)** `{ "title": "", "priority": 7 }`
+- **e)** sxema `z.object` bo‘lsa, (c) qanday bo‘ladi?
 ::: ans
 a) O‘tadi: `{ title: 'Hisobot', priority: 2 }`. b) O‘tadi: `priority: 3` (son). c) `400`: `Unrecognized key: "role"`. d) `400`, ikkita xabar: `title: …>=1 characters` va `priority: …<=3`. e) O‘tadi, `role` jim tashlanadi: `{ title: 'A', priority: 2 }`.
 :::

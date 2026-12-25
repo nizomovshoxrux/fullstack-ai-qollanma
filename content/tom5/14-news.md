@@ -152,7 +152,11 @@ Yangi imkoniyatni darhol hammaga yoqmang: avval bitta loyihada, kichik vazifada 
 ## Mashqlar
 
 :::: ex o‘rta | Sozlamalarni yangilash
-`migrateSettings(settings, { scope, claudeignore = '' })` — eski sozlamalarni yangilaydi va `{ settings, warnings }` qaytaradi (kirish o‘zgarmaydi). `permissions.allow/ask/deny` dagi `Bash(x:*)` → `Bash(x *)` (faqat oxiridagi `:*`). `scope === 'project'` va `permissions.defaultMode` `auto` yoki `bypassPermissions` bo‘lsa — o‘chiriladi, ogohlantirish `` `defaultMode "${v}" loyiha faylida ishlamaydi` ``. `claudeignore` ning bo‘sh bo‘lmagan, `#` bilan boshlanmaydigan har qatori → `deny` ga `Read(./<qator>)` (`./` bilan boshlansa takrorlamang; mavjud bo‘lsa qo‘shmang), bo‘lsa ogohlantirish `'.claudeignore → Read deny qoidalari'`.
+Eski Claude Code sozlamalarini yangi ko‘rinishga o‘tkazadigan `migrateSettings(settings, { scope, claudeignore = '' })` ni yozing. Natija: `{ settings, warnings }`, kirgan obyekt o‘zgarmaydi.
+
+- `permissions.allow/ask/deny` dagi `Bash(x:*)` → `Bash(x *)` (faqat oxiridagi `:*`).
+- `scope === 'project'` va `permissions.defaultMode` `auto` yoki `bypassPermissions` — o‘chiriladi, ogohlantirish: `` `defaultMode "${v}" loyiha faylida ishlamaydi` ``.
+- `claudeignore` — eski fayl matni. Bo‘sh bo‘lmagan, `#` bilan boshlanmaydigan har qatori `deny` ga `Read(./<qator>)` bo‘lib qo‘shiladi (`./` bilan boshlansa, takrorlanmaydi; bori qayta qo‘shilmaydi). Qo‘shilsa, ogohlantirish: `'.claudeignore → Read deny qoidalari'`.
 ::: ans
 ```js
 function migrateSettings(settings, { scope, claudeignore = '' } = {}) {
@@ -180,7 +184,14 @@ function migrateSettings(settings, { scope, claudeignore = '' } = {}) {
 ::::
 
 :::: ex o‘rta | Workflow’ni v1 ga
-`migrateWorkflow(wf)` — `anthropics/claude-code-action@beta` qadamlarini `@v1` ga o‘tkazadi (kirish o‘zgarmaydi). Har shunday qadamning `with` ida: `mode` o‘chiriladi; `direct_prompt` → `prompt`; `claude_args` qismlari tartib bilan: `model` → `--model <v>`, `max_turns` → `--max-turns <v>`, `allowed_tools` → `--allowedTools "<v>"`, `custom_instructions` → `--append-system-prompt "<v>"` (eski kalitlar o‘chiriladi); mavjud `claude_args` bo‘lsa yangilari uning **oxiriga** bo‘sh joy bilan qo‘shiladi; hech qism bo‘lmasa `claude_args` qo‘shilmaydi. Boshqa qadamlar va `@v1` qadamlar o‘zgarmaydi. Qaytaradi yangi obyekt.
+Eski GitHub workflow’ini yangi versiyaga o‘tkazadigan `migrateWorkflow(wf)` ni yozing: `anthropics/claude-code-action@beta` → `@v1`. Kirgan obyekt o‘zgarmaydi, yangisi qaytadi. Har shunday qadamning `with` ida:
+
+- `mode` o‘chiriladi;
+- `direct_prompt` → `prompt`;
+- eski kalitlar `claude_args` ga ko‘chadi, shu tartibda: `model` → `--model <v>`, `max_turns` → `--max-turns <v>`, `allowed_tools` → `--allowedTools "<v>"`, `custom_instructions` → `--append-system-prompt "<v>"`;
+- `claude_args` oldin bor bo‘lsa, yangilari **oxiriga** bo‘sh joy bilan qo‘shiladi. Hech narsa bo‘lmasa, u qo‘shilmaydi.
+
+Boshqa qadamlar va `@v1` dagilar o‘zgarmaydi.
 ::: ans
 ```js
 function migrateWorkflow(wf) {
@@ -206,7 +217,14 @@ function migrateWorkflow(wf) {
 ::::
 
 :::: ex o‘rta | Versiya diapazoni
-`satisfies(version, range)` — plugin `engines` ning `claude-code` maydoni kabi. Versiya — `X.Y.Z`. Diapazon: `||` bilan ajratilgan variantlar (biri yetarli); variant — bo‘sh joy bilan ajratilgan shartlar (hammasi bajarilishi kerak). Shart: `>=`, `>`, `<=`, `<`, `=` yoki operator yo‘q (aniq tenglik), `^X.Y.Z` (`X > 0` da `>=X.Y.Z <(X+1).0.0`; `X === 0` da `>=0.Y.Z <0.(Y+1).0`), `~X.Y.Z` (`>=X.Y.Z <X.(Y+1).0`), `*` (hammasi). Raqamlar son sifatida solishtiriladi.
+Plugin “faqat shu versiyalarda ishlayman” deb yozadi (`engines`). Versiya mos kelishini tekshiradigan `satisfies(version, range)` ni yozing. Versiya — `X.Y.Z`.
+
+- `||` — “yoki”: bittasi yetadi. Bo‘sh joy — “va”: hammasi bajarilsin.
+- `>=`, `>`, `<=`, `<`, `=` yoki belgisiz (aynan shu).
+- `^X.Y.Z` — `X > 0` da `>=X.Y.Z <(X+1).0.0`, `X === 0` da `>=0.Y.Z <0.(Y+1).0`.
+- `~X.Y.Z` — `>=X.Y.Z <X.(Y+1).0`. `*` — hammasi.
+
+Raqamlar son sifatida solishtiriladi: `2.10` `2.9` dan katta.
 ::: ans
 ```js
 const parse = v => v.split('.').map(Number)

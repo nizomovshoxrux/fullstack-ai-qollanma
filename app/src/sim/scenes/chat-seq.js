@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { msg: ['Xabar', 'blue'], save: ['Saqlash', 'amber'], pub: ['Gateway’lararo', 'violet'], push: ['Yetkazish', 'teal'], ack: ['Tasdiq', 'green'], sync: ['“… dan keyingisi”', 'cyan'], bad: ['Takror', 'coral'], lost: ['Yetib bormadi', 'gray'] }
 export default {
-  title: 'Chat: yo‘qolmasin, takrorlanmasin',
+  title: 'Chat: xabar yo‘qolmasin va takrorlanmasin',
   intro: 'Aziz Layloga uchta xabar yozadi. Layloning telefoni metroda **uzilib-ulanadi**, noutbuki doim onlayn. Suhbatda hozircha 41 ta xabar bor. **Gateway** — hamma telefonlar ulanib turadigan server.',
   facts: [['Yetkazish', '< 500 ms'], ['Qurilma', 'bir nechta'], ['Ulanish', 'istalgan payt uziladi']],
   watch: ['Telefon qayta ulanganda nimani ko‘radi?', '“Yetdi” degan javob yo‘qolsa, xabar ikki marta chiqadimi?', 'Tartibni kim belgilaydi?'],

@@ -5,7 +5,7 @@ const Z = [
   { id: 'aside', l: '<aside>', x: 3.25, z: .05, w: 2.5, d: 5.1, c: 'amber' }, { id: 'footer', l: '<footer>', x: 0, z: 3.35, w: 9, d: 1.0, c: 'gray' },
 ]
 export default {
-  kind: 'blocks', title: 'Sahifa tuzilishi va qaysi teg qachon', cam: { h: 440, az: -.42, el: .74, floor: .7, pad: { x: 20, t: 26, b: 12 } },
+  kind: 'blocks', title: 'Sahifa qaysi qismlardan iborat', cam: { h: 440, az: -.42, el: .74, floor: .7, pad: { x: 20, t: 26, b: 12 } },
   intro: 'Deyarli har saytda bir xil qismlar bor: tepada logo va menyu, o‘rtada asosiy mazmun, pastda aloqa ma’lumotlari. HTML’da har qismning **o‘z tegi** bor.\n**Nega oddiy `<div>` yetmaydi:** `<div>` — ma’nosiz quti. Ko‘radigan odam menyuni joylashuvidan taniydi, ekran o‘quvchi va Google esa faqat tegga qarab biladi.',
   steps: [
     { t: '<header>', on: ['header'], d: 'Sahifaning tepa qismi: logo, qidiruv, “Kirish” tugmasi.\n**Vazifasi:** “bu — sayt boshi” deb bildirish. Hamma sahifada takrorlanadigan narsalar shu yerga yoziladi.\n**Bilib qo‘ying:** `<article>` ichida ham `<header>` bo‘lishi mumkin. Unda u saytning emas, o‘sha maqolaning boshi hisoblanadi.' },

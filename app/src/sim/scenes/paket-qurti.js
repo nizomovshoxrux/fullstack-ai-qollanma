@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { x: ['Hujum', 'coral'], p: ['Publish', 'violet'], i: ['O‘rnatish', 'blue'], ok: ['Himoya', 'green'] }
 export default {
-  title: 'O‘zi tarqaladigan paket', nodes, kinds, intro: 'npm’da **qurt** (worm) — o‘zi tarqaladigan zararli kod. U o‘rnatilgan har kompyuterdan tokenlarni o‘g‘irlaydi va ular bilan shu odamning paketlarini ham zararlaydi. Shunday qilib har qurbon keyingi hujumning manbasi bo‘ladi.\n**Token** — npm yoki GitHub’ga parolsiz kirish kaliti.', watch: ['Aylana qayerda yopiladi?', 'Qaysi himoya qaysi qadamni to‘xtatadi?'],
+  title: 'Zararli npm paketi o‘zi qanday tarqaladi', nodes, kinds, intro: 'npm’da **qurt** (worm) — o‘zi tarqaladigan zararli kod. U o‘rnatilgan har kompyuterdan tokenlarni o‘g‘irlaydi va ular bilan shu odamning paketlarini ham zararlaydi. Shunday qilib har qurbon keyingi hujumning manbasi bo‘ladi.\n**Token** — npm yoki GitHub’ga parolsiz kirish kaliti.', watch: ['Aylana qayerda yopiladi?', 'Qaysi himoya qaysi qadamni to‘xtatadi?'],
   variants: [
     { id: 'worm', label: 'Qurt tarqaldi', bad: true, steps: [
       { t: 'Birinchi token', d: 'Paket muallifiga “npm hisobingizni tasdiqlang” degan soxta xat keldi. U kirish ma’lumotini kiritdi va token hujumchiga o‘tdi.', m: [{ f: 'h', t: 'm', k: 'x', l: 'fishing xati' }, { f: 'm', t: 'h', k: 'x', l: 'npm token', set: { h: { token: '1' } } }] },

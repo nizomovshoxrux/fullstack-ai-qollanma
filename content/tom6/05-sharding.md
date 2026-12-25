@@ -8,7 +8,7 @@ zonename: Ma’lumotlar
 roadmap: System Design: 11-hafta
 time: 5–6 soat
 versions: PostgreSQL 19 · Redis Cluster 8 · Citus, Neki
-lead: `activity_logs` jadvali 400 millionga yetdi, eski yozuvlarni o‘chirish butun tunni oladi. Bu — partitioning masalasi va u bir soatda yechiladi. Sharding esa boshqa narsa: bazani bir nechta serverga bo‘lish. U ko‘p narsani yo‘qotadi va deyarli hech qachon birinchi yechim emas. Bu bobda ikkalasini ajratishni va kalit tanlashni o‘rganasiz.
+lead: Loglar jadvali 400 million qatorga yetdi va eskisini o‘chirish butun tunni oladi. Bunga **partitioning** yordam beradi: jadvalni bitta server ichida bo‘laklarga ajratish. **Sharding** esa boshqa narsa: ma’lumotni bir nechta serverga tarqatish. U qiyin, ko‘p narsadan voz kechtiradi va deyarli hech qachon birinchi yechim emas. Bobda ikkalasining farqi va qanday bo‘lish tushuntiriladi.
 ---
 
 ## Ikkisini adashtirmang
@@ -18,15 +18,16 @@ lead: `activity_logs` jadvali 400 millionga yetdi, eski yozuvlarni o‘chirish b
 
 | | Partitioning | Sharding |
 |---|---|---|
-| Nimani yechadi | Jadval juda katta: indeks RAM’ga sig‘maydi, eski ma’lumotni o‘chirish og‘ir | Bitta server yozish yoki hajmga yetmaydi |
-| JOIN, tranzaksiya | Avvalgidek | Shardlar orasida — yo‘q yoki qimmat |
-| Ilova o‘zgaradimi | Deyarli yo‘q | Ha: har so‘rovda shard kaliti |
-| Qaytish | Oson | Juda qiyin |
-| Qachon | 50–100 mln qator yoki muddatli saqlash | Boshqa hamma yo‘l tugaganda |
+| Nima | Bitta serverda, jadval ichida bo‘laklar | Bir nechta server, har birida bir qismi |
+| Nimani hal qiladi | Jadval juda katta: qidirish sekin, eskisini o‘chirish og‘ir | Bitta server yozishga yoki hajmga yetmaydi |
+| Jadvallarni birlashtirish | Avvalgidek | Serverlar orasida yo‘q yoki juda qimmat |
+| Kod o‘zgaradimi | Deyarli yo‘q | Ha: har so‘rovda qaysi server ekani kerak |
+| Orqaga qaytish | Oson | Juda qiyin |
+| Qachon | 50–100 mln qatordan oshsa | Boshqa hamma yo‘l tugaganda |
 
 ## Partitioning
 
-**Vazifasi.** Bitta mantiqiy jadvalni bir nechta fizik bo‘lakka ajratish. So‘rov faqat kerakli bo‘lakni o‘qiydi (**pruning**), eski bo‘lak esa bir zumda olib tashlanadi.
+**Bu nima.** Jadval ichkarida bo‘laklarga ajraladi, masalan, oylarga. Tashqaridan u bitta jadval bo‘lib ko‘rinadi. So‘rov faqat kerakli bo‘lakni o‘qiydi (**pruning**), eski oyni esa bir zumda olib tashlasa bo‘ladi.
 
 ::: api CREATE TABLE … PARTITION BY RANGE | LIST | HASH (ustun) ¦ deklarativ bo‘lish
 ```sql
@@ -45,87 +46,95 @@ ALTER TABLE activity_logs DETACH PARTITION activity_logs_2026_01 CONCURRENTLY;
 DROP TABLE activity_logs_2026_01;               -- 30 mln qator — bir zumda, VACUUM’siz
 ```
 
-- **RANGE** — vaqt: loglar, hodisalar, o‘lchovlar. Eng ko‘p uchraydi.
-- **LIST** — aniq qiymatlar: mamlakat, katta mijoz alohida.
-- **HASH** — teng bo‘lish: `MODULUS 8, REMAINDER 0`.
+::: izoh
+`PARTITION BY RANGE (at)` :: Jadval `at` (vaqt) bo‘yicha bo‘linadi.
+`PRIMARY KEY (id, at)` :: Bo‘lish ustuni asosiy kalitga ham kirishi shart.
+`FOR VALUES FROM ('2026-12-01') TO ('2027-01-01')` :: Bu bo‘lakda dekabr yozuvlari. 1-yanvar kirmaydi.
+`DETACH PARTITION activity_logs_2026_01 CONCURRENTLY` :: Yanvar bo‘lagini jadvaldan ajratadi, boshqalar ishlab turadi.
+`DROP TABLE activity_logs_2026_01` :: 30 million qator bir zumda o‘chadi.
+:::
+
+- **RANGE** — oraliq bo‘yicha, odatda vaqt. Eng ko‘p ishlatiladi.
+- **LIST** — aniq qiymatlar bo‘yicha: davlat, katta mijoz alohida.
+- **HASH** — teng bo‘laklarga: `MODULUS 8, REMAINDER 0`.
 :::
 
 Ishlashi uchun uch shart:
 
-1. **Filtr bo‘lish ustuni bo‘yicha.** `WHERE at >= …` yo‘q so‘rov **hamma** bo‘laklarni o‘qiydi — oldingidan ham sekin.
-2. **Kelasi bo‘laklar oldindan yaratilgan.** Dekabr bo‘lagi yo‘q bo‘lsa, 1-dekabr yarim tunda `INSERT` lar yiqiladi. `pg_partman` yoki oylik vazifa; ehtiyot uchun `DEFAULT` bo‘lak.
-3. **Unique cheklovga** bo‘lish ustuni kiradi. “Butun jadval bo‘yicha noyob email” — bo‘lingan jadvalda mumkin emas.
+1. **So‘rovda bo‘lish ustuni bo‘lsin.** `WHERE at >= …` yozilmasa, baza **hamma** bo‘lakni o‘qiydi, oldingidan ham sekin.
+2. **Keyingi oy bo‘lagi oldindan yaratilsin.** Aks holda oyning birinchi kuni tunda yozish to‘xtaydi. `pg_partman` buni o‘zi qiladi, ehtiyot uchun `DEFAULT` bo‘lak ham qo‘ying.
+3. **Takrorlanmas ustunlar cheklanadi.** Unga bo‘lish ustuni ham kirishi kerak, shuning uchun “butun jadvalda bitta email” deb bo‘lmaydi.
 
 ### TaskFlow: activity_logs rejasi
 
-Roadmap’ning 11-haftalik mashqi. Kuniga 1,2 mln yozuv, saqlash — 12 oy, so‘rovlar: “shu vazifa tarixi” va “oxirgi 30 kun faolligi”.
+Kuniga 1,2 mln yozuv qo‘shiladi, 12 oy saqlanadi. So‘rovlar: “shu vazifaning tarixi” va “oxirgi 30 kun”.
 
-- Oylik RANGE bo‘lak: har birida ~36 mln qator, 13 ta bo‘lak.
-- Indeks: `(tenant_id, task_id, at DESC)` — har bo‘lakda o‘zi.
-- “Shu vazifa tarixi” so‘rovi vaqtsiz bo‘lsa, 13 ta indeksni ko‘radi — chidasa bo‘ladi (har biri ~0,1 ms).
-- Har oyning 25-kunida keyingi bo‘lak yaratiladi, 13 oylikdan eskisi `DETACH` qilinib, S3’ga arxivlanadi.
+- Oylarga bo‘lamiz: har birida ~36 mln qator, jami 13 ta bo‘lak.
+- Indeks `(tenant_id, task_id, at DESC)`, har bo‘lakda o‘ziniki.
+- “Shu vazifaning tarixi” so‘ralsa, 13 ta bo‘lakka qaraydi. Har biriga ~0,1 ms ketadi, chidasa bo‘ladi.
+- Har oyning 25-kunida keyingi bo‘lak yaratiladi, 13 oylikdan eskisi ajratilib, S3 omboriga ko‘chiriladi.
 
 ## Sharding
 
-**Vazifasi.** Ma’lumotni bir nechta mustaqil bazaga bo‘lish — har biri o‘z protsessori, xotirasi, diski bilan.
+**Bu nima.** Ma’lumotni bir nechta alohida bazaga bo‘lish. Har birining o‘z protsessori, xotirasi va diski bor.
 
-Undan oldin quyidagilar tugagan bo‘lsin: indeks va so‘rovlar → kesh → o‘qish replikasi → kattaroq server (128+ yadro, terabaytlab RAM bor) → yozishni to‘plash → partitioning → katta jadvalni alohida bazaga chiqarish. Shu ro‘yxat ko‘pchilik kompaniyani umr bo‘yi ta’minlaydi.
+Undan oldin bularni qilib ko‘ring: indeks va so‘rovlarni tuzatish → kesh → o‘qish uchun nusxa → kattaroq server (hozir 128 yadroli, terabaytlab xotirali serverlar bor) → yozuvlarni to‘plab yozish → partitioning → bitta katta jadvalni alohida bazaga chiqarish. Ko‘p kompaniyaga shu ro‘yxat umr bo‘yi yetadi.
 
 ### Shard kaliti
 
-Eng muhim qaror, chunki keyin o‘zgartirish — hamma ma’lumotni ko‘chirish. To‘rt talab:
+**Shard kaliti** — yozuv qaysi serverga borishini aniqlaydigan ustun. Eng muhim qaror: keyin o‘zgartirsangiz, hamma ma’lumotni ko‘chirish kerak. To‘rt talab:
 
 | Talab | Yaxshi | Yomon |
 |---|---|---|
-| Ko‘pchilik so‘rovda bor | `tenant_id` | `status` |
-| Teng taqsimlaydi | `user_id` xeshi | `country` (90 % bitta mamlakat) |
-| Birga so‘raladigan narsa birga turadi | Tashkilotning hamma vazifasi bitta shardda | `task_id` — doska uchun hamma shardga so‘rov |
-| Vaqt bo‘yicha o‘smaydi | xesh | `created_at`: bugungi yozuvlarning hammasi oxirgi shardga |
+| Ko‘p so‘rovda bor | `tenant_id` (tashkilot) | `status` |
+| Teng taqsimlaydi | `user_id` xeshi | `country`: 90 % bitta davlatdan |
+| Birga so‘raladigani birga turadi | Tashkilotning hamma vazifasi bitta serverda | `task_id`: bitta doska uchun hamma serverga so‘rov |
+| Vaqt bilan o‘smaydi | Xesh | `created_at`: bugungi yozuvlarning hammasi oxirgi serverga |
 
-B2B ilovada javob deyarli har doim `tenant_id`. Xavfi — **issiq shard**: bitta ulkan mijoz trafikning 40 % ini beradi. Yechimi: katta mijozni alohida shardga chiqarish yoki uning uchun kalitni maydalash (`tenant_id + project_id`).
+Kompaniyalar ishlatadigan ilovada javob deyarli doim `tenant_id`. Xavfi — **issiq shard**: bitta ulkan mijoz yukning 40 % ini beradi va uning serveri to‘lib qoladi. Yechimi: uni alohida serverga chiqarish yoki maydaroq bo‘lish (`tenant_id + project_id`).
 
 ### Qaysi shardda? Qoldiq va halqa
 
-`hash(key) % N` oddiy. Lekin N 3 dan 4 ga o‘zgarsa, kalitlarning **75 %** i boshqa serverga tushadi.
+Eng oddiy yo‘l: kalitni songa aylantirib, serverlar soniga bo‘lish va qoldig‘ini olish, `hash(key) % N`. Muammo: serverlar 3 tadan 4 taga ko‘paysa, kalitlarning **75 %** i boshqa serverga ko‘chishi kerak.
 
-::: sim konsistent-xesh | Avval “Qoldiq”da server qo‘shing. Keyin “Halqa”ga o‘tib, xuddi shuni takrorlang.
+::: sim konsistent-xesh | Avval “Oddiy usul”da server qo‘shing. Keyin “Halqa usuli”ga o‘tib, xuddi shuni takrorlang.
 :::
 
-- **Konsistent xesh** (halqa): faqat ~1/N qism ko‘chadi. Virtual nuqtalar taqsimotni tekislaydi. Kesh klasterlari, CDN, Cassandra.
-- **Qat’iy slotlar**: kalit → slot (doimiy, masalan Redis Cluster’da 16 384 ta) → server (o‘zgaruvchan jadval). Ko‘chirish slot bo‘yicha, nazorat ostida. Baza sharding’ida ko‘pincha shu: `tenant → shard` jadvali.
-- **Diapazon**: A–F, G–M… Diapazon bo‘yicha so‘rov oson, issiq joy xavfi katta.
+- **Halqa** (konsistent xesh): yangi server qo‘shilsa, faqat o‘ziga tegishli qismi ko‘chadi (~1/N). Kesh serverlari, CDN, Cassandra’da ishlatiladi.
+- **Doimiy bo‘laklar** (slot): kalit doim bitta bo‘lakka tushadi (Redis Cluster’da 16 384 ta), bo‘laklar esa serverlar orasida ko‘chiriladi. Bazada ko‘pincha shu: qaysi tashkilot qaysi serverda ekani jadvalda yozilgan.
+- **Oraliq**: A–F, G–M… Oson, lekin bir tomoni to‘lib qolishi mumkin.
 
 ### Nimadan voz kechasiz
 
-- Shardlararo JOIN — ilovada ikki so‘rov yoki takrorlangan ma’lumot.
-- Shardlararo tranzaksiya — Saga ([8-bob](#t6-bob-8)).
-- Global unique va `serial` — boshqa ID strategiyasi.
-- `ORDER BY … LIMIT 20` hamma foydalanuvchi bo‘yicha — har sharddan 20 tadan olib, birlashtirish (scatter-gather). Bitta sekin shard hammani sekinlashtiradi.
-- Migratsiya — N ta bazada, qisman muvaffaqiyat bilan.
+- Turli serverdagi jadvallarni birlashtirib bo‘lmaydi: ikki marta so‘rab, kodda yig‘asiz.
+- Turli serverlarda “hammasi yoki hech biri” degan tranzaksiya yo‘q: Saga kerak ([8-bob](#t6-bob-8)).
+- Ketma-ket raqamlar (`serial`) ishlamaydi, ID boshqacha yasaladi.
+- “Hamma bo‘yicha oxirgi 20 ta” deyish uchun har serverdan 20 tadan olib, birlashtirish kerak. Bittasi sekin bo‘lsa, hammasi kutadi.
+- Jadval tuzilishini o‘zgartirish har serverda alohida bajariladi va birida xato chiqishi mumkin.
 
 ::: new 2026: PostgreSQL uchun tayyor sharding
-Ilgari ilovada qo‘lda qilingan ishni endi oraliq qatlamlar bajaradi: **Citus** (kengaytma), **PgDog** va **Multigres** (proksi), PlanetScale’ning **Neki** xizmati (2026-yil sentabrdan ochiq sinovda). Ular so‘rovni o‘zi kerakli shardga yo‘naltiradi va onlayn qayta bo‘ladi. Lekin shard kalitini baribir siz tanlaysiz — bu qism avtomatlashmaydi.
+Endi buni o‘zi qiladigan vositalar bor: **Citus** (kengaytma), **PgDog** va **Multigres** (oraliq dastur), PlanetScale’ning **Neki** xizmati (2026-yil sentabrdan ochiq sinovda). Ular so‘rovni kerakli serverga o‘zi yuboradi. Lekin shard kalitini baribir siz tanlaysiz.
 :::
 
 ## Taqsimlangan ID
 
-Bir nechta server mustaqil ravishda takrorlanmas ID berishi kerak.
+Bir nechta server bir-biridan so‘ramasdan takrorlanmas raqam yasashi kerak. Yo‘llari:
 
-| Usul | Tartibli | Hajm | Izoh |
+| Usul | Tartib bilan o‘sadimi | Hajmi | Izoh |
 |---|---|---|---|
-| `bigserial` | ha | 8 bayt | Bitta baza kerak, soni taxmin qilinadi |
-| UUIDv4 | **yo‘q** | 16 bayt | B-daraxtning tasodifiy joylariga yozadi — katta jadvalda sekin |
-| **UUIDv7** | ha (ms) | 16 bayt | PostgreSQL 18 dan `uuidv7()`. Standart tanlov |
-| Snowflake | ha (ms) | 8 bayt | 41 bit vaqt + 10 bit server + 12 bit hisoblagich. Server raqamini taqsimlash kerak |
+| `bigserial` (1, 2, 3…) | Ha | 8 bayt | Bitta baza kerak, keyingi raqamni topib olish oson |
+| UUIDv4 | **Yo‘q** | 16 bayt | Butunlay tasodifiy, katta jadvalda yozish sekinlashadi |
+| **UUIDv7** | Ha | 16 bayt | Boshida vaqt bor. PostgreSQL 18 dan `uuidv7()`. Odatdagi tanlov |
+| Snowflake | Ha | 8 bayt | Vaqt + server raqami + sanoq. Har serverga alohida raqam berish kerak |
 
-JavaScript’da 8 baytli ID — `Number` ga sig‘maydi (2⁵³ dan katta). JSON’da **matn** sifatida yuboring: `"id": "7283648127364"`.
+JavaScript 8 baytli katta raqamni aniq saqlay olmaydi. Shuning uchun JSON’da uni **matn** qilib yuboring: `"id": "7283648127364"`.
 
 ## Tipik xatolar
 
-- **Bo‘lish ustunisiz so‘rov.** Partition bor, lekin `WHERE task_id = 7` — 60 ta bo‘lakni ko‘radi.
-- **Juda mayda bo‘laklar.** Kunlik × 5 yil = 1 800 ta. Rejalashtirishning o‘zi sekinlashadi. O‘nlab, ko‘pi bilan bir necha yuzta.
-- **Erta sharding.** 50 GB, 200 so‘rov/s — va besh shard. Natija: besh baravar ish, foyda yo‘q.
-- **Kalitni noqulaylikka qarab tanlash.** `email` bo‘yicha bo‘lindi; foydalanuvchi emailini o‘zgartirdi — ma’lumotini boshqa serverga ko‘chirish kerak.
+- **Bo‘lish ustunisiz so‘rov.** Oylarga bo‘lingan, lekin `WHERE task_id = 7` deb so‘ralsa, hamma bo‘lak o‘qiladi.
+- **Juda mayda bo‘laklar.** Har kunga bittadan, 5 yilda 1 800 ta. Baza qaysi birini o‘qishni o‘ylashning o‘ziga vaqt sarflaydi. O‘nlab, ko‘pi bilan bir necha yuzta bo‘lsin.
+- **Erta sharding.** 50 GB, 200 so‘rov/s uchun beshta server: ish besh barobar, foyda yo‘q.
+- **O‘zgaradigan narsani kalit qilish.** `email` bo‘yicha bo‘lindi, odam emailini o‘zgartirdi — hamma ma’lumotini boshqa serverga ko‘chirish kerak.
 
 ## Mashqlar
 
@@ -153,7 +162,11 @@ Ota jadvaldagi indeks har bo‘lakda avtomatik yaratiladi, keyin qo‘shilganlar
 ::::
 
 :::: ex oson | Yozish sig‘may qoldi
-IoT tizimi: **2 000** so‘rov/s, 90 % i yozish. Bazaning eng katta ruxsat etilgan hajmi — `l`. API tayyor: 24 ta `s` nusxa. Bitta yirik mijoz yukning 35 % ini beradi — u qaysi shardda bo‘lsa, o‘sha shard shuncha oladi (`hot: 0.35`, o‘zgartirmang). p95 200 ms dan, xato 1 % dan oshmasin, byudjet — **$950**. Nechta shard kerak?
+Datchiklardan soniyasiga **2 000** ta so‘rov keladi, 90 % i yozish. Bitta baza ulgurmaydi, ma’lumotni bir nechta serverga bo‘lish kerak. Nechtaga?
+
+- Bazaning eng katta ruxsat etilgan o‘lchami — `l`. API tayyor: 24 ta `s` server.
+- Bitta yirik mijoz yukning 35 % ini beradi: u qaysi serverda bo‘lsa, o‘sha server shuncha oladi (`hot: 0.35`, o‘zgartirmang).
+- p95 200 ms dan, xato 1 % dan oshmasin. Pul — **$950** gacha.
 ::: ans
 ```yaml
 components:

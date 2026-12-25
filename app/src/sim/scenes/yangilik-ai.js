@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'AI muhandisligi: 2025-noyabr — 2026-dekabr', cats: { m: ['Claude modellari', 'blue'], a: ['API va SDK', 'teal'], p: ['MCP', 'amber'], q: ['Qidiruv', 'violet'], x: ['Xavfsizlik', 'coral'] },
+  kind: 'time', title: 'AI dasturlash: 14 oyda nima o‘zgardi', cats: { m: ['Claude modellari', 'blue'], a: ['API va SDK', 'teal'], p: ['MCP', 'amber'], q: ['Qidiruv', 'violet'], x: ['Xavfsizlik', 'coral'] },
   intro: 'Modellar, API, MCP va qidiruvdagi asosiy yangiliklar. Har birida — **kodingizda** nimani o‘zgartirish kerakligi.',
   events: [
     { t: 'Opus 4.5', w: '2025-11-24', c: 'm', d: 'Endi modelga necha token o‘ylashini emas, **qancha harakat qilishini** aytasiz: `effort`. Ko‘p funksiyadan keraklisini qidirib topish ham qo‘shildi.' },

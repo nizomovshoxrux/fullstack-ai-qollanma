@@ -10,7 +10,7 @@ const nodes = {
 }
 const kinds = { q: ['Kiritma', 'blue'], c: ['Tekshiruv', 'teal'], ok: ['O‘tdi', 'green'], no: ['To‘xtatildi', 'coral'], x: ['Xavfli', 'amber'] }
 export default {
-  title: 'Ishonch chegaralari: kim kimga ishonadi', nodes, kinds, intro: 'Tashqaridan kelgan ma’lumotni tekshirish kerakligini hamma biladi. Lekin tizim **ichida** ham shunday joylar bor va aynan ular unutiladi: navbat, fon dasturi, AI javobi. Bir qismdan ikkinchisiga o‘tish joyi **ishonch chegarasi** deyiladi.', watch: ['Har joyda to‘rt savol: kim, ruxsati bormi, ma’lumot to‘g‘rimi, iz qoldimi?', 'Qayerda tekshirilmadi?'],
+  title: 'Kimga ishonmaslik kerak?', nodes, kinds, intro: 'Tashqaridan kelgan ma’lumotni tekshirish kerakligini hamma biladi. Lekin tizim **ichida** ham shunday joylar bor va aynan ular unutiladi: navbat, fon dasturi, AI javobi. Bir qismdan ikkinchisiga o‘tish joyi **ishonch chegarasi** deyiladi.', watch: ['Har joyda to‘rt savol: kim, ruxsati bormi, ma’lumot to‘g‘rimi, iz qoldimi?', 'Qayerda tekshirilmadi?'],
   variants: [
     { id: 'out', label: 'Tashqaridan', steps: [
       { t: 'Brauzer: har so‘z tekshiriladi', d: 'Brauzerdan kelgan hamma narsa tekshiriladi: kim, huquqi, ma’lumot shakli. Brauzerning o‘zidagi tekshiruv **hisobga olinmaydi**: uni aylanib o‘tish oson.', m: [{ f: 'b', t: 'a', k: 'q', l: 'PATCH /tasks/t_9' }, { f: 'a', t: 'a', k: 'c', l: '4 savol' }, { f: 'a', t: 'd', k: 'ok', l: 'UPDATE' }] },

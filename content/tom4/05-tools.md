@@ -342,7 +342,12 @@ async function answerParallel(question) {
 ::::
 
 :::: ex o‘rta | Asbobni xavfsiz bajarish
-`execute(call)` → `tool_result` bloki. `registry[call.name]` bo‘lmasa — `is_error: true`, `Noma’lum asbob: <nom>`. Kirish `schema.safeParse` dan o‘tmasa — `is_error: true`, matn `Noto‘g‘ri kirish: ` + birinchi xato yo‘li va xabari (`id: …`). `run` xato tashlasa — `is_error: true` va xato xabari. Aks holda `content: JSON.stringify(natija)`.
+Model chaqirgan funksiyani xavfsiz bajaradigan `execute(call)` ni yozing. U dasturni to‘xtatib qo‘ymasin: xatoni modelga matn qilib qaytarsin, model o‘zi tuzatadi. Natija — `tool_result` bloki.
+
+- `registry[call.name]` yo‘q — `is_error: true`, `Noma’lum asbob: <nom>`.
+- Kirish `schema.safeParse` dan o‘tmadi — `is_error: true`, `Noto‘g‘ri kirish: ` va birinchi xatoning yo‘li va xabari (`id: …`).
+- `run` xato tashladi — `is_error: true` va xato xabari.
+- Hammasi joyida — `content: JSON.stringify(natija)`.
 ::: ans
 ```js
 async function execute(call) {
@@ -366,7 +371,12 @@ async function execute(call) {
 ::::
 
 :::: ex qiyin | Tasdiq va qadamlar chegarasi
-`assistant(question, confirm)`: asboblar `search_tasks` (o‘qish) va `delete_task` (xavfli). `delete_task` uchun avval `await confirm({ name, input })`: `true` bo‘lsa `deleteTask(input.id)` bajariladi, aks holda **bajarilmaydi** va `tool_result` matni `Foydalanuvchi amalni rad etdi`. `search_tasks` — `searchTasks(input)`. Ko‘pi bilan 6 so‘rov, oshsa — `Error('Qadamlar limiti tugadi')`. Natija — yakuniy matn.
+AI yordamchi vazifani o‘chirishdan oldin odamdan so‘rasin. `assistant(question, confirm)` ni yozing. Ikki funksiyasi bor: `search_tasks` (o‘qish) va `delete_task` (xavfli).
+
+- `search_tasks` — `searchTasks(input)` darhol bajariladi.
+- `delete_task` — avval `await confirm({ name, input })`. `true` bo‘lsa `deleteTask(input.id)`, aks holda **bajarilmaydi** va modelga `tool_result` matni `Foydalanuvchi amalni rad etdi` qaytadi.
+- Ko‘pi bilan 6 ta so‘rov, oshsa — `Error('Qadamlar limiti tugadi')`.
+- Natija — oxirgi matn.
 ::: ans
 ```js
 async function assistant(question, confirm) {
@@ -400,7 +410,11 @@ Xavfli asboblar ketma-ket (`for`) bajariladi: har biri alohida tasdiq oynasi, pa
 ::::
 
 :::: ex o‘rta | Asbob ta’rifini yaxshilang
-Bu ta’rifni qayta yozing va har o‘zgarishni asoslang: `{ name: 'tasks', description: 'tasks api', input_schema: { type: 'object', properties: { action: { type: 'string' }, data: { type: 'object' } } } }` — maqsad: model vazifalarni qidira, bitta vazifani o‘qiy va muddatini o‘zgartira olsin.
+Model vazifalarni qidira, bittasini o‘qiy va muddatini o‘zgartira olishi kerak. Hozirgi ta’rif juda noaniq, model uni qanday ishlatishni bilmaydi:
+
+`{ name: 'tasks', description: 'tasks api', input_schema: { type: 'object', properties: { action: { type: 'string' }, data: { type: 'object' } } } }`
+
+Uni qayta yozing va har o‘zgarishni tushuntiring.
 ::: ans
 Bitta “hamma narsa” asbobi o‘rniga uchta aniq asbob: `search_tasks`, `get_task`, `update_task_due`. Sabablar: `action: string` + `data: object` — model nimani qaysi formatda yuborishini bilmaydi, sxema hech narsani cheklamaydi; har amalning xavf darajasi har xil (o‘qish avtomatik, o‘zgartirish — tasdiq/audit) — alohida asbob bo‘lsa siyosatni nomga bog‘lash oson. Har biriga 3–4 jumlali tavsif (qachon ishlatish, nima qaytaradi, cheklov), `strict: true`, `additionalProperties: false`, parametrlar tavsifi va formatlari (`id` — UUID, `due_date` — `YYYY-MM-DD`), `status` uchun `enum`. `update_task_due` tavsifida: “faqat muddatni o‘zgartiradi; foydalanuvchi aniq so‘ramagan bo‘lsa chaqirma”.
 :::

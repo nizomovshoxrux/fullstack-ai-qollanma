@@ -266,7 +266,14 @@ async function mapLimit(items, limit, fn) {
 ::::
 
 :::: ex qiyin | Byudjetli agent sikli
-`runAgent(goal, { maxSteps, maxTokens })`: `tools: TOOLS`, `claude-sonnet-5-6`, `max_tokens: 2000`; har javobdan keyin `tokens += input_tokens + output_tokens`. `end_turn` (yoki boshqa, `tool_use` dan farqli) → `'done'`; `tool_use` bo‘lsa — avval byudjetni tekshiring (`tokens > maxTokens` → `'budget'`), keyin `executeAll(msg)` (berilgan) natijasini `user` xabari qilib qo‘shing; qadamlar tugasa → `'max_steps'`. Natija: `{ status, steps, tokens, text }` (`text` — oxirgi javob matni).
+Agent cheksiz ishlab, pulni tugatib qo‘ymasin. Qadam va token chegarasi bor `runAgent(goal, { maxSteps, maxTokens })` ni yozing: `tools: TOOLS`, `claude-sonnet-5-6`, `max_tokens: 2000`.
+
+- Har javobdan keyin `tokens += input_tokens + output_tokens`.
+- `end_turn` (yoki `tool_use` dan boshqa har qanday) — ish tugadi: `'done'`.
+- `tool_use` — avval chegara tekshiriladi: `tokens > maxTokens` bo‘lsa `'budget'`. Keyin `executeAll(msg)` (tayyor) natijasi `user` xabari qilib qo‘shiladi.
+- Qadamlar tugasa — `'max_steps'`.
+
+Natija: `{ status, steps, tokens, text }`, `text` — oxirgi javob matni.
 ::: ans
 ```js
 async function runAgent(goal, { maxSteps, maxTokens }) {
@@ -289,7 +296,13 @@ Byudjet asbobni bajarishdan **oldin** tekshiriladi: keyingi so‘rov butun tarix
 ::::
 
 :::: ex qiyin | Baholovchi → tuzatuvchi
-`improve(task)`: `claude-sonnet-5-6` qoralama yozadi (`system: WRITER`, `max_tokens: 1500`, tarix `messages` da). Keyin `claude-haiku-5-5` baholaydi (`messages.parse`, `zodOutputFormat(Verdict)` — `{ pass, feedback }`, `user`: `RUBRIC + '\n\n<draft>' + qoralama + '</draft>'`). `pass` bo‘lsa — tayyor; aks holda yozuvchi tarixiga assistant javobi va `Tuzat: ` + `feedback` qo‘shilib, qayta yoziladi. Ko‘pi bilan 3 qoralama. Natija `{ draft, rounds, passed }`.
+Bir model yozadi, boshqasi tekshiradi, birinchisi tuzatadi. `improve(task)` ni yozing.
+
+1. `claude-sonnet-5-6` qoralama yozadi: `system: WRITER`, `max_tokens: 1500`, suhbat `messages` da saqlanadi.
+2. `claude-haiku-5-5` baholaydi: `messages.parse`, `zodOutputFormat(Verdict)` — `{ pass, feedback }`, `user`: `RUBRIC + '\n\n<draft>' + qoralama + '</draft>'`.
+3. `pass` bo‘lsa — tayyor. Bo‘lmasa, yozuvchining suhbatiga o‘z javobi va `Tuzat: ` + `feedback` qo‘shiladi, u qayta yozadi.
+
+Ko‘pi bilan 3 ta qoralama. Natija: `{ draft, rounds, passed }`.
 ::: ans
 ```js
 async function improve(task) {
@@ -353,7 +366,13 @@ function isStuck(calls, n = 3) {
 ::::
 
 :::: ex o‘rta | Workflow yoki agent
-Har vazifa uchun tanlang (bitta so‘rov / workflow naqshi / agent) va asoslang: 1) yangi murojaatga toifa va javob qoralamasi; 2) “TaskFlow’dagi barcha kechikkan vazifalarni ko‘rib chiqib, har biri uchun nima qilish kerakligini taklif qil” (chat); 3) PR’dagi o‘zgarishlarni ko‘rib chiqib, xatolarni topish va tuzatish; 4) maqolani 5 tilga tarjima qilish; 5) hisobotdagi raqamlar bazadagi bilan mosligini tekshirish.
+Har vazifa uchun tanlang (bitta so‘rov / workflow naqshi / agent) va asoslang:
+
+1. yangi murojaatga toifa va javob qoralamasi
+2. “TaskFlow’dagi barcha kechikkan vazifalarni ko‘rib chiqib, har biri uchun nima qilish kerakligini taklif qil” (chat)
+3. PR’dagi o‘zgarishlarni ko‘rib chiqib, xatolarni topish va tuzatish
+4. maqolani 5 tilga tarjima qilish
+5. hisobotdagi raqamlar bazadagi bilan mosligini tekshirish
 ::: ans
 1) **Workflow — routing + zanjir**: qadamlar ma’lum (tasniflash → toifaga mos qoralama), arzon va testlanadi. 2) **Agent** (yoki orkestrator → ishchilar): vazifalar soni va har biri uchun kerakli ma’lumot oldindan ma’lum emas, model qidirish va o‘qish asboblarini o‘zi chaqiradi; byudjet va tasdiq bilan (muddatni o‘zgartirish — tasdiq). 3) **Agent** — kod o‘qish, testlarni ishga tushirish, qayta urinish; Claude Code / Agent SDK aynan shu uchun. 4) **Workflow — parallellashtirish** (5 ta mustaqil so‘rov, `mapLimit`), ixtiyoriy baholovchi. 5) **Kod** (SQL bilan solishtirish) + kerak bo‘lsa bitta so‘rov raqamlarni matndan ajratish uchun (structured output) — agent kerak emas.
 :::

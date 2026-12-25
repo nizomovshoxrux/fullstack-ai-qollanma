@@ -421,10 +421,11 @@ Planner `status = 'imported'` qatorlarini **1 ta** deb taxmin qilgan, haqiqatda 
 
 :::: ex o‘rta | Minimal indekslar to‘plami
 `tasks` jadvali uchun API’da to‘rtta so‘rov bor. Eng kam indeks bilan hammasini tezlashtiring va har biri uchun izoh yozing:
-1) `WHERE project_id = $1 ORDER BY created_at DESC LIMIT 50`;
-2) `WHERE project_id = $1 AND status = $2 ORDER BY created_at DESC LIMIT 50`;
-3) `WHERE assignee_id = $1 AND status <> 'done' ORDER BY due_date`;
-4) `DELETE FROM users WHERE id = $1` (`tasks.assignee_id` — FK, `ON DELETE SET NULL`).
+
+1. `WHERE project_id = $1 ORDER BY created_at DESC LIMIT 50`
+2. `WHERE project_id = $1 AND status = $2 ORDER BY created_at DESC LIMIT 50`
+3. `WHERE assignee_id = $1 AND status <> 'done' ORDER BY due_date`
+4. `DELETE FROM users WHERE id = $1` (`tasks.assignee_id` — FK, `ON DELETE SET NULL`)
 ::: ans
 - `(project_id, created_at DESC)` — 1-so‘rov uchun aniq. 2-so‘rov uchun ham ishlaydi (status — filtr), lekin statuslar ko‘p bo‘lsa — alohida `(project_id, status, created_at DESC)`; u 1-so‘rovni ham qamraydi (PG 18 skip scan bilan — `status` qiymatlari kam). Odatda bitta `(project_id, status, created_at)` + kerak bo‘lsa birinchisi; o‘lchab qaror qiling.
 - `(assignee_id, due_date) WHERE status <> 'done'` — 3-so‘rov uchun partial indeks.

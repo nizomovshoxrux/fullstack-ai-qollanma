@@ -469,7 +469,15 @@ Muddati o‘tgan token baribir imzo tekshiruvida rad etiladi — shuning uchun u
 ::::
 
 :::: ex o‘rta | TaskFlow’da nimani keshlaysiz
-TaskFlow endpoint’lari: 1) `GET /api/tasks/:id`; 2) `GET /api/projects/:id/stats` (og‘ir agregatsiya); 3) `GET /api/me` (foydalanuvchi va uning tashkilotlardagi rollari); 4) `GET /api/tasks?projectId=…&status=…&cursor=…`; 5) `GET /api/public/changelog` (hamma uchun bir xil). Har biri uchun: keshlaysizmi, qayerda (Redis, CDN, yo‘q), kalit, TTL va invalidatsiya.
+TaskFlow endpoint’lari:
+
+1. `GET /api/tasks/:id`
+2. `GET /api/projects/:id/stats` (og‘ir agregatsiya)
+3. `GET /api/me` (foydalanuvchi va uning tashkilotlardagi rollari)
+4. `GET /api/tasks?projectId=…&status=…&cursor=…`
+5. `GET /api/public/changelog` (hamma uchun bir xil)
+
+Har biri uchun: keshlaysizmi, qayerda (Redis, CDN, yo‘q), kalit, TTL va invalidatsiya.
 ::: ans
 1) Odatda **yo‘q** — PK bo‘yicha o‘qish allaqachon tez; kesh faqat invalidatsiya xatolarini qo‘shadi. 2) **Ha, Redis**: `taskflow:org:{org}:project:{id}:stats:v1`, TTL 5 daqiqa + jitter, vazifa o‘zgarganda `DEL` (yoki qisqa TTL’ga tayanish — statistikaga 1–2 daqiqa kechikish odatda maqbul). 3) **Ehtiyotkorlik bilan**: rollar — ruxsatlarga ta’sir qiladi; keshlansa ham qisqa TTL (30–60 s) va rol o‘zgarganda `DEL taskflow:user:{id}:me`. 4) **Yo‘q** (yoki faqat birinchi sahifa juda qisqa TTL bilan): parametr kombinatsiyalari ko‘p, hit kam, invalidatsiya murakkab — indekslar va keyset (4-bob) yaxshiroq. 5) **CDN/HTTP**: `Cache-Control: public, max-age=300` + ETag; Redis shart emas.
 :::

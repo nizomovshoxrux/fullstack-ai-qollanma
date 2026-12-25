@@ -375,7 +375,13 @@ CMD ["node", "dist/main.js"]
 ::::
 
 :::: ex o‘rta | Multi-stage
-Bitta bosqichli Dockerfile’ni uch bosqichga ajrating: `build` (`npm ci` kesh bilan, kod, `npm run build`), `prod-deps` (`npm ci --omit=dev`), `runtime` — faqat `COPY --from=` bilan `dist` va `node_modules`, `NODE_ENV=production`, `USER node`, `HEALTHCHECK` va exec shaklidagi `CMD`. Yakuniy bosqichda manba kod (`COPY . .` yoki `COPY src`) bo‘lmasin.
+Hozirgi Dockerfile’da kerakmas narsalar ham image ichida qolyapti. Uni uch bosqichga ajrating:
+
+- `build` — `npm ci` (kesh bilan), kod, `npm run build`;
+- `prod-deps` — faqat ishlash uchun kerakli paketlar: `npm ci --omit=dev`;
+- `runtime` — oxirgisi: `COPY --from=` bilan faqat `dist` va `node_modules`, `NODE_ENV=production`, `USER node`, `HEALTHCHECK` va massiv ko‘rinishidagi `CMD`.
+
+Oxirgi bosqichda manba kod (`COPY . .` yoki `COPY src`) bo‘lmasin.
 ::: ans
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -406,7 +412,11 @@ CMD ["node", "dist/main.js"]
 ::::
 
 :::: ex o‘rta | Sirlar image’da
-Starter’da xususiy npm paketi uchun `ARG NPM_TOKEN` va `.npmrc` yaratish, hamda `ENV DATABASE_URL=postgresql://…parol…` bor. Tuzating: token — `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci` (build: `docker build --secret id=npmrc,src=$HOME/.npmrc .`), `DATABASE_URL` — image’dan olib tashlang (Compose beradi). Hech bir `ENV`/`ARG` da token, parol yoki URL ichida parol qolmasin.
+Dockerfile’da sirlar yozib qo‘yilgan: `ARG NPM_TOKEN` va `.npmrc`, `ENV DATABASE_URL=postgresql://…parol…`. Image’ni olgan har kim ularni o‘qiy oladi. Tuzating:
+
+- npm kaliti — faqat o‘rnatish paytida ko‘rinsin: `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci` (yig‘ish: `docker build --secret id=npmrc,src=$HOME/.npmrc .`);
+- `DATABASE_URL` ni image’dan olib tashlang, uni Compose beradi;
+- hech bir `ENV`/`ARG` da kalit, parol yoki parolli manzil qolmasin.
 ::: ans
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -432,7 +442,12 @@ CMD ["node", "dist/main.js"]
 ::::
 
 :::: ex o‘rta | TaskFlow uchun compose.yaml
-`compose.yaml` yozing: `db` — `postgres:18-alpine`, parol `${POSTGRES_PASSWORD:?…}`, named volume `pgdata` → `/var/lib/postgresql`, `pg_isready` healthcheck, **port ochilmagan**; `redis` — `redis:8-alpine`, `redis-cli ping` healthcheck; `migrate` — `./api` build, `npx prisma migrate deploy`, `restart: "no"`, `db` sog‘lom bo‘lishini kutadi; `api` — `./api` build, `DATABASE_URL` da host `db`, `REDIS_URL` da host `redis`, migratsiya muvaffaqiyatli tugashini va Redis sog‘lomligini kutadi, `127.0.0.1:3000:3000`.
+TaskFlow’ning hamma qismini bitta buyruq bilan ishga tushiradigan `compose.yaml` yozing.
+
+- `db` — `postgres:18-alpine`, parol `${POSTGRES_PASSWORD:?…}`, ma’lumot `pgdata` nomli volume’da (`/var/lib/postgresql`), `pg_isready` bilan tekshiruv, **porti ochilmagan**.
+- `redis` — `redis:8-alpine`, `redis-cli ping` bilan tekshiruv.
+- `migrate` — `./api` dan yig‘iladi, `npx prisma migrate deploy`, bir marta ishlaydi (`restart: "no"`), `db` tayyor bo‘lishini kutadi.
+- `api` — `./api` dan yig‘iladi. `DATABASE_URL` da host `db`, `REDIS_URL` da host `redis`. Migratsiya muvaffaqiyatli tugashini va Redis tayyor bo‘lishini kutadi. Port: `127.0.0.1:3000:3000`.
 ::: ans
 ```yaml
 services:
@@ -482,7 +497,17 @@ volumes:
 ::::
 
 :::: ex qiyin | Konteynerni qattiqlashtirish
-Starter’dagi `api` va `db` servislarini xavfsiz qiling: `api` — `read_only: true`, `tmpfs` da `/tmp`, `cap_drop: [ALL]`, `security_opt` da `no-new-privileges:true`, `init: true`, `stop_grace_period` kamida 20 s, xotira limiti (`deploy.resources.limits.memory`); `db` faqat `internal: true` bo‘lgan `backend` tarmog‘ida va porti ochilmagan; `api` ikkala tarmoqda (`backend`, `frontend`).
+Dasturga kimdir kirib olsa ham, kam zarar qila olsin. `api` va `db` ni himoyalang.
+
+**`api`:**
+
+- fayllarni o‘zgartirib bo‘lmasin: `read_only: true`, faqat `/tmp` ochiq (`tmpfs`);
+- ortiqcha huquqlar olib tashlansin: `cap_drop: [ALL]`, `security_opt` da `no-new-privileges:true`;
+- to‘g‘ri to‘xtasin: `init: true`, `stop_grace_period` kamida 20 s;
+- xotirasi cheklansin: `deploy.resources.limits.memory`;
+- ikkala tarmoqda: `backend`, `frontend`.
+
+**`db`:** faqat `backend` tarmog‘ida (`internal: true`), porti ochilmagan.
 ::: ans
 ```yaml
 services:
@@ -518,14 +543,23 @@ networks:
 ::::
 
 :::: ex o‘rta | Konteynerda ishlamayapti
-To‘rt holat: 1) API konteyneri `connect ECONNREFUSED 127.0.0.1:5432`; 2) `docker compose up` dan keyin API bir necha marta qayta ishga tushadi, keyin ishlaydi; 3) Apple Silicon noutbukda qurilgan image server’da `exec format error` beradi; 4) yuklangan rasmlar deploy’dan keyin yo‘qoladi, `EACCES: permission denied, mkdir '/app/uploads'`. Har biriga sabab va tuzatish.
+To‘rt holat:
+
+1. API konteyneri `connect ECONNREFUSED 127.0.0.1:5432`
+2. `docker compose up` dan keyin API bir necha marta qayta ishga tushadi, keyin ishlaydi
+3. Apple Silicon noutbukda qurilgan image server’da `exec format error` beradi
+4. yuklangan rasmlar deploy’dan keyin yo‘qoladi, `EACCES: permission denied, mkdir '/app/uploads'`
+
+Har biriga sabab va tuzatish.
 ::: ans
 1) Konteyner ichida `localhost` — API’ning o‘zi; `DATABASE_URL` da host `db` (servis nomi) bo‘lishi kerak. 2) Baza hali tayyor emas — shartsiz `depends_on`; `db` ga healthcheck va `depends_on: db: condition: service_healthy` (yoki migratsiya orqali `service_completed_successfully`). 3) Image `linux/arm64` uchun qurilgan, server `amd64` — `docker buildx build --platform linux/amd64` (yoki ikkalasi uchun multi-platform), aslida image’larni CI’da qurish. 4) Fayllar konteynerning yoziladigan qatlamida edi (yangi konteyner — bo‘sh) va `USER node` papkaga yoza olmaydi: named volume `uploads:/app/uploads` (Dockerfile’da `RUN mkdir -p /app/uploads && chown node:node /app/uploads`), yaxshisi — obyekt ombori (S3/MinIO), chunki bir nechta API nusxasi bitta diskni bo‘lisha olmaydi.
 :::
 ::::
 
 :::: ex qiyin | Image’ni kichraytirish
-`docker images` TaskFlow API image’ini 1,4 GB ko‘rsatadi, CI’da build 6 daqiqa. `docker history` da: `node:26` (Debian), `COPY . .` 380 MB, `RUN npm install` 650 MB, `RUN npm run build`, `RUN rm -rf node_modules/.cache` . Nima qilasiz va har qadam qancha yutuq beradi?
+TaskFlow API image’i 1,4 GB, uni yig‘ish 6 daqiqa oladi. `docker history` shuni ko‘rsatdi: `node:26` (Debian), `COPY . .` 380 MB, `RUN npm install` 650 MB, `RUN npm run build`, `RUN rm -rf node_modules/.cache`.
+
+Nimalarni o‘zgartirasiz va har biri qancha tejaydi?
 ::: ans
 1) `.dockerignore` (`node_modules`, `.git`, `dist`, `coverage`) — `COPY . .` 380 MB dan bir necha MB ga; build context tezroq. 2) Bog‘liqliklarni koddan oldin (`COPY package*.json` → `npm ci`) — kod o‘zgarganda kesh ishlaydi: CI build daqiqalardan soniyalarga (11-bobda GHA keshi bilan). 3) Multi-stage: yakuniy bosqichda faqat `dist` + `npm ci --omit=dev` — devDependencies (TypeScript, testlar, ESLint) yo‘qoladi, odatda 50–70% kamayadi. 4) `node:26-alpine` yoki `-slim` (yoki hardened) — asos ~1 GB dan ~50–150 MB ga. 5) `rm -rf` alohida `RUN` da hech narsani kamaytirmaydi — fayl oldingi qatlamda qoladi; tozalash o‘sha `RUN` ichida yoki multi-stage bilan. Natija: ~150–200 MB, build kesh bilan 30–60 soniya.
 :::

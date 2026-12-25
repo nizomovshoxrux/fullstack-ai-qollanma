@@ -259,7 +259,14 @@ Modellarning imkoniyatlari har xil, shuning uchun to‘liq mustaqil bo‘lish qi
 Sandbox’da Express va supertest (2-tom), o‘quv Claude API. Backend o‘quv nusxasi `res.write` bilan oqimni qo‘llaydi — supertest javobni to‘liq matn sifatida oladi.
 
 :::: ex o‘rta | SSE endpoint
-`POST /api/ai/chat` (`app` berilgan): sarlavhalar `Content-Type: text/event-stream`, `Cache-Control: no-cache`; `client.messages.stream` (`claude-sonnet-5-6`, `max_tokens: 1024`, `messages: req.body.messages`); har matn bo‘lagi — `event: delta` va `data: {"text": …}`; oxirida `event: done`, `data: {"stop_reason", "output_tokens"}`; xato bo‘lsa — `event: error`, `data: {"message": "Javob uzildi"}`; har holda `res.end()`. Mijoz ketsa — `res.on('close')` da `stream.abort()`.
+AI javobini yozilgan sari brauzerga yuboradigan `POST /api/ai/chat` ni yozing (`app` tayyor).
+
+- Sarlavhalar: `Content-Type: text/event-stream`, `Cache-Control: no-cache`.
+- `client.messages.stream`: `claude-sonnet-5-6`, `max_tokens: 1024`, `messages: req.body.messages`.
+- Har matn bo‘lagi — `event: delta` va `data: {"text": …}`.
+- Oxirida `event: done`, `data: {"stop_reason", "output_tokens"}`.
+- Xato bo‘lsa — `event: error`, `data: {"message": "Javob uzildi"}`.
+- Har holda `res.end()`. Foydalanuvchi sahifani yopsa, `res.on('close')` da `stream.abort()`: bekorga pul ketmasin.
 ::: ans
 ```js
 app.post('/api/ai/chat', async (req, res) => {
@@ -283,7 +290,13 @@ app.post('/api/ai/chat', async (req, res) => {
 ::::
 
 :::: ex o‘rta | SSE parser
-`createSseParser(onEvent)` → `{ push(chunk) }`: bo‘laklar ixtiyoriy joyda kesilgan bo‘lishi mumkin. Hodisa — bo‘sh qator bilan tugaydi; `event:` qatori — nom (yo‘q bo‘lsa `'message'`), `data:` qatorlari `\n` bilan qo‘shiladi; `:` bilan boshlanadigan qator — izoh (e’tiborsiz); `\r\n` ham qo‘llansin; `data:` dan keyingi bitta bo‘shliq olib tashlanadi. Har hodisada `onEvent({ event, data })`.
+Server yuborgan SSE oqimini o‘qiydigan `createSseParser(onEvent)` → `{ push(chunk) }` ni yozing. Matn istalgan joyidan bo‘linib kelishi mumkin.
+
+- Har hodisa bo‘sh qator bilan tugaydi, shunda `onEvent({ event, data })` chaqiriladi.
+- `event:` qatori — nomi, yo‘q bo‘lsa `'message'`.
+- `data:` qatorlari bir nechta bo‘lsa, `\n` bilan qo‘shiladi. `data:` dan keyingi bitta bo‘shliq olib tashlanadi.
+- `:` bilan boshlangan qator — izoh, o‘tkazib yuboriladi.
+- `\r\n` ham qator oxiri hisoblanadi.
 ::: ans
 ```js
 function createSseParser(onEvent) {
@@ -343,7 +356,10 @@ Birinchi so‘rov keshga **yozadi** (1,25× narx), keyingilari 5 daqiqa ichida o
 ::::
 
 :::: ex qiyin | Model kaskadi
-`answer(question)`: 1) `claude-haiku-5-5`, `messages.parse`, `zodOutputFormat(Draft)` (`{ answer, confident }`), `effort: 'low'`, `max_tokens: 800`. `confident: true` bo‘lsa — `{ model: 'claude-haiku-5-5', text: answer }`. 2) Aks holda yoki parse/API xatosida — `claude-sonnet-5-6` (`create`, `max_tokens: 1500`, xuddi shu savol) → `{ model: 'claude-sonnet-5-6', text }`.
+Avval arzon model javob bersin, ishonchi komil bo‘lmasa, kuchlisi. `answer(question)` ni yozing.
+
+1. `claude-haiku-5-5`: `messages.parse`, `zodOutputFormat(Draft)` (`{ answer, confident }`), `effort: 'low'`, `max_tokens: 800`. `confident: true` bo‘lsa — `{ model: 'claude-haiku-5-5', text: answer }`.
+2. Aks holda yoki xato chiqsa — `claude-sonnet-5-6` (`create`, `max_tokens: 1500`, o‘sha savol): `{ model: 'claude-sonnet-5-6', text }`.
 ::: ans
 ```js
 async function answer(question) {
@@ -369,7 +385,11 @@ async function answer(question) {
 ::::
 
 :::: ex o‘rta | Usage logi
-`withUsageLog(client, log)` → `{ create(params) }`: `client.messages.create` ni chaqiradi va `log` massiviga yozadi: `{ model, input, output, cacheRead, cacheWrite, cost, stop, ms, requestId }` (`cost` — `PRICES[model]` bo‘yicha dollar; `ms` — butun son; `requestId` — `msg._request_id`). Xato bo‘lsa — `{ model, error: e.name, ms }` yozib, xatoni qayta tashlasin.
+Har AI so‘rovi qancha turganini yozib boradigan `withUsageLog(client, log)` → `{ create(params) }` ni yozing. U `client.messages.create` ni chaqiradi va `log` massiviga qo‘shadi:
+
+- `{ model, input, output, cacheRead, cacheWrite, cost, stop, ms, requestId }`;
+- `cost` — `PRICES[model]` bo‘yicha dollar, `ms` — butun son, `requestId` — `msg._request_id`;
+- xato bo‘lsa — `{ model, error: e.name, ms }`, keyin xatoni qayta tashlaydi.
 ::: ans
 ```js
 function withUsageLog(client, log) {
@@ -399,7 +419,11 @@ function withUsageLog(client, log) {
 ::::
 
 :::: ex o‘rta | Circuit breaker
-`new Breaker({ failures, coolDownMs, now })` va `await breaker.call(fn)`: ketma-ket `failures` ta xatodan keyin “ochiq” holat — `coolDownMs` davomida `fn` **chaqirilmaydi**, darhol `Error('AI vaqtincha o‘chirilgan')`. Muddat o‘tgach — bitta sinov chaqiruvi: muvaffaqiyatli bo‘lsa yopiladi (hisoblagich 0), xato bo‘lsa yana `coolDownMs` ga ochiladi. Muvaffaqiyat hisoblagichni nollaydi.
+AI ketma-ket xato bersa, unga vaqtincha murojaat qilmaydigan saqlagich yozing: `new Breaker({ failures, coolDownMs, now })` va `await breaker.call(fn)`.
+
+- Ketma-ket `failures` ta xatodan keyin **ochiladi**: `coolDownMs` davomida `fn` chaqirilmaydi, darhol `Error('AI vaqtincha o‘chirilgan')`.
+- Muddat o‘tgach, bitta sinov: uddalansa yopiladi va hisob 0 dan, xato bo‘lsa yana `coolDownMs` ga ochiladi.
+- Har muvaffaqiyat xatolar hisobini nolga tushiradi.
 ::: ans
 ```js
 class Breaker {

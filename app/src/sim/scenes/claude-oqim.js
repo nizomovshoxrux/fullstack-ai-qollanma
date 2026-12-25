@@ -1,6 +1,6 @@
 // Claude API oqimi: SSE hodisalari
 export default {
-  title: 'Claude oqimi: javob ko‘z oldingizda yoziladi',
+  title: 'Javob yozilayotgan paytida ko‘rinadi (oqim)',
   intro: 'Tayyor javobni kutsa, odam 12 soniya bo‘sh ekranga qaraydi. **Oqim** (streaming) bilan birinchi so‘zlar 1 soniyada chiqadi: Claude yozganini darhol, bo‘lak-bo‘lak yuboradi, server esa ularni brauzerga uzatib turadi.',
   facts: [['Protokol', 'HTTP, `text/event-stream`'], ['Birinchi so‘z', '≈ 1 s'], ['To‘liq javob', '≈ 12 s']],
   watch: ['Maxfiy kalit qayerda turibdi?', 'Javob tugaganini qayerdan bilamiz?', 'Odam sahifani yopsa, nima bo‘ladi?'],

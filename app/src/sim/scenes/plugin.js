@@ -8,7 +8,7 @@ const N = {
   t: { label: 'Hamkasb', sub: 'shu repo', icon: 'user', x: 36, y: 90, mx: 76, my: 84 },
 }
 export default {
-  title: 'Plugin: sozlamani jamoaga bitta buyruq bilan berish',
+  title: 'Plugin: sozlamalarni jamoaga tarqatish',
   intro: 'Skill, hook va boshqa sozlamalarni har kim qo‘lda ko‘chirsa, bir oydan keyin hammada har xil bo‘lib qoladi. **Plugin** ularni bitta paketga yig‘adi: nomi va versiyasi bor, bitta buyruq bilan o‘rnatiladi.',
   facts: [['Marketplace', 'plugin’lar ro‘yxati — oddiy git repo'], ['Nom', '`/taskflow-dev:release` — to‘qnashmaydi'], ['Diqqat', 'plugin — sizning huquqingiz bilan ishlaydigan kod']],
   watch: ['Sozlama qaysi faylga yoziladi?', 'Hamkasbga o‘zi o‘rnatiladimi?', 'O‘rnatishdan oldin nimani o‘qish kerak?'],

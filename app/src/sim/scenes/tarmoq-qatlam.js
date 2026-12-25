@@ -6,7 +6,7 @@ const layers = [
   { id: 'eth', l: 'Kanal · Wi-Fi, Ethernet', s: 'MAC manzillar', c: 'amber', m: 'router', d: 'Eng yaqin qurilmaga (router) yetkazish: Wi-Fi signali yoki kabel, qurilmaning MAC manzili.' },
 ]
 export default {
-  kind: 'stack', title: 'So‘rov qatlamlardan qanday o‘tadi', layers,
+  kind: 'stack', title: 'So‘rov tarmoqdan qanday o‘tadi: to‘rt qatlam', layers,
   intro: 'Tarmoqdagi ish to‘rt qatlamga bo‘lingan, har biri **bitta savolga** javob beradi: nima deymiz, qaysi dasturga, qaysi kompyuterga, qanday simdan yoki to‘lqindan.\n**O‘xshatish:** xatni konvertga solasiz, uni pochta qutisiga, qutini mashinaga. Har qatlam oldingisining ustiga o‘z “konvertini” kiydiradi.',
   variants: [
     { id: 'down', label: 'Yuborish', steps: [

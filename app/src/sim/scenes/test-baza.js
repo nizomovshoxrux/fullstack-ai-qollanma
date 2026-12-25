@@ -7,7 +7,7 @@ const N = {
   e: { label: 'Alohida nusxa', sub: 'har ishchiga', icon: 'layers', x: 92, y: 50, mx: 50, my: 88 },
 }
 export default {
-  title: 'Testlar bitta bazada: nega goh o‘tadi, goh yiqiladi',
+  title: 'Testlar nega “ba’zan” yiqiladi',
   intro: 'Testlar tez tugashi uchun **bir vaqtda** ishlaydi. Hammasi bitta jadvalga yozsa, bir testning ma’lumoti ikkinchisiga ko‘rinib qoladi. Kod to‘g‘ri, test esa goh o‘tadi, goh yiqiladi. Bunday test **flaky** (beqaror) deyiladi.',
   facts: [['Flaky test', 'kod o‘zgarmasdan goh o‘tadi, goh yiqiladi'], ['Sabab', 'umumiy holat + parallel ishga tushish']],
   watch: ['Ikkinchi test nega 0 o‘rniga boshqa son ko‘rdi?', '`ROLLBACK` nimani tozalaydi?', 'Qaysi usul haqiqiy saqlashni (`COMMIT`) ham tekshira oladi?'],

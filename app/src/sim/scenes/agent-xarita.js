@@ -1,5 +1,5 @@
 export default {
-  kind: 'stack', title: 'AI bilan dasturlash: qatlamlar va boblar',
+  kind: 'stack', title: 'AI bilan dasturlash: nimalarni o‘rganamiz',
   intro: 'Kod agenti yaxshi ishlashi uchun atrofida sakkizta narsa to‘g‘ri bo‘lishi kerak. Har biriga alohida bob bor. Qavatni bosing: u nima va nima uchun kerakligi chiqadi.',
   layers: [
     { id: 'p', l: 'Topshiriq', s: '3-bob', c: 'blue', m: 'chat', d: '**Topshiriq** — agentga nima qilishni aytish: maqsad, chegarasi va qachon “tayyor” bo‘lishi. Aytilmasa, agent buni **o‘zi taxmin qiladi** va ko‘pincha boshqa narsa chiqadi.' },

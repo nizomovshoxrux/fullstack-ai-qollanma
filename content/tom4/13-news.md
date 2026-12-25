@@ -185,7 +185,15 @@ Vektor yasaydigan modelni almashtirsangiz, **hamma hujjatni qaytadan** aylantiri
 ## Mashqlar
 
 :::: ex o‘rta | So‘rovni yangi API’ga ko‘chirish
-`migrateRequest(old)` → yangi obyekt (kirish **o‘zgarmasin**): 1) `model` — `REPLACEMENT` jadvali bo‘yicha (yo‘q bo‘lsa o‘zgarmaydi); 2) `temperature`, `top_p`, `top_k` — olib tashlanadi; 3) `output_format` → `output_config.format`; 4) `thinking.type === 'enabled'` → `{ type: 'adaptive' }` va `output_config.effort`: `budget_tokens < 4000` — `low`, `< 16000` — `medium`, aks holda `high` (effort allaqachon bo‘lsa — tegmang); 5) `thinking.type === 'disabled'` → `thinking` olib tashlanadi, effort yo‘q bo‘lsa — `low`; 6) oxirgi `assistant` xabari (prefill) olib tashlanadi; 7) `tool_choice` turi `any` yoki `tool` bo‘lsa → `{ type: 'auto' }`.
+`migrateRequest(old)` → yangi obyekt (kirish **o‘zgarmasin**):
+
+1. `model` — `REPLACEMENT` jadvali bo‘yicha (yo‘q bo‘lsa o‘zgarmaydi)
+2. `temperature`, `top_p`, `top_k` — olib tashlanadi
+3. `output_format` → `output_config.format`
+4. `thinking.type === 'enabled'` → `{ type: 'adaptive' }` va `output_config.effort`: `budget_tokens < 4000` — `low`, `< 16000` — `medium`, aks holda `high` (effort allaqachon bo‘lsa — tegmang)
+5. `thinking.type === 'disabled'` → `thinking` olib tashlanadi, effort yo‘q bo‘lsa — `low`
+6. oxirgi `assistant` xabari (prefill) olib tashlanadi
+7. `tool_choice` turi `any` yoki `tool` bo‘lsa → `{ type: 'auto' }`
 ::: ans
 ```js
 const effortFor = budget => budget < 4000 ? 'low' : budget < 16000 ? 'medium' : 'high'
@@ -235,7 +243,17 @@ API hujjati buni ochiq aytadi: yangi hodisa turlari qo‘shilishi mumkin, klient
 ::::
 
 :::: ex o‘rta | Model hayot sikli hisoboti
-`lifecycleReport(config, models, today)`: `config` — `[{ feature, model }]`, `models` — `MODELS` jadvali (`id`, `retiresOn`, `notBefore`, `replacement`), `today` — `'YYYY-MM-DD'`. Har funksiya uchun `{ feature, model, level, days, replacement }`: jadvalda yo‘q — `unknown` (`days: null`); `retiresOn` o‘tgan — `retired`; kelajakda — `deprecated`; e’lon yo‘q, `notBefore` gacha ≤ 90 kun (o‘tib ketgan bo‘lsa ham) — `watch`; aks holda `ok`. `days` — tegishli sanagacha kunlar (UTC). Tartib: `retired`, `deprecated`, `watch`, `unknown`, `ok`, keyin `feature` bo‘yicha.
+Ishlatayotgan modellarimizdan qaysilari tez orada o‘chiriladi? `lifecycleReport(config, models, today)` ni yozing. `config` — `[{ feature, model }]`, `models` — `MODELS` jadvali (`id`, `retiresOn`, `notBefore`, `replacement`), `today` — `'YYYY-MM-DD'`.
+
+Har imkoniyat uchun `{ feature, model, level, days, replacement }`. `level`:
+
+- `retired` — `retiresOn` o‘tib ketgan;
+- `deprecated` — o‘chirilish sanasi e’lon qilingan, hali kelmagan;
+- `watch` — sana yo‘q, lekin `notBefore` gacha 90 kun yoki kam qolgan (o‘tib ketgan bo‘lsa ham);
+- `unknown` — jadvalda yo‘q (`days: null`);
+- `ok` — qolganlari.
+
+`days` — tegishli sanagacha necha kun (UTC). Tartib: `retired`, `deprecated`, `watch`, `unknown`, `ok`, keyin `feature` bo‘yicha.
 ::: ans
 ```js
 const ORDER = ['retired', 'deprecated', 'watch', 'unknown', 'ok']

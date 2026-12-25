@@ -1,6 +1,6 @@
 // Presigned URL bilan yuklash
 export default {
-  title: 'Fayl yuklash: 25 MB API’dan o‘tmaydi',
+  title: 'Vazifaga fayl biriktirish: fayl qaysi yo‘ldan boradi?',
   intro: 'Odam vazifaga PDF biriktirmoqda. Fayl server orqali o‘tsa, uning xotirasi va vaqtini band qiladi. Shuning uchun server faqat **ruxsatnoma** — imzolangan havola beradi, brauzer esa faylni **to‘g‘ridan-to‘g‘ri** fayl omboriga yuklaydi. Bunday havola **presigned URL** deyiladi.',
   facts: [['Ombor', 'S3 / MinIO / R2'], ['Havola muddati', '5 daqiqa'], ['Bazada', 'metadata: nom, hajm, kalit, holat']],
   watch: ['Faylning o‘zi serverdan o‘tadimi?', 'Fayl yuklanganini kim tasdiqlaydi?', 'Odam fayl hajmini yolg‘on aytsa-chi?'],

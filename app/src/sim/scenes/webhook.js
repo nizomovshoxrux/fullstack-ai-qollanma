@@ -1,6 +1,6 @@
 // Webhook: HMAC imzo, takrorlash himoyasi va idempotentlik
 export default {
-  title: 'Webhook: so‘rov haqiqatan provayderdanmi?',
+  title: 'Webhook: boshqa tizimdan kelgan xabarga ishonsa bo‘ladimi?',
   intro: '**Webhook** — boshqa tizim sizning serveringizga o‘zi yuboradigan xabar. Masalan, to‘lov tizimi “to‘lov o‘tdi” deydi.\nLekin manzil ochiq, istalgan odam shunday xabar yuborishi mumkin. Shuning uchun to‘lov tizimi xabarga faqat u va siz biladigan **maxfiy so‘z** bilan imzo qo‘yadi.',
   facts: [['Imzo', '`HMAC-SHA256(sir, vaqt + "." + tana)`'], ['Vaqt oynasi', '5 daqiqa'], ['Yetkazish', 'kamida bir marta — takror kelishi mumkin']],
   watch: ['Hujumchi maxfiy so‘zni bilmasa, nima qila oladi?', 'Haqiqiy xabarni ushlab olib, bir soatdan keyin yuborsa-chi?', 'Bitta xabar ikki marta kelsa-chi?'],

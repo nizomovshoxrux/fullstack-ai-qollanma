@@ -2,7 +2,7 @@
 import { isNarrow } from '../ekran.js'
 const A = ['anonim', 'viewer', 'member', 'admin', 'boshqa tenant'], E = [['GET /tasks/:id', [401, 200, 200, 200, 404]], ['PATCH /tasks/:id', [401, 403, 200, 200, 404]], ['DELETE /tasks/:id', [401, 403, 403, 204, 404]], ['POST /members', [401, 403, 403, 201, 404]], ['GET /billing', [401, 403, 403, 403, 404]]]
 export default {
-  kind: 'blocks', title: 'Ruxsatlar matritsasi: 25 ta test bitta jadvaldan', cam: { h: 470, az: -.18, el: .98, floor: .7, pad: { x: 34, t: 24, b: 14 }, tor: { h: 540, az: -.05, el: 1.12, pad: { x: 16, t: 34, b: 12 } } },
+  kind: 'blocks', title: '“Kim nima qila oladi” jadvali', cam: { h: 470, az: -.18, el: .98, floor: .7, pad: { x: 34, t: 24, b: 14 }, tor: { h: 540, az: -.05, el: 1.12, pad: { x: 16, t: 34, b: 12 } } },
   intro: 'Qatorda — manzil, ustunda — kim so‘rayapti. Baland yashil ustun — ruxsat bor, past ustun — rad etilgan. Bu jadval kodda **ma’lumot** bo‘lib turadi, testlar undan o‘zi yaraladi.',
   watch: ['Boshqa tashkilot odami nega 403 emas, 404 oladi?', 'Yangi manzil qo‘shilib, jadvalga yozilmasa nima bo‘ladi?'],
   steps: [

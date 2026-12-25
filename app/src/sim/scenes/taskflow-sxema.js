@@ -11,7 +11,7 @@ const nodes = {
 }
 const kinds = { fk: ['Tashqi kalit', 'blue'], cp: ['Ikki ustunli kalit', 'green'], no: ['Rad etildi', 'coral'] }
 export default {
-  title: 'TaskFlow bazasi: kim kimga bog‘langan', nodes, kinds, intro: 'TaskFlow’ning ma’lumoti sakkizta jadvalda turadi. Strelka — **tashqi kalit**: “bu qator o‘sha yerdagi qatorga tegishli”. Jadvallarni birin-ketin qo‘shamiz va har biri nega kerakligini ko‘ramiz.', watch: ['Odamning roli nega `users` jadvalida emas?', '`tasks` da tashkilot (`org_id`) nega yana yozilgan?'],
+  title: 'TaskFlow bazasi: qaysi jadval nimaga bog‘langan', nodes, kinds, intro: 'TaskFlow’ning ma’lumoti sakkizta jadvalda turadi. Strelka — **tashqi kalit**: “bu qator o‘sha yerdagi qatorga tegishli”. Jadvallarni birin-ketin qo‘shamiz va har biri nega kerakligini ko‘ramiz.', watch: ['Odamning roli nega `users` jadvalida emas?', '`tasks` da tashkilot (`org_id`) nega yana yozilgan?'],
   variants: [
     { id: 'er', label: 'Sxemani qurish', steps: [
       { t: 'Odam va tashkilot', d: 'Bitta odam bir necha tashkilotda ishlashi mumkin, har birida **boshqa rolda**. Shuning uchun rol na odamda, na tashkilotda, balki o‘rtadagi `memberships` jadvalida turadi.', m: [{ f: 'm', t: 'o', k: 'fk', l: 'org_id' }, { f: 'm', t: 'u', k: 'fk', l: 'user_id' }] },

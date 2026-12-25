@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['Vazifa', 'blue'], a: ['Natija', 'teal'], ok: ['Foyda bor', 'green'], no: ['Foyda yo‘q', 'coral'], e: ['Tuzatish', 'amber'] }
 export default {
-  title: 'Skill foyda beryaptimi — isbotlang', nodes, kinds, intro: 'Skill yozdingiz, “yaxshi chiqdi shekilli”. Ikki narsani tekshiring: **kerak paytda** ochilyaptimi va ochilganda natija **haqiqatan yaxshiroqmi**.', watch: ['Skill’siz natija nega kerak?', 'Qaysi muammo izohida, qaysisi matnida?'],
+  title: 'Skill foyda beryaptimi?', nodes, kinds, intro: 'Skill yozdingiz, “yaxshi chiqdi shekilli”. Ikki narsani tekshiring: **kerak paytda** ochilyaptimi va ochilganda natija **haqiqatan yaxshiroqmi**.', watch: ['Skill’siz natija nega kerak?', 'Qaysi muammo izohida, qaysisi matnida?'],
   variants: [
     { id: 'ok', label: 'Baholash', steps: [
       { t: 'Avval holatlar', d: 'Skill yozishdan **oldin** 3–5 ta haqiqiy vazifa tayyorlang. Yana 3 ta aloqasi yo‘q so‘rov: ularda skill ochilmasligi kerak.', m: [{ f: 'h', t: 'b', k: 'q', l: '8 ta holat' }, { f: 'h', t: 's', k: 'q', l: '8 ta holat' }] },

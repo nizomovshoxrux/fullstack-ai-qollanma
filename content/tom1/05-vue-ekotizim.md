@@ -730,7 +730,14 @@ Store — `reactive` obyekt; undan destructure qilingan `pending` oddiy boolean 
 ::::
 
 :::: ex o‘rta | Holat joyini tanlang
-Har biri qayerda saqlanishi kerak: (a) joriy foydalanuvchi profili; (b) vazifalar ro‘yxati; (c) “faqat menga biriktirilganlar” filtri; (d) yon panel yig‘ilganmi; (e) yangi vazifa formasining qoralamasi; (f) dropdown ochiqmi.
+Har biri qayerda saqlanishi kerak:
+
+- **a)** joriy foydalanuvchi profili
+- **b)** vazifalar ro‘yxati
+- **c)** “faqat menga biriktirilganlar” filtri
+- **d)** yon panel yig‘ilganmi
+- **e)** yangi vazifa formasining qoralamasi
+- **f)** dropdown ochiqmi
 ::: ans
 (a) Pinia (global mijoz holati, serverdan bir marta olinadi). (b) server holati — `useFetch` / Pinia Colada. (c) `route.query` — ulashsa bo‘ladi. (d) Pinia + `useStorage` (foydalanuvchi sozlamasi). (e) forma composable’i (kerak bo‘lsa `sessionStorage` qoralamasi). (f) komponent ichidagi `ref`.
 :::
@@ -760,7 +767,13 @@ Kiruvchi query’ni Zod bilan tekshirish (3-bob) qo‘shimcha himoya beradi.
 ::::
 
 :::: ex oson | VueUse’dan toping
-Qaysi VueUse funksiyasi mos: (a) foydalanuvchi boshqa tabga o‘tsa, polling to‘xtasin; (b) “Nusxalandi!” belgisi; (c) modal tashqarisiga bosilganda yopilish; (d) izoh vaqti “3 daqiqa oldin”; (e) 10 000 qatorli log.
+Qaysi VueUse funksiyasi mos:
+
+- **a)** foydalanuvchi boshqa tabga o‘tsa, polling to‘xtasin
+- **b)** “Nusxalandi!” belgisi
+- **c)** modal tashqarisiga bosilganda yopilish
+- **d)** izoh vaqti “3 daqiqa oldin”
+- **e)** 10 000 qatorli log
 ::: ans
 (a) `useDocumentVisibility` (+ `useIntervalFn` ning `pause/resume`). (b) `useClipboard` (`copied`). (c) `onClickOutside`. (d) `useTimeAgo`. (e) `useVirtualList`.
 :::

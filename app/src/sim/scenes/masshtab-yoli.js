@@ -1,7 +1,7 @@
 // Masshtablash yo‘li: bitta serverdan shardinggacha — tizim ko‘z oldida o‘sadi
 const m = (id, md, x, z, c, l, e = {}) => ({ id, s: 'model', m: md, p: [x, 0, z], z: .92, c, l, lc: 'sm', la: 0, from: 2.4, k: 2.2, ...e }), w = (a, b, c = 'gray') => ({ id: a.id + '~' + b.id, s: 'link', p: [a.p[0], .5, a.p[2]], b: [b.p[0], .5, b.p[2]], z: .035, c, sh: false })
 export default {
-  kind: 'blocks', title: 'Masshtablash yo‘li: har qadam bitta muammo uchun', start: 5, cam: { h: 460, az: -.3, el: .66, floor: .8, pad: { x: 24, t: 24, b: 24 } },
+  kind: 'blocks', title: 'Tizim qanday o‘sadi', start: 5, cam: { h: 460, az: -.3, el: .66, floor: .8, pad: { x: 24, t: 24, b: 24 } },
   intro: '**Masshtablash** — ko‘proq odamga xizmat qila olish uchun tizimni kengaytirish. Hammasi birdan qurilmaydi: nimadir yetmay qolganda bitta qism qo‘shiladi. Har qo‘shilgan qism yangi muammo ham olib keladi.',
   watch: ['Har qadamda aynan nima yetmay qoldi?', 'Qaysi qadamdan keyin orqaga qaytish qiyin?'],
   steps: [

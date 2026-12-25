@@ -409,7 +409,14 @@ So‘rov xato bilan tugasa, oxirgi `user` xabari tarixda qolib ketadi — keying
 ::::
 
 :::: ex o‘rta | stop_reason bilan ishlash
-`summarize(text)` → `{ status, text, category? }`: `end_turn` → `'ok'`; `max_tokens` → `'truncated'` (matn bilan); `refusal` → `'refused'` va `category` (`stop_details` dan); boshqa holatlar → `'error'`. Model: `claude-haiku-5-5`, `max_tokens: 400`, prompt: `Qisqacha mazmunini yoz:\n\n` + matn.
+Model har doim ham to‘liq javob bermaydi. Nega to‘xtagani `stop_reason` da yoziladi. Matnni qisqartiradigan `summarize(text)` ni yozing, natija — `{ status, text, category? }`:
+
+- `end_turn` — to‘liq tugatdi: `'ok'`;
+- `max_tokens` — joy yetmay, yarmida uzildi: `'truncated'`, matni bilan;
+- `refusal` — javob berishdan bosh tortdi: `'refused'` va `category` (`stop_details` dan);
+- boshqasi — `'error'`.
+
+Model: `claude-haiku-5-5`, `max_tokens: 400`, prompt: `Qisqacha mazmunini yoz:\n\n` + matn.
 ::: ans
 ```js
 async function summarize(text) {
@@ -468,7 +475,16 @@ Sonnet’ga jami 3 urinish (1 + 2 qayta), keyin Haiku’ga yana 3 tagacha. 429 u
 ::::
 
 :::: ex o‘rta | Xatoni HTTP javobga aylantirish
-`toHttp(err)` → `{ status, message, retryAfter? }`: `RateLimitError` → 503 va `retryAfter` (`retry-after` sarlavhasidan, soniya, son); `OverloadedError` → 503; `APIConnectionTimeoutError` → 504; `BadRequestError` → 500 (`'AI so‘rovi noto‘g‘ri tuzilgan'` — bu bizning xatomiz); `AuthenticationError` → 500; boshqa hammasi → 502. `message` — foydalanuvchiga ko‘rsatiladigan o‘zbekcha matn (ichki tafsilotsiz).
+AI xatosini foydalanuvchiga tushunarli javobga aylantiradigan `toHttp(err)` ni yozing. Natija: `{ status, message, retryAfter? }`.
+
+- `RateLimitError` (juda ko‘p so‘rov) — 503 va `retryAfter`: `retry-after` sarlavhasidagi soniya, son ko‘rinishida;
+- `OverloadedError` (AI band) — 503;
+- `APIConnectionTimeoutError` (javob kelmadi) — 504;
+- `BadRequestError` — 500, `'AI so‘rovi noto‘g‘ri tuzilgan'`: bu bizning xatomiz;
+- `AuthenticationError` — 500;
+- qolgan hammasi — 502.
+
+`message` — o‘zbekcha, ichki tafsilotlarsiz.
 ::: ans
 ```js
 function toHttp(err) {

@@ -551,7 +551,14 @@ JS bitta oqimda: sikl tugamaguncha event loop boshqa callback’ni olmaydi. Yech
 ::::
 
 :::: ex oson | Thread pool’ga tushadimi
-Quyidagilardan qaysilari libuv thread pool’ida bajariladi: 1) `fetch` bilan HTTP so‘rov; 2) `fs.promises.readFile`; 3) `crypto.scrypt`; 4) `dns.lookup`; 5) `setTimeout`; 6) TCP serverga kelgan ulanish.
+Quyidagilardan qaysilari libuv thread pool’ida bajariladi:
+
+1. `fetch` bilan HTTP so‘rov
+2. `fs.promises.readFile`
+3. `crypto.scrypt`
+4. `dns.lookup`
+5. `setTimeout`
+6. TCP serverga kelgan ulanish
 ::: ans
 2, 3, 4 — thread pool’da. 1 va 6 — OS asinxron tarmoq I/O’si (epoll/kqueue/IOCP), 5 — event loop’ning timers fazasi. Shuning uchun bir vaqtda ko‘p `scrypt` (parol xeshlash) va fayl amallari 4 ta oqimni band qilib, bir-birini kutishi mumkin.
 :::

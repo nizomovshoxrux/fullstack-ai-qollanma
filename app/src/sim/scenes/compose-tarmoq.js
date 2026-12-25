@@ -10,7 +10,7 @@ const nodes = {
 }
 const kinds = { h: ['healthy', 'green'], s: ['Ishga tushdi', 'blue'], q: ['So‘rov', 'teal'], no: ['Xavf', 'coral'] }
 export default {
-  title: 'Bitta buyruq — olti konteyner', nodes, kinds, intro: 'Sayt, API, ishchi, baza, Redis — har biri alohida **konteyner**. `docker compose up -d` ularning hammasini bitta fayldagi tavsif bo‘yicha ishga tushiradi: qaysi biri birinchi, kim kimni ko‘radi va tashqaridan nima ochiq.', watch: ['API baza ochilishini kutadimi yoki **tayyor** bo‘lishinimi?', 'Brauzer bazaga to‘g‘ridan-to‘g‘ri yeta oladimi?'],
+  title: 'Bitta buyruq bilan olti dasturni ishga tushirish', nodes, kinds, intro: 'Sayt, API, ishchi, baza, Redis — har biri alohida **konteyner**. `docker compose up -d` ularning hammasini bitta fayldagi tavsif bo‘yicha ishga tushiradi: qaysi biri birinchi, kim kimni ko‘radi va tashqaridan nima ochiq.', watch: ['API baza ochilishini kutadimi yoki **tayyor** bo‘lishinimi?', 'Brauzer bazaga to‘g‘ridan-to‘g‘ri yeta oladimi?'],
   variants: [
     { id: 'up', label: 'Ishga tushish', steps: [
       { t: 'Baza va Redis', d: 'Baza va Redis ochildi. Ochilgani hali **tayyor** degani emas: PostgreSQL birinchi marta 5–10 soniya tayyorlanadi. `healthcheck` undan “tayyormisan?” deb so‘rab turadi.', m: [{ f: 'd', t: 'd', k: 'h', l: 'pg_isready ✓', set: { d: { holat: 'healthy' } } }, { f: 'r', t: 'r', k: 'h', l: 'PING ✓', set: { r: { holat: 'healthy' } } }] },

@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { q: ['O‘tish', 'blue'], ok: ['302', 'green'], m: ['Topilmadi', 'coral'], e: ['Bosish hodisasi', 'violet'], w: ['Yozish', 'amber'] }
 export default {
-  title: 'Havola qisqartirgich: 12 000 o‘tish/s', nodes, kinds, intro: 'Sayt uzun havolani qisqa qilib beradi, bosgan odamni asl manzilga yuboradi. Kuniga 500 million marta bosiladi, 1 million yangi havola yaratiladi: o‘qish yozishdan **500 barobar** ko‘p. Shuning uchun hamma e’tibor o‘qish tezligida.', watch: ['Bazagacha nechta so‘rov yetdi?', 'Bosishlarni sanash javobni sekinlashtirdimi?'],
+  title: 'Havolani qisqartiruvchi sayt', nodes, kinds, intro: 'Sayt uzun havolani qisqa qilib beradi, bosgan odamni asl manzilga yuboradi. Kuniga 500 million marta bosiladi, 1 million yangi havola yaratiladi: o‘qish yozishdan **500 barobar** ko‘p. Shuning uchun hamma e’tibor o‘qish tezligida.', watch: ['Bazagacha nechta so‘rov yetdi?', 'Bosishlarni sanash javobni sekinlashtirdimi?'],
   variants: [
     { id: 'hit', label: 'Issiq havola', steps: [
       { t: '85–90 % shu yerda tugaydi', d: 'Havolalarning kichik qismi eng ko‘p bosiladi. Ular Redis’da tayyor turadi: javob 1 millisekundda. So‘rovlarning 85–90 foizi shu yerda tugaydi.', m: [{ f: 'b', t: 'a', k: 'q', l: 'GET /k7Fq2', at: '0 ms' }, { f: 'a', t: 'r', k: 'q', l: 'GET k7Fq2', at: '1 ms' }, { f: 'r', t: 'a', k: 'ok', l: 'https://…', at: '2 ms' }, { f: 'a', t: 'b', k: 'ok', l: '302', at: '3 ms' }] },

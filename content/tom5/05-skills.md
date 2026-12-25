@@ -216,7 +216,15 @@ Claude Code bir nechta tayyor skill bilan keladi: `/code-review` — kodni yangi
 ## Mashqlar
 
 :::: ex o‘rta | Skill validatori
-`validateSkill(dir, text)` — Agent Skills qoidalari bo‘yicha xatolar kodlari ro‘yxati (`parseMd` berilgan: `{ frontmatter, lineCount, bodyLines }`). Tartib: `no-frontmatter` (frontmatter yo‘q yoki o‘qib bo‘lmaydi — boshqa tekshiruv yo‘q); `name-missing` yoki `name-format` (1–64, `a-z0-9-`, boshi/oxiri `-` emas, `--` yo‘q), `name-dir` (papkaga teng emas), `name-reserved` (`anthropic` yoki `claude` bor); `desc-missing` (yo‘q yoki bo‘sh) yoki `desc-length` (> 1024), `desc-xml` (`<teg>` bor); `compat-length` (> 500); `metadata-type` (satr → satr xaritasi emas); `body-length` (tana 500 qatordan ko‘p).
+Skill to‘g‘ri yozilganini tekshiradigan `validateSkill(dir, text)` ni yozing. Natija — xato kodlari ro‘yxati, shu tartibda (`parseMd` tayyor: `{ frontmatter, lineCount, bodyLines }`):
+
+- `no-frontmatter` — boshidagi sozlamalar yo‘q yoki o‘qib bo‘lmaydi (qolgani tekshirilmaydi);
+- `name-missing` yoki `name-format` — 1–64 belgi, `a-z0-9-`, boshida va oxirida `-` yo‘q, `--` yo‘q;
+- `name-dir` — papka nomiga teng emas; `name-reserved` — `anthropic` yoki `claude` bor;
+- `desc-missing` — tavsif yo‘q yoki bo‘sh; `desc-length` — 1024 dan uzun; `desc-xml` — ichida `<teg>` bor;
+- `compat-length` — `compatibility` 500 dan uzun;
+- `metadata-type` — `metadata` satr → satr ko‘rinishida emas;
+- `body-length` — matn 500 qatordan ko‘p.
 ::: ans
 ```js
 function validateSkill(dir, text) {
@@ -249,7 +257,13 @@ function validateSkill(dir, text) {
 ::::
 
 :::: ex o‘rta | Ma’lumotnoma skill: api-style
-`.claude/skills/api-style/SKILL.md` ni yozing: `name: api-style`; `description` — 80–1024 belgi, uchinchi shaxsda (`Men`, `I `, `You`, `Sen` bilan boshlanmaydi), `endpoint` so‘zi va “qachon” iborasi (`ishlat`, `qachon` yoki `Use when`); `user-invocable: false` (faqat agent ishlatadi); tana 60 qatordan kam, kamida 2 ta `##` bo‘lim, `references/errors.md` ga havola (bir darajali, `[…](references/errors.md)`).
+Agentga API yozish uslubini o‘rgatadigan skill yozing: `.claude/skills/api-style/SKILL.md`.
+
+- `name: api-style`;
+- `description` — 80–1024 belgi. Agent shunga qarab, skill kerakmi, hal qiladi: `endpoint` so‘zi va qachon ishlatilishi bo‘lsin (`ishlat`, `qachon` yoki `Use when`). `Men`, `I `, `You`, `Sen` bilan boshlanmasin;
+- `user-invocable: false` — faqat agent o‘zi ochadi;
+- matni 60 qatordan kam, kamida 2 ta `##` bo‘lim;
+- `references/errors.md` ga havola: `[…](references/errors.md)`.
 ::: ans
 ```markdown
 ---
@@ -277,7 +291,18 @@ user-invocable: false
 ::::
 
 :::: ex oson | Kim chaqira oladi
-`visibility(fm, override)` → `{ model, user, listing }`: `fm` — frontmatter, `override` — `skillOverrides` qiymati (`undefined` = `"on"`). `model` — agent o‘zi chaqira oladimi, `user` — `/` menyusida bormi, `listing` — agentga ko‘rinadigan ro‘yxatdagi yozuv: `'full'` (nom + tavsif), `'name'` yoki `'none'`. Qoidalar: `disable-model-invocation: true` → `model: false`, `listing: 'none'`; `user-invocable: false` → `user: false`; override `name-only` → `listing: 'name'` (agent chaqira oladi); `user-invocable-only` → `model: false`, `listing: 'none'`; `off` → hammasi `false`/`'none'`.
+Skill’ni kim chaqira oladi: agent, odam yoki ikkalasi? `visibility(fm, override)` → `{ model, user, listing }` ni yozing. `fm` — skill sozlamalari, `override` — `skillOverrides` qiymati (`undefined` = `"on"`).
+
+- `model` — agent o‘zi chaqira oladimi, `user` — `/` menyusida bormi;
+- `listing` — agentga ko‘rinadigan ro‘yxatda: `'full'` (nomi va tavsifi), `'name'` yoki `'none'`.
+
+Qoidalar:
+
+- `disable-model-invocation: true` → `model: false`, `listing: 'none'`;
+- `user-invocable: false` → `user: false`;
+- `name-only` → `listing: 'name'`, agent chaqira oladi;
+- `user-invocable-only` → `model: false`, `listing: 'none'`;
+- `off` → hammasi `false`/`'none'`.
 ::: ans
 ```js
 function visibility(fm = {}, override = 'on') {
@@ -294,7 +319,13 @@ function visibility(fm = {}, override = 'on') {
 ::::
 
 :::: ex qiyin | Ixchamlashdan keyin
-`reattach(invocations)` — ixchamlashdan keyin qaysi skill’lar qayta qo‘shilishini hisoblang. `invocations` — vaqt tartibidagi chaqiruvlar `[{ name, text }]`. Qoidalar: har skill’ning **oxirgi** chaqiruvi olinadi; tokenlar `tok(s) = Math.ceil(s.length / 4)`; har biri ko‘pi bilan 5 000 token (`text` boshi, `4 × 5000` belgi); umumiy byudjet 25 000 token **eng yangisidan** boshlab to‘ldiriladi — sig‘maydigan skill o‘tkazib yuboriladi (keyingi, eskiroqlari sig‘sa — qo‘shiladi). Qaytaradi `[{ name, tokens }]` — eng yangisidan.
+Uzun suhbat qisqartirilgach, ishlatilgan skill’larning matni qaytadan qo‘shiladi, lekin joy cheklangan. Qaysilari qo‘shilishini hisoblaydigan `reattach(invocations)` ni yozing. `invocations` — vaqt tartibida `[{ name, text }]`.
+
+- Bir skill bir necha marta chaqirilgan bo‘lsa, **oxirgisi** olinadi.
+- Hajmi: `tok(s) = Math.ceil(s.length / 4)`. Har biridan ko‘pi bilan 5 000 token (boshidan `4 × 5000` belgi).
+- Jami 25 000 token **eng yangisidan** boshlab to‘ldiriladi. Sig‘magani o‘tkazib yuboriladi, eskirog‘i sig‘sa — qo‘shiladi.
+
+Natija: `[{ name, tokens }]`, eng yangisidan.
 ::: ans
 ```js
 const tok = s => Math.ceil(s.length / 4)

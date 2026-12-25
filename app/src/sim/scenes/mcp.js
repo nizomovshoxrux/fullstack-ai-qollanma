@@ -1,6 +1,6 @@
 // MCP 2026-07-28: holatsiz, server/discover, tools/list, tools/call
 export default {
-  title: 'MCP: bitta server — hamma AI ilovalar uchun',
+  title: 'MCP: AI dasturlar xizmatingizga qanday ulanadi',
   intro: '**MCP** — AI dasturlar tashqi xizmatlar bilan gaplashadigan umumiy til. TaskFlow uchun bitta **MCP server** yozsangiz, Claude ilovasi, Claude Code va boshqalar undagi funksiyalarni **o‘zi topib**, ishlata oladi. Har so‘rov mustaqil: server hech narsani eslab turmaydi.',
   facts: [['Transport', 'Streamable HTTP (`POST /mcp`)'], ['Protokol', 'JSON-RPC 2.0, versiya 2026-07-28'], ['Kirish', 'OAuth 2.1 token']],
   watch: ['Dastur qanday funksiyalar borligini qayerdan biladi?', 'Server hech narsa eslamasligi nimaga yordam beradi?', 'Natija kimga boradi?'],

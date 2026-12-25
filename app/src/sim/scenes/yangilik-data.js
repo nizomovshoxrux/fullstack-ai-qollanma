@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'Ma’lumotlar va DevOps: 2025-sentabr — 2026-dekabr', cats: { d: ['Ma’lumotlar', 'blue'], o: ['DevOps va kuzatuv', 'teal'], x: ['Xavfsizlik va muddatlar', 'coral'] },
+  kind: 'time', title: 'Baza va serverlar: 16 oyda nima o‘zgardi', cats: { d: ['Ma’lumotlar', 'blue'], o: ['DevOps va kuzatuv', 'teal'], x: ['Xavfsizlik va muddatlar', 'coral'] },
   intro: 'Baza, Redis, Docker, CI va kuzatuv asboblarida o‘n olti oyda nima o‘zgardi. Har voqeada — TaskFlow uchun nimani bildirishi.',
   events: [
     { t: 'PostgreSQL 18', w: '2025-09', c: 'd', d: 'PostgreSQL 18: o‘qish 2–3 baravargacha tezlashdi, `uuidv7()` ichida bor, `UPDATE` dan eski va yangi qiymatni birga olsa bo‘ladi.' },

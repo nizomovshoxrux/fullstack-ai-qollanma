@@ -8,7 +8,7 @@ const nodes = {
   z: { label: 'Zod', sub: 'runtime tekshiruv', icon: 'shield', x: 48, y: 86, mx: 74, my: 86, c: 'green' },
 }
 export default {
-  title: 'Tiplar qayerda tugaydi', intro: '**TypeScript** — JavaScript’ga qo‘shilgan tekshiruv: har qiymatning qanday bo‘lishini yozasiz, u esa kodni **yozayotgan paytingizda** xatosini ko‘rsatadi.\n**Muhim cheklovi:** kod tayyorlanganda tiplar o‘chirib tashlanadi, brauzerda ular yo‘q. Unda serverdan kelgan ma’lumotni kim tekshiradi?', nodes,
+  title: 'TypeScript qachon tekshiradi, qachon tekshirmaydi', intro: '**TypeScript** — JavaScript’ga qo‘shilgan tekshiruv: har qiymatning qanday bo‘lishini yozasiz, u esa kodni **yozayotgan paytingizda** xatosini ko‘rsatadi.\n**Muhim cheklovi:** kod tayyorlanganda tiplar o‘chirib tashlanadi, brauzerda ular yo‘q. Unda serverdan kelgan ma’lumotni kim tekshiradi?', nodes,
   watch: ['`as Task` yozuvi nimani tekshiradi?', 'Xato qayerda chiqdi va aslida qayerda boshlangan edi?'],
   kinds: { ts: ['Tipli kod', 'blue'], js: ['JavaScript', 'amber'], d: ['Ma’lumot', 'cyan'], ok: ['Tekshirildi', 'green'], no: ['Xato', 'coral'] },
   variants: [

@@ -1,7 +1,7 @@
 // Offset va cursor: orada yangi yozuv qo‘shilsa
 const COL = { a: 'teal', b: 'violet' }
 export default {
-  kind: 'blocks', start: 2, title: 'Offset va cursor: ikkinchi sahifa', cam: { h: 430, az: -.34, el: .66, floor: .7, pad: { x: 30, t: 26, b: 12 } },
+  kind: 'blocks', start: 2, title: 'Uzun ro‘yxatni sahifalarga bo‘lish: ikki usul', cam: { h: 430, az: -.34, el: .66, floor: .7, pad: { x: 30, t: 26, b: 12 } },
   intro: 'Million vazifani birdan yuborib bo‘lmaydi, ular sahifalab beriladi. Ikki usuli bor:\n**Offset:** “birinchi 4 tasini o‘tkazib yubor, keyingi 4 tasini ber”.\n**Cursor:** “mana shu vazifadan keyingi 4 tasini ber”.\nRo‘yxat yangisidan boshlanadi. Birinchi sahifani o‘qib turganingizda kimdir yangi vazifa qo‘shadi.',
   watch: ['Ikkinchi sahifada takror vazifa bormi?', 'Baza nechta qatorni o‘qidi?'],
   variants: [

@@ -299,7 +299,14 @@ function costUsd(usage, price) {
 ::::
 
 :::: ex o‘rta | Haiku 5.5 ning ikki pog‘onali narxi
-`haikuCost(usage)`: prompt uzunligi (`input_tokens` + kesh o‘qish + kesh yozish) **100 000 dan oshsa**, so‘rovning **hamma** tokenlari yuqori pog‘onada narxlanadi. Pog‘onalar ($ / 1M): ≤100K — kirish 0.10, chiqish 0.50, yozish 5m 0.125, yozish 1h 0.20, o‘qish 0.01; >100K — 0.50, 2.50, 0.625, 1, 0.05.
+Haiku 5.5 da uzun so‘rov qimmatroq. Bitta so‘rovning narxini hisoblaydigan `haikuCost(usage)` ni yozing.
+
+Matn uzunligi: `input_tokens` + keshdan o‘qilgan + keshga yozilgan. **100 000 dan oshsa**, so‘rovning **hamma** tokenlari qimmat narxda hisoblanadi.
+
+Narxlar ($, 1 million token uchun):
+
+- 100 000 gacha: kirish 0.10, chiqish 0.50, keshga yozish 5 daqiqaga 0.125, 1 soatga 0.20, keshdan o‘qish 0.01;
+- undan ko‘p: 0.50, 2.50, 0.625, 1, 0.05.
 ::: ans
 ```js
 const LOW = { input: 0.1, output: 0.5, write5m: 0.125, write1h: 0.2, read: 0.01 }
@@ -339,7 +346,11 @@ Production’da kesilgan qismni tashlab yubormasdan, uning qisqa xulosasini biri
 ::::
 
 :::: ex o‘rta | Yuborishdan oldin o‘lchash
-`safeAsk(text, limit)`: `client.messages.countTokens` bilan `claude-haiku-5-5` uchun kirish tokenlarini o‘lchang (system: `'Qisqa javob ber.'`). `limit` dan oshsa — model chaqirilmasin va `{ ok: false, tokens }` qaytsin; aks holda `messages.create` (`max_tokens: 300`) chaqirib `{ ok: true, tokens, text }` qaytaring (`text` — `text` bloklari).
+Juda uzun matnni AI’ga yuborib, bekorga pul sarflamaslik uchun avval o‘lchang. `safeAsk(text, limit)` ni yozing (model `claude-haiku-5-5`, system: `'Qisqa javob ber.'`).
+
+- `client.messages.countTokens` bilan nechta token ekanini bilib oling.
+- `limit` dan oshsa, model chaqirilmaydi: `{ ok: false, tokens }`.
+- Aks holda `messages.create` (`max_tokens: 300`) va `{ ok: true, tokens, text }`. `text` — javobning `text` bloklari.
 ::: ans
 ```js
 const client = new Anthropic()
@@ -356,14 +367,27 @@ async function safeAsk(text, limit) {
 ::::
 
 :::: ex o‘rta | TaskFlow uchun model va effort tanlang
-Har vazifaga model va effort tanlang, sababini bir jumlada yozing: 1) kuniga 50 000 ta bildirishnoma matnini “muhim / oddiy” ga ajratish; 2) foydalanuvchi bilan chatda vazifalar bo‘yicha yordamchi (asboblar bilan); 3) har dushanba 200 ta loyiha uchun haftalik hisobot (javob ertalabgacha kerak); 4) yangi API uchun migratsiya rejasi va kod (bir martalik, murakkab); 5) skrinshotdan xato matnini o‘qish.
+Har vazifaga model va effort tanlang, sababini bir jumlada yozing:
+
+1. kuniga 50 000 ta bildirishnoma matnini “muhim / oddiy” ga ajratish
+2. foydalanuvchi bilan chatda vazifalar bo‘yicha yordamchi (asboblar bilan)
+3. har dushanba 200 ta loyiha uchun haftalik hisobot (javob ertalabgacha kerak)
+4. yangi API uchun migratsiya rejasi va kod (bir martalik, murakkab)
+5. skrinshotdan xato matnini o‘qish
 ::: ans
 1) **Haiku 5.5, `low`** — oddiy tasniflash, katta hajm; structured output bilan bitta so‘z. 2) **Sonnet 5.6, `medium`** (chat kechikishi muhim) yoki sifat yetmasa Opus 5.6 — asboblar va bir necha qadam. 3) **Sonnet 5.6 yoki Opus 5.6 + Message Batches API** — darhol javob kerak emas, 50% arzon. 4) **Opus 5.6 `high`/`xhigh` yoki Fable 5.2** — bir martalik, sifat narxdan muhim. 5) **Haiku 5.5 yoki Sonnet 5.5** — vision hamma modelda bor; oddiy OCR uchun arzon model yetadi, eval bilan tekshiring.
 :::
 ::::
 
 :::: ex oson | LLM kerakmi?
-Qaysilariga LLM kerak, qaysilariga oddiy kod yetadi: 1) email formatini tekshirish; 2) mijoz xatidan buyurtma raqami, muammo turi va kayfiyatini ajratib olish; 3) vazifa muddati o‘tganini aniqlash; 4) vazifa izohlarini ingliz tiliga tarjima; 5) “eng ko‘p vazifa bajargan 3 kishi” hisoboti; 6) uzun muhokamadan qaror va mas’ullarni xulosa qilish.
+Qaysilariga LLM kerak, qaysilariga oddiy kod yetadi:
+
+1. email formatini tekshirish
+2. mijoz xatidan buyurtma raqami, muammo turi va kayfiyatini ajratib olish
+3. vazifa muddati o‘tganini aniqlash
+4. vazifa izohlarini ingliz tiliga tarjima
+5. “eng ko‘p vazifa bajargan 3 kishi” hisoboti
+6. uzun muhokamadan qaror va mas’ullarni xulosa qilish
 ::: ans
 Oddiy kod: **1** (regex/validator), **3** (sana solishtirish), **5** (SQL `GROUP BY` + `ORDER BY`). LLM: **2** (erkin matndan tuzilma — structured output bilan), **4** (tarjima), **6** (xulosa). Qoida: natijani aniq algoritm bilan olish mumkin bo‘lsa — kod; tabiiy tilni tushunish yoki yaratish kerak bo‘lsa — LLM. Aralash ham bo‘ladi: 2-da buyurtma raqamini regex bilan, kayfiyatni model bilan olish mumkin.
 :::

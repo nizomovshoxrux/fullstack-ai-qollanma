@@ -8,127 +8,127 @@ zonename: Qarorlar
 roadmap: System Design: 12, 27, 32-haftalar
 time: 6–7 soat
 versions: PostgreSQL 19 RLS · “Shaxsga doir ma’lumotlar” qonuni (2026-03-27)
-lead: Ikki savol butun dizaynga ta’sir qiladi: kimga ishonamiz va yangi versiyani qanday chiqaramiz. Birinchisi — bitta tashkilot boshqasining vazifasini ko‘rib qolmasligi, ikkinchisi — xato kod hamma foydalanuvchiga yetib bormasligi haqida. Ikkalasi ham keyin qo‘shib bo‘lmaydigan narsalar: dizayn paytida o‘ylanadi.
+lead: Ikki savolni kod yozishdan oldin o‘ylash kerak: tizimda kimga ishonamiz va yangi versiyani qanday chiqaramiz. Birinchisi — bitta tashkilot boshqasining ma’lumotini ko‘rib qolmasligi uchun. Ikkinchisi — xato kod hamma foydalanuvchiga yetib bormasligi uchun. Ikkalasini ham keyin qo‘shish juda qiyin.
 ---
 
 ## Ishonch chegaralari
 
-**Vazifasi.** Diagrammada “shu chiziqdan o‘tgan har narsa tekshiriladi” degan joylarni belgilash.
+**Bu nima.** Tizimning bir qismidan ikkinchisiga ma’lumot o‘tadigan va **tekshirilishi shart** bo‘lgan joylar. Chizmada shu joylar chiziq bilan belgilanadi.
 
-::: sim ishonch-chegara | Tashqaridan kelgan so‘rov, navbat ortidagi worker va AI javobi.
+::: sim ishonch-chegara | Tashqaridan kelgan so‘rov, navbat ortidagi fon dasturi va AI javobi: qaysi biri tekshirilmay qoladi?
 :::
 
-Har chegarada to‘rt savol:
+Har shunday joyda to‘rt savol:
 
-1. **Kim?** — autentifikatsiya: sessiya, imzo, mTLS, ish yuklamasi identifikatori (workload identity).
-2. **Nimaga ruxsati bor?** — avtorizatsiya: tenant, rol, obyekt.
-3. **Yuborgani to‘g‘rimi?** — sxema, hajm, tur.
-4. **Iz qoldimi?** — audit: kim, qachon, nima.
+1. **Kim?** — so‘rayotgan kimligini isbotladimi: tizimga kirgan, imzosi bor.
+2. **Nimaga ruxsati bor?** — shu tashkilotdanmi, roli yetadimi, aynan shu obyektga haqlimi.
+3. **Yuborgani to‘g‘rimi?** — shakli, hajmi, turi.
+4. **Iz qoldimi?** — kim, qachon, nima qilgani yozildimi.
 
-Ko‘p unutiladigan chegaralar:
+Ko‘p unutiladigan joylar:
 
-- **Navbat.** Worker xabarga ko‘r-ko‘rona ishonadi. Xabarda `tenantId` bor — uni yuborgan kod to‘g‘ri qo‘yganmi? Worker ham tenant kontekstida ishlasin.
-- **AI javobi.** Foydalanuvchi matni promptga kirdi — demak javob ham **ishonchsiz kiritma**: HTML sifatida chiqarilmaydi, buyruq sifatida bajarilmaydi ([4-tom, 11-bob](#t4-bob-11)).
-- **Ichki tarmoq.** “VPN ichida — demak xavfsiz” degan taxmin bitta buzilgan konteynerdan keyin tugaydi. **Zero trust**: har servis har so‘rovni tekshiradi.
-- **CI/CD.** Unda production kaliti bor, ya’ni u ham production.
+- **Navbat.** Fon dasturi xabarga ko‘r-ko‘rona ishonadi. Xabardagi `tenantId` to‘g‘rimi? Fon dasturi ham faqat shu tashkilot ma’lumotini ko‘radigan bo‘lsin.
+- **AI javobi.** Foydalanuvchi yozgan matn AI’ga kirgan, demak javobiga ham ishonib bo‘lmaydi: sahifaga HTML qilib qo‘yilmaydi, buyruq sifatida bajarilmaydi ([4-tom, 11-bob](#t4-bob-11)).
+- **Ichki tarmoq.** “Ichkarida, demak xavfsiz” degan fikr bitta dastur buzilguncha to‘g‘ri. **Zero trust** — har dastur har so‘rovni tekshiradi, ichkaridan kelsa ham.
+- **CI/CD.** Unda haqiqiy serverning kalitlari bor, demak uni ham himoya qilish kerak.
 
 ### Qisqa threat model
 
-Har yangi funksiya uchun 15 daqiqa. Oqimni chizasiz, chegaralarni belgilaysiz, har birida STRIDE bo‘yicha so‘raysiz (soxtalashtirish, o‘zgartirish, inkor, sizib chiqish, to‘xtatish, huquq oshirish). Natija — 3–5 qatorli jadval: **xavf → himoya → kim, qachon**. To‘liq misol — [2-tom, 10-bob](#t2-bob-10).
+**Bu nima.** Yangi imkoniyat qo‘shishdan oldin 15 daqiqa “kim va qanday zarar qilishi mumkin?” deb o‘ylash. Ma’lumot yo‘lini chizasiz, har joyda so‘raysiz: soxtalashtirsa-chi, o‘zgartirsa-chi, sizib chiqsa-chi, to‘xtatib qo‘ysa-chi? Natija 3–5 qatorli jadval: **xavf → himoya → kim, qachon qiladi**. Misol — [2-tom, 10-bob](#t2-bob-10).
 
 ## Multi-tenancy
 
-**Vazifasi.** Bitta tizim ko‘p tashkilotga xizmat qiladi, hech kim boshqasini ko‘rmaydi va sezmaydi.
+**Bu nima.** Bitta tizimdan ko‘p tashkilot foydalanadi, lekin hech kim boshqasining ma’lumotini ko‘rmaydi. Har tashkilot **tenant** deyiladi. Uch yo‘l:
 
-| | Umumiy jadval + `tenant_id` | Har tenant’ga sxema | Har tenant’ga baza |
+| | Bitta jadval + `tenant_id` | Har biriga alohida sxema | Har biriga alohida baza |
 |---|---|---|---|
-| Narx | eng arzon | o‘rta | qimmat |
-| Ajratish | kod va RLS’ga bog‘liq | kuchliroq | eng kuchli |
-| Migratsiya | bitta | N ta | N ta |
-| Tenant soni | millionlab | yuzlab | o‘nlab |
-| Bittasini tiklash, ko‘chirish | qiyin | oson | juda oson |
-| Kimga | SaaS standarti | o‘rta B2B | bank, davlat, maxsus shartnoma |
+| Narxi | Eng arzon | O‘rtacha | Qimmat |
+| Ajratilishi | Kod va baza qoidasiga (RLS) bog‘liq | Kuchliroq | Eng kuchli |
+| Jadvalni o‘zgartirish | Bir marta | Har birida | Har birida |
+| Nechta tashkilot | Millionlab | Yuzlab | O‘nlab |
+| Bittasini tiklash, ko‘chirish | Qiyin | Oson | Juda oson |
+| Kimga | Ko‘p onlayn xizmatlarga | O‘rta kompaniyalar bilan ishlasangiz | Bank, davlat |
 
-Amalda **aralash**: hamma — umumiy jadvalda, uchta yirik mijoz — alohida bazada. Shuning uchun `tenant → qaysi baza` jadvalini boshidanoq qo‘ying, hozir hamma bitta qiymatga ega bo‘lsa ham.
+Amalda **aralash** bo‘ladi: hamma bitta jadvalda, uchta yirik mijoz alohida bazada. Shuning uchun “qaysi tashkilot qaysi bazada” degan jadvalni boshidanoq qo‘ying.
 
 ::: sim tenant | Birinchi variantda sizib chiqishni ko‘ring, keyin bir xil xato RLS bilan nima bo‘lishini solishtiring.
 :::
 
-Ajratish faqat bazada emas — tekshiruv ro‘yxati:
+Ajratish faqat bazada emas. Tekshirib chiqing:
 
-- [ ] Kesh kaliti, navbat xabari, fayl yo‘li (`tenants/42/…`), qidiruv indeksi, vektorlar — hammasida tenant.
-- [ ] Kompozit cheklov: `FOREIGN KEY (tenant_id, project_id)` — vazifa begona loyihaga ulanmaydi.
-- [ ] Log va metrikada tenant bor, lekin shaxsiy ma’lumot yo‘q.
-- [ ] Admin paneli va hisobotlar: eng ko‘p sizib chiqish aynan shu yerda.
-- [ ] Avtomatik test: har endpoint uchun “boshqa tenant bilan — 404”.
+- [ ] Kesh kaliti, navbatdagi xabar, fayl yo‘li (`tenants/42/…`), qidiruv, vektorlar — hammasida tashkilot raqami bor.
+- [ ] `FOREIGN KEY (tenant_id, project_id)`: vazifani begona loyihaga ulab bo‘lmaydi.
+- [ ] Yozuvlarda (log) tashkilot raqami bor, shaxsiy ma’lumot yo‘q.
+- [ ] Admin sahifasi va hisobotlar tekshirilgan: ma’lumot eng ko‘p shu yerdan sizib chiqadi.
+- [ ] Har manzil uchun avtomatik test: “boshqa tashkilotdan so‘ralsa — 404”.
 
 ### Shovqinli qo‘shni
 
-Bitta tashkilot 200 000 ta vazifani import qilmoqda — qolgan 999 tasi sekinlashdi. Ma’lumot sizmadi, lekin ajratish buzildi. Himoya:
+Bitta tashkilot 200 000 ta vazifa yuklayapti, qolgan 999 tasi sekinlashdi. Ma’lumot sizmadi, lekin bittasi hammaga xalal berdi. Himoya:
 
-- Tenant bo‘yicha rate limit va kvota (so‘rov, disk, AI token).
-- Navbatda **adolatli taqsimot**: tenant’lardan navbatma-navbat (mashqda yozasiz).
-- Og‘ir amallarga alohida worker’lar.
-- Metrika: eng ko‘p yuk berayotgan 10 tenant — doskaning birinchi grafigi.
+- Har tashkilotga chegara: soniyasiga so‘rov, disk, AI uchun pul.
+- Navbatda **adolat**: tashkilotlardan navbatma-navbat bittadan olish (mashqda yozasiz).
+- Og‘ir ishlarga alohida fon dasturlari.
+- Kuzatuv: eng ko‘p yuk berayotgan 10 ta tashkilot doim ko‘rinib tursin.
 
 ### Ma’lumot qayerda saqlanadi
 
 ::: new O‘zbekistonda qoida o‘zgardi: 2026-yil 27-mart
-2021-yildan beri fuqarolarning shaxsiy ma’lumotlari O‘zbekistondagi serverda saqlanishi shart edi. Yangi tahrirda **faqat uch tur** majburiy ravishda mamlakat ichida qoladi: **biometrik**, **genetik** va **telekom operatorlari abonentlari** ma’lumotlari.
+2021-yildan beri fuqarolarning shaxsiy ma’lumotlari O‘zbekistondagi serverda saqlanishi shart edi. Endi **faqat uch tur** majburiy mamlakat ichida qoladi: **biometrik** (yuz, barmoq izi), **genetik** va **telekom operatorlari abonentlari** ma’lumotlari.
 
-Qolganini chet elda saqlash va qayta ishlash mumkin — quyidagilardan biri bajarilsa: davlat teng himoya ta’minlaydiganlar ro‘yxatida; vakolatli organ tasdiqlagan standart shartnoma yoki korporativ qoidalar qabul qilingan; belgilangan xalqaro standartlarga rioya qilinadi.
+Qolganini chet elda saqlash mumkin, agar quyidagilardan biri bajarilsa: davlat yetarli himoya ta’minlaydiganlar ro‘yxatida; vakolatli organ tasdiqlagan standart shartnoma yoki korporativ qoidalar bor; belgilangan xalqaro standartlarga rioya qilinadi.
 :::
 
-Dizaynga ta’siri: yuz tanish (Face ID) rasmi va ovoz namunasi — biometrik, demak mahalliy saqlash. Ism, telefon, vazifa matni — chet el regionida bo‘lishi mumkin, lekin shartlar bilan. Bu — texnik mo‘ljal, yuridik maslahat emas: production’dan oldin yurist va [lex.uz](https://lex.uz/uz/docs/-8099215) dagi matn bilan tekshiring.
+Dizaynga ta’siri: yuz tanish rasmi va ovoz namunasi — biometrik, mamlakat ichida saqlanadi. Ism, telefon, vazifa matni shartlar bilan chet elda bo‘lishi mumkin. Bu yuridik maslahat emas: ishga tushirishdan oldin yurist va [lex.uz](https://lex.uz/uz/docs/-8099215) dagi matn bilan tekshiring.
 
-Yevropa mijozlari bo‘lsa — GDPR: qonuniy asos, o‘chirish huquqi, DPA. AI provayderga yuborilayotgan matn ham shu ro‘yxatda.
+Yevropa mijozlari bo‘lsa, ularning qonuni (GDPR) ham bor: ma’lumotni so‘ralganda o‘chirish, u bilan ishlaydigan har kompaniya bilan shartnoma. AI’ga yuboriladigan matn ham shunga kiradi.
 
 ## Deploy arxitekturasi
 
-**Vazifasi.** Yangi versiyani shunday chiqarish: xato bo‘lsa — kam odam ko‘rsin va bir daqiqada qaytsin.
+**Bu nima.** Yangi versiyani serverga chiqarish usuli. Maqsad: xato bo‘lsa, kam odam ko‘rsin va bir daqiqada eskisiga qaytish mumkin bo‘lsin.
 
-::: sim deploy | Har strategiyada “v2 da xato bor”ni yoqing va “xato ko‘rgan so‘rovlar” sonini solishtiring.
+::: sim deploy | Har usulda “Yangi versiyada xato bor” ni belgilang va nechta so‘rov xato bilan tugaganini solishtiring.
 :::
 
-| Strategiya | To‘xtash | Xato bo‘lsa | Qo‘shimcha server | Qachon |
-|---|---|---|---|---|
-| Recreate | bor | hamma ko‘radi | yo‘q | Ichki asbob |
-| **Rolling** | yo‘q | asta tarqaladi | +1 nusxa | Standart |
-| Blue-green | yo‘q | hamma, lekin bir zumda qaytadi | ×2 | Muhim, kam trafikli |
-| **Canary** | yo‘q | 1–5 % | +1 nusxa | Trafik ko‘p, metrika yaxshi |
+| Usul | Qanday | Sayt to‘xtaydimi | Xato bo‘lsa | Qo‘shimcha server | Qachon |
+|---|---|---|---|---|---|
+| Recreate | Hammasini o‘chirib, yangisini yoqish | Ha | Hamma ko‘radi | Yo‘q | Faqat xodimlar uchun dastur |
+| **Rolling** | Serverlarni bittadan almashtirish | Yo‘q | Asta-sekin tarqaladi | +1 | Odatdagi tanlov |
+| Blue-green | Yangisini yonida qurib, birdan o‘tish | Yo‘q | Hamma ko‘radi, lekin bir zumda qaytadi | 2 barobar | Muhim, odami kam |
+| **Canary** | Avval 1–5 % odamga | Yo‘q | 1–5 % ko‘radi | +1 | Odam ko‘p, kuzatuv yaxshi |
 
 ### Deploy va reliz — boshqa-boshqa narsa
 
-**Deploy** — kod serverga bordi. **Reliz** — foydalanuvchi ko‘rdi. Ularni **feature flag** ajratadi: kod tushda, o‘chiq holda chiqadi; ertalab 5 % ga, keyin hammaga yoqiladi. Xato bo‘lsa — flag o‘chadi, deploy kerak emas.
+**Deploy** — kod serverga chiqdi. **Reliz** — foydalanuvchi uni ko‘rdi. Ularni **feature flag** ajratadi: kod ichidagi yoqish-o‘chirish tugmasi. Kod o‘chiq holda chiqadi, ertasi kuni 5 % odamga, keyin hammaga yoqiladi. Xato bo‘lsa, tugma o‘chiriladi, qayta chiqarish kerak emas.
 
-Flag’larning ham umri bor: har birida egasi va o‘chirish sanasi. Ikki yillik 80 ta flag — 2⁸⁰ ta holat, ularni hech kim sinamagan.
+Har tugmaning egasi va o‘chirish sanasi bo‘lsin. Yig‘ilib qolsa, qaysi biri nima qilishini hech kim bilmay qoladi.
 
 ### Bazani o‘zgartirish: expand va contract
 
-Rolling’da v1 va v2 **bir vaqtda** ishlaydi, demak baza ikkalasiga ham mos bo‘lishi shart. `RENAME COLUMN` — v1 ni shu zahoti yiqitadi.
+Yangilash paytida eski va yangi kod **bir vaqtda** ishlaydi, demak baza ikkalasiga ham mos bo‘lishi kerak. Ustun nomini to‘g‘ridan-to‘g‘ri o‘zgartirsangiz (`RENAME COLUMN`), eski kod shu zahoti ishdan chiqadi. Shuning uchun avval yangisi **qo‘shiladi**, keyin eskisi **olib tashlanadi**.
 
 ::: sim expand-contract | Avval bitta `RENAME`, keyin to‘rt bosqich: har qadamda v1 ishlayaptimi?
 :::
 
-Qoidalar: har qadam — alohida deploy; `DROP` — kamida bir hafta keyin; katta jadvalga indeks — `CONCURRENTLY`; to‘ldirish — bo‘laklab, orada pauza bilan. Kod rollback bo‘lsa ham migratsiya **qaytmaydi** — u oldinga mos bo‘lgani uchun qaytarish shart ham emas. Kodi — [3-tom, 6-bob](#t3-bob-6).
+Qoidalar: har qadam alohida chiqariladi; eskisi kamida bir hafta keyin o‘chiriladi; katta jadvalga indeks `CONCURRENTLY` bilan qo‘shiladi (jadval to‘xtab turmaydi); eski ma’lumot bo‘laklab ko‘chiriladi. Kod eskisiga qaytarilsa ham, baza **qaytarilmaydi**, bunga ehtiyoj ham yo‘q: u ikkalasiga mos. Kodi — [3-tom, 6-bob](#t3-bob-6).
 
 ### Rollback rejasi
 
-Deploy’dan **oldin** javob bering: nimaga qarab qaror qilamiz (xato > 1 %, p95 > 2×), kim qaror qiladi, qancha vaqt oladi, qaytarib bo‘lmaydigan qadam bormi? Bitta buyruq bilan, sinab ko‘rilgan.
+**Rollback** — eski versiyaga qaytish. Chiqarishdan **oldin** javob bering: nimaga qarab qaytamiz (xato 1 % dan oshsa, sayt 2 barobar sekinlashsa), kim hal qiladi, qancha vaqt oladi, qaytarib bo‘lmaydigan qadam bormi? Bitta buyruq bo‘lsin va oldindan sinab ko‘rilsin.
 
-**Oldinga tuzatish** (roll forward) — yaxshi reja emas: tunda, bosim ostida, sinalmagan yangi kod. Avval qaytaring, ertalab tuzating.
+Tunda, shoshib yangi kod yozib tuzatish — yomon reja. Avval qaytaring, ertalab tuzating.
 
 ### Capstone uchun reliz rejasi
 
-Roadmap’ning 32-haftalik mashqi: `main` ga merge → CI (test, build, image) → **expand** migratsiya → rolling deploy (2 nusxa, `readiness` bilan) → 15 daqiqa kuzatuv: xato ulushi, p95, navbat kechikishi → flag 5 % → 50 % → 100 % → bir haftadan keyin **contract** migratsiya. Qaytarish: flag o‘chirish (soniya) yoki oldingi image (daqiqa).
+Yakuniy loyiha uchun tayyor tartib: `main` ga qo‘shildi → CI (testlar, build, image) → bazaga **yangisini qo‘shish** → serverlarni bittadan yangilash → 15 daqiqa kuzatish: xato, tezlik, navbat → 5 % odamga → 50 % → 100 % → bir haftadan keyin bazadan **eskisini olib tashlash**. Qaytarish: tugmani o‘chirish (soniyalar) yoki oldingi versiyani qo‘yish (daqiqa).
 
 ## Tipik xatolar
 
-- **`tenant_id` so‘rovdan olinadi** (`?tenant=42`). Faqat sessiyadan.
-- **RLS bor, lekin ilova superuser bilan ulanadi** — siyosat umuman ishlamaydi.
-- **Hamma muhitda bitta kalit.** Staging buzilsa — production ham.
-- **Juma oqshomi, katta deploy.** Kichik va tez-tez deploy — har birida xato ehtimoli ham, qidirish joyi ham kam.
-- **Canary 5 daqiqa turdi, 40 ta so‘rov keldi — “yaxshi”.** Xulosa uchun yetarli son kerak (mashqda).
+- **Tashkilot raqami so‘rovdan olinadi** (`?tenant=42`). Faqat tekshirilgan kirish ma’lumotidan oling.
+- **Baza qoidasi (RLS) bor, lekin dastur bosh administrator nomidan ulanadi** — qoida umuman ishlamaydi.
+- **Sinov va haqiqiy muhitda bitta kalit.** Sinov buzilsa, haqiqiysi ham buziladi.
+- **Juma oqshomi katta yangilash.** Kichik va tez-tez chiqaring: xato ehtimoli ham, uni qidirish joyi ham kam.
+- **5 daqiqada 40 ta so‘rov keldi — “yaxshi”.** Xulosa uchun yetarli son kerak (mashqda).
 
 ## Mashqlar
 
@@ -220,7 +220,15 @@ class FairQueue {
 ::::
 
 :::: ex o‘rta | Qayerda saqlaymiz
-Klinikalar uchun SaaS: bemor ismi, telefoni, tashxisi, UZI suratlari, yuz tanish orqali kirish, qo‘ng‘iroqlar yozuvi, AI yordamida tashxis xulosasi. Mijozlar — O‘zbekistondagi 40 ta klinika, ikkitasi davlat klinikasi. Har ma’lumot turi uchun: qayerda saqlanadi, tenant modeli, AI’ga nima yuboriladi? Javobingizni jadval qilib yozing.
+Klinikalar uchun onlayn xizmat yasayapsiz. Mijozlar — O‘zbekistondagi 40 ta klinika, ikkitasi davlat klinikasi. Unda shunday ma’lumotlar bor:
+
+- bemor ismi, telefoni, tashxisi;
+- UZI suratlari;
+- yuz tanish orqali kirish;
+- qo‘ng‘iroqlar yozuvi;
+- AI yozgan tashxis xulosasi.
+
+Har biri uchun jadval qilib yozing: qayerda saqlanadi, klinikalar bir-biridan qanday ajratiladi, AI’ga nima yuboriladi?
 ::: ans
 | Ma’lumot | Qayerda | Izoh |
 |---|---|---|

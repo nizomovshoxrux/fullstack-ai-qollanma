@@ -8,128 +8,128 @@ zonename: Qarorlar
 roadmap: System Design: 20, 30-haftalar
 time: 5–6 soat
 versions: Claude Opus 5.6, Sonnet 5.6, Haiku 5.5 · narxlar 2026-dekabr
-lead: AI — tizimdagi eng g‘alati komponent: javobi har safar boshqacha, bazadan yuz marta sekin, har so‘rovi pul va istalgan payt limitga urilishi mumkin. Lekin foydasi ham katta. Bu bobda uni “sehrli quti” emas, **ishonchsiz, pullik tashqi xizmat** sifatida loyihalashni o‘rganasiz: narx hisobi, navbat, zaxira va sifat nazorati bilan.
+lead: AI — tizimdagi eng g‘alati qism: javobi har safar boshqacha, bazadan yuz marta sekin, har so‘rovi pullik va istalgan payt “limit tugadi” deyishi mumkin. Shuning uchun uni sehrli quti emas, **ishonib bo‘lmaydigan, pullik tashqi xizmat** deb loyihalash kerak. Bobda narxni hisoblash, navbat, o‘chib qolganda nima qilish va sifatini tekshirish tushuntiriladi.
 ---
 
 ## AI nimasi bilan boshqacha
 
-| Xossa | Oddiy servis | LLM | Dizaynga ta’siri |
+| Nimasi | Oddiy xizmat | AI | Shuning uchun |
 |---|---|---|---|
-| Natija | Bir xil | Ehtimoliy | Sxema tekshiruvi, eval |
-| Kechikish | 5–50 ms | 0,5–60 s | Oqim yoki fon |
-| Narx | ~0 | Har token — pul | Byudjet, kesh, model tanlash |
-| Limit | O‘z serveringiz | Provayder: so‘rov va token/daqiqa | Navbat, ustuvorlik |
-| Kiritma | Ma’lumot | Ma’lumot **va** buyruq aralash | Prompt injection himoyasi |
-| Yangilanish | O‘zingiz | Model eskiradi, almashadi | Versiya, regressiya testi |
+| Javobi | Doim bir xil | Har safar biroz boshqa | Shaklini tekshirish, sifatini sinash |
+| Tezligi | 5–50 ms | 0,5–60 soniya | Bo‘lak-bo‘lak ko‘rsatish yoki fonda bajarish |
+| Narxi | Deyarli tekin | Har bo‘lak matn pullik | Pul chegarasi, tayyor javoblar, model tanlash |
+| Chegarasi | O‘z serveringizga bog‘liq | Kompaniya cheklaydi: daqiqasiga shuncha | Navbat, muhimini oldin yuborish |
+| Kiradigan matn | Faqat ma’lumot | Ma’lumot **va** buyruq aralash | Yashirin buyruqlardan himoya |
+| Yangilanishi | O‘zingiz hal qilasiz | Model eskiradi va almashadi | Versiyani yozib qo‘yish, qayta sinash |
 
 ## Bitta eshik: AI modul
 
-**Vazifasi.** Butun ilova AI bilan faqat bitta modul orqali gaplashsin. Kalit, limit, kesh, log — bitta joyda; model almashsa — bitta fayl.
+**Bu nima.** Butun dastur AI bilan faqat bitta bo‘lim orqali gaplashadi. Kalit, chegara, tayyor javoblar, yozuvlar — hammasi shu yerda. Model almashsa, bitta fayl o‘zgaradi.
 
 ::: sim ai-qatlam | So‘rov qavatma-qavat tushadi. Claude band bo‘lsa va byudjet tugasa, qayerda to‘xtaydi?
 :::
 
-Chegaralar qoidasi (roadmap’ning 30-haftalik mashqi):
+Qoidalar:
 
-- Boshqa modullar **vazifa** so‘raydi (`summarize(taskId)`), prompt emas.
-- AI modul bazani o‘zgartirmaydi: u **taklif** qaytaradi, yozishni egasi bo‘lgan modul o‘z qoidalari bilan bajaradi.
-- Kontekst (RAG) tenant filtri bilan yig‘iladi — promptga “faqat shu tashkilotnikini ayt” deb yozish himoya emas.
-- Har chaqiruv: `feature`, `model`, `prompt_version`, `tenant`, tokenlar, narx, vaqt bilan yoziladi.
+- Boshqa bo‘limlar undan **ish** so‘raydi: `summarize(taskId)`. Prompt matnini ular yozmaydi.
+- AI bo‘limi bazani o‘zgartirmaydi, faqat **taklif** beradi. Yozishni o‘sha ma’lumotning egasi o‘z qoidalari bilan bajaradi.
+- AI’ga beriladigan hujjatlar oldindan tashkilot bo‘yicha ajratib olinadi. Promptga “faqat shu tashkilotnikini ayt” deb yozish himoya emas.
+- Har so‘rov yozib boriladi: qaysi imkoniyat, model, prompt versiyasi, tashkilot, token, narx, vaqt.
 
 ## Avval: umuman AI kerakmi?
 
-| Vazifa | Kerak bo‘lgan narsa |
+| Vazifa | Nima yetadi |
 |---|---|
-| Muddati o‘tgan vazifalarni topish | SQL |
-| Email turini 5 toifaga ajratish | Haiku 5.5 yoki oddiy klassifikator |
-| 40 ta izohdan xulosa | LLM, bitta chaqiruv |
-| Hujjatlar bo‘yicha savol-javob | RAG |
-| “Shu xatoni tuzat” | Agent, sandbox bilan |
+| Muddati o‘tgan vazifalarni topish | Oddiy SQL, AI kerak emas |
+| Email’larni 5 turga ajratish | Haiku 5.5 — kichik va arzon model |
+| 40 ta izohdan xulosa | Bitta so‘rov |
+| Hujjatlar bo‘yicha savol-javob | RAG: avval kerakli joyni topib, keyin so‘rash |
+| “Shu xatoni tuzat” | Agent, yopiq muhitda |
 
-Qoida: eng oddiy darajadan boshlang va eval “yetmaydi” degandagina yuqoriga chiqing. Agent RAG’dan 5–50 baravar qimmat va sekin ([4-tom, 8-bob](#t4-bob-8)).
+Qoida: eng oddiyidan boshlang va sinov “yetmaydi” degandagina murakkabrog‘iga o‘ting. Agent RAG’dan 5–50 barobar qimmat va sekin ([4-tom, 8-bob](#t4-bob-8)).
 
 ### Kontekst: RAG yoki hammasini yuborish
 
-1M tokenlik oyna bor ekan, nega RAG? Hisoblang: 200 sahifalik hujjat ≈ 100 000 token. Sonnet 5.6 da har savol $0,20, prompt kesh bilan $0,01. RAG bilan 5 000 token — $0,01.
+Model 1 million token matn o‘qiy oladi-ku, nega kerakli joyini qidirish kerak? Hisoblaylik: 200 sahifalik hujjat ≈ 100 000 token. Sonnet 5.6 da har savol $0,20, keshlansa $0,01. RAG bilan faqat 5 000 token yuboriladi — $0,01.
 
-- Bitta hujjat, ketma-ket ko‘p savol → **to‘liq matn + prompt kesh**.
-- Minglab hujjat, tasodifiy savollar, tenant filtri → **RAG**.
-- Aniq kod yoki raqam → oddiy qidiruv ham qo‘shiladi (gibrid).
+- Bitta hujjat, unga ketma-ket ko‘p savol → **to‘liq matn va kesh**.
+- Minglab hujjat, har xil savollar, tashkilotlar ajratilgan → **RAG**.
+- Aniq kod yoki raqam qidirilsa, so‘z bo‘yicha qidiruv ham qo‘shiladi.
 
 ## Narx
 
 ::: sim ai-xarajat | O‘z vaziyatingizni kiriting. Keyin to‘rt usulni bittadan yoqing: qaysi biri sizda eng ko‘p tejaydi?
 :::
 
-To‘rtta eng kuchli dastak, tartibi bo‘yicha:
+Narxni tushiradigan to‘rt usul, eng kuchlisidan boshlab:
 
-1. **Model.** Tasniflash Haiku’da Opus’dagidan 40 baravar arzon. Marshrutlash: oddiyi — kichik modelga, murakkabi — kattasiga.
-2. **Prompt kesh.** O‘zgarmas qism (tizim matni, asboblar, hujjat) — boshida. Keshdan o‘qish kirish narxining 5–10 % i.
-3. **Kontekst hajmi.** 10 ta bo‘lak o‘rniga 5 ta yaxshisi: arzonroq va ko‘pincha aniqroq.
-4. **Chiqish.** Kirishdan 5 baravar qimmat. “3 gapgacha” va structured output.
+1. **Model tanlash.** Saralash ishi Haiku’da Opus’dagidan 40 barobar arzon. Oddiy savolni kichik modelga, murakkabini kattasiga yuboring.
+2. **Prompt kesh.** O‘zgarmaydigan qismni (ko‘rsatma, hujjat) boshiga qo‘ying. Qayta o‘qilganda narxining 5–10 foizi olinadi.
+3. **Kamroq matn.** 10 ta parcha o‘rniga eng mos 5 tasi: arzonroq va ko‘pincha aniqroq.
+4. **Qisqaroq javob.** Model yozgan matn siz yuborganidan 5 barobar qimmat. “3 gapdan oshmasin” deng.
 
-Keyin — **byudjet**: tenant va funksiya bo‘yicha kunlik chegara. 80 % da ogohlantirish, 100 % da yumshoq pasayish (kichik model), 120 % da to‘xtatish. Limitsiz AI funksiya — ochiq hamyon: bitta skript bir kechada minglab dollar sarflaydi.
+Keyin **pul chegarasi**: har tashkilot va imkoniyatga kunlik miqdor. 80 % da ogohlantirish, 100 % da arzonroq modelga o‘tish, 120 % da to‘xtatish. Chegarasiz qoldirsangiz, bitta skript bir kechada minglab dollar sarflab yuboradi.
 
 ## Kechikish: kutdirmaslik usullari
 
-| Vaziyat | Yechim |
+| Vaziyat | Nima qilinadi |
 |---|---|
-| Suhbat | **Oqim** (SSE): birinchi so‘z 0,5–1 s da |
-| Vazifa xulosasi | Oldindan: vazifa o‘zgarganda fonda, natija bazada |
-| 50 sahifalik tahlil | **Navbat**: “tayyor bo‘lsa xabar beramiz” |
-| Avtoto‘ldirish | Kichik model + 150 ms debounce + bekor qilish |
+| Chat | Javobni **yozilgan sari** ko‘rsatish: birinchi so‘z 0,5–1 soniyada |
+| Vazifa xulosasi | Oldindan: vazifa o‘zgarganda fonda yoziladi, tayyori bazada turadi |
+| 50 sahifalik tahlil | **Navbat**: “tayyor bo‘lsa, xabar beramiz” |
+| Yozayotganda taklif berish | Kichik model, 150 ms kutib so‘rash, eskisini bekor qilish |
 | Tunda 10 000 hujjat | **Batches API** — yarim narx |
 
-Sinxron zanjirga (`POST /tasks` ichiga) AI chaqiruvini **hech qachon** qo‘ymang.
+Oddiy so‘rov ichida (`POST /tasks`) AI javobini **hech qachon** kutmang.
 
 ## Provayder limiti: navbat va ustuvorlik
 
-Limit ikki o‘lchovli: daqiqasiga so‘rov (RPM) va token (TPM). 50 nusxali API har biri o‘zicha yuborsa — birgalikda limitdan oshadi va `429`.
+AI kompaniyasi ikki narsani cheklaydi: daqiqasiga nechta so‘rov (RPM) va nechta token (TPM). 50 ta serveringiz bir-biridan bexabar yuborsa, birgalikda chegaradan oshadi va `429` keladi.
 
-- Limitni **umumiy** joyda hisoblang: Redis’dagi token bucket.
-- So‘rovdan oldin token soni noma’lum: taxminni **band qiling**, javobdan keyin haqiqiysiga tuzating (mashqda).
-- Ikki navbat: interaktiv (foydalanuvchi kutyapti) va fon. Fon faqat bo‘sh joyni oladi.
-- `429` da — `retry-after` ni kutish, darhol qayta urinish emas.
+- Hisobni **umumiy** joyda yuriting: Redis’da.
+- So‘rovdan oldin nechta token ketishi noma’lum. Taxminiy miqdorni **band qiling**, javob kelgach, haqiqiysiga to‘g‘rilang (mashqda).
+- Ikkita navbat: foydalanuvchi kutayotganlar va fon ishlari. Fon faqat bo‘sh joyni oladi.
+- `429` kelsa, qancha kutish kerakligi yozilgan (`retry-after`). Darhol qayta urinmang.
 
 ## Yiqilsa nima bo‘ladi
 
-Zanjir: asosiy model → 8 s timeout → bitta qayta urinish → boshqa model → **AI’siz javob**. Oxirgisi majburiy: “Xulosa tayyor emas” va matnning o‘zi, qidiruvda — oddiy natijalar ro‘yxati.
+Tartibi: asosiy model → 8 soniya kutish → bir marta qayta urinish → boshqa model → **AI’siz javob**. Oxirgisi shart: “Xulosa tayyor emas” va matnning o‘zi, qidiruvda oddiy ro‘yxat.
 
-Zaxira modelda prompt boshqacha natija beradi — u ham evaldan o‘tgan bo‘lsin. [Simulyatorning 9-topshirig‘i](#lab-arxitektura): AI jim qolganda qolgan sahifalar yiqilmasin.
+Boshqa model o‘sha ko‘rsatmaga boshqacha javob beradi, uni ham oldindan sinab qo‘ying. [Simulyatorning 9-topshirig‘i](#lab-arxitektura): AI jim qolganda qolgan sahifalar to‘xtamasin.
 
 ## Sifat: eval — AI uchun testlar
 
-**Vazifasi.** “Yaxshiroq bo‘ldi shekilli”ni raqamga aylantirish.
+**Bu nima.** **Eval** — tayyor savollar to‘plami bilan AI sifatini o‘lchash. “Yaxshiroq bo‘ldi shekilli” degan gap raqamga aylanadi.
 
-1. **Oltin to‘plam** — 50–200 haqiqiy savol va kutilgan javob, chegaraviy holatlar bilan.
-2. **Avtomatik baho**: aniq tekshiruv (sxema, manba bormi), recall@5, LLM-hakam.
-3. **Darvoza**: prompt yoki model o‘zgargan PR eval’dan past tushsa — merge bo‘lmaydi.
-4. **Production**: 👍/👎, rad etilgan takliflar ulushi, 1 % so‘rovni qo‘lda ko‘rish.
+1. **Savollar to‘plami**: 50–200 ta haqiqiy savol va kutilgan javob, qiyin holatlar bilan.
+2. **Avtomatik baho**: shakli to‘g‘rimi, manba ko‘rsatilganmi, kerakli hujjat topildimi, boshqa model bahosi.
+3. **To‘siq**: prompt yoki model o‘zgarganda ball tushsa, o‘zgarish qabul qilinmaydi.
+4. **Haqiqiy hayotda**: 👍/👎, rad etilgan takliflar soni, 1 % so‘rovni qo‘lda ko‘rish.
 
-Model almashtirish ham shu orqali: yangi model → eval → 5 % trafik → 100 %. Batafsil — [4-tom, 10-bob](#t4-bob-10).
+Modelni ham shunday almashtiring: yangi model → sinov → 5 % odam → 100 %. Batafsil — [4-tom, 10-bob](#t4-bob-10).
 
 ## Xavfsizlik dizaynda
 
-- **Ikki narsani birga bermang**: ishonchsiz matnni o‘qish **va** xavfli amal qilish huquqi. O‘qiydigan qadam alohida, bajaradigan — alohida va tasdiq bilan.
-- Asbob (tool) foydalanuvchining **o‘z** huquqi bilan ishlaydi, servis huquqi bilan emas.
-- Kirish va chiqish loglarida shaxsiy ma’lumot yashirilgan, saqlash muddati qisqa.
-- Provayderga nima ketishi yozib qo‘yilgan va shartnomada bor ([11-bob](#t6-bob-11)).
+- **Ikki narsani birga bermang**: begona matnni o‘qish **va** xavfli ish qilish huquqi. O‘qiydigan qism alohida, bajaradigani alohida va odam tasdig‘i bilan.
+- AI chaqirgan funksiya **foydalanuvchining** huquqi bilan ishlasin, dasturnikida emas.
+- Yozuvlarda shaxsiy ma’lumot yashirilsin va uzoq saqlanmasin.
+- AI kompaniyasiga nima yuborilishi yozib qo‘yilgan va shartnomada bo‘lsin ([11-bob](#t6-bob-11)).
 
 ## ADR misoli: TaskFlow yordamchisi
 
-> **Kontekst.** 20 000 foydalanuvchi, 5 % i kuniga 5 savol: 5 000 savol/kun. Hujjatlar ~300 000 bo‘lak, tenant bo‘yicha ajratilgan. Oylik byudjet $1 500.
-> **Qaror.** Gibrid RAG (pgvector + FTS), Haiku 5.5 marshrutlaydi: oddiy savol — Haiku, qolgani — Sonnet 5.6. Prompt kesh, javobda manba majburiy. Yozish amallari — faqat foydalanuvchi tasdig‘i bilan.
-> **Muqobillar.** Hammasi Opus 5.6 — sifat evalda +2 %, narx ~5 baravar. Agent — bir savolga 20+ s, foydasi yo‘q: savollarning 90 % i bitta qidiruv bilan yopiladi.
-> **Oqibatlar.** + ~$1 100/oy. − marshrutlash xatosi 3 % savolda sifatni pasaytiradi.
-> **Qayta ko‘rish.** Evalda aniqlik 85 % dan tushsa yoki savollar kuniga 30 000 dan oshsa.
+> **Vaziyat.** 20 000 foydalanuvchi, 5 % i kuniga 5 ta savol beradi: 5 000 savol. Hujjatlar ~300 000 parcha, tashkilotlar bo‘yicha ajratilgan. Oyiga $1 500 gacha.
+> **Qaror.** RAG, qidiruv ham so‘z, ham ma’no bo‘yicha. Haiku 5.5 savolni saralaydi: oddiyiga o‘zi javob beradi, qolganini Sonnet 5.6 ga yuboradi. Prompt kesh yoqilgan, javobda manba shart. Biror narsani o‘zgartirish faqat foydalanuvchi tasdig‘i bilan.
+> **Yana nima bor edi.** Hammasi Opus 5.6 — sinovda +2 % sifat, narxi ~5 barobar. Agent — bitta savolga 20+ soniya, keragi yo‘q: savollarning 90 % iga bitta qidiruv yetadi.
+> **Natija.** + ~$1 100/oy. − saralashdagi xato 3 % savolda sifatni tushiradi.
+> **Qayta ko‘rish.** Sinovda aniqlik 85 % dan tushsa yoki kuniga 30 000 savoldan oshsa.
 
 ## Tipik xatolar
 
-- **Demo ishladi — demak tayyor.** 10 ta savolda ishlagan narsa 10 000 tada 6 % xato beradi. Eval’siz buni mijoz aytadi.
+- **Namunada ishladi — demak tayyor.** 10 ta savolda ishlagan narsa 10 000 tasida 6 % xato beradi. Sinamasangiz, buni mijoz aytadi.
 - **AI javobini tekshirmasdan bajarish.** `JSON.parse(javob)` → `db.delete(...)`.
-- **Prompt kodga sochilgan.** 14 ta faylda 14 xil prompt, qaysi biri ishlayotgani noma’lum.
-- **Har so‘rovga eng katta model.** Va oy oxirida hisob.
-- **Fallback yo‘q.** Provayderda 40 daqiqalik uzilish — sizda ham.
+- **Promptlar kodga sochilgan.** 14 ta faylda 14 xil matn, qaysi biri ishlayotgani noma’lum.
+- **Hamma so‘rovga eng katta model.** Oy oxirida katta hisob keladi.
+- **Zaxira yo‘l yo‘q.** AI kompaniyasi 40 daqiqa o‘chsa, siz ham o‘chasiz.
 
 ## Mashqlar
 
@@ -169,9 +169,13 @@ function createLimiter({ rpm, tpm, now }) {
 ::::
 
 :::: ex o‘rta | AI ishlari navbatda
-200 so‘rov/s: 97 % — oddiy sahifalar, 3 % — hujjat tahlili. Tahlil AI’da ~4 s oladi, provayder limiti — soniyasiga **8** so‘rov (`limit: 8`, `latency: 4000` — o‘zgarmaydi). Hozir tahlil sinxron: foydalanuvchi kutadi.
+Soniyasiga 200 so‘rov: 97 % — oddiy sahifalar, 3 % — hujjatni AI bilan tahlil qilish. Tahlil ~4 soniya oladi, AI kompaniyasi soniyasiga ko‘pi bilan **8** so‘rovga ruxsat beradi (`limit: 8`, `latency: 4000` — o‘zgarmaydi). Hozir foydalanuvchi javobni kutib turadi. Navbat bilan qayta yozing.
 
-Navbat bilan qayta yozing: tahlil yo‘li `lb → api → jobs → worker → db → ai`. Worker bitta ishga 250 ms protsessor sarflaydi. Talab: `read` p95 120 ms gacha, `analyze` javobi (qabul qilindi) 200 ms gacha; navbat o‘smasin; 15-soniyada AI **yiqilganda** ham hamma sahifa xatosiz ishlasin. Byudjet — **$220**.
+- Tahlil yo‘li: `lb → api → jobs → worker → db → ai`. Worker bitta ishga 250 ms sarflaydi.
+- `read` p95 120 ms gacha, `analyze` (“qabul qilindi” javobi) 200 ms gacha.
+- Navbat yig‘ilib qolmasin.
+- 15-soniyada AI **o‘chsa** ham, hamma sahifa xatosiz ishlasin.
+- Pul — **$220** gacha.
 ::: ans
 ```yaml
 components:

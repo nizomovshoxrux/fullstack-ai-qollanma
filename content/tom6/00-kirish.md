@@ -27,7 +27,7 @@ Kod yozishdan farqi: bitta to‘g‘ri javob yo‘q. Har qarorda nimadir olasiz 
 
 Har loyihani shu tartibda o‘ylab chiqing. Ishda ham, ishga kirish suhbatida ham tartib bir xil.
 
-::: sim dizayn-usuli | To‘qqiz bekat bo‘ylab yuring: har birida bitta misol — “izoh yozilsa, xabar borsin”.
+::: sim dizayn-usuli | To‘qqiz qadamni ketma-ket oching. Misol bitta: “izoh yozilsa, xabar borsin”.
 :::
 
 ### Kichik misol: vazifaga izoh yozilsa, xabar borsin

@@ -1,6 +1,6 @@
 // Navbat, dual write va outbox, retry va DLQ
 export default {
-  title: 'Navbat va outbox: buyurtma saqlandi, email-chi?',
+  title: 'Xabar yo‘qolmasligi uchun: outbox',
   intro: 'Buyurtma keldi: uni bazaga yozish **va** “tasdiq xatini yubor” degan ishni navbatga qo‘yish kerak. Bular ikki alohida tizim. Biri bajarilib, ikkinchisi bajarilmay qolsa-chi? **Outbox** usuli ikkalasini bitta tranzaksiyaga joylaydi.',
   facts: [['Navbat', 'BullMQ + Redis'], ['Yetkazish', '“kamida bir marta” — takror bo‘lishi mumkin'], ['Relay', 'outbox’ni navbatga ko‘chiradigan jarayon']],
   watch: ['Baza va navbatga bitta tranzaksiyada yozib bo‘ladimi?', 'Xabarni ko‘chiruvchi jarayon o‘chib qolsa, xabar yo‘qoladimi?', 'Ishchi bitta xabarni ikki marta olsa, nima qilishi kerak?'],

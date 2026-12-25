@@ -7,7 +7,7 @@ const layers = [
   { id: 'd', l: 'Tashqi xizmatlar', s: 'NestJS API, baza, kesh', c: 'violet', m: 'database', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Nuxt: qaysi papka qayerda ishlaydi', layers, intro: 'Nuxt loyihasida bitta papkada ham sayt, ham server kodi turadi. Qaysi fayl brauzerga borishini **papka** belgilaydi:\n**app/:** serverda ham, brauzerda ham ishlaydi, demak hamma ko‘ra oladi.\n**server/:** faqat serverda, brauzerga hech qachon bormaydi.',
+  kind: 'stack', title: 'Nuxt papkalari: qaysi kod qayerda ishlaydi', layers, intro: 'Nuxt loyihasida bitta papkada ham sayt, ham server kodi turadi. Qaysi fayl brauzerga borishini **papka** belgilaydi:\n**app/:** serverda ham, brauzerda ham ishlaydi, demak hamma ko‘ra oladi.\n**server/:** faqat serverda, brauzerga hech qachon bormaydi.',
   watch: ['Maxfiy kalitni qaysi papkada ishlatish mumkin?', 'Ikkinchi sahifa ochilganda ham HTML serverda tayyorlanadimi?'],
   variants: [
     { id: 'page', label: 'Birinchi kirish', steps: [

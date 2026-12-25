@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { w: ['Yozuv', 'blue'], s: ['Nusxalash', 'amber'], q: ['O‘qish', 'violet'], ok: ['Yangi', 'green'], no: ['Eskirgan', 'coral'] }
 export default {
-  title: 'O‘qiganimda nimani ko‘raman?', nodes, kinds, intro: 'Ma’lumot uch joyda: asosiy baza va ikki nusxa. Yangi yozuv nusxalarga bir zumda bormaydi. Foydalanuvchiga nima **va’da** qilasiz? To‘rt daraja bor, har keyingisi qimmatroq. Bu **izchillik** (consistency) deyiladi.', watch: ['Izohlar soni kamayib ketdimi?', 'Qaysi holatda asosiy bazadan o‘qish shart?'],
+  title: 'O‘qiganimda eskisini ko‘ramanmi?', nodes, kinds, intro: 'Ma’lumot uch joyda: asosiy baza va ikki nusxa. Yangi yozuv nusxalarga bir zumda bormaydi. Foydalanuvchiga nima **va’da** qilasiz? To‘rt daraja bor, har keyingisi qimmatroq. Bu **izchillik** (consistency) deyiladi.', watch: ['Izohlar soni kamayib ketdimi?', 'Qaysi holatda asosiy bazadan o‘qish shart?'],
   variants: [
     { id: 'ev', label: 'Eventual', steps: [
       { t: '15-izoh yozildi', d: '15-izoh yozildi. Asosiy bazada 15 ta, nusxalarda hali eskisi.', set: { a: { izoh: 15 }, r: { izoh: 14 }, s: { izoh: 13 } }, m: [{ f: 'y', t: 'a', k: 'w', l: 'izoh' }] },

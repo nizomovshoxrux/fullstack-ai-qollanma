@@ -9,7 +9,7 @@ const N = {
   er: { label: 'errorHandler', sub: '(err, req, res, next)', icon: 'bug', x: 50, y: 82, mx: 48, my: 88, c: 'amber' },
 }
 export default {
-  title: 'Express: so‘rov middleware’lar zanjiridan o‘tadi',
+  title: 'Express: so‘rov funksiyalar zanjiridan o‘tadi',
   intro: 'Express dasturi — navbat bilan turgan funksiyalar. Har biri **middleware** deyiladi va bitta ish qiladi: biri ma’lumotni o‘qiydi, biri kim yuborganini tekshiradi.\nHar funksiya ikki ishdan birini qilishi shart: javob qaytarish yoki `next()` chaqirib, navbatni keyingisiga berish.',
   facts: [['Tartib', '`app.use` yozilgan tartibda'], ['next()', 'keyingisi'], ['next(err)', 'to‘g‘ri xato middleware’iga']],
   watch: ['`next()` chaqirilmasa nima bo‘ladi?', 'Xato bo‘lsa, u qaysi funksiyaga boradi?', 'Kirishni tekshiradigan funksiya oxirida tursa-chi?'],

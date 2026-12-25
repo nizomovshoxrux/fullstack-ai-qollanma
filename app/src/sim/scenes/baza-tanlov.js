@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Qaysi baza?', root: 'a',
+  kind: 'choose', title: 'Qaysi baza kerak?', root: 'a',
   intro: 'Bazani mashhurligiga qarab emas, ma’lumotni **qanday so‘rashingizga** qarab tanlang. Eng ko‘p ishlatiladigan so‘rovingizni o‘ylang va savollarga javob bering.',
   tree: {
     a: { s: 'Asosiy so‘rov?', q: 'Eng ko‘p uchraydigan so‘rov qanday?', o: [['Bog‘langan yozuvlar, filtr, hisobot', 'b'], ['Faqat **kalit** bo‘yicha: “shu ID ni ber”', 'c'], ['Matn yoki ma’no bo‘yicha qidiruv', 'd'], ['Vaqt bo‘yicha millionlab o‘lchov', 'e']] },

@@ -8,65 +8,67 @@ zonename: Asoslar
 roadmap: System Design: 5, 16-haftalar
 time: 5–6 soat
 versions: HTTP/3 · GraphQL 2025-09 · gRPC · WebTransport (Baseline 2026-03)
-lead: Qismlar bir-biri bilan qanday gaplashadi — so‘rab kutadimi, xabar qoldirib ketadimi yoki ochiq liniyada turadimi? Shu tanlov tizimning tezligi, chidamliligi va murakkabligini belgilaydi. Kanban doskasida karta surilganda uni boshqalar bir zumda ko‘rishi uchun nima kerakligini shu yerda ko‘rasiz.
+lead: Tizim qismlari bir-biri bilan qanday gaplashadi? Biri so‘rab, javobni kutib turadimi, xabar qoldirib ketadimi yoki ochiq aloqada turadimi? Shu tanlovdan tezlik ham, bittasi o‘chganda nima bo‘lishi ham kelib chiqadi. Bobda doskadagi karta surilganda uni boshqalar bir zumda ko‘rishi uchun nima kerakligini ham ko‘rasiz.
 ---
 
 ## Birinchi savol: kutish kerakmi?
 
-**Vazifasi.** Har aloqa oldidan bitta savol: chaqiruvchi javobsiz davom eta oladimi?
+Har aloqa oldidan bitta savol bering: so‘ragan tomon javobsiz davom eta oladimi?
 
-| | Sinxron (so‘rov-javob) | Asinxron (xabar) |
+| | Kutib turadi (sinxron) | Xabar qoldiradi (asinxron) |
 |---|---|---|
-| Qachon | Javob hozir kerak: narx, ruxsat, ro‘yxat | Ish keyinroq bo‘lsa ham bo‘ladi: email, hisobot, indeks |
-| Qabul qiluvchi yiqilsa | Chaqiruvchi ham yiqiladi yoki kutadi | Xabar navbatda kutadi |
-| Kechikish | Zanjirdagi hamma qismlar yig‘indisi | Foydalanuvchi uchun — faqat navbatga yozish |
-| Kuzatish | Oson: bitta so‘rov | Qiyinroq: trace’ni xabar orqali uzatish kerak |
+| Qachon | Javob hozir kerak: narx, ruxsat, ro‘yxat | Keyinroq bo‘lsa ham bo‘ladi: email, hisobot |
+| Ikkinchi tomon o‘chsa | Bu ham to‘xtaydi yoki kutib qoladi | Xabar navbatda kutib turadi |
+| Qancha vaqt oladi | Hamma qismlarning yig‘indisi | Foydalanuvchi uchun bir zumda |
+| Xatoni topish | Oson | Qiyinroq: xabarni kuzatib borish kerak |
 
-Sinxron zanjirning narxi ko‘rinmaydi: A → B → C → D, har biri 99,9 % ishlasa, zanjir 99,6 %. Har qo‘shimcha sinxron chaqiruv mavjudlikni pasaytiradi, kechikishni oshiradi.
+Kutib turadigan aloqaning yashirin narxi bor. A → B → C → D ketma-ket bir-birini kutsa va har biri 99,9 % ishlasa, birgalikda 99,6 % bo‘ladi. Har qo‘shilgan qism tizimni sekinlashtiradi va ishonchliligini pasaytiradi.
 
 ::: sim aloqa-uslubi | TaskFlow’dagi bitta aloqani o‘ylang (masalan, API va AI servisi) va savollarga javob bering.
 :::
 
 ## REST, GraphQL, gRPC, tRPC
 
-| | Kuchli tomoni | Zaif tomoni | Qachon |
-|---|---|---|---|
-| **REST + OpenAPI** | Hamma biladi, HTTP kesh, oddiy | Ortiqcha yoki kam ma’lumot, ko‘p so‘rov | Ochiq API, ko‘pchilik ilovalar |
-| **GraphQL** | Mijoz kerakli maydonni o‘zi tanlaydi | Kesh, N+1, og‘ir so‘rov himoyasi — sizda | Ko‘p xil mijoz (web, iOS, Android), boy graf |
-| **gRPC** | Tez, qat’iy sxema, oqim | Brauzerda to‘g‘ridan-to‘g‘ri yo‘q, o‘qib bo‘lmaydi | Ichki servislar orasida |
-| **tRPC / Server Functions** | Sxemasiz, tiplar TypeScript’dan | Faqat TypeScript, bitta repo | Kichik jamoa, monorepo |
+Dasturlar bir-biridan ma’lumot so‘rashining to‘rt yo‘li:
 
-Ikkilansangiz — REST. GraphQL’ga o‘tish uchun aniq og‘riq bo‘lsin: “mobil ilova bitta ekranga 9 ta so‘rov yuboryapti”. Versiyalash, pagination, xato formati — [2-tom, 3-bob](#t2-bob-3).
+| | Nima | Yaxshi tomoni | Yomon tomoni | Qachon |
+|---|---|---|---|---|
+| **REST** | Manzil va amal: `GET /tasks` | Hamma biladi, keshlash oson | Ortiqcha ma’lumot keladi yoki bir nechta so‘rov kerak | Ko‘p hollarda |
+| **GraphQL** | So‘rovda kerakli maydonlar yoziladi | Faqat keragi keladi | Keshlash va himoyani o‘zingiz qilasiz | Har xil ilovalar: sayt, telefon, soat |
+| **gRPC** | Oldindan kelishilgan ixcham shakl | Juda tez, xato shaklda yuborib bo‘lmaydi | Brauzerda to‘g‘ridan-to‘g‘ri ishlamaydi | O‘z dasturlaringiz orasida |
+| **tRPC / Server Functions** | Serverdagi funksiyani oddiy funksiyadek chaqirish | Turlar o‘zi mos keladi | Faqat TypeScript, bitta loyiha | Kichik jamoa |
+
+Ikkilansangiz — REST. GraphQL’ga o‘tish uchun aniq sabab bo‘lsin: “telefon ilovasi bitta ekranga 9 ta so‘rov yuboryapti”. Versiya, sahifalash, xato shakli — [2-tom, 3-bob](#t2-bob-3).
 
 ### Gateway va BFF
 
-**API gateway** — hamma servis oldidagi bitta eshik: TLS, autentifikatsiya, rate limit, yo‘naltirish. Bitta servis bo‘lsa, bu — oddiy Nginx.
+**API gateway** — hamma dasturlar oldidagi bitta eshik. Kim kirayotganini tekshiradi, juda ko‘p so‘rovni cheklaydi va kerakli dasturga yuboradi. Dastur bitta bo‘lsa, bu oddiy Nginx.
 
-**BFF** (Backend for Frontend) — aynan bitta mijoz uchun yupqa qatlam: bir nechta servisdan yig‘ib, ekranga mos javob beradi. Nuxt’ning `server/` papkasi — tayyor BFF. Unga biznes qoida yozmang: faqat yig‘ish va shakl.
+**BFF** (Backend for Frontend) — bitta ilova uchun yordamchi server: bir nechta joydan ma’lumot yig‘ib, ekranga tayyor holda beradi. Nuxt’dagi `server/` papkasi aynan shu. Unga biznes qoidalarini yozmang, faqat yig‘sin.
 
-Yig‘ishda bitta qoida bor: **ikkinchi darajali qism birinchi darajalini yiqitmasin**. Dashboard’da vazifalar bor, AI maslahati yo‘q bo‘lsa — sahifa baribir ochilsin (mashqda yozasiz).
+Bitta qoida: **muhim bo‘lmagan qism muhimini to‘xtatmasin**. Vazifalar bor, AI maslahati kelmadi — sahifa baribir ochilsin (mashqda yozasiz).
 
 ## Real-time: to‘rt usul
 
-**Vazifasi.** Serverda bo‘lgan o‘zgarishni foydalanuvchi so‘ramasdan yetkazish.
+**Bu nima.** Serverda bo‘lgan o‘zgarish foydalanuvchi ekranida o‘zi paydo bo‘lishi, sahifani yangilamasdan.
 
-::: sim realtime | To‘rt tugmani ketma-ket o‘ynating va har birida ikkita sonni kuzating: kechikish va behuda so‘rovlar.
+::: sim realtime | To‘rt tugmani ketma-ket o‘ynating va har birida ikkita sonni kuzating: qancha kechikadi va nechta keraksiz so‘rov ketadi.
 :::
 
-| Usul | Yo‘nalish | Kechikish | Qiyinligi | Qachon |
+| Usul | Qanday ishlaydi | Kechikish | Qiyinligi | Qachon |
 |---|---|---|---|---|
-| Polling | mijoz → server | oraliqning yarmi | eng oson | Holat kutish: to‘lov, eksport |
-| Long polling | mijoz → server | ~RTT | oson | Eski proksilar, zaxira usul |
-| **SSE** | server → mijoz | ~RTT | oson, o‘zi qayta ulanadi | Bildirishnoma, jonli doska, AI oqimi |
-| **WebSocket** | ikki tomonlama | ~RTT/2 | hammasi sizda | Chat, kursorlar, o‘yin, birga tahrirlash |
-| WebTransport | ikki tomonlama, ko‘p oqim | ~RTT/2 | yangi, HTTP/3 kerak | Video, o‘yin: yo‘qolgan paketni kutmaslik |
-| Push xabarnoma | server → qurilma | soniyalar | tashqi xizmat | Ilova yopiq bo‘lsa |
+| Polling | Brauzer har necha soniyada so‘raydi | Oraliqning yarmi | Eng oson | “To‘lov o‘tdimi?”, “fayl tayyormi?” |
+| Long polling | Server yangilik chiqquncha javobni ushlab turadi | Deyarli yo‘q | Oson | Eski tarmoqlar, zaxira |
+| **SSE** | Server ochiq javobga yozib turadi | Deyarli yo‘q | Oson, o‘zi qayta ulanadi | Bildirishnoma, jonli doska, AI javobi |
+| **WebSocket** | Ikkalasi ham gapiradigan doimiy aloqa | Deyarli yo‘q | Hammasi sizda | Chat, o‘yin, birga tahrirlash |
+| WebTransport | Yangi, bir nechta oqimli aloqa | Deyarli yo‘q | HTTP/3 kerak | Video, o‘yin |
+| Push xabarnoma | Telefon tizimi orqali | Soniyalar | Tashqi xizmat | Ilova yopiq bo‘lsa |
 
-Qaror tartibi: 5–10 soniya kechiksa bo‘ladimi? — **polling**. Faqat server gapiradimi? — **SSE**. Ikkalasi tez-tez gapiradimi? — **WebSocket**.
+Qanday tanlash: 5–10 soniya kechiksa bo‘ladimi — **polling**. Faqat server gapiradimi — **SSE**. Ikkalasi tez-tez gapiradimi — **WebSocket**.
 
 ### Bir nechta nusxa bilan real-time
 
-Ulanish — holat: Aziz 1-nusxaga ulangan, Malikaning o‘zgarishi 2-nusxaga keldi. Nusxalar o‘zaro gaplashishi kerak:
+Aziz birinchi serverga ulangan, Malikaning o‘zgarishi esa ikkinchisiga keldi. Aziz buni bilishi uchun serverlar o‘zaro gaplashishi kerak:
 
 ```ts
 // har nusxada: hodisani hammaga e’lon qilish va o‘z mijozlariga tarqatish
@@ -74,35 +76,43 @@ await redis.publish(`board:${id}`, JSON.stringify(event))
 sub.subscribe(`board:${id}`, msg => { for (const c of clients.get(id) ?? []) c.write(`id: ${seq}\ndata: ${msg}\n\n`) })
 ```
 
-Redis pub/sub xabarni **saqlamaydi**: nusxa shu lahzada uzilgan bo‘lsa — yo‘qoldi. Shuning uchun:
+::: izoh
+`redis.publish(` :: O‘zgarishni hamma serverlarga e’lon qiladi.
+`sub.subscribe(` :: Har server e’lonni eshitadi.
+`for (const c of clients.get(id) ?? []) c.write(` :: Va o‘ziga ulangan odamlarga yuboradi.
+:::
 
-1. Haqiqat manbai — baza. Real-time — faqat “tezroq xabar berish”.
-2. Har hodisada o‘suvchi raqam bor. Mijoz qayta ulanganda oxirgi raqamini aytadi, server o‘tkazib yuborilganini beradi.
-3. Uzilish uzoq bo‘lsa — hodisalarni terib o‘tirmasdan, holatni to‘liq qayta yuklash.
+Redis bu xabarni **saqlamaydi**: server shu lahzada uzilgan bo‘lsa, xabar yo‘qoladi. Shuning uchun:
+
+1. Haqiqiy ma’lumot — bazada. Jonli xabar faqat tezroq bildirish uchun.
+2. Har xabarning tartib raqami bor. Brauzer qayta ulanganda oxirgi raqamini aytadi, server oradagilarini beradi.
+3. Uzoq uzilib qolsa, hamma ma’lumotni qaytadan yuklash osonroq.
 
 ### Miqyosda nima buziladi
 
-- **Ulanishlar soni.** Har ochiq ulanish — xotira (~10–50 KB) va fayl deskriptori. Bitta Node nusxasi 10 000+ ulanishni ushlaydi, lekin `ulimit` va LB limitlarini oshirish kerak.
-- **Deploy.** Nusxa o‘chganda minglab mijoz **birdan** qayta ulanadi. Mijozda tasodifiy kechikish (jitter), serverda ulanishlarni asta yopish.
-- **Fan-out.** 5 000 kishilik xonada bitta xabar — 5 000 ta yuborish. Soniyasiga 20 ta kursor harakati — 100 000. Yechim — **birlashtirish**: har 50 ms da oxirgi holatni bitta xabar qilib yuborish.
-- **Ruxsat eskiradi.** WebSocket ochilganda tekshirilgan huquq 3 soat o‘zgarmay turadi. A’zolik bekor bo‘lsa — ulanishni yopadigan hodisa kerak.
+- **Ulanishlar ko‘payadi.** Har ochiq ulanish xotira oladi (~10–50 KB). Bitta Node serveri 10 000+ tasini ushlaydi, lekin tizim chegaralarini (`ulimit`) oshirish kerak.
+- **Yangilash paytida.** Server o‘chsa, minglab odam **birdan** qayta ulanadi va ikkinchi serverni ham to‘xtatadi. Har biri tasodifiy vaqt kutib ulansin (jitter).
+- **Bitta xabar ko‘payadi.** 5 000 kishilik xonada bitta xabar — 5 000 ta yuborish. Kursor harakati soniyasiga 20 marta bo‘lsa — 100 000. Yechim: har 50 ms da faqat oxirgi holatni yuborish.
+- **Ruxsat eskiradi.** Aloqa ochilganda tekshirilgan huquq soatlab o‘zgarmaydi. Odam jamoadan chiqarilsa, uning ulanishini ham yopish kerak.
 
 ## Webhook: tashqi tizimga xabar
 
-Hamkor tizim “to‘lov o‘tdimi?” deb har soniyada so‘ramasin — o‘zingiz aytasiz: `POST https://hamkor.uz/hook`. Bu — begona server, demak: navbat orqali, timeout 5–10 s, retry, imzo, takrorni taniydigan `event_id`, yetkazilmaganlar ro‘yxati va “qayta yuborish” tugmasi. [Simulyatsiya](#lab-webhook), amaliyoti — [2-tom, 10-bob](#t2-bob-10).
+**Bu nima.** Voqea bo‘lganda boshqa kompaniyaning manziliga o‘zingiz xabar yuborasiz: `POST https://hamkor.uz/hook`. Hamkor har soniyada “to‘lov o‘tdimi?” deb so‘rab turmaydi.
+
+U begona server, shuning uchun: xabar navbat orqali yuboriladi, 5–10 soniyadan ortiq kutilmaydi, bo‘lmasa qayta uriniladi, haqiqiyligi uchun imzo qo‘yiladi, takrorni taniy olishi uchun `event_id` beriladi. [Simulyatsiya](#lab-webhook), amaliyoti — [2-tom, 10-bob](#t2-bob-10).
 
 ## Tipik xatolar
 
-- **Hamma joyda WebSocket.** Kuniga ikki marta o‘zgaradigan narx uchun doimiy ulanish.
-- **Sinxron zanjir.** Izoh saqlash → email → AI xulosa → javob. Foydalanuvchi 6 soniya kutadi, email xizmati yiqilsa — izoh ham saqlanmaydi.
-- **Nginx SSE’ni buferlaydi.** `proxy_buffering off` va `proxy_read_timeout` unutilgan: hodisalar to‘planib, birdan keladi yoki 60 soniyada uziladi.
-- **Real-time’ga ishonib, qayta yuklamaslik.** Noutbuk uxlab uyg‘ondi, doska ikki soatlik eski. `visibilitychange` da holatni yangilang.
-- **GraphQL’da cheksiz chuqurlik.** `user { tasks { user { tasks …` — bitta so‘rov bazani yiqitadi. Chuqurlik, narx limiti va faqat ro‘yxatdagi so‘rovlar (persisted queries).
+- **Hamma joyda WebSocket.** Kuniga ikki marta o‘zgaradigan narxga doimiy ulanish kerak emas.
+- **Hammasini kutib turish.** Izoh saqlash → email → AI xulosa → javob. Odam 6 soniya kutadi, email xizmati o‘chsa, izoh ham saqlanmaydi.
+- **Nginx SSE xabarlarini yig‘ib qo‘yadi.** `proxy_buffering off` va `proxy_read_timeout` yozilmasa, xabarlar birdan keladi yoki 60 soniyada aloqa uziladi.
+- **Faqat jonli xabarga ishonish.** Noutbuk uxlab uyg‘ondi, doska ikki soatlik eski. Sahifa qayta ochilganda (`visibilitychange`) ma’lumotni yangilang.
+- **GraphQL’da cheksiz ichma-ich so‘rov.** `user { tasks { user { tasks …` bitta so‘rov bazani to‘xtatib qo‘yadi. Chuqurlikni cheklang.
 
 ::: sec
-- WebSocket’da CORS **yo‘q**: `Origin` ni server o‘zi tekshiradi, aks holda begona sayt foydalanuvchi cookie’si bilan ulanadi (CSWSH).
-- Token’ni URL’ga yozmang (`wss://…?token=`) — u log’larga tushadi. Qisqa muddatli bir martalik “chipta” oling.
-- Xona nomini mijozdan olgan bo‘lsangiz, a’zolikni har `subscribe` da tekshiring.
+- WebSocket’da brauzerning CORS himoyasi **yo‘q**. Qaysi saytdan ulanayotganini (`Origin`) server o‘zi tekshirsin, aks holda begona sayt foydalanuvchi nomidan ulanadi.
+- Kalitni manzilga yozmang (`wss://…?token=`): u yozuvlarda qoladi. Bir martalik qisqa kalit ishlating.
+- Xona nomi brauzerdan kelsa, odam shu xonaning a’zosimi, har safar tekshiring.
 :::
 
 ## Mashqlar
@@ -198,7 +208,14 @@ Bu debounce emas: debounce har yangi harakatda taymerni orqaga suradi va to‘xt
 ::::
 
 :::: ex o‘rta | Qaysi kanal?
-TaskFlow uchun har vaziyatga aloqa usulini tanlang va bir jumlada asoslang: (1) eksport fayli tayyor bo‘lganini bilish; (2) AI javobining so‘zma-so‘z chiqishi; (3) ikki kishi bitta hujjatni birga tahrirlashi; (4) ilova yopiq bo‘lganda “sizga vazifa berildi”; (5) billing servisi identity’dan ruxsat so‘rashi (ichki, sekundiga 5 000); (6) hamkor CRM’ga yangi mijoz haqida xabar.
+TaskFlow uchun har vaziyatga aloqa usulini tanlang va bir jumlada asoslang:
+
+1. eksport fayli tayyor bo‘lganini bilish
+2. AI javobining so‘zma-so‘z chiqishi
+3. ikki kishi bitta hujjatni birga tahrirlashi
+4. ilova yopiq bo‘lganda “sizga vazifa berildi”
+5. billing servisi identity’dan ruxsat so‘rashi (ichki, sekundiga 5 000)
+6. hamkor CRM’ga yangi mijoz haqida xabar
 ::: ans
 1. **Polling** har 3–5 s (`ETag` bilan) yoki SSE. Eksport daqiqalab davom etadi, 3 soniya farq qilmaydi.
 2. **SSE**: faqat server gapiradi, bitta javob.

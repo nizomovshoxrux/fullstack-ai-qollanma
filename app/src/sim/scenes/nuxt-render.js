@@ -1,6 +1,6 @@
 // CSR / SSR / ISR / hydration mismatch
 export default {
-  title: 'Nuxt rendering: foydalanuvchi qachon ko‘radi va qachon bosa oladi',
+  title: 'Sahifa qayerda tayyorlanadi: SSR, CSR, ISR',
   intro: 'Sahifani kim tayyorlashi uch xil bo‘ladi.\n**SSR:** server har so‘rovda tayyor HTML beradi.\n**CSR:** server bo‘sh HTML beradi, sahifani brauzerning o‘zi quradi.\n**ISR:** tayyor sahifa saqlab qo‘yiladi va hammaga o‘sha beriladi.\n**Hydration** — tayyor HTML’ga JavaScript ulanib, tugmalar ishlay boshlashi. Shuning uchun *ko‘rinish* va *ishlash* — ikki xil vaqt.',
   facts: [['RTT serverga', '40 ms'], ['RTT CDN’ga', '8 ms'], ['API so‘rovi', '60 ms'], ['JS yuklash va bajarish', '≈ 150 ms']],
   watch: ['Matn ekranda qachon ko‘rindi?', 'Tugma qachondan ishlay boshlaydi?', 'API necha marta chaqirildi?'],

@@ -1,6 +1,6 @@
 // Claude Code hook’lari: PreToolUse, PostToolUse, Stop
 export default {
-  title: 'Hook’lar: “iltimos” emas, majburiy qoida',
+  title: 'Hook: agent buza olmaydigan qoida',
   intro: '`CLAUDE.md` ga “`.env` ga tegma” deb yozish — iltimos, agent unutishi mumkin. **Hook** esa — sizning kichik skriptingiz: agent biror ish qilishidan oldin yoki keyin uni **dasturning o‘zi** albatta ishga tushiradi. Skript ishni to‘xtatishi va sababini aytishi mumkin.',
   facts: [['Kirish', 'JSON, `stdin` orqali'], ['Bloklash', 'chiqish kodi `2` yoki `permissionDecision: "deny"`'], ['Joyi', '`.claude/settings.json` → `hooks`']],
   watch: ['Hook’ni kim ishga tushiradi: modelmi, dasturmi?', 'To‘xtatilganda agent nima qiladi?', 'Formatlash qachon bo‘ladi?'],

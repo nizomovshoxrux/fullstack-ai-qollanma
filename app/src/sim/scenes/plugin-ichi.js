@@ -1,5 +1,5 @@
 export default {
-  kind: 'anatomy', title: 'Plugin: bitta papkada butun muhit', names: true,
+  kind: 'anatomy', title: 'Plugin papkasi ichida nima bor', names: true,
   intro: 'Plugin — skill, yordamchi agent, hook va MCP sozlamalarini bitta paketga yig‘ish usuli. Har narsaning o‘z joyi bor, qismlarni bosib ko‘ring.',
   rows: [['taskflow-dev/'], ['├ ', ['.claude-plugin/plugin.json', 'man']], ['├ ', ['skills/', 'sk'], ' ', ['agents/', 'ag']], ['├ ', ['hooks/hooks.json', 'hk'], ' ', ['scripts/', 'sc']], ['├ ', ['.mcp.json', 'mcp'], ' ', ['bin/', 'bin']], ['└ ', ['evals/', 'ev']]],
   parts: {

@@ -6,7 +6,7 @@ const nodes = {
 }
 const kinds = { req: ['So‘rov', 'blue'], sql: ['SQL', 'violet'], res: ['Javob', 'green'], leak: ['Begona ma’lumot', 'coral'], set: ['Kontekst', 'cyan'] }
 export default {
-  title: 'Multi-tenancy: begona tashkilot vazifasi',
+  title: 'Begona tashkilotning ma’lumotini ko‘rib qo‘ysa-chi?',
   intro: 'TaskFlow’dan minglab tashkilot foydalanadi, hammasining ma’lumoti **bitta bazada**: har qatorda qaysi tashkilotniki ekani yozilgan (`tenant_id`). Bir xodim manzil satridagi raqamni o‘zgartirdi: `/tasks/77`. Bu boshqa tashkilotning vazifasi. Ko‘ra oladimi?',
   facts: [['Tenant A', 'Anhor'], ['Tenant B', 'Zarafshon'], ['Vazifa 77', 'Zarafshonniki']],
   watch: ['Qaysi tashkilot ekani qayerdan olinyapti: so‘rovdanmi yoki kirish ma’lumotidanmi?', 'Dasturchi bitta joyda shartni unutsa-chi?', 'Oxirgi himoya qayerda?'],

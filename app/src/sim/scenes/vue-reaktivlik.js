@@ -1,6 +1,6 @@
 import { push, pop, move, set, log } from '../trace.js'
 export default {
-  kind: 'trace', title: 'Vue reaktivligi: o‘zgarish qanday ekranga yetadi', file: 'reaktiv.js',
+  kind: 'trace', title: 'Vue ma’lumot o‘zgarganini qanday biladi', file: 'reaktiv.js',
   intro: '**Reaktivlik** — ma’lumot o‘zgarsa, ekran o‘zi yangilanishi. Buning uchun qiymat `ref()` ichiga solinadi: Vue uni kim **o‘qiganini** eslab qoladi va o‘zgarganda faqat o‘shalarni qayta ishga tushiradi.\n**Savol:** `count.value++` ikki marta yozilsa, ekran necha marta yangilanadi?',
   watch: ['`computed` qachon hisoblanadi — yaratilgandami yoki o‘qilgandami?', 'Ikki marta o‘zgartirilsa, ekran necha marta chiziladi?', '`nextTick` nima uchun kerak?'],
   code: `import { ref, computed, watchEffect } from 'vue'

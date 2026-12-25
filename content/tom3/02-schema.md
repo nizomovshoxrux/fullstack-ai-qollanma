@@ -433,7 +433,13 @@ ALTER TABLE tasks VALIDATE CONSTRAINT tasks_priority_range;
 SQL mashqlarida tayyor jadvallar (masalan, `projects`, `users`) “Tayyor jadvallar” bo‘limida. Siz yozgan buyruqlardan keyin testlar bazaga to‘g‘ri va noto‘g‘ri qatorlar yozib ko‘radi va qaysi biri, qaysi **xato kodi** bilan rad etilishini tekshiradi.
 
 :::: ex oson | Cheklovli tasks jadvali
-`projects` jadvali tayyor. `tasks` jadvalini yarating: `id int` asosiy kalit; `project_id int` majburiy, `projects(id)` ga FK; `title text` majburiy, uzunligi 1–200; `status text` majburiy, standart `'todo'`, faqat `todo`, `in_progress`, `done`; `priority int` majburiy, standart `2`, 1–3 oralig‘ida.
+Noto‘g‘ri ma’lumot bazaga umuman tushmaydigan `tasks` jadvalini yarating. `projects` jadvali tayyor.
+
+- `id int` — asosiy kalit;
+- `project_id int` — majburiy, `projects(id)` ga bog‘langan;
+- `title text` — majburiy, uzunligi 1–200;
+- `status text` — majburiy, odatda `'todo'`, faqat `todo`, `in_progress`, `done`;
+- `priority int` — majburiy, odatda `2`, 1 dan 3 gacha.
 ::: ans
 ```sql
 CREATE TABLE tasks (
@@ -599,7 +605,12 @@ CREATE TABLE bookings (
 ::::
 
 :::: ex o‘rta | Cheklov xatolari → HTTP javoblari
-JavaScript’da `createUser({ email, name })` yozing: `users` ga qo‘shib, `{ status: 201, body: qator }` qaytarsin. Email band bo‘lsa (`23505`) — `{ status: 409, body: { title: 'Bu email band' } }`; cheklov yoki majburiy maydon buzilsa (`23514`, `23502`) — `{ status: 422, body: { title: 'Ma’lumot noto‘g‘ri' } }`; boshqa xatolar — qayta tashlansin.
+Baza rad etganda foydalanuvchiga tushunarli javob qaytaradigan `createUser({ email, name })` ni JavaScript’da yozing.
+
+- Uddalansa — `{ status: 201, body: qator }`.
+- Bunday email bor (`23505`) — `{ status: 409, body: { title: 'Bu email band' } }`.
+- Qoida buzildi yoki majburiy maydon yo‘q (`23514`, `23502`) — `{ status: 422, body: { title: 'Ma’lumot noto‘g‘ri' } }`.
+- Boshqa xatolarni qayta tashlang.
 ::: ans
 ```js
 async function createUser({ email, name }) {

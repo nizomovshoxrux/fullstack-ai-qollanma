@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'API versiyasining hayoti', sx: 3.1, cats: { n: ['Yangi versiya', 'green'], d: ['Ogohlantirish', 'amber'], x: ['O‘chirish', 'coral'] },
+  kind: 'time', title: 'Eski API versiyasini qanday o‘chirish kerak', sx: 3.1, cats: { n: ['Yangi versiya', 'green'], d: ['Ogohlantirish', 'amber'], x: ['O‘chirish', 'coral'] },
   intro: 'Yangi API versiyasi (v2) chiqdi. Eskisini ertaga o‘chirib bo‘lmaydi: uni kimdir hali ishlatyapti. Odamlarni buzmasdan ko‘chirish tartibi mana shunday.',
   events: [
     { t: 'v2 chiqdi', w: '2026-03-01', c: 'n', d: 'Ikkala versiya **birga** ishlaydi. Eskisida hech narsa o‘zgarmagan. O‘zgarishlar ro‘yxati va o‘tish qo‘llanmasi tayyor.' },

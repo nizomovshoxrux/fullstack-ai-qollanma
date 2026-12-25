@@ -31,7 +31,7 @@ function fib(n) {
 }
 console.log(fib(5))`
 export default {
-  kind: 'trace', title: 'Rekursiya: funksiya o‘zini chaqiradi', file: 'hajm.js',
+  kind: 'trace', title: 'Rekursiya: funksiya o‘zini o‘zi chaqiradi', file: 'hajm.js',
   intro: '**Rekursiya** — funksiya ishini bajarish uchun o‘zini o‘zi chaqirishi. Papka ichida papka, uning ichida yana papka bo‘lsa, shu usul qulay: har papka uchun bir xil ish takrorlanadi.\n**Stek nima:** tugallanmagan chaqiruvlar turadigan joy. Har chaqiruv ustiga yangi varaq bo‘lib qo‘yiladi, pastdagilar uning tugashini kutadi. Eng tepadagisi tugasa, varag‘i olib tashlanadi.',
   watch: ['Bir vaqtda nechta `jami` o‘zgaruvchisi bor?', 'Qaysi varaq birinchi tugaydi?', 'To‘xtash sharti bo‘lmasa, nima bo‘ladi?'],
   code: code1,

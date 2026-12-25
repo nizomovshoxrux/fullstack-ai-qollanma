@@ -7,7 +7,7 @@ const layers = [
   { id: 'd', l: 'Baza buferi', s: '~0,1 ms + so‘rov', c: 'amber', m: 'database', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Kesh qatlamlari: qancha erta topilsa, shuncha arzon', layers, intro: '**Kesh** — tayyor javobni eslab qolish, keyingi safar qayta hisoblamaslik uchun. So‘rov yuqoridan pastga tushadi va **birinchi topilgan joyda** to‘xtaydi. Yuqoridagi tezroq, lekin eskirib qolsa, uni tozalash qiyinroq.',
+  kind: 'stack', title: 'Tayyor javob qayerda saqlanadi?', layers, intro: '**Kesh** — tayyor javobni eslab qolish, keyingi safar qayta hisoblamaslik uchun. So‘rov yuqoridan pastga tushadi va **birinchi topilgan joyda** to‘xtaydi. Yuqoridagi tezroq, lekin eskirib qolsa, uni tozalash qiyinroq.',
   watch: ['Qaysi joy hamma foydalanuvchi uchun umumiy?', 'Qaysi nusxani umuman qaytarib olib bo‘lmaydi?'],
   variants: [
     { id: 'find', label: 'Qayerda topildi', steps: [

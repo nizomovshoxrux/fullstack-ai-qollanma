@@ -387,7 +387,12 @@ async function enqueueInvite(invite) {
 ::::
 
 :::: ex o‘rta | Email worker
-`startEmailWorker()` — `emails` navbati uchun `Worker`, `concurrency: 5`. Processor: `invites.get(job.data.inviteId)`; yo‘q bo‘lsa — `UnrecoverableError` (qayta urinish befoyda); `sentAt` bor bo‘lsa — `{ skipped: true }`; aks holda `mailer.send(email)` (ba’zan xato beradi — navbat qayta uradi), so‘ng `sentAt` ni belgilab `{ messageId }` qaytaring.
+Taklif xatlarini fonda yuboradigan `startEmailWorker()` ni yozing: `emails` navbati uchun `Worker`, bir vaqtda 5 ta ish (`concurrency: 5`). Har ish uchun:
+
+- taklifni oling: `invites.get(job.data.inviteId)`. Yo‘q bo‘lsa — `UnrecoverableError`: qayta urinishdan foyda yo‘q;
+- `sentAt` bor, ya’ni oldin yuborilgan — `{ skipped: true }`;
+- aks holda `mailer.send(email)`. Ba’zan xato beradi, navbat o‘zi qayta urinadi;
+- yuborilgach, `sentAt` ni yozing va `{ messageId }` qaytaring.
 ::: ans
 ```js
 function startEmailWorker() {
@@ -406,7 +411,10 @@ function startEmailWorker() {
 ::::
 
 :::: ex o‘rta | Backoff va qayta urinish qarori
-Ikki funksiya: `retryDelay(attempt, { base = 1000, cap = 60000 } = {}, rand = Math.random)` — **full jitter**: `Math.floor(rand() * min(cap, base * 2^(attempt − 1)))`; va `isRetryable(err)` — `err.status` 429 yoki 5xx, yoki `err.code` `ECONNRESET`/`ETIMEDOUT` bo‘lsa `true`, boshqa 4xx — `false`, status ham kod ham yo‘q — `true` (noma’lum — vaqtinchalik deb hisoblaymiz).
+Ish bajarilmay qolganda qayta urinish kerakmi va qancha kutib? Ikki funksiya yozing.
+
+- `retryDelay(attempt, { base = 1000, cap = 60000 } = {}, rand = Math.random)` — necha millisekund kutish: `Math.floor(rand() * min(cap, base * 2^(attempt − 1)))`. Har safar uzayadi va tasodifiy bo‘ladi, hamma bir paytda urinmasligi uchun (**full jitter**).
+- `isRetryable(err)` — qayta urinishdan foyda bormi: `err.status` 429 yoki 5xx, yoki `err.code` `ECONNRESET`/`ETIMEDOUT` — `true`; boshqa 4xx — `false` (so‘rovning o‘zi noto‘g‘ri); ikkalasi ham yo‘q — `true` (vaqtinchalik deb hisoblaymiz).
 ::: ans
 ```js
 function retryDelay(attempt, { base = 1000, cap = 60000 } = {}, rand = Math.random) {
@@ -424,7 +432,10 @@ function isRetryable(err) {
 ::::
 
 :::: ex qiyin | Outbox
-Jadvallar tayyor. `createTask(title)` — bitta tranzaksiyada `tasks` ga qator va `outbox` ga `task.created` hodisasi (`payload: { taskId, title }`), natija — yangi `id`. `relayOnce(publish, limit = 10)` — yuborilmagan hodisalarni `id` tartibida (`FOR UPDATE SKIP LOCKED`) olib, har biri uchun `await publish(row)` va `published_at = now()`; `publish` xato bersa — `attempts + 1`, `last_error` va **to‘xtash** (tartib buzilmasin). Natija — yuborilganlar soni.
+Vazifa va “vazifa yaratildi” degan xabar birga saqlanadi, xabar keyin yuboriladi — bu **outbox**. Jadvallar tayyor.
+
+- `createTask(title)` — bitta tranzaksiyada `tasks` ga qator va `outbox` ga `task.created` hodisasi (`payload: { taskId, title }`). Yangi `id` ni qaytaradi.
+- `relayOnce(publish, limit = 10)` — yuborilmaganlarni `id` tartibida oladi (`FOR UPDATE SKIP LOCKED`), har biri uchun `await publish(row)` va `published_at = now()`. `publish` xato bersa — `attempts + 1`, `last_error` yoziladi va **to‘xtaydi**: tartib buzilmasin. Nechta yuborilganini qaytaradi.
 ::: ans
 ```js
 async function createTask(title) {
@@ -462,7 +473,12 @@ async function relayOnce(publish, limit = 10) {
 ::::
 
 :::: ex qiyin | Idempotent iste’molchi
-`handlePayment(msg)` — `{ id, orderId, amount }` xabari bir necha marta kelishi mumkin. Bitta tranzaksiyada: `processed_messages` ga `msg.id` (`ON CONFLICT DO NOTHING`); yozilmasa — `'duplicate'`; yozilsa — buyurtmaga `paid_amount + amount` va `status = 'paid'`, natija `'processed'`. Buyurtma topilmasa — xato otsin (tranzaksiya bekor, xabar keyin qayta ishlanadi).
+To‘lov haqidagi xabar bir necha marta kelishi mumkin, pul esa bir marta hisoblanishi kerak. `handlePayment(msg)` ni yozing, `msg` — `{ id, orderId, amount }`. Hammasi bitta tranzaksiyada:
+
+- `msg.id` ni `processed_messages` ga yozing (`ON CONFLICT DO NOTHING`);
+- yozilmasa, demak oldin ishlangan — `'duplicate'`;
+- yozilsa — buyurtmada `paid_amount + amount` va `status = 'paid'`, natija `'processed'`;
+- buyurtma topilmasa — xato tashlang: hammasi bekor bo‘ladi va xabar keyin qayta ishlanadi.
 ::: ans
 ```js
 async function handlePayment(msg) {
@@ -498,7 +514,7 @@ async function requestExport(org) {
 ::::
 
 :::: ex o‘rta | Bitta nusxada rejalashtirish
-Starter’da har API nusxasi `setInterval` bilan har soatda `cleanup` vazifasini qo‘shadi — 3 nusxada ish 3 marta bajariladi. `scheduleCleanup(queue)` ni `upsertJobScheduler('cleanup-sessions', { every: 3_600_000 }, { name: 'cleanup', data: { olderThanDays: 30 } })` bilan qayta yozing — necha nusxa chaqirsa ham bitta scheduler.
+Dasturning uch nusxasi ishlayapti, har birida `setInterval` bor va har soatda tozalash ishini qo‘shadi. Natijada ish 3 marta bajariladi. `scheduleCleanup(queue)` ni navbatning o‘z rejalashtiruvchisi bilan qayta yozing: `upsertJobScheduler('cleanup-sessions', { every: 3_600_000 }, { name: 'cleanup', data: { olderThanDays: 30 } })`. Uni necha nusxa chaqirsa ham, jadval bitta bo‘ladi.
 ::: ans
 ```js
 async function scheduleCleanup(queue) {
@@ -514,7 +530,17 @@ Production’da aniq vaqt uchun `{ pattern: '0 0 3 * * *', tz: 'Asia/Tashkent' }
 ::::
 
 :::: ex o‘rta | Qaysi ish qayerda
-TaskFlow amallari: 1) vazifa yaratish; 2) tayinlanganga email; 3) loyihani PDF’ga eksport (30–60 s); 4) Slack webhook’i (foydalanuvchi bergan URL); 5) har kecha muddati o‘tgan vazifalar haqida xulosa; 6) to‘lov provayderidan kelgan webhook (`payment.succeeded`); 7) vazifa matnidan AI xulosa. Har biri uchun: so‘rov ichida, navbat yoki scheduler; urinishlar/backoff; idempotentlik qanday ta’minlanadi.
+TaskFlow amallari:
+
+1. vazifa yaratish
+2. tayinlanganga email
+3. loyihani PDF’ga eksport (30–60 s)
+4. Slack webhook’i (foydalanuvchi bergan URL)
+5. har kecha muddati o‘tgan vazifalar haqida xulosa
+6. to‘lov provayderidan kelgan webhook (`payment.succeeded`)
+7. vazifa matnidan AI xulosa
+
+Har biri uchun: so‘rov ichida, navbat yoki scheduler; urinishlar/backoff; idempotentlik qanday ta’minlanadi.
 ::: ans
 1) **So‘rov ichida** (+ outbox’ga `task.created`). 2) **Navbat**: `jobId: assign-email-{taskId}-{assigneeId}`, 5 urinish, exponential; worker `notifications` jadvalida yuborilganini belgilaydi. 3) **Navbat + progress**: `deduplication` (tashkilot bo‘yicha), 2–3 urinish, natija — fayl URL’i; idempotent — bir xil fayl nomi, qayta yozish xavfsiz. 4) **Navbat**: `limiter` (Slack limitlari), 8 urinish + jitter, `404/410` → `UnrecoverableError` va integratsiyani o‘chirish; SSRF himoyasi. 5) **Job scheduler** (`pattern`, `tz: 'Asia/Tashkent'`), bitta vazifa; idempotent — `digest_sent (user_id, date)` unikal kaliti. 6) **So‘rov ichida faqat qabul**: imzoni tekshirish, `processed_messages` ga `event.id`, `200` qaytarish; og‘ir ish — navbatga; provayder qayta yuborsa — `duplicate`. 7) **Navbat**: 2–3 urinish, `429` da `Retry-After`; natija bazada, `content_hash` bo‘yicha — matn o‘zgarmagan bo‘lsa qayta chaqirilmaydi (4-tom).
 :::

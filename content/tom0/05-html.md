@@ -275,10 +275,10 @@ Saytingizni besh daqiqada tekshirish:
 `aria-expanded="false"` :: Tugma ochadigan qism hozir yopiq. Ochilganda JavaScript bu qiymatni `true` ga o‘zgartirishi kerak.
 `aria-controls="m"` :: Tugma qaysi bo‘lakni ochib-yopishi: `id="m"` bo‘lgan element.
 :::
+:::
 
 ::: warn Noto‘g‘ri ARIA — umuman yozmagandan yomonroq
 `role="button"` deb yozilgan, lekin Enter bosilganda ishlamaydigan elementni ekran o‘quvchi “tugma” deb aytadi. Foydalanuvchi bosadi — hech narsa bo‘lmaydi.
-:::
 :::
 
 ## Qidiruv va ulashish
@@ -387,7 +387,21 @@ Endi ekran o‘quvchi “ro‘yxat, 3 element” deydi, qidiruv tizimi esa sanan
 ::::
 
 :::: ex o‘rta | Buyurtma formasi
-Forma yozing (`method="post"`): ism (`name`), telefon (`phone`), email (`email`, ixtiyoriy), SMS-kod (`code`, 6 raqam), yetkazish usuli (`delivery`: `courier` yoki `pickup`, radio) va yuborish tugmasi. Har maydonda bog‘langan `<label>`, to‘g‘ri `type`, `autocomplete`; majburiylarida `required`. Radio’lar `fieldset` + `legend` ichida. SMS-kod raqamli klaviatura ochsin, lekin `type="number"` bo‘lmasin.
+Buyurtma formasini yozing (`method="post"`). Maydonlar:
+
+- ism — `name`
+- telefon — `phone`
+- email — `email`, to‘ldirish shart emas
+- SMS-kod — `code`, 6 ta raqam
+- yetkazish usuli — `delivery`: `courier` yoki `pickup`, radio tugmalar
+- yuborish tugmasi
+
+Shartlar:
+
+- har maydonga bog‘langan `<label>`, to‘g‘ri `type` va `autocomplete`;
+- to‘ldirilishi shart bo‘lganlarida `required`;
+- radio tugmalar `fieldset` va `legend` ichida;
+- SMS-kod telefonda raqamli klaviatura ochsin, lekin `type="number"` bo‘lmasin.
 ::: ans
 ```html
 <form method="post" action="/buyurtma">
@@ -437,7 +451,11 @@ Uch shahar va ikki usul bo‘yicha yetkazish narxlari jadvalini tuzing: `caption
 ::::
 
 :::: ex o‘rta | Rasmlarni to‘g‘ri yuklash
-Uchta rasm bor: sahifa boshidagi katta banner (`banner.jpg`, 1200×500), pastdagi mahsulot (`choynak.jpg`, 600×600) va bezak chiziq (`naqsh.svg`, 600×20). Har biriga o‘lcham bering. Banner birinchi navbatda yuklansin (`fetchpriority="high"`, `lazy` emas) va `srcset` da kamida 2 ta kenglik + `sizes` bo‘lsin. Mahsulot `lazy`. Bezak ekran o‘quvchidan yashirin (`alt=""`).
+Uchta rasm bor. Har biriga o‘lcham yozing va o‘ziga mos usulda yuklang:
+
+- **Banner** (`banner.jpg`, 1200×500, sahifa boshida) — birinchi bo‘lib yuklansin: `fetchpriority="high"`, `lazy` emas. `srcset` da kamida 2 ta kenglik va `sizes` bo‘lsin.
+- **Mahsulot** (`choynak.jpg`, 600×600, pastda) — `lazy`: ekranga yaqinlashganda yuklansin.
+- **Bezak chiziq** (`naqsh.svg`, 600×20) — ekran o‘quvchi uni o‘qimasin: `alt=""`.
 ::: ans
 ```html
 <img src="banner.jpg"
@@ -493,7 +511,14 @@ Xatolar: `alt` yo‘q; `h1` dan `h4` ga sakrash; yorliq o‘rniga `placeholder`;
 ::::
 
 :::: ex oson | Qaysi teg?
-Har biri uchun eng mos elementni ayting va sababini bir gapda yozing: 1) “Savatga qo‘shish”; 2) logo — bosh sahifaga olib boradi; 3) “Chegirma 31-dekabrgacha” dagi sana; 4) “Filtr” ochiladigan panel; 5) mahsulot xususiyatlari: nomi — qiymati; 6) qidiruv maydoni va tugmasi turgan blok.
+Har biri uchun eng mos elementni ayting va sababini bir gapda yozing:
+
+1. “Savatga qo‘shish”
+2. logo — bosh sahifaga olib boradi
+3. “Chegirma 31-dekabrgacha” dagi sana
+4. “Filtr” ochiladigan panel
+5. mahsulot xususiyatlari: nomi — qiymati
+6. qidiruv maydoni va tugmasi turgan blok
 ::: ans
 1. `<button type="button">` — amal, sahifa o‘zgarmaydi.
 2. `<a href="/">` ichida `<img alt="Do‘kon.uz — bosh sahifa">` — manzilga o‘tish.

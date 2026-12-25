@@ -10,7 +10,7 @@ const N = {
   a: { label: 'afterEach', sub: 'sarlavha, fokus', icon: 'flag', x: 87, y: 86, mx: 78, my: 88, c: 'teal' },
 }
 export default {
-  title: 'Vue Router: havola bosilgandan sahifa chiqquncha',
+  title: 'Vue Router: sahifaga kirishdan oldingi tekshiruvlar',
   intro: 'Vue Router — manzilga qarab kerakli sahifani ko‘rsatadigan kutubxona. Havola bosilganda sahifa darhol almashmaydi: avval **guard** deb ataladigan tekshiruvchi funksiyalar ishlaydi.\nHar guard uch javobdan birini beradi: “o‘tsin”, “o‘tmasin” (`false`) yoki “boshqa sahifaga bor”.',
   facts: [['Tartib', 'leave → beforeEach → beforeEnter → kod yuklash → beforeResolve → afterEach'], ['Guard javobi', 'hech narsa — davom, `false` — to‘xta, manzil — yo‘naltir']],
   watch: ['Manzil qatori aynan qaysi qadamda o‘zgaradi?', 'Sahifa kodi tekshiruvdan oldin yuklanadimi, keyinmi?', 'Ruxsat berilmasa, foydalanuvchi nima ko‘radi?'],

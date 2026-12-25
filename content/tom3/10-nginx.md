@@ -479,7 +479,12 @@ server {
 ::::
 
 :::: ex qiyin | Login limiti, yuklash va WebSocket
-Bitta konfiguratsiyada: `limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m`; `location = /api/auth/login` — `limit_req zone=login burst=3 nodelay`, `limit_req_status 429`, proxy; `location /api/uploads/` — `client_max_body_size 10m`, proxy; `location /ws/` — WebSocket: `map $http_upgrade $connection_upgrade`, `proxy_http_version 1.1`, `Upgrade` va `Connection` header’lari, `proxy_read_timeout 1h`; qolgan `/api/` — oddiy proxy. Barcha proxy’lar `upstream taskflow_api` ga.
+Bitta Nginx sozlamasida uchta alohida holatni yozing. Hamma so‘rovlar `upstream taskflow_api` ga boradi.
+
+- **Kirish sahifasi** (`location = /api/auth/login`) — parolni taxmin qilishga qarshi chegara: `limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m`, `limit_req zone=login burst=3 nodelay`, `limit_req_status 429`.
+- **Fayl yuklash** (`location /api/uploads/`) — katta fayllarga ruxsat: `client_max_body_size 10m`.
+- **Jonli aloqa** (`location /ws/`) — WebSocket: `map $http_upgrade $connection_upgrade`, `proxy_http_version 1.1`, `Upgrade` va `Connection` header’lari, `proxy_read_timeout 1h`.
+- Qolgan `/api/` — oddiy proxy.
 ::: ans
 ```nginx
 upstream taskflow_api {
@@ -524,7 +529,14 @@ server {
 ::::
 
 :::: ex o‘rta | 502, 504, 413 va oq ekran
-Production’dagi to‘rt holat: 1) deploy’dan keyin bir necha soniya `502 Bad Gateway`; 2) eksport endpoint’i ~60 soniyadan keyin `504 Gateway Timeout`; 3) 3 MB rasm yuklashda `413`; 4) deploy’dan keyin ba’zi foydalanuvchilarda oq ekran, konsolda `Failed to fetch dynamically imported module /assets/ProjectView-8c1f.js`. Har biriga sabab va tuzatish.
+Production’dagi to‘rt holat:
+
+1. deploy’dan keyin bir necha soniya `502 Bad Gateway`
+2. eksport endpoint’i ~60 soniyadan keyin `504 Gateway Timeout`
+3. 3 MB rasm yuklashda `413`
+4. deploy’dan keyin ba’zi foydalanuvchilarda oq ekran, konsolda `Failed to fetch dynamically imported module /assets/ProjectView-8c1f.js`
+
+Har biriga sabab va tuzatish.
 ::: ans
 1) API konteyneri qayta ishga tushayotganda upstream’da tirik server yo‘q. Tuzatish: rolling deploy (yangi nusxa sog‘lom bo‘lgach eskisi o‘chiriladi — 11-bob), Compose’da healthcheck + `depends_on`, nginx’da `proxy_next_upstream` va bir nechta upstream server. 2) `proxy_read_timeout` standart 60 s; lekin yechim — uzoq ishni navbatga o‘tkazish (8-bob: `202` + progress), timeout’ni oshirish emas. 3) `client_max_body_size` standart 1 MB — yuklash location’ida `10m`, ilovada ham chegara. 4) `index.html` keshlangan (yoki eski tab ochiq) va yangi deploy eski hash’li fayllarni o‘chirgan: `index.html` — `no-cache`; eski `assets` fayllarini bir necha deploy saqlash (yoki CDN’da); frontend’da dinamik import xatosida sahifani bir marta qayta yuklash.
 :::

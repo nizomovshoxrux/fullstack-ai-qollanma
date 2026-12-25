@@ -1,6 +1,6 @@
 import { push, set, log } from '../trace.js'
 export default {
-  kind: 'trace', title: 'Havola va nusxa: nega bitta o‘zgarish ikki joyda ko‘rinadi', file: 'nusxa.js',
+  kind: 'trace', title: 'Obyektni nusxalash: nega ikkalasi ham o‘zgardi', file: 'nusxa.js',
   intro: 'Son va matn o‘zgaruvchining o‘zida turadi. Obyekt va massiv esa xotiraning alohida joyida turadi, o‘zgaruvchida faqat uning **manzili** (havola, inglizcha reference) bo‘ladi.\n**Shundan chiqadigan xato:** obyektni “nusxaladim” deb o‘ylaysiz, aslida ikkinchi o‘zgaruvchiga o‘sha manzilni berasiz. Birini o‘zgartirsangiz, ikkalasida ham o‘zgaradi.',
   watch: ['`const b = a` yozilganda xotirada nechta obyekt bo‘ladi?', '`{ ...a }` ichidagi massivni ham nusxalaydimi?', '`structuredClone` nimasi bilan farq qiladi?'],
   code: `const a = { name: 'Ali', tags: ['vue'] }

@@ -7,7 +7,7 @@ const nodes = {
 }
 const kinds = { req: ['So‘rov', 'blue'], w: ['Yozish', 'amber'], rd: ['O‘qish', 'violet'], wal: ['WAL oqimi', 'cyan'], res: ['Javob', 'green'], bad: ['Eskirgan', 'coral'], lost: ['Yetib bormadi', 'gray'] }
 export default {
-  title: 'Replikatsiya: yozdim, lekin ko‘rinmayapti',
+  title: 'Yozdim, lekin ko‘rinmayapti',
   intro: 'O‘qishni tezlashtirish uchun bazaning nusxasi qo‘shildi — **replika**. Yozish faqat asosiy bazaga, o‘qish esa nusxadan. Yangi yozuv nusxaga biroz kechikib boradi: odatda millisekundlar, yuk ko‘payganda soniyalar. Shu oraliqda nima bo‘ladi?',
   watch: ['Yozuv nusxaga qachon yetdi?', 'O‘qish qaysi bazadan bo‘ldi?', 'Asosiy baza yonib ketsa, nima yo‘qoladi?'],
   nodes, kinds,

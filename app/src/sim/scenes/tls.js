@@ -1,6 +1,6 @@
 // TLS 1.3: kalit almashinuvi, sertifikat tekshiruvi, o‘rtadagi odam
 export default {
-  title: 'TLS 1.3: HTTPS’dagi “S” qanday ishlaydi',
+  title: 'TLS: HTTPS qanday himoya qiladi',
   intro: 'Siz yuborgan ma’lumot Wi-Fi egasi, provayder va ko‘plab routerlardan o‘tadi — ular paketlarni ko‘ra oladi.\n**TLS nima:** ulanishni shifrlaydigan qoidalar to‘plami, `https://` dagi “s” aynan shu. U uch narsani ta’minlaydi: yo‘ldagi odam o‘qiy olmaydi, o‘zgartira olmaydi va boshqa kompyuter o‘zini `app.uz` qilib ko‘rsata olmaydi.',
   facts: [['Narxi', 'TLS 1.3 da 1 RTT, qayta kirishda 0–1'], ['Sertifikat muddati', '2026-yildan ko‘pi bilan 200 kun'], ['Kim beradi', 'CA: Let’s Encrypt, Google Trust, …']],
   watch: ['Shifrlash kaliti tarmoqdan o‘tadimi?', 'Brauzer bu haqiqiy `app.uz` ekaniga nega ishonadi?', 'Yo‘ldagi hujumchi nimani qila olmaydi?'],

@@ -23,7 +23,7 @@ const panels = [
 const hit = (id, l) => push('lay', id, '✓ CACHED  ' + l, 'green')
 const run = (id, l) => push('lay', id, '⟳ ' + l, 'amber')
 export default {
-  kind: 'trace', title: 'Docker qatlam keshi: nega bir harf uchun 46 soniya', lang: 'dockerfile', console: false,
+  kind: 'trace', title: 'Docker image qatlamlari: qayta yig‘ish nega tez yoki sekin', lang: 'dockerfile', console: false,
   file: 'Dockerfile', panels,
   variants: [
     {

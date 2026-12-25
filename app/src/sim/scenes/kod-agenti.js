@@ -7,7 +7,7 @@ const N = {
   t: { label: 'Terminal', sub: 'test, git, build', icon: 'play', x: 62, y: 86, mx: 50, my: 86, c: 'teal' },
 }
 export default {
-  title: 'Kod agenti: bitta jumladan yashil testgacha',
+  title: 'Kod agenti bitta xatoni qanday tuzatadi',
   intro: '**Kod agenti** — loyihangizdagi fayllarni o‘qib, o‘zgartirib, buyruqlarni ishlata oladigan AI. Ikki qismdan iborat. **Model** faqat o‘ylaydi va aytadi: “shu faylni o‘qi”, “shu buyruqni ishlat”. **Harness** (Claude Code dasturi) esa uni bajaradi, sizdan ruxsat so‘raydi va natijani modelga qaytaradi.',
   facts: [['Sikl', 'o‘yla → asbob → natija → yana o‘yla'], ['To‘xtash', 'model asbob chaqirmasa'], ['Xotira', 'faqat kontekstdagi narsa']],
   watch: ['Har qadamda suhbat qancha uzayadi?', 'Agent xato borligini qayerdan biladi?', '“Tayyor” degan gap nimaga asoslangan?'],

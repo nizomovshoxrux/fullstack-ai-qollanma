@@ -8,7 +8,7 @@ const panels = [
   { id: 'later', label: 'check va timers', hint: 'setImmediate, setTimeout', c: 'cyan' },
 ]
 export default {
-  kind: 'trace', title: 'Node.js event loop: fazalar va thread pool',
+  kind: 'trace', title: 'Node.js ishlarni qanday navbat bilan bajaradi',
   variants: [
     {
       id: 'order', label: 'Tartib', file: 'tartib.mjs', panels,

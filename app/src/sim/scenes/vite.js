@@ -9,7 +9,7 @@ const N = {
   cdn: { label: 'dist/ → CDN', sub: 'hash’li fayllar', icon: 'globe', x: 92, y: 80, mx: 48, my: 88, c: 'teal' },
 }
 export default {
-  title: 'Vite: dev’da nega tez, build’da nima qiladi',
+  title: 'Vite: yozgan kodingiz brauzerga qanday yetadi',
   intro: 'Brauzer `.vue` faylni ham, TypeScript’ni ham tushunmaydi. **Vite** ularni brauzer tushunadigan JavaScript’ga aylantiradi. U ikki xil ishlaydi:\n**Ishlab chiqishda (dev):** faqat so‘ralgan faylni o‘giradi — tez.\n**Saytga qo‘yishda (build):** hamma faylni yig‘ib, ortiqchasini tashlaydi — yengil.',
   facts: [['Dev', 'modul so‘ralganda o‘giriladi'], ['HMR', 'faqat o‘zgargan modul almashadi'], ['Build', 'Rolldown: tree-shaking, chunk, hash']],
   watch: ['Server ishga tushganda nechta faylingiz o‘giriladi?', 'Kod o‘zgarganda formaga yozilgan matn saqlanadimi?', 'Fayl nomidagi tushunarsiz harflar nima uchun kerak?'],

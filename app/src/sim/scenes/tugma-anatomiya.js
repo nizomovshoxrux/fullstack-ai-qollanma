@@ -5,7 +5,7 @@ const Q = [
   { id: 'text', l: 'mazmun', ls: 'ikonka + matn', z: [2.4, .1, .62], c: 'body', o: 1 },
 ]
 export default {
-  kind: 'blocks', title: 'Tugma anatomiyasi', cam: { h: 430, az: -.5, el: .48, floor: .6, pad: { x: 24, t: 30, b: 14 } }, start: 5,
+  kind: 'blocks', title: 'Oddiy tugma aslida nimalardan iborat', cam: { h: 430, az: -.5, el: .48, floor: .6, pad: { x: 24, t: 30, b: 14 } }, start: 5,
   intro: 'Tugma bitta to‘rtburchak bo‘lib ko‘rinadi, aslida u besh qavatdan iborat. Har birining o‘z vazifasi bor: bittasi unutilsa, kimdir tugmani ishlata olmaydi.',
   watch: ['Qaysi qavat ko‘rinmaydi, lekin baribir kerak?', 'Yuklanish paytida nima o‘zgarmaydi?'],
   steps: [

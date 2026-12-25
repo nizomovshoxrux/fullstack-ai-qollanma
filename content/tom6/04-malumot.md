@@ -8,79 +8,82 @@ zonename: Ma’lumotlar
 roadmap: System Design: 9–10, 20-haftalar
 time: 6–7 soat
 versions: PostgreSQL 19 · Redis 8 · pgvector 0.8
-lead: Servisni besh daqiqada almashtirsa bo‘ladi, bazani — yillar davomida ham emas. Shuning uchun bu — dizayndagi eng uzoq yashaydigan qaror. Bu bobda qaysi ma’lumot qaysi omborda yashashi, nusxalar (replika) nima beradi va nima uchun “yozdim, lekin ko‘rinmayapti” degan shikoyat paydo bo‘lishini ko‘rasiz.
+lead: Dastur kodini istalgan payt qayta yozsa bo‘ladi, bazani almashtirish esa juda qiyin: ichida yillar davomida yig‘ilgan ma’lumot bor. Shuning uchun uni to‘g‘ri tanlash muhim. Bobda qaysi ma’lumot qaysi bazaga mosligi, bazaning nusxalari nima uchun kerakligi va “yozdim, lekin ko‘rinmayapti” degan holat qayerdan chiqishi tushuntiriladi.
 ---
 
 ## Avval savol, keyin baza
 
-**Vazifasi.** Bazani mashhurligiga emas, ma’lumot **qanday so‘ralishiga** qarab tanlash.
+Bazani mashhurligiga emas, ma’lumotni **qanday so‘rashingizga** qarab tanlang.
 
 ::: sim baza-tanlov | Eng ko‘p ishlatiladigan so‘rovingizdan boshlang.
 :::
 
 Yetti savol bering:
 
-1. Qaysi so‘rovlar eng ko‘p? (id bo‘yicha, filtr, JOIN, agregat, matn qidirish)
+1. Qanday so‘rovlar eng ko‘p? (raqami bo‘yicha, filtr, jadvallarni birlashtirish, yig‘indi, matn qidirish)
 2. Bir amalda nechta narsa **birga** o‘zgarishi shart? (tranzaksiya)
-3. Hajm va o‘sish?
-4. O‘qish va yozish nisbati?
-5. Eskirgan ma’lumot mumkinmi?
-6. Tuzilishi qanchalik tez-tez o‘zgaradi?
-7. Kim ekspluatatsiya qiladi? Tunda kim uyg‘onadi?
+3. Hozir qancha ma’lumot, yiliga qancha qo‘shiladi?
+4. O‘qish ko‘pmi yoki yozish?
+5. Biroz eski ma’lumot ko‘rinsa bo‘ladimi?
+6. Maydonlar qanchalik tez-tez o‘zgaradi?
+7. Kim boqadi? Tunda buzilsa, kim uyg‘onadi?
 
 ### SQL yoki NoSQL
 
-| | Relyatsion (PostgreSQL) | Hujjat (MongoDB) | Kalit-qiymat (Redis, DynamoDB) | Ustunli (ClickHouse) |
+| | Jadvalli (PostgreSQL) | Hujjatli (MongoDB) | Kalit bo‘yicha (Redis, DynamoDB) | Ustunli (ClickHouse) |
 |---|---|---|---|---|
-| Kuchli tomoni | JOIN, cheklovlar, ACID, moslashuvchan so‘rov | Ichma-ich hujjat bitta o‘qishda | Bashorat qilinadigan ms, cheksiz miqyos | Milliardlab qatorda agregat |
-| Zaif tomoni | Bitta yozuvchi server | JOIN va hujjatlararo qoidalar qiyin | Faqat oldindan o‘ylangan so‘rov | Bitta qatorni yangilash |
-| Sxema | Bazada | Ilovada | Ilovada | Bazada |
+| Qanday saqlaydi | Bir-biriga bog‘langan jadvallar | Har yozuv — bitta JSON | Kalit → qiymat | Har ustun alohida |
+| Yaxshi tomoni | Jadvallarni birlashtiradi, qoidalarni tekshiradi, istalgan savolga javob beradi | Murakkab yozuv bitta o‘qishda keladi | Juda tez, istalgancha kengayadi | Milliard qatorda yig‘indi — soniyada |
+| Yomon tomoni | Yozadigan server bitta | Yozuvlarni bir-biriga bog‘lash qiyin | Faqat oldindan o‘ylangan so‘rov | Bitta qatorni o‘zgartirish sekin |
+| Qoidalarni kim tekshiradi | Baza | Dasturingiz | Dasturingiz | Baza |
 
-“NoSQL tezroq” — noto‘g‘ri umumlashma. Kalit-qiymat ombori tez, chunki u **kamroq ish qiladi**: filtrlamaydi, birlashtirmaydi. Shu ishni ilovada qilsangiz, tezlik yo‘qoladi.
+“NoSQL tezroq” degan gap noto‘g‘ri. Kalit bo‘yicha baza tez, chunki **kamroq ish qiladi**: saralamaydi, birlashtirmaydi. Shu ishni kodda o‘zingiz qilsangiz, tezlik yo‘qoladi.
 
 ::: tip PostgreSQL’dan boshlang
-`jsonb` — hujjat, `tsvector` — matn qidiruv, pgvector — ma’no bo‘yicha qidiruv, `SKIP LOCKED` — navbat, partition — vaqt qatori. Har biri ixtisoslashgan ombordan biroz zaif, lekin **bitta** backup, bitta tranzaksiya, bitta monitoring. Yillik millionlab foydalanuvchigacha shuning o‘zi yetadi.
+U ko‘p narsani o‘zi qila oladi: `jsonb` — JSON saqlash, `tsvector` — matn qidirish, pgvector — ma’no bo‘yicha qidirish, `SKIP LOCKED` — navbat, partition — vaqt bo‘yicha bo‘lish. Har biri maxsus bazadan biroz kuchsizroq, lekin bitta zaxira nusxa va bitta kuzatuv yetadi. Ko‘p loyiha umr bo‘yi shunda qoladi.
 :::
 
 ### ADR misoli: TaskFlow bazasi
 
-> **Kontekst.** Vazifa, loyiha, a’zolar kuchli bog‘langan. Tashkilot (tenant) filtri har so‘rovda. Hajm 3 yilda ~260 GB, yozish 6 /s. Jamoada bitta backend dasturchi.
-> **Qaror.** PostgreSQL. Ixtiyoriy maydonlar — `jsonb`.
-> **Muqobillar.** MongoDB — tenant va a’zolik cheklovlarini ilovada takrorlash kerak bo‘lardi. DynamoDB — hisobot va filtrlar oldindan rejalashtirilishi kerak.
-> **Oqibatlar.** + cheklovlar, tranzaksiya, RLS, pgvector bitta joyda. − yozish bitta serverga bog‘liq.
-> **Qayta ko‘rish.** Yozish 3 000 /s dan yoki hajm 2 TB dan oshsa.
+**ADR** — qaror yozib qo‘yiladigan qisqa hujjat: nima tanlandi, nega va qachon qayta ko‘riladi.
+
+> **Vaziyat.** Vazifa, loyiha, a’zolar bir-biriga bog‘liq. Har so‘rovda tashkilot bo‘yicha filtr bor. 3 yilda ~260 GB, soniyasiga 6 ta yozuv. Jamoada bitta backend dasturchi.
+> **Qaror.** PostgreSQL. Har xil bo‘ladigan maydonlar — `jsonb` da.
+> **Yana nima bor edi.** MongoDB — bog‘lanish qoidalarini kodda yozish kerak bo‘lardi. DynamoDB — hisobotlarni oldindan rejalashtirish kerak.
+> **Natija.** + qoidalar, tranzaksiya, tashkilotlarni ajratish, qidiruv — bitta joyda. − yozish bitta serverga bog‘liq.
+> **Qayta ko‘rish.** Soniyasiga 3 000 yozuvdan yoki 2 TB dan oshsa.
 
 ## Qidiruv arxitekturasi
 
-Uch xil qidiruv bor va ular bir-birini almashtirmaydi:
+Uch xil qidiruv bor, ular bir-birining o‘rnini bosmaydi:
 
-| | Nimani topadi | Nima topolmaydi | Vosita |
+| | Nimani topadi | Nimani topolmaydi | Vosita |
 |---|---|---|---|
-| Matnli (FTS, BM25) | Aniq so‘z, kod, ism: `ERR_4012` | “Pul qaytarish” so‘ralganda “refund” | PG `tsvector`, Elasticsearch |
-| Vektor | Ma’nosi yaqin | Aniq raqam va kodlar | pgvector |
-| **Gibrid** | Ikkalasi, RRF bilan birlashtirilgan | — | PG’da bitta SQL ([4-tom, 7-bob](#t4-bob-7)) |
+| So‘z bo‘yicha (FTS, BM25) | Aniq so‘z, kod, ism: `ERR_4012` | “Pul qaytarish” so‘ralganda “refund” ni | PostgreSQL `tsvector`, Elasticsearch |
+| Ma’no bo‘yicha (vektor) | Boshqa so‘z bilan aytilgan o‘sha narsani | Aniq raqam va kodlarni | pgvector |
+| **Ikkalasi birga** (gibrid) | Ikkalasini | — | PostgreSQL’da bitta so‘rov ([4-tom, 7-bob](#t4-bob-7)) |
 
-Alohida qidiruv serveri (Elasticsearch, OpenSearch) — **ikkinchi nusxa**: uni bazadan yangilab turish, orqada qolish va farqni topish sizning zimmangizda. PG’dagi qidiruv p95 ga sig‘may qolganda yoki murakkab tahlil (xatolarga chidamli, fasetlar, tillar) kerak bo‘lganda qo‘shiladi.
+Alohida qidiruv serveri (Elasticsearch, OpenSearch) — ma’lumotning **ikkinchi nusxasi**. Uni bazadan yangilab turish va farq chiqsa topish sizga qoladi. Uni faqat PostgreSQL’dagi qidiruv sekinlashganda yoki murakkab talablar chiqqanda qo‘shing.
 
 ## Replikatsiya
 
-**Vazifasi.** Ma’lumotning bir nechta nusxasini saqlash. Ikki xil maqsad bor, ularni aralashtirmang:
+**Bu nima.** Bazaning bir nechta nusxasini ushlash. Ikki xil maqsadi bor:
 
-| | O‘qish replikasi | Zaxira nusxa (standby) |
+| | O‘qish uchun nusxa (replika) | Zaxira nusxa (standby) |
 |---|---|---|
-| Nima uchun | O‘qishni ko‘paytirish | Asosiy yiqilsa, o‘rnini egallash |
-| Odatda | Asinxron | Sinxron |
-| O‘qishga ochiqmi | Ha | Ba’zan |
-| Yozishni tezlashtiradimi | **Yo‘q**: har yozuv hamma nusxada takrorlanadi | Yo‘q |
+| Nima uchun | O‘qishlarni bo‘lishib olish | Asosiysi o‘chsa, o‘rniga o‘tish |
+| Asosiy baza uni kutadimi | Odatda yo‘q | Odatda ha |
+| Undan o‘qisa bo‘ladimi | Ha | Ba’zan |
+| Yozishni tezlashtiradimi | **Yo‘q**: har yozuv unga ham yoziladi | Yo‘q |
 
-PostgreSQL’da asosiy server har o‘zgarishni **WAL** jurnaliga yozadi, replikalar shu jurnalni olib, o‘zida takrorlaydi (streaming replication).
+Qanday ishlaydi: asosiy baza har o‘zgarishni **WAL** degan jurnalga yozib boradi, nusxalar shu jurnalni olib, o‘zida takrorlaydi.
 
 ::: sim replikatsiya | To‘rt holatni ko‘ring. Ikkinchisida savolga javob bering: eskirgan ma’lumotni kim sezadi?
 :::
 
 ### Kechikish (lag)
 
-Odatda millisoniyalar. Lekin katta migratsiya, uzoq `SELECT` yoki to‘yingan disk uni soniya, hatto daqiqagacha cho‘zadi. Shuning uchun lag — **alert qo‘yiladigan metrika**:
+Nusxa asosiydan qancha ortda qolgani **lag** deyiladi. Odatda millisekundlar, lekin og‘ir ish paytida soniya, hatto daqiqa bo‘lib ketadi. Shuning uchun uni kuzatib, ko‘payganda ogohlantirish oling:
 
 ```sql
 SELECT application_name, state,
@@ -89,13 +92,19 @@ SELECT application_name, state,
 FROM pg_stat_replication;
 ```
 
+::: izoh
+`pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)` :: Nusxa necha bayt ortda.
+`replay_lag` :: Necha vaqt ortda.
+`FROM pg_stat_replication` :: Hamma nusxalar ro‘yxati, asosiy bazada so‘raladi.
+:::
+
 ### O‘z yozuvini o‘qish
 
-Uch usul, oddiysidan boshlab:
+Odam o‘zi yozgan narsani darhol ko‘rishi kerak. Uch usul, osonidan boshlab:
 
-1. **Vaqt oynasi.** Yozgan foydalanuvchi 5 soniya asosiydan o‘qiydi (cookie’da belgi). Lag 5 soniyadan oshsa — xato qaytadi.
-2. **Qaysi o‘qish muhimligini ajratish.** Tahrirlash sahifasi, to‘lov, ruxsat — har doim asosiydan. Ro‘yxat, hisobot — replikadan.
-3. **LSN bo‘yicha.** Yozgandan keyin jurnaldagi o‘rinni eslab qolish va replika o‘sha yerga yetganini kutish.
+1. **Vaqt bo‘yicha.** Yozgan odam 5 soniya asosiy bazadan o‘qiydi (belgi cookie’da). Nusxa 5 soniyadan ko‘p kechiksa, baribir ko‘rinmaydi.
+2. **Muhimligiga qarab.** Tahrirlash, to‘lov, ruxsat — doim asosiydan. Ro‘yxat, hisobot — nusxadan.
+3. **Aniq joyi bo‘yicha.** Yozgandan keyin jurnaldagi o‘rin (LSN) eslab qolinadi va nusxa o‘sha yerga yetishi kutiladi.
 
 ::: api WAIT FOR LSN 'lsn' [ WITH ( TIMEOUT '…', NO_THROW ) ] ¦ PostgreSQL 19
 ```sql
@@ -106,30 +115,30 @@ SELECT pg_current_wal_insert_lsn();              -- 0/306EE20 → mijozga (cooki
 WAIT FOR LSN '0/306EE20' WITH (TIMEOUT '100ms', NO_THROW);
 --  status: success → o‘qiyvering;  timeout → asosiyga boring
 ```
-2026-yil noyabrda chiqqan 19-versiyada paydo bo‘ldi. Tranzaksiya ichida emas, alohida buyruq sifatida yuboriladi; `REPEATABLE READ` va undan yuqorida ishlamaydi.
+2026-yil noyabrda chiqqan 19-versiyada paydo bo‘ldi: “nusxa shu joygacha yetib olguncha kut, 100 ms da ulgurmasa, xabar ber”. Tranzaksiya ichida emas, alohida buyruq qilib yuboriladi, `REPEATABLE READ` va undan yuqorida ishlamaydi.
 :::
 
 ### Failover
 
-Asosiy yiqildi. Ketma-ketlik: sezish (10–30 s) → eng oldinda turgan nusxani tanlash → uni asosiy qilish → ilovani yangi manzilga ulash. Boshqariladigan xizmatlarda odatda 20–120 soniya.
+**Bu nima.** Asosiy baza o‘chganda zaxiraga o‘tish. Tartibi: o‘chganini sezish (10–30 soniya) → eng yangi nusxani tanlash → uni asosiy qilish → dasturni unga ulash. Bulutda odatda 20–120 soniya.
 
-Eng xavfli holat — **split brain**: eski asosiy o‘lmagan, faqat tarmoqdan uzilgan edi. U qaytib keldi va o‘zini hali ham asosiy deb biladi. Ikkita asosiy — ikki xil haqiqat. Himoya:
+Eng xavfli holat — **split brain**: eski asosiy o‘chmagan, faqat aloqadan uzilgan ekan. U qaytib keldi va o‘zini hali ham asosiy deb o‘ylaydi. Endi ikkita asosiy baza bor va ularga har xil yoziladi. Himoya:
 
-- Qaror **ko‘pchilik ovozi** bilan: 3 ta kuzatuvchidan 2 tasi “o‘ldi” desa (Patroni + etcd).
-- **Fencing.** Har yangi asosiyga o‘sib boruvchi raqam (epoch) beriladi. Ombor eski raqamli yozuvni rad etadi — eski asosiy yozmoqchi bo‘lsa ham yoza olmaydi.
+- Qarorni **ko‘pchilik** qabul qiladi: 3 ta kuzatuvchidan 2 tasi “o‘chdi” desa (Patroni + etcd).
+- **Fencing** — har yangi asosiyga kattaroq raqam beriladi, eski raqam bilan kelgan yozuv rad etiladi. Eski asosiy yozmoqchi bo‘lsa ham, yoza olmaydi.
 
-Bu g‘oya bazadan tashqarida ham ishlaydi: taqsimlangan qulf, rejalashtirilgan vazifa, deploy — hammasida “eskirgan egasi” muammosi bor.
+Shu fikr boshqa joylarda ham kerak: bir vaqtda bittasi bajarishi kerak bo‘lgan ishlar, qulflar.
 
 ## Backup — replika emas
 
-Replika xatoni ham bir zumda nusxalaydi: `DELETE FROM users` hamma nusxada 50 ms da bajariladi. Backup — vaqtda orqaga qaytish imkoni. 3-2-1 qoidasi: 3 nusxa, 2 xil joy, 1 tasi boshqa hisob yoki provayderda. Tiklab ko‘rilmagan backup — umid, xolos: [9-bob](#t6-bob-9).
+Nusxa (replika) xatoni ham bir zumda ko‘chiradi: adashib `DELETE FROM users` qilsangiz, hamma nusxada o‘chadi. **Backup** — ma’lumotning oldingi holati, unga qaytsa bo‘ladi. 3-2-1 qoidasi: 3 ta nusxa, 2 xil joyda, 1 tasi butunlay boshqa hisobda. Tiklab ko‘rilmagan backup’ga ishonib bo‘lmaydi: [9-bob](#t6-bob-9).
 
 ## Tipik xatolar
 
-- **Hamma narsani replikaga yuborish.** Kirish sahifasi: ro‘yxatdan o‘tdi → darhol kirdi → “bunday foydalanuvchi yo‘q”.
-- **Ikki joyga yozish.** `db.save()` keyin `elastic.index()` — orada yiqilsa, ikkisi farq qiladi. Outbox yoki CDC ([8-bob](#t6-bob-8)).
-- **Hisobot production bazada.** 40 soniyalik `GROUP BY` buferni siqib chiqaradi. Hisobot — replikada yoki tungi agregat jadvalda.
-- **“Har ehtimolga” ikkinchi baza.** Bitta jadval uchun MongoDB qo‘shildi: endi ikkita backup, ikkita monitoring, ikki xil bilim.
+- **Hamma o‘qishni nusxaga yuborish.** Odam ro‘yxatdan o‘tdi, darhol kirdi va “bunday foydalanuvchi yo‘q” degan xabarni ko‘rdi.
+- **Ikki joyga ketma-ket yozish.** Avval bazaga, keyin qidiruvga: orada dastur o‘chsa, ikkalasi har xil bo‘lib qoladi. Yechimi [8-bobda](#t6-bob-8).
+- **Og‘ir hisobotni asosiy bazada hisoblash.** 40 soniyalik hisob hammani sekinlashtiradi. Nusxada yoki tunda hisoblang.
+- **“Har ehtimolga” ikkinchi baza.** Bitta jadval uchun MongoDB qo‘shildi: endi ikkita zaxira, ikkita kuzatuv, ikki xil bilim kerak.
 
 ## Mashqlar
 
@@ -224,7 +233,14 @@ Muddatli qulfning o‘zi yetmaydi: egasi GC pauzasi yoki uxlagan virtual mashina
 ::::
 
 :::: ex oson | Qaysi ombor?
-Har biriga ombor tanlang va bir jumlada asoslang: (1) buyurtmalar va to‘lovlar; (2) foydalanuvchi sessiyalari, 24 soatdan keyin o‘chadi; (3) kuniga 2 milliard bosish hodisasi, hisobot kun va mamlakat bo‘yicha; (4) mahsulot xususiyatlari: telefonda — batareya, kitobda — sahifalar soni; (5) foydalanuvchi yuklagan videolar; (6) “shunga o‘xshash vazifalar”.
+Har biriga ombor tanlang va bir jumlada asoslang:
+
+1. buyurtmalar va to‘lovlar
+2. foydalanuvchi sessiyalari, 24 soatdan keyin o‘chadi
+3. kuniga 2 milliard bosish hodisasi, hisobot kun va mamlakat bo‘yicha
+4. mahsulot xususiyatlari: telefonda — batareya, kitobda — sahifalar soni
+5. foydalanuvchi yuklagan videolar
+6. “shunga o‘xshash vazifalar”
 ::: ans
 1. **PostgreSQL** — tranzaksiya, cheklovlar, `numeric`.
 2. **Redis** — kalit bo‘yicha, TTL o‘zi o‘chiradi. Yo‘qolsa, odamlar qayta kiradi — chidasa bo‘ladi.

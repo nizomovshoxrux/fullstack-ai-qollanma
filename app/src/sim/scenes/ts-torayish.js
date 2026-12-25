@@ -1,7 +1,7 @@
 // TypeScript: tipning satrma-satr torayishi va runtime’dagi haqiqat
 import { push, set, log, del } from '../trace.js'
 export default {
-  kind: 'trace', title: 'TypeScript: tip satrma-satr torayadi',
+  kind: 'trace', title: 'TypeScript tipni qanday aniqlashtiradi',
   panels: [
     { id: 'ts', label: 'TypeScript nima deb biladi', hint: 'yozayotganda', c: 'blue' },
     { id: 'rt', label: 'Brauzerda aslida nima bor', hint: 'ishlayotganda', c: 'teal' },

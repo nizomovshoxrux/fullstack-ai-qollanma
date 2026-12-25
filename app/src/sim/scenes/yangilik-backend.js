@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'Backend: 2025-sentabr — 2026-oktabr', cats: { r: ['Runtime va framework', 'blue'], s: ['Standart va asboblar', 'teal'], x: ['Xavfsizlik', 'coral'] },
+  kind: 'time', title: 'Backend’da 14 oyda nima o‘zgardi', cats: { r: ['Runtime va framework', 'blue'], s: ['Standart va asboblar', 'teal'], x: ['Xavfsizlik', 'coral'] },
   intro: 'Vaqt bo‘yicha yuring: har voqeada nima o‘zgargani va backend dasturchi nima qilishi kerakligi yozilgan.',
   events: [
     { t: 'OpenAPI 3.2 · PostgreSQL 18', w: '2025-09', c: 's', d: 'OpenAPI — API hujjati standarti — bo‘lib keladigan javoblarni ham yozadigan bo‘ldi. PostgreSQL 18 da `uuidv7()` ichida bor: `id` yasash uchun alohida kutubxona shart emas.' },

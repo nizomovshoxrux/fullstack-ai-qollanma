@@ -8,7 +8,7 @@ const N = {
   g: { label: 'Tashqi API', sub: 'Sentry, GitHub', icon: 'cloud', x: 93, y: 50, mx: 76, my: 86, c: 'teal' },
 }
 export default {
-  title: 'MCP serverni ulash va undan foydalanish',
+  title: 'Agentni boshqa tizimga ulash (MCP)',
   intro: '**MCP** — agentni boshqa tizimlarga ulaydigan umumiy “rozetka”: GitHub, xatolar jurnali, baza. Ulash bir daqiqa. Qiyini — xotirani to‘ldirib yubormaslik va begona matnga ishonib qolmaslik.',
   facts: [['Asbob nomi', '`mcp__github__create_issue`'], ['Tool search', 'sxemalar kerak bo‘lganda yuklanadi'], ['Natija chegarasi', '25 ming token, oshsa — faylga']],
   watch: ['Maxfiy kalit qayerda saqlanadi?', '58 ta funksiya qancha joy oladi?', 'Xat ichidagi “buyruq” bajariladimi?'],

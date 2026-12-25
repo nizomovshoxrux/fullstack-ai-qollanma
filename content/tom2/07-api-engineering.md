@@ -385,7 +385,11 @@ upload(
 ## Mashqlar
 
 :::: ex oson | Yondashuvni tanlang
-Code-first, contract-first yoki aralash: 1) TaskFlow — bitta jamoa, Vue frontend va Nest backend bitta monorepo’da; 2) bank hamkorlarga to‘lov API’si beradi, hamkorlar integratsiyani backend tayyor bo‘lishidan oldin boshlashi kerak; 3) 6 ta mikroservis, har biri boshqa jamoada, bir-birini chaqiradi.
+Code-first, contract-first yoki aralash:
+
+1. TaskFlow — bitta jamoa, Vue frontend va Nest backend bitta monorepo’da
+2. bank hamkorlarga to‘lov API’si beradi, hamkorlar integratsiyani backend tayyor bo‘lishidan oldin boshlashi kerak
+3. 6 ta mikroservis, har biri boshqa jamoada, bir-birini chaqiradi
 ::: ans
 1) Code-first (Zod sxema → OpenAPI), OpenAPI repoda va CI’da diff. 2) Contract-first: OpenAPI (yoki TypeSpec) avval kelishiladi, Prism bilan mock beriladi. 3) Aralash yoki contract-first: har servis OpenAPI’ni nashr qiladi, iste’molchilar oasdiff/kontrakt testlari bilan himoyalanadi (yoki ichki aloqa uchun gRPC + protobuf).
 :::
@@ -414,7 +418,12 @@ const toListResponse = (items, meta) => ({ data: items.map(toResponse), meta })
 ::::
 
 :::: ex o‘rta | Saralash va filtr query’si
-`parseListQuery(query)` yozing: `limit` (1–100, standart 20), `sort` — vergulli ro‘yxat, `-` kamayish (`-createdAt,priority` → `[{ field: 'createdAt', dir: 'desc' }, { field: 'priority', dir: 'asc' }]`), faqat `createdAt`, `priority`, `dueDate` ruxsat; `status` — vergulli, faqat `todo | doing | done`. Xatoda `status: 400` va maydonlar ro‘yxati.
+Manzildagi filtr va saralashni o‘qiydigan `parseListQuery(query)` ni yozing.
+
+- `limit` — 1 dan 100 gacha, odatda 20.
+- `sort` — vergul bilan ajratilgan ro‘yxat, oldidagi `-` kamayishni bildiradi: `-createdAt,priority` → `[{ field: 'createdAt', dir: 'desc' }, { field: 'priority', dir: 'asc' }]`. Faqat `createdAt`, `priority`, `dueDate` mumkin.
+- `status` — vergul bilan, faqat `todo | doing | done`.
+- Xato bo‘lsa — `status: 400` va qaysi maydonlar noto‘g‘riligi.
 ::: ans
 ```js
 const SORTABLE = ['createdAt', 'priority', 'dueDate']
@@ -504,7 +513,19 @@ function deprecate({ deprecatedAt, sunsetAt, successor, docs }) {
 ::::
 
 :::: ex qiyin | Buzuvchi o‘zgarish detektori
-`diffSchemas(oldS, newS, direction)` yozing (oasdiff’ning kichik nusxasi): JSON Schema obyektlari (`type`, `properties`, `required`, ichma-ich obyektlar — nuqtali yo‘l). `direction: 'request'` — buzadi: maydon olib tashlandi, tur o‘zgardi, yangi majburiy maydon yoki maydon majburiy bo‘ldi; xavfsiz: yangi ixtiyoriy maydon, majburiy → ixtiyoriy. `'response'` — buzadi: olib tashlandi, tur o‘zgardi, majburiy → ixtiyoriy; xavfsiz: yangi maydon, ixtiyoriy → majburiy. Natija: `{ breaking: [...], safe: [...] }` — xabarlar `removed: a.b`, `type: a (integer→string)`, `required: a`, `optional: a`, `added: a`.
+API o‘zgarganda eski mijozlar buzilib qoladimi, shuni aniqlaydigan `diffSchemas(oldS, newS, direction)` ni yozing. Ikki sxemani solishtiradi (`type`, `properties`, `required`; ichma-ich maydon yo‘li nuqta bilan yoziladi).
+
+**`direction: 'request'`** — mijoz yuboradigan ma’lumot:
+
+- buzadi: maydon olib tashlandi, turi o‘zgardi, yangi majburiy maydon qo‘shildi yoki maydon majburiy bo‘ldi;
+- xavfsiz: yangi ixtiyoriy maydon, majburiy maydon ixtiyoriy bo‘ldi.
+
+**`'response'`** — server qaytaradigan ma’lumot:
+
+- buzadi: maydon olib tashlandi, turi o‘zgardi, majburiy maydon ixtiyoriy bo‘ldi;
+- xavfsiz: yangi maydon, ixtiyoriy maydon majburiy bo‘ldi.
+
+Natija: `{ breaking: [...], safe: [...] }`, ichida shunday xabarlar: `removed: a.b`, `type: a (integer→string)`, `required: a`, `optional: a`, `added: a`.
 ::: ans
 ```js
 function diffSchemas(oldS, newS, direction) {
@@ -536,7 +557,11 @@ Haqiqiy oasdiff 300 dan ortiq qoidani tekshiradi (enum, format, chegaralar, para
 ::::
 
 :::: ex o‘rta | Readiness agregatori
-`checkHealth(checks, { timeoutMs })` yozing: `checks` — `{ nomi: async () => {...} }`; hammasi **parallel**; har biri `timeoutMs` dan oshsa — `down` (`message: 'timeout'`); natija `{ status: 'ok' | 'error', info: { nomi: { status: 'up' } }, error: { nomi: { status: 'down', message } }, httpStatus: 200 | 503 }`.
+Server tayyormi, shuni tekshiradigan `checkHealth(checks, { timeoutMs })` ni yozing. `checks` — `{ nomi: async () => {...} }`: baza, Redis kabi qismlarning tekshiruvlari.
+
+- Hammasi **birga** (parallel) tekshirilsin.
+- Biri `timeoutMs` dan uzoq cho‘zilsa — `down`, `message: 'timeout'`.
+- Natija: `{ status: 'ok' | 'error', info: { nomi: { status: 'up' } }, error: { nomi: { status: 'down', message } }, httpStatus: 200 | 503 }`.
 ::: ans
 ```js
 async function checkHealth(checks, { timeoutMs = 1000 } = {}) {
@@ -562,7 +587,15 @@ async function checkHealth(checks, { timeoutMs = 1000 } = {}) {
 ::::
 
 :::: ex oson | Log darajasini tanlang
-Qaysi daraja: 1) server 3000-portda ishga tushdi; 2) Telegram API’ga so‘rov 2-urinishda muvaffaqiyatli bo‘ldi; 3) baza ulanishi yo‘qoldi, 500 qaytdi; 4) `JWT_SECRET` yo‘q, ilova to‘xtadi; 5) SQL so‘rov matni va parametrlari; 6) mijoz eskirgan `/v1` ni chaqirdi; 7) foydalanuvchi parolini xato kiritdi.
+Qaysi daraja:
+
+1. server 3000-portda ishga tushdi
+2. Telegram API’ga so‘rov 2-urinishda muvaffaqiyatli bo‘ldi
+3. baza ulanishi yo‘qoldi, 500 qaytdi
+4. `JWT_SECRET` yo‘q, ilova to‘xtadi
+5. SQL so‘rov matni va parametrlari
+6. mijoz eskirgan `/v1` ni chaqirdi
+7. foydalanuvchi parolini xato kiritdi
 ::: ans
 1) `info`. 2) `warn` (qayta urinish — kuzatish kerak, lekin boshqarildi). 3) `error`. 4) `fatal`. 5) `debug` (production’da o‘chiq; parametrlarda shaxsiy ma’lumot bo‘lishi mumkin). 6) `warn` (yoki `info` + metrika) — kim ko‘chmaganini bilish uchun. 7) `info` yoki xavfsizlik audit logi (parolning o‘zisiz!) — ketma-ket ko‘p urinish bo‘lsa `warn` va rate limit (10-bob).
 :::

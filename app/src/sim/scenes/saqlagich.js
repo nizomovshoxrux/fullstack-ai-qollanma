@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['So‘rov', 'blue'], ok: ['Javob', 'green'], no: ['Xato', 'coral'], z: ['Zaxira', 'amber'] }
 export default {
-  title: 'Circuit breaker: yiqilganni urmaslik', nodes, kinds, intro: '**Circuit breaker** — uydagi elektr saqlagichining dasturdagi nusxasi. Hamkor xizmat (masalan, to‘lov) ketma-ket xato bersa, saqlagich “uziladi”: so‘rovlar unga yuborilmaydi, foydalanuvchi darhol zaxira javob oladi. Biroz vaqtdan keyin bitta sinov so‘rovi ketadi.', watch: ['To‘lov xizmati ishlamasa, foydalanuvchi qancha kutadi?', 'U tiklanganini serverimiz qanday biladi?'],
+  title: 'Circuit breaker: ishlamayotgan xizmatga urilavermaslik', nodes, kinds, intro: '**Circuit breaker** — uydagi elektr saqlagichining dasturdagi nusxasi. Hamkor xizmat (masalan, to‘lov) ketma-ket xato bersa, saqlagich “uziladi”: so‘rovlar unga yuborilmaydi, foydalanuvchi darhol zaxira javob oladi. Biroz vaqtdan keyin bitta sinov so‘rovi ketadi.', watch: ['To‘lov xizmati ishlamasa, foydalanuvchi qancha kutadi?', 'U tiklanganini serverimiz qanday biladi?'],
   variants: [
     { id: 'no', label: 'Saqlagichsiz', bad: true, steps: [
       { t: 'Hamkor sekinlashdi', d: 'Saqlagich yo‘q. Hamkor 0,1 soniya o‘rniga 30 soniyada javob beryapti. Har so‘rov shu vaqt davomida ulanish va xotirani **band qilib turadi**.', mark: { h: 'bad' }, m: [{ f: 'u', t: 'a', k: 'q', l: 'to‘lov' }, { f: 'a', t: 'h', via: ['b'], k: 'q', l: 'charge()', set: { a: { kutyapti: '3000' } } }] },

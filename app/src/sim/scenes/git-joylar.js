@@ -6,7 +6,7 @@ const nodes = {
   g: { label: 'GitHub', sub: 'jamoa nusxasi', icon: 'cloud', x: 92, y: 50, mx: 76, my: 90, c: 'violet' },
 }
 export default {
-  title: 'Git’ning to‘rt joyi', intro: 'Git’da o‘zgarish to‘rt joydan birida bo‘ladi:\n**Ish papkasi:** siz tahrir qilayotgan fayllar.\n**Index:** keyingi commit’ga tanlab qo‘yilganlar.\n**Mahalliy repo:** saqlangan commit’lar, kompyuteringizdagi `.git` papkasida.\n**GitHub:** jamoa ko‘radigan nusxa.\nGit buyruqlarining ko‘pi o‘zgarishni shu joylarning biridan ikkinchisiga o‘tkazadi.', nodes,
+  title: 'Git’da fayl turadigan to‘rt joy', intro: 'Git’da o‘zgarish to‘rt joydan birida bo‘ladi:\n**Ish papkasi:** siz tahrir qilayotgan fayllar.\n**Index:** keyingi commit’ga tanlab qo‘yilganlar.\n**Mahalliy repo:** saqlangan commit’lar, kompyuteringizdagi `.git` papkasida.\n**GitHub:** jamoa ko‘radigan nusxa.\nGit buyruqlarining ko‘pi o‘zgarishni shu joylarning biridan ikkinchisiga o‘tkazadi.', nodes,
   watch: ['Nega `add` va `commit` ikkita alohida buyruq?', '`fetch` siz tahrir qilayotgan fayllarni o‘zgartiradimi?'],
   kinds: { go: ['Oldinga', 'green'], back: ['Orqaga', 'coral'], net: ['Tarmoq orqali', 'violet'] },
   variants: [

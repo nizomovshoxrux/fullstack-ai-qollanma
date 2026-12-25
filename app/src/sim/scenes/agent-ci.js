@@ -1,6 +1,6 @@
 // CI’da agent: PR review va fork PR xavfi
 export default {
-  title: 'CI’dagi agent: PR review va uning xavfi',
+  title: 'GitHub’da o‘zi ishlaydigan tekshiruvchi',
   intro: 'Har pull request ochilganda agent o‘zgarishlarni o‘qib, izoh yozadi. Muammo shundaki, pull request’ni **begona odam** ham ochishi mumkin, u yerda esa sizning maxfiy kalitlaringiz bor. Yashirin buyruq uchun juda qulay joy.',
   facts: [['Buyruq', '`claude -p … --allowedTools`'], ['Token', '`contents: read`, `pull-requests: write`'], ['Trigger', '`pull_request` — fork uchun sirlarsiz']],
   watch: ['Agentga nimalarga ruxsat berilgan?', 'Begona odamning pull request’i sirlarni ko‘radimi?', '`pull_request_target` nega xavfli?'],

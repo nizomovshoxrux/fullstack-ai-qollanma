@@ -5,7 +5,7 @@ const M = ['default', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypass'], A = [
 const T = [[2, 1, 1, 1, 0], [2, 2, 1, 1, 0], [2, 0, 3, 0, 0], [2, 2, 3, 3, 0], [2, 0, 0, 0, 0], [2, 2, 2, 2, 0]]
 const C = { 2: ['green', 1.1, 'o‘tadi', 'ok'], 1: ['amber', .62, 'so‘raydi', 'sm'], 0: ['coral', .2, 'rad', 'bad'], 3: ['violet', .85, 'tekshiradi', 'sm'] }
 export default {
-  kind: 'blocks', title: 'Olti rejim, besh amal', start: 3, cam: { h: 460, az: -.18, el: .98, floor: .7, pad: { x: 34, t: 24, b: 14 }, tor: { h: 540, az: -.05, el: 1.12, pad: { x: 16, t: 30, b: 12 } } },
+  kind: 'blocks', title: 'Agent so‘ramasdan nima qila oladi', start: 3, cam: { h: 460, az: -.18, el: .98, floor: .7, pad: { x: 34, t: 24, b: 14 }, tor: { h: 540, az: -.05, el: 1.12, pad: { x: 16, t: 30, b: 12 } } },
   intro: '**Rejim** — agent sizdan **so‘ramasdan** nimalar qila olishi. Chapdan o‘ngga ish tezlashadi, nazorat kamayadi. Baland yashil — o‘zi qiladi, sariq — sizdan so‘raydi, past qizil — taqiqlangan.',
   watch: ['Qaysi qator hamma rejimda bir xil?', '`plan` rejimida fayl o‘zgaradimi?'],
   steps: [

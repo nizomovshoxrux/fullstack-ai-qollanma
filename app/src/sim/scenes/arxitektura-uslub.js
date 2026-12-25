@@ -1,7 +1,7 @@
 // Uch arxitektura uslubi 3D’da: qatlamli, hexagonal, modulli monolit
 const R = Math.PI / 180, box = (id, x, y, z, w, h, d, c, l, e = {}) => ({ id, p: [x, y, z], z: [w, h, d], c, l, lc: 'sm', la: .5, k: 2.4, ...e })
 export default {
-  kind: 'blocks', title: 'Uch arxitektura uslubi', cam: { h: 440, az: -.5, el: .62, floor: .6, pad: { x: 26, t: 26, b: 14 } },
+  kind: 'blocks', title: 'Kodni qismlarga ajratishning uch yo‘li', cam: { h: 440, az: -.5, el: .62, floor: .6, pad: { x: 26, t: 26, b: 14 } },
   intro: '**Arxitektura** — kod qismlarga qanday bo‘lingani va qaysi biri qaysinisini bilishi. Yaxshi yoki yomonligini bitta savol ko‘rsatadi: **biror narsa o‘zgarsa, nechta joyni tuzatasiz?** Uchalasida ham bir xil TaskFlow.',
   watch: ['Baza almashsa, qaysi qismlar o‘zgaradi?', 'Yangi imkoniyat qo‘shilsa-chi?'],
   variants: [

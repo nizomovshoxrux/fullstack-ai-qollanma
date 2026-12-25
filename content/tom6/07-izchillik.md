@@ -8,107 +8,107 @@ zonename: Ma’lumotlar
 roadmap: System Design: 22-hafta
 time: 5–6 soat
 versions: PostgreSQL 19 · Raft · CRDT (Yjs)
-lead: Bitta serverda “hozirgi qiymat” degan gap aniq. Ikki nusxada — endi emas: Toshkentdagi nusxa bitta, Frankfurtdagisi boshqa narsani ko‘rsatishi mumkin. Bu bobda qanday kafolatlar borligi, ularning narxi va foydalanuvchi buni qanday his qilishini ko‘rasiz. Oxirida Kanban kartasini ziddiyatsiz ko‘chirishni yozasiz.
+lead: Ma’lumot bitta serverda bo‘lsa, “hozir nechta?” degan savolga bitta javob bor. Ikki nusxada esa ular biroz farq qilishi mumkin: Toshkentdagisi bitta, Frankfurtdagisi boshqa sonni ko‘rsatadi. Foydalanuvchiga nima va’da qilasiz — bu **izchillik** (consistency) deyiladi. Bobda qanday va’dalar borligi, har birining narxi va ikki kishi bir narsani bir vaqtda o‘zgartirganda nima qilish tushuntiriladi.
 ---
 
 ## Izchillik darajalari
 
-**Vazifasi.** “O‘qiganimda nimani ko‘raman?” degan savolga aniq va’da.
+**Bu nima.** “O‘qisam, eng yangisini ko‘ramanmi?” degan savolga tizimning aniq va’dasi. Va’da qancha kuchli bo‘lsa, shuncha qimmat va sekin.
 
 ::: sim izchillik | To‘rt va’da, to‘rt xil ekran. Har birida o‘quvchi nechta izohni ko‘rganiga qarang.
 :::
 
-| Kafolat | Kundalik misol | Buzilsa |
+| Va’da | Oddiy tilda | Bo‘lmasa nima bo‘ladi |
 |---|---|---|
-| **Strong** (linearizable) | Pul yechildi — hamma joyda bir xil qoldiq | Bitta pul ikki marta sarflanadi |
-| **Read-your-writes** | Izoh yozdim — o‘zim darhol ko‘raman | “Saqlanmadi” deb yana bosadi |
-| **Monotonic reads** | Sahifani yangilasam, izohlar **kamayib** qolmaydi | 15 ta edi, 14 ta bo‘ldi, yana 15 ta |
+| **Strong** | Hamma har doim eng yangisini ko‘radi | Bitta pul ikki marta sarflanadi |
+| **Read-your-writes** | O‘zim yozganimni darhol ko‘raman | “Saqlanmadi” deb yana bosadi |
+| **Monotonic reads** | Ko‘rganim orqaga qaytmaydi | Izohlar 15 ta edi, 14 ta bo‘ldi, yana 15 ta |
 | **Causal** | Javob savoldan oldin ko‘rinmaydi | “Ha, roziman” — nimaga? |
-| **Eventual** | Layklar soni bir ozdan keyin to‘g‘rilanadi | Odatda hech kim sezmaydi |
+| **Eventual** | Ertami-kechmi hamma joyda bir xil bo‘ladi | Odatda hech kim sezmaydi |
 
-Eng foydali savol “strong yoki eventual” emas, **“shu ekranda, shu odamga nima yetarli”**. Bitta tizimda hammasi birga yashaydi: to‘lov — strong, profil — read-your-writes, ko‘rishlar soni — eventual.
+To‘g‘ri savol “qaysi biri eng yaxshi?” emas, **“shu ekranda, shu odamga nima yetadi?”**. Bitta tizimda hammasi birga ishlatiladi: to‘lovda — strong, profilda — read-your-writes, ko‘rishlar sonida — eventual.
 
 ## CAP teoremasi
 
-**Vazifasi.** Nusxalar orasida tarmoq uzilganda tanlov muqarrarligini aytadi.
+**Bu nima.** Nusxalar orasidagi aloqa uzilganda tanlash kerakligini aytadigan qoida. Uch harf:
 
-- **C** — har o‘qish oxirgi yozuvni ko‘radi yoki xato oladi.
-- **A** — har so‘rov javob oladi (xato emas), eng yangisi bo‘lishi shart emas.
-- **P** — nusxalar orasidagi aloqa uzilsa ham ishlash.
+- **C** (consistency) — har o‘qish eng yangi yozuvni ko‘radi yoki xato oladi.
+- **A** (availability) — har so‘rov javob oladi, eng yangisi bo‘lmasa ham.
+- **P** (partition tolerance) — aloqa uzilsa ham tizim ishlab turadi.
 
 ::: sim cap | Uzilish paytida CP va AP nima qilishini solishtiring: kim xizmatsiz qoldi, kimdan uzr so‘raldi?
 :::
 
-“Uchtadan ikkitasini tanla” degan ta’rif chalg‘itadi: tarmoq uzilishi sizdan ruxsat so‘ramaydi, ya’ni P — berilgan. Haqiqiy tanlov: **uzilish paytida** rad etamizmi (CP) yoki eskirgan bo‘lsa ham javob beramizmi (AP).
+Ko‘p joyda “uchtadan ikkitasini tanla” deyiladi, bu chalg‘itadi: aloqa uzilishi sizdan so‘ramaydi. Haqiqiy tanlov bitta: **aloqa uzilgan paytda** rad etasizmi (CP) yoki eski bo‘lsa ham javob berasizmi (AP).
 
-| | CP | AP |
+| | CP — aniqlik muhim | AP — javob muhim |
 |---|---|---|
-| Uzilganda | “Hozir bajarib bo‘lmaydi” | Ikkala tomon ishlaydi, keyin kelishtiriladi |
-| Misol | etcd, PostgreSQL sinxron replika bilan | Cassandra, DynamoDB (standart), DNS |
-| Qayerda | To‘lov, bron, qulf, sozlama | Savat, lenta, hisoblagich |
+| Aloqa uzilganda | “Hozir bajarib bo‘lmaydi” | Ikkala tomon ishlaydi, keyin kelishtiriladi |
+| Misol | etcd, zaxirasini kutadigan PostgreSQL | Cassandra, DynamoDB, DNS |
+| Qayerda kerak | To‘lov, bron, sozlama | Savat, yangiliklar, hisoblagich |
 
 ### PACELC: uzilish yo‘q paytda ham tanlov bor
 
-Uzilish yiliga bir necha marta bo‘ladi. Kunlik savol boshqa: **kechikishmi yoki izchillikmi?** Sinxron replika — har yozuvga +1–100 ms, asinxron — tez, lekin eskirgan o‘qish. To‘liq yozuv: *uzilsa — A yoki C, aks holda — kechikish (L) yoki C*.
+Aloqa yiliga bir necha marta uziladi. Qolgan kunlarda savol boshqa: **tezlikmi yoki aniqlikmi?** Nusxa yozib bo‘lishini kutsangiz, har yozuv 1–100 ms sekinlashadi. Kutmasangiz, tez, lekin eski ma’lumot ko‘rinishi mumkin.
 
 ## Kvorum
 
-**Vazifasi.** Hamma nusxani kutmasdan ham eng yangi qiymatni ko‘rishni kafolatlash.
+**Nega kerak.** Hamma nusxani kutmasdan ham eng yangi qiymatni ko‘rish uchun.
 
-N nusxadan W tasi yozuvni tasdiqlaydi, o‘qish R tasidan so‘raydi. **W + R > N** bo‘lsa, ikki to‘plam kamida bitta nusxada kesishadi — demak eng yangisi albatta ko‘rinadi.
+Ma’lumot N ta nusxada. Yozganda W tasi “saqladim” deyishini kutamiz, o‘qiganda R tasidan so‘raymiz. **W + R > N** bo‘lsa, so‘ralgan nusxalarning kamida bittasi yangi yozuvni olgan bo‘ladi.
 
 ::: sim kvorum | “Tez yozish”ni tanlab, “200 marta sinash”ni bosing. Keyin “Kuchli”da takrorlang va bitta nusxani uzing.
 :::
 
-| N=3 | Yozish | O‘qish | Nusxa yo‘qolsa |
+| 3 ta nusxa | Yozish | O‘qish | Nechta nusxa o‘chsa ishlaydi |
 |---|---|---|---|
-| W=2, R=2 | 2 ta tasdiq | eng yangisi | 1 tasiga chidaydi |
-| W=1, R=1 | bir zumda | eskirgan bo‘lishi mumkin | 2 tasiga chidaydi |
-| W=3, R=1 | eng sekinini kutadi | eng yangisi, tez | yozish to‘xtaydi |
+| W=2, R=2 | 2 ta tasdiqni kutadi | Doim eng yangisi | 1 ta |
+| W=1, R=1 | Juda tez | Eski bo‘lishi mumkin | 2 ta |
+| W=3, R=1 | Eng sekinini kutadi | Eng yangisi, tez | Bittasi o‘chsa, yozib bo‘lmaydi |
 
-Nega nusxalar **toq** bo‘ladi? 3 ta — 1 tasiga, 4 ta ham faqat 1 tasiga chidaydi (ko‘pchilik — 3), 5 ta — 2 tasiga. To‘rtinchi server pulga arzimaydi. etcd, Consul, Kafka’ning boshqaruvi (**Raft** algoritmi) aynan ko‘pchilik ovozi bilan ishlaydi: kim rahbar ekanini hamma bir xil biladi.
+Nega nusxalar **toq** sonda bo‘ladi? Ko‘pchilik ovoz berishi kerak. 3 tadan 1 tasi o‘chsa, 2 tasi ko‘pchilik. 4 tada ham faqat 1 tasi o‘chishi mumkin, demak to‘rtinchisi foyda bermaydi. 5 tada — 2 tasi. etcd va Consul shunday ishlaydi (**Raft** algoritmi).
 
 ## Bir vaqtda o‘zgartirish
 
-Ikki odam bitta narsani bir vaqtda o‘zgartirdi. Besh yo‘l:
+Ikki odam bitta narsani bir vaqtda o‘zgartirdi. Besh yo‘l bor:
 
 | Usul | Nima bo‘ladi | Qayerda |
 |---|---|---|
-| **Qulf** (pessimistik) | Ikkinchisi kutadi | Qisqa, kritik: `SELECT … FOR UPDATE` |
-| **Versiya** (optimistik) | Ikkinchisi `409/412` oladi, qayta o‘qiydi | Formalar, vazifa tahriri |
-| **LWW** — oxirgi yozuv yutadi | Birinchisi **jimgina yo‘qoladi** | Faqat yo‘qotish bilinmaydigan joyda |
-| **Birlashtirish** | Har xil maydonlar — ikkalasi ham saqlanadi | Maydon darajasida `PATCH` |
-| **CRDT** | Har qanday tartibda birlashtirilsa ham natija bir xil | Birga tahrirlash, oflayn ilova |
+| **Qulf** | Birinchisi tugatguncha ikkinchisi kutadi | Qisqa va muhim ish: `SELECT … FOR UPDATE` |
+| **Versiya** | Ikkinchisiga “bu orada o‘zgardi” deyiladi (`409/412`) | Formalar, vazifani tahrirlash |
+| **Oxirgisi yutadi** (LWW) | Birinchisining o‘zgarishi **bildirmasdan yo‘qoladi** | Faqat yo‘qolsa zarari yo‘q joyda |
+| **Birlashtirish** | Har xil maydon bo‘lsa, ikkalasi ham saqlanadi | Faqat o‘zgargan maydonni yuborish: `PATCH` |
+| **CRDT** | Qaysi tartibda birlashtirilsa ham natija bir xil | Birga tahrirlash, internetsiz ishlash |
 
 ### Soatga ishonmang
 
-LWW “oxirgi”ni server soati bilan aniqlaydi. Ikki serverning soati 100 ms farq qilsa, keyingi yozuv avvalgisiga “yutqazadi”. Yechimlar:
+“Oxirgisi” server soati bilan aniqlanadi. Ikki serverning soati 100 ms farq qilsa, keyin yozilgani “oldingi” bo‘lib qolishi mumkin. Yechimlar:
 
-- Tartibni **bitta joy** bersin: baza ketma-ketligi, versiya raqami.
-- **Lamport soati**: har xabarda hisoblagich, qabul qilgan `max(o‘zimniki, kelgan) + 1` qiladi. “Avval-keyin” tartibini beradi, haqiqiy vaqtni emas.
-- **Versiya vektori**: har nusxaning o‘z hisoblagichi — ikki o‘zgarish parallel bo‘lganini **aniqlay oladi**.
+- Tartibni **bitta joy** bersin: bazadagi ketma-ket raqam yoki versiya.
+- **Lamport soati**: soat o‘rniga sanoq. Xabar kelganda `max(o‘zimniki, kelgan) + 1` qilinadi. Nima oldin bo‘lganini biladi, soat nechaligini emas.
+- **Versiya vektori**: har nusxaning o‘z sanog‘i bor. Ikki o‘zgarish bir vaqtda bo‘lganini **aniqlay oladi**.
 
 ### Optimistik interfeys
 
-Karta surildi — server javobini kutmasdan ko‘chiriladi, xato bo‘lsa qaytariladi. Bu ham izchillik qarori: foydalanuvchi bir necha yuz millisoniya **bo‘lmagan** holatni ko‘radi. Qoidalar: qaytarish yo‘li albatta bo‘lsin; server javobi kelganda haqiqiy holat yozilsin; pul va o‘chirish uchun ishlatilmasin.
+**Bu nima.** Karta surilganda server javobini kutmasdan ko‘chirish, xato bo‘lsa, joyiga qaytarish. Foydalanuvchiga tez ko‘rinadi, lekin bir lahza hali **tasdiqlanmagan** holatni ko‘radi. Qoidalar: xato bo‘lsa, albatta qaytarilsin; server javobi kelgach, haqiqiy holat qo‘yilsin; pul va o‘chirishda ishlatilmasin.
 
 ## Kanban: real-time va izchillik
 
-Roadmap’ning 22-haftalik mashqi. Karta joyi **strong** bo‘lishi shartmi?
+Vazifalar doskasida karta joyi har doim eng yangi bo‘lishi shartmi?
 
-- Ikki kishi bitta kartani bir vaqtda sursa, oxirgisi yutadi — bu yerda LWW **mumkin**: hech narsa yo‘qolmaydi, karta baribir doskada.
-- Status o‘tishi (`done` → avtomatik hisob-faktura) esa qoida — u serverda versiya bilan tekshiriladi.
-- Boshqalar o‘zgarishni 100 ms kech ko‘rsa — sezmaydi: SSE orqali eventual.
-- Tartib raqami (`position: 1, 2, 3…`) — muammo: bitta kartani suradigan bo‘lsangiz, qolgan 40 tasining raqami o‘zgaradi va parallel surishlar to‘qnashadi. Yechim — **oraliq kalit**: ikki qo‘shni orasidagi matn (`a` va `c` orasida — `b`). Faqat bitta qator yangilanadi.
+- Ikki kishi bitta kartani bir vaqtda sursa, oxirgisi yutadi. Bu yerda **mumkin**: karta yo‘qolmaydi, baribir doskada.
+- Holatning o‘zgarishi esa (`done` bo‘lsa, hisob-faktura chiqadi) — qoida. Uni server versiya bilan tekshiradi.
+- Boshqalar o‘zgarishni 0,1 soniya kech ko‘rsa, sezmaydi.
+- Kartalar tartibi: `1, 2, 3…` deb raqamlasangiz, bittasini surganda qolgan 40 tasining raqami ham o‘zgaradi. Yechim — ikki qo‘shni **orasidagi** matnli kalit: `a` va `c` orasiga `b`. Faqat bitta qator o‘zgaradi.
 
-Oxirgi mashqda aynan shuni yozasiz. Jira, Figma va Linear ham shunga o‘xshash usuldan foydalanadi.
+Oxirgi mashqda shuni yozasiz. Jira, Figma va Linear ham shunga o‘xshash usuldan foydalanadi.
 
 ## Tipik xatolar
 
-- **“Eventual” ni “tasodifiy” deb tushunish.** Qachon yetib borishini o‘lchang va chegara qo‘ying: “99 % — 2 soniyada”.
-- **O‘qib, hisoblab, yozish.** `qoldiq = get(); set(qoldiq − 1)` — ikki parallel so‘rov bitta mahsulotni sotadi. Atomar `UPDATE … SET q = q − 1 WHERE q > 0`.
-- **Hamma joyda strong talab qilish.** Layk soni uchun global tranzaksiya — ikki qit’a orasida har bosishga 200 ms.
-- **Taqsimlangan qulfga mutlaq ishonish.** Qulf muddati o‘tib ketishi mumkin — fencing kerak ([4-bob](#t6-bob-4)).
+- **“Eventual” ni “qachondir” deb qoldirish.** Qancha kechikishini o‘lchang va chegara qo‘ying: “99 foizi 2 soniyada yetib borsin”.
+- **O‘qib, hisoblab, yozish.** `qoldiq = get(); set(qoldiq − 1)`: ikki so‘rov bir vaqtda kelsa, bitta mahsulot ikki marta sotiladi. Bitta buyruqda bajaring: `UPDATE … SET q = q − 1 WHERE q > 0`.
+- **Hamma joyda eng kuchli va’da.** Layklar soni uchun ikki qit’a kelishsa, har bosish 200 ms sekinlashadi.
+- **Umumiy qulfga ko‘r-ko‘rona ishonish.** Uning muddati ish tugamasdan o‘tib ketishi mumkin. Eski egasining yozuvini rad etish kerak ([4-bob](#t6-bob-4)).
 
 ## Mashqlar
 

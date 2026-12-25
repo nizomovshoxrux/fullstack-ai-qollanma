@@ -10,7 +10,7 @@ const nodes = {
 }
 const kinds = { u: ['Yuklash', 'blue'], m: ['Ma’lumot', 'teal'], j: ['Vazifa', 'violet'], v: ['Video', 'green'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Video: yuklashdan tomoshabingacha', nodes, kinds, intro: 'Odam 1 GB video yukladi. Ikki muammo bor: katta fayl serverni band qilmasligi va odam 10 daqiqa kutmasligi kerak. Yechimi: faylni **to‘g‘ridan-to‘g‘ri omborga** yuklash va videoni **bo‘laklab** ishlash.', watch: ['1 GB fayl qaysi serverdan o‘tdi?', 'Bitta bo‘lakda xato chiqsa, nima takrorlanadi?'],
+  title: 'Video: yuklashdan tomoshagacha', nodes, kinds, intro: 'Odam 1 GB video yukladi. Ikki muammo bor: katta fayl serverni band qilmasligi va odam 10 daqiqa kutmasligi kerak. Yechimi: faylni **to‘g‘ridan-to‘g‘ri omborga** yuklash va videoni **bo‘laklab** ishlash.', watch: ['1 GB fayl qaysi serverdan o‘tdi?', 'Bitta bo‘lakda xato chiqsa, nima takrorlanadi?'],
   variants: [
     { id: 'up', label: 'Yuklash', steps: [
       { t: 'Ruxsatnoma', d: 'Server faylni olmaydi, faqat **ruxsatnoma** beradi: 15 daqiqa ishlaydigan maxsus manzil (presigned URL).', m: [{ f: 'b', t: 'a', k: 'm', l: 'video.mp4, 800 MB' }, { f: 'a', t: 'b', k: 'm', l: 'presigned URL' }] },

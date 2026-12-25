@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'System design: to‘qqiz bekat', sx: 2.9, cats: { q: ['Savol', 'blue'], d: ['Dizayn', 'teal'], s: ['Sinov', 'coral'], r: ['Qaror', 'green'] },
+  kind: 'time', title: 'Tizimni loyihalash: to‘qqiz qadam', sx: 2.9, cats: { q: ['Savol', 'blue'], d: ['Dizayn', 'teal'], s: ['Sinov', 'coral'], r: ['Qaror', 'green'] },
   intro: '**System design** — kod yozishdan oldin tizim qanday ishlashini o‘ylab chiqish: qanday qismlari bor, ular qanday gaplashadi, biri buzilsa nima bo‘ladi. Misolimiz: “vazifaga izoh yozilsa, ishtirokchilarga xabar borsin”. Shu to‘qqiz qadamdan o‘tamiz.',
   events: [
     { t: 'Tizim nima qiladi', w: '1 · funksional', c: 'q', d: '**Tizim nima qilishi kerak?** Izoh yozilsa, ishtirokchilarga saytda va emailda xabar boradi, email’ni o‘chirib qo‘ysa bo‘ladi. **Nima qilmasligini** ham yozing: SMS yuborilmaydi. Aks holda keyin tortishuv chiqadi.' },

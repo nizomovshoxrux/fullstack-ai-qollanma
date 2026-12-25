@@ -336,7 +336,12 @@ Bu — “to‘liq skan” (aniq kNN). Bir necha ming element uchun yetarli; und
 ::::
 
 :::: ex o‘rta | Xatboshilar bo‘yicha bo‘laklash
-`chunkText(text, maxWords)`: matnni xatboshilarga (`\n\n` va undan ko‘p bo‘sh qator) ajrating va ketma-ket xatboshilarni bitta bo‘lakka **so‘zlar soni `maxWords` dan oshmaguncha** yig‘ing. Bitta xatboshining o‘zi `maxWords` dan uzun bo‘lsa — uni so‘zlar bo‘yicha `maxWords` lik qismlarga bo‘ling. Bo‘lak ichida xatboshilar `\n\n` bilan qo‘shiladi; bo‘sh bo‘laklar bo‘lmasin.
+Uzun matnni qidirish uchun mayda bo‘laklarga ajratadigan `chunkText(text, maxWords)` ni yozing. Gap o‘rtasidan kesmaslik uchun xatboshilar bo‘yicha bo‘linadi.
+
+- Matnni xatboshilarga ajrating (`\n\n` va undan ko‘p bo‘sh qator).
+- Ketma-ket xatboshilarni bitta bo‘lakka **so‘zlar soni `maxWords` dan oshmaguncha** yig‘ing, orasiga `\n\n` qo‘ying.
+- Bitta xatboshining o‘zi `maxWords` dan uzun bo‘lsa, uni `maxWords` tadan so‘zga bo‘ling.
+- Bo‘sh bo‘laklar bo‘lmasin.
 ::: ans
 ```js
 function chunkText(text, maxWords) {

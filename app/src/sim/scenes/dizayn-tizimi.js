@@ -8,7 +8,7 @@ const layers = [
   { id: 'q', l: 'Qoidalar', s: 'tamoyil, hujjat, kelishuv', c: 'gray', m: 'book', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Brend rangi o‘zgardi: bir kunmi yoki uch haftami?', layers,
+  kind: 'stack', title: 'Brend rangi o‘zgardi: bir kunlik ishmi yoki uch haftalikmi', layers,
   intro: '**Dizayn tizimi** — ranglar, o‘lchamlar, tayyor komponentlar va ularni ishlatish qoidalari bitta joyda yig‘ilgani.\nRasmda u qavatlar bo‘lib turibdi: pastda qoida va ranglar, tepada tayyor sahifalar. Pastdagi o‘zgarish yuqoriga o‘zi yetib boradi.',
   watch: ['Nechta joyni qo‘lda o‘zgartirishga to‘g‘ri keldi?', 'Natijani kim va qanday tekshirdi?'],
   variants: [

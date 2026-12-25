@@ -6,7 +6,7 @@ const layers = [
   { id: 'h', l: 'Handler', s: 'tasks.findAll()', c: 'teal', m: 'cog', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Interceptor: handler’ning atrofida', layers, intro: '**Interceptor** kodingizni o‘rab oladi va **ikki marta** ishlaydi: so‘rov kirayotganda va javob chiqayotganda. O‘rtada `next.handle()` — sizning kodingizni ishga tushiradigan chaqiruv.\nBir nechtasi bo‘lsa, ular ustma-ust turadi, xuddi piyoz qavatlaridek.',
+  kind: 'stack', title: 'Interceptor: ishdan oldin va keyin ishlaydigan kod', layers, intro: '**Interceptor** kodingizni o‘rab oladi va **ikki marta** ishlaydi: so‘rov kirayotganda va javob chiqayotganda. O‘rtada `next.handle()` — sizning kodingizni ishga tushiradigan chaqiruv.\nBir nechtasi bo‘lsa, ular ustma-ust turadi, xuddi piyoz qavatlaridek.',
   watch: ['Javob qavatlardan qaysi tartibda chiqadi?', '`next.handle()` chaqirilmasa nima bo‘ladi?'],
   variants: [
     { id: 'ok', label: 'Odatdagi', steps: [

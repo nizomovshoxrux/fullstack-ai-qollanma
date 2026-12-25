@@ -1,7 +1,7 @@
 // MVCC: bitta qatorning versiyalari va snapshot’lar
 import { isNarrow } from '../ekran.js'
 export default {
-  kind: 'blocks', start: 3, title: 'MVCC: UPDATE eskisini o‘chirmaydi', cam: { h: 440, az: -.34, el: .52, floor: .7, pad: { x: 26, t: 30, b: 12 }, tor: { h: 460, az: -.16, el: .9, pad: { x: 20, t: 40, b: 26 } } },
+  kind: 'blocks', start: 3, title: 'UPDATE eski qatorni o‘chirmaydi', cam: { h: 440, az: -.34, el: .52, floor: .7, pad: { x: 26, t: 30, b: 12 }, tor: { h: 460, az: -.16, el: .9, pad: { x: 20, t: 40, b: 26 } } },
   intro: 'PostgreSQL qatorni o‘zgartirganda eskisining ustidan yozmaydi: **yangi nusxa** qo‘shadi, eskisini “endi kerak emas” deb belgilaydi. Shuning uchun birov o‘qib turganda boshqasi bemalol o‘zgartira oladi. Bu usul **MVCC** deyiladi.',
   watch: ['O‘qiyotgan odam o‘zgartirayotganni kutdimi?', 'Eski nusxalarni kim va qachon o‘chiradi?'],
   steps: [

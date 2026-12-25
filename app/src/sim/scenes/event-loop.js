@@ -1,6 +1,6 @@
 import { push, pop, move, log } from '../trace.js'
 export default {
-  kind: 'trace', title: 'Event loop: nima qachon bajariladi', file: 'loop.js',
+  kind: 'trace', title: 'Event loop: kod qaysi tartibda bajariladi', file: 'loop.js',
   intro: 'JavaScript bir vaqtda bitta ish qiladi. “Keyinroq” bajariladigan ishlar ikkita navbatga tushadi: **microtask** (`Promise`, `await`) va **task** (`setTimeout`).\n**Qoida:** avval yozilgan kod oxirigacha bajariladi, keyin **hamma microtask’lar**, keyin **bitta task**.\nBoshlashdan oldin qaysi raqam qaysidan keyin chiqishini taxmin qilib ko‘ring.',
   watch: ['`setTimeout(…, 0)` nega eng oxirida chiqadi?', '`await` dan keyingi kod qaysi navbatga tushadi?', 'Microtask ichida yangi microtask paydo bo‘lsa, u qachon ishlaydi?'],
   code: `console.log('1 start')

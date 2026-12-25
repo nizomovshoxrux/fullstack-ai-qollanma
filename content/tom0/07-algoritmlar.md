@@ -373,7 +373,13 @@ Avval saralab, keyin tarqatsak, har `children` o‘zi tartibli chiqadi. Bazada x
 ::::
 
 :::: ex qiyin | Bosqichlar tartibi
-`order(jobs)` — `{ test: ['build'], deploy: ['test', 'lint'], build: [], lint: [] }` ko‘rinishidagi obyekt: kalit — bosqich, qiymat — undan **oldin** bajarilishi shartlar. Bajarish tartibini qaytaring (bir vaqtda bir nechta mumkin bo‘lsa — alifbo bo‘yicha). Aylana bo‘lsa — `Error`, xabarida `aylana` so‘zi bo‘lsin; noma’lum bosqichga ishora bo‘lsa ham `Error`.
+Loyihani yig‘ishda ba’zi bosqichlar boshqasidan oldin bajarilishi kerak. `order(jobs)` funksiyasi ularning to‘g‘ri tartibini topsin.
+
+`jobs` shunday obyekt: `{ test: ['build'], deploy: ['test', 'lint'], build: [], lint: [] }`. Kalit — bosqich nomi, qiymat — undan **oldin** bajarilishi shart bo‘lganlar.
+
+- Bajarish tartibini massiv qilib qaytaring. Bir vaqtda bir nechtasi mumkin bo‘lsa, alifbo bo‘yicha.
+- Bosqichlar bir-birini kutib, aylanib qolsa — `Error`, xabarida `aylana` so‘zi bo‘lsin.
+- Ro‘yxatda yo‘q bosqich yozilgan bo‘lsa ham `Error`.
 ::: ans
 ```js
 function order(jobs) {

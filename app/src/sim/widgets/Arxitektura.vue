@@ -82,7 +82,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); clearInterval(timer); playing
 void nextTick
 </script>
 <template>
-  <WidgetFrame title="O‘zingiz server quring" intro="Har topshiriqda haqiqiy hayotdagi bitta muammo bor. O‘ngda server sonini, kattaligini va qo‘shimcha qismlarni o‘zgartiring, keyin **Sinash** ni bosing: odamlar kela boshlaydi va qaysi qism to‘lib qolishini ko‘rasiz." note="Bu — o‘quv modeli, narxlar taxminiy. O‘z tizimingizda aniq raqamni **yuklama testi** beradi, sabab va oqibat esa aynan shunday.">
+  <WidgetFrame title="O‘zingiz server quring" intro="Har topshiriqda haqiqiy hayotdagi bitta muammo bor. Pastda server sonini, kattaligini va qo‘shimcha qismlarni o‘zgartiring, keyin **Sinash** ni bosing: odamlar kela boshlaydi va qaysi qism to‘lib qolishini ko‘rasiz." note="Bu — o‘quv modeli, narxlar taxminiy. O‘z tizimingizda aniq raqamni **yuklama testi** beradi, sabab va oqibat esa aynan shunday.">
     <template #actions><span class="ll-pr">{{ MISSIONS.filter(x => solved[x.id]).length }}/{{ MISSIONS.length }}</span></template>
     <div class="ll-n ar-m"><button v-for="(x, i) in MISSIONS" :key="x.id" type="button" :class="{ on: i === cur, ok: solved[x.id] }" :aria-label="`${i + 1}-topshiriq: ${x.t}`" @click="go(i)"><Icon v-if="solved[x.id] && i !== cur" name="check" :size="13" /><template v-else>{{ i + 1 }}</template></button><button type="button" class="ar-fr" :class="{ on: free }" @click="go(MISSIONS.length)"><Icon name="flask" :size="14" /> Erkin sinov</button></div>
     <div class="ll-t"><b>{{ m.t }}</b><p v-html="fmt(m.d)"></p></div>

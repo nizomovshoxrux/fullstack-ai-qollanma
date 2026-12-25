@@ -1054,7 +1054,11 @@ Asosiy yangilik — **Vapor Mode**: Virtual DOM’siz tezroq ishlaydigan ixtiyor
 ## Mashqlar
 
 :::: ex oson | `v-if` yoki `v-show`
-Qaysi birini tanlaysiz va nega? (a) Admin bo‘lmagan foydalanuvchiga “O‘chirish” tugmasi ko‘rsatilmasin. (b) Kanban kartasini sichqoncha ustiga kelganda chiqadigan amallar paneli. (c) Og‘ir grafik joylashgan, kamdan-kam ochiladigan “Statistika” bo‘limi.
+Qaysi birini tanlaysiz va nega?
+
+- **a)** Admin bo‘lmagan foydalanuvchiga “O‘chirish” tugmasi ko‘rsatilmasin
+- **b)** Kanban kartasini sichqoncha ustiga kelganda chiqadigan amallar paneli
+- **c)** Og‘ir grafik joylashgan, kamdan-kam ochiladigan “Statistika” bo‘limi
 ::: ans
 (a) `v-if` — ruxsatga bog‘liq, kamdan-kam o‘zgaradi; DOM’da umuman bo‘lmasligi yaxshiroq (lekin haqiqiy himoya serverda!). (b) `v-show` — tez-tez almashadi. (c) `v-if` + `defineAsyncComponent` — ochilmaguncha kod ham yuklanmaydi.
 :::
@@ -1074,7 +1078,12 @@ function showDone() { filters.status = 'done' }
 ::::
 
 :::: ex o‘rta | `computed` mi, `watch` mi
-Qaysi biri mos va nega? (a) Tanlangan vazifalar soni. (b) Qidiruv so‘zi o‘zgarganda API’ga so‘rov. (c) Forma qoralamasini har o‘zgarishda `localStorage` ga yozish. (d) Muddati o‘tgan vazifalar ro‘yxati.
+Qaysi biri mos va nega?
+
+- **a)** Tanlangan vazifalar soni
+- **b)** Qidiruv so‘zi o‘zgarganda API’ga so‘rov
+- **c)** Forma qoralamasini har o‘zgarishda `localStorage` ga yozish
+- **d)** Muddati o‘tgan vazifalar ro‘yxati
 ::: ans
 (a) `computed` — sof hosila. (b) `watch` (debounce bilan) — asinxron yon ta’sir. (c) `watch(draft, save, { deep: true })` yoki VueUse `useStorage` — yon ta’sir. (d) `computed`. Qoida: qiymat qaytarsa — `computed`, tashqi dunyoga ta’sir qilsa — `watch`.
 :::

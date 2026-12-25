@@ -1,6 +1,6 @@
 // Subagentlar: kontekstni tejash va parallel ish
 export default {
-  title: 'Subagentlar: katta qidiruv, kichik kontekst',
+  title: 'Yordamchi agentlar: ko‘p o‘qiydi, qisqa aytadi',
   intro: 'Savol: “Saytga kirish kodi qayerda ishlatiladi?” Javob uchun 60 ta faylni o‘qish kerak. Hammasini asosiy agent o‘qisa, uning xotirasi to‘ladi. **Yordamchi agent** (subagent) alohida suhbatda ishlab, faqat **qisqa xulosa** qaytaradi.',
   facts: [['Asosiy agent konteksti', 'cheklangan — modelga qarab 200k–1M token'], ['Subagent', 'o‘z konteksti, o‘z asboblari, boshqa model bo‘lishi mumkin']],
   watch: ['Asosiy suhbat qancha uzaydi?', 'Yordamchilar bir-birini ko‘radimi?', 'Kodni tekshiruvchi nega uni yozgan agent emas?'],

@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { go: ['Keyingi qadam', 'blue'], ok: ['O‘tdi', 'green'], no: ['Yiqildi', 'coral'] }
 export default {
-  title: 'CI’dagi testlar: tezdan sekinga', nodes, kinds, intro: 'Kodni GitHub’ga yuborsangiz, server uni o‘zi tekshiradi — bu **CI** deyiladi. Tekshiruvlar tezidan sekiniga qarab turadi: xato bo‘lsa, darhol to‘xtaydi va uzoq ishlaydiganlari boshlanmaydi.', watch: ['Xato necha soniyada ma’lum bo‘ldi?', 'Brauzerdagi test (E2E) nega oxirida turadi?'],
+  title: 'Kod yuborilganda testlar qanday ketma-ketlikda ishlaydi', nodes, kinds, intro: 'Kodni GitHub’ga yuborsangiz, server uni o‘zi tekshiradi — bu **CI** deyiladi. Tekshiruvlar tezidan sekiniga qarab turadi: xato bo‘lsa, darhol to‘xtaydi va uzoq ishlaydiganlari boshlanmaydi.', watch: ['Xato necha soniyada ma’lum bo‘ldi?', 'Brauzerdagi test (E2E) nega oxirida turadi?'],
   variants: [
     { id: 'ok', label: 'Yashil', steps: [
       { t: 'Lockfile bo‘yicha o‘rnatish', d: 'Avval paketlar o‘rnatiladi. `--frozen-lockfile` — aynan lock fayldagi versiyalar. Fayl `package.json` ga mos kelmasa, shu yerda **to‘xtaydi**.', m: [{ f: 'p', t: 'i', k: 'go', l: 'push', at: '0 s' }] },

@@ -438,7 +438,15 @@ Tartibni CSS’da almashtirsangiz ham, Tab HTML tartibi bo‘yicha yuradi. Shuni
 ::::
 
 :::: ex o‘rta | Tugma holatlari
-`.btn` ga uslub bering: balandligi kamida 44px; `:hover` da fon o‘zgarsin; klaviatura fokusida ko‘rinadigan `outline` (kamida 2px); `:disabled` da `cursor: not-allowed` va xiraroq; `prefers-reduced-motion` da o‘tish animatsiyasi bo‘lmasin. Ranglar `--brand` o‘zgaruvchisidan olinsin: `.danger` sinfi faqat shu o‘zgaruvchini almashtirsin.
+`.btn` tugmasiga uslub bering:
+
+- balandligi kamida 44px;
+- `:hover` — sichqoncha ustida turganda fon o‘zgarsin;
+- klaviatura bilan tanlanganda aniq ko‘rinadigan `outline` (kamida 2px);
+- `:disabled` — xiraroq bo‘lsin va `cursor: not-allowed`;
+- `prefers-reduced-motion` yoqilgan bo‘lsa, animatsiya bo‘lmasin.
+
+Ranglar `--brand` o‘zgaruvchisidan olinsin: `.danger` sinfi faqat shu o‘zgaruvchini almashtirsin.
 ::: ans
 ```css
 .btn {
@@ -481,7 +489,12 @@ Bitta `.product` komponenti keng joyda (konteyner **≥ 420px**) rasm va matnni 
 ::::
 
 :::: ex qiyin | Aniqlik urushini tugatish
-Kutubxona tugmani `#app .lib-btn.lib-btn--md { background: gray; padding: 4px }` qilib bo‘yagan. HTML va kutubxona qoidasining **o‘zini** (selektor va qiymatlarini) o‘zgartirmasdan, uni qatlamga joylang va o‘zingizning oddiy `.btn` sinfingiz (fon `rgb(29, 78, 216)`, padding `12px 20px`) yutadigan qiling. `!important`, `#id` va inline uslub ishlatmang.
+Kutubxona tugmani shunday bo‘yagan: `#app .lib-btn.lib-btn--md { background: gray; padding: 4px }`. Uning selektori juda kuchli, shuning uchun sizning oddiy `.btn` sinfingiz ishlamayapti.
+
+Kutubxona qoidasini **qatlamga** (`@layer`) joylang va o‘zingizning `.btn` uslubingiz (fon `rgb(29, 78, 216)`, padding `12px 20px`) yutadigan qiling.
+
+- HTML’ni va kutubxona qoidasining **o‘zini** (selektor va qiymatlarini) o‘zgartirmang.
+- `!important`, `#id` va inline uslub ishlatmang.
 ::: ans
 ```css
 @layer vendor {

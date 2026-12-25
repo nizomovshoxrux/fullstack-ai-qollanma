@@ -7,7 +7,7 @@ const nodes = {
   h: { label: 'Tashqaridagi kimdir', sub: '198.51.100.7', icon: 'bug', x: 88, y: 84, mx: 80, my: 78, c: 'coral' },
 }
 export default {
-  title: 'NAT: butun uy bitta manzil ortida', intro: 'Uydagi telefon va noutbukning ichki manzili bor (`192.168…`), internet bunday manzillarni bilmaydi. Tashqariga faqat routerning bitta **ochiq** manzili ko‘rinadi.\n**NAT nima:** router har so‘rovdagi ichki manzilni o‘zinikiga almashtiradi va kim nima so‘raganini jadvalga yozib qo‘yadi. Javob kelganda shu jadvalga qarab egasiga beradi.', nodes,
+  title: 'NAT: uydagi hamma qurilma bitta manzil bilan chiqadi', intro: 'Uydagi telefon va noutbukning ichki manzili bor (`192.168…`), internet bunday manzillarni bilmaydi. Tashqariga faqat routerning bitta **ochiq** manzili ko‘rinadi.\n**NAT nima:** router har so‘rovdagi ichki manzilni o‘zinikiga almashtiradi va kim nima so‘raganini jadvalga yozib qo‘yadi. Javob kelganda shu jadvalga qarab egasiga beradi.', nodes,
   watch: ['Server kimning manzilini ko‘radi?', 'Javob kimga tegishli ekanini router qayerdan biladi?'],
   kinds: { req: ['So‘rov', 'blue'], res: ['Javob', 'green'], in: ['Kutilmagan', 'coral'], tun: ['Tunnel', 'violet'] },
   variants: [

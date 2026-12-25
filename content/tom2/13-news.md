@@ -141,7 +141,14 @@ TaskFlow serverida va loyihada qaysi versiyalar ishlayotganini va eng so‘nggil
 ::::
 
 :::: ex oson | Qaysi Node?
-2026-yil dekabr: 1) yangi TaskFlow loyihasi; 2) Node 22 dagi mavjud servis; 3) Node 20 dagi eski servis; 4) kutubxona muallifi o‘z paketini kelajak versiyalarga tayyorlamoqchi. Har biriga qaysi versiya va qanday reja?
+2026-yil dekabr:
+
+1. yangi TaskFlow loyihasi
+2. Node 22 dagi mavjud servis
+3. Node 20 dagi eski servis
+4. kutubxona muallifi o‘z paketini kelajak versiyalarga tayyorlamoqchi
+
+Har biriga qaysi versiya va qanday reja?
 ::: ans
 1) Node 26 (Active LTS). 2) Node 22 — 2027-04-30 da EOL: 2027-yil boshigacha 24 yoki to‘g‘ridan-to‘g‘ri 26 ga ko‘chish rejasi. 3) Node 20 — allaqachon EOL: darhol ko‘chish (xavfsizlik tuzatishlari yo‘q); Nest 12 uchun baribir 20.19+ yoki 22.12+ kerak edi. 4) CI matritsasiga Node 27 **Alpha** kanalini qo‘shish (production’da emas) — breaking o‘zgarishlarni erta ko‘rish.
 :::
@@ -155,7 +162,14 @@ TaskFlow Nest 11 da (CommonJS, Jest, class-validator, `@nestjs/swagger` 11, NATS
 ::::
 
 :::: ex o‘rta | engines diapazoni
-`satisfies(version, range)` yozing (semver’ning kichik qismi): `||` — muqobillar; bo‘shliq bilan ajratilgan komparatorlar — hammasi bajarilishi kerak (`>=`, `>`, `<=`, `<`, `=` yoki prefikssiz — aniq); `^X.Y.Z` (`X > 0` da `>=X.Y.Z <(X+1).0.0`, `X = 0` da `>=0.Y.Z <0.(Y+1).0`); `~X.Y.Z` (`>=X.Y.Z <X.(Y+1).0`). Pre-release’lar hisobga olinmaydi. NestJS 12 ning `engines.node`: `^20.19.0 || >=22.12.0`.
+Paket “shu Node versiyasida ishlayman” deb yozadi: `^20.19.0 || >=22.12.0`. Versiya shunga mos kelishini tekshiradigan `satisfies(version, range)` ni yozing.
+
+- `||` — “yoki”;
+- bo‘shliq bilan yozilgan shartlar hammasi bajarilsin: `>=`, `>`, `<=`, `<`, `=` yoki belgisiz (aynan shu);
+- `^X.Y.Z` — birinchi raqam o‘zgarmasin: `X > 0` da `>=X.Y.Z <(X+1).0.0`, `X = 0` da `>=0.Y.Z <0.(Y+1).0`;
+- `~X.Y.Z` — ikkinchi raqam ham o‘zgarmasin: `>=X.Y.Z <X.(Y+1).0`.
+
+Sinov versiyalari (pre-release) hisobga olinmaydi. NestJS 12 ning `engines.node` qiymati — `^20.19.0 || >=22.12.0`.
 ::: ans
 ```js
 const parse = v => v.replace(/^v/, '').split('.').map(Number)
@@ -179,7 +193,16 @@ function satisfies(version, range) {
 ::::
 
 :::: ex o‘rta | Node holati
-Prelude’dagi `SCHEDULE` jadvali (Node release `schedule.json` uslubida) bo‘yicha `nodeStatus(major, date)` yozing: `alpha` dan oldin yoki ma’lumot yo‘q — `'unreleased'`; `alpha ≤ date < start` — `'alpha'`; `start ≤ date < lts` (yoki LTS bo‘lmasa `< maintenance`) — `'current'`; `lts ≤ date < maintenance` — `'active-lts'`; `maintenance ≤ date < end` — `'maintenance'`; `date ≥ end` — `'eol'`. So‘ng `recommend(date)` — shu kunda `active-lts` bo‘lgan eng yangi major (bo‘lmasa — `maintenance` dagi eng yangisi).
+Node versiyasi hozir ishlatishga yaraydimi? Prelude’dagi `SCHEDULE` jadvaliga (Node’ning rasmiy jadvali uslubida) qarab, `nodeStatus(major, date)` holatini aytsin:
+
+- `alpha` dan oldin yoki ma’lumot yo‘q — `'unreleased'`;
+- `alpha ≤ date < start` — `'alpha'`;
+- `start ≤ date < lts` (LTS bo‘lmasa `< maintenance`) — `'current'`;
+- `lts ≤ date < maintenance` — `'active-lts'`: ishlatish uchun eng yaxshisi;
+- `maintenance ≤ date < end` — `'maintenance'`: faqat tuzatishlar chiqadi;
+- `date ≥ end` — `'eol'`: qo‘llab-quvvatlanmaydi.
+
+So‘ng `recommend(date)` — shu kunda `active-lts` bo‘lgan eng yangi versiya. Bo‘lmasa, `maintenance` dagi eng yangisi.
 ::: ans
 ```js
 function nodeStatus(major, date) {

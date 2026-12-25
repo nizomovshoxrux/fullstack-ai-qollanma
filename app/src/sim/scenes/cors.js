@@ -1,7 +1,7 @@
 // CORS: brauzer qoidasi — server emas. To‘rt ssenariy.
 const org = 'https://app.uz'
 export default {
-  title: 'CORS: kim va qachon bloklaydi',
+  title: 'CORS: brauzer nega so‘rovni bloklaydi',
   intro: '`https://app.uz` sahifasidagi JavaScript `https://api.uz` dan ma’lumot so‘rayapti. Bu ikki xil manzil, ya’ni **boshqa origin**.\n**Nega tekshiruv kerak:** aks holda siz ochgan istalgan begona sayt pochtangiz yoki bankingizdan ma’lumotni o‘qib olardi.\n**CORS nima:** server “shu saytga javobimni o‘qishga ruxsat beraman” deb aytadigan sarlavhalar. Ularni **brauzer** tekshiradi.',
   facts: [['Sahifa', '`https://app.uz`'], ['API', '`https://api.uz`'], ['Kim tekshiradi', 'Brauzer (Postman va server-server — tekshirmaydi)']],
   watch: ['Xato chiqqanda ham so‘rov serverga yetib boradimi?', 'Qachon brauzer avval ruxsat so‘raydi?', 'Cookie yuborilganda nega `*` ishlamaydi?'],

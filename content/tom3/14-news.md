@@ -111,7 +111,14 @@ lead: Baza va serverlar saytga qaraganda sekinroq o‘zgaradi, lekin har o‘zga
 ## Mashqlar
 
 :::: ex oson | PG 18: uuidv7 va virtual ustunlar
-`invoices` jadvali: `id uuid` — standart qiymati `uuidv7()`, `net int NOT NULL` (so‘m), `vat` — **virtual** generated ustun `net * 12 / 100`, `gross` — **stored** generated ustun `net + net * 12 / 100`. Keyin ikkita qator qo‘shing: `net` 1000 va 2500.
+Hisob-fakturalar uchun `invoices` jadvalini yarating:
+
+- `id uuid` — o‘zi yaratiladi: `uuidv7()`;
+- `net int NOT NULL` — soliqsiz summa, so‘mda;
+- `vat` — soliq, o‘qilganda hisoblanadi (**virtual** generated): `net * 12 / 100`;
+- `gross` — jami, yozilganda hisoblanib saqlanadi (**stored** generated): `net + net * 12 / 100`.
+
+Keyin ikkita qator qo‘shing: `net` 1000 va 2500.
 ::: ans
 ```sql
 CREATE TABLE invoices (
@@ -144,7 +151,16 @@ PG 18 gacha eski qiymatni olish uchun trigger yoki `UPDATE … FROM (SELECT … 
 ::::
 
 :::: ex o‘rta | Qo‘llab-quvvatlash muddatlari
-`eolReport(stack, today, horizonDays = 180)` — `stack` — `[{ name, version }]`, starter’dagi `EOL` jadvalidan muddatni topib, har biri uchun `{ name, version, eol, daysLeft, status }` qaytarsin: `eol` o‘tgan — `'eol'`, `horizonDays` ichida — `'soon'`, aks holda `'ok'`; jadvalda yo‘q yoki muddati noma’lum (`null`) — `'unknown'` (`daysLeft: null`). Natija `eol` sanasi bo‘yicha o‘sish tartibida, noma’lumlar oxirida.
+Loyihada ishlatilgan dasturlarning qaysi biri tez orada yangilanmay qoladi? `eolReport(stack, today, horizonDays = 180)` ni yozing. `stack` — `[{ name, version }]`, muddatlar starter’dagi `EOL` jadvalida.
+
+Har biri uchun `{ name, version, eol, daysLeft, status }`:
+
+- muddati o‘tgan — `'eol'`;
+- `horizonDays` kun ichida tugaydi — `'soon'`;
+- hali bor — `'ok'`;
+- jadvalda yo‘q yoki muddati noma’lum (`null`) — `'unknown'`, `daysLeft: null`.
+
+Tartib: `eol` sanasi bo‘yicha o‘sish, noma’lumlar oxirida.
 ::: ans
 ```js
 function eolReport(stack, today, horizonDays = 180) {
@@ -164,7 +180,13 @@ function eolReport(stack, today, horizonDays = 180) {
 ::::
 
 :::: ex o‘rta | Eski compose faylini yangilash
-Starter’dagi 2023-yilgi `docker-compose.yml`: `version: "3.8"`, `postgres:16` va volume `/var/lib/postgresql/data`, `redis:latest`, `links`, shartsiz `depends_on`. Yangilang: `version` yo‘q (Compose v5 uni e’tiborsiz qoldiradi va ogohlantiradi); `postgres:18-alpine`, volume — `pgdata:/var/lib/postgresql` (PG 18+ image’lari tuzilishi); `redis:8-alpine` (tag aniq); `links` yo‘q (servis nomi — DNS); `api` — `db: service_healthy` (db’ga `pg_isready` healthcheck) va `redis: service_started`.
+2023-yilda yozilgan `docker-compose.yml` ni bugungi talablarga moslang:
+
+- `version` qatorini olib tashlang: Compose v5 uni o‘qimaydi va ogohlantiradi;
+- `postgres:16` → `postgres:18-alpine`, volume — `pgdata:/var/lib/postgresql` (18-versiyadan joyi o‘zgargan);
+- `redis:latest` → `redis:8-alpine`: versiya aniq bo‘lsin;
+- `links` ni olib tashlang: servis nomi o‘zi manzil bo‘lib ishlaydi;
+- `api` tayyor bo‘lishini kutsin: `db: service_healthy` (bazaga `pg_isready` tekshiruvi qo‘shing) va `redis: service_started`.
 ::: ans
 ```yaml
 services:

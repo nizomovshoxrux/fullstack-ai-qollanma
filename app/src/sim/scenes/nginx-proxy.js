@@ -1,6 +1,6 @@
 // Reverse proxy: TLS, statik fayllar, load balancing, trust proxy
 export default {
-  title: 'Nginx: bitta eshik, ichkarida ko‘p xona',
+  title: 'Nginx: saytning kirish eshigi',
   intro: 'Brauzer faqat **nginx** bilan gaplashadi. U so‘rovga qarab hal qiladi: rasm va skript kerak bo‘lsa, o‘zi beradi; `/api` bo‘lsa, ichkaridagi API’lardan biriga uzatadi. Shunday vositachi **reverse proxy** deyiladi. API internetga umuman ochilmagan.',
   facts: [['Tashqi port', '443 (HTTPS), 80 → 443'], ['Ichki tarmoq', 'Docker: `api:3000`'], ['API nusxalari', '2 ta (load balancing)']],
   watch: ['Shifrlash qayerda tugaydi?', 'API so‘rov kimdan kelganini qanday biladi?', 'API’lardan biri o‘chib qolsa, nima bo‘ladi?'],

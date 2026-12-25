@@ -6,7 +6,7 @@ const layers = [
   { id: 'o', l: 'Object.prototype', s: 'hasOwnProperty()', c: 'amber', m: 'globe', d: 'Deyarli hamma obyektlar uchun oxirgi bekat. Undan keyin hech narsa yo‘q (`null`).' },
 ]
 export default {
-  kind: 'stack', title: 'Prototip zanjiri', layers, intro: '`err` obyektida `status` va `code` bor, xolos. Lekin `err.isAuth` va `err.toString()` ham ishlaydi. Qayerdan?\n**Prototip nima:** har obyektning “otasi” — boshqa obyektga havolasi. Maydon obyektning o‘zida topilmasa, JavaScript otasidan, keyin uning otasidan qidiradi.\n**Rasmda** shar — shu qidiruv.',
+  kind: 'stack', title: 'Prototip: metod obyektda bo‘lmasa, qayerdan topiladi', layers, intro: '`err` obyektida `status` va `code` bor, xolos. Lekin `err.isAuth` va `err.toString()` ham ishlaydi. Qayerdan?\n**Prototip nima:** har obyektning “otasi” — boshqa obyektga havolasi. Maydon obyektning o‘zida topilmasa, JavaScript otasidan, keyin uning otasidan qidiradi.\n**Rasmda** shar — shu qidiruv.',
   watch: ['Metod har bir obyektga nusxalanadimi?', 'Hech qayerda topilmasa, xato chiqadimi?'],
   variants: [
     { id: 'm', label: 'err.isAuth', steps: [

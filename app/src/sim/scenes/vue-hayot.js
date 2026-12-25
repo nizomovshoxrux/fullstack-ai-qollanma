@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { l: ['Hayot sikli', 'blue'], h: ['HTML', 'violet'], up: ['Yangilanish', 'amber'], on: ['Ulash', 'cyan'], off: ['Tozalash', 'green'], no: ['Sizib qoldi', 'coral'] }
 export default {
-  title: 'Komponentning hayoti', nodes, kinds, intro: '**Komponent** — sahifaning mustaqil bo‘lagi: kartochka, forma, menyu. U yaratiladi, sahifaga qo‘yiladi, ma’lumot o‘zgarganda yangilanadi va oxirida olib tashlanadi. Har bosqichda bajariladigan kodni Vue’ga berib qo‘yish mumkin, bunday funksiyalar **lifecycle hook** deyiladi: `onMounted`, `onUnmounted`.', watch: ['Serverda qaysi bosqichlar umuman bo‘lmaydi?', 'Komponent olib tashlangandan keyin nima ishlab qolishi mumkin?'],
+  title: 'Komponentning hayoti: yaratilishdan o‘chirilishgacha', nodes, kinds, intro: '**Komponent** — sahifaning mustaqil bo‘lagi: kartochka, forma, menyu. U yaratiladi, sahifaga qo‘yiladi, ma’lumot o‘zgarganda yangilanadi va oxirida olib tashlanadi. Har bosqichda bajariladigan kodni Vue’ga berib qo‘yish mumkin, bunday funksiyalar **lifecycle hook** deyiladi: `onMounted`, `onUnmounted`.', watch: ['Serverda qaysi bosqichlar umuman bo‘lmaydi?', 'Komponent olib tashlangandan keyin nima ishlab qolishi mumkin?'],
   variants: [
     { id: 'ssr', label: 'SSR bilan', steps: [
       { t: 'Serverda setup()', d: 'Nuxt sahifani avval serverda tayyorlaydi. `setup()` — komponentning asosiy kodi — serverda ishladi va HTML tayyor bo‘ldi. Serverda brauzer yo‘q: `window` va `document` dan foydalanib bo‘lmaydi.', m: [{ f: 'sv', t: 's', k: 'l', l: 'setup()' }, { f: 's', t: 'sv', k: 'h', l: '<li>Login…</li>' }] },

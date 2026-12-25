@@ -8,7 +8,7 @@ const N = {
   g: { label: 'Git', sub: 'commit’lar', icon: 'branch', x: 93, y: 50, mx: 76, my: 84, c: 'amber' },
 }
 export default {
-  title: 'Claude Code sessiyasi: nima esda qoladi, nima o‘chadi',
+  title: 'Claude Code nimani eslab qoladi',
   intro: 'Uch xil “xotira” bor va ular ko‘p chalkashtiriladi: **suhbat** (agent hozir nimani biladi), **fayllar** (kod va `CLAUDE.md`) va **git** (saqlangan versiyalar). Qaysi buyruq qaysi biriga ta’sir qilishini ko‘ring.',
   facts: [['/clear', 'kontekst bo‘shaydi, fayllar qoladi'], ['/rewind', 'agent tahrirlagan fayl va suhbat qaytadi'], ['claude -c', 'oxirgi suhbat davom etadi']],
   watch: ['`/clear` dan keyin agent nimani biladi?', '`/rewind` nimani qaytara olmaydi?', 'Ertaga davom ettirish uchun nima kerak?'],

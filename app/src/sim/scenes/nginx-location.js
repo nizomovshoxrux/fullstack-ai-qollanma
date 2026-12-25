@@ -8,7 +8,7 @@ const PLAN = {
   i: ['/img/a.png', [['eq', 'no'], ['root', 'keep'], ['re', 'win']]],
 }
 export default {
-  kind: 'blocks', title: 'nginx qaysi location’ni tanlaydi', cam: { h: 430, az: -.2, el: .86, floor: .7, pad: { x: 34, t: 30, b: 12 }, tor: { el: 1.05, az: -.12, pad: { x: 30, t: 34, b: 16 } } },
+  kind: 'blocks', title: 'nginx qaysi qoidani tanlaydi', cam: { h: 430, az: -.2, el: .86, floor: .7, pad: { x: 34, t: 30, b: 12 }, tor: { el: 1.05, az: -.12, pad: { x: 30, t: 34, b: 16 } } },
   intro: '`location` — “shu manzilga kelsa, bunday qil” degan qoida. Bir manzilga bir nechta qoida to‘g‘ri kelishi mumkin. Nginx tartibi: avval **aniq** moslik, keyin **eng uzun** boshlanishi, keyin **regex** (andoza). Sariq shar — so‘rov.',
   watch: ['Regex qoidalari qachon umuman tekshirilmaydi?', 'Bir nechtasi to‘g‘ri kelsa, qaysi biri yutadi?'],
   variants: [

@@ -407,7 +407,14 @@ Agar 1-hisobda mablag‘ yetmasa, birinchi `UPDATE` `CHECK` ni buzadi, tranzaksi
 ::::
 
 :::: ex o‘rta | Sovg‘asiz bo‘lsa ham buyurtma
-Bitta tranzaksiyada: 10-buyurtmani qo‘shing (`orders (id, customer_id)`, mijoz 1), so‘ng sovg‘a qatorini (`order_items`: mahsulot 99, 1 dona) qo‘shishga urining — bunday mahsulot yo‘q, xato **kutiladi** — sovg‘ani bekor qilib, asosiy qatorni (mahsulot 1, 2 dona) qo‘shing va saqlang. Natijada buyurtma va bitta qator bo‘lishi kerak.
+Sovg‘a qo‘shib bo‘lmasa ham, buyurtma saqlanib qolsin. Hammasi bitta tranzaksiyada:
+
+1. 10-buyurtmani qo‘shing: `orders (id, customer_id)`, mijoz 1.
+2. Sovg‘ani qo‘shib ko‘ring: `order_items`, mahsulot 99, 1 dona. Bunday mahsulot yo‘q, xato **kutiladi**.
+3. Faqat sovg‘ani bekor qiling (savepoint), buyurtma qolsin.
+4. Asosiy mahsulotni qo‘shing: mahsulot 1, 2 dona. Saqlang.
+
+Natijada bitta buyurtma va bitta qator bo‘lishi kerak.
 ::: ans
 ```sql
 BEGIN;
@@ -423,7 +430,11 @@ Savepoint’siz `ROLLBACK` butun buyurtmani bekor qilardi, `ROLLBACK` siz esa tr
 ::::
 
 :::: ex o‘rta | transfer() — JavaScript’da
-`transfer(fromId, toId, amount)` yozing: `db.transaction(async tx => …)` ichida ikki `UPDATE` va `transfers` ga yozuv. Mablag‘ yetmasa (`CHECK` buzilsa) yoki hisob topilmasa — `Error('Mablag‘ yetarli emas')` yoki `Error('Hisob topilmadi')` tashlansin va **hech narsa o‘zgarmasin**. Muvaffaqiyatda yangi balanslarni `{ from, to }` ko‘rinishida qaytaring.
+Bir hisobdan ikkinchisiga pul o‘tkazadigan `transfer(fromId, toId, amount)` ni yozing. Pul yarim yo‘lda yo‘qolib qolmasin.
+
+- Hammasi `db.transaction(async tx => …)` ichida: ikkita `UPDATE` va `transfers` ga yozuv.
+- Pul yetmasa (`CHECK` buzilsa) — `Error('Mablag‘ yetarli emas')`, hisob topilmasa — `Error('Hisob topilmadi')`. Ikkalasida ham **hech narsa o‘zgarmasin**.
+- Uddalansa, yangi qoldiqlarni qaytaring: `{ from, to }`.
 ::: ans
 ```js
 async function transfer(fromId, toId, amount) {
@@ -459,7 +470,13 @@ Shart va o‘zgarish bitta buyruqda: ikki parallel so‘rov kelsa, ikkinchisi bi
 ::::
 
 :::: ex qiyin | Optimistik tahrir
-`updateTask(id, version, title)` yozing: versiya mos kelsa sarlavhani yangilab `version` ni bittaga oshirsin va `{ status: 200, task: { id, title, version } }` qaytarsin; vazifa bor-u versiya eskirgan bo‘lsa — `{ status: 409 }`; vazifa yo‘q bo‘lsa — `{ status: 404 }`. Bitta `UPDATE` bilan tekshirish va yozish.
+Ikki kishi bitta vazifani bir vaqtda tahrirlasa, ikkinchisi birinchisining o‘zgarishini o‘chirib yubormasin. Buning uchun `version` ustuni bor. `updateTask(id, version, title)` ni yozing:
+
+- versiya mos — sarlavha yangilanadi, `version` bittaga oshadi: `{ status: 200, task: { id, title, version } }`;
+- vazifa bor, lekin versiya eskirgan — `{ status: 409 }`;
+- vazifa yo‘q — `{ status: 404 }`.
+
+Tekshirish va yozish bitta `UPDATE` da bo‘lsin.
 ::: ans
 ```js
 async function updateTask(id, version, title) {
@@ -476,7 +493,12 @@ async function updateTask(id, version, title) {
 ::::
 
 :::: ex qiyin | Navbatdan vazifa olish
-`jobs (id, kind, status, priority, run_at, locked_by)` jadvalidan `claimJob(worker)` yozing: vaqti kelgan (`run_at <= now()`) `queued` vazifalardan eng ustuvorini (`priority` kichik, keyin `id`) bitta so‘rovda `running` qilib, `locked_by = worker` yozsin va `{ id, kind }` qaytarsin; bo‘lmasa — `null`. Parallel workerlar bir-birini kutmasligi uchun `FOR UPDATE SKIP LOCKED`.
+Fon dasturi navbatdan bitta ish oladigan `claimJob(worker)` ni yozing. Jadval: `jobs (id, kind, status, priority, run_at, locked_by)`.
+
+- Vaqti kelgan (`run_at <= now()`) `queued` ishlardan eng muhimini tanlang: `priority` kichigi, teng bo‘lsa `id` kichigi.
+- Shu so‘rovning o‘zida uni `running` qiling va `locked_by = worker` yozing.
+- `{ id, kind }` qaytaring, ish bo‘lmasa — `null`.
+- Bir nechta dastur bir vaqtda ishlasa, bittasi olgan ishni boshqasi kutmasdan o‘tkazib yuborsin: `FOR UPDATE SKIP LOCKED`.
 ::: ans
 ```js
 async function claimJob(worker) {
@@ -527,7 +549,14 @@ Ilova kodida qiymatlar `$1…` parametrlar bilan beriladi va ikkala `INSERT` bit
 ::::
 
 :::: ex o‘rta | Yo‘qolgan yangilanish
-Read Committed’da ikki so‘rov parallel ishlaydi. Qoldiq boshida `stock = 5`. A: `SELECT stock` → 5; B: `SELECT stock` → 5; A: `UPDATE products SET stock = 4` (5 − 1); B: `UPDATE products SET stock = 3` (5 − 2), ikkalasi `COMMIT`. Yakuniy qiymat qancha bo‘ladi, qancha bo‘lishi kerak edi? Uch xil tuzatishni yozing.
+Omborda 5 ta mahsulot bor (`stock = 5`). Ikki so‘rov bir vaqtda ishlaydi (Read Committed):
+
+1. A o‘qidi: 5. B ham o‘qidi: 5.
+2. A 1 dona sotdi: `UPDATE products SET stock = 4`.
+3. B 2 dona sotdi: `UPDATE products SET stock = 3`.
+4. Ikkalasi ham saqladi (`COMMIT`).
+
+Oxirida qancha bo‘ladi va aslida qancha bo‘lishi kerak edi? Uch xil tuzatishni yozing.
 ::: ans
 Yakuniy `stock = 3` (B, A’ning yozganini ustidan yozdi), to‘g‘risi `2`. B’ning `UPDATE` i A’ning qulfini kutadi, lekin `SET stock = 3` — **doimiy qiymat**, eski o‘qishdan hisoblangan, shuning uchun qayta tekshirish yordam bermaydi.
 

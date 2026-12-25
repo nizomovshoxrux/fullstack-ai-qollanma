@@ -9,7 +9,7 @@ const N = {
   cfg: { label: 'ConfigService', sub: '.env', icon: 'sliders', x: 88, y: 16, mx: 78, my: 36 },
 }
 export default {
-  title: 'NestJS: “new” ni kim yozadi',
+  title: 'NestJS kerakli obyektlarni o‘zi yaratib beradi',
   intro: 'Vazifalar servisi ishlashi uchun unga baza va foydalanuvchilar servisi kerak. Oddiy kodda ularni o‘zingiz `new` bilan yaratasiz. NestJS’da esa konstruktorda “menga bular kerak” deb yozasiz, NestJS ularni **o‘zi yaratib, berib qo‘yadi**.\nBu **dependency injection** (DI), obyektlarni yaratadigan qismi esa **konteyner** deyiladi.',
   facts: [['Token', 'klassning o‘zi yoki `Symbol`'], ['Nusxa', 'odatda ilovaga bitta (singleton)'], ['Xato', 'ishga tushishda, so‘rov kelganda emas']],
   watch: ['Qaysi obyekt birinchi yaratiladi?', 'Boshqa modul tashqariga bermagan servis so‘ralsa, nima bo‘ladi?', 'Testda haqiqiy bazani qanday almashtiramiz?'],

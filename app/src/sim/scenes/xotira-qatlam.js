@@ -8,7 +8,7 @@ const layers = [
   { id: 'k', l: 'Kontekst', s: 'model ko‘radigan matn', c: 'amber', m: 'bot', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'CLAUDE.md qatlamlari', layers, intro: '`CLAUDE.md` — agent har suhbat boshida o‘qiydigan qoidalar fayli. U bir nechta joyda bo‘lishi mumkin. Fayllar bir-birining o‘rnini **olmaydi**, hammasi qo‘shiladi: umumiysidan aniqrog‘iga qarab, birin-ketin.',
+  kind: 'stack', title: 'CLAUDE.md fayllari: bir nechta bo‘lsa-chi?', layers, intro: '`CLAUDE.md` — agent har suhbat boshida o‘qiydigan qoidalar fayli. U bir nechta joyda bo‘lishi mumkin. Fayllar bir-birining o‘rnini **olmaydi**, hammasi qo‘shiladi: umumiysidan aniqrog‘iga qarab, birin-ketin.',
   watch: ['Ikki qoida zid kelsa, qaysi biri kuchliroq?', 'Ichki papkadagi fayl qachon o‘qiladi?'],
   variants: [
     { id: 'start', label: 'Ishga tushganda', steps: [

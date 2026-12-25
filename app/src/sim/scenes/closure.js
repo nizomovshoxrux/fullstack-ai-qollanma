@@ -1,6 +1,6 @@
 import { push, pop, set, log, del } from '../trace.js'
 export default {
-  kind: 'trace', title: 'Closure: funksiya o‘z muhitini eslab qoladi',
+  kind: 'trace', title: 'Closure: funksiya o‘zgaruvchini eslab qoladi',
   panels: [
     { id: 'stack', label: 'Call stack', type: 'stack', c: 'blue' },
     { id: 'env', label: 'Xotira: o‘zgaruvchilar muhiti', hint: 'heap', c: 'violet' },

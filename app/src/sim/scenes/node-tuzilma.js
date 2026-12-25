@@ -7,7 +7,7 @@ const layers = [
   { id: 'o', l: 'Operatsion tizim', s: 'epoll, kqueue, IOCP', c: 'teal', m: 'cpu', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Node.js ichida ish kimga tushadi', layers, intro: '“Node.js bitta oqimli” deyishadi. Bu faqat **sizning kodingizga** tegishli: u bittadan bajariladi. Kutish va ayrim og‘ir ishlarni esa pastdagi qavatlar bajaradi.\n**Oqim** (thread) — dastur ichida mustaqil ishlaydigan bitta ishchi.',
+  kind: 'stack', title: 'Node.js ichida ishni kim bajaradi', layers, intro: '“Node.js bitta oqimli” deyishadi. Bu faqat **sizning kodingizga** tegishli: u bittadan bajariladi. Kutish va ayrim og‘ir ishlarni esa pastdagi qavatlar bajaradi.\n**Oqim** (thread) — dastur ichida mustaqil ishlaydigan bitta ishchi.',
   watch: ['Javob kutilayotganda kodingiz bajariladigan oqim nima qiladi?', 'Qaysi ishlar orqa fondagi ishchilarga beriladi?'],
   variants: [
     { id: 'net', label: 'Tarmoq so‘rovi', steps: [

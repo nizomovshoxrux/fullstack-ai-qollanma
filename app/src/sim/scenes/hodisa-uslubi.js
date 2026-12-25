@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { c: ['Buyruq', 'blue'], r: ['Javob', 'green'], e: ['Hodisa', 'amber'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Dirijyor yoki improvizatsiya', nodes, kinds, intro: 'Buyurtma to‘rt xizmatdan o‘tadi. Ikki yo‘l bor: bitta **boshqaruvchi** har biriga navbati bilan buyuradi (orkestratsiya) yoki har xizmat **voqeani eshitib**, o‘z ishini o‘zi boshlaydi (xoreografiya).', watch: ['Butun jarayonni bitta joyda ko‘rsa bo‘ladimi?', 'Yangi xizmat qo‘shilsa, kimning kodi o‘zgaradi?'],
+  title: 'Kim keyingi ishni boshlaydi?', nodes, kinds, intro: 'Buyurtma to‘rt xizmatdan o‘tadi. Ikki yo‘l bor: bitta **boshqaruvchi** har biriga navbati bilan buyuradi (orkestratsiya) yoki har xizmat **voqeani eshitib**, o‘z ishini o‘zi boshlaydi (xoreografiya).', watch: ['Butun jarayonni bitta joyda ko‘rsa bo‘ladimi?', 'Yangi xizmat qo‘shilsa, kimning kodi o‘zgaradi?'],
   variants: [
     { id: 'ork', label: 'Orkestratsiya', steps: [
       { t: 'Dirijyor buyuradi', d: '**Orkestratsiya**: buyurtma xizmati hamma qadamni biladi va buyuradi: avval band qil, keyin pulni yech, keyin yubor.', mark: { j: 'off' }, m: [{ f: 'b', t: 'o', k: 'c', l: 'band qil' }, { f: 'o', t: 'b', k: 'r', l: 'band' }, { f: 'b', t: 't', k: 'c', l: 'pul yech' }, { f: 't', t: 'b', k: 'r', l: 'yechildi' }, { f: 'b', t: 'y', k: 'c', l: 'jo‘nat' }] },

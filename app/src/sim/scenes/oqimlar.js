@@ -8,7 +8,7 @@ const nodes = {
   o: { label: 'top.txt', sub: 'natija fayli', icon: 'file', x: 94, y: 86, mx: 80, my: 92, c: 'amber' },
 }
 export default {
-  title: 'Uch oqim va quvur', intro: 'Terminaldagi har dasturning uchta yo‘li bor: `stdin` (0) — ma’lumot kiradi, `stdout` (1) — natija chiqadi, `stderr` (2) — xato xabarlari chiqadi.\n**Quvur `|`:** chapdagi dasturning natijasini ekranga chiqarmay, o‘ngdagi dasturga kirish qilib beradi.\n**Misol:** log faylidan 500-xatoli qatorlarni topamiz, saralaymiz va sanaymiz.',
+  title: 'Dastur natijasi qayerga boradi: oqimlar va quvur', intro: 'Terminaldagi har dasturning uchta yo‘li bor: `stdin` (0) — ma’lumot kiradi, `stdout` (1) — natija chiqadi, `stderr` (2) — xato xabarlari chiqadi.\n**Quvur `|`:** chapdagi dasturning natijasini ekranga chiqarmay, o‘ngdagi dasturga kirish qilib beradi.\n**Misol:** log faylidan 500-xatoli qatorlarni topamiz, saralaymiz va sanaymiz.',
   watch: ['Xato xabari ham quvur orqali o‘tadimi?', 'Dasturlar navbat bilan ishlaydimi yoki bir vaqtda?'], nodes,
   kinds: { out: ['stdout (1)', 'blue'], err: ['stderr (2)', 'coral'], in: ['stdin (0)', 'cyan'], w: ['Faylga', 'amber'] },
   variants: [

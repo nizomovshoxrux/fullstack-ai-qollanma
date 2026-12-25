@@ -180,7 +180,13 @@ Yozilish jarayonini ko‘rmagani uchun “men buni ataylab qildim” degan izohg
 ## Mashqlar
 
 :::: ex oson | Reviewer subagenti
-`.claude/agents/reviewer.md`: `name: reviewer`; `description` — 40+ belgi va “qachon” (`ishlat`, `keyin` yoki `oldin`); `tools` — faqat o‘qish: `Read`, `Grep`, `Glob` (`Edit`, `Write`, `Bash` yo‘q); `model: haiku` yoki `sonnet`; tana (system prompt) — spetsifikatsiya bilan solishtirish (`spetsifikatsiya` yoki `SPEC`), faqat to‘g‘rilik (`to‘g‘ri`), uslubni tashlash (`uslub`), fayl va qator ko‘rsatish (`qator`).
+Boshqaning kodini tekshiradigan yordamchi agent yozing: `.claude/agents/reviewer.md`.
+
+- `name: reviewer`;
+- `description` — 40+ belgi va qachon chaqirilishi (`ishlat`, `keyin` yoki `oldin`);
+- `tools` — faqat o‘qish: `Read`, `Grep`, `Glob`. `Edit`, `Write`, `Bash` yo‘q;
+- `model: haiku` yoki `sonnet`;
+- ko‘rsatmasida: talab bilan solishtirish (`spetsifikatsiya` yoki `SPEC`), faqat to‘g‘rilikka qarash (`to‘g‘ri`), uslubga tegmaslik (`uslub`), fayl va qatorni ko‘rsatish (`qator`).
 ::: ans
 ```markdown
 ---
@@ -198,7 +204,13 @@ Uslub, nomlash va formatlashni tashlang. Kamchilik yo‘q bo‘lsa — “Kamchi
 ::::
 
 :::: ex o‘rta | Subagent asboblari
-`resolveTools(parent, def, depth = 1)` — subagentning amaldagi asboblari. `parent` — asosiy sessiyadagi asboblar massivi; `def.tools`, `def.disallowedTools` — vergulli satr yoki massiv (yo‘q bo‘lishi mumkin). Qoidalar: 1) `tools` yo‘q — `parent` ning hammasi; bor — ro‘yxatdagilar, faqat `parent` da borlari; **istisno**: `tools` da `Glob` yoki `Grep` bo‘lib, `Bash` bo‘lmasa — ular `parent` da bo‘lmasa ham qo‘shiladi; 2) `disallowedTools` dagilar olib tashlanadi; 3) `depth >= 3` bo‘lsa `Agent` olib tashlanadi. Natija — `parent` tartibida, keyin qo‘shilgan `Glob`/`Grep`.
+Yordamchi agent qaysi asboblarni ishlata olishini hisoblaydigan `resolveTools(parent, def, depth = 1)` ni yozing. `parent` — asosiy suhbatdagi asboblar, `def.tools` va `def.disallowedTools` — vergulli satr yoki massiv (yozilmagan bo‘lishi mumkin), `depth` — nechanchi darajadagi agent.
+
+1. `tools` yozilmagan — `parent` ning hammasi. Yozilgan — ro‘yxatdagilar, lekin faqat `parent` da borlari. **Istisno**: `tools` da `Glob` yoki `Grep` bor, `Bash` esa yo‘q bo‘lsa, ular `parent` da bo‘lmasa ham qo‘shiladi.
+2. `disallowedTools` dagilar olib tashlanadi.
+3. `depth >= 3` bo‘lsa `Agent` olib tashlanadi: agentlar cheksiz ko‘paymasin.
+
+Natija — `parent` tartibida, keyin qo‘shilgan `Glob`/`Grep`.
 ::: ans
 ```js
 const list = v => (Array.isArray(v) ? v : String(v ?? '').split(',')).map(s => s.trim()).filter(Boolean)
@@ -222,7 +234,11 @@ function resolveTools(parent, def = {}, depth = 1) {
 ::::
 
 :::: ex oson | Nomlar to‘qnashuvi
-`resolveAgents(defs)` — bir xil `name` li ta’riflardan qaysi biri yutishini hisoblang. `defs` — `[{ name, scope, file }]`, `scope` — `managed`, `cli`, `project`, `user`, `plugin`. Ustuvorlik shu tartibda (`managed` eng yuqori); teng ustuvorlikda — birinchi uchragani. Qaytaradi `{ [name]: file }` (kalitlar alifbo tartibida).
+Bir xil nomli yordamchi agent bir nechta joyda yozilgan bo‘lsa, qaysi biri ishlaydi? `resolveAgents(defs)` ni yozing. `defs` — `[{ name, scope, file }]`.
+
+- Kuchlisidan boshlab: `managed`, `cli`, `project`, `user`, `plugin`.
+- Teng bo‘lsa — birinchi uchragani.
+- Natija: `{ [name]: file }`, nomlar alifbo tartibida.
 ::: ans
 ```js
 const ORDER = ['managed', 'cli', 'project', 'user', 'plugin']
@@ -240,7 +256,13 @@ function resolveAgents(defs) {
 ::::
 
 :::: ex qiyin | Yozuvchi va reviewer
-`writeAndReview(task, { maxRounds = 2 })` — o‘quv Claude API bilan. Yozuvchi: `claude-sonnet-5-6`, `system: WRITER_SYSTEM`, o‘z suhbati (har javob va kamchiliklar tarixga qo‘shiladi). Reviewer: `claude-haiku-5-5`, `system: REVIEWER_SYSTEM`, **har safar yangi kontekst** — bitta xabar: `SPEC:\n${SPEC}\n\nKOD:\n${code}`; javobi — JSON massiv (kamchiliklar). Bo‘sh bo‘lsa — tugatish; `maxRounds` ga yetsa — kamchiliklar bilan qaytarish; aks holda yozuvchiga `Kamchiliklar:\n- …\n- …`. Qaytaradi `{ code, rounds, findings }`. `max_tokens` — 2000.
+Bitta model yozadi, boshqasi tekshiradi. `writeAndReview(task, { maxRounds = 2 })` ni o‘quv Claude API bilan yozing (`max_tokens` — 2000).
+
+- **Yozuvchi:** `claude-sonnet-5-6`, `system: WRITER_SYSTEM`. Suhbati saqlanadi: javoblari va topilgan kamchiliklar qo‘shib boriladi.
+- **Tekshiruvchi:** `claude-haiku-5-5`, `system: REVIEWER_SYSTEM`. **Har safar yangi suhbat**, oldingisini bilmaydi. Bitta xabar: `SPEC:\n${SPEC}\n\nKOD:\n${code}`. Javobi — kamchiliklar, JSON massiv.
+- Massiv bo‘sh — tayyor. `maxRounds` ga yetdi — kamchiliklari bilan qaytariladi. Aks holda yozuvchiga: `Kamchiliklar:\n- …\n- …`.
+
+Natija: `{ code, rounds, findings }`.
 ::: ans
 ```js
 const textOf = m => m.content.filter(b => b.type === 'text').map(b => b.text).join('')

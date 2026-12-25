@@ -581,7 +581,13 @@ Qo‘shimcha xavfsizlik: Excel’da ochiladigan CSV’da `=`, `+`, `-`, `@` bila
 ::::
 
 :::: ex oson | Qaysi API
-Har vazifa uchun to‘g‘ri API’ni tanlang: 1) parol tiklash token’i; 2) fayl yaxlitligini tekshirish uchun barmoq izi; 3) webhook imzosini solishtirish; 4) foydalanuvchi parolini saqlash; 5) yangi vazifa ID’si.
+Har vazifa uchun to‘g‘ri API’ni tanlang:
+
+1. parol tiklash token’i
+2. fayl yaxlitligini tekshirish uchun barmoq izi
+3. webhook imzosini solishtirish
+4. foydalanuvchi parolini saqlash
+5. yangi vazifa ID’si
 ::: ans
 1) `randomBytes(32).toString('base64url')` (bazada — SHA-256 xeshi). 2) `createHash('sha256')`. 3) `createHmac` + `timingSafeEqual`. 4) Argon2id (yoki `crypto.scrypt`) — SHA emas. 5) `randomUUID()` (yoki baza generatsiya qilgan ID).
 :::

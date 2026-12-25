@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['So‘rov', 'blue'], w: ['Yozish', 'amber'], ok: ['O‘ziniki', 'green'], no: ['Begonaniki', 'coral'] }
 export default {
-  title: 'SSR’da holat aralashib ketishi', nodes, kinds, intro: 'Brauzerda har odamning o‘z sahifasi va o‘z o‘zgaruvchilari bor. Serverda esa **bitta dastur** hammaga xizmat qiladi. Shuning uchun fayl boshida yozilgan o‘zgaruvchi hamma foydalanuvchi uchun **bitta** bo‘ladi.', watch: ['O‘zgaruvchi nechta nusxada turibdi?', 'Ali javob kutayotganda kim kirib keldi?'],
+  title: 'Nega Ali Valining sahifasini ko‘rdi', nodes, kinds, intro: 'Brauzerda har odamning o‘z sahifasi va o‘z o‘zgaruvchilari bor. Serverda esa **bitta dastur** hammaga xizmat qiladi. Shuning uchun fayl boshida yozilgan o‘zgaruvchi hamma foydalanuvchi uchun **bitta** bo‘ladi.', watch: ['O‘zgaruvchi nechta nusxada turibdi?', 'Ali javob kutayotganda kim kirib keldi?'],
   variants: [
     { id: 'bad', label: 'Modul darajasida', bad: true, steps: [
       { t: 'Ali kirdi', d: '`useCurrentUser.ts` faylining eng tepasida `const user = ref(null)` yozilgan. Fayl server ishga tushganda **bir marta** o‘qiladi va bu o‘zgaruvchi server o‘chguncha yashaydi.', m: [{ f: 'a', t: 'n', k: 'q', l: 'GET /profile', at: '0 ms' }, { f: 'n', t: 'g', k: 'w', l: 'user = Ali', at: '5 ms', set: { g: { user: 'Ali' } } }] },

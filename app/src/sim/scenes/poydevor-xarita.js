@@ -1,5 +1,5 @@
 export default {
-  kind: 'cards', title: 'Poydevor boblari qayerda kerak bo‘ladi', cols: 4,
+  kind: 'cards', title: 'Poydevor: qaysi bob qayerda kerak', cols: 4,
   intro: 'Har kartochka — shu tomning bitta bobi. Oldida nimani o‘rganishingiz, orqasida esa bu bilim keyin qayerda kerak bo‘lishi yozilgan. Bosib, aylantiring.',
   cards: [
     { m: 'terminal', t: 'Terminal', s: 'buyruq, quvur, jarayon', d: 'Serverni boshqarish, Docker va avtomatik joylash (**3-tom**), Claude Code bilan ishlash (**5-tom**). Bularning hammasi terminalda buyruq yozib bajariladi.' },

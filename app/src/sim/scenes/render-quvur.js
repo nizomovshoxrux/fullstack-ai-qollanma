@@ -9,7 +9,7 @@ const nodes = {
   c: { label: 'Composite', sub: 'GPU qatlamlari', icon: 'layersS', x: 93, y: 50, mx: 76, my: 90, c: 'green' },
 }
 export default {
-  title: 'Matndan piksellargacha', intro: 'Serverdan matn keldi: HTML va CSS. Brauzer uni besh bosqichda rasmga aylantiradi: elementlar daraxti → uslublar → o‘lcham va joy → bo‘yash → qatlamlarni yig‘ish.\n**Nega bilish kerak:** keyin biror narsa o‘zgarsa, brauzer zanjirni **o‘sha bosqichdan** qayta boshlaydi. Qancha boshidan boshlansa, shuncha sekin.', nodes,
+  title: 'HTML ekranga qanday chiziladi', intro: 'Serverdan matn keldi: HTML va CSS. Brauzer uni besh bosqichda rasmga aylantiradi: elementlar daraxti → uslublar → o‘lcham va joy → bo‘yash → qatlamlarni yig‘ish.\n**Nega bilish kerak:** keyin biror narsa o‘zgarsa, brauzer zanjirni **o‘sha bosqichdan** qayta boshlaydi. Qancha boshidan boshlansa, shuncha sekin.', nodes,
   watch: ['CSS kelmaguncha nega ekranda hech narsa chiqmaydi?', '`transform` bilan surish nega `left` bilan surishdan silliqroq?'],
   kinds: { n: ['Matn', 'blue'], t: ['Daraxt', 'violet'], g: ['Geometriya', 'amber'], x: ['Piksel', 'coral'], q: ['Qatlam', 'green'] },
   variants: [

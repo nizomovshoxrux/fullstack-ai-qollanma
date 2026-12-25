@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['Savol', 'blue'], ok: ['Ha', 'green'], no: ['Yo‘q', 'coral'], i: ['Ma’lumot', 'amber'] }
 export default {
-  title: 'Ali t_9 vazifasini o‘zgartira oladimi?', nodes, kinds, intro: 'Savol bitta: **Ali t_9 vazifasini o‘zgartira oladimi?** Javobni uch xil topsa bo‘ladi: uning **roliga** qarab (RBAC), vazifa va odam haqidagi **shartlarga** qarab (ABAC) yoki ular orasidagi **bog‘lanishga** qarab (ReBAC).', watch: ['Qaysi usul “o‘zining vazifasi” degan tushunchani biladi?', 'Yangi qoida qo‘shish uchun nimani o‘zgartirish kerak?'],
+  title: 'Ruxsatni nimaga qarab beramiz: RBAC, ABAC, ReBAC', nodes, kinds, intro: 'Savol bitta: **Ali t_9 vazifasini o‘zgartira oladimi?** Javobni uch xil topsa bo‘ladi: uning **roliga** qarab (RBAC), vazifa va odam haqidagi **shartlarga** qarab (ABAC) yoki ular orasidagi **bog‘lanishga** qarab (ReBAC).', watch: ['Qaysi usul “o‘zining vazifasi” degan tushunchani biladi?', 'Yangi qoida qo‘shish uchun nimani o‘zgartirish kerak?'],
   variants: [
     { id: 'rbac', label: 'RBAC', steps: [
       { t: 'Rolga qaraydi', d: '**RBAC — rolga qarab.** Alining roli `member`. Jadvaldan qaraladi: `member` vazifani o‘zgartira oladimi?', m: [{ f: 'u', t: 'q', k: 'q', l: 'tasks:update' }, { f: 'q', t: 'r', k: 'q', l: 'member?' }] },

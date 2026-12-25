@@ -915,7 +915,13 @@ Serverning yangi avlodi — Nitro v3 (sinov holatida), sahifa funksiyalarini AI 
 ## Mashqlar
 
 :::: ex oson | Rendering rejimini tanlang
-Har sahifa uchun `routeRules` yozing: (a) `/` — marketing landing; (b) `/pricing` — haftada bir o‘zgaradi; (c) `/blog/**` — kuniga bir necha maqola; (d) `/app/**` — login ortidagi ilova, SEO kerak emas; (e) `/p/:slug` — ommaviy loyiha sahifasi, tez-tez yangilanadi.
+Har sahifa uchun `routeRules` yozing:
+
+- **a)** `/` — marketing landing
+- **b)** `/pricing` — haftada bir o‘zgaradi
+- **c)** `/blog/**` — kuniga bir necha maqola
+- **d)** `/app/**` — login ortidagi ilova, SEO kerak emas
+- **e)** `/p/:slug` — ommaviy loyiha sahifasi, tez-tez yangilanadi
 ::: ans
 ```ts
 routeRules: {
@@ -945,7 +951,13 @@ Modul darajasidagi `ref` Node jarayonida bitta — server barcha so‘rovlarga x
 ::::
 
 :::: ex oson | runtimeConfig
-Qaysi qiymat qayerga yoziladi: (a) NestJS API manzili (ichki tarmoq), (b) Stripe public key, (c) sessiya shifrlash paroli, (d) Sentry DSN, (e) OpenAI API kaliti?
+Qaysi qiymat qayerga yoziladi:
+
+- **a)** NestJS API manzili (ichki tarmoq)
+- **b)** Stripe public key
+- **c)** sessiya shifrlash paroli
+- **d)** Sentry DSN
+- **e)** OpenAI API kaliti
 ::: ans
 Serverda (ildiz `runtimeConfig`): (a), (c), (e). `runtimeConfig.public`: (b), (d) — ular ommaviy bo‘lishi uchun mo‘ljallangan. Qiymatlar `.env`/deploy muhitidan `NUXT_*` o‘zgaruvchilari orqali beriladi, repo’ga yozilmaydi.
 :::
@@ -1037,7 +1049,14 @@ Til — maxfiy emas, shuning uchun JS o‘qiy oladigan cookie mos. `@nuxtjs/i18n
 ::::
 
 :::: ex qiyin | Xavfsiz PATCH handler
-`PATCH /api/tasks/:id` handler’ini yozing. Login yo‘q — 401. Tana sxemaga mos emas yoki begona maydon bor — 400. Vazifa yo‘q yoki foydalanuvchi loyiha a’zosi emas — 404. `viewer` roli — 403. `version` eskirgan — 409. Aks holda vazifa yangilanadi, `version` oshadi, javobda ichki maydonlar bo‘lmaydi.
+Vazifani o‘zgartiradigan `PATCH /api/tasks/:id` manzilining kodini yozing. Tartib bilan tekshiring:
+
+- tizimga kirmagan — 401;
+- yuborilgan ma’lumot sxemaga mos emas yoki begona maydon bor — 400;
+- vazifa yo‘q yoki foydalanuvchi loyiha a’zosi emas — 404;
+- roli `viewer` (faqat ko‘ruvchi) — 403;
+- `version` eskirgan, ya’ni orada kimdir o‘zgartirgan — 409;
+- aks holda vazifa yangilanadi, `version` bittaga oshadi. Javobda ichki maydonlar bo‘lmasin.
 ::: ans
 ```ts [server/api/tasks/[id].patch.ts]
 const Body = z.strictObject({

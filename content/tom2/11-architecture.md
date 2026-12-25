@@ -347,14 +347,28 @@ Bitta NestJS ilova, to‘rtta modul (identity, organizations, work, notification
 ## Mashqlar
 
 :::: ex oson | Monolitmi, mikroservismi?
-Qaysi arxitektura va nega: 1) 2 dasturchi, MVP 2 oyda, CRM; 2) 40 dasturchi, 6 jamoa, har jamoa haftasiga bir necha marta mustaqil deploy qilishi kerak; 3) TaskFlow: video qayta ishlash funksiyasi qo‘shilmoqda — CPU’ni juda ko‘p ishlatadi va soatlab davom etadi; 4) kichik jamoa “zamonaviy bo‘lsin” deb 12 ta servis qurgan, har reliz hamma servislarni birga deploy qilishni talab qiladi.
+Qaysi arxitektura va nega:
+
+1. 2 dasturchi, MVP 2 oyda, CRM
+2. 40 dasturchi, 6 jamoa, har jamoa haftasiga bir necha marta mustaqil deploy qilishi kerak
+3. TaskFlow: video qayta ishlash funksiyasi qo‘shilmoqda — CPU’ni juda ko‘p ishlatadi va soatlab davom etadi
+4. kichik jamoa “zamonaviy bo‘lsin” deb 12 ta servis qurgan, har reliz hamma servislarni birga deploy qilishni talab qiladi
 ::: ans
 1) Modulli monolit (yoki oddiy monolit). 2) Mikroservislar (yoki har jamoaga bitta modulli monolit) — tashkiliy mustaqillik asosiy sabab. 3) Monolit + alohida worker servisi (navbat orqali): boshqa masshtablash profili — ajratish uchun haqiqiy sabab. 4) “Taqsimlangan monolit” — servislarni birlashtirish (modulli monolitga qaytish) ko‘rib chiqiladi; ADR bilan.
 :::
 ::::
 
 :::: ex o‘rta | Status mashinasi
-`transition(task, to, actor, now)` yozing: ruxsat etilgan o‘tishlar `TRANSITIONS` jadvalida; `done → todo` (qayta ochish) faqat `admin` uchun; `done` ga faqat biriktirilgan vazifa o‘tadi; `archived` — o‘zgarmaydi. Xatolar `DomainError` (`code`: `invalid_transition`, `no_assignee`, `forbidden`). Muvaffaqiyatda **yangi** obyekt (`status`, `updatedAt`) va `events` (done bo‘lsa `task.completed`, qayta ochilsa `task.reopened`).
+Vazifa holatini qoidalar bo‘yicha o‘zgartiradigan `transition(task, to, actor, now)` ni yozing.
+
+- Qaysi holatdan qaysisiga o‘tish mumkinligi `TRANSITIONS` jadvalida.
+- `done → todo` (qayta ochish) — faqat `admin` uchun.
+- `done` ga faqat ijrochisi bor vazifa o‘tadi.
+- `archived` — umuman o‘zgarmaydi.
+
+Xatolar — `DomainError`, `code`: `invalid_transition`, `no_assignee`, `forbidden`.
+
+Muvaffaqiyatda **yangi** obyekt (`status`, `updatedAt`) va `events` qaytadi: yopilsa `task.completed`, qayta ochilsa `task.reopened`.
 ::: ans
 ```js
 function transition(task, to, actor, now) {
@@ -375,7 +389,12 @@ function transition(task, to, actor, now) {
 ::::
 
 :::: ex o‘rta | Retry: eksponensial kechikish va jitter
-`retry(fn, { retries = 3, baseMs = 100, maxMs = 2000, isRetryable, sleep, random })` yozing: `fn(attempt)` xato bersa va `isRetryable(err)` bo‘lsa — `delay = random() × min(maxMs, baseMs × 2^attempt)` (full jitter) kutib qayta urinadi; urinishlar tugasa yoki xato vaqtinchalik bo‘lmasa — oxirgi xatoni tashlaydi. `sleep` va `random` testda almashtiriladi.
+Vaqtinchalik xatoda birozdan keyin qayta urinadigan `retry(fn, { retries = 3, baseMs = 100, maxMs = 2000, isRetryable, sleep, random })` ni yozing.
+
+- `fn(attempt)` xato bersa va `isRetryable(err)` “ha” desa, kutib, qayta uriniladi.
+- Kutish vaqti har safar uzayadi va tasodifiy: `delay = random() × min(maxMs, baseMs × 2^attempt)`. Tasodifiyligi hamma bir paytda qayta urinmasligi uchun (jitter).
+- Urinishlar tugasa yoki xato vaqtinchalik bo‘lmasa, oxirgi xatoni tashlaydi.
+- `sleep` va `random` tashqaridan beriladi, testda ularni almashtirish mumkin.
 ::: ans
 ```js
 async function retry(fn, { retries = 3, baseMs = 100, maxMs = 2000, isRetryable = () => true, sleep = ms => new Promise(r => setTimeout(r, ms)), random = Math.random } = {}) {
@@ -394,7 +413,13 @@ Full jitter (0 dan to‘liq chegaragacha tasodifiy) mijozlarni vaqt bo‘ylab en
 ::::
 
 :::: ex qiyin | Circuit breaker
-`createBreaker(fn, { failureThreshold = 5, resetMs = 30_000, now })` yozing: `call(...args)` — `closed` da `fn` chaqiriladi, ketma-ket xatolar soni `failureThreshold` ga yetsa — `open`; `open` da `fn` chaqirilmaydi, `code: 'circuit_open'` xato; `resetMs` o‘tgach — `half_open`: **bitta** sinov chaqiruvi (shu payt boshqalari `circuit_open`); sinov muvaffaqiyatli — `closed` va hisoblagich 0, xato — yana `open`. `state()` joriy holatni qaytaradi.
+**Circuit breaker** — elektr saqlagichidek: xizmat ketma-ket xato bersa, unga vaqtincha umuman murojaat qilmaydi. `createBreaker(fn, { failureThreshold = 5, resetMs = 30_000, now })` ni yozing. `call(...args)` uch holatda boshqacha ishlaydi:
+
+- `closed` (odatdagi) — `fn` chaqiriladi. Ketma-ket xatolar `failureThreshold` ga yetsa, `open` ga o‘tadi.
+- `open` — `fn` chaqirilmaydi, darhol `code: 'circuit_open'` xatosi. `resetMs` o‘tgach, `half_open` bo‘ladi.
+- `half_open` — **bitta** sinov chaqiruvi o‘tkaziladi, shu payt kelgan boshqalari `circuit_open` oladi. Uddalansa — `closed` va hisob 0 dan, xato bo‘lsa — yana `open`.
+
+`state()` hozirgi holatni qaytaradi.
 ::: ans
 ```js
 function createBreaker(fn, { failureThreshold = 5, resetMs = 30_000, now = () => Date.now() } = {}) {
@@ -449,7 +474,11 @@ function createLimiter({ concurrency, queueLimit = Infinity }) {
 ::::
 
 :::: ex qiyin | Outbox
-Xotiradagi “baza” (`db.transaction(fn)` — xato bo‘lsa o‘zgarishlar bekor) berilgan. 1) `completeTask(db, taskId, actorId)` — vazifa `done` va `outbox` ga `{ id, type: 'task.completed', payload, sentAt: null }` **bitta tranzaksiyada**; 2) `relayOnce(db, publish)` — yuborilmaganlarni `id` tartibida yuboradi, har biridan keyin `sentAt`; `publish` xato bersa — to‘xtaydi (qolganlari keyingi safar); yuborilganlar sonini qaytaradi; 3) `createConsumer(handler)` — `event.id` bo‘yicha takrorni o‘tkazib yuboradi.
+Vazifa yopilganda xabar ham yuborilishi kerak. Ikkalasi birga saqlanib, xabar keyin yuborilsa, hech narsa yo‘qolmaydi — bu **outbox**. Xotiradagi “baza” berilgan: `db.transaction(fn)` ichida xato bo‘lsa, o‘zgarishlar bekor bo‘ladi. Uch funksiya yozing:
+
+1. `completeTask(db, taskId, actorId)` — vazifani `done` qiladi va `outbox` ga `{ id, type: 'task.completed', payload, sentAt: null }` yozadi, ikkalasi **bitta tranzaksiyada**.
+2. `relayOnce(db, publish)` — yuborilmaganlarni `id` tartibida yuboradi va har biriga `sentAt` qo‘yadi. `publish` xato bersa, to‘xtaydi: qolganlari keyingi safar. Nechta yuborilganini qaytaradi.
+3. `createConsumer(handler)` — xabarni qabul qiluvchi. `event.id` ga qarab, takror kelganini o‘tkazib yuboradi.
 ::: ans
 ```js
 function completeTask(db, taskId, actorId) {
@@ -485,7 +514,15 @@ function createConsumer(handler) {
 ::::
 
 :::: ex qiyin | Chegaralarni tekshirish
-`checkBoundaries(imports, rules)` yozing (dependency-cruiser’ning kichik nusxasi): `imports` — `[{ from: 'work/internal/tasks.service', to: 'identity/public' }, …]`; modul — yo‘lning birinchi qismi. Qoidalar: bir modul ichida — ruxsat; boshqa modulga — faqat `<modul>/public` (yoki uning ichi); `rules.allow[from]` — `from` modul qaysi modullarga murojaat qila oladi. Natija: `{ violations: [{ from, to, reason: 'not-public' | 'not-allowed' }], cycles: [['a','b','a'], …] }` (modullar darajasidagi aylanalar).
+Kod bo‘limlari bir-birining ichki fayllariga tegmasligini tekshiradigan `checkBoundaries(imports, rules)` ni yozing (dependency-cruiser’ning kichik nusxasi).
+
+`imports` — kim kimni ishlatgani: `[{ from: 'work/internal/tasks.service', to: 'identity/public' }, …]`. Bo‘lim (modul) nomi — yo‘lning birinchi qismi.
+
+- Bitta bo‘lim ichida — mumkin.
+- Boshqa bo‘limdan faqat `<modul>/public` (yoki uning ichi) ishlatiladi, aks holda `not-public`.
+- `rules.allow[from]` — shu bo‘lim qaysilariga murojaat qila oladi, ro‘yxatda bo‘lmasa `not-allowed`.
+
+Natija: `{ violations: [{ from, to, reason: 'not-public' | 'not-allowed' }], cycles: [['a','b','a'], …] }`. `cycles` — bo‘limlar bir-biriga aylanib bog‘langan joylar.
 ::: ans
 ```js
 function checkBoundaries(imports, rules) {
@@ -525,7 +562,14 @@ TaskFlow uchun ADR yozing: “Validatsiya uchun Zod + StandardSchemaValidationPi
 ::::
 
 :::: ex oson | Qaysi qatlam?
-Har kod bo‘lagi qaysi qatlamga tegishli (domen, ilova, infratuzilma, interfeys): 1) `if (this.status === 'archived') throw new DomainError(...)`; 2) `@Patch(':id') update(@Body({ schema }) dto)`; 3) `prisma.task.update({ where: { id, version }, data })`; 4) “vazifani olish, ruxsatni tekshirish, `task.moveTo()`, saqlash, hodisalarni outbox’ga yozish” — bitta funksiyada; 5) Telegram Bot API’ga `sendMessage` so‘rovi; 6) `class Email { static parse(s) {...} }`.
+Har kod bo‘lagi qaysi qatlamga tegishli (domen, ilova, infratuzilma, interfeys):
+
+1. `if (this.status === 'archived') throw new DomainError(...)`
+2. `@Patch(':id') update(@Body({ schema }) dto)`
+3. `prisma.task.update({ where: { id, version }, data })`
+4. “vazifani olish, ruxsatni tekshirish, `task.moveTo()`, saqlash, hodisalarni outbox’ga yozish” — bitta funksiyada
+5. Telegram Bot API’ga `sendMessage` so‘rovi
+6. `class Email { static parse(s) {...} }`
 ::: ans
 1) Domen. 2) Interfeys (HTTP adapter). 3) Infratuzilma (repository). 4) Ilova (use case handler). 5) Infratuzilma (chiquvchi adapter, `Notifier` porti). 6) Domen (value object).
 :::

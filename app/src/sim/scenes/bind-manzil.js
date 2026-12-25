@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { req: ['So‘rov', 'blue'], ok: ['Javob', 'green'], no: ['Rad', 'coral'] }
 export default {
-  title: '127.0.0.1 va 0.0.0.0', intro: '**Konteyner** — dastur alohida ajratilgan muhitda ishlaydigan “quti”. Uning ikki tarmoq eshigi bor: `lo` — faqat o‘zining ichidagi dasturlar uchun, `eth0` — tashqaridan keladiganlar uchun.\n**Server ishga tushganda** qaysi eshikda so‘rov kutishini tanlaydi: `listen` ga beriladigan manzil aynan shu.', nodes, kinds,
+  title: 'Server ishlayapti, lekin ochilmaydi: 127.0.0.1 va 0.0.0.0', intro: '**Konteyner** — dastur alohida ajratilgan muhitda ishlaydigan “quti”. Uning ikki tarmoq eshigi bor: `lo` — faqat o‘zining ichidagi dasturlar uchun, `eth0` — tashqaridan keladiganlar uchun.\n**Server ishga tushganda** qaysi eshikda so‘rov kutishini tanlaydi: `listen` ga beriladigan manzil aynan shu.', nodes, kinds,
   watch: ['`-p 3000:3000` tashqaridan kelgan so‘rovni qaysi eshikka olib boradi?', 'Server aynan o‘sha eshikda kutyaptimi?'],
   variants: [
     { id: 'lo', label: "listen('127.0.0.1')", bad: true, steps: [

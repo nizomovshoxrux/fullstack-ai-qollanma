@@ -1,6 +1,6 @@
 // Partitioning va sharding
 export default {
-  kind: 'blocks', title: 'Partitioning va sharding: ikkisi bir narsa emas', cam: { h: 430, az: -.32, el: .56, floor: .8, pad: { x: 26, t: 26, b: 16 } },
+  kind: 'blocks', title: 'Katta jadvalni bo‘lish: ikki yo‘l', cam: { h: 430, az: -.32, el: .56, floor: .8, pad: { x: 26, t: 26, b: 16 } },
   intro: 'Jadval juda kattalashdi. Uni bo‘laklarga bo‘lish mumkin. Savol bitta: bo‘laklar **bitta serverda** qoladimi (partitioning) yoki **turli serverlarga** tarqaladimi (sharding)? Nomi o‘xshash, oqibati butunlay boshqa.',
   watch: ['Nechta server ishlayapti?', 'Jadvallarni birlashtirib so‘rash hali ham mumkinmi?'],
   variants: [

@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { x: ['Hujum', 'coral'], d: ['Himoya', 'green'], l: ['O‘g‘irlangan', 'violet'] }
 export default {
-  title: 'Hujum qayerdan keladi', nodes, kinds, intro: 'Saytni bitta sozlama bilan himoyalab bo‘lmaydi. Hujum to‘rt joydan keladi va har birining o‘z himoyasi bor: foydalanuvchi **brauzeri**, oradagi **tarmoq**, sizning **serveringiz** va o‘rnatgan **paketlaringiz**.', watch: ['Himoya hujumning qaysi qadamini to‘xtatadi?', 'Qayerda sizniki emas, begona odamning kodi ishlaydi?'],
+  title: 'Saytga hujum qaysi to‘rt joydan keladi', nodes, kinds, intro: 'Saytni bitta sozlama bilan himoyalab bo‘lmaydi. Hujum to‘rt joydan keladi va har birining o‘z himoyasi bor: foydalanuvchi **brauzeri**, oradagi **tarmoq**, sizning **serveringiz** va o‘rnatgan **paketlaringiz**.', watch: ['Himoya hujumning qaysi qadamini to‘xtatadi?', 'Qayerda sizniki emas, begona odamning kodi ishlaydi?'],
   variants: [
     { id: 'b', label: 'Brauzer', steps: [
       { t: 'XSS', d: 'Izohga `<img onerror=…>` yozildi. Sahifa uni `v-html` bilan chizsa, begona kod foydalanuvchi nomidan ishlaydi. Bu **XSS**.', mark: { b: 'bad' }, m: [{ f: 'h', t: 'b', k: 'x', l: '<img onerror=…>' }] },

@@ -284,7 +284,11 @@ function rrf(lists, k = 60) {
 ::::
 
 :::: ex o‘rta | Kontekstni byudjetga yig‘ish
-`buildContext(chunks, maxTokens, count)`: `chunks` — `[{ id, source, text, score }]`. Ball kamayish tartibida olib, bir xil `id` ni bir marta, jami `count(text)` `maxTokens` dan oshmaguncha qo‘shing (sig‘magan bo‘lakni tashlab, keyingilarini sinab ko‘ring). Natija: `{ prompt, ids }` — `prompt` 3-bobdagi `<documents>` formatida (`index` 1 dan, `source`, `document_content`, escape bilan), `ids` — kiritilgan bo‘laklar.
+Topilgan parchalarni modelga yuborishdan oldin sig‘adigan qilib yig‘ing: `buildContext(chunks, maxTokens, count)`. `chunks` — `[{ id, source, text, score }]`, `score` — savolga qanchalik mosligi.
+
+- Eng mosidan boshlab oling, bir xil `id` ni bir marta.
+- Jami `count(text)` `maxTokens` dan oshmasin. Sig‘masa, uni tashlab, keyingisini sinab ko‘ring.
+- Natija: `{ prompt, ids }`. `prompt` — 3-bobdagi `<documents>` ko‘rinishida (`index` 1 dan, `source`, `document_content`, maxsus belgilar escape qilingan), `ids` — kirganlari.
 ::: ans
 ```js
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -306,7 +310,13 @@ function buildContext(chunks, maxTokens, count) {
 ::::
 
 :::: ex qiyin | Mini RAG
-`answer(question)`: `INDEX` (berilgan: `[{ id, source, text, embedding }]`, `voyage-4` hujjat vektorlari) dan so‘rov vektori (`'query'`) bo‘yicha skalyar ko‘paytma bilan top-3. Eng yaxshi ball `0.3` dan kichik bo‘lsa — model **chaqirilmasin**, natija `{ answer: NOT_FOUND, sources: [] }`. Aks holda `claude-sonnet-5-6` (`max_tokens: 1024`, `system: RAG_SYSTEM`), `user` xabari: `docsPrompt(top, question)` (berilgan). Natija: `{ answer, sources }` — `sources` top bo‘laklar `source` lari, tartibda.
+Savolga faqat hujjatlardan topib javob beradigan kichik RAG yozing: `answer(question)`. `INDEX` tayyor: `[{ id, source, text, embedding }]` (`voyage-4` vektorlari).
+
+1. Savolni vektorga aylantiring (`'query'`) va skalyar ko‘paytma bilan eng mos 3 ta parchani toping.
+2. Eng yaxshisining bali `0.3` dan kichik bo‘lsa, demak hujjatlarda javob yo‘q. Model **chaqirilmaydi**: `{ answer: NOT_FOUND, sources: [] }`.
+3. Aks holda `claude-sonnet-5-6` (`max_tokens: 1024`, `system: RAG_SYSTEM`), `user` xabari: `docsPrompt(top, question)` (tayyor).
+
+Natija: `{ answer, sources }`. `sources` — topilgan parchalarning `source` lari, tartibi bilan.
 ::: ans
 ```js
 async function answer(question) {
@@ -327,7 +337,13 @@ Bu yerda top-3 ning hammasi promptga ketadi; real tizimda ikkinchi chegara ham b
 ::::
 
 :::: ex qiyin | Gibrid qidiruv SQL’da
-`help_chunks` (tayyor: `tsv` — `'simple'` tsvector, `embedding vector(3)`) dan `'[1,0,0]'` vektori va `to_tsquery('simple', 'parol:*')` matn so‘rovi bo‘yicha RRF (`k = 60`) bilan **top-3**: ustunlar `id`, `score` (`numeric`, 6 xona). Vektor ro‘yxati — masofa tartibida, matn ro‘yxati — `ts_rank` kamayish, teng bo‘lsa `id`; ballar teng bo‘lsa — `id` bo‘yicha.
+So‘z bo‘yicha va ma’no bo‘yicha qidiruvni bitta SQL’da birlashtiring. Jadval `help_chunks` tayyor: `tsv` — `'simple'` tsvector, `embedding vector(3)`.
+
+- Ma’no bo‘yicha: `'[1,0,0]'` vektoriga yaqinlari, masofa tartibida.
+- So‘z bo‘yicha: `to_tsquery('simple', 'parol:*')`, `ts_rank` kamayish, teng bo‘lsa `id`.
+- Ikki ro‘yxatni RRF bilan qo‘shing (`k = 60`): har ro‘yxatdagi o‘rniga qarab ball beriladi.
+
+Natija — eng yaxshi **3 ta**: `id`, `score` (`numeric`, 6 xona). Ballar teng bo‘lsa, `id` bo‘yicha.
 ::: ans
 ```sql
 WITH v AS (

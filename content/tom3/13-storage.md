@@ -331,7 +331,16 @@ model Attachment {
 ## Mashqlar
 
 :::: ex oson | Xavfsiz obyekt kaliti
-`objectKey({ orgId, taskId, id, name })` — kalit: `org/<orgId>/task/<taskId>/<id>/<nom>`. Nomni tozalang: yo‘l qismlarini olib tashlang (`/` va `\` dan keyingi oxirgi qism), boshqaruv belgilari (`\u0000`–`\u001f`, `\u007f`) olib tashlanadi, bo‘sh joylar ketma-ketligi — bitta `-`, `[a-zA-Z0-9._-]` dan boshqa belgilar — `_`, boshidagi nuqtalar olib tashlanadi, kengaytma kichik harfga, nom (kengaytmasiz qism) ko‘pi bilan 60 belgi. Natija bo‘sh bo‘lsa — `file`. `orgId`, `taskId`, `id` faqat `[A-Za-z0-9_-]` bo‘lishi kerak, aks holda `Error('noto‘g‘ri id')`.
+Yuklangan fayl omborda qaysi nom bilan turishini aniqlaydigan `objectKey({ orgId, taskId, id, name })` ni yozing. Kalit: `org/<orgId>/task/<taskId>/<id>/<nom>`. Foydalanuvchi bergan nom xavfli bo‘lishi mumkin, tozalang:
+
+- papka qismlari olib tashlanadi: `/` va `\` dan keyingi oxirgi qism qoladi;
+- ko‘rinmas belgilar (`\u0000`–`\u001f`, `\u007f`) o‘chiriladi;
+- ketma-ket bo‘sh joylar — bitta `-`, `[a-zA-Z0-9._-]` dan boshqa belgilar — `_`;
+- boshidagi nuqtalar olib tashlanadi;
+- kengaytma kichik harfda, nom (kengaytmasiz) ko‘pi bilan 60 belgi;
+- hech narsa qolmasa — `file`.
+
+`orgId`, `taskId`, `id` faqat `[A-Za-z0-9_-]` dan iborat bo‘lsin, aks holda `Error('noto‘g‘ri id')`.
 ::: ans
 ```js
 const ID = /^[A-Za-z0-9_-]+$/
@@ -356,7 +365,16 @@ Asl nom (`Hisobot 2026 (yakuniy).PDF`) bazada qoladi va yuklab olishda `Content-
 ::::
 
 :::: ex qiyin | Presigned URL (SigV4)
-`presignGet({ host, path, region, accessKey, secretKey, amzDate, expires })` — AWS SigV4 query imzosi bilan GET URL (Web Crypto, `async`). Qadamlar: `scope = <sana>/<region>/s3/aws4_request` (`sana` — `amzDate` ning birinchi 8 belgisi); parametrlar `X-Amz-Algorithm=AWS4-HMAC-SHA256`, `X-Amz-Credential=<accessKey>/<scope>`, `X-Amz-Date`, `X-Amz-Expires`, `X-Amz-SignedHeaders=host` — nom bo‘yicha saralangan, RFC 3986 bo‘yicha kodlangan (`encodeURIComponent` + `!'()*` ham); kanonik so‘rov — `GET`, kodlangan yo‘l (`/` saqlanadi), query satri, `host:<host>` va bo‘sh qator, `host`, `UNSIGNED-PAYLOAD` — `\n` bilan; imzolanadigan satr — `AWS4-HMAC-SHA256`, `amzDate`, `scope`, kanonik so‘rovning SHA-256 hex; kalit — `HMAC("AWS4"+secret, sana)` → `region` → `s3` → `aws4_request`; imzo — HMAC hex. Qaytaradi `https://<host><yo‘l>?<query>&X-Amz-Signature=<imzo>`.
+Yopiq faylni vaqtincha ochib beradigan imzoli havolani o‘zingiz yasang: `presignGet({ host, path, region, accessKey, secretKey, amzDate, expires })`. AWS SigV4 usuli, Web Crypto bilan, `async`.
+
+1. `scope = <sana>/<region>/s3/aws4_request`. `sana` — `amzDate` ning birinchi 8 belgisi.
+2. Parametrlar: `X-Amz-Algorithm=AWS4-HMAC-SHA256`, `X-Amz-Credential=<accessKey>/<scope>`, `X-Amz-Date`, `X-Amz-Expires`, `X-Amz-SignedHeaders=host`. Nomi bo‘yicha saralanadi va kodlanadi (`encodeURIComponent` va `!'()*` ham).
+3. Kanonik so‘rov, qatorlar `\n` bilan: `GET`, kodlangan yo‘l (`/` qoladi), parametrlar, `host:<host>` va bo‘sh qator, `host`, `UNSIGNED-PAYLOAD`.
+4. Imzolanadigan matn: `AWS4-HMAC-SHA256`, `amzDate`, `scope`, kanonik so‘rovning SHA-256 (hex).
+5. Kalit ketma-ket yasaladi: `HMAC("AWS4"+secret, sana)` → `region` → `s3` → `aws4_request`.
+6. Imzo — shu kalit bilan HMAC, hex.
+
+Natija: `https://<host><yo‘l>?<query>&X-Amz-Signature=<imzo>`.
 ::: ans
 ```js
 const enc = new TextEncoder()
@@ -386,7 +404,18 @@ AWS hujjatidagi namuna (`examplebucket`, `test.txt`, 2013-05-24, 86 400 soniya) 
 ::::
 
 :::: ex o‘rta | MinIO uchun compose.yaml
-TaskFlow `compose.yaml` ga MinIO qo‘shing. `minio`: `image` — **mahkamlangan** (tag bor, `latest` emas; `pgsty/silo` yoki boshqa MinIO image’i), `command` da `server /data` va `--console-address ":9001"`, `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD` — `${…}` orqali (ochiq parol yo‘q), `/data` — named volume, healthcheck (`mc ready local` yoki `/minio/health/live`), konsol porti faqat `127.0.0.1:9001:9001`, API porti 9000 host’ga ochilmagan. `api`: `S3_ENDPOINT: http://minio:9000`, `S3_BUCKET: taskflow-files`, `S3_PATH_STYLE: "1"`, kalitlar `${…}` orqali, `minio` **sog‘lom** bo‘lgach ishga tushadi.
+TaskFlow’ning `compose.yaml` fayliga MinIO fayl omborini qo‘shing.
+
+**`minio`:**
+
+- `image` — aniq versiya bilan, `latest` emas (`pgsty/silo` yoki boshqa MinIO image’i);
+- `command` — `server /data` va `--console-address ":9001"`;
+- `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD` — `${…}` orqali, ochiq parol yo‘q;
+- `/data` — nomli volume’da;
+- tekshiruv — `mc ready local` yoki `/minio/health/live`;
+- boshqaruv sahifasi faqat o‘z kompyuteringizdan: `127.0.0.1:9001:9001`. 9000-port tashqariga ochilmaydi.
+
+**`api`:** `S3_ENDPOINT: http://minio:9000`, `S3_BUCKET: taskflow-files`, `S3_PATH_STYLE: "1"`, kalitlar `${…}` orqali. `minio` **tayyor** bo‘lgach ishga tushadi.
 ::: ans
 ```yaml
 services:
@@ -424,7 +453,11 @@ Bucket’ni lokal muhitda API ishga tushganda yaratadi (`ensureBucket`). Ilova u
 ::::
 
 :::: ex o‘rta | Bucket siyosati va CORS
-`taskflow-files` uchun JSON: `{ "policy": …, "cors": … }`. `policy` — S3 bucket siyosati (`Version: "2012-10-17"`): faqat bitta `Statement`, `Effect: "Allow"`, `Principal` — hamma (`"*"` yoki `{"AWS": ["*"]}`), `Action` — faqat `s3:GetObject`, `Resource` — faqat `arn:aws:s3:::taskflow-files/public/*` (butun bucket emas, ro‘yxat ham emas). `cors` — `CORSRules` massivi: bitta qoida, `AllowedOrigins` — faqat `https://app.taskflow.uz`, `AllowedMethods` — `PUT` va `GET` (boshqa yo‘q), `AllowedHeaders` da `Content-Type`, `ExposeHeaders` da `ETag`, `MaxAgeSeconds` 3000 dan oshmaydi.
+`taskflow-files` ombori uchun ikki qoidani JSON’da yozing: `{ "policy": …, "cors": … }`.
+
+**`policy`** — kim nimani o‘qiy oladi. Hamma faqat `public/` papkasidagi fayllarni o‘qisin: `Version: "2012-10-17"`, bitta `Statement`, `Effect: "Allow"`, `Principal` — `"*"` yoki `{"AWS": ["*"]}`, `Action` — faqat `s3:GetObject`, `Resource` — faqat `arn:aws:s3:::taskflow-files/public/*`.
+
+**`cors`** — qaysi saytdan yuklash mumkin. `CORSRules` da bitta qoida: `AllowedOrigins` — faqat `https://app.taskflow.uz`, `AllowedMethods` — faqat `PUT` va `GET`, `AllowedHeaders` da `Content-Type`, `ExposeHeaders` da `ETag`, `MaxAgeSeconds` 3000 dan oshmaydi.
 ::: ans
 ```json
 {
@@ -457,7 +490,24 @@ MinIO’da: `mc anonymous set-json policy.json local/taskflow-files`; AWS’da �
 ::::
 
 :::: ex qiyin | Ikki bosqichli yuklash
-`requestUpload(ctx, { taskId, name, size, type })` va `completeUpload(ctx, attachmentId)` — `ctx = { user, db, s3, now, newId, canAccess }` (o‘quv `db` va `s3` — “Yordamchi kod”da). **requestUpload:** `canAccess(user, taskId)` yolg‘on → `Error('403')`; `size` butun son, `1 ≤ size ≤ MAX_SIZE` emas → `Error('413')`; `type` `ALLOWED` da yo‘q → `Error('415')`; kalit `org/<user.orgId>/task/<taskId>/<id>/<nom>` (`id = newId()`, nom — `safeName(name)`); `db.insert({ id, taskId, orgId: user.orgId, key, name, size, type, status: 'PENDING', createdAt: now })`; qaytaradi `{ id, uploadUrl: s3.presignPut(key, type, 300) }`. **completeUpload:** yozuv yo‘q yoki boshqa tashkilotniki → `Error('404')`; allaqachon `READY` → yozuvni qaytar; `s3.head(key)` `null` → `Error('409')`; `head.size !== size` yoki `head.size > MAX_SIZE` yoki `head.type !== type` → `s3.delete(key)`, yozuv o‘chiriladi (`db.remove(id)`), `Error('422')`; aks holda `status: 'READY'` — `db.update(id, { status: 'READY' })` va yangilangan yozuvni qaytar.
+Fayl ikki bosqichda yuklanadi: avval ruxsat olinadi, brauzer faylni omborga yuklaydi, keyin server tekshirib, tayyor deb belgilaydi. Ikki funksiya yozing. `ctx = { user, db, s3, now, newId, canAccess }`, o‘quv `db` va `s3` — “Yordamchi kod”da.
+
+**`requestUpload(ctx, { taskId, name, size, type })`** — ruxsat berish:
+
+- `canAccess(user, taskId)` “yo‘q” desa — `Error('403')`;
+- `size` butun son va `1 ≤ size ≤ MAX_SIZE` bo‘lmasa — `Error('413')`;
+- `type` `ALLOWED` da bo‘lmasa — `Error('415')`;
+- kalit: `org/<user.orgId>/task/<taskId>/<id>/<nom>`, `id = newId()`, nom — `safeName(name)`;
+- `db.insert({ id, taskId, orgId: user.orgId, key, name, size, type, status: 'PENDING', createdAt: now })`;
+- qaytaradi: `{ id, uploadUrl: s3.presignPut(key, type, 300) }`.
+
+**`completeUpload(ctx, attachmentId)`** — yuklanganini tekshirish:
+
+- yozuv yo‘q yoki boshqa tashkilotniki — `Error('404')`;
+- allaqachon `READY` — yozuvni qaytaring;
+- `s3.head(key)` `null`, ya’ni fayl yo‘q — `Error('409')`;
+- `head.size !== size`, `head.size > MAX_SIZE` yoki `head.type !== type` — fayl va yozuv o‘chiriladi (`s3.delete(key)`, `db.remove(id)`), `Error('422')`;
+- hammasi joyida — `db.update(id, { status: 'READY' })` va yangilangan yozuv.
 ::: ans
 ```js
 function requestUpload(ctx, { taskId, name, size, type }) {
@@ -491,7 +541,17 @@ Boshqa tashkilot yozuviga `404` (`403` emas) — yozuv borligini ham oshkor qilm
 ::::
 
 :::: ex o‘rta | Yetim obyektlarni tozalash
-`cleanupPlan({ objects, attachments, uploads, now, graceHours = 24 })` — kunlik tozalash ishi uchun reja. `objects`: `[{ key, lastModified }]` (ISO), `attachments`: `[{ id, key, status, createdAt }]`, `uploads` — tugallanmagan multipart’lar `[{ key, uploadId, initiated }]`. Qaytaradi `{ deleteObjects, deleteRows, abortUploads }`: `deleteRows` — `PENDING` va `createdAt` `graceHours` dan eski yozuvlar `id` lari; `deleteObjects` — (a) shu yozuvlarning kalitlari, agar obyekt mavjud bo‘lsa, va (b) hech qaysi yozuvga tegishli bo‘lmagan va `lastModified` `graceHours` dan eski obyektlar; `abortUploads` — `initiated` `graceHours` dan eski `{ key, uploadId }`. Hamma ro‘yxatlar takrorsiz, kalit (yoki `id`) bo‘yicha saralangan; chegara qat’iy (`>`).
+Omborda egasiz fayllar yig‘ilib qoladi: yuklash boshlanib tugamagan yoki yozuvi o‘chgan. Kunlik tozalash nimalarni o‘chirishini aniqlaydigan `cleanupPlan({ objects, attachments, uploads, now, graceHours = 24 })` ni yozing.
+
+Kiradi: `objects` — `[{ key, lastModified }]` (ISO), `attachments` — `[{ id, key, status, createdAt }]`, `uploads` — tugamagan bo‘lakli yuklashlar `[{ key, uploadId, initiated }]`.
+
+Chiqadi: `{ deleteObjects, deleteRows, abortUploads }`:
+
+- `deleteRows` — `PENDING` va `graceHours` dan eski (`createdAt`) yozuvlarning `id` lari;
+- `deleteObjects` — shu yozuvlarning fayllari (omborda bo‘lsa) va hech qaysi yozuvga tegishli bo‘lmagan, `graceHours` dan eski (`lastModified`) fayllar;
+- `abortUploads` — `graceHours` dan eski (`initiated`) `{ key, uploadId }` lar.
+
+Ro‘yxatlar takrorsiz, kalit (yoki `id`) bo‘yicha saralangan. Chegara qat’iy (`>`).
 ::: ans
 ```js
 function cleanupPlan({ objects, attachments, uploads = [], now, graceHours = 24 }) {
@@ -514,7 +574,11 @@ function cleanupPlan({ objects, attachments, uploads = [], now, graceHours = 24 
 ::::
 
 :::: ex o‘rta | Ombor tanlash
-Uch loyiha uchun ombor tanlang va asoslang: (1) TaskFlow SaaS, 3 dasturchi, kuniga ~20 GB yuklab olinadi, DevOps mutaxassisi yo‘q; (2) bank ichki tizimi, ma’lumot faqat tashkilot serverlarida bo‘lishi shart, 200 TB, alohida infratuzilma jamoasi bor; (3) dasturchilarning lokal muhiti va CI testlari.
+Uch loyiha uchun ombor tanlang va asoslang:
+
+1. TaskFlow SaaS, 3 dasturchi, kuniga ~20 GB yuklab olinadi, DevOps mutaxassisi yo‘q
+2. bank ichki tizimi, ma’lumot faqat tashkilot serverlarida bo‘lishi shart, 200 TB, alohida infratuzilma jamoasi bor
+3. dasturchilarning lokal muhiti va CI testlari
 ::: ans
 (1) **Boshqariladigan ombor** — ko‘p yuklab olinadigan trafik uchun **Cloudflare R2** (egress bepul) yoki AWS S3 + CloudFront. O‘z serverida ombor yuritish (zaxira, disk, yangilash) kichik jamoa uchun qimmat va xavfli. Kod — S3 API orqali, `endpoint` konfiguratsiyada.
 

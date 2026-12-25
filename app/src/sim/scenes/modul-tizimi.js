@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['O‘qish', 'blue'], d: ['Qaror', 'amber'], ok: ['Yuklandi', 'green'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Node bu faylni qaysi tizimda ochadi', nodes, kinds, intro: 'Kodni fayllarga bo‘lib, bir-biriga ulashning ikki usuli bor: yangi — **ES modullar** (`import`), eski — **CommonJS** (`require`).\nNode.js qaysi birini ishlatishni fayl ichidagi kodga emas, avval **fayl kengaytmasiga**, keyin eng yaqin `package.json` ga qarab hal qiladi.', watch: ['`.js` kengaytmasidan qaysi usul ekani bilinadimi?', 'Ikki usul bir-birining faylini ishlata oladimi?'],
+  title: 'Node.js fayldagi importni qanday tushunadi', nodes, kinds, intro: 'Kodni fayllarga bo‘lib, bir-biriga ulashning ikki usuli bor: yangi — **ES modullar** (`import`), eski — **CommonJS** (`require`).\nNode.js qaysi birini ishlatishni fayl ichidagi kodga emas, avval **fayl kengaytmasiga**, keyin eng yaqin `package.json` ga qarab hal qiladi.', watch: ['`.js` kengaytmasidan qaysi usul ekani bilinadimi?', 'Ikki usul bir-birining faylini ishlata oladimi?'],
   variants: [
     { id: 'esm', label: '"type": "module"', steps: [
       { t: 'Kengaytma', d: '`.mjs` — doim yangi usul, `.cjs` — doim eski. `.js` esa hech narsa bildirmaydi, shuning uchun Node keyingi joyga qaraydi.', m: [{ f: 'f', t: 'n', k: 'q', l: 'app.js' }] },

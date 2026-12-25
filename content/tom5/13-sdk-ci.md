@@ -346,7 +346,13 @@ Bu yerda agent **siz yo‘g‘ingizda** ishlaydi va ko‘pincha begona matn o‘
 ## Mashqlar
 
 :::: ex o‘rta | @claude workflow
-`.github/workflows/claude.yml`: `issue_comment` va `pull_request_review_comment` (`types: [created]`); `jobs.claude` — `if` da `@claude` tekshiruvi, `runs-on`, `timeout-minutes` (30 dan oshmaydi), `permissions` — `contents`, `pull-requests`, `issues` — `write`, `id-token: write`; qadamlar: `actions/checkout@…` va `anthropics/claude-code-action@v1`; `anthropic_api_key` — faqat `${{ secrets.ANTHROPIC_API_KEY }}`; `claude_args` da `--max-turns`.
+GitHub’da izohda `@claude` deb yozilganda agentni ishga tushiradigan `.github/workflows/claude.yml` ni yozing.
+
+- **Qachon:** `issue_comment` va `pull_request_review_comment` (`types: [created]`). `jobs.claude` ning `if` ida izohda `@claude` borligi tekshiriladi.
+- **Chegara:** `runs-on`, `timeout-minutes` (30 dan oshmaydi).
+- **Huquqlar:** `contents`, `pull-requests`, `issues` — `write`, `id-token: write`.
+- **Qadamlar:** `actions/checkout@…` va `anthropics/claude-code-action@v1`.
+- Kalit faqat sirlardan: `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}`. `claude_args` da `--max-turns`.
 ::: ans
 ```yaml
 name: Claude Code
@@ -379,7 +385,17 @@ jobs:
 ::::
 
 :::: ex o‘rta | stream-json tahlili
-`parseStream(text)` — `claude -p --output-format stream-json` chiqishi (har qator — JSON). Bo‘sh qatorlar o‘tkaziladi, parse bo‘lmaydiganlar `bad` ga sanaladi. Qaytaradi: `sessionId`, `model` (`system/init` dan), `failedMcp` — `init.mcp_servers` dan `status !== 'connected'` nomlari; `tools` — asosiy suhbat (`parent_tool_use_id === null`) `assistant` xabarlaridagi `tool_use` nomlari tartibda; `subagentTools` — subagent `tool_use` lari soni; `errors` — `is_error: true` bo‘lgan `tool_result` lar soni (`user` xabarlarida); `retries` — `system/api_retry` soni; `result` — **oxirgi** `type: 'result'` dan `{ subtype, text: result ?? null, cost: total_cost_usd, turns: num_turns }` (yo‘q bo‘lsa `null`); `denials` — undagi `permission_denials[].tool_name`; `bad`.
+`claude -p --output-format stream-json` har qadamini alohida qatorda JSON qilib chiqaradi. Shuni o‘qib, xulosa beradigan `parseStream(text)` ni yozing. Bo‘sh qatorlar o‘tkaziladi, o‘qib bo‘lmaydiganlari `bad` da sanaladi. Natijada:
+
+- `sessionId`, `model` — `system/init` dan;
+- `failedMcp` — ulanmagan serverlar: `init.mcp_servers` da `status !== 'connected'`;
+- `tools` — asosiy suhbatda (`parent_tool_use_id === null`) ishlatilgan asboblar: `assistant` xabarlaridagi `tool_use`, tartibi bilan;
+- `subagentTools` — yordamchi agentlar ishlatgan asboblar soni;
+- `errors` — `user` xabarlaridagi `is_error: true` li `tool_result` lar soni;
+- `retries` — `system/api_retry` soni;
+- `result` — **oxirgi** `type: 'result'` dan: `{ subtype, text: result ?? null, cost: total_cost_usd, turns: num_turns }`, yo‘q bo‘lsa `null`;
+- `denials` — undagi rad etilganlar: `permission_denials[].tool_name`;
+- `bad`.
 ::: ans
 ```js
 function parseStream(text) {
@@ -411,7 +427,15 @@ CI’da bu xulosadan foydalanish: `failedMcp` bo‘sh emas — yiqitish (server 
 ::::
 
 :::: ex o‘rta | CI qarori
-`ciDecision(res, { maxCost = Infinity, schema = false, failOnDenials = false } = {})` — `claude -p --output-format json` natijasi bo‘yicha `{ exitCode, messages }`. Tartib bilan: `res?.type !== 'result'` → darhol `{ exitCode: 1, messages: ['natija yo‘q'] }`. `is_error` yoki `subtype !== 'success'` → `` `xato: ${subtype}` `` va `errors` dagi har biri (`exitCode: 1`). `schema` va `structured_output` yo‘q → `'structured_output yo‘q'` (1). `failOnDenials` va rad etilganlar bor → `` `rad etilgan: ${nomlar.join(', ')}` `` (1). `structured_output.findings` da `severity === 'important'` lar bor → `` `muhim topilmalar: ${n}` `` (1). `total_cost_usd > maxCost` → `` `ogohlantirish: xarajat $${cost} > $${maxCost}` `` (exit kodini o‘zgartirmaydi). Hech xabar bo‘lmasa — `['ok']`, `exitCode: 0`.
+Agent CI’da ishlab bo‘ldi. Natijasiga qarab, “o‘tdi” yoki “yiqildi” deydigan `ciDecision(res, { maxCost = Infinity, schema = false, failOnDenials = false } = {})` ni yozing. Natija: `{ exitCode, messages }`. Tartib bilan:
+
+1. `res?.type !== 'result'` → darhol `{ exitCode: 1, messages: ['natija yo‘q'] }`.
+2. `is_error` yoki `subtype !== 'success'` → `` `xato: ${subtype}` `` va `errors` dagi har biri, `exitCode: 1`.
+3. `schema` kerak, `structured_output` esa yo‘q → `'structured_output yo‘q'` (1).
+4. `failOnDenials` va rad etilganlar bor → `` `rad etilgan: ${nomlar.join(', ')}` `` (1).
+5. `structured_output.findings` da `severity === 'important'` lar bor → `` `muhim topilmalar: ${n}` `` (1).
+6. `total_cost_usd > maxCost` → `` `ogohlantirish: xarajat $${cost} > $${maxCost}` ``, kod o‘zgarmaydi.
+7. Hech narsa yozilmagan bo‘lsa — `['ok']`, `exitCode: 0`.
 ::: ans
 ```js
 function ciDecision(res, { maxCost = Infinity, schema = false, failOnDenials = false } = {}) {
@@ -433,7 +457,14 @@ function ciDecision(res, { maxCost = Infinity, schema = false, failOnDenials = f
 ::::
 
 :::: ex qiyin | SDK ruxsatlari
-Agent SDK uchun `options` yozing (“Yordamchi kod”dagi `simulate(calls, options)` SDK’ning ruxsat oqimini modellashtiradi: `PreToolUse` hook’lari → `disallowedTools` → `allowedTools` → `canUseTool` → rad). Talablar: `allowedTools` — `Read`, `Grep`, `Glob`, `Bash(pnpm test *)`; `disallowedTools` — `WebFetch`, `Bash(curl *)`; `permissionMode: 'dontAsk'`; `maxTurns` 1–30; `systemPrompt` — `claude_code` preset’i va `append`; `hooks.PreToolUse` — `Edit|Write` matcher’i, callback `file_path` da `.env` yoki `prisma/migrations/` bo‘lsa `{ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'himoyalangan fayl' } }`, aks holda `{}`; `canUseTool` — `Edit`/`Write` faqat yo‘lida `src/` yoki `tests/` bo‘lsa `{ behavior: 'allow', updatedInput: input }`, aks holda `{ behavior: 'deny', message: 'faqat src/ va tests/' }`; boshqa hamma narsa — `{ behavior: 'deny', message: 'ruxsat yo‘q' }`.
+O‘z dasturingizdagi agent uchun ruxsatlarni sozlang: `options` obyektini yozing. “Yordamchi kod”dagi `simulate(calls, options)` SDK’dagi tartibni takrorlaydi: `PreToolUse` hook’lari → `disallowedTools` → `allowedTools` → `canUseTool` → rad.
+
+- `allowedTools` (so‘ramasdan) — `Read`, `Grep`, `Glob`, `Bash(pnpm test *)`;
+- `disallowedTools` (mumkin emas) — `WebFetch`, `Bash(curl *)`;
+- `permissionMode: 'dontAsk'`, `maxTurns` 1–30;
+- `systemPrompt` — `claude_code` preset’i va `append`;
+- `hooks.PreToolUse`, matcher `Edit|Write` — `file_path` da `.env` yoki `prisma/migrations/` bo‘lsa `{ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'himoyalangan fayl' } }`, aks holda `{}`;
+- `canUseTool` — `Edit`/`Write` faqat `src/` yoki `tests/` ichida: `{ behavior: 'allow', updatedInput: input }`, aks holda `{ behavior: 'deny', message: 'faqat src/ va tests/' }`. Boshqa hamma narsa — `{ behavior: 'deny', message: 'ruxsat yo‘q' }`.
 ::: ans
 ```js
 const protect = async input => {
@@ -467,7 +498,13 @@ Qatlamlar tartibi muhim: hook `.env` ni `canUseTool` ga yetmasdan to‘xtatadi, 
 ::::
 
 :::: ex qiyin | To‘plamli ishga tushirish
-`runBatch(items, runOne, { concurrency = 2, maxCostUsd = Infinity, retries = 1 } = {})` — har element uchun `runOne(item)` (Promise `{ ok, cost }` yoki xato). Bir vaqtda ko‘pi bilan `concurrency` ta. Yangi elementni boshlashdan oldin jami xarajat `>= maxCostUsd` bo‘lsa — u va qolganlari `skipped`. Xato `retryable: true` bo‘lsa — `retries` martagacha qayta urinish (shu slotda), aks holda `failed`; `ok: false` — `failed`. Qaytaradi `{ ok, failed, skipped, cost }` — massivlar `items` tartibida, `cost` 2 xonagacha yaxlitlangan.
+Ko‘p faylga bir xil ishni agentga bajartiradigan `runBatch(items, runOne, { concurrency = 2, maxCostUsd = Infinity, retries = 1 } = {})` ni yozing. `runOne(item)` `{ ok, cost }` qaytaradi yoki xato beradi.
+
+- Bir vaqtda ko‘pi bilan `concurrency` ta.
+- Yangisini boshlashdan oldin jami xarajat `>= maxCostUsd` bo‘lsa, u va qolganlari — `skipped`.
+- Xatoda `retryable: true` bo‘lsa, `retries` martagacha qayta uriniladi (o‘sha o‘rinda), aks holda — `failed`. `ok: false` ham — `failed`.
+
+Natija: `{ ok, failed, skipped, cost }`. Massivlar `items` tartibida, `cost` 2 xonagacha yaxlitlangan.
 ::: ans
 ```js
 async function runBatch(items, runOne, { concurrency = 2, maxCostUsd = Infinity, retries = 1 } = {}) {

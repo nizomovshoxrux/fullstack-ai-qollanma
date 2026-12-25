@@ -336,7 +336,13 @@ Network panelidagi uch foydali narsa. **Disable cache** — DevTools ochiq turga
 ## Mashqlar
 
 :::: ex oson | Status kodni tanlang
-Quyidagi holatlarda API qaysi status kodni qaytarishi kerak? (a) Foydalanuvchi boshqa tashkilotning vazifasini o‘chirmoqchi. (b) Token muddati tugagan. (c) `title` maydoni bo‘sh yuborilgan. (d) Ikki foydalanuvchi bitta vazifani bir vaqtda tahrirladi, ikkinchisining versiyasi eskirgan. (e) Vazifa muvaffaqiyatli o‘chirildi.
+Quyidagi holatlarda API qaysi status kodni qaytarishi kerak?
+
+- **a)** Foydalanuvchi boshqa tashkilotning vazifasini o‘chirmoqchi
+- **b)** Token muddati tugagan
+- **c)** `title` maydoni bo‘sh yuborilgan
+- **d)** Ikki foydalanuvchi bitta vazifani bir vaqtda tahrirladi, ikkinchisining versiyasi eskirgan
+- **e)** Vazifa muvaffaqiyatli o‘chirildi
 ::: ans
 (a) `403` (yoki resurs mavjudligini yashirish uchun `404`). (b) `401` — frontend tokenni yangilashga urinadi. (c) `400` yoki `422` — API bo‘yicha bittasini izchil tanlang. (d) `409 Conflict`. (e) `204 No Content` — tana yo‘q, `response.json()` chaqirilmaydi.
 :::
@@ -350,7 +356,13 @@ Tarmoq uzilib qoldi va javob kelmadi. Qaysi so‘rovlarni avtomatik qayta yubori
 ::::
 
 :::: ex o‘rta | Kesh siyosatini yozing
-Nuxt ilovangizda uch turdagi javob bor: (1) `/_nuxt/entry.B7x2k.js`, (2) `/` bosh sahifa HTML’i (hammaga bir xil), (3) `/api/me` (joriy foydalanuvchi). Har biri uchun `Cache-Control` qiymatini yozing va sababini tushuntiring.
+Nuxt ilovangizda uch turdagi javob bor:
+
+1. `/_nuxt/entry.B7x2k.js`
+2. `/` bosh sahifa HTML’i (hammaga bir xil)
+3. `/api/me` (joriy foydalanuvchi)
+
+Har biri uchun `Cache-Control` qiymatini yozing va sababini tushuntiring.
 ::: ans
 (1) `public, max-age=31536000, immutable` — nomida hash bor, kontent o‘zgarsa nom ham o‘zgaradi. (2) `public, max-age=0, s-maxage=60, stale-while-revalidate=600` yoki shunchaki `no-cache` — HTML har deploy’da yangi fayllarga havola qiladi, CDN qisqa muddat saqlashi mumkin. (3) `private, no-store` — shaxsiy ma’lumot, CDN’da ham, diskda ham saqlanmasligi kerak.
 :::
@@ -368,7 +380,12 @@ So‘rov `credentials: 'include'` bilan (cookie bilan) yuborilgan, server esa `A
 ::::
 
 :::: ex o‘rta | Preflight bo‘ladimi?
-Qaysi so‘rovlardan oldin brauzer `OPTIONS` preflight yuboradi (cross-origin holatda)? (a) `GET /tasks` hech qanday maxsus headersiz. (b) `POST /tasks` `Content-Type: application/json` bilan. (c) `GET /tasks` `Authorization: Bearer ...` bilan. (d) `POST /upload` `multipart/form-data` bilan.
+Qaysi so‘rovlardan oldin brauzer `OPTIONS` preflight yuboradi (cross-origin holatda)?
+
+- **a)** `GET /tasks` hech qanday maxsus headersiz
+- **b)** `POST /tasks` `Content-Type: application/json` bilan
+- **c)** `GET /tasks` `Authorization: Bearer ...` bilan
+- **d)** `POST /upload` `multipart/form-data` bilan
 ::: ans
 (a) Yo‘q — oddiy (simple) so‘rov. (b) Ha — `application/json` “oddiy” content-type’lar ro‘yxatida yo‘q. (c) Ha — `Authorization` maxsus header. (d) Yo‘q — `multipart/form-data` oddiy content-type hisoblanadi (maxsus header qo‘shilmasa).
 :::
@@ -382,7 +399,13 @@ Sessiya cookie’si uchun to‘liq `Set-Cookie` headerini yozing: nomi `__Host-s
 ::::
 
 :::: ex oson | Skriptni qanday ulash kerak
-Uchta skript bor: (1) ilovaning asosiy bundle’i, (2) Google Analytics, (3) sahifa boshida bajarilishi shart bo‘lgan kichik mavzu (theme) skripti — u “miltillash”ning oldini oladi. Har biriga `defer`, `async` yoki inline’ni tanlang.
+Uchta skript bor:
+
+1. ilovaning asosiy bundle’i
+2. Google Analytics
+3. sahifa boshida bajarilishi shart bo‘lgan kichik mavzu (theme) skripti — u “miltillash”ning oldini oladi
+
+Har biriga `defer`, `async` yoki inline’ni tanlang.
 ::: ans
 (1) `type="module"` yoki `defer` — tartib saqlanadi, parse bloklanmaydi. (2) `async` — mustaqil, tartib muhim emas. (3) `<head>` ichida kichik inline skript — u chizishdan oldin ishlashi kerak, shuning uchun bloklashi maqsadga muvofiq (juda kichik bo‘lsa zarari yo‘q).
 :::

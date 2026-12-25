@@ -1,6 +1,6 @@
 // Access + refresh token, rotatsiya va o‘g‘irlangan tokenni aniqlash
 export default {
-  title: 'JWT va refresh token: 15 daqiqa va 30 kun',
+  title: 'Ikki xil token: qisqa va uzoq muddatli',
   intro: 'Kirgandan keyin har so‘rovda parol yuborib bo‘lmaydi. Server o‘rniga ikki token beradi:\n**Access token** — 15 daqiqalik ruxsatnoma, har so‘rovga qo‘shiladi.\n**Refresh token** — 30 kunlik, faqat yangi ruxsatnoma olish uchun. U **bir martalik**: ishlatilgach, yangisiga almashadi.\nShu almashish tufayli o‘g‘irlangan token bilinib qoladi.',
   facts: [['Access', 'JWT, 15 daqiqa, xotirada (JS o‘zgaruvchisi)'], ['Refresh', 'tasodifiy satr, 30 kun, `HttpOnly` cookie'], ['Bazada', 'refresh’ning **xeshi** va oilasi (family)']],
   watch: ['Server har so‘rovda bazaga murojaat qiladimi?', 'Refresh token nega bir martalik?', 'O‘g‘irlangan token ishlatilsa, server buni qanday biladi?'],

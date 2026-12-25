@@ -8,85 +8,85 @@ zonename: Qarorlar
 roadmap: System Design: 3–4, 7, 13–14, 26-haftalar
 time: 6–7 soat
 versions: C4 model · Structurizr DSL · Mermaid 13
-lead: Hozirgacha qismlar orasidagi savol bor edi: nechta server, qaysi baza. Endi ichkariga kiramiz: kod qanday bo‘linadi, kim kimni chaqira oladi va buni ikki yildan keyin kelgan odam qanday tushunadi. Yaxshi arxitektura belgisi — bitta o‘zgarish bitta joyda qoladi.
+lead: Hozirgacha serverlar va bazalar haqida gaplashdik. Endi dasturning **ichiga** kiramiz: kod qanday bo‘limlarga bo‘linadi, kim kimni chaqira oladi va ikki yildan keyin kelgan odam buni qanday tushunadi. Yaxshi tuzilgan kodning belgisi — bitta narsani o‘zgartirsangiz, faqat bitta joyga tegasiz.
 ---
 
 ## Arxitektura nima uchun kerak
 
-**Vazifasi.** O‘zgarish narxini past ushlab turish.
+**Nega kerak.** Kodni keyin o‘zgartirish oson bo‘lishi uchun.
 
-Tekshiruv savollari: “To‘lov provayderini almashtirsak, nechta fayl o‘zgaradi?”, “Vazifa qoidalarini bazasiz test qila olamanmi?”, “Yangi odam birinchi haftada foydali ish qila oladimi?”. Javob yomon bo‘lsa — muammo papkalar nomida emas, **bog‘liqliklar yo‘nalishida**.
+O‘zingizni tekshiring: “To‘lov xizmatini almashtirsak, nechta fayl o‘zgaradi?”, “Vazifa qoidalarini bazasiz sinab ko‘ra olamanmi?”, “Yangi odam birinchi haftada foydali ish qila oladimi?”. Javob yomon bo‘lsa, muammo papka nomlarida emas, **kim kimga bog‘liqligida**.
 
 ::: sim arxitektura-uslub | Uch uslubning har birida “o‘zgardi” qadamini oching: nechta blok qizardi?
 :::
 
-| Uslub | G‘oya | Qachon |
+| Uslub | Qanday tuzilgan | Qachon |
 |---|---|---|
-| **Qatlamli** | Controller → Service → Repository, faqat pastga | CRUD, kichik jamoa |
-| **Hexagonal / Clean** | Domen markazda, baza va HTTP — almashadigan adapterlar | Qoidalarga boy domen |
-| **Vertical slice** | Har funksiya (buyruq) — o‘z papkasida to‘liq | Ko‘p mustaqil funksiya |
-| **Modulli monolit** | Bitta deploy, ichida qat’iy chegarali modullar | **Ko‘pchilik mahsulot uchun standart** |
-| **Mikroservislar** | Har modul — alohida deploy, baza, jamoa | 50+ dasturchi, turli masshtab talablari |
+| **Qatlamli** | So‘rovni qabul qiluvchi → qoidalar → baza bilan ishlovchi, faqat pastga qarab chaqiradi | Oddiy ilova, kichik jamoa |
+| **Hexagonal / Clean** | O‘rtada qoidalar, chetda baza va HTTP: ularni almashtirish oson | Qoidalar ko‘p va murakkab |
+| **Vertical slice** | Har imkoniyat o‘z papkasida to‘liq | Bir-biriga bog‘liq bo‘lmagan imkoniyatlar ko‘p |
+| **Modulli monolit** | Bitta dastur, ichida qat’iy ajratilgan bo‘limlar | **Ko‘p loyihaga eng to‘g‘risi** |
+| **Mikroservislar** | Har bo‘lim alohida dastur, alohida baza | 50 dan ko‘p dasturchi, har xil yuk |
 
-Bular bir-birini istisno qilmaydi: modulli monolit ichida bitta modul hexagonal, boshqasi oddiy CRUD bo‘lishi mumkin. Kodi va NestJS misollari — [2-tom, 11-bob](#t2-bob-11), frontend chegaralari — [1-tom, 8-bob](#bob-8).
+Ularni birga ishlatsa bo‘ladi: bitta dasturda murakkab bo‘lim hexagonal, oddiysi qatlamli bo‘lishi mumkin. Kodi va misollari — [2-tom, 11-bob](#t2-bob-11), frontendda — [1-tom, 8-bob](#bob-8).
 
 ### Mikroservis: nimani sotib olasiz
 
-| Olasiz | To‘laysiz |
+| Nima olasiz | Nima to‘laysiz |
 |---|---|
-| Mustaqil deploy | Taqsimlangan tranzaksiya, Saga |
-| Alohida masshtab | Tarmoq xatosi har chaqiruvda |
-| Jamoalar bir-birini kutmaydi | Versiyalash, kontrakt testlari |
-| Texnologiya erkinligi | N ta CI, monitoring, xavfsizlik yuzasi |
+| Har bo‘limni alohida yangilash | Bitta tranzaksiya yo‘q, Saga kerak |
+| Alohida kengaytirish | Har chaqiruvda tarmoq xatosi bo‘lishi mumkin |
+| Jamoalar bir-birini kutmaydi | Versiyalar va kelishuvlarni tekshirish |
+| Har xil til va vosita | Har biriga alohida CI, kuzatuv, himoya |
 
-Uchta dasturchi 12 ta servis yozsa — natija “taqsimlangan monolit”: hammasi birga deploy qilinadi, lekin orasida tarmoq bor. Avval modul chegarasi to‘g‘ri bo‘lsin; ajratish keyin oson. Teskarisi — juda qiyin.
+Uch kishi 12 ta alohida dastur yozsa, natija yomon chiqadi: hammasini baribir birga yangilash kerak, orasida esa tarmoq bor. Avval bo‘limlarni bitta dastur ichida to‘g‘ri ajrating, keyin alohida qilish oson. Teskarisi juda qiyin.
 
 ## DDD asoslari
 
-**Vazifasi.** Kod mijoz tilida gapirsin va qoidalar bitta joyda yashasin. To‘rt tushuncha yetadi:
+**DDD** (Domain-Driven Design) — kodni mijoz ishlatadigan so‘zlar va qoidalar atrofida qurish. To‘rt tushuncha yetadi.
 
-**Umumiy til** (ubiquitous language). Mijoz “topshiriq” desa, kodda ham `Task`, `Item` yoki `Record` emas. Lug‘at repo’da turadi:
+**Umumiy til.** Mijoz “vazifa” desa, kodda ham `Task` bo‘lsin, `Item` yoki `Record` emas. Atamalar ro‘yxati loyihada turadi:
 
 | Atama | Ma’nosi | Bu emas |
 |---|---|---|
-| Vazifa | Bitta ijrochiga berilgan, muddati bor ish | Eslatma, izoh |
-| Bajarildi | Ijrochi tugatdi, tekshiruvchi tasdiqladi | “Tugatdim” deb belgilash |
-| A’zo | Tashkilotga qabul qilingan foydalanuvchi | Taklif olgan, hali kirmagan |
+| Vazifa | Bitta odamga berilgan, muddati bor ish | Eslatma, izoh |
+| Bajarildi | Ijrochi tugatdi va tekshiruvchi tasdiqladi | “Tugatdim” deb belgilash |
+| A’zo | Tashkilotga qabul qilingan odam | Taklif olgan, hali kirmagan |
 
-**Bounded context** — atamaning ma’nosi o‘zgarmaydigan chegara. “Foydalanuvchi” Auth’da — login va parol, Billing’da — to‘lovchi, Tasks’da — ijrochi. Hammasini bitta 40 maydonli `User` ga tiqish o‘rniga har kontekstning o‘z modeli.
+**Bounded context** — so‘zning ma’nosi o‘zgarmaydigan hudud. “Foydalanuvchi” kirish bo‘limida — login va parol, to‘lovda — pul to‘laydigan odam, vazifalarda — ijrochi. Hammasini bitta 40 maydonli `User` ga tiqmang, har bo‘limning o‘zinikini qiling.
 
-**Aggregate** — birga o‘zgaradigan va qoidalari birga tekshiriladigan obyektlar to‘plami. Tashqaridan faqat ildizi (root) orqali tegiladi. Bitta tranzaksiya — bitta aggregate.
+**Aggregate** — birga o‘zgaradigan va qoidalari birga tekshiriladigan narsalar to‘plami. Tashqaridan faqat bosh obyekti orqali o‘zgartiriladi.
 
-**Domen hodisasi** — `TaskCompleted`: boshqa kontekstlar shu orqali biladi.
+**Domen hodisasi** — “vazifa bajarildi” degan xabar (`TaskCompleted`). Boshqa bo‘limlar shu orqali biladi.
 
 ### Tasks aggregate
 
-Roadmap’ning 14-haftalik mashqi. Invariantlar — har doim rost bo‘lishi shart qoidalar:
+**Invariant** — har doim bajarilishi shart bo‘lgan qoida. Vazifada ular to‘rtta:
 
 1. Bajarilgan vazifaning ijrochisi bor.
-2. Quyi vazifalari ochiq bo‘lsa, vazifa yopilmaydi.
+2. Ichki vazifalari ochiq bo‘lsa, vazifa yopilmaydi.
 3. Arxivdagi loyihada vazifa yaratilmaydi.
-4. Faqat ruxsat etilgan holat o‘tishlari: `todo → doing → review → done`, `review → doing`.
+4. Holat faqat shu tartibda o‘zgaradi: `todo → doing → review → done`, `review → doing`.
 
-1, 2, 4 — vazifaning o‘z ichida: `Task` aggregate. 3 — loyihaga tegishli: `Project` alohida aggregate, tekshiruv use case’da. Izohlar-chi? Izoh qo‘shish vazifa qoidasiga ta’sir qilmaydi — demak **alohida**: aks holda ikki kishi bir vaqtda izoh yozsa, bir-birini kutadi.
+1, 2 va 4 — vazifaning o‘z qoidalari, ular `Task` ichida tekshiriladi. 3 — loyihaga tegishli, uni ikkalasini chaqiradigan kod tekshiradi. Izohlar-chi? Izoh vazifa qoidalariga ta’sir qilmaydi, demak **alohida**. Aks holda ikki kishi bir vaqtda izoh yozsa, bir-birini kutadi.
 
 ::: tip Aggregate hajmi
-Kichik boshlang. “Loyiha ichida hamma vazifalar” degan katta aggregate har o‘zgarishda 500 qatorni yuklaydi va hamma bitta qulfni kutadi.
+Kichik qiling. “Loyiha va uning hamma vazifalari” degan bitta katta obyekt har o‘zgarishda 500 qatorni o‘qiydi va hamma bir-birini kutadi.
 :::
 
 ## C4: chizmani hamma bir xil o‘qisin
 
-**Vazifasi.** Bitta diagrammada hamma narsani ko‘rsatmaslik: har daraja o‘z savoliga javob beradi.
+**Bu nima.** Tizimni bir nechta chizmada ko‘rsatish usuli: har biri boshqa yaqinlikda va bitta savolga javob beradi. Hamma narsani bitta rasmga tiqmaslik uchun.
 
 ::: sim c4 | TaskFlow’ni yaqinlashtiring. Har darajada so‘rang: bu chizmani kimga ko‘rsataman?
 :::
 
 Yaxshi diagramma qoidalari:
 
-- Har qutida: **nomi, turi, texnologiyasi, bir jumlalik vazifasi**. “Service” degan quti hech narsa demaydi.
-- Har strelkada: **nima** va **qanday** — “vazifalarni o‘qiydi, SQL”. Yo‘nalish — kim boshlashiga qarab.
-- Afsona (legend): rang va shtrix nimani anglatadi.
-- Kod sifatida saqlang — Mermaid yoki Structurizr DSL: PR’da farqi ko‘rinadi, eskirmaydi.
+- Har qutida: **nomi, turi, texnologiyasi va vazifasi bir gapda**. Shunchaki “Service” degan quti hech narsa aytmaydi.
+- Har strelkada: **nima** va **qanday**: “vazifalarni o‘qiydi, SQL”. Yo‘nalishi — kim so‘rasa, o‘shandan.
+- Ranglar nimani bildirishi yozib qo‘yilsin.
+- Chizmani matn ko‘rinishida saqlang (Mermaid, Structurizr): o‘zgarish ko‘rinadi, eskirib qolmaydi.
 
 ```text
 C4Container
@@ -99,13 +99,20 @@ C4Container
   Rel(api, db, "o‘qiydi va yozadi", "SQL")
 ```
 
-Context va Container diagrammasi — har loyihada, README’da. Component — faqat murakkab servis uchun. Undan pasti — kodning o‘zi.
+::: izoh
+`Person(user, "Jamoa a’zosi")` :: Foydalanuvchi.
+`Container(web, "Web ilova", "Nuxt 4", "Sahifalar, SSR")` :: Dastur qismi: nomi, texnologiyasi, vazifasi.
+`ContainerDb(db,` :: Baza.
+`Rel(web, api, "so‘raydi", "JSON/HTTPS")` :: Strelka: kim, kimdan, nima qiladi, qanday.
+:::
+
+Birinchi ikki chizma har loyihada bo‘lsin, README’da. Uchinchisi faqat murakkab qism uchun.
 
 ## ADR: qaror nega qabul qilindi
 
-**Vazifasi.** Olti oydan keyin “nega Mongo emas?” degan savolga ikki daqiqada javob topish.
+**Bu nima.** Bitta muhim qaror yozilgan bir betlik hujjat. Yarim yildan keyin “nega Mongo emas?” degan savolga ikki daqiqada javob topiladi.
 
-Shablon ([2-tom](#t2-bob-11) dagidan bitta bo‘lim ko‘p — oxirgisi):
+Namuna:
 
 ```markdown
 # ADR-005 · Embedding’lar uchun PostgreSQL + pgvector
@@ -129,21 +136,21 @@ Mavjud PostgreSQL’ga pgvector qo‘shamiz, HNSW indeks, metadata bitta jadvald
 Bo‘laklar 10 mln dan oshsa yoki qidiruv p95 300 ms dan oshsa.
 ```
 
-- Bitta ADR — bitta qaror, bir bet.
-- Qabul qilingan ADR **o‘zgartirilmaydi**: yangisi yoziladi, eskisi “almashtirildi: ADR-012” bo‘ladi.
-- Muqobil kamida ikkita va nega rad etilgani **raqam bilan**.
-- “Qayta ko‘rish sharti” o‘lchanadigan bo‘lsin.
+- Bitta hujjat — bitta qaror, bir bet.
+- Qabul qilingani **o‘zgartirilmaydi**. Fikr o‘zgarsa, yangisi yoziladi, eskisiga “almashtirildi: ADR-012” deb qo‘yiladi.
+- Boshqa variantlar kamida ikkita, nega rad etilgani **raqam bilan**.
+- “Qayta ko‘rish sharti” o‘lchab bo‘ladigan bo‘lsin.
 
 ## Eski tizimni almashtirish
 
-Hammasini qaytadan yozish deyarli har doim kechikadi va yo‘lda biznes to‘xtaydi. **Strangler fig**: eski tizim oldiga proksi qo‘yiladi, bitta yo‘l (`/reports`) yangisiga o‘tkaziladi, ishlasa — keyingisi. Har qadam foyda beradi va orqaga qaytariladi. Baza uchun esa — [expand va contract](#t6-bob-11).
+Hammasini boshidan yozish deyarli har doim cho‘ziladi va shu paytda ish to‘xtab turadi. **Strangler fig** usuli boshqacha: eski tizim oldiga yo‘naltiruvchi qo‘yiladi, bitta sahifa (`/reports`) yangisiga o‘tkaziladi, ishlasa — keyingisi. Har qadam foyda beradi va orqaga qaytarsa bo‘ladi. Bazani bosqichma-bosqich o‘zgartirish — [11-bobda](#t6-bob-11).
 
 ## Tipik xatolar
 
-- **Papka bor, chegara yo‘q.** `modules/billing` ichidan `modules/tasks/internal/repo` import qilinadi. Qoida CI’da tekshirilmasa — qoida emas.
-- **Aylanma bog‘liqlik.** Tasks → Notifications → Tasks. Ularni alohida ajratib, test qilib bo‘lmaydi (mashqda topasiz).
-- **Haddan tashqari abstraksiya.** Bitta bazasi bor CRUD uchun port, adapter, mapper, factory — har maydon uchun olti fayl.
-- **Diagramma bir marta chizilgan.** Ikki yil oldingi PNG — yolg‘on hujjat.
+- **Papka bor, chegara yo‘q.** To‘lov bo‘limi vazifalar bo‘limining ichki fayllarini to‘g‘ridan-to‘g‘ri ishlatadi. Qoidani CI tekshirmasa, u ishlamaydi.
+- **Aylanma bog‘liqlik.** Vazifalar → xabarlar → vazifalar. Birini ikkinchisisiz sinab bo‘lmaydi (mashqda topasiz).
+- **Keraksiz murakkablik.** Oddiy ilovada bitta maydon qo‘shish uchun olti fayl o‘zgaradi.
+- **Bir marta chizilgan rasm.** Ikki yil oldingi chizma yolg‘on gapiradi.
 
 ## Mashqlar
 
@@ -183,7 +190,7 @@ Uch holat: ko‘rilmagan, **ochiq** (hozirgi yo‘lda), tugagan. Ochiq tugunga q
 ::::
 
 :::: ex o‘rta | C4: Container darajasi
-TaskFlow’ning Container diagrammasini YAML’da yozing:
+TaskFlow qanday katta qismlardan iborat va ular qanday gaplashadi? Shu chizmani (C4, Container darajasi) YAML’da yozing:
 
 ```yaml
 system: TaskFlow
@@ -194,7 +201,10 @@ relations:
   - { from: user, to: web, what: …, how: HTTPS }
 ```
 
-Bo‘lsin: `web`, `api`, `worker`, `db`, `redis` konteynerlari va kamida ikkita tashqi tizim. Har konteynerda `tech` va kamida 15 belgilik `does`. Har qismga kamida bitta aloqa tegsin, `from`/`to` mavjud nomlar bo‘lsin, har aloqada `what` va `how`. Brauzerdagi `web` **bazaga yoki tashqi AI’ga to‘g‘ridan-to‘g‘ri** ulanmasin.
+- Qismlar: `web`, `api`, `worker`, `db`, `redis` va kamida ikkita tashqi tizim.
+- Har qismda `tech` (texnologiyasi) va kamida 15 belgili `does` (vazifasi).
+- Har qismga kamida bitta aloqa tegsin. `from`/`to` — mavjud nomlar, har aloqada `what` (nima) va `how` (qanday).
+- Brauzerdagi `web` **bazaga yoki tashqi AI’ga to‘g‘ridan-to‘g‘ri** ulanmasin: kalitlar ko‘rinib qoladi.
 ::: ans
 ```yaml
 system: TaskFlow

@@ -355,7 +355,13 @@ Faqat shu loyihaga oid narsalar (`CLAUDE.md`, ruxsatlar) plugin’ga **kirmaydi*
 ## Mashqlar
 
 :::: ex o‘rta | plugin.json
-`taskflow-dev` uchun `plugin.json`: `name` — kebab-case va `claude-`/`anthropic-` bilan boshlanmaydi; `version` — `X.Y.Z`; `description` va `author.name`; `userConfig.taskflow_token` — `type: "string"`, `title`, `description`, `sensitive: true`; `mcpServers.taskflow` — `type: "http"`, `https://` URL, `Authorization` — `Bearer ${user_config.taskflow_token}`; `hooks.PreToolUse` — `Edit|Write` matcher’i, buyruq `"${CLAUDE_PLUGIN_ROOT}"/…` (qo‘shtirnoq ichida); `agents` yo‘llari `./` bilan, `..` siz.
+`taskflow-dev` plugin’ining pasporti — `plugin.json` ni yozing.
+
+- `name` — kichik harf va chiziqcha, `claude-`/`anthropic-` bilan boshlanmaydi; `version` — `X.Y.Z`; `description` va `author.name`;
+- `userConfig.taskflow_token` — o‘rnatishda so‘raladigan kalit: `type: "string"`, `title`, `description`, `sensitive: true`;
+- `mcpServers.taskflow` — `type: "http"`, `https://` manzil, `Authorization` — `Bearer ${user_config.taskflow_token}`;
+- `hooks.PreToolUse` — matcher `Edit|Write`, buyruq `"${CLAUDE_PLUGIN_ROOT}"/…` (qo‘shtirnoq ichida);
+- `agents` yo‘llari `./` bilan boshlanadi, `..` siz.
 ::: ans
 ```json
 {
@@ -386,7 +392,21 @@ Faqat shu loyihaga oid narsalar (`CLAUDE.md`, ruxsatlar) plugin’ga **kirmaydi*
 ::::
 
 :::: ex qiyin | Manifest validatori
-`validateManifest(m)` → `{ errors, warnings }` (Claude Code qoidalarining qismi). **Xatolar:** `name` yo‘q → `'name: majburiy'`; bo‘sh joy, `@`, `:`, `/`, `\` → `'name: noto‘g‘ri belgi'`; band nom (`claude-`, `anthropic-`, `anthropics-`, `cc-plugin-` bilan boshlanadi yoki `claude`, `anthropic`, `anthropics`, `claude-code`, `claude-mods` ga teng; katta-kichik harf farqsiz) → `'name: band nom'`; `PATH_KEYS` dagi kalitning satr qiymati (yoki massiv elementi) `./` bilan boshlanmasa (`skills` uchun `.`, `mcpServers` uchun `https://` ham mumkin) → `` `${key}: ./ kerak (${p})` ``, `..` bo‘lsa → `` `${key}: .. taqiqlangan (${p})` ``; `userConfig` opsiyasida noma’lum kalit → `` `userConfig.${o}.${k}: noma’lum kalit` ``, `type`/`title`/`description` yo‘q → `` `userConfig.${o}.${k}: majburiy` ``, `type` ro‘yxatda emas → `` `userConfig.${o}.type: noto‘g‘ri` ``. **Ogohlantirishlar:** `name` kebab-case emas → `'name: kebab-case emas'`; `version`, `description`, `author` yo‘q → `'<kalit>: yo‘q'`; `KNOWN` da bo‘lmagan yuqori kalit → `` `${k}: noma’lum maydon` ``. `KNOWN`, `PATH_KEYS`, `UC_KEYS`, `UC_TYPES` — “Yordamchi kod”da.
+`plugin.json` dagi xatolarni topadigan `validateManifest(m)` → `{ errors, warnings }` ni yozing. `KNOWN`, `PATH_KEYS`, `UC_KEYS`, `UC_TYPES` — “Yordamchi kod”da.
+
+**Xatolar:**
+
+- `name` yo‘q → `'name: majburiy'`;
+- nomda bo‘sh joy, `@`, `:`, `/`, `\` → `'name: noto‘g‘ri belgi'`;
+- band nom → `'name: band nom'`: `claude-`, `anthropic-`, `anthropics-`, `cc-plugin-` bilan boshlanadi yoki `claude`, `anthropic`, `anthropics`, `claude-code`, `claude-mods` ga teng (katta-kichik harf farqsiz);
+- `PATH_KEYS` dagi yo‘l (satr yoki massiv elementi) `./` bilan boshlanmaydi → `` `${key}: ./ kerak (${p})` ``. `skills` uchun `.`, `mcpServers` uchun `https://` ham mumkin. Ichida `..` bor → `` `${key}: .. taqiqlangan (${p})` ``;
+- `userConfig` da noma’lum kalit → `` `userConfig.${o}.${k}: noma’lum kalit` ``; `type`/`title`/`description` yo‘q → `` `userConfig.${o}.${k}: majburiy` ``; `type` ro‘yxatda yo‘q → `` `userConfig.${o}.type: noto‘g‘ri` ``.
+
+**Ogohlantirishlar:**
+
+- `name` kichik harf va chiziqchada emas → `'name: kebab-case emas'`;
+- `version`, `description`, `author` yo‘q → `'<kalit>: yo‘q'`;
+- `KNOWN` da yo‘q kalit → `` `${k}: noma’lum maydon` ``.
 ::: ans
 ```js
 const RESERVED_PREFIX = ['claude-', 'anthropic-', 'anthropics-', 'cc-plugin-']
@@ -425,7 +445,15 @@ Noma’lum **yuqori** maydon — faqat ogohlantirish (olib tashlanadi, plugin yu
 ::::
 
 :::: ex o‘rta | marketplace.json
-`taskflow-plugins` marketplace’i: `name` — harf/raqam bilan boshlanadi, faqat harf, raqam, `.`, `_`, `-`; band nom emas (`claude-plugins-official`, `claude-code-plugins`, `anthropic-plugins`, `agent-skills`) va `claudeai-` bilan boshlanmaydi. `owner.name` bor. Kamida ikki plugin, har birida `name` va `description`: biri nisbiy `./plugins/taskflow-dev` manbali, biri `github` manbali — `repo` `egasi/nomi` shaklida va 40 belgili kichik harfli hex `sha`. Nisbiy manbalar `./` bilan va `..` siz.
+Jamoangiz plugin’lari ro‘yxatini (`marketplace.json`) yozing, nomi `taskflow-plugins`.
+
+- `name` — harf yoki raqam bilan boshlanadi, faqat harf, raqam, `.`, `_`, `-`. Band nomlar emas: `claude-plugins-official`, `claude-code-plugins`, `anthropic-plugins`, `agent-skills`, `claudeai-` bilan boshlanadiganlar;
+- `owner.name` bor;
+- kamida ikkita plugin, har birida `name` va `description`:
+  - biri shu loyihaning ichidan: `./plugins/taskflow-dev`;
+  - biri `github` dan: `repo` `egasi/nomi` ko‘rinishida va 40 belgili `sha` (kichik harf, hex) — aynan shu versiya kelsin.
+
+Ichki yo‘llar `./` bilan boshlanadi, `..` siz.
 ::: ans
 ```json
 {
@@ -443,7 +471,13 @@ Noma’lum **yuqori** maydon — faqat ogohlantirish (olib tashlanadi, plugin yu
 ::::
 
 :::: ex o‘rta | Qaysi plugin’lar yoqilgan
-`resolveEnabled({ installed, user = {}, project = {}, local = {}, managed = {} })` — `installed`: `[{ id, defaultEnabled?, dependencies? }]` (`id` — `nom@marketplace`), ko‘lamlar — `{ id: true|false }`. Har plugin uchun: `managed` da qiymat bo‘lsa — u; aks holda `local` > `project` > `user`; hech qayerda bo‘lmasa — `defaultEnabled` (standart `true`). Yoqilgan plugin’ning `dependencies` dagi plugin’i hech qaysi ko‘lamda aniq berilmagan bo‘lsa — `defaultEnabled: false` bo‘lsa ham yoqiladi. Qaytaradi `{ enabled, missing }` — `enabled`: yoqilgan o‘rnatilganlar, `missing`: biror ko‘lamda yakuniy qiymati `true`, lekin o‘rnatilmagan; ikkalasi alifbo tartibida.
+Plugin’ni foydalanuvchi, loyiha va tashkilot har xil sozlagan bo‘lishi mumkin. Yakunda qaysilari yoqilganini hisoblaydigan `resolveEnabled({ installed, user = {}, project = {}, local = {}, managed = {} })` ni yozing.
+
+- `installed` — `[{ id, defaultEnabled?, dependencies? }]`, `id` — `nom@marketplace`. Sozlamalar — `{ id: true|false }`.
+- Kim yutadi: `managed`, keyin `local` > `project` > `user`. Hech qayerda yozilmagan bo‘lsa — `defaultEnabled` (standart `true`).
+- Yoqilgan plugin’ga boshqasi kerak bo‘lsa (`dependencies`) va uni hech kim aniq yoqib-o‘chirmagan bo‘lsa, u ham yoqiladi, `defaultEnabled: false` bo‘lsa ham.
+
+Natija: `{ enabled, missing }`. `enabled` — yoqilgan va o‘rnatilganlar, `missing` — yakuniy qiymati `true`, lekin o‘rnatilmaganlar. Ikkalasi alifbo tartibida.
 ::: ans
 ```js
 function resolveEnabled({ installed, user = {}, project = {}, local = {}, managed = {} }) {
@@ -467,7 +501,12 @@ function resolveEnabled({ installed, user = {}, project = {}, local = {}, manage
 ::::
 
 :::: ex o‘rta | Eval bahosi
-`scoreCase({ with: runsW, without: runsWo }, { threshold = 1 } = {})` — har run — grader natijalari massivi `{ passed, weight = 1, scored = true }`. Run bahosi: `scored !== false` grader’lar ichida o‘tganlar og‘irligi / jami og‘irlik; run’dagi **hamma** grader `scored: false` bo‘lsa — hammasi hisoblanadi; grader yo‘q run — 0. Holat bahosi — run’lar o‘rtachasi. Qaytaradi `{ with, without, delta, pass }`: `with` va `without` 3 xonagacha yaxlitlangan (`Math.round(x * 1000) / 1000`), `delta` — ularning ayirmasi (yana yaxlitlangan), `without` berilmagan yoki bo‘sh bo‘lsa — `without` va `delta` `null`; `pass` — `with >= threshold`.
+Plugin bilan va usiz sinov natijalarini solishtiradigan `scoreCase({ with: runsW, without: runsWo }, { threshold = 1 } = {})` ni yozing. Har urinish — tekshiruvlar massivi: `{ passed, weight = 1, scored = true }`.
+
+- **Urinish bali:** o‘tganlarning og‘irligi / jami og‘irlik. Faqat `scored !== false` lari hisoblanadi. **Hammasi** `scored: false` bo‘lsa — hammasi hisoblanadi. Tekshiruv umuman yo‘q — 0.
+- **Umumiy ball** — urinishlar o‘rtachasi.
+
+Natija: `{ with, without, delta, pass }`. `with` va `without` 3 xonagacha yaxlitlanadi (`Math.round(x * 1000) / 1000`), `delta` — ayirmasi (yana yaxlitlanadi). `without` berilmagan yoki bo‘sh bo‘lsa, `without` va `delta` — `null`. `pass` — `with >= threshold`.
 ::: ans
 ```js
 const r3 = x => Math.round(x * 1000) / 1000

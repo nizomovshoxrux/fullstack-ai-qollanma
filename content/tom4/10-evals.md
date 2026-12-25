@@ -274,7 +274,11 @@ async function evaluate(dataset) {
 ::::
 
 :::: ex o‘rta | Toifalar bo‘yicha hisobot
-`classReport(pairs, labels)`: `pairs` — `[{ expected, got }]`. Har toifa uchun `{ precision, recall, f1, support }` (`support` — shu toifadagi haqiqiy holatlar soni; maxraj 0 bo‘lsa — 0), `macroF1` — toifalar F1 o‘rtachasi, `confusion` — `confusion[expected][got]` soni (hamma toifalar uchun 0 bilan to‘ldirilgan).
+AI murojaatlarni toifalarga ajratyapti. Qaysi toifada ko‘p xato qilayotganini ko‘rsatadigan `classReport(pairs, labels)` ni yozing. `pairs` — `[{ expected, got }]`: to‘g‘ri javob va AI bergani.
+
+- Har toifa uchun `{ precision, recall, f1, support }`: `precision` — “shu toifa” deganlarining qanchasi to‘g‘ri, `recall` — haqiqiylarining qanchasini topdi, `f1` — ikkalasining umumiy bahosi, `support` — haqiqatda nechta edi. Bo‘luvchi 0 bo‘lsa — 0.
+- `macroF1` — toifalar F1 ining o‘rtachasi.
+- `confusion` — `confusion[expected][got]`: qaysi toifa qaysisi bilan necha marta adashtirilgan. Hamma katak 0 bilan to‘ldirilgan bo‘lsin.
 ::: ans
 ```js
 function classReport(pairs, labels) {
@@ -313,7 +317,11 @@ function wilson(successes, n, z = 1.96) {
 ::::
 
 :::: ex qiyin | LLM-hakam
-`judgeAll(cases)`: har holat (`{ id, question, reference, answer }`) uchun `claude-sonnet-5-6` hakam (`messages.parse`, `system: JUDGE`, `zodOutputFormat(Verdict)`, `max_tokens: 400`; `user`: `<question>…</question>\n<reference>…</reference>\n<answer>…</answer>`, qiymatlar escape qilingan). Hakam xatosi (parse yoki API) holatni **yiqitmasin** — `errors` ga `id` tushsin. Natija `{ mean, low, errors }`: `mean` — muvaffaqiyatli baholarning o‘rtachasi, `low` — balli 2 yoki undan past holatlar `id` lari.
+Javoblarni boshqa model baholaydi. `judgeAll(cases)` ni yozing, har holat — `{ id, question, reference, answer }` (savol, namuna javob, tekshiriladigan javob).
+
+- Hakam: `claude-sonnet-5-6`, `messages.parse`, `system: JUDGE`, `zodOutputFormat(Verdict)`, `max_tokens: 400`. `user`: `<question>…</question>\n<reference>…</reference>\n<answer>…</answer>`, qiymatlar escape qilingan.
+- Hakamda xato chiqsa, qolganlari **to‘xtamasin**: `id` `errors` ga yoziladi.
+- Natija: `{ mean, low, errors }`. `mean` — uddalangan baholar o‘rtachasi, `low` — bali 2 yoki undan past holatlarning `id` lari.
 ::: ans
 ```js
 async function judgeAll(cases) {
@@ -341,7 +349,13 @@ Xatolar ulushi ham metrika: u oshsa — hakam promptida yoki sxemada muammo bor.
 ::::
 
 :::: ex o‘rta | Regressiya darvozasi
-`gate(current, baseline, { maxDrop, min })`: `current` va `baseline` — `{ metrika: son }`. Har `baseline` metrikasi uchun `current < baseline - maxDrop` bo‘lsa — sabab `"<metrika>: <baseline> → <current>"`; `min` dagi metrikalar uchun `current < min` bo‘lsa — `"<metrika> < <min>"`; `current` da metrika yo‘q bo‘lsa — `"<metrika>: yo‘q"`. Natija `{ pass, reasons }`.
+Prompt o‘zgarganda sifat tushib ketsa, o‘zgarishni to‘xtatadigan `gate(current, baseline, { maxDrop, min })` ni yozing. `current` — hozirgi, `baseline` — oldingi natija, ikkalasi `{ metrika: son }`. Sabablar:
+
+- oldingisidan ko‘p tushgan (`current < baseline - maxDrop`) — `"<metrika>: <baseline> → <current>"`;
+- eng past chegaradan ham past (`current < min`) — `"<metrika> < <min>"`;
+- hozirgi natijada umuman yo‘q — `"<metrika>: yo‘q"`.
+
+Natija: `{ pass, reasons }`.
 ::: ans
 ```js
 function gate(current, baseline, { maxDrop, min = {} }) {

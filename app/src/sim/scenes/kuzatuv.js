@@ -10,7 +10,7 @@ const nodes = {
 }
 const kinds = { l: ['Log', 'amber'], m: ['Metrika', 'coral'], t: ['Trace', 'violet'], g: ['Ko‘rish', 'green'], x: ['Ogohlantirish', 'cyan'] }
 export default {
-  title: 'Uch signal, bitta voqea', nodes, kinds, intro: 'Server ishlayotganda uch xil iz qoldiradi. **Metrika** (sonlar) — nimadir yomon ekanini aytadi. **Trace** (so‘rov yo‘li) — aynan qayerda ekanini. **Log** (jurnal) — nega ekanini. Uchalasini bitta raqam — `trace_id` bog‘laydi.', watch: ['Muammoni birinchi bo‘lib qaysi iz ko‘rsatdi?', 'Uchalasini nima bog‘ladi?'],
+  title: 'Saytda muammo: sababini uch xil izdan topish', nodes, kinds, intro: 'Server ishlayotganda uch xil iz qoldiradi. **Metrika** (sonlar) — nimadir yomon ekanini aytadi. **Trace** (so‘rov yo‘li) — aynan qayerda ekanini. **Log** (jurnal) — nega ekanini. Uchalasini bitta raqam — `trace_id` bog‘laydi.', watch: ['Muammoni birinchi bo‘lib qaysi iz ko‘rsatdi?', 'Uchalasini nima bog‘ladi?'],
   variants: [
     { id: 'sig', label: 'Uch signal', steps: [
       { t: 'Bitta so‘rov — uch iz', d: 'Bitta so‘rovdan uchta iz chiqdi: jurnalga qator, sonlarga +1 va yo‘lining har qadami. Hammasida **bir xil** raqam.', m: [{ f: 'a', t: 'c', k: 'l', l: '{ level, trace_id, … }', p: [['level', '`info`'], ['trace_id', '`4bf92f…`'], ['route', '`/api/tasks`'], ['ms', '`812`']] }, { f: 'a', t: 'c', k: 't', l: 'span’lar' }] },

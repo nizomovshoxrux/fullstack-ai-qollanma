@@ -332,7 +332,11 @@ function redact(value, keys = ['password', 'token', 'authorization', 'cookie', '
 ::::
 
 :::: ex o‘rta | Gistogrammadan persentil
-`histogramQuantile(q, buckets)` — Prometheus’ning `histogram_quantile` i kabi: `buckets` — kumulyativ `[{ le, count }]` (`le` o‘sish tartibida, oxirgisi `Infinity`). Kerakli tartib raqami `rank = q × jami`; u tushgan savat ichida **chiziqli interpolyatsiya** (savatning pastki chegarasi — oldingi `le`, birinchisi uchun 0). `+Inf` savatiga tushsa — oxirgi chekli `le`; bo‘sh gistogramma — `NaN`.
+Prometheus har so‘rovning aniq vaqtini saqlamaydi, faqat “0,1 soniyagacha nechta, 0,5 gacha nechta” deb sanaydi. Shundan p95 ni topadigan `histogramQuantile(q, buckets)` ni yozing (`histogram_quantile` kabi).
+
+- `buckets` — `[{ le, count }]`: `le` gacha bo‘lganlar soni, oldingilari ham qo‘shilgan. `le` o‘sish tartibida, oxirgisi `Infinity`.
+- Kerakli o‘rin: `rank = q × jami`. U tushgan oraliqni toping va ichida teng taqsimlangan deb hisoblang (**chiziqli interpolyatsiya**). Oraliq boshi — oldingi `le`, birinchisida 0.
+- `Infinity` oralig‘iga tushsa — oxirgi aniq `le`. Hech narsa bo‘lmasa — `NaN`.
 ::: ans
 ```js
 function histogramQuantile(q, buckets) {
@@ -358,7 +362,12 @@ Natija — taxmin: aniqlik savat chegaralariga bog‘liq. Shuning uchun savatlar
 ::::
 
 :::: ex o‘rta | RED metrikalari
-`instrument(route, handler)` — handler’ni o‘rab, har chaqiruvda `requests.inc({ route, status })` va `duration.observe({ route }, soniyalar)` qilsin. `handler(req)` — `{ status, body }` qaytaradi yoki xato otadi (xato — `status: 500` deb sanaladi va **qayta otiladi**). Label’da **route shabloni** (`/tasks/:id`), `req.url` emas. Vaqt — `Date.now()` bilan.
+Har so‘rovning sonini, xatosini va vaqtini o‘lchaydigan `instrument(route, handler)` ni yozing. U handler’ni o‘rab oladi, har chaqiruvda:
+
+- `requests.inc({ route, status })` — sanaydi;
+- `duration.observe({ route }, soniyalar)` — vaqtini yozadi (`Date.now()` bilan).
+
+`handler(req)` `{ status, body }` qaytaradi yoki xato tashlaydi. Xato `status: 500` deb sanaladi va **qayta tashlanadi**. `route` — manzil namunasi (`/tasks/:id`), aniq `req.url` emas: aks holda har vazifaga alohida o‘lchov paydo bo‘ladi.
 ::: ans
 ```js
 function instrument(route, handler) {
@@ -381,7 +390,12 @@ function instrument(route, handler) {
 ::::
 
 :::: ex o‘rta | Readiness tekshiruvi
-`readiness(checks, timeoutMs = 1000)` — `checks` — `{ db: async () => …, redis: async () => … }`. Hammasini **parallel** ishga tushirsin, har biri `timeoutMs` ichida tugamasa yoki xato otsa — `'down'`, aks holda `'up'`. Natija: `{ status: 'ok' | 'error', httpStatus: 200 | 503, checks: { db: 'up', redis: 'down' } }`. `liveness()` — tashqi narsani tekshirmaydi: `{ status: 'ok', httpStatus: 200 }`.
+“Server tayyormi?” degan savolga javob beradigan `readiness(checks, timeoutMs = 1000)` ni yozing. `checks` — `{ db: async () => …, redis: async () => … }`.
+
+- Hammasi **birga** tekshiriladi. `timeoutMs` ichida tugamasa yoki xato bersa — `'down'`, aks holda `'up'`.
+- Natija: `{ status: 'ok' | 'error', httpStatus: 200 | 503, checks: { db: 'up', redis: 'down' } }`.
+
+Yana `liveness()` — “dastur umuman tirikmi?”. U baza yoki Redis’ga qaramaydi: `{ status: 'ok', httpStatus: 200 }`.
 ::: ans
 ```js
 function withTimeout(promise, ms) {
@@ -409,7 +423,11 @@ function liveness() {
 ::::
 
 :::: ex qiyin | Xato byudjeti va burn rate
-Uchta funksiya: `errorBudget(slo, totalRequests)` — ruxsat etilgan “yomon” so‘rovlar soni (`Math.floor`); `burnRate(errors, total, slo)` — `(errors / total) / (1 − slo)` (`total = 0` bo‘lsa 0); `shouldPage(windows, slo)` — `windows = { '5m': { errors, total }, '1h': …, '30m': …, '6h': … }`: `'page'` agar 1h **va** 5m burn rate > 14,4; aks holda `'ticket'` agar 6h **va** 30m > 6; aks holda `null`.
+Oyiga qancha xatoga chidash mumkin va u qanchalik tez sarflanyapti? Uch funksiya yozing (`slo` — maqsad, masalan 0,999):
+
+- `errorBudget(slo, totalRequests)` — ruxsat etilgan yomon so‘rovlar soni (`Math.floor`);
+- `burnRate(errors, total, slo)` — necha barobar tez sarflanyapti: `(errors / total) / (1 − slo)`, `total = 0` bo‘lsa 0;
+- `shouldPage(windows, slo)` — kimni bezovta qilish kerak. `windows = { '5m': { errors, total }, '1h': …, '30m': …, '6h': … }`. 1 soatlik **va** 5 daqiqalik > 14,4 — `'page'` (darhol uyg‘otish); 6 soatlik **va** 30 daqiqalik > 6 — `'ticket'` (ish vaqtida ko‘rish); aks holda `null`.
 ::: ans
 ```js
 function errorBudget(slo, totalRequests) {
@@ -461,7 +479,14 @@ groups:
 ::::
 
 :::: ex o‘rta | “Sayt sekin”
-Dushanba 09:10 dan beri p95 kechikish 180 ms dan 2,4 s ga ko‘tarildi, 5xx ulushi o‘zgarmagan. Sizda: RED metrikalari (route bo‘yicha), treyslar (10% namunalash, sekinlari 100%), pino loglari (`reqId`, `orgId`), Sentry, PostgreSQL metrikalari (`pg_stat_statements`), BullMQ navbat metrikalari. Qaysi tartibda nimaga qaraysiz va qanday gipotezalarni tekshirasiz?
+Dushanba 09:10 dan beri sayt sekin: p95 180 ms dan 2,4 soniyaga chiqdi, xatolar esa ko‘paymagan. Qo‘lingizda bor:
+
+- har manzil bo‘yicha o‘lchovlar (son, xato, vaqt);
+- so‘rovning butun yo‘li yozuvlari (treys): 10 foizi, sekinlarining hammasi;
+- loglar (`reqId`, `orgId`), Sentry;
+- PostgreSQL o‘lchovlari (`pg_stat_statements`), BullMQ navbat o‘lchovlari.
+
+Qaysi tartibda nimaga qaraysiz va qanday taxminlarni tekshirasiz?
 ::: ans
 1) **Qamrov:** p95 ni route bo‘yicha ajratish — hamma endpoint’mi yoki bittasi (`/api/projects/:id/stats`)? Deploy bo‘lganmi (09:00 da `service.version` o‘zgargan)? Faqat bitta tenantmi (loglarda `orgId` bo‘yicha sekin so‘rovlar)? 2) **Treys:** sekin treyslardan birini ochish — vaqt qayerda: bitta uzun SQL span, ko‘plab mayda (N+1, 4-bob), Redis, tashqi API yoki span’lar orasidagi bo‘shliq (event loop bloklangan / ulanishlar pulida kutish). 3) **Baza:** `pg_stat_statements` da 09:00 dan keyin vaqti oshgan so‘rov, `EXPLAIN (ANALYZE, BUFFERS)` — indeks ishlatilmayaptimi (yangi migratsiya, statistika eskirgan), qulf kutish (`pg_stat_activity`, `wait_event`); ulanishlar puli to‘lganmi. 4) **Yuklama:** dushanba ertalab — so‘rovlar soni (R) oshganmi; kesh (7-bob) hit ratio tushganmi (Redis qayta ishga tushgan → stampede). 5) **Fon ishlari:** og‘ir eksport/hisobot worker’i API bilan bir bazada — navbat metrikalari. Natijadan keyin: tuzatish, so‘ng shu holat uchun alert va dashboard paneli, postmortem.
 :::

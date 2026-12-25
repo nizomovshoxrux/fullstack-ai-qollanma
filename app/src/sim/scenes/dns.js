@@ -1,7 +1,7 @@
 // DNS: rekursiv qidirish, kesh va TTL tuzog‘i
 const q = (n, note) => [[`Question: ${n}  A  IN`, note]]
 export default {
-  title: 'DNS: nom qanday manzilga aylanadi',
+  title: 'DNS: sayt nomi IP manzilga qanday aylanadi',
   intro: 'Brauzer `app.uz` ga ulanishi uchun uning IP manzilini bilishi kerak. Dunyodagi hamma nomlar bitta joyda saqlanmaydi, ular daraxt bo‘lib taqsimlangan:\n**Ildiz serverlar:** `.uz`, `.com` kabi tugashlar kimda ekanini biladi.\n**`.uz` serverlari:** `app.uz` kimda ekanini biladi.\n**`app.uz` serveri:** aniq manzilni biladi.\nShu zanjir bo‘ylab so‘rab chiqadigan dastur **resolver** deyiladi, odatda uni provayder yoki Google (8.8.8.8) yuritadi.',
   facts: [['Kim qidiradi', 'Rekursiv resolver (`8.8.8.8`, `1.1.1.1`, provayder)'], ['Protokol', 'UDP 53, DoH — HTTPS ichida'], ['Kesh muddati', 'TTL — domen egasi belgilaydi']],
   watch: ['Resolver nechta serverdan so‘raydi?', 'Ikkinchi marta so‘ralganda qancha vaqt ketadi?', 'Manzil o‘zgartirilgach, nega hamma darhol yangisini ko‘rmaydi?'],

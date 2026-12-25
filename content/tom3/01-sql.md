@@ -639,7 +639,12 @@ PostgreSQL `GROUP BY` da `SELECT` taxallusiga ruxsat beradi (standart SQL’da �
 ::::
 
 :::: ex qiyin | Xavfsiz repository: findTasks
-JavaScript’da `findTasks({ status, assigneeId, limit = 20 })` yozing: berilgan filtrlar bo‘yicha vazifalarni `id`, `title`, `status`, `assignee_id` bilan `id` tartibida qaytarsin. Filtr berilmasa — shart qo‘shilmaydi. Qiymatlar faqat `$1, $2, …` parametrlari orqali; `limit` 1–100 oralig‘iga keltirilsin. Sandbox’dagi `db.query(text, values)` node-postgres kabi ishlaydi.
+Vazifalarni filtrlab qaytaradigan `findTasks({ status, assigneeId, limit = 20 })` ni JavaScript’da yozing. `db.query(text, values)` tayyor, u node-postgres kabi ishlaydi.
+
+- Qaytadigan ustunlar: `id`, `title`, `status`, `assignee_id`, tartib — `id` bo‘yicha.
+- Filtr berilmasa, uning sharti ham qo‘shilmaydi.
+- Qiymatlar SQL matniga qo‘shilmasin, faqat `$1, $2, …` orqali borsin: aks holda bazani buzib kirish mumkin (SQL injection).
+- `limit` 1 dan 100 gacha bo‘lsin, chiqib ketsa, chegaraga keltiring.
 ::: ans
 ```js
 async function findTasks({ status, assigneeId, limit = 20 } = {}) {

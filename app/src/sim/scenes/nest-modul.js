@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { i: ['imports', 'blue'], e: ['exports', 'green'], g: ['Global', 'gray'], no: ['Topilmadi', 'coral'] }
 export default {
-  title: 'Nest modullari: kim kimni ko‘radi', nodes, kinds, intro: '**Modul** — bir mavzuga oid kodlar to‘plami: foydalanuvchilar, vazifalar, kirish. Uni xona deb tasavvur qiling, ichidagi servis — asbob. Asbob faqat **o‘z xonasida** ko‘rinadi.\nBoshqa xonada ishlatish uchun ikki ish kerak: biri tashqariga chiqaradi (`exports`), ikkinchisi olib kiradi (`imports`).', watch: ['Ikkisidan biri unutilsa nima bo‘ladi?', '`imports` ga nima yoziladi: servismi yoki modul?'],
+  title: 'NestJS modullari: qaysi servis qayerda ko‘rinadi', nodes, kinds, intro: '**Modul** — bir mavzuga oid kodlar to‘plami: foydalanuvchilar, vazifalar, kirish. Uni xona deb tasavvur qiling, ichidagi servis — asbob. Asbob faqat **o‘z xonasida** ko‘rinadi.\nBoshqa xonada ishlatish uchun ikki ish kerak: biri tashqariga chiqaradi (`exports`), ikkinchisi olib kiradi (`imports`).', watch: ['Ikkisidan biri unutilsa nima bo‘ladi?', '`imports` ga nima yoziladi: servismi yoki modul?'],
   variants: [
     { id: 'ok', label: 'exports + imports', steps: [
       { t: 'UsersModule eksport qiladi', d: 'Foydalanuvchilar moduli `UsersService` ni tashqariga berdi: `exports: [UsersService]`. Baza bilan ishlaydigan qismi esa **ichkarida** qoldi, boshqalar uni ko‘rmaydi.', m: [{ f: 'u', t: 'u', k: 'e', l: 'exports: UsersService', set: { u: { exports: 'UsersService' } } }] },

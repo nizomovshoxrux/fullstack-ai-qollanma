@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { p: ['Topshiriq', 'blue'], m: ['Model', 'violet'], t: ['Asbob', 'teal'], s: ['Xabar oqimi', 'green'], u: ['Ruxsat', 'amber'], no: ['Rad', 'coral'] }
 export default {
-  title: 'Agent SDK: sikl tayyor, qaror sizniki', nodes, kinds, intro: '**Agent SDK** — Claude Code’ning ichki mexanizmi kutubxona ko‘rinishida. Fayl o‘qish, buyruq ishlatish va aylanma unda tayyor. **Maqsad, chegara va ruxsat** — sizdan.', watch: ['Dasturingiz nechta xabar oldi?', 'Nima uchun sizdan so‘raldi?'],
+  title: 'O‘z agentingizni yozish: Agent SDK', nodes, kinds, intro: '**Agent SDK** — Claude Code’ning ichki mexanizmi kutubxona ko‘rinishida. Fayl o‘qish, buyruq ishlatish va aylanma unda tayyor. **Maqsad, chegara va ruxsat** — sizdan.', watch: ['Dasturingiz nechta xabar oldi?', 'Nima uchun sizdan so‘raldi?'],
   variants: [
     { id: 'run', label: 'Oddiy ish', steps: [
       { t: 'query()', d: '`query()` ga vazifa va chegaralar beriladi: ko‘pi bilan 20 qadam (`maxTurns`), 1 dollar (`maxBudgetUsd`).', m: [{ f: 'y', t: 'q', k: 'p', l: '“yiqilgan testni top”' }, { f: 'q', t: 'y', k: 's', l: 'system/init' }] },

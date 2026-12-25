@@ -4,7 +4,7 @@ const AT = [[0, 2.7, -1.6], [-2.3, 1.75, -.2], [2.3, 1.75, -.2], [-3.4, .8, 1.2]
 const H = { push: [['2a', '5b', '7c', '9d', '6e', '12f'], ['2a', '5b', '7c', '9d', '6e', '12f', '3g'], ['2a', '5b', '3g', '9d', '6e', '12f', '7c'], ['2a', '5b', '3g', '9d', '6e', '12f', '7c']], pop: [['2a', '5b', '3g', '9d', '6e', '12f', '7c'], ['7c', '5b', '3g', '9d', '6e', '12f'], ['3g', '5b', '7c', '9d', '6e', '12f'], ['3g', '5b', '7c', '9d', '6e', '12f']] }
 const HOT = { push: [[], ['3g'], ['3g', '7c'], []], pop: [['2a'], ['7c'], ['3g', '7c'], []] }
 export default {
-  kind: 'blocks', title: 'Uyum: eng muhimi doim tepada', cam: { h: 420, az: -.3, el: .4, pad: { x: 20, t: 30, b: 12 } },
+  kind: 'blocks', title: 'Uyum (heap): eng muhimi doim tepada', cam: { h: 420, az: -.3, el: .4, pad: { x: 20, t: 30, b: 12 } },
   intro: 'Kasalxona navbatini oling: kim birinchi kelgani emas, kimning ahvoli og‘irroq bo‘lsa, o‘sha kiradi. **Uyum** shunday navbat: eng kichik (yoki eng muhim) element doim tepada turadi.\n**Qoidasi bitta:** ota element bolalaridan katta bo‘lmaydi. Qolganlari orasida tartib shart emas, shuning uchun to‘liq saralashdan tezroq.\n**Rasmda:** tepada — daraxt, pastda — shu daraxtning massivda saqlanishi.',
   watch: ['Qo‘shilgan son necha marta joy almashadi?', 'Pastdagi massiv daraxtni qanday saqlaydi?'],
   variants: [

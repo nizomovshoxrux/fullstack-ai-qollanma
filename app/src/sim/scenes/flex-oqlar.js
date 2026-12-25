@@ -1,7 +1,7 @@
 // Flexbox o‘qlari: yo‘nalish almashsa, justify va align ham o‘rin almashadi
 const J = ['flex-start', 'center', 'space-between'], A = ['flex-start', 'center', 'flex-end']
 export default {
-  kind: 'blocks', title: 'Flexbox o‘qlari', cam: { h: 420, az: -.28, el: .82, floor: false, pad: { x: 30, t: 24, b: 24 } },
+  kind: 'blocks', title: 'Flexbox: qaysi xossa qaysi yo‘nalishda ishlaydi', cam: { h: 420, az: -.28, el: .82, floor: false, pad: { x: 30, t: 24, b: 24 } },
   intro: 'Flexbox elementlarni bitta yo‘nalishda teradi. Shu yo‘nalish **asosiy o‘q** deyiladi, uni `flex-direction` belgilaydi: `row` — chapdan o‘ngga, `column` — tepadan pastga.\n**`justify-content`:** elementlarni asosiy o‘q bo‘ylab joylaydi.\n**`align-items`:** unga ko‘ndalang yo‘nalishda tekislaydi.',
   variants: [
     { id: 'row', label: 'row', steps: [

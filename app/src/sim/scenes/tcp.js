@@ -1,7 +1,7 @@
 // TCP: ulanish, yo‘qolgan paket, yopiq port va UDP bilan farqi
 const seg = (n, seq, note) => [[`Seq=${seq}  Len=1460  Ack=5001`, note || 'Seq — bo‘lakning birinchi bayti tartib raqami'], ['Flags: PSH, ACK', 'Ma’lumot bor, avvalgilarni ham tasdiqlayman']]
 export default {
-  title: 'TCP: ishonchli ulanish qanday quriladi',
+  title: 'TCP: ma’lumot yetib borishi qanday kafolatlanadi',
   intro: 'Internetda ma’lumot kichik bo‘laklar — **paketlar** bo‘lib yuriladi. Yo‘lda paket yo‘qolishi, ikki marta kelishi yoki tartibi almashishi mumkin.\n**TCP nima:** ikki kompyuter orasida ishonchli ulanish o‘rnatadigan qoidalar to‘plami. U har bo‘lakka raqam beradi, “oldim” degan javobni kutadi va yo‘qolganini qayta yuboradi.\n**Misolda:** brauzer va server gaplashyapti, paket bir tomonga 20 ms da yetadi.',
   facts: [['Ulanish', '3 xabar — bitta borib-kelish (1 RTT)'], ['Bo‘lak hajmi', 'odatda 1460 bayt'], ['Kim ishlatadi', 'HTTP/1.1, HTTP/2, PostgreSQL, SSH']],
   watch: ['Haqiqiy ma’lumot nechanchi xabarda ketadi?', 'Yo‘qolgan bo‘lak haqida server qanday biladi?', '“Refused” va “timeout” xatolari nimani bildiradi?'],

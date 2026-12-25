@@ -8,91 +8,93 @@ zonename: Taqsimlangan tizim
 roadmap: System Design: 17, 24–25-haftalar
 time: 6–7 soat
 versions: PostgreSQL 19 PITR · OpenTelemetry · 2025–2026 hodisalari
-lead: Hamma narsa bir kun ishlamay qoladi: disk, zona, DNS, AI provayder, sizning oxirgi deploy’ingiz. Ishonchli tizim — yiqilmaydigan tizim emas, balki yiqilganini foydalanuvchi deyarli sezmaydigan tizim. Bu bobda qancha ishonchlilik yetarli ekanini hisoblaysiz va eng katta kompaniyalar 2025–2026-yillarda nimadan yiqilganini ko‘rasiz.
+lead: Hamma narsa bir kun buziladi: disk, data-markaz, tashqi xizmat, o‘zingiz chiqargan yangi versiya. Ishonchli tizim — hech qachon buzilmaydigan emas, balki buzilganini foydalanuvchi deyarli **sezmaydigan** tizim. Bobda qancha ishonchlilik yetarli ekanini hisoblash, bitta xato butun tizimga tarqalmasligi, ma’lumotni tiklash va katta kompaniyalarda 2025–2026-yillarda bo‘lgan haqiqiy hodisalar tushuntiriladi.
 ---
 
 ## Qancha “to‘qqiz” kerak
 
-**Vazifasi.** Mavjudlikni kelishilgan songa aylantirish — ortig‘i ham isrof.
+**Mavjudlik** — tizim vaqtning necha foizida ishlab turishi. “Uchta to‘qqiz” degani 99,9 %. Kerakli sonni oldindan kelishib olish kerak: ortig‘i ham isrof.
 
-| Mavjudlik | Oyiga ishlamaydi | Yiliga | Nima kerak |
+| Mavjudlik | Oyiga ishlamaydi | Yiliga | Buning uchun nima kerak |
 |---|---|---|---|
 | 99 % | 7,2 soat | 3,7 kun | Bitta server, kunduzi kimdir qaraydi |
-| 99,9 % | 43 daqiqa | 8,8 soat | N + 1, standby, alert, tez rollback |
-| 99,95 % | 22 daqiqa | 4,4 soat | Bir nechta zona, avtomatik failover |
-| 99,99 % | 4,3 daqiqa | 53 daqiqa | Odam ulgurmaydi: hammasi avtomatik, bir nechta region |
+| 99,9 % | 43 daqiqa | 8,8 soat | Bitta ortiqcha server, bazaning zaxirasi, ogohlantirish, tez qaytarish |
+| 99,95 % | 22 daqiqa | 4,4 soat | Bir nechta data-markaz, zaxiraga o‘zi o‘tish |
+| 99,99 % | 4,3 daqiqa | 53 daqiqa | Odam ulgurmaydi: hammasi o‘zi, bir nechta shaharda |
 
-Har qo‘shimcha to‘qqiz — taxminan 10 baravar qimmat. Foydalanuvchining Wi-Fi’si esa 99,5 % ishlaydi: undan ancha yuqorisini u baribir sezmaydi.
+Har qo‘shilgan to‘qqiz taxminan 10 barobar qimmat. Foydalanuvchining uyidagi interneti esa 99,5 % ishlaydi, undan ancha yuqorisini u baribir sezmaydi.
 
-::: sim mavjudlik | Avval umumiy raqamga qarang. So‘ng API’ni ikkilantiring va email bilan AI’ni “shart emas” qiling — qaysi biri ko‘proq foyda berdi?
+::: sim mavjudlik | Avval umumiy raqamga qarang. So‘ng API’ni ikkita qiling (×2) va email bilan AI’ni “shart emas” qiling — qaysi biri ko‘proq foyda berdi?
 :::
 
-Ikki formula, xolos:
+Ikkita hisob bor:
 
-- **Ketma-ket** (hammasi kerak): ko‘paytma. 99,9 % × 5 ta qism = 99,5 %.
-- **Parallel** (bittasi yetadi): `1 − (1 − a)ⁿ`. Ikkita 99 % = 99,99 % — agar ular **mustaqil** yiqilsa. Bir xil kod, bir xil konfiguratsiya, bitta zona — mustaqil emas.
+- **Ketma-ket** (hammasi kerak): ko‘paytiriladi. Beshta 99,9 % lik qism birgalikda 99,5 %.
+- **Yonma-yon** (bittasi yetadi): `1 − (1 − a)ⁿ`. Ikkita 99 % lik server birgalikda 99,99 %, lekin faqat ular **alohida-alohida** o‘chsa. Bitta binoda tursa yoki ikkalasiga bir xil xato kod chiqarilsa, birga o‘chadi.
 
-Shuning uchun eng arzon yo‘l ko‘pincha takrorlash emas, **zanjirni qisqartirish**: AI yo‘q bo‘lsa ham vazifa ochilsin.
+Shuning uchun eng arzon yo‘l ko‘pincha nusxa qo‘shish emas, **majburiy qismlarni kamaytirish**: AI o‘chsa ham, vazifa ochilsin.
 
 ### SLI, SLO, SLA va xato budjeti
 
-- **SLI** — o‘lchov: muvaffaqiyatli va 300 ms dan tez so‘rovlar ulushi.
-- **SLO** — ichki maqsad: 30 kunda 99,9 %.
-- **SLA** — mijoz bilan shartnoma, buzilsa pul qaytariladi. SLO’dan bo‘shroq qo‘yiladi.
-- **Xato budjeti** — `100 % − SLO`. Oyiga 43 daqiqa — sarflash mumkin bo‘lgan pul. Bor bo‘lsa — tez-tez deploy, tajriba. Tugasa — yangi funksiya to‘xtaydi, ishonchlilik ustida ishlanadi. Bu dasturchi va biznes o‘rtasidagi bahsni raqamga aylantiradi.
+- **SLI** — o‘lchov: so‘rovlarning necha foizi muvaffaqiyatli va 0,3 soniyadan tez.
+- **SLO** — jamoaning o‘z maqsadi: 30 kunda 99,9 %.
+- **SLA** — mijozga shartnomadagi va’da, buzilsa, pul qaytariladi. Odatda SLO’dan pastroq qo‘yiladi.
+- **Xato budjeti** — maqsadgacha qolgan qism: oyiga 43 daqiqa to‘xtash mumkin. Budjet bor ekan, yangi narsalarni tez-tez chiqaring. Tugasa, yangi imkoniyatlar kutadi va ishonchlilik ustida ishlanadi. Shunda “tezroq chiqaramiz” va “avval tuzatamiz” degan bahsni raqam hal qiladi.
 
 Burn rate va alertlar — [3-tom, 12-bob](#t3-bob-12).
 
 ## Nosozlik qanday tarqaladi
 
-Eng xavfli hodisa — kichik xatoning zanjirli ko‘payishi:
+Eng xavflisi — kichik xatoning butun tizimga tarqalishi:
 
-1. AI provayder sekinlashdi: 2 s o‘rniga 30 s.
-2. API’da ochiq so‘rovlar yig‘ildi, sig‘im tugadi.
+1. AI xizmati sekinlashdi: 2 soniya o‘rniga 30 soniya.
+2. Serverda kutayotgan so‘rovlar yig‘ilib, joy tugadi.
 3. AI’ga aloqasi yo‘q so‘rovlar ham rad etila boshladi.
-4. Sog‘liq tekshiruvi javob olmadi → nusxalar “kasal” deb o‘chirildi.
-5. Qolgan nusxalarga yuk ko‘paydi → ular ham yiqildi.
-6. Hamma mijoz bir vaqtda qayta urinmoqda (**thundering herd** — “poda bosib kelishi”) → tiklangan nusxa ham darhol cho‘kadi.
+4. “Ishlayapsanmi?” degan tekshiruvga ham javob bo‘lmadi va serverlar o‘chirildi.
+5. Qolgan serverlarga yuk ko‘payib, ular ham to‘xtadi.
+6. Hamma odam bir vaqtda qayta urinmoqda (**thundering herd**), endigina yongan server ham darhol to‘ladi.
 
-Bu **kaskadli yiqilish**. [Simulyatorning 9-topshirig‘ida](#lab-arxitektura) uni o‘zingiz yaratib, to‘xtatasiz.
+Bu **kaskadli yiqilish** deyiladi: domino toshlaridek. [Simulyatorning 9-topshirig‘ida](#lab-arxitektura) uni o‘zingiz ko‘rib, to‘xtatasiz.
 
-::: sim himoya-zanjiri | Uch vaziyat: bir lahzalik xato, yiqilgan va sekinlashgan hamkor — har birini boshqa qavat ushlaydi.
+::: sim himoya-zanjiri | Uch vaziyat: bir lahzalik xato, yiqilgan va sekinlashgan hamkor — har birini boshqa himoya ushlaydi.
 :::
 
-Har birining kodi — [2-tom, 11-bob](#t2-bob-11). Bu yerda dizayn qoidalari:
+Har birining kodi — [2-tom, 11-bob](#t2-bob-11). Bu yerda qoidalar:
 
-- **Timeout zanjirda kamayib boradi.** Mijoz 10 s, API 8 s, baza 3 s. Teskari bo‘lsa, mijoz ketib bo‘lgan so‘rov ustida ishlayverasiz.
-- **Retry faqat bitta qatlamda.** Uch qatlam 3 martadan urinsa — 27 baravar yuk.
-- **Retry budjeti.** Qayta urinishlar jami so‘rovning 10 % idan oshmasin.
-- **Rad etish — ham xizmat.** To‘lib ketganda `503 + Retry-After` darhol qaytarish 30 soniya kuttirib, baribir yiqitishdan yaxshi. Muhim so‘rovlar oxirida rad etiladi (**load shedding**, mashqda).
+- **Ichkariga qarab kamroq kuting.** Brauzer 10 s, server 8 s, baza 3 s. Teskari bo‘lsa, odam ketib qolgan so‘rov ustida ishlayverasiz.
+- **Qayta urinish faqat bitta joyda.** Uch joyda uch martadan qilinsa, 27 barobar ko‘p so‘rov.
+- **Qayta urinishlarni cheklang.** Ular hamma so‘rovlarning 10 foizidan oshmasin.
+- **Rad etish ham yordam.** Joy qolmasa, darhol `503` va “birozdan keyin urining” deng. 30 soniya kuttirib, keyin xato berishdan yaxshi. Muhim so‘rovlar eng oxirida rad etilsin (**load shedding**, mashqda).
 
 ## Chiroyli degradatsiya
 
-**Vazifasi.** Qism yo‘qolganda ishni to‘xtatmasdan, sifatni pasaytirish.
+**Bu nima.** Bitta qism o‘chganda butun saytni to‘xtatmaslik, shunchaki kamroq imkoniyat bilan ishlab turish.
 
-| Yo‘qoldi | Foydalanuvchi ko‘radi |
+| Nima o‘chdi | Foydalanuvchi nimani ko‘radi |
 |---|---|
-| AI provayder | “Xulosa hozir mavjud emas” + matnning birinchi jumlalari. Vazifalar ishlaydi |
-| Qidiruv | Oddiy `ILIKE` qidiruv yoki oxirgi ochilganlar |
-| Redis | Sekinroq; rate limit xotirada |
-| Email xizmati | “Xat biroz kechikadi”, navbatda turadi |
-| Asosiy baza (failover) | 30 soniya faqat o‘qish: “O‘zgarishlar vaqtincha saqlanmaydi” |
+| AI xizmati | “Xulosa hozir mavjud emas” va matnning boshi. Vazifalar ishlaydi |
+| Qidiruv | Oddiyroq qidiruv yoki oxirgi ochilganlar |
+| Redis | Sayt sekinroq |
+| Email xizmati | “Xat biroz kechikadi” |
+| Asosiy baza (almashayotganda) | 30 soniya faqat o‘qish: “O‘zgarishlar vaqtincha saqlanmaydi” |
 
-Har qator uchun oldindan javob bo‘lsin va **sinab ko‘rilgan** bo‘lsin. Sinalmagan fallback — ikkinchi xato manbai.
+Har qator uchun javob oldindan yozilsin va **sinab ko‘rilsin**. Sinalmagan zaxira yo‘l o‘zi yangi xato bo‘ladi.
 
 ## Falokatdan tiklanish (DR)
 
-::: sim tiklanish | Strategiyani almashtiring, baza hajmini suring va “mashq qilinadi” belgisini olib tashlab ko‘ring.
+::: sim tiklanish | Zaxira usulini almashtiring, baza hajmini suring va “tiklash har uch oyda sinab ko‘riladi” belgisini olib tashlang.
 :::
 
-| Strategiya | RPO | RTO | Narx | Nima |
-|---|---|---|---|---|
-| Backup va tiklash | soatlar (WAL bilan — daqiqalar) | soatlar | past | Nusxalar boshqa regionda, server yo‘q |
-| Pilot light | daqiqalar | 10–60 daq | o‘rta | Baza replikasi yoniq, qolgani o‘chiq |
-| Warm standby | soniyalar | daqiqalar | yuqori | Kichraytirilgan to‘liq nusxa ishlab turadi |
-| Active-active | ~0 | ~0 | eng yuqori | Ikki region birga xizmat qiladi — izchillik muammosi bilan |
+**RPO** — qancha vaqtlik ma’lumot yo‘qoladi, **RTO** — qancha vaqt ishlamaymiz.
 
-Ko‘pchilik mahsulotga birinchisi yetadi, lekin **to‘g‘ri** bajarilsa:
+| Usul | RPO | RTO | Narxi | Nima |
+|---|---|---|---|---|
+| Zaxira nusxadan tiklash | Soatlar (WAL bilan daqiqalar) | Soatlar | Past | Nusxa boshqa shaharda, server yo‘q |
+| Pilot light | Daqiqalar | 10–60 daqiqa | O‘rta | Bazaning nusxasi yoniq, qolgani o‘chiq |
+| Warm standby | Soniyalar | Daqiqalar | Yuqori | Butun tizimning kichik nusxasi yoniq turadi |
+| Active-active | ~0 | ~0 | Eng yuqori | Ikki shahar birga ishlaydi, ma’lumotni bir xil ushlash qiyin |
+
+Ko‘p loyihaga birinchisi yetadi, agar **to‘g‘ri** qilinsa:
 
 ```bash
 # PostgreSQL: har kecha to‘liq nusxa + uzluksiz WAL arxivi = istalgan soniyaga qaytish (PITR)
@@ -100,37 +102,43 @@ pgbackrest --stanza=main --type=full backup
 pgbackrest --stanza=main --type=time --target="2026-12-24 13:59:00+05" restore
 ```
 
-**Tiklab ko‘rilmagan backup — backup emas.** Har oy avtomatik: oxirgi nusxani bo‘sh serverga tiklash, qatorlar sonini solishtirish, ketgan vaqtni yozish. Shu vaqt — sizning haqiqiy RTO’ngiz.
+::: izoh
+`--type=full backup` :: Bazaning to‘liq nusxasini oladi.
+`--type=time --target="2026-12-24 13:59:00+05" restore` :: Bazani aynan shu daqiqadagi holatiga qaytaradi.
+:::
 
-Yana ikki narsa unutiladi: **sirlar va sozlamalar** (baza tiklandi, lekin shifrlash kaliti yo‘q) va **kirish huquqi** (hamma parollar yiqilgan tizimning o‘zida).
+**Tiklab ko‘rilmagan nusxa — nusxa emas.** Har oy o‘zi sinasin: oxirgi nusxani bo‘sh serverga tiklash, qatorlar sonini solishtirish, ketgan vaqtni yozish. O‘sha vaqt — sizning haqiqiy RTO’ngiz.
+
+Yana ikki narsa unutiladi: **kalit va sozlamalar** (baza tiklandi, shifrlash kaliti esa yo‘q) va **kirish huquqi** (hamma parollar o‘sha o‘chgan tizimning ichida).
 
 ## Haqiqiy hodisalar
 
-Hammasi rasmiy tahlillardan. O‘ng ustun — o‘zingiznikidan tekshiradigan narsa.
+Hammasi kompaniyalarning o‘z hisobotlaridan. O‘ng ustunda — o‘zingizda nimani tekshirish kerak.
 
-| Hodisa | Nima bo‘ldi | Dars |
+| Hodisa | Nima bo‘ldi | Nimani o‘rganamiz |
 |---|---|---|
-| **AWS us-east-1**, 2025-oktabr | DNS avtomatikasidagi poyga holati DynamoDB manzilini **bo‘sh** qoldirdi. EC2, Lambda, NLB ham zanjir bo‘lib yiqildi; ayrim mijozlarda 15 soatgacha | Avtomatika ham chegaralansin: “hamma yozuvni o‘chirish”ni rad etsin |
-| **Cloudflare**, 2025-noyabr | Baza ruxsatlari o‘zgardi → so‘rov takroriy qatorlar qaytardi → sozlama fayli ikki baravar kattalashdi va 200 talik limitdan oshdi → proksi yiqildi. Asosiy ta’sir ~3 soat | Ichki faylni ham foydalanuvchi kiritgandek tekshiring. Yiqilish o‘rniga — oxirgi yaxshi nusxa |
-| **Azure East US**, 2026-aprel | Bitta zonada qulf uchun kurash; failover oxirigacha bormadi, qo‘lda qilingani ham. 12+ soat | Failover sinalmagan bo‘lsa — yo‘q deb hisoblang |
-| **GitHub**, 2026-aprel | Bitta repo’ni tuzatish skripti himoya bayroqlarisiz ishga tushdi va qidiruv indeksidan ~1,8 mlrd hujjatni o‘chirdi | Xavfli skript: standart holatda `--dry-run`, tegadigan qatorlar chegarasi |
-| **Railway**, 2026-may | Bulut provayderi hisobni ogohlantirishsiz to‘xtatdi — ~8 soat | Provayder hisobining o‘zi ham yagona nuqta. Backup boshqa joyda |
+| **AWS us-east-1**, 2025-oktabr | Avtomatik dasturdagi xato DynamoDB manzilini **bo‘sh** qoldirdi. Unga bog‘liq boshqa xizmatlar ham to‘xtadi, ba’zi mijozlarda 15 soatgacha | Avtomatik dastur ham cheklansin: “hammasini o‘chir” degan ishni rad etsin |
+| **Cloudflare**, 2025-noyabr | Baza ruxsatlari o‘zgardi → so‘rov takroriy qatorlar qaytardi → sozlama fayli ikki barobar kattalashib, chegaradan oshdi → dastur to‘xtadi. ~3 soat | O‘zingiz yasagan faylni ham begonanikidek tekshiring. Xato bo‘lsa, oxirgi yaxshi nusxa bilan ishlang |
+| **Azure East US**, 2026-aprel | Bitta data-markazda muammo chiqdi, zaxiraga o‘tish oxirigacha bormadi. 12+ soat | Zaxiraga o‘tish sinalmagan bo‘lsa, yo‘q deb hisoblang |
+| **GitHub**, 2026-aprel | Bitta loyihani tuzatish skripti himoyasiz ishga tushdi va qidiruvdan ~1,8 mlrd hujjatni o‘chirdi | Xavfli skript avval nima qilishini ko‘rsatsin (`--dry-run`) va nechta qatorga tegishi cheklansin |
+| **Railway**, 2026-may | Bulut kompaniyasi hisobni ogohlantirmasdan to‘xtatdi. ~8 soat | Bulutdagi hisobning o‘zi ham o‘chishi mumkin. Zaxira nusxa boshqa joyda tursin |
 
-Umumiy naqsh: disk yonishi emas, **o‘zgarish** — deploy, sozlama, skript. Shuning uchun eng foydali sarmoya: bosqichma-bosqich chiqarish va tez orqaga qaytish ([11-bob](#t6-bob-11)).
+Umumiy sabab — disk yonishi emas, **o‘zgarish**: yangi versiya, sozlama, skript. Shuning uchun eng foydalisi — bosqichma-bosqich chiqarish va tez qaytarish ([11-bob](#t6-bob-11)).
 
 ### Hodisadan keyin
 
-Postmortem — aybdorni emas, **sababni** qidiradi: vaqt chizig‘i, ta’sir, nega sezilmadi, nega uzoq davom etdi, 3–5 ta aniq vazifa (egasi va muddati bilan). “Ehtiyotroq bo‘lamiz” — vazifa emas. “Skript 1 000 qatordan ko‘pini o‘zgartirsa, tasdiq so‘raydi” — vazifa.
+**Postmortem** — hodisa tahlili. U aybdorni emas, **sababni** qidiradi: nima bo‘ldi, kimga ta’sir qildi, nega kech sezildi, nega uzoq davom etdi va 3–5 ta aniq vazifa (kim va qachongacha). “Ehtiyotroq bo‘lamiz” — vazifa emas. “Skript 1 000 qatordan ko‘pini o‘zgartirsa, tasdiq so‘raydi” — vazifa.
 
 ## Ataylab buzish
 
-Falokatni kutmang — ish kunida, nazorat ostida yarating: bitta nusxani o‘chiring, Redis’ni to‘xtating, bazaga 200 ms kechikish qo‘shing, AI kalitini noto‘g‘ri qiling. Boshlashdan oldin taxminni yozing: “hech kim sezmaydi”. Ko‘pincha taxmin noto‘g‘ri chiqadi — aynan shu foydasi.
+Falokatni kutmang, ish kunida, nazorat ostida o‘zingiz yarating: bitta serverni o‘chiring, Redis’ni to‘xtating, bazani sekinlashtiring, AI kalitini noto‘g‘ri qiling. Boshlashdan oldin nima bo‘lishini yozib qo‘ying: “hech kim sezmaydi”. Ko‘pincha boshqacha chiqadi, foydasi ham shunda.
 
 ## Tipik xatolar
 
-- **`/health` hamma bog‘liqlikni tekshiradi.** Email xizmati yiqildi → hamma nusxa “kasal” → butun sayt o‘chdi. Liveness — faqat jarayonning o‘zi.
-- **Zaxira bitta zonada.** Uch nusxa, bitta javonda.
-- **Backup o‘sha hisobda.** Hujumchi yoki adashgan admin ikkalasini birga o‘chiradi.
+- **“Ishlayapsanmi?” tekshiruvi hamma narsani tekshiradi.** Email xizmati o‘chdi → hamma server “kasal” deb topildi → butun sayt to‘xtadi. Bu tekshiruv faqat dasturning o‘ziga qarasin.
+- **Zaxira bitta binoda.** Uchta server bitta chiroqqa bog‘liq.
+- **Zaxira nusxa o‘sha hisobda.** Hujumchi yoki adashgan xodim ikkalasini birga o‘chiradi.
+- **Maqsad — 100 %.** Unda hech narsani o‘zgartirib bo‘lmaydi.
 - **100 % maqsad.** Budjeti nol bo‘lgan jamoa deploy qilmaydi.
 
 ## Mashqlar
@@ -184,13 +192,13 @@ routes:
 ::::
 
 :::: ex qiyin | Zona o‘chsa ham
-300 so‘rov/s, 90 % i o‘qish. Uch sinov:
+Butun data-markaz o‘chsa ham ishlab turadigan tizim yozing. Soniyasiga 300 so‘rov, 90 % i o‘qish. Uch sinov:
 
 1. oddiy kun — p95 150 ms gacha, xatosiz;
-2. 25-soniyada butun **zona** o‘chadi (nusxalar va baza) — 120 soniyalik sinovda xato 10 % dan, uzilish 30 soniyadan oshmasin;
-3. 25-soniyada bitta API nusxasi yiqiladi — xato 1 % gacha.
+2. 25-soniyada bitta **data-markaz** (zona) o‘chadi, undagi serverlar va baza bilan — 120 soniyalik sinovda xato 10 % dan, to‘xtash 30 soniyadan oshmasin;
+3. 25-soniyada bitta API serveri o‘chadi — xato 1 % gacha.
 
-SPOF yo‘q, byudjet — oyiga **$215**. Nomlar: `lb`, `api`, `cache`, `db`; kesh `hit` 0.8 dan oshmasin.
+O‘chsa hammasini to‘xtatadigan qism (SPOF) bo‘lmasin. Pul — oyiga **$215** gacha. Nomlar: `lb`, `api`, `cache`, `db`; kesh `hit` 0.8 dan oshmasin.
 ::: ans
 ```yaml
 components:

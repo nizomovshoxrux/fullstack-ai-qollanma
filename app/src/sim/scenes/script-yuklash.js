@@ -8,7 +8,7 @@ const R = [
   ['type="module"', [['p', 0, 5, 0], ['d', 2, 2.6, 1], ['d', 4.6, .9, 1], ['x', 5.6, 1.2, 0]], 'DOM 6.8'],
 ]
 export default {
-  kind: 'blocks', title: 'Skript qachon yuklanadi va qachon bajariladi', cam: { h: 420, az: -.22, el: .7, floor: .7, pad: { x: 26, t: 26, b: 12 } },
+  kind: 'blocks', title: 'Skriptni ulashning to‘rt usuli', cam: { h: 420, az: -.22, el: .7, floor: .7, pad: { x: 26, t: 26, b: 12 } },
   intro: 'Sahifaga JavaScript faylini ulashda bitta so‘z sahifa qachon ko‘rinishini o‘zgartiradi. To‘rt qatorda bir xil sahifa va bir xil skript, faqat atributi boshqa.\n**Rasmni o‘qish:** qizil bo‘lak — skript bajarilyapti, shu paytda sahifa qotib turadi.',
   watch: ['Qaysi qatorda HTML o‘qilishi to‘xtab qoldi?', 'Qaysi birida skript hamma elementni topa oladi?'],
   steps: [

@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Bu holat qayerda yashashi kerak?', root: 'a',
+  kind: 'choose', title: 'Bu ma’lumotni qayerda saqlash kerak?', root: 'a',
   intro: '**Holat** — dastur eslab turadigan ma’lumot: oyna ochiqmi, qaysi filtr tanlangan, qanday vazifalar bor. Uni noto‘g‘ri joyda saqlasangiz, eskirib qoladi yoki yo‘qoladi. Loyihangizdan bitta misol o‘ylang va savollarga javob bering.',
   tree: {
     a: { s: 'Egasi kim?', q: 'Bu ma’lumotning asli **serverdagi bazada**mi?', d: 'Vazifalar, izohlar, foydalanuvchilar — ha. Menyu ochiqmi yoki yo‘qmi — bazada saqlanmaydi.', o: [['Ha, bazada', 'srv'], ['Yo‘q, faqat interfeysniki', 'b']] },

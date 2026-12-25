@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { w: ['Yozish', 'blue'], f: ['Tarqatish', 'violet'], q: ['O‘qish', 'teal'], ok: ['Tayyor lenta', 'green'], no: ['Juda qimmat', 'coral'] }
 export default {
-  title: 'Lenta: oldindan tarqatish yoki keyin yig‘ish', nodes, kinds, intro: 'Ijtimoiy tarmoqda obuna bo‘lganlaringizning postlari ko‘rinadi. Ro‘yxatni qachon yig‘amiz? Post **yozilganda** — har obunachining lentasiga qo‘yib chiqamizmi (push)? Yoki lenta **ochilganda** hammasidan yig‘amizmi (pull)?', watch: ['Bitta post nechta yozuvga aylandi?', 'Lenta ochilganda nechta joydan o‘qildi?'],
+  title: 'Yangiliklar lentasi qanday yig‘iladi?', nodes, kinds, intro: 'Ijtimoiy tarmoqda obuna bo‘lganlaringizning postlari ko‘rinadi. Ro‘yxatni qachon yig‘amiz? Post **yozilganda** — har obunachining lentasiga qo‘yib chiqamizmi (push)? Yoki lenta **ochilganda** hammasidan yig‘amizmi (pull)?', watch: ['Bitta post nechta yozuvga aylandi?', 'Lenta ochilganda nechta joydan o‘qildi?'],
   variants: [
     { id: 'push', label: 'Push', steps: [
       { t: 'Oddiy muallif: 200 ta yozuv', d: '**Push**: oddiy odam post yozdi, u 200 obunachining lentasiga qo‘yib chiqildi. Postning o‘zi emas, faqat raqami.', m: [{ f: 'o', t: 'p', k: 'w', l: 'post' }, { f: 'p', t: 'w', k: 'f', l: 'tarqat' }, { f: 'w', t: 'l', k: 'f', l: '200 ta ID' }] },

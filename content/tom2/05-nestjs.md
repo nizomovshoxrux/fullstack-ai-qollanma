@@ -419,7 +419,12 @@ Ilova ishga tushmayapti: `Nest can't resolve dependencies of the TasksService (?
 ::::
 
 :::: ex qiyin | Mini DI konteyner
-Nest DI qanday ishlashini tushunish uchun `createContainer()` yozing: `register(token, provider)` — provider `{ useValue }`, `{ useClass, inject: [...] }` yoki `{ useFactory, inject: [...] }`; `resolve(token)` — bog‘liqliklarni rekursiv yaratsin, har token uchun **bitta** nusxa (singleton) qaytarsin, ro‘yxatda yo‘q token uchun `Cannot resolve: <token>` xatosi, aylana bog‘liqlikda `Circular dependency: A -> B -> A` xatosi bersin.
+Nest kerakli obyektlarni o‘zi yaratib beradi (DI). Bu qanday ishlashini tushunish uchun kichik nusxasini yozing: `createContainer()`.
+
+- `register(token, provider)` — qanday yaratishni ro‘yxatga oladi. Provider uch xil: `{ useValue }` — tayyor qiymat, `{ useClass, inject: [...] }` — klass, `{ useFactory, inject: [...] }` — funksiya. `inject` — unga kerakli boshqa tokenlar.
+- `resolve(token)` — obyektni beradi: avval unga keraklilarini yaratadi, keyin o‘zini. Har token uchun **bitta** nusxa bo‘lsin (singleton).
+- Ro‘yxatda yo‘q token — `Cannot resolve: <token>` xatosi.
+- Ikkalasi bir-biriga bog‘liq bo‘lsa — `Circular dependency: A -> B -> A` xatosi.
 ::: ans
 ```js
 export function createContainer() {
@@ -443,7 +448,13 @@ Nest ham shunday ishlaydi, faqat `inject` ro‘yxatini TypeScript metadata’sid
 ::::
 
 :::: ex oson | Provider turini tanlang
-Qaysi shakl (`useClass`, `useValue`, `useFactory`, `useExisting`): 1) testda repository o‘rniga tayyor obyekt; 2) `PARTNER_URL` ga qarab HTTP klient yaratish; 3) `TasksRepository` interfeysi uchun xotiradagi implementatsiya; 4) `LegacyMailer` nomi bilan yangi `MailService` ni berish; 5) Redis ulanishini asinxron ochish.
+Qaysi shakl (`useClass`, `useValue`, `useFactory`, `useExisting`):
+
+1. testda repository o‘rniga tayyor obyekt
+2. `PARTNER_URL` ga qarab HTTP klient yaratish
+3. `TasksRepository` interfeysi uchun xotiradagi implementatsiya
+4. `LegacyMailer` nomi bilan yangi `MailService` ni berish
+5. Redis ulanishini asinxron ochish
 ::: ans
 1) `useValue`. 2) `useFactory` + `inject: [ConfigService]`. 3) `useClass`. 4) `useExisting: MailService`. 5) `async useFactory` (Nest Promise’ni kutadi).
 :::
@@ -478,7 +489,10 @@ Jamoadosh `TasksService` ga `private currentUser: User` maydoni qo‘shib, guard
 ::::
 
 :::: ex o‘rta | Servis va soxta bog‘liqliklar
-`TasksService` klassini yozing: konstruktor `(repo, clock)` oladi. `create(user, { title })` — sarlavhani tozalaydi, bo‘sh bo‘lsa `status: 422` xato, aks holda `repo.insert({ title, status: 'todo', createdBy: user.id, createdAt: clock.now() })` natijasini qaytaradi. `complete(user, id)` — vazifa yo‘q bo‘lsa `404`, boshqa foydalanuvchiniki bo‘lsa `403`, aks holda `status: 'done'` va `completedAt` bilan yangilaydi.
+Vazifalar qoidalari turadigan `TasksService` klassini yozing. Konstruktor ikki narsa oladi: `(repo, clock)` — baza bilan ishlovchi va soat. Ularni tashqaridan bergani uchun testda soxtasini qo‘ysa bo‘ladi.
+
+- `create(user, { title })` — sarlavha chetidagi bo‘shliqlarni olib tashlaydi. Bo‘sh bo‘lsa `status: 422` xato, aks holda `repo.insert({ title, status: 'todo', createdBy: user.id, createdAt: clock.now() })` natijasini qaytaradi.
+- `complete(user, id)` — vazifani yopadi. Yo‘q bo‘lsa `404`, boshqa odamniki bo‘lsa `403`, aks holda `status: 'done'` va `completedAt` bilan yangilaydi.
 ::: ans
 ```js
 export class TasksService {
@@ -501,7 +515,12 @@ Vaqt (`clock`) ham bog‘liqlik — testda aniq sana beriladi. Nest’da xatolar
 ::::
 
 :::: ex oson | Hook’ni tanlang
-Qaysi lifecycle hook: 1) ishga tushishda Redis kesh’ini isitish; 2) har 5 soniyada outbox jadvalini tekshiradigan taymerni boshlash; 3) SIGTERM’da navbatdagi joriy ishni tugatish; 4) oxirida baza pool’ini yopish.
+Qaysi lifecycle hook:
+
+1. ishga tushishda Redis kesh’ini isitish
+2. har 5 soniyada outbox jadvalini tekshiradigan taymerni boshlash
+3. SIGTERM’da navbatdagi joriy ishni tugatish
+4. oxirida baza pool’ini yopish
 ::: ans
 1) `onModuleInit` (yoki ilova tayyor bo‘lgach — `onApplicationBootstrap`). 2) `onApplicationBootstrap`. 3) `beforeApplicationShutdown`. 4) `onApplicationShutdown`. 3 va 4 uchun `app.enableShutdownHooks()` majburiy.
 :::

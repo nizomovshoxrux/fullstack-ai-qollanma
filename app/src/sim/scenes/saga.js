@@ -7,7 +7,7 @@ const nodes = {
 }
 const kinds = { cmd: ['Buyruq', 'blue'], ok: ['Bajarildi', 'green'], no: ['Rad etildi', 'coral'], undo: ['Kompensatsiya', 'amber'], log: ['Holat yozildi', 'violet'] }
 export default {
-  title: 'Saga: yarmi bajarilgan amalni nima qilamiz',
+  title: 'Uch xizmat, bitta buyurtma: yarmida xato bo‘lsa?',
   intro: 'Buyurtma uch joyga tegadi: ombor, to‘lov, yetkazish. Har birining o‘z bazasi bor, shuning uchun “hammasi yoki hech biri” deb bo‘lmaydi. **Saga** — qadamlarni bittalab bajarish va xato bo‘lsa, oldingi qadamlarni **teskari amal bilan qaytarish**. Buni bitta boshqaruvchi dastur (orkestrator) olib boradi.',
   watch: ['Har qadamdan oldin nima yozib qo‘yiladi?', 'Qaytarish — o‘chirishmi yoki yangi amalmi?', 'Boshqaruvchining o‘zi o‘chib qolsa-chi?'],
   nodes, kinds,

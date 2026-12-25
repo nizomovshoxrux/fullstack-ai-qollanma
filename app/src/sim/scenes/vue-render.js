@@ -8,7 +8,7 @@ const nodes = {
   d: { label: 'DOM', sub: 'ekran', icon: 'browser', x: 93, y: 34, mx: 50, my: 94, c: 'green' },
 }
 export default {
-  title: 'Vue komponentni qanday chizadi', intro: '`<template>` ichida yozganingiz HTML’ga o‘xshaydi, lekin u HTML emas. Loyiha yig‘ilganda u **funksiyaga** aylanadi. Funksiya ma’lumotni o‘qiydi va “sahifa mana bunday ko‘rinsin” degan tavsif beradi. Vue shu tavsifga qarab haqiqiy sahifani o‘zgartiradi.\n**DOM** — sahifaning brauzer xotirasidagi ko‘rinishi. **VNode** — shu tavsif, oddiy obyekt.', nodes,
+  title: 'Vue sahifani qanday chizadi va yangilaydi', intro: '`<template>` ichida yozganingiz HTML’ga o‘xshaydi, lekin u HTML emas. Loyiha yig‘ilganda u **funksiyaga** aylanadi. Funksiya ma’lumotni o‘qiydi va “sahifa mana bunday ko‘rinsin” degan tavsif beradi. Vue shu tavsifga qarab haqiqiy sahifani o‘zgartiradi.\n**DOM** — sahifaning brauzer xotirasidagi ko‘rinishi. **VNode** — shu tavsif, oddiy obyekt.', nodes,
   watch: ['Shablon qayerda funksiyaga aylanadi — brauzerdami yoki oldinroqmi?', 'Ma’lumot o‘zgarganda sahifaning qancha qismi yangilanadi?'],
   kinds: { b: ['Build', 'violet'], r: ['O‘qish (track)', 'amber'], v: ['VNode', 'blue'], p: ['Patch', 'green'], w: ['O‘zgarish (trigger)', 'coral'] },
   variants: [

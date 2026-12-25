@@ -110,7 +110,7 @@ Yozilishi esdan chiqqanda tez topish uchun. Batafsili — tegishli bobda.
 | Guruhlash | `Object.groupBy(tasks, t => t.status)`, `Map.groupBy` |
 | Ichma-ich massivni bitta qilish | `flat()`, `flatMap(f)` |
 | Obyektning kalit va qiymatlari, nusxasi | `Object.entries/fromEntries/keys`, `{ ...a, b: 1 }`, `structuredClone(obj)` |
-| Bo‘lmasligi mumkin bo‘lgan qiymat | `a?.b?.c`, `x ?? 'default'`, `x ||= 1`, `x ??= []` |
+| Bo‘lmasligi mumkin bo‘lgan qiymat | `a?.b?.c`, `x ?? 'default'`, `x \|\|= 1`, `x ??= []` |
 | Bir necha so‘rovni birga kutish | `await Promise.all([...])`, `allSettled`, `any`, `race` |
 | So‘rovni bekor qilish | `const c = new AbortController(); fetch(url, { signal: c.signal }); c.abort()` |
 | Uzoq kutmaslik | `AbortSignal.timeout(5000)` |

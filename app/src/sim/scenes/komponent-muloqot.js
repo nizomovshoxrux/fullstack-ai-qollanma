@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { d: ['Pastga (props)', 'blue'], u: ['Yuqoriga (emit)', 'coral'], b: ['Ikki tomonlama', 'violet'], i: ['provide / inject', 'amber'], g: ['Store', 'green'] }
 export default {
-  title: 'Komponentlar qanday gaplashadi', nodes, kinds, intro: 'Sahifa ichma-ich komponentlardan yig‘iladi: tashqaridagisi **ota**, ichidagisi **bola**. Asosiy qoida oddiy:\n**Ma’lumot pastga** — otadan bolaga, `props` orqali.\n**Xabar yuqoriga** — boladan otaga, `emit` orqali.\nQolgan uchta usul shu ikkisi noqulay bo‘lgan holatlar uchun.', watch: ['Ma’lumotni kim o‘zgartiradi va kim faqat xabar beradi?', 'Ma’lumot nechta komponentdan o‘tib boradi?'],
+  title: 'Komponentlar bir-biriga ma’lumotni qanday beradi', nodes, kinds, intro: 'Sahifa ichma-ich komponentlardan yig‘iladi: tashqaridagisi **ota**, ichidagisi **bola**. Asosiy qoida oddiy:\n**Ma’lumot pastga** — otadan bolaga, `props` orqali.\n**Xabar yuqoriga** — boladan otaga, `emit` orqali.\nQolgan uchta usul shu ikkisi noqulay bo‘lgan holatlar uchun.', watch: ['Ma’lumotni kim o‘zgartiradi va kim faqat xabar beradi?', 'Ma’lumot nechta komponentdan o‘tib boradi?'],
   variants: [
     { id: 'props', label: 'props va emit', steps: [
       { t: 'props: pastga', d: 'Ota bolaga vazifani berdi: `<TaskCard :task="task" />`. Bola uni o‘qiydi va ko‘rsatadi, lekin **o‘zgartirmaydi**.', m: [{ f: 'p', t: 'a', k: 'd', l: ':task', set: { a: { task: 't_7' } } }] },

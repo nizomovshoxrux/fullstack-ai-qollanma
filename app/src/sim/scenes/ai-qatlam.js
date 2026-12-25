@@ -8,7 +8,7 @@ const layers = [
   { id: 'c', l: 'Claude API', s: 'messages.stream', c: 'violet', m: 'sparkle', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'AI servis: bitta chaqiruv atrofidagi olti qavat', layers, intro: 'Claude’dan so‘rash — bir qator kod. Haqiqiy saytda esa so‘rov undan oldin va keyin bir nechta qavatdan o‘tadi: kim va qancha so‘rayapti, qaysi model javob beradi, xato bo‘lsa nima qilinadi.',
+  kind: 'stack', title: 'AI so‘rovi atrofidagi qavatlar', layers, intro: 'Claude’dan so‘rash — bir qator kod. Haqiqiy saytda esa so‘rov undan oldin va keyin bir nechta qavatdan o‘tadi: kim va qancha so‘rayapti, qaysi model javob beradi, xato bo‘lsa nima qilinadi.',
   watch: ['Pul chegarasi tugasa, so‘rov qaysi qavatda to‘xtaydi?', 'Claude band bo‘lsa, odam nimani ko‘radi?'],
   variants: [
     { id: 'ok', label: 'Oddiy so‘rov', steps: [

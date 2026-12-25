@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { w: ['Buyruq', 'teal'], e: ['Hodisa', 'amber'], q: ['So‘rov', 'violet'], ok: ['Javob', 'green'], no: ['Eskirgan', 'coral'] }
 export default {
-  title: 'CQRS: yozish yo‘li va o‘qish yo‘li', nodes, kinds, intro: 'Yozishda qoidalar muhim: ruxsat bormi, holat to‘g‘rimi? O‘qishda esa tezlik muhim: ekranga hammasi tayyor holda kerak. **CQRS** — shu ikki ishni alohida qilish. O‘qish uchun oldindan tayyorlangan alohida jadval tutiladi.', watch: ['Doskani ko‘rsatish uchun nechta jadval o‘qildi?', 'Yozgan zahoti o‘qisak, nimani ko‘ramiz?'],
+  title: 'Yozish va o‘qishni ajratish', nodes, kinds, intro: 'Yozishda qoidalar muhim: ruxsat bormi, holat to‘g‘rimi? O‘qishda esa tezlik muhim: ekranga hammasi tayyor holda kerak. **CQRS** — shu ikki ishni alohida qilish. O‘qish uchun oldindan tayyorlangan alohida jadval tutiladi.', watch: ['Doskani ko‘rsatish uchun nechta jadval o‘qildi?', 'Yozgan zahoti o‘qisak, nimani ko‘ramiz?'],
   variants: [
     { id: 'ok', label: 'Ikki yo‘l', steps: [
       { t: 'Buyruq: qoidalar bilan', d: '“Vazifani yop” buyrug‘i keldi. Ruxsat va qoidalar tekshirildi, keyin asosiy jadvallarga yozildi.', m: [{ f: 'u', t: 'c', k: 'w', l: 'vazifani yop' }, { f: 'c', t: 'w', k: 'w', l: 'UPDATE tasks' }] },

@@ -378,7 +378,13 @@ Har biri o‘z savoliga javob beradi: rol yetadimi → vazifa shu tashkilotdami 
 ## Mashqlar
 
 :::: ex oson | Qaysi zaiflik?
-BOLA (API1), BOPLA (API3) yoki BFLA (API5)? 1) `GET /api/invoices/1043` — boshqa tashkilotning hisobi qaytdi; 2) oddiy foydalanuvchi `POST /api/admin/users/u_5/ban` ni chaqira oldi; 3) `PATCH /api/me { "emailVerified": true }` ishladi; 4) `GET /api/projects/p1/members` boshqa a’zolarning telefon raqamlarini ham qaytaradi; 5) `DELETE /api/tasks/t_9` — t_9 boshqa loyihaniki, lekin o‘chdi.
+BOLA (API1), BOPLA (API3) yoki BFLA (API5)?
+
+1. `GET /api/invoices/1043` — boshqa tashkilotning hisobi qaytdi
+2. oddiy foydalanuvchi `POST /api/admin/users/u_5/ban` ni chaqira oldi
+3. `PATCH /api/me { "emailVerified": true }` ishladi
+4. `GET /api/projects/p1/members` boshqa a’zolarning telefon raqamlarini ham qaytaradi
+5. `DELETE /api/tasks/t_9` — t_9 boshqa loyihaniki, lekin o‘chdi
 ::: ans
 1) BOLA. 2) BFLA. 3) BOPLA (mass assignment). 4) BOPLA (ortiqcha ma’lumot oshkor qilish). 5) BOLA (yoki kontekstga qarab: loyiha a’zosi emas — obyekt darajasi).
 :::
@@ -427,7 +433,14 @@ Tartib muhim: avval tenant (404), keyin rol (403) — aks holda begona obyekt uc
 ::::
 
 :::: ex o‘rta | Siyosat sabab bilan
-`canEditTask(user, task, project)` ni yozing: natija `{ allow, reason }`. Tartib: boshqa tashkilot — `tenant`; arxivlangan loyiha — faqat owner (`owner`), boshqalar `archived`; admin/owner — `role`; biriktirilgan — `assignee`; yaratuvchi — `creator`; aks holda `default` (rad).
+Foydalanuvchi vazifani o‘zgartira oladimi, shuni **sababi bilan** aytadigan `canEditTask(user, task, project)` ni yozing. Natija: `{ allow, reason }`. Tartib bilan tekshiring:
+
+- vazifa boshqa tashkilotniki — rad, `tenant`;
+- loyiha arxivlangan — faqat owner mumkin (`owner`), boshqalarga rad (`archived`);
+- admin yoki owner — mumkin, `role`;
+- vazifa shu odamga biriktirilgan — mumkin, `assignee`;
+- vazifani shu odam yaratgan — mumkin, `creator`;
+- aks holda — rad, `default`.
 ::: ans
 ```js
 const allow = reason => ({ allow: true, reason }), deny = reason => ({ allow: false, reason })
@@ -463,7 +476,20 @@ Noma’lum rol uchun `toReadable` hamma maydonni yashiradi — standart rad.
 ::::
 
 :::: ex qiyin | Mini CASL
-`createAbility(rules)` yozing: qoida `{ action, subject, conditions?, fields?, inverted? }`; `action` — satr, massiv yoki `'manage'` (hammasi); `subject` — tur nomi yoki `'all'`. `can(action, subj, field?)`: `subj` — tur satri yoki `subject('Task', obj)`. Qoidalar **oxiridan** ko‘riladi, birinchi mos kelgani hal qiladi (`!inverted`); obyekt berilsa shartlar tekshiriladi (tenglik va `{ $in: [...] }`), tur satri berilsa shartlar e’tiborsiz; `field` berilsa va qoidada `fields` bo‘lsa — maydon ro‘yxatda bo‘lishi kerak. Mos qoida yo‘q — `false`.
+Ruxsatlarni qoidalar ro‘yxati bilan boshqaradigan CASL kutubxonasining kichik nusxasini yozing: `createAbility(rules)`.
+
+**Qoida** shunday ko‘rinadi: `{ action, subject, conditions?, fields?, inverted? }`.
+
+- `action` — nima qilish: satr, massiv yoki `'manage'` (hammasi);
+- `subject` — nimaga: tur nomi yoki `'all'`;
+- `inverted` — taqiqlovchi qoida.
+
+**`can(action, subj, field?)`** ruxsat bormi, shuni aytadi. `subj` — tur nomi yoki aniq obyekt: `subject('Task', obj)`.
+
+- Qoidalar **oxiridan** boshlab ko‘riladi, birinchi mos kelgani hal qiladi (`!inverted`).
+- Aniq obyekt berilsa, shartlar tekshiriladi: tenglik va `{ $in: [...] }`. Faqat tur nomi berilsa, shartlarga qaralmaydi.
+- `field` berilgan va qoidada `fields` bo‘lsa, maydon shu ro‘yxatda bo‘lishi kerak.
+- Mos qoida topilmasa — `false`.
 ::: ans
 ```js
 function createAbility(rules) {
@@ -493,7 +519,12 @@ Haqiqiy CASL’da yana: `$ne`, `$gt`, ichma-ich maydonlar, `ForbiddenError`, qoi
 ::::
 
 :::: ex o‘rta | Tenant repository
-`createTenantRepo(rows, cls)` yozing: `findMany(filter)`, `findById(id)`, `create(data)`, `update(id, patch)`. Hammasi `cls.get('orgId')` bo‘yicha cheklangan: kontekst yo‘q — xato; filtrdagi `orgId` e’tiborsiz; `create` tashkilotni kontekstdan oladi; `update` begona qatorga `null` qaytaradi va `id`/`orgId` ni o‘zgartirmaydi.
+Dasturchi unutsa ham begona tashkilot ma’lumoti chiqib ketmaydigan ombor yozing: `createTenantRepo(rows, cls)`. Metodlari: `findMany(filter)`, `findById(id)`, `create(data)`, `update(id, patch)`.
+
+- Hammasi faqat `cls.get('orgId')` dagi tashkilot bilan ishlaydi. Tashkilot ma’lum bo‘lmasa — xato.
+- Filtrda `orgId` yuborilsa, unga qaralmaydi.
+- `create` tashkilotni o‘zi qo‘yadi.
+- `update` begona qatorga `null` qaytaradi va `id`/`orgId` ni o‘zgartirmaydi.
 ::: ans
 ```js
 function createTenantRepo(rows, cls) {
@@ -524,7 +555,15 @@ function createTenantRepo(rows, cls) {
 ::::
 
 :::: ex qiyin | ReBAC tekshiruvi
-OpenFGA uslubidagi `check(model, tuples, user, relation, object)` yozing. Model: `model[tur][relation] = { direct?, union?: [relation…], from?: [[tupleRelation, targetRelation]…] }`. `direct` — `(object, relation, user)` tuple bor; `union` — shu obyektning boshqa relation’i; `from` — `(object, tupleRelation, X)` tuple’lari bo‘yicha `X` ning `targetRelation` i. Aylanalarga chidamli bo‘lsin.
+“Aziz bu hujjatni ko‘ra oladimi?” degan savolga **munosabatlar** orqali javob beradigan `check(model, tuples, user, relation, object)` ni yozing (OpenFGA uslubida). `tuples` — “kim nimaga qanday bog‘langan” degan uchliklar.
+
+`model[tur][relation] = { direct?, union?: [relation…], from?: [[tupleRelation, targetRelation]…] }`:
+
+- `direct` — `(object, relation, user)` uchligi bor;
+- `union` — shu obyektdagi boshqa munosabat ham yetadi (masalan, tahrirlovchi ko‘ra ham oladi);
+- `from` — `(object, tupleRelation, X)` orqali bog‘langan `X` ning `targetRelation` i (masalan, papka egasi ichidagi hujjatni ham ko‘radi).
+
+Munosabatlar aylanib qolsa ham, funksiya to‘xtab qolmasin.
 ::: ans
 ```js
 function check(model, tuples, user, relation, object, seen = new Set()) {
@@ -572,14 +611,25 @@ Guard handler’dan **oldin** ishlaydi va obyektni hali bazadan o‘qimagan — 
 ::::
 
 :::: ex oson | 404 yoki 403?
-Qaysi status: 1) member boshqa tashkilotning vazifasini so‘radi; 2) member o‘z tashkilotidagi vazifani o‘chirmoqchi (faqat admin mumkin); 3) viewer vazifa yaratmoqchi; 4) mavjud bo‘lmagan vazifa; 5) member o‘zi a’zo bo‘lmagan (lekin o‘z tashkilotidagi) maxfiy loyihani so‘radi.
+Qaysi status:
+
+1. member boshqa tashkilotning vazifasini so‘radi
+2. member o‘z tashkilotidagi vazifani o‘chirmoqchi (faqat admin mumkin)
+3. viewer vazifa yaratmoqchi
+4. mavjud bo‘lmagan vazifa
+5. member o‘zi a’zo bo‘lmagan (lekin o‘z tashkilotidagi) maxfiy loyihani so‘radi
 ::: ans
 1) `404`. 2) `403` (vazifani ko‘ra oladi, amal taqiqlangan). 3) `403` (funksiya darajasi; `POST /tasks` mavjudligi sir emas). 4) `404`. 5) `404` — maxfiy loyihaning mavjudligi ham ma’lumot; agar loyihalar ro‘yxati tashkilotda hammaga ochiq bo‘lsa — `403`. Qoidani hujjatlashtiring va izchil qo‘llang.
 :::
 ::::
 
 :::: ex o‘rta | Modelni tanlang
-Qaysi yondashuv: 1) ichki CRM, 4 ta rol, 20 ta endpoint; 2) TaskFlow’ga “vazifani tashkilotdan tashqaridagi mijoz bilan faqat ko‘rish uchun ulashish” qo‘shilmoqda; 3) bank: siyosatlarni xavfsizlik bo‘limi koddan alohida tasdiqlashi va versiyalashi kerak; 4) 300 ta tenant, ba’zi korporativ mijozlar “ma’lumotimiz alohida bazada bo‘lsin” deydi.
+Qaysi yondashuv:
+
+1. ichki CRM, 4 ta rol, 20 ta endpoint
+2. TaskFlow’ga “vazifani tashkilotdan tashqaridagi mijoz bilan faqat ko‘rish uchun ulashish” qo‘shilmoqda
+3. bank: siyosatlarni xavfsizlik bo‘limi koddan alohida tasdiqlashi va versiyalashi kerak
+4. 300 ta tenant, ba’zi korporativ mijozlar “ma’lumotimiz alohida bazada bo‘lsin” deydi
 ::: ans
 1) RBAC + oddiy siyosat funksiyalari (guard’lar). 2) ReBAC’ga yaqin: ulashish yozuvlari (`task_shares(taskId, email, role)`) yoki OpenFGA; obyekt darajasidagi tekshiruv ulashishni ham hisobga oladi, tenant filtri “ulashilgan” istisnoni aniq qo‘llaydi. 3) Tashqi siyosat dvigateli (Cerbos, Cedar, OPA) — siyosatlar alohida repoda, review va testlar bilan. 4) Gibrid: ko‘pchilik umumiy bazada `org_id` + RLS, talab qilgan mijozlar uchun alohida baza (routing tenant bo‘yicha) — narxi shartnomada.
 :::

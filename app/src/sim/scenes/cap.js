@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['Sotib olish', 'blue'], s: ['Sinxronlash', 'teal'], ok: ['Sotildi', 'green'], no: ['Uzildi / rad', 'coral'] }
 export default {
-  title: 'CAP: tarmoq uzildi, chipta bitta', nodes, kinds, intro: 'Ikki shaharda ikki server, oxirgi bitta chipta. Oddiy kunda ular kelishib ishlaydi. Orasidagi **aloqa uzilsa** esa tanlash kerak: sotishdan bosh tortasizmi yoki xato qilish xavfi bilan sotaverasizmi? Bu tanlov **CAP teoremasi** deyiladi.', watch: ['Aloqa yo‘q paytda kim xizmat oldi?', 'Aloqa tiklangach, nimani tuzatish kerak bo‘ldi?'],
+  title: 'Aloqa uzildi, chipta bitta qoldi', nodes, kinds, intro: 'Ikki shaharda ikki server, oxirgi bitta chipta. Oddiy kunda ular kelishib ishlaydi. Orasidagi **aloqa uzilsa** esa tanlash kerak: sotishdan bosh tortasizmi yoki xato qilish xavfi bilan sotaverasizmi? Bu tanlov **CAP teoremasi** deyiladi.', watch: ['Aloqa yo‘q paytda kim xizmat oldi?', 'Aloqa tiklangach, nimani tuzatish kerak bo‘ldi?'],
   variants: [
     { id: 'norm', label: 'Oddiy kun', steps: [
       { t: 'Ikki nusxa gaplashadi', d: 'Oddiy kun. Toshkentdagi server sotishdan oldin Frankfurtdagisi bilan kelishdi. 85 ms ketdi, lekin ikkalasi ham bir xil narsani biladi.', set: { a: { qoldiq: 1 }, b: { qoldiq: 1 } }, m: [{ f: 'm', t: 'a', k: 'q', l: 'sotib olaman' }, { f: 'a', t: 'b', k: 's', l: 'sotyapman' }, { f: 'b', t: 'a', k: 's', l: 'kelishildi', set: { a: { qoldiq: 0 }, b: { qoldiq: 0 } } }, { f: 'a', t: 'm', k: 'ok', l: 'chipta sizniki' }] },

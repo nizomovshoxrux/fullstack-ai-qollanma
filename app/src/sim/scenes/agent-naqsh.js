@@ -11,7 +11,7 @@ const S = {
 }
 const LOOK = { zanjir: { a: ['bot', 'reja yozadi'], g: ['shield', 'tekshiruv'], b: ['bot', 'matn yozadi'] }, marshrut: { r: ['bot', 'tasniflovchi'], a: ['bot', 'to‘lov'], b: ['bot', 'texnik'], c: ['bot', 'umumiy'] }, parallel: { a: ['bot', 'xavfsizlik'], b: ['bot', 'tezlik'], c: ['bot', 'uslub'], y: ['layers', 'yig‘ish'] }, ork: { o: ['bot', 'orkestrator'], a: ['bot', '1-ishchi'], b: ['bot', '2-ishchi'], c: ['bot', '3-ishchi'], y: ['layers', 'yig‘ish'] }, baho: { a: ['bot', 'yozuvchi'], b: ['scales', 'baholovchi'] }, agent: { a: ['bot', 'agent'], t: ['tool', 'asbob'], m: ['database', 'muhit'] } }
 export default {
-  kind: 'blocks', title: 'Oltita naqsh: zanjirdan agentgacha', start: 0, cam: { h: 410, az: -.22, el: .74, floor: .8, pad: { x: 24, t: 20, b: 22 } },
+  kind: 'blocks', title: 'Model bilan ishlashning olti xil tartibi', start: 0, cam: { h: 410, az: -.22, el: .74, floor: .8, pad: { x: 24, t: 20, b: 22 } },
   intro: 'Chapdan o‘ngga model erkinligi oshadi, sizning nazoratingiz kamayadi. Birinchi beshtasida qadamlarni **siz** belgilaysiz, oxirgisida — **modelning o‘zi**.',
   watch: ['Model necha marta chaqirildi?', 'Keyingi qadamni kim tanladi: kodmi, modelmi?'],
   variants: [

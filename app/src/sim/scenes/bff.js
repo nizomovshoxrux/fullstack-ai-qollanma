@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { c: ['Cookie bilan', 'blue'], t: ['Token bilan', 'amber'], ok: ['Javob', 'green'], no: ['Hujum', 'coral'] }
 export default {
-  title: 'BFF: token brauzerga chiqmaydi', nodes, kinds, intro: '**Token** — “bu men” degan raqamli guvohnoma: u kimda bo‘lsa, server o‘shani siz deb biladi.\n**BFF** (Backend for Frontend) — brauzer bilan asosiy API orasida turgan kichik server. Brauzer faqat u bilan gaplashadi, token esa serverda qoladi.', watch: ['Token qayerda turibdi?', 'Sahifaga begona skript tushsa, u nimani olib keta oladi?'],
+  title: 'Maxfiy token nega brauzerga berilmaydi', nodes, kinds, intro: '**Token** — “bu men” degan raqamli guvohnoma: u kimda bo‘lsa, server o‘shani siz deb biladi.\n**BFF** (Backend for Frontend) — brauzer bilan asosiy API orasida turgan kichik server. Brauzer faqat u bilan gaplashadi, token esa serverda qoladi.', watch: ['Token qayerda turibdi?', 'Sahifaga begona skript tushsa, u nimani olib keta oladi?'],
   variants: [
     { id: 'bff', label: 'BFF orqali', steps: [
       { t: 'Brauzer cookie bilan so‘raydi', d: 'Brauzer so‘rovga sessiya cookie’sini o‘zi qo‘shadi. Cookie `HttpOnly` belgisi bilan: sahifadagi JavaScript uni **o‘qiy olmaydi**.', m: [{ f: 'b', t: 'n', k: 'c', l: 'GET /api/tasks', p: [['GET /api/tasks', ''], ['Cookie', '`__Host-session=Fe26…`']] }] },

@@ -14,7 +14,7 @@ const T = {
   r304: [[':status: 304', '“O‘zgarmagan, o‘zingnikini ishlat”'], ['etag: "a91f"', ''], ['cache-control: no-cache', ''], ['', 'Tana yo‘q: 11 KB o‘rniga bir necha yuz bayt.']],
 }
 export default {
-  title: 'URL’dan sahifagacha',
+  title: 'Manzil yozilgandan sahifa chiqquncha',
   intro: 'Manzil satriga `https://app.uz/tasks` yozib, Enter bosdingiz. Birinchi harf ekranga chiqquncha brauzer serverga kamida to‘rt marta “borib-keladi”.\n**RTT nima:** ma’lumotning serverga borib, javobi qaytguncha o‘tgan vaqt. U masofaga bog‘liq, uni tezlashtirib bo‘lmaydi — faqat borib-kelishlar **sonini kamaytirish** mumkin.',
   facts: [['RTT serverga', '≈ 40 ms'], ['RTT DNS’ga', '≈ 12 ms'], ['Protokollar', 'DNS, TCP, TLS 1.3, HTTP/2'], ['Server ishlashi', '≈ 25 ms']],
   watch: ['Vaqt ustunidagi raqam qaysi bosqichda ko‘p oshadi?', 'Saytga ikkinchi marta kirilganda nechta xabar kamayadi?', 'CDN bo‘lganda server o‘rniga kim javob beradi?'],

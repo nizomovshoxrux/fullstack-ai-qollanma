@@ -25,7 +25,7 @@ lead: Saytingizga odam 10 barobar ko‘paydi. Kattaroq server olasizmi, ko‘p k
 
 Kattalashtirish — besh daqiqalik ish, kodga tegilmaydi. Baza uchun deyarli har doim birinchi qadam shu. API uchun esa ikkinchi server yuk uchun emas, **ishonchlilik** uchun kerak: bitta bo‘lsa, har yangilashda sayt to‘xtaydi.
 
-::: sim masshtab-yoli | Bitta serverdan boshlang va tizim har og‘riqdan keyin qanday o‘sishini ko‘ring.
+::: sim masshtab-yoli | Bitta serverdan boshlang: har qadamda nimadir yetmay qoladi va bitta qism qo‘shiladi.
 :::
 
 Qadamlarni sakramang. Soniyasiga 50 ta so‘rovda bazani bir nechta serverga bo‘lgan jamoa mahsulot o‘rniga tizim boqish bilan ovora bo‘ladi.
@@ -34,7 +34,7 @@ Qadamlarni sakramang. Soniyasiga 50 ta so‘rovda bazani bir nechta serverga bo�
 
 **Bu nima.** O‘zida hech narsa eslab qolmaydigan server. Kim kirgani, fayllar — hammasi umumiy joyda. Shunda istalgan so‘rovga istalgan server javob bera oladi va serverlarni bemalol qo‘shib, olib turish mumkin.
 
-::: sim holatsiz | Sessiya xotirada va Redis’da: ikkinchi so‘rov boshqa nusxaga tushganda nima bo‘ladi.
+::: sim holatsiz | Kim kirgani server xotirasida yoki Redis’da tursa, keyingi so‘rov boshqa serverga tushganda nima bo‘ladi?
 :::
 
 | Nima | Serverda turmasin | Qayerda tursin |
@@ -62,7 +62,7 @@ Load balancer’ning o‘zi o‘chsa-chi? Bulutda u bir nechta data-markazda zax
 
 Bobning eng muhim g‘oyasi. Server 80 % band bo‘lsa, “yana 20 % joy bor” deb o‘ylaysiz. Lekin so‘rovlar bir tekis kelmaydi: goh hech kim yo‘q, goh birdan o‘ntasi keladi. Navbat shundan paydo bo‘ladi.
 
-::: sim navbat | Bandlikni 70 dan 90 ga suring va navbatga qarang. Keyin “Notekis yuklama”ni o‘chiring — navbat yo‘qoladi.
+::: sim navbat | Bandlikni 70 dan 90 ga suring va navbatga qarang. Keyin “So‘rovlar notekis keladi” belgisini olib tashlang — navbat yo‘qoladi.
 :::
 
 Bitta server uchun hisob: kutish vaqti bajarish vaqtidan ρ ÷ (1 − ρ) barobar uzun, bu yerda ρ — bandlik.
@@ -85,7 +85,7 @@ Xulosalar:
 
 ## Simulyator: o‘n voqea
 
-::: sim arxitektura | Har topshiriqda avval “Sinash”ni bosing — qanday yiqilishini ko‘ring. Keyin bittadan o‘zgartiring.
+::: sim arxitektura | Har topshiriqda avval “Sinash”ni bosib, qaysi qism to‘lib qolishini ko‘ring. Keyin bittadan o‘zgartiring.
 :::
 
 ::: tip Maslahat
@@ -167,9 +167,11 @@ routes:
 ::::
 
 :::: ex o‘rta | Reklama kuni
-Odatda 200 so‘rov/s. 30-soniyada yuklama **8 baravar** oshadi va bir daqiqa davom etadi. Yangi nusxa 45 soniyada tayyor bo‘ladi (`delay: 45` — o‘zgartirmang). Sahifalarning ko‘pi hamma uchun bir xil: CDN `hit: 0.7` beradi.
+Televizorda reklama chiqadi. Odatda soniyasiga 200 ta so‘rov, 30-soniyada u **8 barobar** oshadi va bir daqiqa davom etadi. Yangi server 45 soniyada tayyor bo‘ladi (`delay: 45` — o‘zgartirmang). Sayt chidasin.
 
-Talab: xato 2 % gacha, p95 800 ms gacha, odatdagi oylik narx **$240** gacha. Yozish (5 %) CDN’dan o‘tmaydi.
+- Sahifalarning ko‘pi hammaga bir xil: CDN ularni o‘zi beradi (`hit: 0.7`). Yozish (5 %) CDN’dan o‘tmaydi.
+- Xato 2 % gacha, javob vaqti (p95) 800 ms gacha.
+- Odatdagi oylik narx **$240** gacha.
 ::: ans
 ```yaml
 components:

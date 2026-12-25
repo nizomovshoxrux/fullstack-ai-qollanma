@@ -421,7 +421,12 @@ Buni qo‘lda yozmang, `openid-client` kutubxonasini oling.
 ## Mashqlar
 
 :::: ex oson | Sessiya yoki token?
-Qaysi yondashuv mosroq va nega: 1) bitta Nest monolit va Vue SPA, bitta domen; 2) TaskFlow mobil ilovasi + veb + Telegram bot; 3) bank internet-banki, “barcha qurilmalardan darhol chiqish” majburiy; 4) 5 ta mikroservis, har biri so‘rovni o‘zi tekshirishi kerak.
+Qaysi yondashuv mosroq va nega:
+
+1. bitta Nest monolit va Vue SPA, bitta domen
+2. TaskFlow mobil ilovasi + veb + Telegram bot
+3. bank internet-banki, “barcha qurilmalardan darhol chiqish” majburiy
+4. 5 ta mikroservis, har biri so‘rovni o‘zi tekshirishi kerak
 ::: ans
 1) Ikkalasi ham ishlaydi; eng sodda — server sessiyasi (`__Host-sid` cookie + Redis) yoki bu bobdagi access+refresh. 2) Token’lar (mobil va bot cookie bilan qulay ishlamaydi): qisqa access JWT + refresh. 3) Server sessiyasi yoki juda qisqa access (1–5 daqiqa) + bazadagi refresh — bekor qilish darhol bo‘lishi kerak. 4) Asimmetrik imzoli JWT (EdDSA/ES256) + JWKS: servislar auth servisga murojaat qilmasdan tekshiradi; qisqa umr.
 :::
@@ -451,7 +456,12 @@ const needsRehash = (stored, { iterations = 600_000 } = {}) => Number(String(sto
 ::::
 
 :::: ex o‘rta | Oshkor qilmaydigan login
-`login(users, email, password)` yozing: e-pochta normallashtiriladi (bo‘shliqlar, kichik harf); foydalanuvchi yo‘q, parol xato yoki hisob o‘chirilgan — **bir xil** `401` va `'E-pochta yoki parol noto‘g‘ri'`; foydalanuvchi bo‘lmasa ham `verifyPassword(password, DUMMY_HASH)` chaqirilsin (vaqtni tenglashtirish); muvaffaqiyatda `{ id, email, name }`.
+Tizimga kirishni tekshiradigan `login(users, email, password)` ni yozing. U hujumchiga “bunday email bor” yoki “yo‘q” ekanini **bildirib qo‘ymasin**.
+
+- Email bir xil ko‘rinishga keltiriladi: chetidagi bo‘shliqlarsiz, kichik harfda.
+- Foydalanuvchi yo‘q, parol xato yoki hisob o‘chirilgan — uchalasida ham **bir xil** javob: `401` va `'E-pochta yoki parol noto‘g‘ri'`.
+- Foydalanuvchi topilmasa ham `verifyPassword(password, DUMMY_HASH)` chaqirilsin: aks holda javob tezroq kelib, email yo‘qligi bilinib qoladi.
+- Muvaffaqiyatda `{ id, email, name }`.
 ::: ans
 ```js
 async function login(users, email, password) {
@@ -466,7 +476,19 @@ async function login(users, email, password) {
 ::::
 
 :::: ex qiyin | JWT HS256 — o‘zingiz
-Tushunish uchun HS256 JWT’ni WebCrypto bilan yozing: `signJwt(payload, secret, { expiresIn, issuer, audience, now })` va `verifyJwt(token, secret, { issuer, audience, clockTolerance = 5, now })`. Tekshiruv tartibi: format → `alg === 'HS256'` → imzo (`crypto.subtle.verify`, doimiy vaqt) → `exp`/`nbf` (tolerance bilan) → `iss` → `aud`. Xatolar `code` bilan: `malformed`, `alg`, `signature`, `expired`, `nbf`, `iss`, `aud`.
+Kirish kaliti (JWT) qanday imzolanishi va tekshirilishini tushunish uchun ikkala funksiyani WebCrypto bilan o‘zingiz yozing:
+
+- `signJwt(payload, secret, { expiresIn, issuer, audience, now })` — kalit yasaydi (HS256);
+- `verifyJwt(token, secret, { issuer, audience, clockTolerance = 5, now })` — tekshiradi.
+
+Tekshirish tartibi va xatolar (`code`):
+
+- shakli to‘g‘rimi — `malformed`;
+- `alg === 'HS256'` — `alg`;
+- imzo to‘g‘rimi (`crypto.subtle.verify`) — `signature`;
+- muddati o‘tmaganmi (`exp`, `clockTolerance` soniya farqqa ruxsat) — `expired`;
+- vaqti kelganmi (`nbf`) — `nbf`;
+- kim bergan — `iss`, kimga berilgan — `aud`.
 ::: ans
 ```js
 const hmacKey = secret => crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
@@ -503,7 +525,15 @@ Production’da — `jose`. Bu mashq `alg: none`, imzo, vaqt va auditoriya teksh
 ::::
 
 :::: ex qiyin | Refresh rotatsiyasi
-`createRefreshStore({ ttlMs, now })` yozing: `issue(userId)` → yangi oila va xom token; `rotate(raw)` → `{ token, userId }` (eski “ishlatilgan”, yangisi shu oilada); noma’lum, muddati o‘tgan, bekor qilingan — `401`; **ishlatilganini qayta yuborish** — butun oila bekor va `401` (`code: 'reuse'`); `revokeUser(userId)`. Bazada (`store.records`) faqat `sha256hex(token)` kalitlari.
+**Refresh token** — kirishni uzaytiradigan kalit. Har ishlatilganda yangisiga almashadi. Eskisi yana kelsa, demak o‘g‘irlangan. Shuni saqlaydigan `createRefreshStore({ ttlMs, now })` ni yozing:
+
+- `issue(userId)` — yangi kalitlar oilasini boshlaydi va kalitni qaytaradi;
+- `rotate(raw)` — eskisini “ishlatilgan” deb belgilaydi, shu oilada yangisini beradi: `{ token, userId }`;
+- noma’lum, muddati o‘tgan yoki bekor qilingan kalit — `401`;
+- **ishlatilgani qayta kelsa** — butun oila bekor qilinadi va `401` (`code: 'reuse'`);
+- `revokeUser(userId)` — odamning hamma kalitlarini bekor qiladi.
+
+Omborda (`store.records`) kalitning o‘zi emas, faqat `sha256hex(token)` saqlansin.
 ::: ans
 ```js
 function createRefreshStore({ ttlMs = 30 * 864e5, now = () => Date.now() } = {}) {
@@ -536,7 +566,13 @@ Haqiqiy loyihada ikki parallel so‘rov (ikki tab bir vaqtda refresh qiladi) not
 ::::
 
 :::: ex o‘rta | Cross-origin himoya (Fetch Metadata)
-Express uchun `crossOriginProtection({ trustedOrigins = [] })` yozing — NestJS 12.1 `enableCsrfProtection()` algoritmi: `GET/HEAD/OPTIONS` — o‘tadi; `Sec-Fetch-Site` bor: `same-origin`/`none` — o‘tadi, boshqasi — 403; `Sec-Fetch-Site` ham `Origin` ham yo‘q — o‘tadi; aks holda `Origin` ruxsat ro‘yxatida yoki uning host’i `Host` ga teng bo‘lsa — o‘tadi, yo‘qsa — 403.
+Begona sayt foydalanuvchi nomidan so‘rov yubora olmasligi uchun Express himoyasini yozing: `crossOriginProtection({ trustedOrigins = [] })`. NestJS 12.1 dagi `enableCsrfProtection()` shunday ishlaydi. Tartib bilan:
+
+- `GET/HEAD/OPTIONS` — o‘tadi: ular hech narsani o‘zgartirmaydi;
+- `Sec-Fetch-Site` sarlavhasi bor: `same-origin` yoki `none` — o‘tadi, boshqasi — 403;
+- `Sec-Fetch-Site` ham, `Origin` ham yo‘q — o‘tadi (brauzer emas);
+- `Origin` ruxsat ro‘yxatida yoki uning host’i `Host` ga teng — o‘tadi;
+- aks holda — 403.
 ::: ans
 ```js
 function crossOriginProtection({ trustedOrigins = [] } = {}) {
@@ -581,7 +617,11 @@ PKCE nega kerak: `code` ushlab olinsa ham, `verifier` siz uni token’ga almasht
 ::::
 
 :::: ex qiyin | TOTP
-RFC 4226/6238 bo‘yicha yozing: `hotp(key, counter, digits = 6)` — HMAC-SHA1, dinamik qirqish, oldidagi nollar saqlanadi; `totp(key, { time = Date.now(), step = 30, digits = 6 })`; `verifyTotp(code, key, { time, window = 1 })` — ±`window` qadam, faqat to‘g‘ri uzunlikdagi raqamli satr.
+Telefondagi ilova har 30 soniyada ko‘rsatadigan 6 xonali kodni (TOTP) o‘zingiz hisoblang (RFC 4226/6238):
+
+- `hotp(key, counter, digits = 6)` — HMAC-SHA1 dan raqam ajratib oladi (dinamik qirqish), oldidagi nollar saqlanadi;
+- `totp(key, { time = Date.now(), step = 30, digits = 6 })` — hisoblagich o‘rniga vaqt;
+- `verifyTotp(code, key, { time, window = 1 })` — kodni tekshiradi. Telefon soati biroz farq qilishi mumkin, shuning uchun ±`window` qadamga ruxsat. Faqat uzunligi to‘g‘ri raqamli satr qabul qilinadi.
 ::: ans
 ```js
 async function hotp(key, counter, digits = 6) {
@@ -606,7 +646,12 @@ Serverda yana: qabul qilingan oxirgi qadam saqlanadi (bir kod ikki marta ishlama
 ::::
 
 :::: ex o‘rta | SPA’da token’lar qayerda?
-Vue SPA (`app.taskflow.uz`) va API (`api.taskflow.uz`). 1) Access va refresh token qayerda saqlanadi? 2) Sahifa yangilanganda foydalanuvchi qanday “tizimda qoladi”? 3) Ikki tab bir vaqtda 401 olsa nima bo‘ladi va qanday hal qilinadi? 4) Cookie `api.taskflow.uz` uchun bo‘lsa, `SameSite=Strict` ishlaydimi?
+Vue SPA (`app.taskflow.uz`) va API (`api.taskflow.uz`).
+
+1. Access va refresh token qayerda saqlanadi?
+2. Sahifa yangilanganda foydalanuvchi qanday “tizimda qoladi”?
+3. Ikki tab bir vaqtda 401 olsa nima bo‘ladi va qanday hal qilinadi?
+4. Cookie `api.taskflow.uz` uchun bo‘lsa, `SameSite=Strict` ishlaydimi?
 ::: ans
 1) Access — JS xotirasida (Pinia store, persist qilinmaydi); refresh — `HttpOnly; Secure; SameSite=Strict; Path=/api/auth` cookie (API domenida). 2) Ilova ishga tushganda `POST /api/auth/refresh` (`credentials: 'include'`) — cookie bo‘lsa yangi access keladi. 3) Ikkalasi refresh qiladi, ikkinchisi eski tokenni yuboradi → “reuse” → sessiya yopiladi. Yechim: frontendda bitta umumiy refresh Promise (bir vaqtda faqat bittasi), tab’lar orasida `BroadcastChannel`, serverda qisqa imtiyoz oynasi. 4) Ha: `app.taskflow.uz` va `api.taskflow.uz` — bir xil **site** (`taskflow.uz`), SameSite site bo‘yicha ishlaydi; CORS’da `credentials: true` va aniq origin kerak (4-bob).
 :::

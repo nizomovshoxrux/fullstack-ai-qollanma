@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Yangi komponent kutubxonaga kirsinmi?', root: 'a',
+  kind: 'choose', title: 'Yangi komponentni umumiy kutubxonaga qo‘shish kerakmi?', root: 'a',
   intro: 'Umumiy kutubxonaga komponent **qo‘shish** oson, undan **olib tashlash** qiyin: uni kimdir yillab tuzatib yurishi kerak. Oxirgi g‘oyangizni shu savollardan o‘tkazing.',
   tree: {
     a: { s: 'Bori yetadimi?', q: 'Bor komponentlarni birlashtirib yoki `slot` bilan qilsa bo‘ladimi?', o: [['Ha', 'comp'], ['Yo‘q', 'b']] },

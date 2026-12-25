@@ -809,7 +809,11 @@ function b(x: unknown) { return x.title.toUpperCase() }
 ::::
 
 :::: ex oson | Utility tiplar
-`Task` tipidan quyidagilarni utility tiplar bilan yasang: (1) yaratish uchun kirish (`id`, `createdAt`, `version` siz); (2) faqat `status` va `version` dan iborat yangilash; (3) status bo‘yicha guruhlangan doska.
+`Task` tipidan quyidagilarni utility tiplar bilan yasang:
+
+1. yaratish uchun kirish (`id`, `createdAt`, `version` siz)
+2. faqat `status` va `version` dan iborat yangilash
+3. status bo‘yicha guruhlangan doska
 ::: ans
 ```ts
 type CreateTask = Omit<Task, 'id' | 'createdAt' | 'version'>
@@ -919,7 +923,12 @@ router.push({ query: { ...saved } })
 ::::
 
 :::: ex oson | `type` yoki `interface`
-Qaysilarini faqat `type` bilan yozish mumkin? (a) `Task` obyekt shakli; (b) `'todo' | 'done'`; (c) `[number, number]`; (d) kutubxonaning global `Window` tipiga maydon qo‘shish.
+Qaysilarini faqat `type` bilan yozish mumkin?
+
+- **a)** `Task` obyekt shakli
+- **b)** `'todo' | 'done'`
+- **c)** `[number, number]`
+- **d)** kutubxonaning global `Window` tipiga maydon qo‘shish
 ::: ans
 (b) va (c) — faqat `type`. (a) — ikkalasi ham. (d) — faqat `interface` (declaration merging): `declare global { interface Window { __APP_VERSION__: string } }`.
 :::

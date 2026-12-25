@@ -217,7 +217,14 @@ README’da “nimani qilmadik va nega” degan bo‘lim bo‘lsin: qaysi joyda 
 ## Mashqlar
 
 :::: ex o‘rta | Oylik xarajat kalkulyatori
-`monthlyCost(f, prices)`: `f = { model, perDay, input, cached, hitRate, output, batch? }` — `input` — keshlanmaydigan kirish tokenlari, `cached` — keshlanadigan prefiks tokenlari, `hitRate` — prefiks keshdan o‘qiladigan so‘rovlar ulushi (qolganida 5 daqiqalik keshga yoziladi). Bitta so‘rov narxi: `input × in + cached × (hitRate × read + (1 − hitRate) × w5) + output × out` (÷ 1e6); `batch: true` — 50% chegirma. Oylik = × `perDay` × 30, sentgacha yaxlitlangan (`Math.round(x × 100) / 100`).
+AI imkoniyati oyiga qancha turishini hisoblaydigan `monthlyCost(f, prices)` ni yozing. `f = { model, perDay, input, cached, hitRate, output, batch? }`:
+
+- `perDay` — kuniga nechta so‘rov;
+- `input` — har safar to‘liq narxda o‘qiladigan matn (token), `output` — javob;
+- `cached` — keshlanadigan boshi, `hitRate` — so‘rovlarning qancha qismida u keshdan o‘qiladi. Qolganida 5 daqiqalik keshga yoziladi;
+- `batch: true` — kutib bajariladigan so‘rov, 50 % arzon.
+
+Bitta so‘rov: `input × in + cached × (hitRate × read + (1 − hitRate) × w5) + output × out`, 1e6 ga bo‘linadi. Oylik = × `perDay` × 30, sentgacha yaxlitlanadi: `Math.round(x × 100) / 100`.
 ::: ans
 ```js
 function monthlyCost(f, prices) {
@@ -234,7 +241,16 @@ Kalkulyator — reja uchun; haqiqiy xarajatni 12-bobdagi usage logidan oling va 
 ::::
 
 :::: ex qiyin | AI so‘rov linteri
-`lintRequest(params)` → kodlar massivi (alifbo tartibida, takrorsiz): `sampling` — `temperature`/`top_p`/`top_k` bor; `budget-thinking` — `thinking.type === 'enabled'`; `prefill` — oxirgi xabar `assistant`; `dynamic-system` — `system` matnida ISO vaqt (`2026-12-03T10:15` kabi); `no-cache` — `system` matni 1536 belgidan uzun, lekin `cache_control` hech qayerda (yuqori daraja yoki `system` bloklari) yo‘q; `forced-tool` — `tool_choice` turi `any`/`tool` va model `NO_FORCED` ro‘yxatida; `dated-model` — model ID `-YYYYMMDD` bilan tugaydi; `sync-max-tokens` — `stream` yo‘q va `max_tokens > 21333`.
+AI so‘rovidagi eskirgan yoki xavfli sozlamalarni topadigan `lintRequest(params)` ni yozing. Natija — kodlar massivi, alifbo tartibida, takrorsiz:
+
+- `sampling` — `temperature`/`top_p`/`top_k` ishlatilgan;
+- `budget-thinking` — `thinking.type === 'enabled'` (eski usul);
+- `prefill` — oxirgi xabar `assistant` niki;
+- `dynamic-system` — `system` matnida aniq vaqt bor (`2026-12-03T10:15` kabi): kesh ishlamaydi;
+- `no-cache` — `system` 1536 belgidan uzun, `cache_control` esa hech qayerda yo‘q;
+- `forced-tool` — `tool_choice` turi `any`/`tool`, model esa `NO_FORCED` ro‘yxatida;
+- `dated-model` — model nomi `-YYYYMMDD` bilan tugaydi;
+- `sync-max-tokens` — `stream` yo‘q va `max_tokens > 21333`.
 ::: ans
 ```js
 function lintRequest(p) {

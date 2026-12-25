@@ -8,7 +8,7 @@ zonename: Ilovalar
 roadmap: Butun 6-tom
 time: qo‘l ostida
 versions: 2026-dekabr
-lead: Dizayn paytida ochib qo‘yiladigan sahifa: yoddan bilish kerak bo‘lgan raqamlar, “qachon nimani tanlayman” jadvallari, tayyor shablon va tekshiruv ro‘yxatlari.
+lead: Tizimni loyihalayotganda ochib qo‘yiladigan sahifa. Ichida: hisob uchun kerakli raqamlar, qaysi muammoga nima yordam berishi, tayyor hujjat namunasi, tekshiruv ro‘yxatlari va tomdagi hamma atamalar lug‘ati.
 ---
 
 ## A. Raqamlar
@@ -22,7 +22,7 @@ lead: Dizayn paytida ochib qo‘yiladigan sahifa: yoddan bilish kerak bo‘lgan 
 | 1 mln so‘rov / kun | ≈ 12 so‘rov/s |
 | 1 mlrd so‘rov / oy | ≈ 400 so‘rov/s |
 
-**Kechikish**
+**Nima qancha vaqt oladi**
 
 | Amal | Vaqt |
 |---|---|
@@ -35,41 +35,41 @@ lead: Dizayn paytida ochib qo‘yiladigan sahifa: yoddan bilish kerak bo‘lgan 
 | Qit’alararo | 80–200 ms |
 | LLM birinchi token | 0,3–2 s |
 
-**Mavjudlik**: 99 % — oyiga 7,2 soat · 99,9 % — 43 daq · 99,95 % — 22 daq · 99,99 % — 4,3 daq · 99,999 % — 26 s.
+**Mavjudlik** (oyiga qancha ishlamaydi): 99 % — 7,2 soat · 99,9 % — 43 daqiqa · 99,95 % — 22 daqiqa · 99,99 % — 4,3 daqiqa · 99,999 % — 26 soniya.
 
-**Hajm**: UUID — 16 B · oddiy qator — 0,5–2 KB · JSON javob — 2–20 KB · rasm — 100–500 KB · 1 daqiqa 1080p video — ~40 MB · 1536 o‘lchamli vektor — 6 KB · 1 sahifa matn ≈ 500 token.
+**Hajm**: UUID — 16 B · oddiy qator — 0,5–2 KB · JSON javob — 2–20 KB · rasm — 100–500 KB · 1 daqiqa 1080p video — ~40 MB · 1536 sonli vektor — 6 KB · 1 sahifa matn ≈ 500 token.
 
-**Bandlik → kutish**: 50 % — 1× · 70 % — 2,3× · 80 % — 4× · 90 % — 9× · 95 % — 19×.
+**Server band bo‘lsa, kutish necha barobar uzayadi**: 50 % — 1 · 70 % — 2,3 · 80 % — 4 · 90 % — 9 · 95 % — 19.
 
 ## B. Qachon nima
 
-| Muammo | Birinchi qadam | Keyingi | Oxirgi |
+| Muammo | Avval | Keyin | Eng oxirida |
 |---|---|---|---|
-| So‘rov sekin | `EXPLAIN`, indeks | Kesh | Denormallashtirish |
-| O‘qish ko‘p | Kesh, CDN | O‘qish replikasi | CQRS |
+| So‘rov sekin | `EXPLAIN` bilan sababini topish, indeks | Kesh | Tayyor jadval |
+| O‘qish ko‘p | Kesh, CDN | O‘qish uchun nusxa | CQRS |
 | Yozish ko‘p | To‘plab yozish, navbat | Kattaroq server | Sharding |
-| Jadval ulkan | Partition | Arxiv (S3) | Alohida baza |
-| Zarba | CDN, zaxira nusxa | Navbat | Load shedding |
-| Tashqi xizmat sekin | Timeout, breaker | Fallback | Fonga chiqarish |
-| Bitta nusxa yiqiladi | N + 1 | Bir nechta zona | Bir nechta region |
-| AI qimmat | Kichik model, prompt kesh | Marshrutlash | Oldindan hisoblash |
-| “Real-time kerak” | Polling yetadimi? | SSE | WebSocket |
-| Ko‘p qadamli amal | Bitta DB tranzaksiyasi | Outbox | Saga / Temporal |
+| Jadval juda katta | Oylarga bo‘lish | Eskisini S3’ga ko‘chirish | Alohida baza |
+| Odam birdan ko‘payadi | CDN, zaxira serverlar | Navbat | Ortig‘ini rad etish |
+| Tashqi xizmat sekin | Kutish chegarasi, breaker | Zaxira javob | Fonga chiqarish |
+| Bitta server o‘chadi | Bittasi ortiqcha tursin | Bir nechta data-markaz | Bir nechta shahar |
+| AI qimmat | Kichik model, prompt kesh | Savollarni saralash | Oldindan tayyorlab qo‘yish |
+| “Jonli bo‘lsin” | Polling yetadimi? | SSE | WebSocket |
+| Ko‘p qadamli ish | Bitta tranzaksiya | Outbox | Saga / Temporal |
 
 ### Kerak bo‘lmagan narsani rad etish
 
-| Taklif | Javob beradigan savol |
+| Taklif | Qaysi savolni berasiz |
 |---|---|
-| “Mikroservis qilaylik” | Qaysi jamoa bir-birini kutyapti? |
-| “Kafka kerak” | Hodisani nechta mustaqil tizim, necha marta o‘qiydi? |
-| “Shard qilaylik” | Eng katta server ham yetmayaptimi? O‘lchov qani? |
-| “Kubernetes” | Nechta servis va kim uni boshqaradi? |
+| “Mikroservis qilaylik” | Qaysi jamoa bir-birini kutib qolyapti? |
+| “Kafka kerak” | Hodisani nechta tizim, necha marta o‘qiydi? |
+| “Shard qilaylik” | Eng katta server ham yetmayaptimi? O‘lchadikmi? |
+| “Kubernetes” | Nechta dastur bor va kim boqadi? |
 | “NoSQL tezroq” | Qaysi so‘rov, nechta ms, indeks bormi? |
-| “Agent qo‘yaylik” | Bitta chaqiruv eval’da necha foiz oldi? |
+| “Agent qo‘yaylik” | Bitta oddiy so‘rov sinovda necha foiz oldi? |
 
 ## C. Dizayn shabloni
 
-Nusxalab, repo’ga `docs/design/NNN-nomi.md` deb saqlang:
+Nusxalab, loyihangizga `docs/design/NNN-nomi.md` deb saqlang va har bo‘limni to‘ldiring:
 
 ```markdown
 # Dizayn: <nomi>
@@ -110,26 +110,26 @@ Qaror · Qayta ko‘rish sharti (o‘lchanadigan)
 
 **Dizaynni topshirishdan oldin**
 
-- [ ] Har raqamning manbai yozilgan: o‘lchov yoki taxmin.
-- [ ] Eng band qism qaysi va yuklama 3 baravar oshsa nima birinchi yetmaydi?
-- [ ] Har qutini barmoq bilan yoping: u yo‘q bo‘lsa nima bo‘ladi?
-- [ ] Yagona nuqtalar ro‘yxati — yopilgan yoki **ongli** qabul qilingan.
-- [ ] Har tashqi chaqiruvda timeout.
-- [ ] Har yozuvda takror kelishi hisobga olingan.
-- [ ] Tenant kesh, navbat, fayl va qidiruvda ham bor.
-- [ ] Rollback bitta buyruq, migratsiya eski kodga mos.
-- [ ] Olib tashlasa bo‘ladigan komponent qolmagan.
+- [ ] Har raqam qayerdan olingani yozilgan: o‘lchanganmi yoki taxminmi.
+- [ ] Eng band qism qaysi? So‘rovlar 3 barobar ko‘paysa, birinchi nima yetmaydi?
+- [ ] Har qutini barmoq bilan yoping: u bo‘lmasa nima bo‘ladi?
+- [ ] O‘chsa hammasini to‘xtatadigan qismlar ro‘yxati bor: yo zaxiralangan, yo **bilib turib** shunday qoldirilgan.
+- [ ] Har tashqi so‘rovda kutish chegarasi bor.
+- [ ] Har yozish takror kelsa nima bo‘lishi o‘ylangan.
+- [ ] Tashkilot raqami kesh, navbat, fayl va qidiruvda ham bor.
+- [ ] Eskisiga bitta buyruq bilan qaytiladi, baza eski kodga ham mos.
+- [ ] Olib tashlasa bo‘ladigan ortiqcha qism qolmagan.
 
-**Production’dan oldin**
+**Ishga tushirishdan oldin**
 
-- [ ] Yuklama testi cho‘qqining 2 baravarida.
-- [ ] Backup’dan tiklash bajarilgan, vaqti yozilgan.
-- [ ] Alertlar foydalanuvchi ko‘radigan narsaga: xato ulushi, p95, navbat kechikishi.
-- [ ] Bitta nusxa, Redis va AI o‘chirib ko‘rilgan.
-- [ ] Oylik narx hisobi va byudjet alerti.
-- [ ] Runbook: tunda uyg‘ongan odam birinchi 5 daqiqada nima qiladi.
+- [ ] Eng band paytdagidan 2 barobar ko‘p so‘rov bilan sinalgan.
+- [ ] Zaxira nusxadan tiklab ko‘rilgan, qancha vaqt ketgani yozilgan.
+- [ ] Ogohlantirishlar foydalanuvchi sezadigan narsaga: xatolar, tezlik, navbat.
+- [ ] Bitta server, Redis va AI ataylab o‘chirib ko‘rilgan.
+- [ ] Oylik narx hisoblangan, oshsa ogohlantirish keladi.
+- [ ] Yo‘riqnoma bor: tunda uyg‘ongan odam birinchi 5 daqiqada nima qiladi.
 
-**Dizaynni ko‘rib chiqayotganda beriladigan savollar**: Nega eng oddiy variant yetmadi? Qaysi taxmin noto‘g‘ri chiqsa, dizayn buziladi? Buni kim ekspluatatsiya qiladi? Olti oydan keyin nimani o‘zgartirish qiyin bo‘ladi?
+**Boshqaning loyihasini ko‘rayotganda so‘raladigan savollar**: Nega eng oddiy variant yetmadi? Qaysi taxmin xato chiqsa, hammasi buziladi? Buni kim boqadi? Yarim yildan keyin nimani o‘zgartirish qiyin bo‘ladi?
 
 ## E. Suhbatga tayyorgarlik
 
@@ -141,50 +141,50 @@ Olti hafta, haftasiga ikki marta 45 daqiqadan:
 4. **4–5-hafta** — [case study’lar](#t6-bob-13): haftasiga ikkitasi, avval o‘zingiz, ovoz chiqarib.
 5. **6-hafta** — do‘stingiz bilan: biri suhbatdosh. Yozib olib, qayta eshiting.
 
-Baholanadigan narsa — yodlangan sxema emas: savol berasizmi, raqam ishlatasizmi, muqobilni ko‘rasizmi, “bilmayman, lekin shunday tekshirardim” deya olasizmi.
+Suhbatda yodlangan chizma emas, fikrlashingiz baholanadi: savol berasizmi, raqam ishlatasizmi, boshqa yo‘llarni ko‘rasizmi, “bilmayman, lekin shunday tekshirardim” deya olasizmi.
 
 ## F. Lug‘at
 
 | Atama | Inglizcha | Ma’nosi | Bob |
 |---|---|---|---|
-| ADR | Architecture Decision Record | Bitta arxitektura qarori haqida bir betlik yozuv | 10 |
-| Autoscaling | autoscaling | Nusxalar sonini yuklamaga qarab avtomatik o‘zgartirish | 2 |
-| Backpressure | backpressure | Qabul qiluvchi ulgurmasa, yuboruvchini sekinlatish | 8 |
-| Bounded context | bounded context | Atama va model ma’nosi bir xil bo‘lgan chegara | 10 |
-| Bulkhead | bulkhead | Resursni bo‘lish: bitta qism hammani cho‘ktirmasin | 9 |
-| CAP | consistency, availability, partition tolerance | Uzilish paytida izchillik yoki javob berish orasidagi tanlov | 7 |
-| CDC | Change Data Capture | Bazadagi o‘zgarishlarni oqim sifatida o‘qish | 4 |
-| Circuit breaker | circuit breaker | Yiqilgan xizmatga vaqtincha umuman murojaat qilmaslik | 9 |
-| CQRS | Command Query Responsibility Segregation | O‘qish va yozish uchun alohida model | 8 |
-| CRDT | Conflict-free Replicated Data Type | Istalgan tartibda birlashtirilsa ham bir xil natija beradigan tuzilma | 7 |
-| Eventual consistency | eventual consistency | Nusxalar oxir-oqibat bir xil bo‘ladi, darhol emas | 7 |
-| Failover | failover | Asosiy yiqilganda zaxiraga o‘tish | 4, 9 |
-| Fan-out | fan-out | Bitta hodisaning ko‘p qabul qiluvchiga tarqalishi | 13 |
-| Fencing token | fencing token | Eskirgan egani rad etish uchun o‘suvchi raqam | 4 |
-| Idempotent | idempotent | Takror bajarilsa ham natija o‘zgarmaydi | 8 |
-| Kvorum | quorum | Qaror uchun yetarli nusxalar soni | 7 |
-| Load shedding | load shedding | To‘lib ketganda kam muhim so‘rovlarni rad etish | 9 |
-| N + 1 (zaxira) | N + 1 redundancy | Bitta nusxa yo‘qolganda ham yetadigan quvvat | 2 |
-| Outbox | transactional outbox | Hodisani ma’lumot bilan bitta tranzaksiyada yozish | 8 |
-| p95 / p99 | 95th / 99th percentile | So‘rovlarning 95 / 99 % i shundan tez | 1 |
-| Partitioning | partitioning | Jadvalni bitta server ichida bo‘laklash | 5 |
-| PITR | point-in-time recovery | Bazani istalgan lahzaga tiklash | 9 |
-| RPO / RTO | recovery point / time objective | Yo‘qotish chegarasi / tiklash vaqti | 9 |
-| Saga | saga | Kompensatsiyali ko‘p qadamli amal | 8 |
+| ADR | Architecture Decision Record | Bitta muhim qaror yozilgan bir betlik hujjat: nima tanlandi, nega, qachon qayta ko‘riladi | 10 |
+| Autoscaling | autoscaling | Odam ko‘paysa, serverlar soni o‘zi oshishi, kamaysa — kamayishi | 2 |
+| Backpressure | backpressure | Qabul qiluvchi ulgurmasa, yuboruvchini sekinlashtirish | 8 |
+| Bounded context | bounded context | Dasturning bir so‘z bitta ma’noni bildiradigan bo‘limi | 10 |
+| Bulkhead | bulkhead | Joyni bo‘lib qo‘yish: bitta sekin xizmat hammasini to‘xtatmasin | 9 |
+| CAP | consistency, availability, partition tolerance | Serverlar orasidagi aloqa uzilsa, aniqlik yoki javob berishdan birini tanlash | 7 |
+| CDC | Change Data Capture | Bazadagi har o‘zgarishni boshqa tizimga uzatib turish | 4 |
+| Circuit breaker | circuit breaker | O‘chgan xizmatga vaqtincha umuman so‘rov yubormaslik, elektr saqlagichidek | 9 |
+| CQRS | Command Query Responsibility Segregation | Yozish va o‘qishni alohida qilish: o‘qish uchun tayyor jadval | 8 |
+| CRDT | Conflict-free Replicated Data Type | Bir nechta odam o‘zgartirsa ham, o‘zi ziddiyatsiz birlashadigan ma’lumot turi | 7 |
+| Eventual consistency | eventual consistency | Nusxalar ertami-kechmi bir xil bo‘ladi, lekin darhol emas | 7 |
+| Failover | failover | Asosiysi o‘chganda zaxiraga o‘tish | 4, 9 |
+| Fan-out | fan-out | Bitta voqeani ko‘p odamga tarqatish | 13 |
+| Fencing token | fencing token | Eski egasining yozuvini rad etish uchun har safar oshadigan raqam | 4 |
+| Idempotent | idempotent | Ikki marta bajarilsa ham natijasi bir marta bajarilgandek | 8 |
+| Kvorum | quorum | Qaror uchun yetarli nusxalar soni, odatda ko‘pchilik | 7 |
+| Load shedding | load shedding | Joy qolmaganda kam muhim so‘rovlarni rad etish | 9 |
+| N + 1 (zaxira) | N + 1 redundancy | Kerakligidan bitta ko‘p server: bittasi o‘chsa ham yetadi | 2 |
+| Outbox | transactional outbox | Yuboriladigan xabarni ma’lumot bilan birga bazaga yozib qo‘yish, yo‘qolmasligi uchun | 8 |
+| p95 / p99 | 95th / 99th percentile | 100 ta so‘rovdan 95 (99) tasi shu vaqtdan tezroq | 1 |
+| Partitioning | partitioning | Katta jadvalni bitta server ichida bo‘laklarga ajratish | 5 |
+| PITR | point-in-time recovery | Bazani istalgan daqiqadagi holatiga qaytarish | 9 |
+| RPO / RTO | recovery point / time objective | Falokatda qancha vaqtlik ma’lumot yo‘qoladi / qancha vaqt ishlamaydi | 9 |
+| Saga | saga | Ko‘p qadamli ish: xato bo‘lsa, oldingi qadamlar teskari amal bilan qaytariladi | 8 |
 | Sharding | sharding | Ma’lumotni bir nechta serverga bo‘lish | 5 |
-| SLI / SLO / SLA | service level indicator / objective / agreement | O‘lchov / ichki maqsad / shartnoma | 9 |
-| SPOF | single point of failure | Yiqilsa hammasi to‘xtaydigan yagona nuqta | 2 |
-| Split brain | split brain | Ikki server o‘zini asosiy deb bilishi | 4 |
-| Tail latency | tail latency | Eng sekin so‘rovlar (p99) kechikishi | 1 |
-| Tenant | tenant | Umumiy tizimdagi bitta mijoz tashkilot | 11 |
-| Thundering herd | thundering herd | Hamma mijozning bir lahzada qayta urinishi | 9 |
+| SLI / SLO / SLA | service level indicator / objective / agreement | O‘lchov / jamoaning maqsadi / mijozga va’da | 9 |
+| SPOF | single point of failure | O‘chsa, hammasini to‘xtatadigan bitta qism | 2 |
+| Split brain | split brain | Ikki server ham o‘zini asosiy deb o‘ylab, har xil yozib ketishi | 4 |
+| Tail latency | tail latency | Eng sekin so‘rovlar qancha vaqt olishi | 1 |
+| Tenant | tenant | Umumiy tizimdan foydalanadigan bitta tashkilot | 11 |
+| Thundering herd | thundering herd | Hammaning bir lahzada qayta urinishi va serverni yana to‘xtatib qo‘yishi | 9 |
 
 ## G. Keyin nima o‘qiladi
 
-- **“Designing Data-Intensive Applications”** (Kleppmann, Riccomini, 2-nashr) — 4, 5, 7, 8-boblarning chuqur asosi. Bitta kitob tanlasangiz — shu.
+- **“Designing Data-Intensive Applications”** (Kleppmann, Riccomini, 2-nashr) — baza, bo‘lish, izchillik, hodisalar haqida chuqur. Bitta kitob o‘qisangiz, shuni.
 - **Google SRE Book va Workbook** — bepul, ishonchlilik haqida.
-- **Postmortem’lar** — Cloudflare, GitHub, AWS bloglari. Haftasiga bittasi: “bizda shunday bo‘lishi mumkinmi?”
-- **O‘z tizimingiz grafigi** — eng yaxshi darslik. Har juma bitta savol: hozir eng band qism qaysi?
+- **Hodisa tahlillari** — Cloudflare, GitHub, AWS bloglarida. Haftasiga bittasini o‘qib, “bizda ham bo‘lishi mumkinmi?” deb so‘rang.
+- **O‘z tizimingiz grafiklari** — eng yaxshi darslik. Har juma: hozir eng band qism qaysi?
 
 ::: q
 1. Dizayn hujjatida “doiraga kirmaydi” bo‘limi nega kerak?

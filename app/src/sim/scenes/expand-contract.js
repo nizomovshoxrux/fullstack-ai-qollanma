@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { r: ['O‘qish', 'blue'], w: ['Yozish', 'teal'], s: ['Sinxron', 'amber'], f: ['To‘ldirish', 'violet'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Ustun nomini to‘xtovsiz almashtirish', nodes, kinds, intro: '`estimate` ustunini `estimate_hours` deb o‘zgartirmoqchimiz. Qiyinligi: yangi versiya serverlarga bittalab o‘rnatiladi, ya’ni bir necha daqiqa **eski va yangi kod birga** ishlaydi. Baza shu paytda ikkalasiga ham to‘g‘ri kelishi kerak.', watch: ['Har qadamdan keyin eski kod ishlaydimi?', 'Xato chiqsa, orqaga qaytsa bo‘ladimi?'],
+  title: 'Ustun nomini saytni to‘xtatmasdan almashtirish', nodes, kinds, intro: '`estimate` ustunini `estimate_hours` deb o‘zgartirmoqchimiz. Qiyinligi: yangi versiya serverlarga bittalab o‘rnatiladi, ya’ni bir necha daqiqa **eski va yangi kod birga** ishlaydi. Baza shu paytda ikkalasiga ham to‘g‘ri kelishi kerak.', watch: ['Har qadamdan keyin eski kod ishlaydimi?', 'Xato chiqsa, orqaga qaytsa bo‘ladimi?'],
   variants: [
     { id: 'bad', label: 'Bitta RENAME', bad: true, steps: [
       { t: 'Eng qisqa yo‘l', d: 'Eng qisqa yo‘l: nomni bitta buyruq bilan almashtirdik. Bir millisekund ketdi.', set: { d: { estimate: null, estimate_hours: 'bor' } }, m: [{ f: 'n', t: 'd', k: 'w', l: 'RENAME' }] },

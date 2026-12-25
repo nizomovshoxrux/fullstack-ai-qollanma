@@ -6,7 +6,7 @@ const nodes = {
   rd: { label: 'Redis', sub: 'pub/sub', icon: 'zap', x: 88, y: 52, mx: 50, my: 86, c: 'amber' },
 }
 export default {
-  title: 'Real-time: yangilik brauzerga qanday yetadi',
+  title: 'Yangilik ekranga qanday o‘zi keladi?',
   intro: 'Aziz vazifalar doskasini ochib turibdi. Malika kartani “Bajarildi” ga surdi. Aziz sahifani yangilamasdan buni **qachon** ko‘radi? Oddiy saytda server o‘zi gap boshlay olmaydi, faqat so‘ralganda javob beradi. Buni hal qilishning to‘rt yo‘li bor.',
   facts: [['Voqea', '20-soniyada'], ['O‘lchaymiz', 'kechikish va behuda so‘rovlar'], ['HTTP', 'har doim mijoz boshlaydi']],
   watch: ['Hech narsa o‘zgarmaganda ham so‘rov ketyaptimi?', 'Voqeadan ekrangacha qancha vaqt o‘tdi?', 'Serverlar ikkita bo‘lsa, xabar qanday yetadi?'],

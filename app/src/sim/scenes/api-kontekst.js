@@ -1,7 +1,7 @@
 // Bitta so‘rovning kontekst oynasi: nimalar joy egallaydi va suhbat uzaysa nima bo‘ladi
 const P = { tools: ['asboblar', 'violet', .45], sys: ['system', 'blue', .4], docs: ['hujjatlar (RAG)', 'teal', 1.0], q: ['savol', 'amber', .28], th: ['o‘ylash', 'gray', .45], ans: ['javob', 'green', .5] }
 export default {
-  kind: 'blocks', title: 'Kontekst oynasi nima bilan to‘ladi', start: 3, cam: { h: 460, az: -.42, el: .3, floor: .8, pad: { x: 40, t: 20, b: 14 } },
+  kind: 'blocks', title: 'Model bir vaqtda qancha matnni ko‘ra oladi', start: 3, cam: { h: 460, az: -.42, el: .3, floor: .8, pad: { x: 40, t: 20, b: 14 } },
   intro: 'Idish — modelga bitta so‘rovda ko‘rinadigan joy, **kontekst oynasi** (1 million token). Muhimi: model oldingi gaplarni **eslamaydi**. Suhbat davom etsa, siz uning hammasini har safar **qaytadan yuborasiz**.',
   watch: ['Ikkinchi savolda nima yana bir marta ketdi?', 'Modelning o‘ylashi ham joy egallaydimi?'],
   steps: [

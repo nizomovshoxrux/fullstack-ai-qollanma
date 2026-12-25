@@ -2,7 +2,7 @@
 const ROW = [[3, 'done', '11-02'], [3, 'todo', '11-20'], [3, 'todo', '12-01'], [7, 'done', '11-05'], [7, 'done', '11-28'], [7, 'todo', '12-03'], [7, 'todo', '12-09'], [7, 'todo', '12-15'], [9, 'done', '11-11'], [9, 'todo', '12-04']]
 const HIT = [() => false, r => r[0] === 7, r => r[0] === 7 && r[1] === 'todo', r => r[1] === 'todo', r => r[2] > '12-01']
 export default {
-  kind: 'blocks', start: 0, title: 'Uch ustunli indeks telefon kitobidek', cam: { h: 440, az: -.14, el: .8, floor: .7, pad: { x: 22, t: 28, b: 24 }, tor: { h: 380, az: -.05, el: .92, pad: { x: 16, t: 28, b: 24 } } },
+  kind: 'blocks', start: 0, title: 'Bir nechta ustunli indeks: tartib nega muhim', cam: { h: 440, az: -.14, el: .8, floor: .7, pad: { x: 22, t: 28, b: 24 }, tor: { h: 380, az: -.05, el: .92, pad: { x: 16, t: 28, b: 24 } } },
   intro: 'Indeks bir nechta ustundan bo‘lishi mumkin, telefon kitobidagi “familiya, keyin ism” kabi. Bu yerda tartib shunday: avval loyiha, uning ichida holat, uning ichida sana. Kerakli qatorlar **yonma-yon** tursa — tez, sochilib ketgan bo‘lsa — sekin.',
   watch: ['Kerakli (yashil) qatorlar yonma-yonmi?', 'Natijani yana saralash kerakmi?'],
   steps: [

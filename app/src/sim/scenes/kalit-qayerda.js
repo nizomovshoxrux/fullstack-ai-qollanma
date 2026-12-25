@@ -8,7 +8,7 @@ const nodes = {
 }
 const kinds = { q: ['So‘rov', 'blue'], k: ['Kalit bilan', 'violet'], ok: ['Javob', 'green'], i: ['Hisob', 'amber'], no: ['O‘g‘irlik', 'coral'] }
 export default {
-  title: 'API kaliti qayerda turadi', nodes, kinds, intro: '`sk-ant-…` — Claude’dan foydalanish kaliti. U sizning **hisobingizdan pul sarflaydi**: kim ko‘rsa, o‘sha ishlata oladi.', watch: ['Kalit qaysi yo‘ldan ketyapti?', 'Chegarani kim tekshiryapti?'],
+  title: 'Maxfiy kalit qayerda turishi kerak', nodes, kinds, intro: '`sk-ant-…` — Claude’dan foydalanish kaliti. U sizning **hisobingizdan pul sarflaydi**: kim ko‘rsa, o‘sha ishlata oladi.', watch: ['Kalit qaysi yo‘ldan ketyapti?', 'Chegarani kim tekshiryapti?'],
   variants: [
     { id: 'srv', label: 'Serverda', steps: [
       { t: 'Brauzer o‘z serverimizga', d: 'Brauzer o‘z serverimizga savol va kirish belgisini (cookie) yubordi. Claude borligini u **bilmaydi ham**.', m: [{ f: 'u', t: 'a', k: 'q', l: 'POST /api/ai/ask' }] },

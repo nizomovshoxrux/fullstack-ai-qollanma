@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { a: ['Public API', 'blue'], e: ['Hodisa', 'amber'], q: ['O‘z jadvali', 'gray'], no: ['Taqiqlangan', 'coral'] }
 export default {
-  title: 'Modulli monolit: bitta deploy, aniq chegaralar', nodes, kinds, intro: '**Modulli monolit** — bitta dastur, lekin ichida bo‘limlar (modullar) bor: vazifalar, tashkilotlar, xabarlar. Qoida: modul boshqasining **ichiga** (jadvallariga) qaramaydi. Gaplashishning ikki yo‘li bor: ochiq funksiyani chaqirish yoki “shunday bo‘ldi” degan xabar (**hodisa**) chiqarish.', watch: ['`work` moduli `users` jadvalini o‘zi o‘qiyaptimi?', 'Xabar yuborish ishlamay qolsa, vazifa ham saqlanmaydimi?'],
+  title: 'Bitta dastur, lekin aniq bo‘limlar', nodes, kinds, intro: '**Modulli monolit** — bitta dastur, lekin ichida bo‘limlar (modullar) bor: vazifalar, tashkilotlar, xabarlar. Qoida: modul boshqasining **ichiga** (jadvallariga) qaramaydi. Gaplashishning ikki yo‘li bor: ochiq funksiyani chaqirish yoki “shunday bo‘ldi” degan xabar (**hodisa**) chiqarish.', watch: ['`work` moduli `users` jadvalini o‘zi o‘qiyaptimi?', 'Xabar yuborish ishlamay qolsa, vazifa ham saqlanmaydimi?'],
   variants: [
     { id: 'ok', label: 'Vazifa biriktirildi', steps: [
       { t: 'Public API orqali so‘rash', d: '`work` moduli `organizations` dan so‘radi: “bu odam a’zomi?” U tashqariga ochiq funksiya. A’zolar qanday saqlanishini `work` bilmaydi.', m: [{ f: 'w', t: 'o', k: 'a', l: 'isMember()' }, { f: 'o', t: 'w', k: 'a', l: 'true' }] },

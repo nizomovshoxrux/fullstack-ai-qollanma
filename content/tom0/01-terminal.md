@@ -560,7 +560,13 @@ chmod +x zaxira.sh
 ::::
 
 :::: ex qiyin | Xavfsiz deploy
-`deploy.sh` ni to‘ldiring: (1) biror buyruq yiqilsa darhol to‘xtasin; (2) `API_URL` berilmagan bo‘lsa, nima kerakligini aytib yiqilsin; (3) `./test.sh` o‘tmasa `./yubor.sh` **chaqirilmasin**. Boshqa fayllarga tegmang.
+`deploy.sh` ni to‘ldiring:
+
+1. biror buyruq yiqilsa darhol to‘xtasin
+2. `API_URL` berilmagan bo‘lsa, nima kerakligini aytib yiqilsin
+3. `./test.sh` o‘tmasa `./yubor.sh` **chaqirilmasin**
+
+Boshqa fayllarga tegmang.
 ::: ans
 ```bash
 cat > deploy.sh <<'EOF'

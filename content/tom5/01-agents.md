@@ -206,7 +206,18 @@ Ko‘pincha iltimos yetadi. Majburiyat — **istisnosiz** qoidalar uchun: “`.e
 Sandbox’da Claude Code’ning ichki qoidalarini o‘zingiz yozasiz va 4-tomdagi o‘quv Claude API bilan kichik kod agentini quramiz.
 
 :::: ex o‘rta | Edit asbobi
-`applyEdit(files, readSet, input)` — Claude Code’ning `Edit` qoidalari. `files` — `{ yo‘l: matn }`, `readSet` — o‘qilgan yo‘llar `Set` i, `input` — `{ file_path, old_string, new_string, replace_all? }`. Qaytaradi `{ ok: true, replacements }` (va `files` ni yangilaydi) yoki `{ ok: false, error }`. Xatolar tartibda: fayl yo‘q → `'Fayl topilmadi: <yo‘l>'`; o‘qilmagan → `'Avval faylni o‘qing (Read)'`; `old_string === new_string` → `'old_string va new_string bir xil'`; topilmadi → `'old_string faylda topilmadi'`; bir necha marta va `replace_all` yo‘q → `'old_string <n> marta uchraydi — kontekst qo‘shing yoki replace_all'`.
+Agent faylni o‘zgartirganda `Edit` asbobi qanday qoidalar bilan ishlashini o‘zingiz yozing: `applyEdit(files, readSet, input)`.
+
+- `files` — `{ yo‘l: matn }`, `readSet` — agent o‘qib chiqqan fayllar, `input` — `{ file_path, old_string, new_string, replace_all? }`: nimani nimaga almashtirish.
+- Uddalansa — `files` yangilanadi va `{ ok: true, replacements }`. Bo‘lmasa — `{ ok: false, error }`.
+
+Xatolar shu tartibda tekshiriladi:
+
+1. fayl yo‘q — `'Fayl topilmadi: <yo‘l>'`;
+2. agent uni o‘qimagan — `'Avval faylni o‘qing (Read)'`;
+3. eski va yangi matn bir xil — `'old_string va new_string bir xil'`;
+4. eski matn faylda yo‘q — `'old_string faylda topilmadi'`;
+5. bir necha marta uchraydi, `replace_all` esa yo‘q — `'old_string <n> marta uchraydi — kontekst qo‘shing yoki replace_all'`.
 ::: ans
 ```js
 function applyEdit(files, readSet, { file_path, old_string, new_string, replace_all = false }) {
@@ -226,7 +237,16 @@ function applyEdit(files, readSet, { file_path, old_string, new_string, replace_
 ::::
 
 :::: ex o‘rta | Buyruq natijasi
-`bashResult({ command, exitCode, output })` — natija modelga qanday qaytishini hisoblang. Holat: chiqish kodi 0 — `ok`; 1 va buyruq `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, `[`, `git diff`, `git grep` dan biri — ham `ok`; boshqasi — `error`. `ok` uchun: `output.length ≤ 30000` → `{ status, inline: output }`, aks holda `{ status, savedToFile: true, preview: birinchi 2000 belgi }`. `error` uchun: `≤ 10000` → `{ status, inline }`, aks holda `{ status, inline: boshidan 5000 + '\n…\n' + oxiridan 5000 }`. Buyruq nomi — boshidagi `VAR=qiymat` lardan keyingi birinchi so‘z (`git` bo‘lsa — ikki so‘z).
+Agent buyruq ishlatganda uning natijasi modelga qisqartirib beriladi, aks holda butun joyni egallaydi. Shuni hisoblaydigan `bashResult({ command, exitCode, output })` ni yozing.
+
+**Holat:** kod 0 — `ok`. Kod 1 va buyruq `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, `[`, `git diff`, `git grep` dan biri — bu ham `ok` (shunchaki hech narsa topilmagan). Boshqasi — `error`.
+
+**Natija:**
+
+- `ok`, 30000 belgigacha — `{ status, inline: output }`; undan uzun — `{ status, savedToFile: true, preview: birinchi 2000 belgi }`;
+- `error`, 10000 belgigacha — `{ status, inline }`; undan uzun — `inline: boshidan 5000 + '\n…\n' + oxiridan 5000`.
+
+Buyruq nomi — boshidagi `VAR=qiymat` lardan keyingi birinchi so‘z (`git` bo‘lsa, ikki so‘z).
 ::: ans
 ```js
 const BENIGN = new Set(['grep', 'rg', 'egrep', 'fgrep', 'find', 'diff', 'test', '[', 'git diff', 'git grep'])
@@ -248,7 +268,12 @@ Shuning uchun `grep` hech narsa topmasa agent “xato” deb vahimaga tushmaydi,
 ::::
 
 :::: ex qiyin | Mini kod agenti
-`runAgent(task, { maxTurns = 10 })`: o‘quv Claude API bilan sikl. Asboblar (`TOOLS` berilgan): `read_file { path }`, `edit_file { path, old_string, new_string }` (1-mashqdagi `applyEdit` — berilgan), `run_tests {}` (berilgan `runTests()`). Har `tool_use` uchun `tool_result` (`tool_use_id` mos, xatoda `is_error: true`); `stop_reason !== 'tool_use'` — tugatish; `maxTurns` model chaqiruvidan keyin — to‘xtatish. Qaytaradi `{ text, turns, log }`, `log` — `'read_file src/sum.js'` kabi qatorlar.
+Kichkina kod agentini o‘zingiz yozing: `runAgent(task, { maxTurns = 10 })`. Model asbob so‘raydi, siz bajarib, natijasini qaytarasiz, ish tugaguncha shunday aylanadi.
+
+- Asboblar (`TOOLS` tayyor): `read_file { path }`, `edit_file { path, old_string, new_string }` (1-mashqdagi `applyEdit` tayyor), `run_tests {}` (`runTests()` tayyor).
+- Har `tool_use` ga `tool_result` qaytaring: `tool_use_id` mos bo‘lsin, xatoda `is_error: true`.
+- `stop_reason !== 'tool_use'` bo‘lsa — ish tugadi. Model `maxTurns` marta chaqirilgandan keyin — to‘xtating.
+- Natija: `{ text, turns, log }`, `log` — `'read_file src/sum.js'` kabi qatorlar.
 ::: ans
 ```js
 async function runAgent(task, { maxTurns = 10 } = {}) {
@@ -282,7 +307,14 @@ Bu — Claude Code’ning yadrosi, juda soddalashtirilgan: haqiqiysida yana ruxs
 ::::
 
 :::: ex oson | Qaysi qatlam?
-Quyidagi qoidalarning har biri uchun qayerga yozilishini tanlang — `CLAUDE.md` (ko‘rsatma) yoki deterministik qatlam (hook, `deny`, CI) — va bir gap bilan asoslang: 1) “Yangi kodda `src/legacy/` uslubini takrorlama”; 2) “`.env` ni hech qachon o‘qima”; 3) “Bitta test faylini `pnpm vitest run <fayl>` bilan ishga tushir”; 4) “Typecheck o‘tmaguncha ishni tugatma”; 5) “Named export’larni afzal ko‘r”; 6) “`migrations/` papkasidagi eski migratsiyalarni tahrirlama”.
+Quyidagi qoidalarning har biri uchun qayerga yozilishini tanlang — `CLAUDE.md` (ko‘rsatma) yoki deterministik qatlam (hook, `deny`, CI) — va bir gap bilan asoslang:
+
+1. “Yangi kodda `src/legacy/` uslubini takrorlama”
+2. “`.env` ni hech qachon o‘qima”
+3. “Bitta test faylini `pnpm vitest run <fayl>` bilan ishga tushir”
+4. “Typecheck o‘tmaguncha ishni tugatma”
+5. “Named export’larni afzal ko‘r”
+6. “`migrations/` papkasidagi eski migratsiyalarni tahrirlama”
 ::: ans
 1 — `CLAUDE.md`: uslubiy yo‘l-yo‘riq, istisnolari bo‘lishi mumkin. 2 — `deny` qoidasi (`Read(./.env)`) + sandbox: maxfiylik — istisnosiz. 3 — `CLAUDE.md`: bu ma’lumot, agent undan o‘zini tekshirish uchun foydalanadi. 4 — `Stop` hook (`tsc --noEmit || exit 2`) va CI: “tugatma” — majburiy shart. 5 — `CLAUDE.md` (yoki umuman yozmaslik — agent kodda ko‘radi): afzallik, qat’iy emas. 6 — `PreToolUse` hook yoki `deny` (`Edit(./migrations/**)`): qo‘llangan migratsiyani o‘zgartirish bazani buzadi, istisno yo‘q; yangi migratsiya yaratish esa ruxsat etiladi.
 :::

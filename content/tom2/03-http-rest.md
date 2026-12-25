@@ -321,7 +321,18 @@ Buni qo‘lda yozmaysiz: NestJS’da koddan o‘zi yasaladi (`@nestjs/swagger`, 
 ## Mashqlar
 
 :::: ex oson | Status kodni tanlang
-Har holat uchun status kod: 1) vazifa yaratildi; 2) `title` bo‘sh; 3) token muddati o‘tgan; 4) boshqa tashkilotning loyihasi; 5) JSON buzilgan; 6) `If-Match` eskirgan; 7) eksport fonda boshlandi; 8) login urinishlari chegaradan oshdi; 9) vazifa o‘chirildi; 10) hamkor API 30 soniyada javob bermadi.
+Har holat uchun status kod:
+
+1. vazifa yaratildi
+2. `title` bo‘sh
+3. token muddati o‘tgan
+4. boshqa tashkilotning loyihasi
+5. JSON buzilgan
+6. `If-Match` eskirgan
+7. eksport fonda boshlandi
+8. login urinishlari chegaradan oshdi
+9. vazifa o‘chirildi
+10. hamkor API 30 soniyada javob bermadi
 ::: ans
 1) 201 + `Location`. 2) 422. 3) 401. 4) 404 (mavjudlikni oshkor qilmaslik uchun; ichki ilovalarda 403 ham qabul qilinadi). 5) 400. 6) 412. 7) 202 + status manzili. 8) 429 + `Retry-After`. 9) 204. 10) 504 (gateway timeout) yoki 503.
 :::
@@ -335,7 +346,12 @@ REST qoidalari bo‘yicha qayta yozing: `GET /api/getAllTasks`, `POST /api/tasks
 ::::
 
 :::: ex o‘rta | Pagination parametrlari
-`parsePage(query)` yozing: `limit` (standart 20, 1–100 oralig‘ida qisib qo‘yiladi, son bo‘lmasa standart), `offset` (standart 0, manfiy bo‘lmaydi), `sort` — ruxsat etilgan maydonlar (`createdAt`, `priority`, `dueDate`, `title`) ro‘yxati, `-` — kamayish; noma’lum maydon tashlanmaydi, xato beriladi. Natija: `{ limit, offset, sort: [{ field, dir }] }`, standart saralash `-createdAt`.
+Ro‘yxat so‘ralganda manzildagi sozlamalarni o‘qiydigan `parsePage(query)` funksiyasini yozing. Natija: `{ limit, offset, sort: [{ field, dir }] }`.
+
+- `limit` — nechta yozuv. Odatda 20, 1 dan 100 gacha: chegaradan chiqsa, chegaraga keltiriladi. Son bo‘lmasa, 20.
+- `offset` — nechtasi o‘tkazib yuboriladi. Odatda 0, manfiy bo‘lmaydi.
+- `sort` — saralash. Faqat shu maydonlar mumkin: `createdAt`, `priority`, `dueDate`, `title`. Oldida `-` bo‘lsa, kamayish tartibida. Berilmasa — `-createdAt`.
+- Ro‘yxatda yo‘q maydon so‘ralsa, jim o‘tkazib yubormang, xato bering.
 ::: ans
 ```js
 const SORTABLE = new Set(['createdAt', 'priority', 'dueDate', 'title'])
@@ -357,7 +373,12 @@ Allowlist — injeksiyadan va maxfiy maydonlar bo‘yicha saralashdan himoya.
 ::::
 
 :::: ex qiyin | Cursor pagination
-`paginate(items, { after, limit })` yozing: `items` — `createdAt` (ISO satr) bo‘yicha **kamayish**, teng bo‘lsa `id` bo‘yicha kamayish tartibida saralangan. `after` — oldingi sahifa qaytargan cursor (base64url JSON `{ c, i }`). Natija `{ data, nextCursor, hasMore }`; buzilgan cursor — `status: 400` xato.
+Ro‘yxatni sahifalab beradigan `paginate(items, { after, limit })` funksiyasini yozing. Keyingi sahifa “oxirgi ko‘rganimdan keyingisi” deb so‘raladi — bu belgi **cursor** deyiladi.
+
+- `items` allaqachon saralangan: `createdAt` (ISO satr) bo‘yicha **kamayish**, teng bo‘lsa `id` bo‘yicha kamayish.
+- `after` — oldingi sahifa qaytargan cursor: base64url ko‘rinishidagi JSON `{ c, i }` (vaqt va id).
+- Natija: `{ data, nextCursor, hasMore }`.
+- Cursor buzilgan bo‘lsa — `status: 400` xato.
 ::: ans
 ```js
 const enc = o => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -474,7 +495,12 @@ Kichik jamoa va bitta asosiy mijoz turi uchun REST + OpenAPI yetarli: maxsus “
 ::::
 
 :::: ex oson | Kesh sarlavhalari
-Har javob uchun `Cache-Control`: 1) foydalanuvchining vazifalar ro‘yxati; 2) ommaviy narxlar sahifasi API’si (soatda bir yangilanadi); 3) login javobi (token bilan); 4) ETag bilan tekshiriladigan vazifa.
+Har javob uchun `Cache-Control`:
+
+1. foydalanuvchining vazifalar ro‘yxati
+2. ommaviy narxlar sahifasi API’si (soatda bir yangilanadi)
+3. login javobi (token bilan)
+4. ETag bilan tekshiriladigan vazifa
 ::: ans
 1) `private, no-cache` (yoki `no-store`, ma’lumot sezgir bo‘lsa). 2) `public, max-age=300, stale-while-revalidate=3600`. 3) `no-store`. 4) `private, no-cache` + `ETag`.
 :::

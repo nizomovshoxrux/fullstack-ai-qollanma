@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { s: ['Sxema', 'blue'], j: ['JSON', 'amber'], ok: ['Tayyor', 'green'], no: ['Yaroqsiz', 'coral'] }
 export default {
-  title: 'Sxemadan tipli obyektgacha', nodes, kinds, intro: 'Kod o‘qiy olishi uchun modeldan javobni aniq **shaklda** (sxema) so‘raysiz: qaysi maydonlar bor, har biri qanday turda. API shu shaklni kafolatlaydi, lekin **ichidagi ma’no** to‘g‘riligini emas. Har tekshiruv qayerda bo‘lishini kuzating.', watch: ['“Kamida 3 belgi” shartini kim tekshiradi?', 'Nega avval `stop_reason` qaraladi, keyin JSON?'],
+  title: 'Modeldan tayyor obyekt olish yo‘li', nodes, kinds, intro: 'Kod o‘qiy olishi uchun modeldan javobni aniq **shaklda** (sxema) so‘raysiz: qaysi maydonlar bor, har biri qanday turda. API shu shaklni kafolatlaydi, lekin **ichidagi ma’no** to‘g‘riligini emas. Har tekshiruv qayerda bo‘lishini kuzating.', watch: ['“Kamida 3 belgi” shartini kim tekshiradi?', 'Nega avval `stop_reason` qaraladi, keyin JSON?'],
   variants: [
     { id: 'ok', label: 'Tayyor obyekt', steps: [
       { t: 'SDK sxemani tayyorlaydi', d: 'Siz shaklni Zod bilan yozasiz. Kutubxona uni API tushunadigan ko‘rinishga o‘giradi. API tekshira olmaydigan shartlar (“kamida 3 belgi”) maydon izohiga yozib qo‘yiladi.', m: [{ f: 'z', t: 's', k: 's', l: 'TaskDraft' }, { f: 's', t: 'g', k: 's', l: 'JSON Schema', p: [['title', '`string` — kamida 3 belgi'], ['priority', '`"low" | "normal" | "high"`'], ['due', '`string | null`']] }] },

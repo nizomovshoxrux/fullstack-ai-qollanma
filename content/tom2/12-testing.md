@@ -374,14 +374,26 @@ Buni haqiqiy serverda emas, unga o‘xshash sinov serverida ishlating. Natija qa
 ## Mashqlar
 
 :::: ex oson | Qaysi test?
-Qaysi tur bilan tekshirasiz (unit, integratsiya, e2e, kontrakt, xossa, yuklama): 1) `transition()` status mashinasi; 2) `UNIQUE(org_id, slug)` cheklovi 409 ga aylanadi; 3) `GET /tasks` javobi OpenAPI’dagi sxemaga mos; 4) 200 so‘rov/s da p95 < 300 ms; 5) `parseSort()` har qanday satrda yiqilmaydi va faqat ruxsatli maydonlarni qaytaradi; 6) member boshqa tashkilot vazifasini o‘chira olmaydi.
+Qaysi tur bilan tekshirasiz (unit, integratsiya, e2e, kontrakt, xossa, yuklama):
+
+1. `transition()` status mashinasi
+2. `UNIQUE(org_id, slug)` cheklovi 409 ga aylanadi
+3. `GET /tasks` javobi OpenAPI’dagi sxemaga mos
+4. 200 so‘rov/s da p95 < 300 ms
+5. `parseSort()` har qanday satrda yiqilmaydi va faqat ruxsatli maydonlarni qaytaradi
+6. member boshqa tashkilot vazifasini o‘chira olmaydi
 ::: ans
 1) Unit. 2) Integratsiya (haqiqiy Postgres — Testcontainers) + filter uchun e2e. 3) Kontrakt (e2e javobini sxema bilan). 4) Yuklama (k6). 5) Xossa (fast-check). 6) E2E (avtorizatsiya matritsasi).
 :::
 ::::
 
 :::: ex o‘rta | Test ma’lumotlari builder’i
-`aTask()` builder’ini yozing: standart qiymatlar (`id` — har safar yangi `t1`, `t2`…, `title: 'Vazifa'`, `status: 'todo'`, `orgId: 'o1'`, `assigneeId: null`, `version: 1`); zanjirli metodlar `withStatus(s)`, `assignedTo(userId)`, `inOrg(orgId)`, `with(patch)`; `build()` har safar **yangi** obyekt; `resetIds()` hisoblagichni nolga.
+Testda har safar to‘liq vazifa obyektini yozmaslik uchun yordamchi yasang: `aTask()`. Ishlatilishi: `aTask().withStatus('done').build()`.
+
+- Odatdagi qiymatlar: `id` — har safar yangi (`t1`, `t2`…), `title: 'Vazifa'`, `status: 'todo'`, `orgId: 'o1'`, `assigneeId: null`, `version: 1`.
+- Ketma-ket chaqirsa bo‘ladigan metodlar: `withStatus(s)`, `assignedTo(userId)`, `inOrg(orgId)`, `with(patch)`.
+- `build()` har safar **yangi** obyekt beradi.
+- `resetIds()` raqamlashni boshidan boshlaydi.
 ::: ans
 ```js
 let seq = 0
@@ -402,7 +414,14 @@ function aTask() {
 ::::
 
 :::: ex o‘rta | Soxta repository va kontrakt testi
-`createMemoryTasksRepo()` yozing — haqiqiy repository bilan **bir xil xulq**: `insert(task)` (`version: 1`), `findById(id)` (yo‘q — `null`), `update(id, patch, expectedVersion)` (versiya mos kelmasa — `code: 'conflict'`, yo‘q — `code: 'not_found'`, muvaffaqiyatda `version + 1`), `list({ orgId, status })` (`id` bo‘yicha tartib). Qaytarilgan obyektlar **nusxa** — ularni o‘zgartirish omborga ta’sir qilmaydi. Testlar — umumiy “kontrakt to‘plami” (xuddi shu testlar Prisma repository’ga ham qo‘llanadi).
+Testlar uchun haqiqiy baza o‘rniga xotirada ishlaydigan ombor yozing: `createMemoryTasksRepo()`. U haqiqiysi bilan **bir xil** ishlashi shart, shuning uchun xuddi shu testlar Prisma repository’ga ham qo‘llanadi.
+
+- `insert(task)` — qo‘shadi, `version: 1`;
+- `findById(id)` — topadi, yo‘q bo‘lsa `null`;
+- `update(id, patch, expectedVersion)` — versiya mos kelmasa `code: 'conflict'`, yo‘q bo‘lsa `code: 'not_found'`, uddalansa `version + 1`;
+- `list({ orgId, status })` — `id` tartibida ro‘yxat.
+
+Qaytarilgan obyektlar **nusxa** bo‘lsin: ularni o‘zgartirish omborga ta’sir qilmasin.
 ::: ans
 ```js
 function createMemoryTasksRepo() {
@@ -432,7 +451,13 @@ function createMemoryTasksRepo() {
 ::::
 
 :::: ex qiyin | Avtorizatsiya matritsasini ishga tushiring
-`runMatrix(app, matrix, tokens)` yozing: `matrix` — `[{ method, path, expect: { anon, member, admin, otherOrg } }]`; har aktor uchun so‘rov (`anon` — token’siz, boshqalari `Authorization: Bearer <tokens[actor]>`) yuboring va kutilgan status bilan solishtiring. Natija: `{ total, failures: [{ method, path, actor, expected, actual }] }`. Prelude’dagi ilovada ataylab BOLA xatosi bor — testlar uni topishingizni kutadi.
+Kim qaysi manzilga kira olishi jadvalga yozilgan. Shu jadvalni o‘zi tekshirib chiqadigan `runMatrix(app, matrix, tokens)` ni yozing.
+
+- `matrix` — `[{ method, path, expect: { anon, member, admin, otherOrg } }]`: har kim uchun kutilgan status.
+- Har odam nomidan so‘rov yuboring: `anon` — kalitsiz, qolganlari `Authorization: Bearer <tokens[actor]>` bilan. Kelgan statusni kutilgani bilan solishtiring.
+- Natija: `{ total, failures: [{ method, path, actor, expected, actual }] }`.
+
+Prelude’dagi ilovada ataylab BOLA xatosi qoldirilgan (begona ma’lumotni ko‘rsa bo‘ladi), funksiyangiz uni topishi kerak.
 ::: ans
 ```js
 async function runMatrix(app, matrix, tokens) {
@@ -472,7 +497,13 @@ function sanitize(value, key) {
 ::::
 
 :::: ex qiyin | Mini property-based testing
-`check(property, gens, { runs = 100, seed = 1 })` yozing: `gens` — generatorlar massivi (har biri `(rng) => qiymat`), `rng` — prelude’dagi `mulberry32(seed)`; xossa `false` qaytarsa yoki xato tashlasa — `{ ok: false, counterexample, run }`; hammasi o‘tsa — `{ ok: true, runs }`. **Qisqartirish:** butun son argumentlarni nolga qarab (`Math.trunc(x / 2)`, keyin `x - sign(x)`) kichraytiring, xossa hamon yiqilsa — kichigini oling. So‘ng berilgan `pageCount` funksiyasidagi xatoni toping.
+Tasodifiy qiymatlar bilan sinaydigan kichik vosita yozing: `check(property, gens, { runs = 100, seed = 1 })`. U xossani (har doim to‘g‘ri bo‘lishi kerak bo‘lgan qoidani) buzadigan qiymatni qidiradi.
+
+- `gens` — qiymat yasovchilar massivi, har biri `(rng) => qiymat`. `rng` — prelude’dagi `mulberry32(seed)`.
+- Xossa `false` qaytarsa yoki xato bersa — `{ ok: false, counterexample, run }`. Hammasi o‘tsa — `{ ok: true, runs }`.
+- **Qisqartirish:** xato bergan butun sonlarni nolga yaqinlashtiring (`Math.trunc(x / 2)`, keyin `x - sign(x)`). Xossa baribir buzilsa, kichigini oling: sababini tushunish osonroq.
+
+So‘ng shu vosita bilan berilgan `pageCount` funksiyasidagi xatoni toping.
 ::: ans
 ```js
 function check(property, gens, { runs = 100, seed = 1 } = {}) {
@@ -502,7 +533,13 @@ function check(property, gens, { runs = 100, seed = 1 } = {}) {
 ::::
 
 :::: ex o‘rta | Soxta soat
-`createFakeClock(start = 0)` yozing: `now()`, `setTimeout(fn, ms)` (id qaytaradi), `clearTimeout(id)`, `advance(ms)` — vaqtni oldinga suradi va muddati kelgan taymerlarni **vaqt tartibida** (teng bo‘lsa — qo‘shilish tartibida) ishga tushiradi; taymer ichida qo‘shilgan yangi taymer ham, agar muddati shu `advance` oralig‘ida bo‘lsa, ishlaydi; `fn` ishlaganda `now()` uning muddatiga teng.
+Testda haqiqiy vaqtni kutmaslik uchun qo‘lda suriladigan soat yozing: `createFakeClock(start = 0)`.
+
+- `now()` — hozirgi vaqt;
+- `setTimeout(fn, ms)` — taymer qo‘yadi, id qaytaradi; `clearTimeout(id)` — bekor qiladi;
+- `advance(ms)` — vaqtni oldinga suradi va muddati kelgan taymerlarni **vaqt tartibida** ishga tushiradi (teng bo‘lsa, qo‘yilish tartibida).
+
+Taymer ichida qo‘yilgan yangi taymer ham muddati shu oraliqda bo‘lsa, ishlaydi. `fn` ishlayotganda `now()` uning muddatiga teng bo‘lsin.
 ::: ans
 ```js
 function createFakeClock(start = 0) {
@@ -530,7 +567,13 @@ function createFakeClock(start = 0) {
 ::::
 
 :::: ex o‘rta | Soxta fetch
-`createMockFetch(handlers)` yozing (MSW’ning kichik nusxasi): handler `{ method, path, reply }` — `path` da `:param` bo‘lishi mumkin; `reply({ params, url, body })` → `{ status = 200, json }`; qaytgan funksiya `fetch(url, init)` kabi ishlaydi va `{ ok, status, json() }` qaytaradi; mos handler yo‘q — `Error('Unhandled request: GET https://…')`; `calls` massivi — `{ method, url, body }`.
+Testda internetga chiqmasdan, oldindan yozilgan javobni qaytaradigan `createMockFetch(handlers)` ni yozing (MSW’ning kichik nusxasi).
+
+- Handler — `{ method, path, reply }`. `path` da `:param` bo‘lishi mumkin: `/tasks/:id`.
+- `reply({ params, url, body })` → `{ status = 200, json }`.
+- Qaytgan funksiya `fetch(url, init)` kabi ishlaydi va `{ ok, status, json() }` beradi.
+- Mos handler bo‘lmasa — `Error('Unhandled request: GET https://…')`.
+- `calls` — nima so‘ralgani ro‘yxati: `{ method, url, body }`.
 ::: ans
 ```js
 function createMockFetch(handlers) {

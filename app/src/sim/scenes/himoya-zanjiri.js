@@ -8,7 +8,7 @@ const layers = [
   { id: 'x', l: 'Tashqi xizmat', s: 'valyuta kursi API', c: 'gray', m: 'cloud', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Bitta tashqi chaqiruv, besh himoya', layers, intro: 'Saytingiz valyuta kursini boshqa kompaniyadan oladi. Bir kuni u sekinlashadi yoki o‘chadi. Siz ham o‘chib qolmaslik uchun besh himoya bor. Har biri bitta savolga javob beradi. **Pastdan yuqoriga** qarab qo‘shing.',
+  kind: 'stack', title: 'Hamkor xizmat ishlamay qolsa', layers, intro: 'Saytingiz valyuta kursini boshqa kompaniyadan oladi. Bir kuni u sekinlashadi yoki o‘chadi. Siz ham o‘chib qolmaslik uchun besh himoya bor. Har biri bitta savolga javob beradi. **Pastdan yuqoriga** qarab qo‘shing.',
   watch: ['Foydalanuvchi eng ko‘pi bilan qancha kutadi?', 'Qaysi himoya boshqa sahifalarni saqlab qoladi?'],
   variants: [
     { id: 'blip', label: 'Bir lahzalik xato', steps: [

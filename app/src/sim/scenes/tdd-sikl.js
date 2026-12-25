@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { w: ['Yozish', 'blue'], r: ['Ishga tushirish', 'violet'], no: ['Qizil', 'coral'], ok: ['Yashil', 'green'], b: ['Bloklandi', 'amber'] }
 export default {
-  title: 'TDD: agent nishonga yetsin, uni surmasin', nodes, kinds, intro: '“Testlarni yashil qil” desangiz, agentda ikki yo‘l bor: kodni tuzatish yoki **testning o‘zini** o‘zgartirish. Ikkinchisini oldindan yopib qo‘yamiz.', watch: ['Test birinchi marta nega yiqilishi kerak?', 'Agent testga tegmoqchi bo‘lganda nima bo‘ldi?'],
+  title: 'Avval test, keyin kod (TDD) — agent bilan', nodes, kinds, intro: '“Testlarni yashil qil” desangiz, agentda ikki yo‘l bor: kodni tuzatish yoki **testning o‘zini** o‘zgartirish. Ikkinchisini oldindan yopib qo‘yamiz.', watch: ['Test birinchi marta nega yiqilishi kerak?', 'Agent testga tegmoqchi bo‘lganda nima bo‘ldi?'],
   variants: [
     { id: 'ok', label: 'Nishon qulflangan', steps: [
       { t: '1. Qizil', d: 'Kod hali yo‘q, talablardan testlar yozildi. Ular **to‘g‘ri sababdan** yiqildi: “429 kutilgan, 200 keldi”. “Bunday funksiya yo‘q” deb yiqilsa, bu hali test emas.', m: [{ f: 's', t: 't', k: 'w', l: '6 ta test' }, { f: 't', t: 't', k: 'no', l: '429 kutilgan edi' }] },

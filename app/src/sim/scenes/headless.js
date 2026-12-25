@@ -1,6 +1,6 @@
 // Dialogning ko‘rinmaydigan yarmi: fokus, klaviatura, ekran o‘quvchi
 export default {
-  title: 'Dialogning ko‘rinmaydigan yarmi', intro: 'Oyna (dialog) chizish oson. Qiyini — sichqonchasiz ishlaydigan odam uchun to‘g‘ri **ishlashi**.\n**Fokus** — klaviatura hozir qaysi elementga tegishli ekani. **Ekran o‘qigich** — sahifani ovoz chiqarib o‘qiydigan dastur, uni ko‘rmaydigan odamlar ishlatadi.',
+  title: 'Oyna ochilganda ko‘rinmaydigan ishlar', intro: 'Oyna (dialog) chizish oson. Qiyini — sichqonchasiz ishlaydigan odam uchun to‘g‘ri **ishlashi**.\n**Fokus** — klaviatura hozir qaysi elementga tegishli ekani. **Ekran o‘qigich** — sahifani ovoz chiqarib o‘qiydigan dastur, uni ko‘rmaydigan odamlar ishlatadi.',
   watch: ['Fokus hozir qayerda?', 'Esc bosilsa nima bo‘ladi?'],
   nodes: {
     u: { label: 'Klaviatura', sub: 'Tab, Enter, Esc', icon: 'user', x: 12, y: 30, mx: 18, my: 14, c: 'blue' }, r: { label: 'Ekran o‘quvchi', sub: 'NVDA, VoiceOver', icon: 'chat', x: 12, y: 74, mx: 82, my: 14, c: 'cyan' },

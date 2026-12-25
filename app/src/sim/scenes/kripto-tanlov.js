@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Xesh, HMAC, imzo yoki shifrlash?', root: 'a',
+  kind: 'choose', title: 'Xesh, HMAC, imzo, shifrlash: qaysi biri kerak', root: 'a',
   intro: 'Bu to‘rt usulni ko‘p adashtirishadi, chunki hammasi matnni tushunarsiz belgilarga aylantiradi. Aslida vazifasi boshqa-boshqa: biri o‘zgarmaganini tekshiradi, biri kim yuborganini, biri esa o‘qib bo‘lmaydigan qiladi. Savollarga javob bering, keraklisi chiqadi.',
   tree: {
     a: { s: 'Maqsad', q: 'Sizga nima kerak?', o: [['Boshqalar **o‘qiy olmasin**', 'enc'], ['O‘zgarmaganini yoki **kimdan** ekanini bilish', 'b'], ['Parolni bazada saqlash', 'pw']] },

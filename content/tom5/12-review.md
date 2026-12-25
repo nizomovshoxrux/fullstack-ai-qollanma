@@ -220,7 +220,20 @@ Vaqtingiz kam, shuning uchun eng xavfli joylarga qarang:
 ## Mashqlar
 
 :::: ex qiyin | Diff skaneri
-`reviewDiff(diff)` — unified diff matnidan xavfli naqshlarni topadi. `+++ b/<fayl>` — joriy fayl (`/dev/null` — o‘chirilgan, o‘tkazib yuboriladi); `@@ -a,b +c,d @@` — yangi qator raqami `c` dan; `+` qator — tekshiriladi va raqam oshadi; ` ` (bo‘sh joy) — faqat raqam oshadi; `-` — oshmaydi. Qoidalar (`+` qatorlarga): `RULES` ro‘yxatidagi har `{ id, re, files? }` — `files` berilsa faqat fayl nomi unga mos kelganda. Bundan tashqari test faylida (`/\.(test|spec)\.[jt]sx?$/`) **o‘chirilgan** (`-`) qatorda `expect(` bo‘lsa — `{ file, line: null, rule: 'assertion-removed' }` (har fayl uchun bir marta). Qaytaradi `[{ file, line, rule }]` uchragan tartibda. `RULES` — “Yordamchi kod”da.
+Kod o‘zgarishida (diff) xavfli joylarni o‘zi topadigan `reviewDiff(diff)` ni yozing. `RULES` — “Yordamchi kod”da.
+
+**Diff’ni o‘qish:**
+
+- `+++ b/<fayl>` — qaysi fayl. `/dev/null` — o‘chirilgan, o‘tkaziladi;
+- `@@ -a,b +c,d @@` — yangi qatorlar raqami `c` dan boshlanadi;
+- `+` qator — qo‘shilgan: tekshiriladi, raqam oshadi; ` ` (bo‘sh joy) — faqat raqam oshadi; `-` — o‘chirilgan, raqam oshmaydi.
+
+**Nimani topish:**
+
+- qo‘shilgan qatorlarda `RULES` dagi har `{ id, re, files? }`. `files` berilgan bo‘lsa, faqat shunday nomli faylda;
+- test faylida (`/\.(test|spec)\.[jt]sx?$/`) o‘chirilgan qatorda `expect(` bo‘lsa — tekshiruv olib tashlangan: `{ file, line: null, rule: 'assertion-removed' }`, har faylga bir marta.
+
+Natija: `[{ file, line, rule }]`, uchragan tartibda.
 ::: ans
 ```js
 function reviewDiff(diff) {
@@ -258,7 +271,14 @@ Bu skaner review’ni almashtirmaydi — u odamning e’tiborini **qayerga qaras
 ::::
 
 :::: ex o‘rta | Yangi bog‘liqliklar
-`checkDeps(before, after, registry, { now, popular })` — `before`/`after` — `package.json` obyektlari (`dependencies` va `devDependencies` birga). Yangi qo‘shilgan har paket uchun muammolar: reyestrda yo‘q → `'mavjud emas'`; `created` (ISO sana) `now` dan 30 kundan yangi → `'yangi paket'`; `weeklyDownloads < 1000` → `'kam yuklab olinadi'`; `popular` ro‘yxatidagi paketdan Levenshtein masofasi 1 yoki 2 (o‘zi emas) → `` `o‘xshash: ${nom}` `` (birinchi mos). Reyestrda yo‘q paket uchun faqat `'mavjud emas'` (va o‘xshashlik). Muammosizlar qaytarilmaydi. Qaytaradi `[{ name, issues }]` nom bo‘yicha alifbo tartibida.
+Agent qo‘shgan yangi paketlar shubhalimi? `checkDeps(before, after, registry, { now, popular })` ni yozing. `before`/`after` — oldingi va yangi `package.json` (`dependencies` va `devDependencies` birga). Har **yangi** paket uchun muammolar:
+
+- ro‘yxatda (`registry`) umuman yo‘q → `'mavjud emas'`: model nomini to‘qigan bo‘lishi mumkin;
+- 30 kundan yangi (`created` va `now`) → `'yangi paket'`;
+- `weeklyDownloads < 1000` → `'kam yuklab olinadi'`;
+- nomi `popular` dagi paketdan 1–2 harfga farq qiladi (Levenshtein masofasi, o‘zi emas) → `` `o‘xshash: ${nom}` ``, birinchi mosi.
+
+Ro‘yxatda yo‘q paketga faqat `'mavjud emas'` (va o‘xshashlik) yoziladi. Muammosizlar chiqmaydi. Natija: `[{ name, issues }]`, nom bo‘yicha.
 ::: ans
 ```js
 function lev(a, b) {
@@ -294,7 +314,13 @@ Haqiqiy tekshiruvda `npm view <paket> time.created` va npm downloads API ishlati
 ::::
 
 :::: ex o‘rta | TDD qo‘riqchisi
-`tddGuard(input, phase)` — `PreToolUse` hook mantiqi. `phase` — `'red'` (faqat testlar yoziladi) yoki `'green'` (faqat kod). Faqat `Edit`, `Write`, `MultiEdit`, `NotebookEdit` tekshiriladi (`tool_input.file_path`, `\` → `/`). Test fayli: nomi `/\.(test|spec)\.[jt]sx?$/` ga mos yoki yo‘lida `/tests/` yoki `/__tests__/` bor. `green` da test faylini tahrirlash → `{ exitCode: 2, stderr: 'TDD: yashil bosqichda testlar qulflangan — <fayl>' }`; `red` da test bo‘lmagan `src/` ichidagi faylni → `{ exitCode: 2, stderr: 'TDD: qizil bosqichda faqat testlar — <fayl>' }`. Qolgani `{ exitCode: 0 }`.
+Avval test yoziladi, keyin kod. Agent testni o‘zgartirib, “o‘tkazib” yubormasligi uchun hook yozing: `tddGuard(input, phase)`. `phase` — `'red'` (faqat testlar yoziladi) yoki `'green'` (faqat kod).
+
+- Faqat `Edit`, `Write`, `MultiEdit`, `NotebookEdit` tekshiriladi (`tool_input.file_path`, `\` → `/`).
+- Test fayli: nomi `/\.(test|spec)\.[jt]sx?$/` ga mos yoki yo‘lida `/tests/` yoki `/__tests__/` bor.
+- `green` da test fayliga tegilsa → `{ exitCode: 2, stderr: 'TDD: yashil bosqichda testlar qulflangan — <fayl>' }`.
+- `red` da `src/` ichidagi oddiy faylga tegilsa → `{ exitCode: 2, stderr: 'TDD: qizil bosqichda faqat testlar — <fayl>' }`.
+- Qolgani — `{ exitCode: 0 }`.
 ::: ans
 ```js
 const EDIT_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']
@@ -313,7 +339,15 @@ Bosqichni fayl (`.claude/tdd-phase`) yoki muhit o‘zgaruvchisidan o‘qish mumk
 ::::
 
 :::: ex oson | PR tavsifi
-Agent ochgan PR uchun `PULL_REQUEST.md` shabloni (Markdown). Sarlavhalar (`##`): `Nima o‘zgardi`, `Nega`, `Qanday tekshirildi`, `Xavf va orqaga qaytarish`, `AI ishtiroki`. `Qanday tekshirildi` bo‘limida kamida bitta kod bloki (buyruq va chiqish). Matnda issue havolasi: `Closes #N`, `Fixes #N` yoki `Resolves #N`. `AI ishtiroki` bo‘limida kim review qilgani yozilgan (`review` so‘zi).
+Agent ochgan pull request’ga yoziladigan tavsif namunasini tuzing: `PULL_REQUEST.md`. Sarlavhalar (`##`):
+
+- `Nima o‘zgardi`;
+- `Nega`;
+- `Qanday tekshirildi` — kamida bitta kod bloki: buyruq va natijasi;
+- `Xavf va orqaga qaytarish`;
+- `AI ishtiroki` — kim ko‘rib chiqqani (`review` so‘zi bo‘lsin).
+
+Matnda qaysi muammoga tegishli ekani: `Closes #N`, `Fixes #N` yoki `Resolves #N`.
 ::: ans
 ````md
 ## Nima o‘zgardi
@@ -343,7 +377,13 @@ Kodni Claude Code yozdi (TDD: testlar avval, qulflangan). `/code-review high` va
 ::::
 
 :::: ex o‘rta | Mutatsion ball
-`mutationScore(tests, original, mutants)` — `tests` — `[{ name, run }]`, `run(fn)` — `true`/`false` qaytaradi yoki tashlaydi (tashlash = yiqildi); `original` — funksiya; `mutants` — `{ nom: funksiya }`. Avval `original` hamma testdan o‘tishi kerak, aks holda `Error('asl kod testlardan o‘tmaydi')` tashlang. Mutant **o‘ldirilgan** — kamida bitta test yiqilsa. Qaytaradi `{ score, killed, survived }`: `score = killed / jami` (3 xonagacha yaxlitlangan; mutant yo‘q bo‘lsa 1), `killed` va `survived` — nomlar, `mutants` dagi tartibda.
+Testlaringiz xatoni haqiqatan sezadimi? Kodni ataylab buzib tekshiradigan `mutationScore(tests, original, mutants)` ni yozing.
+
+- `tests` — `[{ name, run }]`. `run(fn)` `true`/`false` qaytaradi yoki xato tashlaydi (bu ham yiqildi degani).
+- `original` — to‘g‘ri funksiya. U avval hamma testdan o‘tishi kerak, aks holda `Error('asl kod testlardan o‘tmaydi')`.
+- `mutants` — `{ nom: funksiya }`: ataylab buzilgan nusxalar. Kamida bitta test yiqilsa, nusxa **ushlangan** hisoblanadi.
+
+Natija: `{ score, killed, survived }`. `score = killed / jami` (3 xonagacha, nusxa yo‘q bo‘lsa 1). `killed` va `survived` — nomlar, `mutants` dagi tartibda.
 ::: ans
 ```js
 function mutationScore(tests, original, mutants) {

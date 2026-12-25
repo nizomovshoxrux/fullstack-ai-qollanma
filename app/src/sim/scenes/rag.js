@@ -1,6 +1,6 @@
 // RAG: indekslash, savol, topilmadi
 export default {
-  title: 'RAG: model sizning hujjatlaringizdan javob beradi',
+  title: 'Hujjatlaringizdan javob topish (RAG)',
   intro: 'Model sizning ichki hujjatlaringizni bilmaydi. **RAG** — savolga mos joylarni hujjatlardan **topib**, modelga savol bilan birga berish. Ikki qismdan iborat: hujjatlar **oldindan** tayyorlab qo‘yiladi, **savol kelganda** esa keraklisi topiladi.',
   facts: [['Embedding', 'matn → 1024 ta son'], ['Baza', 'PostgreSQL + pgvector'], ['Promptga', '3–8 ta eng mos bo‘lak']],
   watch: ['Hujjatlar qachon tayyorlanadi?', 'Begona tashkilot hujjati qayerda to‘siladi?', 'Mos hujjat topilmasa, model nima deydi?'],

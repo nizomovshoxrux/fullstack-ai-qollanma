@@ -1,6 +1,6 @@
 // CI/CD: yashil, test yiqildi, rollback
 export default {
-  title: 'CI/CD: kommitdan production’gacha',
+  title: 'Kod yuborildi: u saytga qanday chiqadi',
   intro: '`git push` qildingiz. Keyingi 5 daqiqada kod o‘zi tekshiriladi, image qilib yig‘iladi va serverga chiqadi — odam aralashmaydi. Tekshirish qismi **CI**, chiqarish qismi **CD** deyiladi. Muhimi: image **bir marta** yig‘iladi va hamma joyda aynan shu ishlatiladi.',
   facts: [['Tekshiruv', 'lint, typecheck, test — parallel'], ['Image tegi', '`sha-3f2a1c` (commit)'], ['Deploy', 'yangi image → migratsiya → health → almashtirish']],
   watch: ['Test o‘tmasa, image yig‘iladimi?', 'Ishlamaydigan versiya odamlarga yetib boradimi?', 'Eski versiyaga qaytish qancha vaqt oladi?'],

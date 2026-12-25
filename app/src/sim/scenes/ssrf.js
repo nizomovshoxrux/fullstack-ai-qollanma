@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { q: ['So‘rov', 'blue'], x: ['Hujum', 'coral'], c: ['Tekshiruv', 'violet'], ok: ['Ruxsat', 'green'], no: ['To‘xtatildi', 'amber'] }
 export default {
-  title: 'SSRF: server o‘z ichki tarmog‘iga hujum qiladi', nodes, kinds, intro: 'Tashkilotning ichki tarmog‘iga tashqaridan kirib bo‘lmaydi. Lekin serveringiz **ichkarida** turibdi. Agar u foydalanuvchi yozgan havolani ochsa, hujumchi ichki manzilni yozadi va server javobini unga olib keladi. Bu xato **SSRF** deyiladi.', watch: ['Ichki manzilga so‘rovni kim yubordi?', 'Tekshirilgan nom keyin boshqa joyni ko‘rsatishi mumkinmi?'],
+  title: 'SSRF: server o‘zining ichki tarmog‘ini ochib berdi', nodes, kinds, intro: 'Tashkilotning ichki tarmog‘iga tashqaridan kirib bo‘lmaydi. Lekin serveringiz **ichkarida** turibdi. Agar u foydalanuvchi yozgan havolani ochsa, hujumchi ichki manzilni yozadi va server javobini unga olib keladi. Bu xato **SSRF** deyiladi.', watch: ['Ichki manzilga so‘rovni kim yubordi?', 'Tekshirilgan nom keyin boshqa joyni ko‘rsatishi mumkinmi?'],
   variants: [
     { id: 'no', label: 'Himoyasiz', bad: true, steps: [
       { t: 'Oddiy funksiya', d: '“Webhook’ni sinash” tugmasi bor: server yozilgan manzilni ochadi va javobini ko‘rsatadi.', m: [{ f: 'h', t: 's', k: 'x', l: 'http://169.254.169.254/…' }] },

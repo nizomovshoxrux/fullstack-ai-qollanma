@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'Frontend: 2025-oktabr — 2026-dekabr', cats: { f: ['Framework va til', 'blue'], a: ['Asboblar', 'teal'], x: ['Xavfsizlik', 'coral'] },
+  kind: 'time', title: 'Frontend: 15 oyda nima o‘zgardi', cats: { f: ['Framework va til', 'blue'], a: ['Asboblar', 'teal'], x: ['Xavfsizlik', 'coral'] },
   intro: 'Yo‘l bo‘ylab yuring: har bekatda bitta voqea, nima o‘zgargani va sizga ta’siri yozilgan. Hammasini yodlash shart emas, qayerda to‘xtab qolganingizni bilish yetadi.',
   events: [
     { t: 'Next.js 16', w: '2025-10', c: 'f', d: 'Saytni yig‘adigan asbob almashdi: endi odatda **Turbopack** ishlaydi, tezroq. Shu oyda **React Compiler 1.0** ham chiqdi: `useMemo` yozish kam kerak bo‘ladi.' },

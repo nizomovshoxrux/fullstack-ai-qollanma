@@ -9,7 +9,7 @@ const N = {
   f: { label: 'Exception filter', sub: 'xato → javob', icon: 'bug', x: 47, y: 84, mx: 50, my: 86, c: 'amber' },
 }
 export default {
-  title: 'NestJS: so‘rov qaysi bosqichlardan o‘tadi',
+  title: 'NestJS’da so‘rov qaysi bekatlardan o‘tadi',
   intro: 'So‘rov sizning kodingizga yetguncha bir necha bekatdan o‘tadi. Har biri bitta savolga javob beradi:\n**Middleware:** umumiy ishlar — jurnal, himoya headerlari.\n**Guard:** kim so‘rayapti va mumkinmi?\n**Interceptor:** ishdan oldin va keyin nima qilish kerak?\n**Pipe:** kelgan ma’lumot to‘g‘rimi?\n**Filter:** xato bo‘lsa, qanday javob qaytadi?',
   facts: [['Tartib', 'middleware → guard → interceptor → pipe → controller'], ['Xato', 'istalgan joydan → exception filter']],
   watch: ['Guard o‘tkazmasa, pipe ishlaydimi?', 'Interceptor necha marta ishlaydi?', 'Qaysi xato qaysi bekatda to‘xtadi?'],

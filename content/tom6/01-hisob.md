@@ -33,7 +33,7 @@ Mijoz bu raqamlarni aytib bera olmaydi. Shuning uchun variant taklif qiling: “
 
 **Bu nima.** p95 = 180 ms degani: 100 ta so‘rovdan 95 tasi 180 ms dan tez, qolgan 5 tasi sekinroq. O‘rtacha son esa sekinlarni yashirib qo‘yadi.
 
-::: sim persentil | Sekin so‘rovlar ulushini 0 dan 6 % ga suring: qaysi bayroqcha birinchi sakraydi, qaysisi oxirgi?
+::: sim persentil | Sekin so‘rovlar ulushini 0 dan 6 % ga suring: qaysi bayroqcha birinchi siljiydi, qaysisi oxirgi?
 :::
 
 - **O‘rtacha aldaydi.** 99 ta so‘rov 50 ms, bittasi 10 soniya bo‘lsa, o‘rtacha 150 ms chiqadi. Yaxshi ko‘rinadi, lekin bitta odam kutib charchab ketdi.
@@ -42,7 +42,7 @@ Mijoz bu raqamlarni aytib bera olmaydi. Shuning uchun variant taklif qiling: “
 
 ## Yoddan bilish kerak bo‘lgan raqamlar
 
-::: sim kechikish | Sakkiz zina. Har birini bosing: 1 nanosoniya 1 soniya bo‘lsa, qolganlari qancha bo‘lardi?
+::: sim kechikish | Sakkizta amal. Har birini bosing: eng tezi 1 soniya bo‘lsa, qolganlari qancha bo‘lardi?
 :::
 
 Uch xulosa:
@@ -66,7 +66,7 @@ Bitta server taxminan nimaga ulguradi (oddiy so‘rovlarda):
 
 **Nega kerak.** Aniq sonni emas, **tartibni** bilish uchun: o‘ntami, mingtami yoki yuz mingtami. Shunga qarab oddiy yoki murakkab yechim tanlanadi.
 
-::: sim hisob | Tayyor misollardan birini tanlang, keyin DAU’ni suring: qaysi nuqtada bitta baza yetmay qoladi?
+::: sim hisob | Tayyor misollardan birini tanlang, keyin kunlik foydalanuvchilarni (DAU) suring: qachon bitta baza yetmay qoladi?
 :::
 
 Qo‘lda hisoblash uchun oson qoidalar:
@@ -142,9 +142,15 @@ Yaxlitlash oxirida: oraliq natijani yaxlitlasangiz, xato ko‘payib boradi. `avg
 ::::
 
 :::: ex o‘rta | Disk qancha kerak
-`storage({ perDay, bytes, months, growth, copies })` — `perDay` ta yozuv/kun, har biri `bytes` bayt, `months` oy, har oy kunlik son `growth` ga ko‘payadi (masalan `0.1` — 10 %), nusxalar soni `copies`. Bir oy — 30 kun. Jami baytni qaytaring.
+Loyihaga qancha disk kerakligini hisoblang. Ikki funksiya yozing.
 
-`human(bytes)` esa uni o‘qiladigan qiladi: `999` → `"999 B"`, `1500` → `"1.5 KB"`, `240000000` → `"240 MB"`. O‘nli birliklar (1 KB = 1000 B), ko‘pi bilan bitta kasr raqam, `.0` yozilmaydi.
+**`storage({ perDay, bytes, months, growth, copies })`** — jami necha bayt:
+
+- `perDay` — kuniga nechta yozuv, `bytes` — har biri necha bayt, `months` — necha oy saqlanadi;
+- `growth` — kunlik son har oy qancha ko‘payadi (`0.1` — 10 %);
+- `copies` — nechta nusxada saqlanadi. Bir oy — 30 kun.
+
+**`human(bytes)`** — sonni o‘qishga qulay qiladi: `999` → `"999 B"`, `1500` → `"1.5 KB"`, `240000000` → `"240 MB"`. 1 KB = 1000 B, ko‘pi bilan bitta kasr raqam, `.0` yozilmaydi.
 ::: ans
 ```js
 function storage({ perDay, bytes, months, growth = 0, copies = 1 }) {

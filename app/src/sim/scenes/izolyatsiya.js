@@ -6,7 +6,7 @@ const nodes = {
 }
 const kinds = { sql: ['SQL', 'amber'], res: ['Natija', 'green'], wait: ['Kutish', 'gray'], err: ['Xato', 'coral'] }
 export default {
-  title: 'Parallel tranzaksiyalar: 100 − 30 − 50 = 50?',
+  title: 'Bitta hisobdan ikki kishi bir vaqtda pul yechsa',
   intro: 'Hisobda 100 so‘m bor. A 30, B esa 50 yechmoqchi, **ikkalasi bir vaqtda**. Oxirida 20 qolishi kerak. Har biri “o‘qi → hisobla → yoz” qilsa, birining ishi **yo‘qolib ketishi** mumkin.',
   facts: [['Standart daraja', 'READ COMMITTED'], ['To‘g‘ri natija', '100 − 30 − 50 = **20**']],
   watch: ['B hisobda qancha pul bor deb o‘yladi?', 'Qulf qo‘yilganda kim kutadi?', 'Baza xato qaytarsa, dastur nima qilishi kerak?'],

@@ -1,6 +1,6 @@
 // CSRF: begona sahifa foydalanuvchi nomidan so‘rov yuboradi
 export default {
-  title: 'CSRF: begona sayt sizning cookie’ngiz bilan pul o‘tkazadi',
+  title: 'CSRF: begona sayt sizning nomingizdan so‘rov yuboradi',
   intro: '**CSRF** — begona sahifa sizning nomingizdan so‘rov yuborishi.\nSiz `app.uz` ga kirgansiz, brauzerda sessiya cookie’si bor. Boshqa oynada begona sahifani ochdingiz, u yashirin forma yubordi. Brauzer cookie’ni so‘rov **qayerga ketayotganiga** qarab qo‘shadi, kim so‘raganiga qaramaydi. Server uchun bu so‘rov xuddi siznikidek.',
   watch: ['Hujumchi server javobini o‘qiy oladimi?', '`SameSite=Lax` oddiy havola va forma uchun bir xil ishlaydimi?', 'Server so‘rov qaysi saytdan kelganini qanday biladi?'],
   nodes: {

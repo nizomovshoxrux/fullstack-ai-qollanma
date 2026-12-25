@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { g: ['Hosil bo‘ladi', 'blue'], ok: ['Mos', 'green'], no: ['Ajralib ketdi', 'coral'], h: ['Qo‘lda', 'gray'] }
 export default {
-  title: 'Bitta sxema — to‘rt natija', nodes, kinds, intro: '“Sarlavha — 200 belgigacha matn” degan qoida to‘rt joyda kerak: serverdagi tekshiruvda, TypeScript tiplarida, API hujjatida va saytda. Savol: uni to‘rt marta yozasizmi yoki **bir marta** yozib, qolganini undan yasaysizmi?', watch: ['Yangi maydon qo‘shilsa, nechta faylni o‘zgartirish kerak?', 'Saytni buzadigan o‘zgarishni kim ushlaydi?'],
+  title: 'Bitta qoida yozing, qolgani o‘zi yasalsin', nodes, kinds, intro: '“Sarlavha — 200 belgigacha matn” degan qoida to‘rt joyda kerak: serverdagi tekshiruvda, TypeScript tiplarida, API hujjatida va saytda. Savol: uni to‘rt marta yozasizmi yoki **bir marta** yozib, qolganini undan yasaysizmi?', watch: ['Yangi maydon qo‘shilsa, nechta faylni o‘zgartirish kerak?', 'Saytni buzadigan o‘zgarishni kim ushlaydi?'],
   variants: [
     { id: 'one', label: 'Bitta manba', steps: [
       { t: 'Sxemadan tekshiruv va tip', d: 'Qoida bitta Zod sxemasida yozilgan. Dastur ishlayotganda u kelgan ma’lumotni tekshiradi, kod yozayotganda undan TypeScript tipi olinadi.', m: [{ f: 'z', t: 'v', k: 'g', l: 'parse()' }, { f: 'z', t: 't', k: 'g', l: 'z.infer' }] },

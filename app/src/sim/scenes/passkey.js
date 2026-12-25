@@ -1,6 +1,6 @@
 // Passkey (WebAuthn): ro‘yxatdan o‘tish, kirish va fishing
 export default {
-  title: 'Passkey: parolsiz kirish va nega fishing ishlamaydi',
+  title: 'Passkey: parolsiz kirish qanday ishlaydi',
   intro: '**Passkey** — parol o‘rniga telefon yoki noutbukda saqlanadigan ikki kalit. **Maxfiy** kalit qurilmadan hech qachon chiqmaydi, **ochiq** kalit saytda turadi.\nKirishda sayt tasodifiy son beradi, qurilma unga maxfiy kalit bilan imzo qo‘yadi. Barmoq izi yoki Face ID faqat shu kalitni ochish uchun kerak.',
   watch: ['Serverga nima yuboriladi: parolmi, barmoq izimi?', 'Soxta saytda nega ishlamaydi?', 'Saytning bazasi o‘g‘irlansa nima bo‘ladi?'],
   nodes: {

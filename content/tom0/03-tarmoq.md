@@ -343,7 +343,11 @@ Sabab zanjiri bir necha qavat bo‘lishi mumkin, shuning uchun sikl.
 ::::
 
 :::: ex o‘rta | Port ichida nima bor
-`~/loyiha` da ishlayapsiz. `api.app.uz` dan javob kelmayapti. Terminalda tekshirib, `javob.txt` ga **uch qator** yozing: 1) `api.app.uz` ning IP manzili; 2) shu kompyuterda 3000-portni ushlab turgan jarayonning PID’i; 3) `http://localhost:3000/health` qaytargan status kodi.
+`~/loyiha` da ishlayapsiz. `api.app.uz` dan javob kelmayapti. Terminalda tekshirib, `javob.txt` ga **uch qator** yozing:
+
+1. `api.app.uz` ning IP manzili
+2. shu kompyuterda 3000-portni ushlab turgan jarayonning PID’i
+3. `http://localhost:3000/health` qaytargan status kodi
 ::: ans
 ```bash
 {

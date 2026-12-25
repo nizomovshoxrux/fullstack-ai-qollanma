@@ -393,7 +393,13 @@ jobs:
 ::::
 
 :::: ex o‘rta | Haqiqiy baza bilan testlar
-`test` job’iga `services`: `postgres` (`postgres:18-alpine`, foydalanuvchi/parol/baza `taskflow`/`taskflow`/`taskflow_test`, `5432:5432`, `pg_isready` health options) va `redis` (`redis:8-alpine`, `6379:6379`); job `env` da `DATABASE_URL` (`localhost:5432/taskflow_test`) va `REDIS_URL`; `npm ci` dan keyin `npx prisma migrate deploy`, keyin `npm test`. PR’larda eski tekshiruv bekor qilinsin (`concurrency`), `main` da — yo‘q.
+GitHub’dagi testlar haqiqiy baza bilan ishlasin. `test` job’iga qo‘shing:
+
+- `services`: `postgres` (`postgres:18-alpine`, foydalanuvchi/parol/baza — `taskflow`/`taskflow`/`taskflow_test`, `5432:5432`, `pg_isready` tekshiruvi) va `redis` (`redis:8-alpine`, `6379:6379`);
+- `env` da `DATABASE_URL` (`localhost:5432/taskflow_test`) va `REDIS_URL`;
+- qadamlar: `npm ci` → `npx prisma migrate deploy` → `npm test`.
+
+Pull request’ga yangi commit kelsa, eski tekshiruv to‘xtatilsin (`concurrency`), `main` da esa to‘xtatilmasin.
 ::: ans
 ```yaml
 name: CI
@@ -485,7 +491,14 @@ jobs:
 ::::
 
 :::: ex qiyin | Xavfli workflow
-Starter’dagi “PR’ga avtomatik izoh” workflow’i to‘rt xil xavfli: `pull_request_target` + PR kodini checkout qilib `npm install` bajaradi, `permissions: write-all`, action’lar `@main`/`@v7` da, `run:` ichida `${{ github.event.pull_request.title }}`. Tuzating: `pull_request` hodisasi; yuqorida `contents: read`, job’da faqat `pull-requests: write`; barcha `uses` — 40 belgili SHA; sarlavha `env` orqali; checkout’da `persist-credentials: false`; `run:` ichida `secrets.` va `github.event.` qolmasin.
+Pull request’ga o‘zi izoh yozadigan bu workflow to‘rt xil xavfli: begona odam kodini sirlar bilan ishga tushiradi (`pull_request_target` va `npm install`), hamma narsaga huquqi bor (`permissions: write-all`), tayyor action’lar o‘zgaruvchan versiyada (`@main`/`@v7`), sarlavha to‘g‘ridan-to‘g‘ri buyruqqa qo‘yilgan (`${{ github.event.pull_request.title }}`). Tuzating:
+
+- hodisa — `pull_request`;
+- huquqlar: yuqorida `contents: read`, job’da faqat `pull-requests: write`;
+- hamma `uses` — 40 belgili SHA bilan;
+- sarlavha `env` orqali beriladi;
+- checkout’da `persist-credentials: false`;
+- `run:` ichida `secrets.` va `github.event.` qolmasin.
 ::: ans
 ```yaml
 name: PR izohi
@@ -524,7 +537,13 @@ jobs:
 ::::
 
 :::: ex qiyin | Production deploy
-`deploy.yml`: `CI` workflow’i `main` da tugagach (`workflow_run`, `completed`) va qo‘lda (`workflow_dispatch`, ixtiyoriy `sha` kiritmasi bilan); `concurrency` — `deploy-production`, **bekor qilinmaydi**; job `if` — qo‘lda yoki CI `success`; `environment: production` (`url` bilan); `timeout-minutes`; qadamlar: SSH kaliti (sirlar `env` orqali), keyin bitta `run` da tartib bilan `docker compose pull` → `docker compose run --rm migrate` → `docker compose up -d`, image tag’i — `SHA` (`latest` emas); oxirida `curl` bilan health check.
+Testlar o‘tgach, serverga o‘zi chiqaradigan `deploy.yml` ni yozing.
+
+- **Qachon ishlaydi:** `CI` workflow’i `main` da tugaganda (`workflow_run`, `completed`) va qo‘lda (`workflow_dispatch`, ixtiyoriy `sha` bilan). Job `if` — qo‘lda yoki CI `success` bo‘lsa.
+- **Bir vaqtda bittasi:** `concurrency` — `deploy-production`, boshlangani **bekor qilinmaydi**.
+- `environment: production` (`url` bilan), `timeout-minutes`.
+- **Qadamlar:** SSH kaliti (sirlar `env` orqali) → bitta `run` da `docker compose pull` → `docker compose run --rm migrate` → `docker compose up -d` → `curl` bilan ishlayotganini tekshirish.
+- Image belgisi — `SHA`, `latest` emas: qaysi versiya chiqqani aniq bo‘lsin.
 ::: ans
 ```yaml
 name: Deploy

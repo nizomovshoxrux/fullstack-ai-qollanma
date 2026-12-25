@@ -8,7 +8,7 @@ const nodes = {
   r: { label: 'Ekran', sub: 'chizish', icon: 'browser', x: 8, y: 90, mx: 20, my: 86, c: 'teal' },
 }
 export default {
-  title: 'JavaScript bitta oqimda qanday “hammasini” ulguradi', intro: 'JavaScript bir paytda faqat **bitta** funksiyani bajaradi. Shunga qaramay, so‘rov javobini kutayotganda sahifa ishlab turadi, chunki kutish bilan u emas, brauzer shug‘ullanadi.\n**Call stack:** hozir bajarilayotgan funksiyalar turadigan joy.\n**Navbat:** tayyor bo‘lgan, lekin hali bajarilmagan funksiyalar kutadigan joy.\n**Event loop:** stack bo‘shaganda navbatdan keyingisini olib beradigan mexanizm.', nodes,
+  title: 'JavaScript bir vaqtda bitta ish bilan qanday ulguradi', intro: 'JavaScript bir paytda faqat **bitta** funksiyani bajaradi. Shunga qaramay, so‘rov javobini kutayotganda sahifa ishlab turadi, chunki kutish bilan u emas, brauzer shug‘ullanadi.\n**Call stack:** hozir bajarilayotgan funksiyalar turadigan joy.\n**Navbat:** tayyor bo‘lgan, lekin hali bajarilmagan funksiyalar kutadigan joy.\n**Event loop:** stack bo‘shaganda navbatdan keyingisini olib beradigan mexanizm.', nodes,
   watch: ['Javob kutilayotganda call stack band bo‘ladimi?', 'Ikki navbatdan qaysi biri oldin bo‘shatiladi?'],
   kinds: { c: ['Topshirish', 'cyan'], q: ['Navbatga', 'amber'], p: ['Navbatdan', 'green'], d: ['Chizish', 'teal'], no: ['To‘siq', 'coral'] },
   variants: [

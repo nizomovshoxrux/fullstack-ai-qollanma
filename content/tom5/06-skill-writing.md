@@ -100,7 +100,7 @@ allowed-tools: Bash(gh issue view *) Bash(pnpm vitest run *)
 `disable-model-invocation: true` :: Agent o‘zi ochmaydi, faqat siz `/fix-issue 42` deb.
 `argument-hint: [issue-raqami]` :: `/` yozganda chiqadigan eslatma.
 `allowed-tools: Bash(gh issue view *) Bash(pnpm vitest run *)` :: Shu ikki buyruq so‘ralmasdan ishlaydi.
-`!`git status --short`` :: Agent darhol nima o‘zgarganini ko‘radi.
+`` !`git status --short` `` :: Agent darhol nima o‘zgarganini ko‘radi.
 `$0` :: Siz yozgan raqam: 42.
 :::
 
@@ -205,7 +205,14 @@ Ikki narsa tekshiriladi: **kerak paytda** ochiladimi va ochilganda **natija yaxs
 ## Mashqlar
 
 :::: ex o‘rta | /release skill’i
-`.claude/skills/release/SKILL.md`: `name: release`; `description` (40+ belgi); `disable-model-invocation: true`; `allowed-tools` — `Bash(git tag *)` bor, `--force`, `Bash(*)` va `rm ` yo‘q; tana — kamida 4 ta raqamlangan qadam; birinchi qadamda toza ishchi daraxt (`git status` va “toza”) tekshiruvi va bo‘lmasa **to‘xtash** (`to‘xta`); teg push qilinadi (`git push` va `tag`/`v<`); nashrni CI qilishi aytilgan (`CI`), lokal `npm publish` taqiqlangan (`npm publish` faqat “qilma” bilan bir qatorda).
+Yangi versiya chiqarishni boshqaradigan skill yozing: `.claude/skills/release/SKILL.md`. Uni faqat odam ishga tushirsin.
+
+- `name: release`, `description` (40+ belgi), `disable-model-invocation: true`;
+- `allowed-tools` — `Bash(git tag *)` bor; `--force`, `Bash(*)` va `rm ` yo‘q;
+- kamida 4 ta raqamlangan qadam;
+- birinchi qadam: saqlanmagan o‘zgarish yo‘qligini tekshirish (`git status`, “toza”), bo‘lsa — **to‘xtash** (`to‘xta`);
+- teg yuboriladi (`git push` va `tag`/`v<`);
+- nashrni CI qilishi aytilgan (`CI`), kompyuterdan `npm publish` qilish taqiqlangan (`npm publish` faqat “qilma” bilan bir qatorda).
 ::: ans
 ```markdown
 ---
@@ -224,7 +231,14 @@ allowed-tools: Bash(git status *) Bash(git tag *) Bash(git push origin v*) Bash(
 ::::
 
 :::: ex o‘rta | Argumentlarni joylash
-`renderSkill(content, input, { names = [], env = {} } = {})` — Claude Code o‘rinbosarlari. `input` — `/nom` dan keyingi qator; argumentlar shell uslubida bo‘linadi (`"…"` va `'…'` — bitta argument, qo‘shtirnoqsiz). Qoidalar: `\$` → `$` (so‘zma-so‘z, boshqa almashtirishlarga tushmaydi); `$ARGUMENTS[N]` va `$N` — N-chi argument (0 dan), yo‘q bo‘lsa o‘zgarmaydi; `$ARGUMENTS` — `input` o‘zi; `names` dagi `$nom` — mos pozitsiyadagi argument yoki bo‘sh satr; `${KALIT}` — `env[KALIT]` (yo‘q bo‘lsa o‘zgarmaydi). `input` bo‘sh emas va hech bir argument o‘rinbosari ishlatilmagan bo‘lsa — oxiriga `\n\nARGUMENTS: <input>`.
+Skill matnidagi `$0`, `$ARGUMENTS` kabi joylarga foydalanuvchi yozganini qo‘yadigan `renderSkill(content, input, { names = [], env = {} } = {})` ni yozing. `input` — `/nom` dan keyingi qator. U so‘zlarga bo‘linadi, `"…"` va `'…'` ichidagisi bitta hisoblanadi (qo‘shtirnoqsiz).
+
+- `\$` → oddiy `$`, almashtirilmaydi;
+- `$ARGUMENTS[N]` va `$N` — N-chi so‘z (0 dan), yo‘q bo‘lsa o‘zgarmaydi;
+- `$ARGUMENTS` — butun `input`;
+- `names` dagi `$nom` — shu o‘rindagi so‘z yoki bo‘sh satr;
+- `${KALIT}` — `env[KALIT]`, yo‘q bo‘lsa o‘zgarmaydi;
+- `input` bor, lekin matnda hech qaysi joyga qo‘yilmagan bo‘lsa — oxiriga `\n\nARGUMENTS: <input>`.
 ::: ans
 ```js
 function splitArgs(s) {
@@ -257,7 +271,14 @@ function renderSkill(content, input, { names = [], env = {} } = {}) {
 ::::
 
 :::: ex o‘rta | Skill benchmark’i
-`benchmark(runs)` — skill-creator’ning `benchmark.json` ini hisoblang. `runs` — `[{ case, withSkill, passed, tokens, ms }]`. Qaytaradi `{ with: S, without: S, delta: { passRate, tokens, ms }, regressions }`: `S = { runs, passRate, avgTokens, avgMs }` (`passRate` — 0..1, o‘rtachalar butun songa yaxlitlangan), `delta` — `with − without`, `regressions` — skill’siz o‘tgan, skill bilan esa yiqilgan holatlar nomlari (alifbo tartibida, takrorsiz). Bo‘sh guruh — `{ runs: 0, passRate: 0, avgTokens: 0, avgMs: 0 }`.
+Skill haqiqatan yordam beryaptimi? Skill bilan va usiz natijalarni solishtiradigan `benchmark(runs)` ni yozing. `runs` — `[{ case, withSkill, passed, tokens, ms }]`.
+
+Natija: `{ with: S, without: S, delta: { passRate, tokens, ms }, regressions }`.
+
+- `S = { runs, passRate, avgTokens, avgMs }`: `passRate` — 0 dan 1 gacha, o‘rtachalar butun songacha yaxlitlangan;
+- `delta` — `with − without`;
+- `regressions` — skill’siz uddalangan, skill bilan esa yiqilgan holatlar (alifbo tartibida, takrorsiz);
+- bo‘sh guruh — `{ runs: 0, passRate: 0, avgTokens: 0, avgMs: 0 }`.
 ::: ans
 ```js
 function stats(rs) {
@@ -282,7 +303,13 @@ Skill o‘tish ulushini 0,40 dan 0,90 ga ko‘tarib, har so‘rovga 3 000 token 
 ::::
 
 :::: ex oson | /fix-issue skill’i
-`.claude/skills/fix-issue/SKILL.md`: `name: fix-issue`; `disable-model-invocation: true`; `argument-hint` bor; `allowed-tools` da `Bash(gh issue view *)`; tanada qator boshida `` !`git status --short` `` (dinamik kontekst); issue raqami — `$0` yoki `$ARGUMENTS` orqali `gh issue view` buyrug‘ida; raqamlangan qadamlar orasida **avval yiqiladigan test** (`avval` va `test`) va tekshiruv buyrug‘i backtick ichida (`vitest`, `jest` yoki `pnpm test`).
+GitHub’dagi muammoni (issue) raqami bo‘yicha tuzatadigan skill yozing: `.claude/skills/fix-issue/SKILL.md`. Ishlatilishi: `/fix-issue 42`.
+
+- `name: fix-issue`, `disable-model-invocation: true`, `argument-hint` bor;
+- `allowed-tools` da `Bash(gh issue view *)`;
+- matnda qator boshida `` !`git status --short` ``: skill ochilganda buyruq ishlab, natijasi matnga qo‘shiladi;
+- issue raqami `$0` yoki `$ARGUMENTS` orqali `gh issue view` buyrug‘iga beriladi;
+- raqamlangan qadamlar ichida **avval yiqiladigan test** (`avval` va `test`) va backtick ichida tekshiruv buyrug‘i (`vitest`, `jest` yoki `pnpm test`).
 ::: ans
 ```markdown
 ---

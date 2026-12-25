@@ -8,7 +8,7 @@ const N = {
   sh: { label: 'scripts/', sub: 'check.sh', icon: 'terminal', x: 66, y: 86, mx: 76, my: 84, c: 'amber' },
 }
 export default {
-  title: 'Skill qachon va qancha yuklanadi',
+  title: 'Skill qachon va qancha joy oladi',
   intro: '**Skill** — bitta ishni qanday qilishni tushuntiradigan papka: masalan, “bazani qanday o‘zgartiramiz”. O‘nlab skill bo‘lsa ham, joy to‘lmaydi: agent avval faqat **nomi va izohini** ko‘radi. Matnini kerak bo‘lganda, qo‘shimcha fayllarini undan ham keyin o‘qiydi.',
   facts: [['1-bosqich', 'tavsif — ~100 token, doim'], ['2-bosqich', '`SKILL.md` — chaqirilganda'], ['3-bosqich', 'fayl va skriptlar — o‘qilsa yoki ishlatilsa']],
   watch: ['Har qadamda qancha joy band bo‘ladi?', 'Skriptning matni ham o‘qiladimi?', 'Izohi noaniq bo‘lsa, nima bo‘ladi?'],

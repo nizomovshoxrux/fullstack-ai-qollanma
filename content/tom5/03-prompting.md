@@ -205,7 +205,14 @@ Birinchi daqiqada kuzatib turing:
 ## Mashqlar
 
 :::: ex oson | Prompt tekshiruvchi
-`lintPrompt(text)` → `{ score, missing }`: to‘rt mezon — `joy` (fayl yo‘li: `@` yoki `src/`, `test/`, `apps/` bilan boshlanadigan yo‘l, yoki `.ts`, `.js`, `.vue`, `.sql`, `.md` kengaytmali fayl nomi), `simptom` (so‘zlardan biri: `xato`, `error`, `yiqil`, `ishlamay`, `kutilgan`, `qaytar`, raqamli HTTP status `4xx`/`5xx`), `tekshiruv` (`test`, `typecheck`, `lint`, `build`, `tsc`, yoki backtick ichidagi buyruq), `doira` (`faqat`, `kutubxona`, `tegma`, `o‘zgartirma`, `doira`). Katta-kichik harf farqsiz. `missing` — yo‘q mezonlar shu tartibda, `score = 4 − missing.length`.
+Topshiriq agentga tushunarlimi? To‘rt narsani tekshiradigan `lintPrompt(text)` → `{ score, missing }` ni yozing (katta-kichik harf farqsiz):
+
+- `joy` — qayerda: `@`, yoki `src/`, `test/`, `apps/` bilan boshlanadigan yo‘l, yoki `.ts`, `.js`, `.vue`, `.sql`, `.md` li fayl nomi;
+- `simptom` — nima bo‘lyapti: `xato`, `error`, `yiqil`, `ishlamay`, `kutilgan`, `qaytar` yoki `4xx`/`5xx` ko‘rinishidagi status;
+- `tekshiruv` — qanday tekshiriladi: `test`, `typecheck`, `lint`, `build`, `tsc` yoki backtick ichidagi buyruq;
+- `doira` — nimaga tegmaslik: `faqat`, `kutubxona`, `tegma`, `o‘zgartirma`, `doira`.
+
+`missing` — yo‘qlari shu tartibda, `score = 4 − missing.length`.
 ::: ans
 ```js
 const RULES = [
@@ -225,7 +232,14 @@ Bu — oddiy evristika, “yaxshi prompt” ning ta’rifi emas: o‘rganish uch
 ::::
 
 :::: ex o‘rta | SPEC.md
-TaskFlow public API’si uchun rate limiting spetsifikatsiyasini yozing. Tuzilma: `#` sarlavha; `## Maqsad`; `## Talablar` — kamida 3 ta ro‘yxat bandi, ular orasida `429` va `Retry-After` tilga olinsin; `## Chegaraviy holatlar` — kamida 2 band; `## Qabul mezonlari` — ichida `bash` kod bloki va unda test buyrug‘i (`pnpm`, `npm` yoki `npx` bilan); `## Doiradan tashqari` — kamida 1 band.
+TaskFlow API’siga juda ko‘p so‘rov yuborilishini cheklash (rate limiting) uchun agentga beriladigan `SPEC.md` ni yozing. Bo‘limlari:
+
+- `#` sarlavha;
+- `## Maqsad`;
+- `## Talablar` — kamida 3 ta band, ular orasida `429` va `Retry-After` bo‘lsin;
+- `## Chegaraviy holatlar` — kamida 2 ta band;
+- `## Qabul mezonlari` — ichida `bash` kod bloki va test buyrug‘i (`pnpm`, `npm` yoki `npx`);
+- `## Doiradan tashqari` — kamida 1 ta band.
 ::: ans
 ````md
 # Public API: rate limiting
@@ -260,7 +274,13 @@ pnpm test:e2e -- rate-limit.e2e-spec.ts
 ::::
 
 :::: ex o‘rta | Promptni qayta yozish
-Starter’dagi `PROMPT.md` — “login bug’ni tuzat”. Uni agentga beriladigan aniq topshiriqqa aylantiring: `@` bilan papka yoki fayl (masalan, `@src/auth/`); simptom (sessiya muddati, token yangilash — `muddat`/`token` so‘zlaridan biri); **avval yiqiladigan test** (`avval` va `test` so‘zlari); backtick ichida tekshiruv buyrug‘i; doira cheklovi (`faqat`, `kutubxona` yoki `tegma`). Hammasi — 80 so‘zgacha, sarlavhasiz oddiy matn.
+`PROMPT.md` da “login bug’ni tuzat” deb yozilgan, xolos. Agent undan hech narsa tushunmaydi. Uni aniq topshiriqqa aylantiring (80 so‘zgacha, sarlavhasiz oddiy matn):
+
+- qayerda: `@` bilan papka yoki fayl, masalan `@src/auth/`;
+- nima bo‘lyapti: sessiya muddati yoki token yangilanishi haqida (`muddat`/`token` so‘zi bo‘lsin);
+- **avval yiqiladigan test** yozsin (`avval` va `test` so‘zlari);
+- qanday tekshirishi: backtick ichida buyruq;
+- nimaga tegmasligi: `faqat`, `kutubxona` yoki `tegma`.
 ::: ans
 ```md
 Foydalanuvchilar sessiya muddati tugagach qayta kira olmayapti: refresh token yangilanmaydi va 401 qaytadi.
@@ -272,7 +292,13 @@ Yangi kutubxona qo‘shma, faqat auth modulini o‘zgartir.
 ::::
 
 :::: ex oson | Ikki muvaffaqiyatsiz tuzatish
-Agentdan TaskFlow’dagi sana filtrini tuzatishni so‘radingiz. Birinchi urinishda u UTC’ni hisobga olmadi; siz aytdingiz — u filtrni frontend’da o‘zgartirdi, lekin muammo API’da edi; siz yana aytdingiz — endi ikkala joyda ham o‘zgartirib, eski testni o‘chirdi. Keyingi qadamingiz nima va yangi prompt qanday bo‘ladi?
+Agentdan sana filtrini tuzatishni so‘radingiz:
+
+1. Birinchi urinishda vaqt mintaqasini (UTC) hisobga olmadi. Siz aytdingiz.
+2. Filtrni frontend’da o‘zgartirdi, muammo esa API’da edi. Siz yana aytdingiz.
+3. Endi ikkala joyda ham o‘zgartirib, eski testni o‘chirib yubordi.
+
+Keyingi qadamingiz nima? Yangi topshiriq qanday bo‘ladi?
 ::: ans
 Uchinchi tuzatish emas — `/rewind` bilan kodni boshlang‘ich holatga qaytarish (yoki `git restore`), keyin `/clear` va o‘rganilgan narsani o‘z ichiga olgan yangi prompt: “`GET /api/tasks?dueFrom=&dueTo=` filtri Toshkent vaqtida kun chegarasini noto‘g‘ri hisoblaydi (masalan, 2026-12-03T23:30+05:00 dagi vazifa 3-dekabrga tushmaydi). Muammo API’da (`src/tasks/tasks.query.ts`), frontend’ga tegma. Avval shu holat uchun yiqiladigan test yoz, mavjud testlarni o‘chirma yoki o‘zgartirma, keyin tuzat va `pnpm vitest run src/tasks` chiqishini ko‘rsat.” Yangi sessiyada ikki noto‘g‘ri urinish kontekstda yo‘q, prompt esa simptom, joy, doira va tekshiruvni aniq beradi. Testni o‘chirish takrorlansa — test fayllarini hook bilan himoyalash (8-bob).
 :::

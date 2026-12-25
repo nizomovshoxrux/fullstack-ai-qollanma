@@ -8,106 +8,106 @@ zonename: Amaliyot
 roadmap: System Design: capstone
 time: 10–12 soat
 versions: 6-tomning hamma boblari
-lead: Bilim tarqoq holda foydasiz. Bu bobda oltita taniqli tizimni to‘qqiz qadam bo‘yicha noldan loyihalaymiz. Har birida bitta qiyin joyi bor — butun dizayn aynan o‘sha atrofida quriladi. Avval o‘zingiz 20 daqiqa urinib ko‘ring, keyin tahlilni o‘qing, so‘ng mashqda dizayningizni ishlatib tekshiring.
+lead: Bobda oltita mashhur tizimni boshidan loyihalaymiz: havola qisqartiruvchi, yangiliklar lentasi, chat, video sayt, chipta sotish va TaskFlow. Har birida bitta qiyin joy bor, butun yechim shu atrofida quriladi. Avval 20 daqiqa o‘zingiz urinib ko‘ring, keyin tahlilni o‘qing, so‘ng mashqda yechimingizni ishlatib tekshiring.
 ---
 
 ## Qanday ishlash kerak
 
-Suhbatda ham, ishda ham vaqt taqsimoti taxminan shunday (45 daqiqa):
+Ishga kirish suhbatida ham, ishda ham vaqt taxminan shunday bo‘linadi (45 daqiqa):
 
-| Vaqt | Nima | Xato |
+| Vaqt | Nima | Ko‘p uchraydigan xato |
 |---|---|---|
-| 5 daq | Savollar: kim, nima, qancha | Darhol chizishni boshlash |
-| 5 daq | Hisob: so‘rov/s, hajm | 15 daqiqa arifmetika |
-| 10 daq | Umumiy sxema va oqim | Har qutiga mashhur nom yozish |
-| 15 daq | **Eng qiyin joyini** chuqur | Hamma narsaga yuzaki tegish |
-| 7 daq | Nosozlik, xavfsizlik | “Yiqilmaydi” |
-| 3 daq | Trade-off, keyingi qadam | “Ideal yechim” |
+| 5 daqiqa | Savol berish: kim uchun, nima, qancha | Darhol chizishni boshlash |
+| 5 daqiqa | Hisob: soniyasiga so‘rov, hajm | 15 daqiqa arifmetika |
+| 10 daqiqa | Umumiy chizma va ma’lumot yo‘li | Har qutiga mashhur nom yozish |
+| 15 daqiqa | **Eng qiyin joyini** chuqur ko‘rish | Hammasiga yuzaki tegish |
+| 7 daqiqa | Nima buziladi, xavfsizlik | “Buzilmaydi” deyish |
+| 3 daqiqa | Nimani berdik, keyin nima | “Bu ideal yechim” deyish |
 
-Har case’ning sarlavhasida o‘sha qiyin joy yozilgan. Uni topish — dizaynerning asosiy mahorati.
+Har misolning sarlavhasida o‘sha qiyin joy yozilgan. Uni topa olish eng muhim mahorat.
 
 ## 1. URL qisqartirgich — hammasi o‘qish
 
-**Talab.** Uzun havola → `tsk.uz/aB3xK9`. Kuniga 1 mln yangi havola, 500 mln o‘tish. Yo‘naltirish p95 < 100 ms. Havola 5 yil yashaydi. Bosishlar soni ko‘rinadi.
+**Nima quramiz.** Uzun havola o‘rniga qisqasi: `tsk.uz/aB3xK9`. Kuniga 1 mln yangi havola yaratiladi, 500 mln marta bosiladi. 0,1 soniyada ochilsin, 5 yil ishlasin, necha marta bosilgani ko‘rinsin.
 
-**Hisob.** O‘tish: 500 mln ÷ 86 400 ≈ 5 800/s, cho‘qqida ~12 000. Yaratish: 12/s. Hajm: 1 mln × 365 × 5 × 500 B ≈ 0,9 TB. O‘qish yozishdan 500 baravar ko‘p.
+**Hisob.** Bosish: 500 mln ÷ 86 400 ≈ 5 800/s, eng band paytda ~12 000. Yaratish: 12/s. Joy: 1 mln × 365 × 5 × 500 B ≈ 0,9 TB. O‘qish yozishdan 500 barobar ko‘p, demak butun e’tibor o‘qishga.
 
 ::: sim url-qisqa | Issiq va sovuq havola, keyin kod yasashning ikki yo‘li.
 :::
 
-**Qiyin joyi — kod yasash.** Uch yo‘l:
+**Qiyin joyi — qisqa kodni yasash.** Uch yo‘l:
 
-| Usul | Yaxshi | Yomon |
+| Usul | Yaxshi tomoni | Yomon tomoni |
 |---|---|---|
-| URL xeshining boshi | Bir xil URL — bir xil kod | To‘qnashuv: tekshirib, qayta urinish |
-| Hisoblagich → base62 | To‘qnashuv yo‘q, eng qisqa | Ketma-ket: boshqalarning havolasini taxmin qilsa bo‘ladi |
-| Hisoblagich → **aralashtirish** → base62 | Ikkalasining yaxshisi | Biroz matematika (mashqda) |
+| Havoladan hisoblangan kodning boshi (xesh) | Bir xil havola — bir xil kod | Ikki xil havolada bir xil chiqishi mumkin, tekshirish kerak |
+| Tartib raqami → harf va sonlar (base62) | Takrorlanmaydi, eng qisqa | Keyingisini hamma topib oladi |
+| Tartib raqami → **aralashtirish** → base62 | Takrorlanmaydi va topib bo‘lmaydi | Biroz matematika (mashqda) |
 
-7 belgi: 62⁷ ≈ 3,5 trillion — yetadi.
+7 ta belgi: 62⁷ ≈ 3,5 trillion xil kod — yetadi.
 
-**301 yoki 302?** 301 — brauzer abadiy keshlaydi: serverga yuk yo‘q, lekin bosishni sanay olmaysiz va manzilni o‘zgartira olmaysiz. Statistika kerak — 302 + CDN’da qisqa TTL.
+**301 yoki 302?** 301 (doimiy) — brauzer manzilni eslab qoladi: serverga yuk tushmaydi, lekin bosishni sanab ham, manzilni o‘zgartirib ham bo‘lmaydi. Statistika kerak bo‘lsa — 302 (vaqtincha).
 
-**Hisoblagich.** Har o‘tishda `UPDATE … SET clicks = clicks + 1` — mashhur havolada bitta qator uchun minglab so‘rov navbatda. O‘rniga hodisa navbatga, worker esa 5 soniyada bir yig‘ib yozadi. 5 soniya kechikkan sonni hech kim sezmaydi.
+**Bosishlarni sanash.** Har bosishda bazadagi sonni oshirsangiz, mashhur havolada minglab so‘rov bitta qatorni kutadi. O‘rniga bosishlar navbatga tushadi va fon dasturi 5 soniyada bir marta yig‘ib yozadi. 5 soniyalik kechikishni hech kim sezmaydi.
 
-**Nosozlik.** Baza yiqilsa — mashhur havolalar keshdan ishlayveradi, yangisi yaratilmaydi. **Xavfsizlik.** Fishing uchun ishlatishadi: Safe Browsing tekshiruvi, shikoyat tugmasi, yaratishga rate limit.
+**Nima buziladi.** Baza o‘chsa, mashhur havolalar keshdan ishlayveradi, yangisi yaratilmaydi. **Xavfsizlik.** Firibgarlar yolg‘on saytlarga havola yasaydi: havolani tekshirish, shikoyat tugmasi, yaratishga chegara kerak.
 
 ## 2. Ijtimoiy tarmoq lentasi — bitta post, million obunachi
 
-**Talab.** Obuna bo‘lgan odamlarning postlari yangisidan. 10 mln kunlik foydalanuvchi, o‘rtacha 200 obunachi, lekin ayrimlarida — 5 mln. Lenta p95 < 200 ms, post 10 soniyada ko‘rinsa bo‘ladi.
+**Nima quramiz.** Obuna bo‘lgan odamlarning yangi postlari ro‘yxati. Kuniga 10 mln odam, o‘rtacha 200 obunachi, lekin ba’zilarida 5 mln. Lenta 0,2 soniyada ochilsin, yangi post 10 soniyada ko‘rinsa bo‘ladi.
 
 ::: sim lenta | “Yulduz post yozdi” qadamigacha boring, keyin gibridga o‘ting.
 :::
 
-**Qiyin joyi — tarqatish (fan-out).** Push’da o‘qish bir zumda, lekin mashhur odamning bitta posti — 5 million yozuv. Pull’da yozish arzon, lekin 500 kishiga obuna bo‘lgan odamning lentasi — 500 ta so‘rov.
+**Qiyin joyi — postni tarqatish (fan-out).** Post yozilganda har obunachining lentasiga qo‘yib chiqsangiz (push), ochish tez, lekin mashhur odamning bitta posti 5 million yozuv bo‘ladi. Lenta ochilganda yig‘sangiz (pull), yozish oson, lekin 500 kishiga obuna bo‘lgan odamda 500 joydan o‘qiladi.
 
-**Gibrid** (haqiqiy tizimlar shunday): oddiy mualliflar — push, mashhurlar (masalan, 10 000+ obunachi) — pull. Lenta ochilganda tayyor ro‘yxatga 3–5 ta mashhur odamning oxirgi postlari qo‘shib saralanadi.
+**Ikkalasi birga** (katta tarmoqlar shunday qiladi): oddiy odamlarning postlari oldindan tarqatiladi, mashhurlarniki (10 000+ obunachi) — lenta ochilganda qo‘shiladi.
 
-**Tafsilotlar.** Lentada postning o‘zi emas, **id** saqlanadi (Redis `ZSET`, oxirgi 800 ta): post tahrirlansa — bitta joyda. 30 kundan beri kirmagan odamga push qilinmaydi — qaytsa, lentasi qayta quriladi. Sahifalash — cursor bilan: offset’da yangi post kelsa, takror chiqadi.
+**Tafsilotlar.** Lentada postning o‘zi emas, **raqami** saqlanadi (Redis’da oxirgi 800 ta): post o‘zgarsa, bitta joyda o‘zgaradi. 30 kundan beri kirmaganlarga tarqatilmaydi. Keyingi sahifa “oxirgi ko‘rganimdan keyingisi” deb so‘raladi, aks holda yangi post qo‘shilganda takrorlar chiqadi.
 
-**Trade-off.** Izchillik — eventual: do‘stimning posti menga 3 soniyada, unga 8 soniyada ko‘rinishi mumkin. O‘z postimni esa darhol ko‘raman.
+**Nimani berdik.** Do‘stimning posti menga 3 soniyada, unga 8 soniyada ko‘rinishi mumkin. O‘z postimni esa darhol ko‘raman.
 
 ## 3. Chat — xabar yo‘qolmasin, tartibi buzilmasin
 
-**Talab.** 1:1 va 500 kishigacha guruh. Yetkazish < 500 ms. Bir nechta qurilma. Oflayn bo‘lsa — qaytganda hammasi. 5 mln kunlik foydalanuvchi, kuniga 40 xabardan: ~2 300 xabar/s, cho‘qqida 7 000.
+**Nima quramiz.** Ikki kishilik va 500 kishigacha guruh. Xabar 0,5 soniyada yetsin, bir nechta qurilmada ishlasin, internet yo‘q bo‘lsa, qaytganda hammasi kelsin. Kuniga 5 mln odam, har biri 40 ta xabar: ~2 300/s, eng band paytda 7 000.
 
 ::: sim chat-seq | Avval “Faqat WebSocket”ni oxirigacha ko‘ring: telefon nechta xabarni yo‘qotdi? Keyin “seq + clientId” xuddi shu uzilishlardan qanday o‘tishini kuzating.
 :::
 
 **Qiyin joyi — tartib va yetkazish.**
 
-- Har chatda o‘suvchi **`seq`** — tartibni soat emas, server beradi. Kalit: `(chat_id, seq)`.
-- Yuboruvchi har xabarga `clientId` (UUID) qo‘yadi: tarmoq uzilib, qayta yuborsa — takrorlanmaydi.
-- Qurilma oxirgi ko‘rgan `seq` ni eslaydi: “41 dan keyingisini ber”. WebSocket xabari yo‘qolsa ham, bo‘shliq sezilib, to‘ldiriladi.
-- “O‘qildi” — har foydalanuvchi uchun bitta son: `last_read_seq`. O‘qilmaganlar = `seq − last_read` (o‘zinikini chiqarib tashlab).
+- Har suhbatda xabarlar raqamlanadi (**`seq`**: 1, 2, 3…). Tartibni soat emas, server beradi.
+- Telefon har xabarga o‘z belgisini qo‘yadi (`clientId`). Internet uzilib, qayta yuborsa, server taniydi va takrorlamaydi.
+- Qurilma oxirgi ko‘rgan raqamini eslaydi: “41 dan keyingisini ber”. Biror xabar yo‘qolsa, raqamlar orasidagi bo‘shliqdan bilinadi.
+- “O‘qildi” uchun har odamga bitta son yetadi: `last_read_seq`. O‘qilmaganlar = `seq − last_read`.
 
-**Komponentlar.** Gateway’lar ulanishlarni ushlaydi (har biri ~50 000), kim qaysi gateway’da — Redis’da. Xabarlar — `chat_id` bo‘yicha shard yoki partition; eski xabarlar arzon saqlashga.
+**Qismlar.** Ulanishlarni ushlab turadigan serverlar (gateway, har birida ~50 000 ta), kim qaysi birida ekani Redis’da. Xabarlar suhbat bo‘yicha bo‘lingan, eskilari arzon omborda.
 
-**Nosozlik.** Gateway yiqildi — 50 000 kishi tasodifiy 0–10 s kechikish bilan boshqasiga ulanadi va `seq` bo‘yicha quvib oladi. **Xavfsizlik.** Har `subscribe` da a’zolik tekshiruvi; end-to-end shifrlash kerakmi — boshida hal qilinadi, chunki u serverdagi qidiruvni yo‘q qiladi.
+**Nima buziladi.** Gateway o‘chsa, 50 000 kishi 0–10 soniya ichida tasodifiy vaqtda boshqasiga ulanadi va yetishmaganini oladi. **Xavfsizlik.** Odam shu suhbat a’zosimi, har ulanishda tekshiriladi. Xabarlar to‘liq shifrlansinmi — boshida hal qiling: shifrlansa, serverda qidirib bo‘lmaydi.
 
 ## 4. Video platforma — API baytlarga tegmasin
 
-**Talab.** 1 GB gacha video, 5 daqiqada tayyor, telefonda ham silliq ko‘rilsin. Kuniga 20 000 yuklash, 2 mln ko‘rish.
+**Nima quramiz.** 1 GB gacha video yuklanadi, 5 daqiqada tayyor bo‘ladi, telefonda ham to‘xtamasdan ko‘rinadi. Kuniga 20 000 ta yuklash, 2 mln ta ko‘rish.
 
-::: sim video-yol | Yuklash, yiqilgan bo‘lak va tomosha.
+::: sim video-yol | Video qanday yuklanadi, bitta bo‘lakda xato chiqsa nima bo‘ladi va qanday tomosha qilinadi.
 :::
 
-**Hisob.** Yuklash: 20 000 × 300 MB = 6 TB/kun. Ko‘rish: 2 mln × 60 MB = 120 TB/kun ≈ 11 Gbit/s o‘rtacha. Demak asosiy xarajat — **chiquvchi trafik**, server emas. CDN tanlovi (egress narxi) butun biznesni belgilaydi.
+**Hisob.** Yuklash: 20 000 × 300 MB = 6 TB/kun. Ko‘rish: 2 mln × 60 MB = 120 TB/kun ≈ 11 Gbit/s. Demak eng katta xarajat server emas, **internetga chiqadigan trafik**. CDN narxi hammasini hal qiladi.
 
-**Qiyin joyi — qayta kodlash.** 10 daqiqalik video bitta serverda 10 daqiqa. Bo‘laklarga bo‘lib (har biri 10 s) parallel ishlash — bir daqiqa. Har bo‘lak alohida vazifa: bittasi yiqilsa — faqat o‘shasi takrorlanadi. Natija HLS/DASH: 360p, 720p, 1080p — pleyer tarmoqqa qarab tanlaydi.
+**Qiyin joyi — videoni har xil sifatga o‘girish.** 10 daqiqalik video bitta serverda 10 daqiqa oladi. 10 soniyalik bo‘laklarga bo‘lib, birga ishlansa — bir daqiqa. Har bo‘lak alohida vazifa: bittasida xato chiqsa, faqat o‘shasi takrorlanadi. Natijada 360p, 720p, 1080p bo‘ladi, pleyer internet tezligiga qarab tanlaydi.
 
-**Tafsilotlar.** Presigned multipart URL; bosqichlar holati bazada; worker’lar soni **navbat kechikishi** bo‘yicha oshadi; arzon “spot” serverlar — vazifa takrorlansa bo‘ladi. Kam ko‘riladigan videolar uchun 1080p talab bo‘lgandagina yasaladi.
+**Tafsilotlar.** Fayl to‘g‘ridan-to‘g‘ri omborga bo‘laklab yuklanadi; qaysi bosqichda ekani bazada; fon dasturlari navbat uzaysa ko‘payadi; ular arzon “spot” serverlarda ishlaydi, chunki vazifani takrorlash oson. Kam ko‘riladigan videoga 1080p faqat so‘ralganda yasaladi.
 
-**Xavfsizlik.** Fayl turi haqiqiy tarkibi bo‘yicha, qayta kodlash alohida sandbox’da (ffmpeg zaifliklari), muddatli imzolangan havolalar.
+**Xavfsizlik.** Fayl turi nomiga emas, ichiga qarab tekshiriladi. O‘girish alohida yopiq muhitda bo‘ladi. Havolalar vaqtinchalik.
 
 ## 5. Chipta sotish — bitta o‘rin, minglab xaridor
 
-**Talab.** 20 000 o‘rin, 10:00 da 300 000 kishi birdan kiradi. Bitta o‘rin ikki kishiga sotilmasin. To‘lovga 10 daqiqa.
+**Nima quramiz.** 20 000 ta o‘rin, soat 10:00 da 300 000 kishi birdan kiradi. Bitta o‘rin ikki kishiga sotilmasin. To‘lash uchun 10 daqiqa beriladi.
 
-**Qiyin joyi — bir qator uchun kurash.** Ikki qatlam:
+**Qiyin joyi — hamma bitta o‘ringa talashadi.** Ikki himoya:
 
-**A. Kutish xonasi.** 300 000 kishini bazaga qo‘ymaslik: kirishda navbat raqami, tizimga bir vaqtda 2 000 kishi kiritiladi. Sahifa statik (CDN), raqam — Redis `INCR`. Adolatli va baza tinch.
+**A. Kutish xonasi.** 300 000 kishi bazaga birdan kirmaydi: har biriga navbat raqami beriladi va ichkariga bir vaqtda 2 000 kishi kiritiladi. Kutish sahifasi CDN’da, raqam Redis’da.
 
-**B. Vaqtincha band qilish.** O‘rin tanlandi → `held`, 10 daqiqa → to‘landi → `sold`. Muddati o‘tsa — o‘z-o‘zidan bo‘sh:
+**B. Vaqtincha band qilish.** O‘rin tanlandi → 10 daqiqaga band (`held`) → to‘landi → sotildi (`sold`). Vaqti o‘tsa, o‘zi bo‘shaydi:
 
 ```sql
 UPDATE seats SET status = 'held', held_by = $1, held_until = now() + interval '10 minutes'
@@ -115,40 +115,53 @@ WHERE id = $2 AND (status = 'free' OR (status = 'held' AND held_until < now()))
 RETURNING id;     -- qator qaytmadi → “kimdir sizdan oldin tanladi”
 ```
 
-Bitta atomar `UPDATE`: qulf, Redis yoki taqsimlangan tranzaksiya kerak emas. “Muddati o‘tgan” sharti so‘rovning o‘zida — tozalovchi vazifa kechiksa ham to‘g‘ri ishlaydi.
+::: izoh
+`SET status = 'held', held_by = $1` :: O‘rinni shu odamga band qiladi.
+`held_until = now() + interval '10 minutes'` :: 10 daqiqaga.
+`(status = 'free' OR (status = 'held' AND held_until < now()))` :: Faqat o‘rin bo‘sh bo‘lsa yoki oldingi bandning vaqti o‘tgan bo‘lsa.
+`RETURNING id` :: Band bo‘lsa, raqamini qaytaradi. Hech narsa qaytmasa, ulgurmadingiz.
+:::
+
+Tekshirish va band qilish bitta buyruqda, orasiga hech kim kira olmaydi. Vaqti o‘tgani ham shu yerda tekshiriladi, shuning uchun tozalovchi dastur kechiksa ham to‘g‘ri ishlaydi.
 
 ::: sim chipta | To‘rt usulni ketma-ket bosing va pastdagi to‘rt sonni solishtiring. Keyin “Muddatli band”da muddatni 3 va 20 daqiqa qilib ko‘ring.
 :::
 
-**To‘lov** — tashqi va sekin. Webhook 11-daqiqada kelsa-chi? O‘rin hali bo‘sh bo‘lsa — sotiladi, band bo‘lsa — pul avtomatik qaytadi. Bu holat **albatta** bo‘ladi, dizaynda yozilgan bo‘lsin.
+**To‘lov** — tashqi va sekin xizmat. Pul o‘tgani haqida xabar 11-daqiqada kelsa-chi? O‘rin hali bo‘sh bo‘lsa, sotiladi, band bo‘lsa, pul o‘zi qaytariladi. Bunday holat **albatta** bo‘ladi, oldindan yozib qo‘ying.
 
-**Trade-off.** CP: tarmoq uzilsa sotmaymiz. Ikki marta sotilgan chipta — janjal, 30 soniyalik to‘xtash — chidasa bo‘ladi. Botlarga qarshi: hisobga limit, qurilma tekshiruvi, karta bo‘yicha cheklov.
+**Nimani berdik.** Aloqa uzilsa, sotishni to‘xtatamiz. Ikki kishiga sotilgan chipta — janjal, 30 soniya kutish — chidasa bo‘ladi. Botlarga qarshi: har hisobga va kartaga chegara.
 
 ## 6. TaskFlow + AI — capstone
 
-**Talab.** 1000 tashkilot, 20 000 kunlik foydalanuvchi. Doska jonli, fayllar, hisobot, AI yordamchi. SLO 99,9 %, oyiga $500 gacha (AI token’larisiz).
+**Nima quramiz.** 1000 tashkilot, kuniga 20 000 odam. Jonli doska, fayllar, hisobot, AI yordamchi. Vaqtning 99,9 % ida ishlasin, oyiga $500 gacha (AI narxidan tashqari).
 
-Butun roadmap’ning yig‘indisi. Qisqa dizayn:
+Butun kursning yig‘indisi:
 
-1. **Oqim.** Nuxt (SSR) → CDN → LB → NestJS modulli monolit → PostgreSQL. Yozuv + outbox bitta tranzaksiyada → worker: xabarnoma, embedding, hisobot. Jonli yangilanish — SSE, nusxalar orasida Redis pub/sub.
-2. **Ma’lumot.** Umumiy jadvallar + `tenant_id` + RLS; pgvector; `activity_logs` — oylik bo‘laklar; fayllar — S3, presigned URL.
-3. **Nosozlik.** API uch zonada, standby baza, Redis ikki nusxa. AI yo‘q — xulosasiz ishlaydi. Zona o‘chsa — 30 s faqat o‘qish.
-4. **AI.** Bitta modul, gibrid RAG, tenant byudjeti, eval darvozasi ([12-bob](#t6-bob-12)).
-5. **Reliz.** Expand/contract, rolling, flag bilan 5 → 50 → 100 % ([11-bob](#t6-bob-11)).
-6. **Nima qilinmadi va nega.** Mikroservis, Kafka, sharding, Kubernetes: cho‘qqi — 60 so‘rov/s, bitta jamoa. Qayta ko‘rish: 1 500 so‘rov/s yoki 15 dasturchi.
+1. **Ma’lumot yo‘li.** Nuxt sayti → CDN → so‘rovlarni taqsimlovchi → NestJS (bo‘limlarga ajratilgan bitta dastur) → PostgreSQL. Yozuv va hodisa birga saqlanadi, fon dasturi xabar yuboradi, qidiruvni yangilaydi, hisobot tayyorlaydi. Jonli yangilanish — SSE.
+2. **Ma’lumot.** Umumiy jadvallar, har qatorda tashkilot raqami va baza himoyasi (RLS); qidiruv uchun pgvector; loglar oylarga bo‘lingan; fayllar S3 omborida.
+3. **Nima buziladi.** Dastur uch data-markazda, bazaning zaxirasi, Redis ikki nusxada. AI o‘chsa, xulosasiz ishlaydi. Data-markaz o‘chsa, 30 soniya faqat o‘qish.
+4. **AI.** Bitta bo‘lim, RAG, har tashkilotga pul chegarasi, sifat sinovi ([12-bob](#t6-bob-12)).
+5. **Chiqarish.** Bazaga avval qo‘shib, keyin olib tashlash, serverlarni bittadan yangilash, 5 → 50 → 100 % ([11-bob](#t6-bob-11)).
+6. **Nima qilinmadi va nega.** Mikroservis, Kafka, sharding, Kubernetes: eng band paytda ham soniyasiga 60 so‘rov, jamoa bitta. Soniyasiga 1 500 so‘rov yoki 15 dasturchi bo‘lsa, qayta ko‘ramiz.
 
 Oxirgi mashqda shu dizaynni to‘rt falokat bilan sinaysiz.
 
 ## Yana mashq qilish uchun
 
-Shu ro‘yxatdan har juma bittasini oling. Qavsda — qiyin joyi:
+Har juma bittasini oling. Qavsda — qiyin joyi:
 
-- Taksi (yaqin haydovchini topish: geo-indeks, sekundlik joylashuv) · Onlayn do‘kon savati (oflayn birlashtirish) · Google Docs (birga tahrirlash, CRDT) · Rate limiter xizmati (umumiy hisob) · Bildirishnoma platformasi (kanallar, tinch soatlar, takror) · Qidiruvda avtoto‘ldirish (trie, 50 ms) · Bank o‘tkazmasi (ikki yozuvli buxgalteriya, idempotentlik) · Log yig‘ish (yozish oqimi, saqlash narxi) · Kod sandbox’i (begona kodni xavfsiz bajarish) · Ovozli AI yordamchi (kechikish budjeti 800 ms).
+- Taksi (eng yaqin haydovchini topish) · Onlayn do‘kon savati (internetsiz qo‘shilganlarini birlashtirish) · Google Docs (birga tahrirlash) · Rate limiter (hamma serverlarda umumiy hisob) · Bildirishnomalar (kanallar, tunda bezovta qilmaslik, takrorlanmaslik) · Qidiruvda taklif chiqarish (0,05 soniyada) · Bank o‘tkazmasi (pul yo‘qolmasin va ikki marta yechilmasin) · Log yig‘ish (juda ko‘p yozish, saqlash narxi) · Kod ishga tushiruvchi sayt (begona kodni xavfsiz bajarish) · Ovozli AI yordamchi (0,8 soniyada javob).
 
 ## Mashqlar
 
 :::: ex qiyin | URL qisqartirgich
-Cho‘qqi — **12 000** so‘rov/s, 99,5 % i yo‘naltirish. CDN `hit` 0.5 dan, kesh `hit` 0.9 dan oshmasin. Yo‘naltirish API’da 2 ms oladi (`ms: { api: 2 }`). Uch sinov: oddiy kun (p95 100 ms gacha, xatosiz), bitta API nusxasi yiqildi, bitta kesh nusxasi yiqildi (xato 1 % gacha). SPOF yo‘q, byudjet — oyiga **$560**. Yo‘llar nomi: `redirect`, `create`.
+Havola qisqartiruvchi sayt tizimini yozing. Eng band paytda soniyasiga **12 000** so‘rov, 99,5 % i — havolani bosish.
+
+- CDN `hit` 0.5 dan, kesh `hit` 0.9 dan oshmasin.
+- Yo‘naltirish API’da 2 ms oladi: `ms: { api: 2 }`.
+- Yo‘llar nomi: `redirect` (bosish), `create` (yangi havola).
+
+Uch sinov: oddiy kun (p95 100 ms gacha, xatosiz), bitta API serveri o‘chdi, bitta kesh nusxasi o‘chdi (ikkalasida xato 1 % gacha). O‘chsa hammasini to‘xtatadigan qism (SPOF) yo‘q. Pul — oyiga **$560** gacha.
 ::: ans
 ```yaml
 components:
@@ -260,9 +273,14 @@ RETURNING s.id;
 ::::
 
 :::: ex o‘rta | Video quvuri
-200 so‘rov/s: 60 % — video bo‘laklarini ko‘rish (`watch`, hammasi statik), 39 % — sahifalar (`page`), 1 % — “yuklandi” xabari (`uploaded`). Qayta kodlash — har videoga **4 soniya** protsessor. CDN `hit` 0.9 dan oshmasin.
+Video sayt tizimini yozing. Soniyasiga 200 so‘rov: 60 % — video ko‘rish (`watch`, tayyor fayllar), 39 % — sahifalar (`page`), 1 % — “yuklandi” xabari (`uploaded`). Har yuklangan videoni qayta kodlashga **4 soniya** ketadi. CDN `hit` 0.9 dan oshmasin.
 
-Talab: `watch` **API’ga ham, bazaga ham tegmasin**; kodlash navbat orqali fonda; API’da `uploaded` 4 ms; `page` p95 100 ms gacha; navbat o‘smasin. Byudjet — **$340**. Nomlar: `cdn`, `s3` (`storage`), `lb`, `api`, `jobs`, `worker`, `db`.
+- `watch` **API’ga ham, bazaga ham tegmasin**: video to‘g‘ridan-to‘g‘ri CDN va ombordan.
+- Kodlash fonda, navbat orqali. Navbat yig‘ilib qolmasin.
+- `uploaded` API’da 4 ms, `page` p95 100 ms gacha.
+- Pul — **$340** gacha.
+
+Nomlar: `cdn`, `s3` (`storage`), `lb`, `api`, `jobs`, `worker`, `db`.
 ::: ans
 ```yaml
 components:

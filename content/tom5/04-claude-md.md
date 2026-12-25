@@ -256,7 +256,14 @@ Jamoada har xil vosita ishlatilsa: asosiysi `AGENTS.md`, `CLAUDE.md` ichida esa 
 ## Mashqlar
 
 :::: ex o‘rta | TaskFlow CLAUDE.md
-Starter’dagi `CLAUDE.md` — `/init` dan keyingi “shishgan” fayl. Uni qayta yozing: 40 qatordan kam; `# Buyruqlar` bo‘limida bitta test faylini ishga tushirish (`vitest run`), typecheck (`tsc --noEmit`) va lint buyruqlari; `# Konventsiyalar` va `# Tuzoqlar` bo‘limlari (har birida kamida 2 band); arxitektura yoki papka tuzilmasi bo‘limlari **yo‘q**; 5+ harfli KATTA HARFLI so‘zlar va `MUHIM`/`IMPORTANT` yo‘q; parol yoki kalit yo‘q (`postgres://user:parol@`, `sk-`, `password=`).
+`/init` yozib bergan `CLAUDE.md` juda uzun: agent har safar uni o‘qiydi va muhimini ajrata olmaydi. Qayta yozing:
+
+- 40 qatordan kam;
+- `# Buyruqlar` — bitta test faylini ishga tushirish (`vitest run`), turlarni tekshirish (`tsc --noEmit`) va lint;
+- `# Konventsiyalar` va `# Tuzoqlar` — har birida kamida 2 ta band;
+- arxitektura va papkalar tuzilmasi **yo‘q**: agent buni kodning o‘zidan ko‘radi;
+- 5 va undan ko‘p harfli KATTA HARFLI so‘zlar, `MUHIM`/`IMPORTANT` yo‘q;
+- parol yoki kalit yo‘q (`postgres://user:parol@`, `sk-`, `password=`).
 ::: ans
 ```markdown
 # Buyruqlar
@@ -279,7 +286,13 @@ Starter’dagi `CLAUDE.md` — `/init` dan keyingi “shishgan” fayl. Uni qayt
 ::::
 
 :::: ex o‘rta | Yuklash tartibi
-`launchFiles(existing, cwd, home)` — ishga tushganda yuklanadigan fayllar tartibi. `existing` — mavjud fayllarning absolyut yo‘llari `Set` i. Tartib: `/etc/claude-code/CLAUDE.md` (bo‘lsa), `${home}/.claude/CLAUDE.md` (bo‘lsa), keyin `/` dan `cwd` gacha har papka uchun `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md` (shu tartibda, borlari). Ikkinchi natija — `onDemand`: `cwd` **ichidagi** papkalardagi `CLAUDE.md`/`CLAUDE.local.md` (alifbo tartibida). Qaytaradi `{ launch, onDemand }`.
+Agent ishga tushganda bir nechta `CLAUDE.md` ni o‘qiydi: umumiy, shaxsiy va loyihaniki. Qaysilarini va qanday tartibda, shuni aniqlaydigan `launchFiles(existing, cwd, home)` ni yozing. `existing` — bor fayllarning to‘liq yo‘llari (`Set`). Faqat borlari olinadi:
+
+1. `/etc/claude-code/CLAUDE.md`;
+2. `${home}/.claude/CLAUDE.md`;
+3. `/` dan `cwd` gacha har papkada: `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`.
+
+`onDemand` — `cwd` **ichidagi** papkalarda turgan `CLAUDE.md`/`CLAUDE.local.md`: ular o‘sha papkada ishlagandagina o‘qiladi (alifbo tartibida). Natija: `{ launch, onDemand }`.
 ::: ans
 ```js
 function launchFiles(existing, cwd, home) {
@@ -303,7 +316,16 @@ function launchFiles(existing, cwd, home) {
 ::::
 
 :::: ex qiyin | Yo‘lga bog‘liq qoidalar
-`globToRegExp(pattern)` va `rulesFor(rules, file)`. Glob: `**/` — istalgan (shu jumladan nol) papkalar, `**` oxirida — hammasi, `*` — `/` siz istalgan belgilar, `?` — bitta belgi, `{a,b}` — variantlar; boshida `/` — faqat ildizdan; `/` siz naqsh (masalan, `*.md`) — istalgan papkada fayl nomiga mos; ichida `/` bo‘lgan naqsh — ildizdan boshlab. `rulesFor` — `rules` (`{ name, paths? }`) ichidan `file` (nisbiy yo‘l) uchun yuklanadiganlar nomlari: `paths` siz qoida doim, `paths` li — kamida bitta naqsh mos kelsa.
+Qoida faqat ma’lum fayllarga tegishli bo‘lishi mumkin, masalan `src/api/**`. Ikki funksiya yozing.
+
+**`globToRegExp(pattern)`** — bunday naqshni tekshiruvchi ifodaga aylantiradi:
+
+- `**/` — istalgancha papka (nol ham), `**` oxirida — hammasi;
+- `*` — `/` dan boshqa istalgan belgilar, `?` — bitta belgi, `{a,b}` — variantlar;
+- boshida `/` — faqat loyiha ildizidan;
+- ichida `/` yo‘q (`*.md`) — istalgan papkadagi fayl nomiga mos; bor — ildizdan boshlab.
+
+**`rulesFor(rules, file)`** — shu fayl bilan ishlaganda qaysi qoidalar o‘qilishi, nomlari. `rules` — `{ name, paths? }`. `paths` yozilmagan qoida doim, yozilgani esa kamida bitta naqsh mos kelsa.
 ::: ans
 ```js
 function globToRegExp(pattern) {
@@ -331,7 +353,15 @@ Bu — `.gitignore` ga o‘xshash semantika: `/` siz naqsh istalgan joydagi nomg
 ::::
 
 :::: ex qiyin | Importlarni ochish
-`expandImports(files, entry)` — `CLAUDE.md` importlarini ochadi. `files` — `{ yo‘l: matn }` (absolyut yo‘llar). Qoidalar: `@yo‘l` — so‘z boshida (`@` dan oldin bo‘shliq yoki qator boshi), `\ ` — bo‘shliq qismi; nisbiy yo‘l import qilayotgan fayl papkasidan; backtick ichida va ``` bloklarida import yo‘q; chuqurlik — ko‘pi bilan 4 qadam (5-darajadagi import ochilmaydi); har fayl bir marta (takroriy va aylanma import — o‘tkaziladi); yo‘q fayl — o‘tkaziladi. Qaytaradi yuklangan fayllar ro‘yxati (ochilish tartibida, `entry` birinchi).
+`CLAUDE.md` ichida `@docs/api.md` deb yozib, boshqa faylni qo‘shsa bo‘ladi. Shularni topib ochadigan `expandImports(files, entry)` ni yozing. `files` — `{ yo‘l: matn }`, yo‘llar to‘liq.
+
+- `@yo‘l` faqat so‘z boshida hisob: oldida bo‘shliq yoki qator boshi. `\ ` — nomdagi bo‘shliq.
+- Nisbiy yo‘l shu faylning papkasidan hisoblanadi.
+- Backtick va ``` bloklari ichidagilari — oddiy matn, ochilmaydi.
+- Ko‘pi bilan 4 qadam ichkariga (5-darajadagisi ochilmaydi).
+- Har fayl bir marta: takror va aylanib qaytganlari o‘tkaziladi. Yo‘q fayl ham.
+
+Natija — ochilgan fayllar ro‘yxati, tartibi bilan, `entry` birinchi.
 ::: ans
 ```js
 function dirname(p) { return p.slice(0, p.lastIndexOf('/')) || '/' }

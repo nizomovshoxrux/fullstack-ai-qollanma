@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Bu ikki qism qanday gaplashsin?', root: 'a',
+  kind: 'choose', title: 'Ikki qism qanday gaplashsin?', root: 'a',
   intro: 'Brauzer bilan server yoki ikki dastur bir-biriga ma’lumot beradi. Yo‘li ko‘p. Birinchi savol texnologiya haqida emas: **javob hozir kerakmi?**',
   tree: {
     a: { s: 'Javob hozirmi?', q: 'So‘ragan tomon javobni **kutib turishi** kerakmi?', o: [['Ha, javobsiz davom eta olmaydi', 'b'], ['Yo‘q, “bajarilsin” yetadi', 'c'], ['Yangiliklar o‘zi kelib tursin', 'd']] },

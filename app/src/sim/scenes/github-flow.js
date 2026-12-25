@@ -7,7 +7,7 @@ const nodes = {
   m: { label: 'main', sub: 'himoyalangan', icon: 'shield', x: 92, y: 50, mx: 50, my: 90, c: 'green' },
 }
 export default {
-  title: 'GitHub Flow: branch’dan main’gacha', intro: '**GitHub Flow** — jamoada ishlash tartibi. `main` branch’ida doim ishlaydigan kod turadi, unga hech kim to‘g‘ridan-to‘g‘ri yozmaydi.\n**Pull request (PR):** “mana shu o‘zgarishlarimni `main` ga qo‘shaylik” degan taklif. Uni avval avtomatik testlar, keyin hamkasb tekshiradi.', nodes,
+  title: 'GitHub Flow: kod main’ga qanday yetib boradi', intro: '**GitHub Flow** — jamoada ishlash tartibi. `main` branch’ida doim ishlaydigan kod turadi, unga hech kim to‘g‘ridan-to‘g‘ri yozmaydi.\n**Pull request (PR):** “mana shu o‘zgarishlarimni `main` ga qo‘shaylik” degan taklif. Uni avval avtomatik testlar, keyin hamkasb tekshiradi.', nodes,
   watch: ['Qo‘shishni kim yoki nima to‘xtata oladi?', 'Hamkasb izoh qoldirsa, tuzatish qayerga yoziladi?'],
   kinds: { p: ['push', 'blue'], ci: ['Tekshiruv', 'amber'], ok: ['Tasdiq', 'green'], no: ['Rad', 'coral'], c: ['Izoh', 'teal'] },
   variants: [

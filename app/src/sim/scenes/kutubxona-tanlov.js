@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Komponentlarni qayerdan olamiz?', root: 'a',
+  kind: 'choose', title: 'Komponentlarni o‘zimiz yozamizmi yoki tayyorini olamizmi?', root: 'a',
   intro: 'Tugma, oyna, jadvalni noldan yozish shart emas. Savol — **ko‘rinishini qanchalik o‘zingiz boshqarishingiz kerak** va buni kim parvarishlaydi.',
   tree: {
     a: { s: 'O‘z dizayni?', q: 'Saytingizning o‘ziga xos ko‘rinishi bormi yoki yaqin yilda kerak bo‘ladimi?', o: [['Yo‘q, ichki panel yoki MVP', 'kit'], ['Ha, brend muhim', 'b']] },

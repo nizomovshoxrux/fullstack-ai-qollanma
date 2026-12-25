@@ -1,5 +1,5 @@
 export default {
-  kind: 'cards', title: 'Ma’lumot tuzilmalari qayerda uchraydi', cols: 4,
+  kind: 'cards', title: 'Ma’lumot tuzilmalari: qaysi biri qayerda ishlaydi', cols: 4,
   intro: '**Ma’lumot tuzilmasi** — ma’lumotni saqlash usuli. Qaysi biri tanlangani qidirish yoki qo‘shish tez bo‘lishini belgilaydi. Bularni har kuni ishlatasiz, faqat nomi boshqa.\n**Nima qilasiz:** oldidagi misollarga qarab qaysi tuzilma ekanini o‘ylang, keyin kartochkani aylantiring.',
   cards: [
     { m: 'table', t: '`Map`, `Set`, Redis, kesh', s: 'qaysi tuzilma?', a: 'Hash jadval', d: 'Kalitning o‘zidan joyi hisoblanadi, shuning uchun ma’lumot qancha ko‘p bo‘lsa ham darhol topiladi: **O(1)**. Saralangan tartib kerak bo‘lsa, yaramaydi.' },

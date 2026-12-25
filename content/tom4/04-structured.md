@@ -362,7 +362,12 @@ async function safeExtract(text) {
 ::::
 
 :::: ex qiyin | Validatsiya xatosida bir marta qayta
-`extractWithRetry(text)`: `format = zodOutputFormat(TaskDraft)` (`title` — kamida 3 belgi, `tags` — ko‘pi bilan 3 ta; bu cheklovlarni API tekshirmaydi). `create` bilan so‘rang, javob matnini `format.parse(raw)` bilan tekshiring. Xato bo‘lsa — assistant javobini va `Javob talablarga mos emas:\n<xato>\nTuzatib, to‘liq JSON’ni qayta yubor.` xabarini tarixga qo‘shib, **bir marta** qayta so‘rang; ikkinchisi ham xato bo‘lsa — xatoni tashlang.
+Model bergan javob talabga mos kelmasa, xatosini ko‘rsatib, **bir marta** qayta so‘raydigan `extractWithRetry(text)` ni yozing.
+
+- `format = zodOutputFormat(TaskDraft)`: `title` — kamida 3 belgi, `tags` — ko‘pi bilan 3 ta. API bu cheklovlarni o‘zi tekshirmaydi.
+- `create` bilan so‘rang, javob matnini `format.parse(raw)` bilan tekshiring.
+- Xato bo‘lsa, suhbatga modelning javobini va `Javob talablarga mos emas:\n<xato>\nTuzatib, to‘liq JSON’ni qayta yubor.` xabarini qo‘shib, qayta so‘rang.
+- Ikkinchisi ham xato bo‘lsa, xatoni tashlang.
 ::: ans
 ```js
 async function extractWithRetry(text) {
@@ -402,7 +407,9 @@ function parseTriage(raw) {
 ::::
 
 :::: ex o‘rta | Hisob-fakturadan ma’lumot
-TaskFlow mijozlari xarajat vazifalariga hisob-faktura PDF’ini biriktiradi. Undan: yetkazib beruvchi, sana, jami summa va valyuta, qatorlar (nomi, soni, narxi), INN (bo‘lishi ham, bo‘lmasligi ham mumkin) ajratiladi. Zod sxemasini yozing va har qaror uchun bir jumla: qaysi maydon `nullable`, qayerda `enum`, summalar qanday turda, qaysi tekshiruvlar kodda qoladi.
+Mijozlar vazifaga hisob-faktura PDF’ini biriktiradi. Undan yetkazib beruvchi, sana, jami summa va valyuta, qatorlar (nomi, soni, narxi) va INN (bo‘lishi ham, bo‘lmasligi ham mumkin) ajratiladi.
+
+Zod sxemasini yozing va har qaror uchun bir gap: qaysi maydon `nullable`, qayerda `enum`, summalar qanday turda, qaysi tekshiruvlar kodda qoladi?
 ::: ans
 ```ts
 const Invoice = z.object({

@@ -8,7 +8,7 @@ zonename: Taqsimlangan tizim
 roadmap: System Design: 18–19, 21, 23, 29-haftalar
 time: 6–7 soat
 versions: BullMQ 6 · Redis Streams · Kafka 4 · Temporal
-lead: Vazifa yaratildi — endi log yozilishi, xabar yuborilishi, qidiruv indeksi yangilanishi kerak. Hammasini bitta funksiyaga tiqsangiz, email xizmati yiqilganda vazifa ham yaratilmaydi. Hodisalar bu bog‘lanishni uzadi. Evaziga yangi savollar keladi: tartib, takror, yarim bajarilgan amal. Navbatning o‘zi 3-tomda edi — bu yerda uning ustiga quriladigan arxitektura.
+lead: Vazifa yaratildi. Endi jurnalga yozish, xabar yuborish, qidiruvni yangilash kerak. Hammasini bitta funksiyada qilsangiz, email xizmati o‘chganda vazifa ham yaratilmaydi. Yechim — **hodisa**: “vazifa yaratildi” deb e’lon qilinadi, kimga kerak bo‘lsa, eshitib, o‘z ishini qiladi. Bobda shu usul, uning qiyinchiliklari (tartib, takrorlanish) va ko‘p qadamli ish yarmida to‘xtab qolsa nima qilish tushuntiriladi.
 ---
 
 ## Buyruq va hodisa
@@ -16,21 +16,19 @@ lead: Vazifa yaratildi — endi log yozilishi, xabar yuborilishi, qidiruv indeks
 | | Buyruq | Hodisa |
 |---|---|---|
 | Ma’nosi | “Shuni qil” | “Shunday bo‘ldi” |
-| Nomi | `SendInvoice` | `TaskCompleted` — o‘tgan zamon |
-| Kim oladi | Bitta aniq bajaruvchi | Hech kim yoki o‘nta tinglovchi |
-| Rad etsa bo‘ladimi | Ha | Yo‘q — bo‘lib o‘tdi |
-| Kim kimni biladi | Yuboruvchi bajaruvchini biladi | Yuboruvchi tinglovchilarni **bilmaydi** |
+| Nomi | `SendInvoice` | `TaskCompleted` — bo‘lib o‘tgan ish |
+| Kim oladi | Bitta aniq bajaruvchi | Hech kim yoki o‘nta eshituvchi |
+| Rad etsa bo‘ladimi | Ha | Yo‘q, bo‘lib o‘tgan |
+| Kim kimni biladi | Yuboruvchi bajaruvchini biladi | Yuboruvchi kim eshitishini **bilmaydi** |
 
-**Vazifasi.** Hodisa qismlarni ajratadi: Tasks moduli “vazifa yakunlandi” deydi va ishini tugatadi. Ertaga beshinchi tinglovchi (gamifikatsiya, analitika) qo‘shilsa, Tasks kodi o‘zgarmaydi.
+**Nega kerak.** Qismlar bir-biriga bog‘lanib qolmaydi. Vazifalar bo‘limi “vazifa yakunlandi” deydi va ishini tugatadi. Ertaga yana bir eshituvchi qo‘shilsa, uning kodi o‘zgarmaydi.
 
 ### “Vazifa yaratildi” — to‘liq oqim
 
-Roadmap’ning 21-haftalik mashqi:
-
-1. Bitta tranzaksiya: `tasks` ga qator + `outbox` ga hodisa. Ikkalasi yoki hech biri.
-2. Relay outbox’dan o‘qib, navbatga qo‘yadi. Yiqilsa — qayta: hodisa **kamida bir marta** ketadi.
-3. Uch mustaqil iste’molchi: faollik jurnali, xabarnoma, qidiruv indeksi. Har birining o‘z navbati, o‘z tezligi, o‘z xatosi.
-4. Har iste’molchi `event_id` bo‘yicha takrorni taniydi.
+1. Vazifa va “vazifa yaratildi” degan yozuv **birga** saqlanadi: yo ikkalasi, yo hech biri. Yozuvlar turadigan jadval **outbox** deyiladi.
+2. Alohida dastur bu jadvaldan o‘qib, navbatga qo‘yadi. O‘chib qolsa, qaytadan yuboradi, shuning uchun hodisa **kamida bir marta** ketadi (ba’zan ikki).
+3. Uchta mustaqil eshituvchi: faollik jurnali, xabarnoma, qidiruv. Bittasi buzilsa, qolganlari ishlaydi.
+4. Har biri `event_id` ga qarab, bu hodisani oldin ko‘rgan-ko‘rmaganini biladi.
 
 Outbox nega kerakligi — [simulyatsiya](#lab-outbox), kodi — [3-tom, 8-bob](#t3-bob-8).
 
@@ -48,36 +46,44 @@ Outbox nega kerakligi — [simulyatsiya](#lab-outbox), kodi — [3-tom, 8-bob](#
 }
 ```
 
-- **Yupqa** hodisa (faqat id) — iste’molchi qolganini so‘raydi: har doim yangi holat, lekin qo‘shimcha so‘rov. **Boy** hodisa — mustaqil, lekin sxemasi — ochiq shartnoma.
-- O‘zgartirish qoidasi: maydon **qo‘shish** mumkin, nomini o‘zgartirish yoki o‘chirish — yangi versiya.
-- Shaxsiy ma’lumotni solmang: hodisalar yillab saqlanadi, “meni o‘chiring” degan talabni bajarib bo‘lmay qoladi.
-- Iste’molchi ulgurmasa-chi? Navbat o‘sa boshlaydi. Yechim — worker qo‘shish yoki **backpressure**: yuboruvchini sekinlatish, sig‘maganini `429` bilan qaytarish. Cheksiz navbat muammoni yo‘q qilmaydi, faqat kechiktiradi.
+::: izoh
+`"id": "0193e7a2-…"` :: Takrorlanmas raqami: ikkinchi marta kelsa, taniladi.
+`"version": 2` :: Hodisa shaklining versiyasi.
+`"aggregate": { "type": "task", "id": "t_9001", "seq": 7 }` :: Qaysi vazifa va uning nechanchi o‘zgarishi.
+`"data": { "completedBy": "u_7"` :: Hodisaning o‘zi: kim tugatdi.
+:::
+
+- **Qisqa** hodisada faqat raqam bo‘ladi, eshituvchi qolganini o‘zi so‘raydi. **To‘liq** hodisada hamma ma’lumot bor, lekin uning shaklini keyin o‘zgartirish qiyin.
+- Yangi maydon **qo‘shish** mumkin. Nomini o‘zgartirish yoki o‘chirish — yangi versiya.
+- Shaxsiy ma’lumot qo‘ymang: hodisalar yillab saqlanadi, odam “ma’lumotimni o‘chiring” desa, bajarib bo‘lmaydi.
+- Eshituvchi ulgurmasa, navbat to‘lib boradi. Yo dasturlarni ko‘paytirasiz, yo yuboruvchini sekinlatasiz (**backpressure**), masalan, `429` qaytarib.
 
 ## Navbat yoki jurnal
 
 | | Navbat (BullMQ, SQS, RabbitMQ) | Jurnal (Kafka, Redis Streams) |
 |---|---|---|
-| O‘qilgach | Xabar o‘chadi | Turaveradi (kunlar, oylar) |
-| Bir nechta iste’molchi guruhi | Har biriga nusxa kerak | Har guruh o‘z joyini (offset) eslaydi |
-| Qayta o‘ynash | Yo‘q | Ha: yangi servis tarixni boshidan o‘qiydi |
-| Tartib | Odatda kafolatsiz | Bitta partition ichida qat’iy |
-| Qachon | Ish taqsimlash: email, hisobot | Hodisalar oqimi, analitika, ko‘p tizim |
+| Nimaga o‘xshaydi | Vazifalar ro‘yxati | Kundalik |
+| O‘qilgach | Xabar o‘chadi | Turaveradi: kunlar, oylar |
+| Bir nechta eshituvchi | Har biriga alohida nusxa | Har biri qayergacha o‘qiganini eslaydi |
+| Boshidan qayta o‘qish | Yo‘q | Ha: yangi dastur butun tarixni o‘qiydi |
+| Tartib | Odatda va’da qilinmaydi | Bitta bo‘lak (partition) ichida qat’iy |
+| Qachon | Ish taqsimlash: email, hisobot | Hodisalar oqimi, statistika |
 
-Kafka’ni “zamonaviy” deb olmang: uni ekspluatatsiya qilish alohida mutaxassislik. Soniyasiga minglab hodisagacha PostgreSQL outbox + BullMQ yetadi.
+Kafka’ni “zamonaviy” deb olmang, uni boqish alohida mutaxassislik. Soniyasiga minglab hodisagacha PostgreSQL va BullMQ yetadi.
 
 ### Tartib
 
-“Yaratildi” va “o‘chirildi” teskari tartibda kelsa — o‘chirilgan vazifa qayta paydo bo‘ladi. Uch yo‘l:
+“Yaratildi” va “o‘chirildi” teskari tartibda kelsa, o‘chirilgan vazifa qayta paydo bo‘ladi. Uch yechim:
 
-- Bitta obyektning hodisalari bitta **partition**ga (kalit = `task_id`) — tartib saqlanadi.
-- Hodisada `seq` bor: iste’molchi eskisini tashlab yuboradi, orada bo‘shliq bo‘lsa — kutadi yoki qayta so‘raydi (mashqda).
-- Tartibga bog‘liq bo‘lmagan ishlov: hodisa “nimadir o‘zgardi” deydi, iste’molchi hozirgi holatni bazadan o‘qiydi.
+- Bitta vazifaning hodisalari bitta bo‘lakka (partition) tushsin, u yerda tartib saqlanadi.
+- Hodisada tartib raqami bor (`seq`): eshituvchi eskisini tashlab yuboradi, orada bittasi yo‘q bo‘lsa, kutadi (mashqda).
+- Hodisa faqat “nimadir o‘zgardi” desin, eshituvchi hozirgi holatni bazadan o‘qisin.
 
 ## Saga: ko‘p qadamli amal
 
-**Vazifasi.** Bir nechta bazaga tegadigan amalni tranzaksiyasiz izchil tugatish: hammasi bajarilsin yoki bajarilgani **qoplansin** (kompensatsiya).
+**Bu nima.** Bir nechta tizimga tegadigan ishni oxiriga yetkazish usuli: hammasi bajarilsin yoki bajarilganlari **teskari amal bilan qaytarilsin**.
 
-::: sim saga | Uch holat. Ikkinchisida savolga javob bering, uchinchisida orkestrator nega boshidan boshlamaganiga e’tibor bering.
+::: sim saga | Uch holat. Ikkinchisida savolga javob bering, uchinchisida ish nega boshidan boshlanmaganiga e’tibor bering.
 :::
 
 ::: sim hodisa-uslubi | Bir xil buyurtma ikki uslubda. “Nega to‘xtab qoldi?” degan savolga qayerda javob topiladi?
@@ -85,63 +91,63 @@ Kafka’ni “zamonaviy” deb olmang: uni ekspluatatsiya qilish alohida mutaxas
 
 Qoidalar:
 
-1. Har qadamning **kompensatsiyasi** bor: band qilish ↔ bandni yechish, to‘lov ↔ qaytarish. Yo‘q bo‘lsa (yuborilgan SMS) — uni eng oxiriga qo‘ying.
-2. Kompensatsiya ham yiqilishi mumkin — u **oxirigacha** qayta uriniladi, keyin odamga xabar beriladi.
-3. Har qadam idempotent, kaliti amaldan yasalgan: `order-77-pay`.
+1. Har qadamning qaytaruvchi amali bor: band qilish ↔ bandni bekor qilish, to‘lov ↔ pulni qaytarish. Qaytarib bo‘lmaydigani (yuborilgan SMS) eng oxirida tursin.
+2. Qaytarishning o‘zi ham bajarilmay qolishi mumkin. Oxirigacha qayta uriniladi, bo‘lmasa, odamga xabar beriladi.
+3. Har qadam ikki marta bajarilsa ham zararsiz bo‘lsin, buning uchun kalit beriladi: `order-77-pay`.
 4. Holat har qadamdan **oldin va keyin** saqlanadi.
-5. Oraliq holat foydalanuvchiga ko‘rinadi: “tasdiqlanmoqda” degan status — xato emas, haqiqat.
+5. Oraliq holat foydalanuvchiga ko‘rinsin: “tasdiqlanmoqda” — xato emas, haqiqat.
 
 ::: tip Avval tranzaksiya
-Hammasi bitta PostgreSQL’da bo‘lsa, Saga kerak emas: `BEGIN … COMMIT`. Mikroservisga bo‘lingan jamoalar ko‘pincha bepul turgan narsani qaytadan yozadi.
+Hammasi bitta bazada bo‘lsa, Saga kerak emas: `BEGIN … COMMIT` yetadi.
 :::
 
-AI agentning ko‘p qadamli amali ham Saga: “loyiha yarat → 5 vazifa qo‘sh → odamlarga tayinla → xabar yubor”. Uchinchi qadamda xato — yarim loyiha qoldimi? Reja: qaytarsa bo‘ladigan amallar oldin, qaytmaydigani (xabar) — oxirida va **odam tasdig‘i** bilan.
+AI agentning ko‘p qadamli ishi ham shunday: “loyiha yarat → 5 ta vazifa qo‘sh → odamlarga ber → xabar yubor”. Uchinchi qadamda xato chiqsa, yarim loyiha qoladimi? Qaytarsa bo‘ladiganlari oldin, qaytmaydigani (xabar) oxirida va **odam tasdig‘i** bilan bo‘lsin.
 
-**Tayyor vositalar.** Temporal, Inngest, Restate — “durable execution”: kodni oddiy funksiya kabi yozasiz, har `await` dan keyin holat saqlanadi, yiqilsa o‘sha joydan davom etadi. 5+ qadamli yoki kunlab davom etadigan jarayonlar uchun qo‘lda yozgandan ishonchliroq.
+**Tayyor vositalar.** Temporal, Inngest, Restate: kodni oddiy funksiya kabi yozasiz, har qadamdan keyin holat o‘zi saqlanadi, o‘chib qolsa, qolgan joyidan davom etadi. Besh va undan ko‘p qadamli ishlar uchun qo‘lda yozgandan ishonchliroq.
 
 ## CQRS
 
-**Vazifasi.** O‘qish va yozish uchun **alohida model**: yozish — qoidalar va normallashgan jadvallar, o‘qish — ekranga tayyor ko‘rinish.
+**Bu nima.** Yozish va o‘qishni **alohida** qilish. Yozganda qoidalar tekshiriladi, o‘qiganda esa ekran uchun oldindan tayyorlangan ma’lumot beriladi.
 
 ::: sim cqrs | Buyruq va so‘rov ikki alohida yo‘ldan yuradi. Keyin kechikish paytida ekranni ko‘ring.
 :::
 
-Darajalari bor, hammasi bir zumda kerak emas:
+Uch daraja bor, hammasi birdan kerak emas:
 
-1. Kodda ajratish: `CreateTask` buyrug‘i va `BoardQuery` — boshqa funksiyalar, bitta baza. **Bepul**, deyarli har doim foydali.
-2. Bitta bazada materialized view yoki agregat jadval.
-3. Alohida o‘qish ombori (Elasticsearch, Redis), hodisalar bilan yangilanadi. Narxi: eventual consistency, proyeksiyani qayta qurish, ikki sxema.
+1. Kodda ajratish: yozuvchi `CreateTask` va o‘quvchi `BoardQuery` — alohida funksiyalar, baza bitta. **Tekin** va deyarli doim foydali.
+2. Shu bazada tayyor jadval (materialized view).
+3. O‘qish uchun alohida baza, hodisalar bilan yangilanadi. Narxi: biroz kechikadi, ikki xil tuzilishni boqish kerak.
 
-Uchinchi daraja — o‘qish va yozish yuklamasi 100 baravar farq qilsa yoki ko‘rinishlar juda boshqacha bo‘lsa.
+Uchinchisi — o‘qish yozishdan 100 barobar ko‘p bo‘lsa yoki ekranlar juda boshqacha bo‘lsa.
 
 ## Event sourcing
 
-**Vazifasi.** Holatni emas, unga olib kelgan **hodisalarni** saqlash. Hozirgi holat — ularning yig‘indisi. Bank hisobi: qoldiq emas, o‘tkazmalar ro‘yxati haqiqat.
+**Bu nima.** Hozirgi holatni emas, unga olib kelgan **hamma o‘zgarishlarni** saqlash. Bank hisobidek: qoldiq alohida yozilmaydi, u o‘tkazmalar yig‘indisidan chiqadi.
 
-| Beradi | Narxi |
+| Foydasi | Narxi |
 |---|---|
-| To‘liq audit: kim, qachon, nega | “Hozirgi holat” uchun yig‘ish yoki snapshot |
-| Istalgan sanadagi holat | Hodisa sxemasini **abadiy** qo‘llab-quvvatlash |
-| Yangi hisobotni tarixdan qurish | Shaxsiy ma’lumotni o‘chirish qiyin (kripto-o‘chirish) |
-| Xatoni takrorlab topish | Har bir so‘rov uchun proyeksiya |
+| To‘liq tarix: kim, qachon, nima qildi | Hozirgi holatni bilish uchun yig‘ish kerak |
+| Istalgan sanadagi holatni ko‘rish | Eski hodisa shakllarini **umrbod** tushunish kerak |
+| Yangi hisobotni o‘tgan ma’lumotdan yasash | Shaxsiy ma’lumotni o‘chirish qiyin |
+| Xatoni qayta takrorlab topish | Har ekran uchun alohida tayyor jadval |
 
 ### ADR: faollik jurnali uchun event sourcing kerakmi?
 
-> **Kontekst.** Mijozlar “kim nimani o‘zgartirdi” ni so‘rayapti. Kuniga 1,2 mln o‘zgarish.
-> **Qaror.** Yo‘q. Oddiy jadvallar + har o‘zgarishda `activity_logs` ga yozuv (o‘sha tranzaksiyada).
-> **Muqobil.** To‘liq event sourcing: audit bepul keladi, lekin har ekran uchun proyeksiya, hodisa versiyalari, jamoaning hammasi o‘rganishi kerak.
-> **Oqibatlar.** + oddiy so‘rovlar. − jurnal bilan holat farq qilib qolishi mumkin (test bilan qoplanadi).
-> **Qayta ko‘rish.** Qonuniy talab “istalgan sanadagi holatni isbotlash” paydo bo‘lsa — faqat billing moduli uchun.
+> **Vaziyat.** Mijozlar “kim nimani o‘zgartirdi” ni ko‘rmoqchi. Kuniga 1,2 mln o‘zgarish.
+> **Qaror.** Yo‘q. Oddiy jadvallar, har o‘zgarishda `activity_logs` ga ham yozuv (bitta tranzaksiyada).
+> **Yana nima bor edi.** To‘liq event sourcing: tarix o‘zi chiqadi, lekin har ekran uchun tayyor jadval, hodisa versiyalari kerak, butun jamoa o‘rganishi kerak.
+> **Natija.** + oddiy so‘rovlar. − jurnal bilan holat farq qilib qolishi mumkin (test bilan tekshiriladi).
+> **Qayta ko‘rish.** Qonun “istalgan sanadagi holatni isbotlash” ni talab qilsa, faqat to‘lov bo‘limi uchun.
 
-Odatda javob shunday: audit kerak, event sourcing — yo‘q. Hisob-kitob, ombor, sud ishlari kabi **tarixning o‘zi mahsulot** bo‘lgan joylar istisno.
+Odatda javob shunday: tarix kerak, event sourcing — yo‘q. Hisob-kitob, ombor kabi **tarixning o‘zi asosiy** bo‘lgan joylar bundan mustasno.
 
 ## Tipik xatolar
 
-- **Hodisa orqali buyruq.** `UserCreated` ni eshitib, faqat bitta servis ishlasa va u ishlamasa hamma narsa buzilsa — bu yashirin buyruq. Ochiq chaqiring.
-- **Hodisalar zanjiri.** A → B → C → D → A. Hech kim to‘liq oqimni bilmaydi, cheksiz aylana paydo bo‘ladi. `correlationId` va orkestrator.
-- **Tranzaksiyadan oldin e’lon qilish.** Hodisa ketdi, keyin `ROLLBACK`. Hamma mavjud bo‘lmagan vazifa haqida biladi.
-- **DLQ’ni kuzatmaslik.** 3 oydan keyin 40 000 ta yetib bormagan hodisa topiladi.
-- **“Exactly once” ga ishonish.** Yetkazish — kamida bir marta, natija — idempotentlik bilan bir marta.
+- **Hodisa niqobidagi buyruq.** `UserCreated` ni faqat bitta dastur eshitsa va u ishlamasa hamma narsa buzilsa, bu aslida buyruq. To‘g‘ridan-to‘g‘ri chaqiring.
+- **Uzun zanjir.** A → B → C → D → A. Hech kim to‘liq yo‘lni bilmaydi, aylanib qolishi ham mumkin. Har hodisaga umumiy raqam (`correlationId`) bering va boshqaruvchi qo‘ying.
+- **Saqlashdan oldin e’lon qilish.** Hodisa ketdi, keyin saqlash bekor bo‘ldi. Hamma aslida yo‘q vazifa haqida biladi.
+- **Bajarilmaganlar ro‘yxatiga (DLQ) qaramaslik.** 3 oydan keyin 40 000 ta yetib bormagan hodisa topiladi.
+- **“Aynan bir marta yetadi” deb ishonish.** Hodisa kamida bir marta keladi, takrori zarar qilmasligini o‘zingiz ta’minlaysiz.
 
 ## Mashqlar
 
@@ -235,7 +241,12 @@ ORDER BY task_id;
 ::::
 
 :::: ex oson | Og‘ir ish API ichida
-150 so‘rov/s, shundan 5 % i — import: har biri **800 ms** protsessor oladi va shu tufayli oddiy sahifalar ham qotadi. Dizaynni tuzating: import navbat va worker orqali o‘tsin. API’da import yo‘li atigi 4 ms oladi, worker’da — 800 ms (`ms` maydoni). Talab: `read` p95 i 150 ms gacha, xatosiz, navbat o‘smasin (kechikish 5 s gacha), byudjet — **$260**.
+Soniyasiga 150 ta so‘rov keladi. 5 % i — import, har biri serverni **800 ms** band qiladi va oddiy sahifalar ham qotadi. Importni fonga chiqaring: navbat va fon dasturi (worker) orqali.
+
+- Import API’da atigi 4 ms, worker’da 800 ms oladi (`ms` maydoni).
+- `read` p95 i 150 ms gacha, xatosiz.
+- Navbat yig‘ilib qolmasin: 5 soniyadan ko‘p kutilmasin.
+- Pul — **$260** gacha.
 ::: ans
 ```yaml
 components:

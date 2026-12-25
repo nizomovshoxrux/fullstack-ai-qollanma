@@ -1,5 +1,5 @@
 export default {
-  kind: 'cards', title: 'OWASP API Top 10 (2023)', cols: 5,
+  kind: 'cards', title: 'API’dagi o‘nta eng ko‘p uchraydigan xavf', cols: 5,
   intro: 'OWASP — xavfsizlik mutaxassislari tashkiloti, u eng ko‘p uchraydigan xatolar ro‘yxatini yuritadi. Oldida hujumchi nima qilgani yozilgan: avval xato nimada ekanini o‘zingiz o‘ylab ko‘ring, keyin aylantiring.',
   cards: [
     { m: 'key:coral', t: 'Manzildagi raqamni `t_8` ga almashtirib, birovning vazifasini ochdi', s: 'API1', a: 'BOLA — obyekt darajasi', d: 'Eng ko‘p uchraydigani. Har so‘rovda vazifa kimniki ekanini tekshiring, begonasiga **404** qaytaring.' },

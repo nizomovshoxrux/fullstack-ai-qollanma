@@ -1,5 +1,5 @@
 export default {
-  kind: 'time', title: 'Claude Code: 2025-fevral — 2026-dekabr', cats: { m: ['Modellar', 'blue'], c: ['Claude Code', 'teal'], k: ['Kengaytmalar', 'amber'], x: ['Xavfsizlik', 'coral'], r: ['CI va review', 'violet'] },
+  kind: 'time', title: 'Claude Code: ikki yilda nima o‘zgardi', cats: { m: ['Modellar', 'blue'], c: ['Claude Code', 'teal'], k: ['Kengaytmalar', 'amber'], x: ['Xavfsizlik', 'coral'], r: ['CI va review', 'violet'] },
   intro: 'Terminaldagi kichik sinov dasturidan butun jamoa ishlatadigan vositagacha: ikki yildagi eng muhim o‘zgarishlar.',
   events: [
     { t: 'Birinchi sinov versiyasi', w: '2025-02', c: 'c', d: 'Claude 3.7 Sonnet bilan birga chiqdi: terminalda fayl o‘qiydigan, o‘zgartiradigan va buyruq ishlatadigan agent.' },

@@ -1,5 +1,5 @@
 export default {
-  kind: 'choose', title: 'Bu sahifa uchun qaysi rendering?', root: 'a',
+  kind: 'choose', title: 'Bu sahifani qayerda tayyorlash kerak?', root: 'a',
   intro: 'Sahifani oldindan, serverda yoki brauzerda tayyorlash mumkin. To‘g‘ri tanlov sahifaning vazifasiga bog‘liq: bosh sahifa bilan admin panel uchun javob har xil. Bitta sahifani o‘ylang va boshlang.',
   tree: {
     a: { s: 'Qidiruv?', q: 'Sahifa Google’da topilishi yoki Telegram’ga tashlanganda chiroyli chiqishi kerakmi?', o: [['Ha, ommaviy sahifa', 'b'], ['Yo‘q, login ortida', 'c']] },

@@ -250,7 +250,12 @@ Odatda ular **birga** ishlatiladi: hook agentga darhol tuzattiradi, CI esa oxirg
 Sandbox’da hook skripti JS funksiya sifatida yoziladi: kirish — hodisa JSON’i, chiqish — `{ exitCode, stdout, stderr }`.
 
 :::: ex oson | Himoyalangan fayllar
-`protectFiles(input)` — `PreToolUse` hook’i. `tool_name` — `Edit` yoki `Write` bo‘lmasa — `{ exitCode: 0 }`. `tool_input.file_path` dagi `\` lar `/` ga almashtiriladi; yo‘lda `PROTECTED` (berilgan: `.env`, `package-lock.json`, `.git/`, `prisma/migrations/`) dan biri **qism-satr** sifatida bo‘lsa — `{ exitCode: 2, stderr: 'Bloklandi: <yo‘l> himoyalangan (<naqsh>)' }` (birinchi mos naqsh); aks holda `{ exitCode: 0 }`.
+Agent muhim fayllarni o‘zgartirishidan **oldin** ishlaydigan himoya hook’ini yozing: `protectFiles(input)`.
+
+- `tool_name` `Edit` yoki `Write` bo‘lmasa — `{ exitCode: 0 }`: davom etsin.
+- `tool_input.file_path` dagi `\` lar `/` ga almashtiriladi.
+- Yo‘lda `PROTECTED` dagilardan biri uchrasa (tayyor: `.env`, `package-lock.json`, `.git/`, `prisma/migrations/`) — `{ exitCode: 2, stderr: 'Bloklandi: <yo‘l> himoyalangan (<naqsh>)' }`, birinchi mosi yoziladi. `2` kodi “to‘xta” degani.
+- Aks holda — `{ exitCode: 0 }`.
 ::: ans
 ```js
 function protectFiles(input) {
@@ -279,7 +284,13 @@ Nozik joy: `mcp__github` — faqat harf va `_`, demak **aniq nom**; hech qaysi a
 ::::
 
 :::: ex qiyin | Natijalarni birlashtirish
-`combine(results)` — bitta `PreToolUse` hodisasidagi bir nechta hook natijasi (`{ exitCode, stdout, stderr }`). Qoidalar: 2-kod — `deny`, sabab — `stderr`; 0-kod va stdout **butunlay** bitta JSON obyekt (atrofida faqat bo‘shliq) bo‘lsa — `hookSpecificOutput.permissionDecision` (sabab — `permissionDecisionReason`) va `hookSpecificOutput.additionalContext`; aks holda stdout e’tiborsiz. Yakuniy qaror — eng qat’iysi: `deny` > `defer` > `ask` > `allow`; hech biri yo‘q — `null`. Qaytaradi `{ decision, reasons, context }` — `reasons` — yakuniy qarorga mos sabablar, `context` — barcha `additionalContext` (tartib bilan).
+Bitta amalni bir nechta hook tekshirdi va har biri o‘z javobini berdi. Yakuniy qarorni chiqaradigan `combine(results)` ni yozing. Har natija — `{ exitCode, stdout, stderr }`.
+
+- Kod 2 — `deny`, sababi `stderr` da.
+- Kod 0 va stdout **butunlay** bitta JSON obyekt (atrofida faqat bo‘shliq) — undan `hookSpecificOutput.permissionDecision` (sababi `permissionDecisionReason`) va `hookSpecificOutput.additionalContext` olinadi. Aks holda stdout’ga qaralmaydi.
+- Eng qat’iysi yutadi: `deny` > `defer` > `ask` > `allow`. Hech biri bo‘lmasa — `null`.
+
+Natija: `{ decision, reasons, context }`. `reasons` — yakuniy qarorga tegishli sabablar, `context` — hamma `additionalContext`, tartibi bilan.
 ::: ans
 ```js
 const RANK = ['deny', 'defer', 'ask', 'allow']
@@ -306,7 +317,12 @@ Bitta hook’ning `deny` i boshqa hook’ni to‘xtatmaydi — hammasi **paralle
 ::::
 
 :::: ex o‘rta | settings.json hook’lari
-TaskFlow `.claude/settings.json` ini yozing (`hooks` ichida): `PostToolUse` — matcher `Edit|Write`, prettier bilan formatlash (`prettier --write`); `PreToolUse` — matcher `Edit|Write`, buyruq `$CLAUDE_PROJECT_DIR` orqali `.claude/hooks/protect-files.sh`; `Stop` — `tsc --noEmit` va `exit 2`; `SessionStart` — matcher `compact`, `echo` bilan eslatma. Hamma handler’lar `"type": "command"`.
+TaskFlow uchun to‘rtta hook’ni `.claude/settings.json` da yozing (`hooks` ichida, hammasi `"type": "command"`):
+
+- `PostToolUse`, matcher `Edit|Write` — fayl o‘zgargach, formatlash: `prettier --write`;
+- `PreToolUse`, matcher `Edit|Write` — o‘zgarishdan oldin himoya: `$CLAUDE_PROJECT_DIR` orqali `.claude/hooks/protect-files.sh`;
+- `Stop` — tugatmoqchi bo‘lganda turlarni tekshirish: `tsc --noEmit`, xato bo‘lsa `exit 2`;
+- `SessionStart`, matcher `compact` — suhbat qisqargach, `echo` bilan eslatma.
 ::: ans
 ```json
 {
@@ -333,7 +349,11 @@ TaskFlow `.claude/settings.json` ini yozing (`hooks` ichida): `PostToolUse` — 
 ::::
 
 :::: ex oson | Stop hook
-`stopHook(input, typecheck)` — `typecheck()` → `{ ok, output }` (berilgan). `input.stop_hook_active === true` bo‘lsa — darhol `{ exitCode: 0 }` (typecheck chaqirilmaydi); typecheck o‘tsa — `{ exitCode: 0 }`; o‘tmasa — `{ exitCode: 2, stderr: 'Typecheck xatolari — tuzatmasdan tugatma:\n' + output }`.
+Turlarda xato bor ekan, agent ishni tugata olmasin. `stopHook(input, typecheck)` ni yozing. `typecheck()` tayyor, `{ ok, output }` qaytaradi.
+
+- `input.stop_hook_active === true` — bir marta to‘xtatilgan, yana to‘xtatsak, cheksiz aylanib qoladi: darhol `{ exitCode: 0 }`, typecheck chaqirilmaydi.
+- Xato yo‘q — `{ exitCode: 0 }`.
+- Xato bor — `{ exitCode: 2, stderr: 'Typecheck xatolari — tuzatmasdan tugatma:\n' + output }`.
 ::: ans
 ```js
 function stopHook(input, typecheck) {

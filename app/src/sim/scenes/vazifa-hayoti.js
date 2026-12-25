@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { q: ['O‘tish', 'blue'], ok: ['Bajarildi', 'green'], r: ['Qayta', 'violet'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Vazifaning hayoti: navbatdan natijagacha', nodes, kinds, intro: 'Xat yuborish, hisobot tayyorlash — odam bularni kutib o‘tirmasin. Server ishni **navbatga** qo‘yib, darhol javob beradi, uni alohida dastur — **ishchi** (worker) bajaradi. Vazifa qanday holatlardan o‘tishini ko‘ramiz.', watch: ['Xato bo‘lsa, vazifa yo‘qoladimi?', 'Bitta vazifa ikki marta bajarilishi mumkinmi?'],
+  title: 'Navbatdagi vazifaning hayoti', nodes, kinds, intro: 'Xat yuborish, hisobot tayyorlash — odam bularni kutib o‘tirmasin. Server ishni **navbatga** qo‘yib, darhol javob beradi, uni alohida dastur — **ishchi** (worker) bajaradi. Vazifa qanday holatlardan o‘tishini ko‘ramiz.', watch: ['Xato bo‘lsa, vazifa yo‘qoladimi?', 'Bitta vazifa ikki marta bajarilishi mumkinmi?'],
   variants: [
     { id: 'ok', label: 'Muvaffaqiyat', steps: [
       { t: 'Qo‘shildi', d: 'Server vazifani navbatga qo‘ydi va 3 millisekundda javob berdi. Ichiga butun ma’lumot emas, faqat **raqami** yoziladi: bajarilgunicha o‘zgarishi mumkin.', m: [{ f: 'p', t: 'w', k: 'q', l: 'send-email t_9' }] },

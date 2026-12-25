@@ -8,110 +8,110 @@ zonename: Ma’lumotlar
 roadmap: System Design: 15, 28-haftalar
 time: 5–6 soat
 versions: Redis 8 · HTTP Caching (RFC 9111) · Core Web Vitals 2026
-lead: Kesh qo‘shish — bir soatlik ish, uni to‘g‘ri tozalash — bir umrlik. Redis buyruqlari va cache-aside 3-tomda bor edi. Bu yerda savol kattaroq: keshni qaysi qatlamga qo‘yamiz, qancha xotira yetadi, eskirgan ma’lumotga qancha chidaymiz va kesh yiqilganda tizim tirik qoladimi.
+lead: **Kesh** — bir marta tayyorlangan javobni eslab qolish, keyingi safar qayta hisoblamaslik uchun. Uni qo‘shish oson, eskirganini o‘z vaqtida tozalash qiyin. Bobda keshni qayerga qo‘yish, qancha joy yetishi, ma’lumot qancha eskirsa bo‘lishi va kesh o‘chib qolsa tizim nima qilishi tushuntiriladi.
 ---
 
 ## Kesh qayerda turadi
 
-**Vazifasi.** Bir marta bajarilgan ishning natijasini foydalanuvchiga yaqinroq joyda saqlash.
+Tayyor javob besh joyda turishi mumkin: brauzerda, CDN’da, serverning xotirasida, Redis’da va bazaning o‘zida. Foydalanuvchiga yaqin bo‘lgani sari tezroq.
 
 ::: sim kesh-qatlam | Avval “Qayerda topildi”, keyin “Tozalash”: qaysi nusxani qaytarib olib bo‘lmaydi?
 :::
 
-Har qatlam oldidan uch savol:
+Keshlashdan oldin uch savol:
 
-1. **Javob hammaga bir xilmi?** Ha — CDN. Tashkilotga bog‘liq — Redis, kalitda `tenant`. Shaxsiy — ko‘pincha kesh shart emas.
-2. **Qancha eskirsa bo‘ladi?** 1 daqiqa, 1 soat, umuman mumkin emas? Buni dasturchi emas, mahsulot egasi aytadi.
-3. **Necha marta o‘qiladi, necha marta o‘zgaradi?** Bir marta o‘qilib, bir marta o‘zgaradigan narsani keshlash — zarar.
+1. **Javob hammaga bir xilmi?** Ha bo‘lsa — CDN’da. Tashkilotga bog‘liq bo‘lsa — Redis’da, kalitda tashkilot raqami bilan. Bitta odamniki bo‘lsa, ko‘pincha kesh kerak emas.
+2. **Qancha eskirsa bo‘ladi?** 1 daqiqa, 1 soat, umuman mumkin emasmi? Buni dasturchi emas, loyiha egasi aytadi.
+3. **Necha marta o‘qiladi, necha marta o‘zgaradi?** Bir marta o‘qilib, bir marta o‘zgaradigan narsani keshlashdan foyda yo‘q.
 
 ## Qancha xotira yetadi
 
-::: sim kesh-hajmi | Hajmni 5 % dan 20 % ga suring, keyin “Ommaboplik farqi”ni 0 ga tushiring: kesh qachon yordam bermaydi?
+::: sim kesh-hajmi | Hajmni 5 % dan 20 % ga suring, keyin “Ba’zilari qanchalik ko‘proq so‘raladi” surgichini 0 ga tushiring: kesh qachon yordam bermaydi?
 :::
 
-Ko‘pchilik tizimda ommaboplik keskin farq qiladi (Zipf qonuni): mashhur 20 % ma’lumot so‘rovlarning ~80 % ini oladi. Shuning uchun **ozgina** xotira katta foyda beradi, keyin egri chiziq yotib qoladi.
+Odatda ma’lumotning 20 foizi so‘rovlarning 80 foizini oladi: mashhur mahsulotlar, bosh sahifa (Zipf qonuni). Shuning uchun **ozgina** joy katta foyda beradi, undan keyin yana qo‘shish deyarli yordam bermaydi.
 
-Hit rate’dagi oxirgi foizlar nega muhim? Bazaga tushadigan yuk — **miss** ulushi:
+**Hit rate** — so‘rovlarning qancha foiziga javob keshdan topilgani. Oxirgi foizlar nega muhim? Bazaga **topilmaganlari** tushadi:
 
-| Hit rate | 2 000 so‘rov/s dan bazaga |
+| Keshdan topildi | Soniyasiga 2 000 so‘rovdan bazaga |
 |---|---|
 | 80 % | 400 |
 | 90 % | 200 |
 | 95 % | 100 |
 | 99 % | 20 |
 
-90 % dan 80 % ga tushish “10 % yomonlashdi” emas — baza yuklamasi **ikki baravar** oshdi.
+90 dan 80 foizga tushsa, “10 foiz yomonlashdi” emas — bazaga tushadigan yuk **ikki barobar** oshdi.
 
 ## Yangilash strategiyalari
 
-| Strategiya | Qanday | Qachon |
+| Nomi | Qanday ishlaydi | Qachon |
 |---|---|---|
-| **Cache-aside** | Yo‘q bo‘lsa bazadan ol, saqla; yozganda **o‘chir** | Standart. [Simulyatsiya](#lab-kesh) |
-| Read-through | Kesh o‘zi bazadan oladi | CDN aynan shunday |
-| Write-through | Yozish ham kesh, ham bazaga | O‘qish yozishdan keyin darhol bo‘lsa |
-| Write-behind | Avval kesh, keyin fonda bazaga | Hisoblagichlar: yo‘qolsa chidasa bo‘ladi |
-| **Stale-while-revalidate** | Eskisini darhol ber, fonda yangila | Bosh sahifa, ro‘yxatlar: hech kim kutmaydi |
+| **Cache-aside** | Keshda yo‘q bo‘lsa, bazadan olib qo‘yadi; yozganda keshdan **o‘chiradi** | Odatdagi tanlov. [Simulyatsiya](#lab-kesh) |
+| Read-through | Kesh bazadan o‘zi oladi | CDN shunday ishlaydi |
+| Write-through | Yozganda ham keshga, ham bazaga | Yozgan zahoti ko‘p o‘qilsa |
+| Write-behind | Avval keshga, bazaga keyinroq fonda | Hisoblagichlar: ozgina yo‘qolsa mayli |
+| **Stale-while-revalidate** | Eskisini darhol beradi, yangisini fonda oladi | Bosh sahifa, ro‘yxatlar: hech kim kutmaydi |
 
 ### Invalidatsiya
 
-Uch usul, soddaligi bo‘yicha:
+**Bu nima.** Eskirgan javobni keshdan olib tashlash. Uch usul, osonidan boshlab:
 
-1. **TTL.** “60 soniya eskirsa bo‘ladi” — boshqa hech narsa kerak emas. Ko‘pincha shuning o‘zi yetadi.
-2. **O‘chirish.** Yozuvdan keyin kalitni `DEL`. Muammo: bitta o‘zgarish nechta kalitga ta’sir qiladi? Vazifa nomi o‘zgardi — doska, ro‘yxat, qidiruv, hisobot…
-3. **Versiya yoki teg.** Kalitga guruh versiyasi qo‘shiladi: `board:7:v42`. Guruh o‘zgarsa — `v43`, eskilar o‘z-o‘zidan ishlatilmay qoladi va TTL bilan o‘chadi. O‘chirish O(1), kalitlar ro‘yxatini yig‘ish shart emas (mashqda yozasiz).
+1. **Muddat (TTL).** “60 soniya eski bo‘lsa mayli” — vaqti tugasa, o‘zi o‘chadi. Ko‘pincha shu yetadi.
+2. **O‘chirish.** Ma’lumot o‘zgarganda kalit o‘chiriladi (`DEL`). Qiyin joyi: vazifa nomi o‘zgarsa, u doskada, ro‘yxatda, qidiruvda, hisobotda ham bor — hammasini eslash kerak.
+3. **Versiya.** Kalitga guruh versiyasi qo‘shiladi: `board:7:v42`. O‘zgarsa, `v43` bo‘ladi va eskilari shunchaki ishlatilmay qoladi. Qaysi kalitlarni o‘chirishni eslab yurish shart emas (mashqda yozasiz).
 
 ::: warn Yangilamang, o‘chiring
-Yozganda keshdagi qiymatni **yangi qiymatga almashtirish** mantiqli tuyuladi. Lekin ikki parallel yozuv bazaga A, B tartibida, keshga B, A tartibida tushishi mumkin — kesh TTL tugaguncha noto‘g‘ri. O‘chirish xavfsizroq: keyingi o‘qish bazadan oladi.
+Yozganda keshdagini yangi qiymatga almashtirish mantiqli ko‘rinadi. Lekin ikki kishi bir vaqtda yozsa, bazaga A, keyin B, keshga esa B, keyin A tushishi mumkin va kesh noto‘g‘ri qoladi. O‘chirib tashlash xavfsizroq: keyingi o‘qish bazadan yangisini oladi.
 :::
 
 ### Kesh kaliti — xavfsizlik chegarasi
 
-Kalitda javobga ta’sir qiladigan **hamma narsa** bo‘lsin: tenant, til, rol, sahifa raqami. Bittasi unutilsa — begona ma’lumot. Ortiqchasi bo‘lsa (`utm_source`, tartibi har xil parametrlar) — hit rate tushadi.
+Kalitda javobga ta’sir qiladigan **hamma narsa** bo‘lsin: tashkilot, til, rol, sahifa raqami. Bittasi unutilsa, odam begona ma’lumotni ko‘radi. Keraksizi qo‘shilsa (masalan, reklama belgisi `utm_source`), kesh kamroq topadi.
 
 ## Kesh yiqilganda
 
-Kesh “tezlashtirgich” sifatida qo‘shiladi. Olti oydan keyin baza kichraytiriladi, chunki yuklama kam — va kesh jimgina **majburiy** qismga aylanadi. Redis qayta ishga tushsa, hamma so‘rov birdan bazaga tushadi.
+Kesh avval faqat tezlashtirish uchun qo‘shiladi. Yarim yildan keyin baza kichraytiriladi, chunki yuk kam. Shunday qilib kesh **majburiy** qismga aylanadi: Redis qayta ishga tushsa, hamma so‘rov birdan bazaga tushadi.
 
 Himoya:
 
-- **Takrorlash.** Ikkinchi nusxa va avtomatik almashish.
-- **Zaxira.** Baza keshsiz kamida muhim yo‘llarni ko‘tarsin — yiliga bir marta tekshirib ko‘ring.
-- **Cheklash.** Kesh yo‘qligida bazaga ketadigan parallel so‘rovlarni limitlang, ortig‘iga eskirgan yoki soddalashtirilgan javob.
-- **Bitta so‘rov (single-flight).** Mashhur kalit tugaganda 500 ta so‘rov emas, bittasi bazaga borsin, qolganlar kutsin.
-- **TTL jitter.** Hamma kalitga aniq 3 600 s qo‘ysangiz, ular bir vaqtda tugaydi. `3600 ± 10 %`.
-- **Isitish.** Deploy’dan keyin eng mashhur 1 000 kalitni oldindan to‘ldirish.
+- **Ikkinchi nusxa.** Bittasi o‘chsa, ikkinchisi o‘zi o‘rniga o‘tadi.
+- **Bazada zaxira.** Baza keshsiz ham eng muhim sahifalarga yetsin. Yiliga bir marta sinab ko‘ring.
+- **Cheklash.** Kesh yo‘q paytda bazaga bir vaqtda boradigan so‘rovlar sonini cheklang.
+- **Bittasi borsin (single-flight).** Mashhur kalitning muddati tugaganda 500 ta so‘rov emas, bittasi bazaga borsin, qolganlari uni kutsin.
+- **Har xil muddat.** Hamma kalitga aniq 3 600 soniya qo‘ysangiz, hammasi birdan tugaydi. `3600 ± 10 %` qiling.
+- **Oldindan to‘ldirish.** Yangilashdan keyin eng mashhur 1 000 tasini oldindan yuklab qo‘ying.
 
 [Simulyatorning 4-topshirig‘i](#lab-arxitektura) aynan shu haqda.
 
 ## AI javoblarini keshlash
 
-Token qimmat, shuning uchun kesh bu yerda pulni to‘g‘ridan-to‘g‘ri tejaydi. Uch xili bor:
+AI javobi pullik, shuning uchun kesh bu yerda to‘g‘ridan-to‘g‘ri pul tejaydi. Uch xili bor:
 
 | | Nima saqlanadi | Xavfi |
 |---|---|---|
-| Prompt kesh (provayderda) | Promptning o‘zgarmas boshi | Deyarli yo‘q: javob baribir yangi |
-| Aniq javob keshi | `xesh(model + prompt + hujjat versiyasi)` → javob | Hujjat o‘zgarsa, kalitda versiya bo‘lsin |
-| Semantik kesh | Savol **ma’nosi** yaqin bo‘lsa — eski javob | “Obunani bekor qilish” va “obunani tiklash” juda yaqin! Yuqori chegara, tor soha |
+| Prompt kesh (AI kompaniyasida) | So‘rovning o‘zgarmaydigan boshi | Deyarli yo‘q: javob baribir yangi yoziladi |
+| Aynan bir xil savol | Savol va hujjat versiyasi bo‘yicha tayyor javob | Hujjat o‘zgarsa, kalit ham o‘zgarsin |
+| O‘xshash savol (semantik) | **Ma’nosi** yaqin savolga eski javob | “Obunani bekor qilish” va “obunani tiklash” o‘xshash, javobi teskari! |
 
-Vazifa xulosasi: `summary:{taskId}:{updatedAt}:{promptVersion}` — vazifa o‘zgarmaguncha qayta hisoblanmaydi. Batafsil — [12-bob](#t6-bob-12).
+Vazifa xulosasi uchun kalit: `summary:{taskId}:{updatedAt}:{promptVersion}`. Vazifa o‘zgarmaguncha qayta yozilmaydi va pul ketmaydi. Batafsil — [12-bob](#t6-bob-12).
 
 ## Frontend tezligi va performance budjeti
 
-**Vazifasi.** Tezlik asta-sekin yo‘qoladi: har hafta +20 KB. Budjet — oldindan kelishilgan chegara, undan oshgan PR to‘xtaydi.
+**Nega kerak.** Sayt birdan emas, asta-sekin sekinlashadi: har hafta 20 KB qo‘shiladi. **Budjet** — oldindan kelishilgan chegara, undan oshirgan o‘zgarish qabul qilinmaydi.
 
-Core Web Vitals — foydalanuvchilarning 75 % ida bajarilishi kerak:
+**Core Web Vitals** — Google’ning uchta o‘lchovi. Foydalanuvchilarning 75 foizida yaxshi bo‘lishi kerak:
 
-| O‘lchov | Nima | Yaxshi |
+| O‘lchov | Nimani bildiradi | Yaxshi |
 |---|---|---|
-| **LCP** | Asosiy mazmun qachon ko‘rindi | ≤ 2,5 s |
+| **LCP** | Asosiy narsa qachon ko‘rindi | ≤ 2,5 s |
 | **INP** | Bosgandan keyin ekran qachon javob berdi | ≤ 200 ms |
-| **CLS** | Sahifa qanchalik “sakradi” | ≤ 0,1 |
+| **CLS** | Sahifa yuklanayotganda qancha siljidi | ≤ 0,1 |
 
-Bularni nima buzadi va kesh qayerda yordam beradi:
+Nima buzadi va qanday tuzatiladi:
 
-- **LCP** — sekin server (CDN, SSR kesh), katta rasm (`avif`, `srcset`, `fetchpriority="high"`), bloklovchi JS.
-- **INP** — asosiy oqimni band qilgan uzoq JS: bo‘laklash, web worker, kamroq hydration.
-- **CLS** — o‘lchamsiz rasm va kech yuklangan shrift: `width`/`height`, `font-display`.
+- **LCP** — sekin server (CDN va kesh yordam beradi), katta rasm (`avif`, `srcset`, `fetchpriority="high"`), sahifani to‘xtatib turadigan JavaScript.
+- **INP** — uzoq ishlaydigan JavaScript: uni bo‘laklarga bo‘ling yoki fonga (web worker) o‘tkazing.
+- **CLS** — o‘lchami yozilmagan rasm va kech yuklangan shrift: `width`/`height`, `font-display`.
 
 ```json
 { "ci": { "assert": { "assertions": {
@@ -121,15 +121,21 @@ Bularni nima buzadi va kesh qayerda yordam beradi:
 } } } }
 ```
 
-Bu — Lighthouse CI sozlamasi: budjetdan oshsa, CI qizil. Statik fayllar esa nomida xesh bilan bir yilga keshlanadi, `index.html` — hech qachon (`no-cache`): aks holda deploy’dan keyin brauzer eski, o‘chirilgan JS fayllarni so‘raydi.
+::: izoh
+`"resource-summary:script:size": ["error", { "maxNumericValue": 180000 }]` :: JavaScript 180 KB dan oshsa, xato.
+`"largest-contentful-paint":     ["error"` :: Asosiy narsa 2,5 soniyadan kech ko‘rinsa, xato.
+`"cumulative-layout-shift":` :: Sahifa ko‘p siljisa, xato.
+:::
+
+Bu — Lighthouse CI sozlamasi: har o‘zgarishda saytni o‘lchaydi, chegaradan oshsa, to‘xtatadi. Nomida kodi bor fayllar bir yilga saqlanadi, `index.html` esa hech qachon (`no-cache`): aks holda yangilashdan keyin brauzer o‘chirilgan eski fayllarni so‘raydi.
 
 ## Tipik xatolar
 
-- **Keshni o‘lchamaslik.** Hit rate 12 % — demak kesh faqat murakkablik qo‘shyapti.
-- **Kesh bilan yomon so‘rovni yashirish.** 4 soniyalik so‘rov keshlandi. Har miss — baribir 4 soniya. Avval indeks.
-- **`null` ni keshlamaslik.** Yo‘q narsani qayta-qayta so‘rash (bot, o‘chirilgan havola) har safar bazaga boradi. Qisqa TTL bilan “yo‘q”ni ham saqlang.
-- **Cheksiz xotira.** `maxmemory` va siyosat qo‘yilmagan Redis to‘ladi va yozishni rad etadi. Kesh uchun `allkeys-lru`.
-- **Foydalanuvchi xotirasidagi nusxa.** Brauzerga `max-age=86400` bilan yuborilgan xato sahifani qaytarib ololmaysiz.
+- **O‘lchamaslik.** Keshdan faqat 12 % topilsa, u foyda emas, ortiqcha murakkablik.
+- **Sekin so‘rovni kesh bilan yashirish.** Topilmagan har safar baribir 4 soniya. Avval indeks.
+- **“Yo‘q” degan javobni saqlamaslik.** O‘chirilgan havola qayta-qayta so‘ralsa, har safar bazaga boradi. “Yo‘q” ni ham qisqa muddatga saqlang.
+- **Cheksiz xotira.** Redis to‘lib, yozishni rad etadi. `maxmemory` va `allkeys-lru` (joy tugasa, eng keraksizini o‘chirish) ni sozlang.
+- **Brauzerga uzoq muddatga yuborilgan xato sahifa.** Uni qaytarib ololmaysiz.
 
 ## Mashqlar
 
@@ -224,7 +230,12 @@ Yozuv tegning **o‘sha paytdagi versiyasini** eslab qoladi. Versiya oshsa, eski
 ::::
 
 :::: ex o‘rta | Redis o‘chgan kun
-Tizim keshga suyanib qolgan: 900 so‘rov/s, 95 % i o‘qish, `hit: 0.9`. 20-soniyada bitta Redis nusxasi yiqiladi. **Ikki sinov** o‘tsin: (1) nusxa yiqilganda va (2) 20-soniyada kesh butunlay **tozalanganda** (`flush`) — xato 1 % gacha, p95 400 ms gacha. Byudjet — **$430**. API: 5 ta `m`.
+Sayt keshga suyanib qolgan: soniyasiga 900 so‘rov, 95 % i o‘qish, `hit: 0.9`. Kesh ishlamay qolsa ham, sayt to‘xtamasin. Ikki sinov o‘tsin:
+
+1. 20-soniyada bitta Redis nusxasi o‘chadi;
+2. 20-soniyada kesh butunlay **tozalanadi** (`flush`): hamma so‘rov bazaga tushadi.
+
+Ikkalasida ham xato 1 % gacha, p95 400 ms gacha. API: 5 ta `m`. Pul — **$430** gacha.
 ::: ans
 ```yaml
 components:

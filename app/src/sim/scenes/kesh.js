@@ -1,6 +1,6 @@
 // Cache-aside, invalidatsiya va stampede
 export default {
-  title: 'Kesh: tez javob va eskirgan ma’lumot orasida',
+  title: 'Kesh: tez-tez kerak narsani yaqinda saqlash',
   intro: 'Loyihalar ro‘yxati soniyada yuzlab marta so‘raladi, lekin kuniga bir necha marta o‘zgaradi. Har safar bazaga borish shart emas: natijani **Redis**ga — juda tez xotiraga — yozib qo‘yamiz va keyingi safar shundan olamiz. Bu nusxa **kesh** deyiladi. Qiyin joyi bitta: ma’lumot o‘zgarsa, eski nusxani o‘chirishni unutmaslik.',
   facts: [['Redis', '≈ 0.5 ms'], ['PostgreSQL so‘rovi', '≈ 40 ms'], ['TTL', '60 s + tasodifiy']],
   watch: ['Ikkinchi so‘rov necha millisekund ketdi?', 'Ma’lumot o‘zgarganda kesh nega yangilanmaydi, balki o‘chiriladi?', 'Kesh muddati tugagan soniyada nima bo‘ladi?'],

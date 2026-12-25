@@ -9,7 +9,7 @@ const nodes = {
 }
 const kinds = { g: ['Oldinga', 'blue'], u: ['Siz qaror qildingiz', 'violet'], b: ['Orqaga', 'coral'], ok: ['Dalil bilan', 'green'] }
 export default {
-  title: 'Katta vazifaning yo‘li', nodes, kinds, intro: '“Vazifalarni arxivlashni yangi maydonga o‘tkaz” — besh faylga tegadigan ish. Xato **qaysi bosqichda** topilsa, qancha vaqt ketishini solishtiring.', watch: ['Qayerda tuzatish eng arzon?', 'Agent “tayyor” deganda dalili bormi?'],
+  title: 'Katta vazifa: reja bilan va rejasiz', nodes, kinds, intro: '“Vazifalarni arxivlashni yangi maydonga o‘tkaz” — besh faylga tegadigan ish. Xato **qaysi bosqichda** topilsa, qancha vaqt ketishini solishtiring.', watch: ['Qayerda tuzatish eng arzon?', 'Agent “tayyor” deganda dalili bormi?'],
   variants: [
     { id: 'full', label: 'To‘liq yo‘l', steps: [
       { t: 'O‘rganish: tahrirsiz', d: 'Avval faqat o‘rganish: “Arxivlash hozir qanday ishlaydi?” Agent o‘qib, **sizga** aytib beradi. Noto‘g‘ri tushungan bo‘lsa, hoziroq bilinadi.', m: [{ f: 'y', t: 'o', k: 'g', l: 'savol' }, { f: 'o', t: 'r', k: 'g', l: '6 ta joy topildi' }] },

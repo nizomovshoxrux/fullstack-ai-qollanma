@@ -337,7 +337,14 @@ async payments(@Req() req: RawBodyRequest<Request>, @Headers('x-signature') sig:
 ## Mashqlar
 
 :::: ex oson | Qaysi band?
-OWASP API Top 10 ning qaysi bandi: 1) `POST /api/auth/otp` — bitta raqamga daqiqasiga 500 ta SMS; 2) avatar “URL’dan yuklash” `http://169.254.169.254/` ni qabul qildi; 3) 500 javobida `QueryFailedError: relation "taskz" does not exist`; 4) bot 3 daqiqada 2000 ta bepul hisob ochib, har birida sinov AI kreditlarini ishlatdi; 5) to‘lov hamkoridan kelgan `amount` maydoni tekshirilmasdan balansga qo‘shildi; 6) `/api/v1` o‘chirilgan deb o‘ylangan, lekin eski server hali ishlayapti.
+OWASP API Top 10 ning qaysi bandi:
+
+1. `POST /api/auth/otp` — bitta raqamga daqiqasiga 500 ta SMS
+2. avatar “URL’dan yuklash” `http://169.254.169.254/` ni qabul qildi
+3. 500 javobida `QueryFailedError: relation "taskz" does not exist`
+4. bot 3 daqiqada 2000 ta bepul hisob ochib, har birida sinov AI kreditlarini ishlatdi
+5. to‘lov hamkoridan kelgan `amount` maydoni tekshirilmasdan balansga qo‘shildi
+6. `/api/v1` o‘chirilgan deb o‘ylangan, lekin eski server hali ishlayapti
 ::: ans
 1) API4 (va API6 — SMS pumping). 2) API7 (SSRF). 3) API8 (batafsil xato). 4) API6 (biznes oqimi). 5) API10 (tashqi API’ga ishonish). 6) API9 (inventarizatsiya).
 :::
@@ -399,7 +406,18 @@ function isPrivateAddress(ip) {
 ::::
 
 :::: ex qiyin | SSRF filtri
-`checkOutboundUrl(input, { resolve, allowPorts = [443] })` yozing: xato bo‘lsa `status: 400` va `code`: `invalid` (parse), `scheme` (faqat `https:`), `credentials` (login/parol), `port`, `private` (IP literal yoki DNS natijalaridan **birortasi** ichki), `dns` (manzil yo‘q). Muvaffaqiyatda `{ url, address }` — ulanish uchun birinchi IP. `isPrivateAddress` tayyor.
+Foydalanuvchi havola beradi, server uni o‘zi ochadi. Hujumchi ichki tarmoq manzilini berib, maxfiy ma’lumotni olishi mumkin — bu **SSRF**. Undan himoyalovchi `checkOutboundUrl(input, { resolve, allowPorts = [443] })` ni yozing.
+
+Xato bo‘lsa `status: 400` va `code`:
+
+- `invalid` — manzilni o‘qib bo‘lmadi;
+- `scheme` — `https:` emas;
+- `credentials` — ichida login yoki parol bor;
+- `port` — ruxsat etilmagan port;
+- `private` — ichki manzil: to‘g‘ridan-to‘g‘ri IP yozilgan yoki DNS qaytarganlaridan **birortasi** ichki;
+- `dns` — manzil topilmadi.
+
+Hammasi joyida bo‘lsa `{ url, address }`: `address` — ulanish uchun birinchi IP. `isPrivateAddress` tayyor.
 ::: ans
 ```js
 const IP_LITERAL = /^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:.]+\])$/i
@@ -423,7 +441,13 @@ async function checkOutboundUrl(input, { resolve, allowPorts = [443] }) {
 ::::
 
 :::: ex o‘rta | Webhook imzosi
-`verifyWebhook({ secrets, header, body, now, toleranceSec = 300 })` yozing: header `t=<unix>,v1=<hex>[,v1=<hex>…]`; imzo — `HMAC-SHA256(secret, `${t}.${body}`)` hex; har sir va har `v1` bo‘yicha doimiy vaqtli solishtirish; xatolar `status: 400` va `code`: `header`, `timestamp` (|now − t| > tolerance), `signature`. Muvaffaqiyatda `true`.
+**Webhook** — boshqa xizmat yuborgan xabar. U haqiqatan o‘sha xizmatdan kelganini imzo isbotlaydi. `verifyWebhook({ secrets, header, body, now, toleranceSec = 300 })` ni yozing.
+
+- `header` shunday keladi: `t=<unix>,v1=<hex>[,v1=<hex>…]` — vaqt va bir yoki bir nechta imzo.
+- To‘g‘ri imzo — `HMAC-SHA256(secret, `${t}.${body}`)`, hex ko‘rinishida.
+- Har sirni har `v1` bilan solishtiring, doimiy vaqtli usulda (javob vaqtidan taxmin qilib bo‘lmasin).
+- Xatolar `status: 400` va `code`: `header` — shakli noto‘g‘ri, `timestamp` — juda eski yoki kelajakda (|now − t| > tolerance), `signature` — imzo mos emas.
+- To‘g‘ri bo‘lsa `true`.
 ::: ans
 ```js
 async function hmacHex(secret, msg) {
@@ -470,7 +494,17 @@ function safeMerge(target, source) {
 ::::
 
 :::: ex o‘rta | Parametrlangan qidiruv
-`buildTaskSearch(orgId, { q, status, sort = '-createdAt', limit = 20 })` → `{ text, values }`. Matn: `SELECT id, title, status, created_at FROM tasks WHERE org_id = $1`, so‘ng (bo‘lsa) `AND title ILIKE $n` (qiymat `%…%`, ichidagi `\`, `%`, `_` qochiriladi), `AND status = ANY($n)` (massiv), `ORDER BY <ustun> ASC|DESC` (faqat `createdAt`, `priority`, `title`), `LIMIT $n` (1–100). Ruxsatsiz sort yoki limit — `status: 400`.
+Vazifalarni qidiradigan SQL’ni xavfsiz yasaydigan `buildTaskSearch(orgId, { q, status, sort = '-createdAt', limit = 20 })` ni yozing. Foydalanuvchi yozgan qiymat SQL matniga qo‘shilmaydi, alohida ro‘yxatda boradi: natija `{ text, values }`.
+
+Matn shu tartibda yig‘iladi:
+
+- `SELECT id, title, status, created_at FROM tasks WHERE org_id = $1`;
+- `q` bo‘lsa — `AND title ILIKE $n`, qiymati `%…%`. Ichidagi `\`, `%`, `_` belgilari oddiy belgi bo‘lib qolsin (qochiriladi);
+- `status` bo‘lsa — `AND status = ANY($n)`, qiymati massiv;
+- `ORDER BY <ustun> ASC|DESC` — faqat `createdAt`, `priority`, `title`;
+- `LIMIT $n` — 1 dan 100 gacha.
+
+Ruxsat etilmagan `sort` yoki `limit` — `status: 400`.
 ::: ans
 ```js
 const SORT = { createdAt: 'created_at', priority: 'priority', title: 'title' }
@@ -496,7 +530,10 @@ function buildTaskSearch(orgId, { q, status, sort = '-createdAt', limit = 20 } =
 ::::
 
 :::: ex o‘rta | Operator injeksiyasi
-MongoDB uslubidagi `findOne` (prelude’da: `$ne`, `$gt`, `$regex` operatorlarini tushunadi) bilan yozilgan login `{ "password": { "$ne": null } }` bilan aldanmoqda. `LoginBody` Zod sxemasini (`email` — e-pochta, `password` — 1–256 belgili satr, boshqa maydon yo‘q) va `login(body)` ni yozing: sxemadan o‘tmasa `status: 400`, topilmasa `401`.
+Kirish sahifasi parol o‘rniga `{ "password": { "$ne": null } }` yuborib aldanmoqda: baza buni “paroli bo‘sh emas” deb tushunadi va hammani kiritadi (prelude’dagi `findOne` `$ne`, `$gt`, `$regex` ni tushunadi). Tuzating:
+
+- `LoginBody` — Zod sxemasi: `email` — e-pochta, `password` — 1–256 belgili **satr**, boshqa maydon mumkin emas;
+- `login(body)` — sxemadan o‘tmasa `status: 400`, foydalanuvchi topilmasa `401`.
 ::: ans
 ```js
 const LoginBody = z.strictObject({ email: z.email(), password: z.string().min(1).max(256) })
@@ -513,7 +550,12 @@ Asosiy saboq — **tur**: kutilgan joyda obyekt kelishi mumkin emas. (Haqiqiy lo
 ::::
 
 :::: ex o‘rta | Turnstile tekshiruvi
-`verifyTurnstile(token, { secret, remoteip, expectedAction, expectedHostname, fetchFn, now })` yozing: token yo‘q — `fetch` chaqirilmaydi; `POST` JSON (`secret`, `response`, `remoteip`) siteverify manziliga; tarmoq xatosi — `unavailable` (fail closed); natija: `{ ok: true }` yoki `{ ok: false, reason }` — `missing`, `failed`, `hostname`, `action`, `expired` (`challenge_ts` 300 s dan eski).
+**Turnstile** — “odammisiz?” tekshiruvi. Brauzer bergan belgini (token) server Cloudflare’dan so‘rab tekshiradi. `verifyTurnstile(token, { secret, remoteip, expectedAction, expectedHostname, fetchFn, now })` ni yozing.
+
+- Belgi yo‘q — `fetch` chaqirilmaydi, sababi `missing`.
+- Bor bo‘lsa, siteverify manziliga `POST` JSON yuboriladi: `secret`, `response`, `remoteip`.
+- Natija: `{ ok: true }` yoki `{ ok: false, reason }`.
+- `reason`: `failed` — o‘tmadi, `hostname` — boshqa sayt uchun, `action` — boshqa amal uchun, `expired` — 300 soniyadan eski (`challenge_ts`), `unavailable` — tarmoq xatosi. Tekshirib bo‘lmasa ham o‘tkazib yubormang (fail closed).
 ::: ans
 ```js
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'

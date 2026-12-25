@@ -1,6 +1,6 @@
 // Idempotentlik: javob yo‘qolganda qayta urinish
 export default {
-  title: 'Idempotentlik: javob yo‘qoldi, pul ikki marta yechildi',
+  title: 'Internet uzilsa, pul ikki marta yechiladimi',
   intro: 'Siz to‘lovni yubordingiz, server uni bajardi, lekin **javob yo‘lda yo‘qoldi** (internet uzildi). Telefon nima bo‘lganini bilmaydi va qayta yuboradi.\n**Idempotent** — bir necha marta takrorlansa ham natijasi bir martalikdek bo‘ladigan amal. “Yangi to‘lov yarat” degan `POST` unday emas: ikkinchi so‘rov ikkinchi to‘lovni yaratadi.',
   watch: ['Server birinchi so‘rovni bajardimi?', 'Kalitni kim yaratadi va u qachon o‘zgaradi?', 'Ikkala so‘rov bir vaqtda kelsa-chi?'],
   nodes: {

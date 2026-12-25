@@ -1,6 +1,6 @@
 // Agent sikli va to‘xtash shartlari
 export default {
-  title: 'Agent sikli: model o‘zi qadam tanlaydi',
+  title: 'Agent qanday ishlaydi va qachon to‘xtaydi',
   intro: 'Oldingi bobda model bitta savolga bir-ikki funksiya chaqirardi. **Agent** esa boshqacha: unga **maqsad** beriladi va keyingi qadamni o‘zi tanlaydi — o‘qiydi, o‘zgartiradi, tekshiradi, xatoni ko‘rib, yana tuzatadi. Har qadamda suhbat uzayadi, shuning uchun qachon to‘xtashi **oldindan** belgilanadi.',
   facts: [['Chegara', 'ko‘pi bilan 20 qadam, 200 ming token'], ['Kontekst', 'har qadamda butun tarix qayta yuboriladi']],
   watch: ['Har qadamda suhbat qancha uzayadi?', 'Agent xatosini o‘zi ko‘radimi?', 'To‘xtash sharti bo‘lmasa-chi?'],

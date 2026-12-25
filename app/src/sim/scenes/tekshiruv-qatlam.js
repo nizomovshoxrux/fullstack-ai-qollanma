@@ -7,7 +7,7 @@ const layers = [
   { id: 'h', l: 'Odam', s: 'diff’ni tushunish, merge', c: 'green', m: 'user', d: '' },
 ]
 export default {
-  kind: 'stack', title: 'Besh elak: xato qaysi birida qoladi', layers, intro: 'AI yozgan kod besh tekshiruvdan o‘tadi. Yuqoridagilari tez va arzon, pastdagilari sekin va qimmat. Har biri **boshqa turdagi** xatoni ushlaydi.',
+  kind: 'stack', title: 'Besh elak: xato qayerda ushlanadi?', layers, intro: 'AI yozgan kod besh tekshiruvdan o‘tadi. Yuqoridagilari tez va arzon, pastdagilari sekin va qimmat. Har biri **boshqa turdagi** xatoni ushlaydi.',
   watch: ['Agent o‘z xatosini nega ko‘rmadi?', 'Hamma elakdan o‘tgan kod xatosiz degani-mi?'],
   variants: [
     { id: 'obv', label: 'Oddiy xato', steps: [
