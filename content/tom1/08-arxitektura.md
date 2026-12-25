@@ -30,8 +30,7 @@ Arxitektura muammoni hal qilishi kerak, kelajakdagi taxminiy muammoni emas. Kich
 
 **Vazifasi:** foydalanuvchi ko‘radigan HTML qayerda (server, build, brauzer) va qachon (har so‘rovda, oldindan, birinchi so‘rovda) yaratilishini belgilash. Bu tezlik (LCP, INP), SEO, hosting narxi va ma’lumot yangiligini bir vaqtda belgilaydi.
 
-::: fig Rendering spektri: HTML qanchalik oldin yaratilsa, shunchalik tez va arzon, lekin ma’lumot shunchalik eskiroq
-<!--dg:arch_render-->
+::: sim nuxt-render | Bir xil sahifa to‘rt usulda: HTML qanchalik oldin tayyor bo‘lsa, shunchalik tez, lekin ma’lumot shunchalik eskiroq.
 :::
 
 | Arxitektura | Qanday ishlaydi | Kuchli tomoni | Zaif tomoni | Qachon |
@@ -55,8 +54,7 @@ Nuxt `routeRules` bilan har route uchun alohida strategiya beradi: landing — p
 3. **Sahifa qanchalik interaktiv?** Kam → islands yoki SSG. Ko‘p (dashboard, editor) → SSR/CSR + to‘liq hydration.
 4. **Hosting cheklovi bormi?** Faqat statik hosting/CDN → SSG + CSR. Node yoki edge mavjud → hammasi mumkin.
 
-::: fig Rendering strategiyasini tanlash daraxti
-<!--dg:arch_decision-->
+::: sim render-tanlov | Loyihangizdan bitta sahifani tanlang va daraxt bo‘ylab yuring.
 :::
 
 ## Kod tuzilmasi: papkalar arxitekturasi
@@ -97,10 +95,6 @@ Bitta feature — bitta papka. Boshqa feature faqat `index.ts` orqali import qil
 ### 3. Feature-Sliced Design (FSD)
 
 Katta jamoalar uchun standartlashtirilgan metodologiya: kod **qatlamlarga** (layers), qatlam ichida **slice**’larga (biznes domen), slice ichida **segment**’larga (`ui`, `model`, `api`, `lib`) bo‘linadi. Asosiy qoida: **qatlam faqat o‘zidan pastdagi qatlamlardan import qiladi**, bir qatlamdagi slice’lar bir-birini import qilmaydi.
-
-::: fig FSD qatlamlari: import faqat pastga yo‘naladi
-<!--dg:arch_fsd-->
-:::
 
 ::: sim import-qoida | Import qiluvchini, keyin import qilinadiganni bosing. Qoida nega aynan pastga yo‘naltirilganini his qiling.
 :::
@@ -180,8 +174,7 @@ Vue 3’da “smart/dumb” ajratishning zamonaviy shakli: biznes logika va ma�
 
 `$fetch('/api/tasks')` ni har komponentda to‘g‘ridan-to‘g‘ri yozish kichik loyihada ishlaydi, lekin URL, header, xato formati va validatsiya o‘nlab joyga tarqaladi. Yechim — qatlamlar:
 
-::: fig Ma’lumot qatlamlari: har qatlam bitta vazifani bajaradi
-<!--dg:arch_layers-->
+::: sim qatlamlar | Kartani surish: muvaffaqiyatli yo‘l va hamkasb oldinroq o‘zgartirgan holat (409).
 :::
 
 ```ts [app/features/tasks/api.ts]

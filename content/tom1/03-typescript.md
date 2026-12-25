@@ -15,8 +15,7 @@ lead: TypeScript xatolarni foydalanuvchidan oldin, kod yozilayotgan paytda topad
 
 TypeScript — JavaScript ustiga qo‘shilgan **statik tiplar** tizimi. Kompilyator (`tsc`, `vue-tsc`) kodni tekshiradi, keyin tiplarni **o‘chirib** oddiy JavaScript chiqaradi. Bu ikki muhim xulosaga olib keladi:
 
-::: fig Tiplar build paytida tekshiriladi va o‘chiriladi; runtime’dagi tashqi ma’lumot uchun validatsiya kerak
-<!--dg:ts_erasure-->
+::: sim ts-ochirish | `as Task` va Zod: bir xil buzilgan javob, ikki xil oqibat.
 :::
 
 | TypeScript qiladi | TypeScript qilmaydi |
@@ -902,7 +901,6 @@ Jamoa rahbari: “TypeScript 7 chiqdi, 10 baravar tez — Nuxt loyihamizni bugun
 TS 7.0 barqaror API’siz chiqqan, shuning uchun `vue-tsc`/Volar (Vue SFC tip tekshiruvi va editor) hali unga o‘ta olmaydi. Xavfsiz yo‘l: loyiha va editor 6.0 da qoladi; CI’da faqat `.ts` fayllar uchun tezlik kerak bo‘lsa, 7.0 ni alohida skriptda sinab ko‘rish mumkin. Vue tooling 7.x API’siga o‘tganini rasmiy e’londan tekshirgach, butun loyiha o‘tkaziladi. Qaror ADR’da yoziladi.
 :::
 ::::
-
 
 :::: ex o‘rta | Forma xatolarini ko‘rsatish
 `CreateTaskSchema` bilan forma qiymatlarini tekshiring va har maydon uchun birinchi xato xabarini `errors` obyektiga yozing (`{ title?: string; dueDate?: string }`). Xato bo‘lmasa, tekshirilgan qiymatni API’ga yuboring.

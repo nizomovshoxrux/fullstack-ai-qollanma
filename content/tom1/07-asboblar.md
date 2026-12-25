@@ -97,10 +97,6 @@ Loyihaning buyruqlari bir joyda — har dasturchi va CI bir xil buyruqni ishlata
 
 **Vazifasi:** dev paytida kodni deyarli bir zumda ishga tushirish va o‘zgarishlarni sahifani qayta yuklamasdan qo‘llash (HMR); production uchun optimallashtirilgan, kontent hash’li fayllar to‘plamini yaratish. Nuxt, Vitest, Vue loyihalari — hammasi Vite ustida.
 
-::: fig Vite: dev’da modullar talab bo‘yicha, build’da Rolldown bilan bitta optimallashtirilgan to‘plam
-<!--dg:tool_vite-->
-:::
-
 ::: sim vite | Uchta rejimni almashtiring: dev, HMR va build. Deploy’dan keyingi 404 tuzog‘iga ham e’tibor bering.
 :::
 
@@ -538,7 +534,6 @@ Har merge request’da ishlaydigan minimal tekshiruvlar ro‘yxatini va ularning
 1) `pnpm install --frozen-lockfile` (+ audit, yangi paketlar uchun ogohlantirish). 2) `pnpm lint`. 3) `pnpm typecheck`. 4) `pnpm test` (unit). 5) `pnpm build`. 6) E2E (Playwright) — asosiy oqimlar. Tez tekshiruvlar oldin — xato tez topiladi va CI vaqti tejaladi.
 :::
 ::::
-
 
 :::: ex oson | Flex yoki Grid
 Har biri uchun Flexbox yoki Grid’ni tanlang va asosiy CSS’ni yozing: (a) karta sarlavhasi — chapda nom, o‘ngda belgi; (b) dashboard: 260px sidebar va qolgan joy kontent; (c) kartalar to‘ri — ekran kengligiga qarab ustunlar soni o‘zgaradi, media query’siz.

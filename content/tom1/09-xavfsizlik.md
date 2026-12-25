@@ -15,8 +15,7 @@ lead: Oldingi boblarda har texnologiyaning o‘ziga xos xavflari ko‘rsatildi. 
 
 Xavfsizlik “bitta sozlama” emas, balki savollar ketma-ketligi: **nimani himoya qilamiz** (foydalanuvchi ma’lumoti, sessiya, pul, kod), **kimdan** (tashqi hujumchi, boshqa foydalanuvchi, zararli paket), **qaysi yo‘l bilan** va **qaysi qatlam to‘xtatadi**.
 
-::: fig Frontend ilovaning hujum yuzasi: to‘rt zona va har birining asosiy hujumlari
-<!--dg:sec_threat-->
+::: sim hujum-yuzasi | To‘rt joyni aylanib chiqing: har birida avval hujum, keyin uni uzadigan himoya.
 :::
 
 | OWASP Top 10:2025 | Frontend dasturchi uchun ma’nosi | Bob |
@@ -45,10 +44,6 @@ Hech bir chora 100% emas. XSS’ga qarshi: framework escaping + xavfli joylardan
 | **Stored** | Zararli kontent bazaga saqlanadi va boshqa foydalanuvchilarga ko‘rsatiladi | Vazifa izohida `<img src=x onerror=…>` + `v-html` |
 | **Reflected** | URL parametri javobga aks etadi | `/search?q=<script>…` serverda escape’siz chiqarilsa |
 | **DOM-based** | Brauzerdagi JS ishonchsiz manbani xavfli “sink” ga yozadi | `location.hash` → `innerHTML`; `?next=javascript:…` → `location.href` |
-
-::: fig Stored XSS va uni to‘xtatadigan qatlamlar
-<!--dg:sec_xss-->
-:::
 
 ::: sim xss | Bir xil hujum: himoyasiz, `{{ }}` va CSP bilan.
 :::
@@ -142,10 +137,6 @@ export default defineNuxtPlugin(() => {
 ## CSRF: foydalanuvchi nomidan soxta so‘rov
 
 **Nima:** foydalanuvchi `app.uz` ga login qilgan. U `evil.com` sahifasini ochadi, u yerdagi yashirin forma `app.uz/api/projects/p_1/delete` ga POST yuboradi. Brauzer cookie’ni avtomatik qo‘shsa — server so‘rovni foydalanuvchidan deb hisoblaydi.
-
-::: fig CSRF hujumi va SameSite cookie’ning roli
-<!--dg:sec_csrf-->
-:::
 
 ::: sim csrf | `SameSite=None`, `Lax` va `Origin` tekshiruvi.
 :::
@@ -265,8 +256,7 @@ export default defineEventHandler(async (event) => {
 
 npm paketi o‘rnatilganda uning `preinstall`/`postinstall` skriptlari dasturchi kompyuteri yoki CI runner’ida **sizning huquqlaringiz bilan** ishlaydi. Hujumchilar shundan foydalanib, maintainer akkauntlari va CI pipeline’larini egallab, mashhur paketlarning zararli versiyalarini chiqarishdi.
 
-::: fig “Worm” sikli va uni uzadigan himoya nuqtalari
-<!--dg:sec_supply-->
+::: sim paket-qurti | Avval qurt qanday tarqalishini, keyin har himoya qaysi halqani uzishini ko‘ring.
 :::
 
 | Sana | Hodisa | Hujum yo‘li | Nimani o‘g‘irlagan |

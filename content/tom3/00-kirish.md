@@ -45,7 +45,7 @@ Ikkinchi, haqiqiy misol — **shu qo‘llanma ilovasining o‘zi**. Uning backen
 
 ## Har mavzu bitta shablon bo‘yicha
 
-1–2-tomlardagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (diagramma bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. Bu tomda API kartasi ko‘pincha SQL buyrug‘i yoki konfiguratsiya direktivasi bo‘ladi: sintaksisi, nima qaytaradi, misol va natijasi, qachon kerak va qachon emas, tipik xato.
+1–2-tomlardagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (jonli simulyatsiya bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. Bu tomda API kartasi ko‘pincha SQL buyrug‘i yoki konfiguratsiya direktivasi bo‘ladi: sintaksisi, nima qaytaradi, misol va natijasi, qachon kerak va qachon emas, tipik xato.
 
 ::: api INSERT INTO jadval (ustunlar) VALUES (…) RETURNING … ¦ PostgreSQL
 Jadvalga bir yoki bir nechta qator qo‘shadi. `RETURNING` qo‘shilgan qatorlarni (baza bergan `id`, standart qiymatlar bilan) shu so‘rovning o‘zida qaytaradi — alohida `SELECT` kerak emas.

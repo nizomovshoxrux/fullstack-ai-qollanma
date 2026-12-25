@@ -15,8 +15,7 @@ lead: Vue’da ishlash oson, lekin reaktivlik qanday ishlashini bilmasdan katta 
 
 Vue ikki g‘oyaga tayanadi: **deklarativ rendering** (siz holatni tasvirlaysiz, Vue DOM’ni moslaydi) va **reaktivlik** (holat o‘zgarsa, unga bog‘liq qismlar avtomatik yangilanadi).
 
-::: fig SFC’dan DOM’gacha: kompilyator, render funksiyasi, Virtual DOM va patch
-<!--dg:vue_render-->
+::: sim vue-render | Birinchi chizish, yangilanish va `:key` unutilgan ro‘yxat.
 :::
 
 1. **Kompilyator** `<template>` ni render funksiyasiga aylantiradi (build vaqtida, Vite plaginida). Statik qismlar belgilanadi va keyingi yangilanishlarda o‘tkazib yuboriladi.
@@ -221,10 +220,6 @@ Uchta maxsus direktiva: `ref` — elementga havola (pastda `useTemplateRef`), `#
 ### Mexanizm: track va trigger
 
 Vue 3 reaktivligi JavaScript **Proxy** va getter/setter’larga tayanadi. Effekt (render, `computed`, `watch`) ishlaganda o‘qilgan har bir reaktiv qiymat unga **bog‘liqlik** sifatida yoziladi. Qiymat o‘zgarganda faqat unga bog‘liq effektlar qayta ishlaydi.
-
-::: fig Reaktivlik: o‘qishda kuzatish (track), yozishda xabar berish (trigger)
-<!--dg:vue_reactivity-->
-:::
 
 ::: sim vue-reaktivlik | Ikki marta `count++` — nega bitta render?
 :::
@@ -734,8 +729,7 @@ const model = defineModel<string>()
 
 ## Lifecycle
 
-::: fig Komponent hayot sikli va SSR’da ishlaydigan qism
-<!--dg:vue_lifecycle-->
+::: sim vue-hayot | SSR bilan to‘liq yo‘l, keyin tozalash unutilganda nima bo‘lishi.
 :::
 
 ::: api onMounted(() => …)
@@ -895,8 +889,7 @@ width.value   // oyna o‘zgardi, ref ham
 
 ## Komponentlar muloqoti xaritasi
 
-::: fig Komponentlar o‘rtasida ma’lumot uzatishning besh yo‘li
-<!--dg:vue_comm-->
+::: sim komponent-muloqot | To‘rt usulni almashtiring: ma’lumot qayerdan qayerga yurishini kuzating.
 :::
 
 | Holat | Usul |

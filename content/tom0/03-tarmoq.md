@@ -15,8 +15,7 @@ lead: “Menda ishlayapti, serverda yo‘q”, “baza ulanmayapti”, “sertif
 
 **Vazifasi.** Murakkab ishni bo‘lish: har qatlam bitta savolga javob beradi va pastdagisining tafsilotini bilmaydi.
 
-::: fig To‘rt qatlam: HTTP so‘rov TCP ichida, TCP — IP ichida
-<!--dg:net_layers-->
+::: sim tarmoq-qatlam | “Yuborish” — konvert ichida konvert, “Tashxis” — muammoni pastdan yuqoriga qidirish.
 :::
 
 Amaliy foydasi — tashxis. Muammoni **pastdan yuqoriga** tekshirasiz: tarmoq bormi → nom manzilga aylanyaptimi → port ochiqmi → shifrlash o‘tyaptimi → ilova nima deyapti.
@@ -47,16 +46,14 @@ Ulanish **to‘rtta** son bilan aniqlanadi: mijoz IP + port, server IP + port. S
 
 **Ichki manzillar** internetda ishlamaydi: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. Uydagi hamma qurilma shulardan oladi va tashqariga bitta ochiq manzil bilan chiqadi — buni **NAT** qiladi.
 
-::: fig NAT: router kim qaysi ulanishni ochganini eslab qoladi
-<!--dg:nat_path-->
+::: sim nat | Ichkaridan chiqqan so‘rov va tashqaridan kelgan webhook: birida yozuv bor, birida yo‘q.
 :::
 
 ### 127.0.0.1 va 0.0.0.0
 
 Eng ko‘p vaqt oladigan xatolardan biri. `127.0.0.1` (`localhost`) — **faqat shu kompyuterning o‘zi**. `0.0.0.0` — manzil emas, “hamma interfeysda tingla” degan buyruq.
 
-::: fig Konteyner ichidagi server nega tashqaridan ko‘rinmaydi
-<!--dg:bind_addr-->
+::: sim bind-manzil | Bitta sozlama: ikkala holatda ham log toza, lekin sayt faqat bittasida ochiladi.
 :::
 
 Konteyner ichidagi `localhost` — konteynerning o‘zi, xost emas. Shuning uchun Docker Compose’da API bazaga `localhost:5432` emas, `db:5432` (xizmat nomi) orqali ulanadi.

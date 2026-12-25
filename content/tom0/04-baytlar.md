@@ -63,10 +63,6 @@ JSON.parse('{"id":9007199254740993}')   // { id: 9007199254740992 } — ID jim b
 ::: sim baytlar | O‘z ismingizni yozing. Keyin “To‘rt xil apostrof” va “Ikki xil é” ni oching.
 :::
 
-::: fig Birinchi bayt belgi uzunligini aytadi, davomchilar `10` bilan boshlanadi
-<!--dg:utf8_layout-->
-:::
-
 **“Uzunlik” to‘rt xil bo‘ladi**, va xatolar aynan ularni adashtirishdan:
 
 | Savol | Kod | `"Oʻzbek 👋🏽"` uchun |
@@ -103,8 +99,7 @@ Uni istalgan odam qaytarib o‘qiydi. JWT’ning o‘rta qismi ham shunchaki bas
 
 ## Xesh, HMAC, imzo, shifrlash
 
-::: fig Qaysi savolga qaysi vosita
-<!--dg:crypto_kinds-->
+::: sim kripto-tanlov | Vazifangizga qarab javob bering — qaysi vosita kerakligi chiqadi.
 :::
 
 ::: sim xesh | Uch bo‘lim: ko‘chki effekti, webhook imzosi, parolni topish vaqti.

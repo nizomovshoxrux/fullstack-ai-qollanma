@@ -28,8 +28,7 @@ git config --global pull.rebase true          # pull’da keraksiz merge commit 
 git config --global push.autoSetupRemote true # yangi branch’da -u yozish shart emas
 ```
 
-::: fig To‘rt joy: har buyruq o‘zgarishni bittasidan ikkinchisiga o‘tkazadi
-<!--dg:git_areas-->
+::: sim git-joylar | “Oldinga” va “Orqaga”: har buyruq o‘zgarishni bir joydan ikkinchisiga o‘tkazadi.
 :::
 
 Git buyruqlarining deyarli hammasi shu to‘rt joy orasidagi ko‘chirish. Chalkashsangiz, bitta savol yordam beradi: “O‘zgarishim **hozir qaysi joyda** va uni **qayerga** o‘tkazmoqchiman?”
@@ -83,8 +82,7 @@ dist/
 
 **Vazifasi.** Commit — o‘zgarishlar ro‘yxati emas, loyihaning **to‘liq surati** (snapshot) va ota commit’ga ishora.
 
-::: fig Commit, tree va blob: hamma narsa xesh bilan bog‘langan
-<!--dg:git_objects-->
+::: sim git-obyektlar | Branch’dan faylgacha: beshta qadam. Oxirgisida o‘zgarmagan fayl nima bo‘lishini ko‘ring.
 :::
 
 Bundan uchta muhim xulosa chiqadi:
@@ -112,8 +110,7 @@ git branch -d feature/login    # birlashtirilganini o‘chirish
 
 Eski darsliklarda `git checkout` uchraydi: u ham branch almashtiradi, ham fayl tiklaydi. 2019-yildan beri bu ikki ish ajratilgan: `git switch` va `git restore`.
 
-::: fig Fast-forward, merge commit va rebase
-<!--dg:git_integrate-->
+::: sim git-birlashtirish | Bir xil ikki commit, to‘rt xil tarix. Har usulni alohida o‘ynating.
 :::
 
 | Usul | Natija | Qachon |
@@ -218,8 +215,7 @@ git remote -v
 
 ## Jamoa bilan: GitHub Flow
 
-::: fig Bitta vazifaning yo‘li: branch’dan `main` gacha
-<!--dg:gh_flow-->
+::: sim github-flow | Odatdagi yo‘l va himoya ishlagan holat.
 :::
 
 ```bash

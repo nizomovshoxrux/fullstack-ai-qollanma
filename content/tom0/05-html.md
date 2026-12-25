@@ -15,8 +15,7 @@ lead: “HTML’ni bilaman” deganlarning ko‘pi `<div>` ni biladi. To‘g‘r
 
 **Vazifasi.** HTML — sahifaning **ma’nosi**: bu sarlavha, bu menyu, bu tugma. Ko‘rinish — CSS’niki, harakat — JavaScript’niki.
 
-::: fig Element qismlari
-<!--dg:html_anatomy-->
+::: sim html-element | Har qismni bosing: teg, atribut, qiymat, mazmun.
 :::
 
 Har sahifa shu qoliptan boshlanadi:
@@ -55,8 +54,7 @@ Har sahifa shu qoliptan boshlanadi:
 ::: sim semantika | Besh qatorni birma-bir to‘g‘rilang. Har safar Tab va Enter’ni bosib, ekran o‘quvchini tinglang.
 :::
 
-::: fig Sahifa tuzilishi va qaysi teg qachon
-<!--dg:page_landmarks-->
+::: sim sahifa-qismlari | Sahifani aylantiring va har qismni ko‘tarib ko‘ring.
 :::
 
 ::: api <a href> · <button> ¦ eng ko‘p adashtiriladigan juftlik

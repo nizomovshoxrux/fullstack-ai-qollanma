@@ -13,10 +13,6 @@ lead: Vue’ni bilgan dasturchi React’ni bir necha haftada o‘rganadi — tus
 
 ## Asosiy farq: o‘zgarish qanday tarqaladi
 
-::: fig Vue aniq bog‘liqliklarni kuzatadi; React komponent funksiyasini qayta chaqiradi
-<!--dg:vr_model-->
-:::
-
 | | Vue 3 | React 19 |
 |---|---|---|
 | Reaktivlik | **Kuzatiladigan holat** (Proxy): qaysi effekt qaysi qiymatni o‘qiganini biladi | **Qayta render**: `setState` → komponent funksiyasi qaytadan chaqiriladi |

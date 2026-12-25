@@ -21,7 +21,7 @@ function pick(k) { if (!T[k]) return; const i = path.value.indexOf(k); if (i >= 
     <p class="wd-intro" v-html="fmt(S.intro)"></p>
     <div class="wd-b">
       <Blocks3D :items="items" :h="AT.w > 6 ? 400 : 360" :az="-.2" :el=".68" :floor=".8" :pad="{ x: 26, t: 26, b: 22 }" :label="S.title" @pick="pick" />
-      <div class="chs-q" :key="id"><template v-if="cur.o"><p class="sim-k">{{ path.length }}-savol</p><h4 v-html="fmt(cur.q)"></h4><p v-if="cur.d" v-html="fmt(cur.d)"></p><div class="chs-o"><button v-for="o in cur.o" :key="o[1]" type="button" class="btn" @click="choose(o[1])" v-html="fmt(o[0])"></button></div></template>
+      <div class="chs-q" :key="id"><template v-if="cur.o"><p class="sim-k">{{ path.length }}-savol</p><h4 v-html="fmt(cur.q)"></h4><p v-if="cur.d" v-html="fmt(cur.d)"></p><div class="chs-o"><button v-for="o in cur.o" :key="o[1]" type="button" class="btn" @click="choose(o[1])"><span v-html="fmt(o[0])"></span></button></div></template>
         <template v-else><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Tavsiya</p><h4 v-html="fmt(cur.t || cur.r)"></h4><p v-html="fmt(cur.d)"></p><table v-if="cur.kv" class="sim-kv"><tr v-for="f in cur.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table></template>
         <button v-if="path.length > 1" type="button" class="chs-b" @click="path = path.slice(0, -1)"><Icon name="chevL" :size="14" /> Bir qadam orqaga</button></div>
       <p v-if="S.note" class="wd-hint" v-html="fmt(S.note)"></p>

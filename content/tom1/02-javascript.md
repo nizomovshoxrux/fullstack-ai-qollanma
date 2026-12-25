@@ -15,8 +15,7 @@ lead: Vue va Nuxt’dagi har bir `ref`, `computed` va `useFetch` ostida oddiy Ja
 
 JavaScript **bitta oqimda** (single thread) ishlaydi: bir vaqtning o‘zida faqat bitta funksiya bajariladi. Brauzer bunga **Web API’lar** (taymerlar, tarmoq, DOM hodisalari) va **navbatlar** qo‘shadi. Natijada kod bloklanmasdan tarmoqni kutishi mumkin — lekin og‘ir sikl butun sahifani muzlatadi.
 
-::: fig JavaScript runtime: call stack, heap, Web API’lar, navbatlar va event loop
-<!--dg:js_runtime-->
+::: sim js-runtime | Avval umumiy manzara. Tartibni qatorma-qator bob oxiridagi “Event loop” simulyatsiyasida ko‘rasiz.
 :::
 
 | Qism | Vazifasi |
@@ -69,10 +68,6 @@ Hamma joyda `const`. Qiymat haqiqatan qayta beriladigan bo‘lsa (hisoblagich, s
 ## Turlar va qiymatlar
 
 JavaScript’da 7 ta **primitiv** tur (`string`, `number`, `bigint`, `boolean`, `undefined`, `null`, `symbol`) va bitta **obyekt** turi bor (massiv, funksiya, `Date`, `Map` — hammasi obyekt). Eng muhim farq: primitiv **qiymat** bo‘yicha, obyekt **havola** (reference) bo‘yicha uzatiladi.
-
-::: fig Primitivlar nusxalanadi, obyektlarda esa havola nusxalanadi
-<!--dg:js_memory-->
-:::
 
 ::: sim havola | Xotirada nima sodir bo‘ladi: `=`, spread va `structuredClone`.
 :::
@@ -387,10 +382,6 @@ logError('timeout')                      // [xato] timeout
 ### Closure
 
 **Closure** — funksiya o‘zi yaratilgan muhitdagi o‘zgaruvchilarni “eslab qolishi”. Bu tilning eng muhim mexanizmlaridan biri: Vue composables, debounce, factory funksiyalar va maxfiy holat shunga tayanadi.
-
-::: fig Closure: qaytarilgan funksiya tashqi funksiyaning muhitini saqlab qoladi
-<!--dg:js_closure-->
-:::
 
 ::: sim closure | Muhit funksiya bilan birga yashaydi. “var tuzog‘i” ni ham sinang.
 :::
@@ -1338,8 +1329,7 @@ e.#requestId              // SyntaxError — tashqaridan kirib bo‘lmaydi
 
 Klass — prototiplar ustidagi qulay sintaksis. Obyektda xususiyat topilmasa, JS uni **prototip zanjiri** bo‘ylab qidiradi.
 
-::: fig Prototip zanjiri: xususiyat obyektda topilmasa, yuqoriga qarab qidiriladi
-<!--dg:js_proto-->
+::: sim prototip | Uchta murojaat, uch xil natija: shar xususiyatni qavatma-qavat qidiradi.
 :::
 
 ::: api x instanceof Klass
@@ -1538,10 +1528,6 @@ const fastest = await Promise.any([fetch(cdnA), fetch(cdnB)])   // qaysi biri te
 :::
 
 ### Event loop: tartibni oldindan aytish
-
-::: fig Event loop: har task’dan keyin barcha microtask’lar, keyin chizish
-<!--dg:js_eventloop-->
-:::
 
 ::: sim event-loop | Chiqish tartibini avval o‘zingiz taxmin qiling, keyin o‘ynating.
 :::
@@ -1747,8 +1733,7 @@ ctrl.abort()                                         // ikkalasini birdan olib t
 **Tipik xato:** listener’ni olib tashlamaslik — komponent qayta ochilgan sari listener ko‘payadi, handler 2–3 marta ishlaydi. `removeEventListener` ga yangi arrow funksiya berish — u boshqa funksiya.
 :::
 
-::: fig Hodisa fazalari: capturing → target → bubbling va event delegation
-<!--dg:js_events-->
+::: sim dom-hodisa | Hodisa pastga tushadi, yuqoriga ko‘tariladi. “Delegation” va “stopPropagation” ni ham sinang.
 :::
 
 ::: api event.target · event.currentTarget · event.preventDefault() · event.stopPropagation()

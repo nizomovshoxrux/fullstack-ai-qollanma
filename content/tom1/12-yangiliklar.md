@@ -13,8 +13,7 @@ lead: Frontend ekotizimi tez o‘zgaradi: so‘nggi 14 oyda TypeScript kompilyat
 
 ## 14 oylik xronologiya
 
-::: fig 2025-oktyabr — 2026-noyabr: framework’lar, asboblar va xavfsizlik bo‘yicha asosiy voqealar
-<!--dg:news_timeline-->
+::: sim yangilik-frontend | O‘n yetti bekat: har birida nima o‘zgargani va sizga ta’siri.
 :::
 
 ## Joriy versiyalar

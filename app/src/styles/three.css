@@ -100,3 +100,6 @@
 @container sim (max-width: 760px) { .crd-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @container sim (max-width: 460px) { .crd-g { grid-template-columns: minmax(0, 1fr); } .va { padding-inline: 10px; } }
 .sim-kv td { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .va-p, .va-b, .crd-in { transition: none; } }
+.va.st{padding-bottom:64px}
+.chm { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0; } .chm code { font-size: 15px; padding: 6px 12px; }
+.chm-t { width: 100%; border-collapse: collapse; font-size: 14px; } .chm-t th, .chm-t td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; } .chm-t small { color: var(--muted); } .chm-t .ok { color: var(--green-ink, var(--green)); font-weight: 600; } .chm-t .no { color: var(--coral-ink, var(--coral)); font-family: var(--mono); font-size: 12.5px; }

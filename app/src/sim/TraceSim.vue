@@ -157,7 +157,7 @@ onBeforeUnmount(() => io && io.disconnect())
           <h4 v-if="st.t">{{ st.t }}</h4>
           <p v-html="fmt(st.d)"></p>
           <div v-if="st.ask" class="sim-ask">
-            <b><Icon name="bulb" :size="15" /> {{ st.ask.q }}</b>
+            <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
             <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null" :class="answers[akey(idx)] != null ? (k === st.ask.a ? 'ok' : k === answers[akey(idx)] ? 'no' : '') : ''" @click="answer(idx, k)" v-html="fmt(o)"></button>
             <p v-if="answers[akey(idx)] != null" v-html="(answers[akey(idx)] === st.ask.a ? '<b class=ok>To‘g‘ri.</b> ' : '<b class=no>Aslida boshqacha.</b> ') + fmt(st.ask.w)"></p>
           </div>

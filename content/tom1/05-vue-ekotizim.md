@@ -116,8 +116,7 @@ router.back()                                                    // brauzer “o
 
 ### Guard’lar: navigatsiya qanday tasdiqlanadi
 
-::: fig Navigatsiya zanjiri: guard’lar ketma-ketligi va to‘xtatish nuqtalari
-<!--dg:eco_router-->
+::: sim router-guard | Havola bosilgandan sahifa chiqquncha: kim ruxsat beradi, kod qachon yuklanadi, URL qachon o‘zgaradi.
 :::
 
 ::: api router.beforeEach((to, from) => undefined | false | RouteLocation)
@@ -163,9 +162,6 @@ onBeforeRouteUpdate(to => loadTask(to.params.taskId as string))
 | `onBeforeRouteLeave` | komponent | Saqlanmagan forma |
 | `beforeResolve` | global | Hamma guard’lar o‘tgach, oxirgi tekshiruv |
 | `afterEach` | global | Analytics, fokus boshqaruvi (accessibility) |
-
-::: sim router-guard | Havola bosilgandan sahifa chiqquncha: kim ruxsat beradi, kod qachon yuklanadi, URL qachon o‘zgaradi?
-:::
 
 ::: sec Route guard — UX, xavfsizlik emas
 Brauzerdagi har qanday tekshiruvni foydalanuvchi chetlab o‘tishi mumkin (DevTools, to‘g‘ridan-to‘g‘ri API so‘rovi). Guard faqat keraksiz sahifani ko‘rsatmaslik uchun. Ma’lumotni himoya qilish — **API’dagi avtorizatsiya**. Shuningdek `?next=` parametri bilan yo‘naltirishda faqat ichki yo‘llarga ruxsat bering (ochiq yo‘naltirish, 9-bob).
@@ -272,8 +268,7 @@ Serverdan kelgan ma’lumotni (vazifalar ro‘yxati) Pinia’da qo‘lda boshqar
 
 ### Holat qayerda yashashi kerak
 
-::: fig Beshta holat turi va ularning to‘g‘ri joyi
-<!--dg:eco_state-->
+::: sim holat-joyi | Loyihangizdagi bitta holatni o‘ylang va savollarga javob bering.
 :::
 
 | Holat turi | Misol | Joyi |

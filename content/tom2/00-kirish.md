@@ -42,7 +42,7 @@ Capstone (26–32-haftalar) uchun backend poydevori shu tomda tayyor bo‘ladi: 
 
 ## Har mavzu bitta shablon bo‘yicha
 
-1-tomdagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (diagramma bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. API kartasi — bitta funksiya, metod yoki dekorator to‘liq: vazifasi, parametrlari, nima qaytaradi, misol va natijasi, qachon ishlatiladi va qachon emas, tipik xato.
+1-tomdagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (jonli simulyatsiya bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. API kartasi — bitta funksiya, metod yoki dekorator to‘liq: vazifasi, parametrlari, nima qaytaradi, misol va natijasi, qachon ishlatiladi va qachon emas, tipik xato.
 
 ::: api res.status(code).json(body) ¦ Express
 Javob status kodini o‘rnatadi va obyektni JSON sifatida yuboradi: `Content-Type: application/json` header’ini qo‘yadi, obyektni `JSON.stringify` qiladi va javobni yakunlaydi.

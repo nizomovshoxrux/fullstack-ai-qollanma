@@ -20,7 +20,7 @@ Qo‘llanma roadmapdagi **1-bosqich (1–3-haftalar)** uchun asosiy material, ke
 |---|---|
 | **Vazifasi** | Bu texnologiya qaysi muammoni hal qiladi |
 | **Qachon va qayerda** | Qaysi holatda ishlatiladi, qaysida kerak emas |
-| **Qanday ishlaydi** | Ichki mexanizm — ko‘pincha diagramma bilan |
+| **Qanday ishlaydi** | Ichki mexanizm — jonli 3D simulyatsiya bilan |
 | **API kartalari** | Har asosiy metod va funksiya alohida: vazifasi, parametrlari, nima qaytaradi, misol va natijasi, qachon ishlatiladi va qachon emas, tipik xato |
 | **Kamroq kerak bo‘ladi** | Ikkinchi darajali narsalar: faqat nomi, bir jumla va hujjat havolasi |
 | **Muqobillar** | Taqqoslash jadvali va tanlov mezoni |
@@ -122,7 +122,7 @@ export interface Paginated<T> {
 
 ## Qanday o‘qish va mashq qilish kerak
 
-1. **Birinchi o‘qish — tez.** Bobning boshidagi diagramma va jadvallarni ko‘ring. Maqsad — xarita, detal emas.
+1. **Birinchi o‘qish — tez.** Bobning boshidagi simulyatsiyani o‘ynating va jadvallarni ko‘ring. Maqsad — xarita, detal emas.
 2. **Ikkinchi o‘qish — kod bilan.** Misol ustidagi **▶ Sinab ko‘rish** tugmasini bosing, kodni o‘zgartirib, natija qanday o‘zgarishini oldindan aytib ko‘ring. Yangi narsani [Konsol](#konsol) da qo‘lda yozing: shunda esda qoladi.
 3. **Mashqlar — javobga qaramasdan.** Avval o‘zingiz yeching. Test yiqilsa, xabarini o‘qing: unda nima kutilgani va nima chiqqani yozilgan. Javobni eng oxirida oching.
 4. **Nazorat savollari — ovoz chiqarib.** Har bob oxiridagi savollarga konspektsiz javob bering. Ularni “socratic-tutor” skill bilan ham ishlatish mumkin: “4-bob nazorat savollari bo‘yicha meni sina”.

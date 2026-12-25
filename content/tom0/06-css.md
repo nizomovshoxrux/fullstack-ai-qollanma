@@ -100,8 +100,7 @@ Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kenglig
 
 **Vazifasi.** Elementlarni **qatorga yoki ustunga** terib, bo‘sh joyni bo‘lishish.
 
-::: fig Yo‘nalish almashsa, `justify` va `align` ham o‘rin almashadi
-<!--dg:flex_axes-->
+::: sim flex-oqlar | `row` va `column` ni almashtiring: `justify` va `align` ham o‘rin almashadi.
 :::
 
 ::: sim flexbox | Sakkiz topshiriq. Oxirgisi — uzun matn tuzog‘i — amalda eng ko‘p uchraydigani.
@@ -148,8 +147,7 @@ Ikkinchi qator — “markazdagi ustun” retsepti: chetdan kamida 16px, kenglig
 
 ## Joylashtirish: position va qatlamlar
 
-::: fig Besh qiymat va ularning langari
-<!--dg:css_position-->
+::: sim pozitsiya | Sahifani aylantiring: sariq quti nimaga yopishganini ko‘rasiz. Ikkinchi bo‘lim — `z-index`.
 :::
 
 `z-index` faqat **o‘z guruhi** ichida solishtiriladi (stacking context). `opacity < 1`, `transform`, `filter`, `position: sticky` yangi guruh ochadi — shuning uchun `z-index: 9999` ham boshqa guruh ustiga chiqa olmaydi. Oyna va menyularda bu bilan kurashmang: `<dialog>` va `popover` brauzerning eng ustki qatlamida (top layer) chiqadi. Kerak bo‘lsa guruhni ataylab oching: `isolation: isolate`.

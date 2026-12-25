@@ -13,10 +13,6 @@ lead: Test — o‘zgartirishdan qo‘rqmaslik uchun vosita. Yaxshi test to‘pl
 
 ## Test turlari va ularning narxi
 
-::: fig Test qatlamlari: pastdagilar tez va arzon, yuqoridagilar real foydalanuvchiga yaqin
-<!--dg:test_layers-->
-:::
-
 | Tur | Nimani tekshiradi | Vosita | Tezlik | Qachon |
 |---|---|---|---|---|
 | **Statik** | Tiplar, xato patternlar | `vue-tsc`, ESLint | Soniyalar | Har saqlashda, CI’da |
@@ -626,8 +622,7 @@ Vitest: snapshot testlar (`toMatchSnapshot`, `toMatchInlineSnapshot` — faqat k
 
 ## CI’da testlar
 
-::: fig Merge request uchun test pipeline’i: tezdan sekinga
-<!--dg:test_ci-->
+::: sim test-quvur | Yashil yo‘l, tip xatosi va goh o‘tib, goh yiqiladigan test.
 :::
 
 ```yaml [.github/workflows/ci.yml]
@@ -787,7 +782,6 @@ Jamoadoshingiz `expect(wrapper.vm.isOpen).toBe(true)` va 400 qatorli snapshot te
 `vm.isOpen` — ichki holat: nom o‘zgarsa test sinadi, lekin foydalanuvchi uchun hech narsa o‘zgarmagan. Katta snapshot’ni hech kim o‘qimaydi, har o‘zgarishda “update” qilinadi. To‘g‘risi: `expect(wrapper.find('[role="dialog"]').exists()).toBe(true)` yoki Testing Library’da `getByRole('dialog')`; snapshot — faqat kichik, barqaror chiqishlar uchun (`toMatchInlineSnapshot`).
 :::
 ::::
-
 
 ::: q
 1. Unit, komponent, integratsion va E2E testlar nimasi bilan farq qiladi? Har biriga loyihangizdan misol keltiring.

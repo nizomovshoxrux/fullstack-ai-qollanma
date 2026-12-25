@@ -116,8 +116,7 @@ users.toSorted((a, b) => a.city.localeCompare(b.city, 'uz') || b.age - a.age)
 
 **Stek** — oxirgi kirgan birinchi chiqadi (`push`/`pop`): undo, qavslarni tekshirish, chuqurlikka yurish. **Navbat** — birinchi kirgan birinchi chiqadi: vazifalar, kenglikka yurish. JavaScript’da `shift()` O(n), katta navbat uchun ko‘rsatkichli massiv yoki bog‘langan ro‘yxat ishlatiladi.
 
-::: fig Uyum: eng kichigi doim tepada, lekin to‘liq saralanmagan
-<!--dg:tree_heap-->
+::: sim uyum | 3 ni qo‘shing, keyin eng kichigini oling: daraxt va massiv birga o‘zgaradi.
 :::
 
 **Uyum (heap)** — “eng muhimini” tez beradigan navbat: muddatli vazifalar, million yozuvdan eng katta 10 tasi (to‘liq saralash shart emas), Dijkstra.
@@ -159,8 +158,7 @@ for (const n of byId.values()) (byId.get(n.parentId)?.children ?? roots).push(n)
 
 `circular dependency` xatosi — aynan grafdagi sikl. Git tarixi — sikli yo‘q graf (DAG).
 
-::: fig Siz bularni har kuni ishlatasiz
-<!--dg:ds_where-->
+::: sim tuzilmalar | Avval toping, keyin kartochkani aylantiring.
 :::
 
 ## O‘nta naqsh

@@ -23,8 +23,7 @@ Uch so‘z ko‘pincha aralashadi:
 
 Shell ishga tayyorligini **prompt** bilan bildiradi: `aziz@dev:~/loyiha$`. Bu yerda `aziz` — foydalanuvchi, `dev` — kompyuter, `~/loyiha` — joriy papka, `$` — oddiy foydalanuvchi (`#` bo‘lsa — root). Hujjatlardagi `$ npm run dev` yozuvida `$` ni **ko‘chirmaysiz**.
 
-::: fig Buyruq qismlari: nima, qanday, nimani, qayerdan
-<!--dg:cmd_anatomy-->
+::: sim buyruq-qismlari | Uzun buyruqni bo‘laklab o‘qing: har bo‘lakni bosing.
 :::
 
 Qisqa bayroqlar bitta chiziqcha bilan yoziladi va birlashadi: `ls -l -a` = `ls -la`. Uzunlari ikki chiziqcha bilan: `--all`. Buyruqni bilmasangiz: `man ls` (to‘liq qo‘llanma, chiqish — `q`), `ls --help` (qisqa).
@@ -99,8 +98,7 @@ tail -f server.log        # yangi qatorlarni kutib turadi (Ctrl+C — to‘xtati
 
 Har dasturda uchta oqim bor: **stdin** (0, kirish), **stdout** (1, natija), **stderr** (2, xato). Quvur `|` chapdagining stdout’ini o‘ngdagining stdin’iga ulaydi.
 
-::: fig Uch oqim va quvur: xatolar natijaga aralashmaydi
-<!--dg:stdio_pipe-->
+::: sim oqimlar | Uch ssenariy: quvur, xato chiqqani va faylga yo‘naltirish.
 :::
 
 | Yozuv | Ma’nosi |
@@ -173,8 +171,7 @@ Naqshni tirnoqqa oling: aks holda shell uni `find` dan oldin yoyib yuboradi. Nom
 
 **Vazifasi.** Kim faylni o‘qiy, o‘zgartira va bajara olishini cheklash.
 
-::: fig ls -l qatoridagi ruxsatlar
-<!--dg:rwx_bits-->
+::: sim chmod | To‘qqizta kubni bosib ko‘ring: raqam va kim nima qila olishi darhol o‘zgaradi.
 :::
 
 ```bash

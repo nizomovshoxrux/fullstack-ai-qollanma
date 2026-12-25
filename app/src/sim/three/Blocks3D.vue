@@ -32,6 +32,7 @@ async function make() { if (S.value || dead || !gl || !host.value || !host.value
 function drop() { if (!S.value) return; ready.value = false; S.value.dispose(); S.value = null; const n = cv.value.cloneNode(); cv.value.replaceWith(n); cv.value = n; bind(n); release(api) }
 const api = { drop, onScreen: () => vis }
 watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
+watch(() => JSON.stringify(props.pad || 0), () => { if (S.value) { S.value.o.pad = props.pad; S.value.aim(); S.value.wake(2) } })
 watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(); S.value.wake(2) } })
 function bind(c) {
   off && off(); const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }; let hov = null, from = null

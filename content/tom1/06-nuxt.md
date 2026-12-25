@@ -13,8 +13,7 @@ lead: Nuxt Vue’ga uchta narsa qo‘shadi — server rendering, fayl asosidagi 
 
 ## Nuxt nima qo‘shadi
 
-::: fig Nuxt = Vue ilova + Nitro server + Vite build, bitta loyiha ichida
-<!--dg:nuxt_arch-->
+::: sim nuxt-tuzilma | Birinchi kirish qaysi papkalardan o‘tadi va maxfiy kalit qanday sizib chiqadi.
 :::
 
 | Vazifa | Faqat Vue (Vite SPA) | Nuxt |
@@ -149,10 +148,6 @@ await navigateTo('/reports/42', { open: { target: '_blank' } })
 ## Rendering rejimlari
 
 Nuxt’da rendering strategiyasi butun ilova uchun emas, **har route uchun** tanlanadi (`routeRules`). Bu Nuxt’ning eng kuchli imkoniyatlaridan biri.
-
-::: fig SSR va hydration: server HTML va payload yuboradi, brauzer ma’lumotni qayta yuklamasdan jonlantiradi
-<!--dg:nuxt_ssr-->
-:::
 
 ::: sim nuxt-render | Kontent va interaktivlik vaqtini to‘rt usulda solishtiring.
 :::
@@ -390,8 +385,7 @@ const headers = useRequestHeaders(['cookie'])     // tashqi API’ga qo‘lda uz
 
 ## Holat va SSR: `useState`, Pinia va xavfli global o‘zgaruvchi
 
-::: fig Cross-request state pollution: modul darajasidagi o‘zgaruvchi serverdagi barcha foydalanuvchilar uchun bitta
-<!--dg:nuxt_pollution-->
+::: sim holat-aralash | Ikki foydalanuvchi bir vaqtda kirdi. “Modul darajasida” va “useState” ni solishtiring.
 :::
 
 ```ts [bad: composables/useCurrentUser.ts — serverda hamma so‘rovlar bo‘lishadi]
@@ -585,8 +579,7 @@ export default defineCachedEventHandler(async () => {
 
 Capstone’da asosiy backend — NestJS. Nuxt server esa **BFF** (Backend for Frontend) vazifasini bajaradi: brauzer faqat Nuxt bilan gaplashadi, sessiya `HttpOnly` cookie’da, NestJS tokeni esa serverda qoladi.
 
-::: fig BFF: token brauzerga chiqmaydi, Nuxt server so‘rovni foydalanuvchi nomidan uzatadi
-<!--dg:nuxt_bff-->
+::: sim bff | Token qayerda turishiga qarab, begona skript nimani o‘g‘irlay oladi.
 :::
 
 ```ts [server/api/[...path].ts]

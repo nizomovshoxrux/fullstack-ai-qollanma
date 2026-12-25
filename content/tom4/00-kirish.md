@@ -49,7 +49,7 @@ Embeddinglar uchun — **Voyage AI** (Anthropic’ning o‘zi embedding modeli b
 
 ## Har mavzu bitta shablon bo‘yicha
 
-Oldingi tomlardagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (diagramma bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. Bu tomda API kartasi ko‘pincha SDK metodi yoki so‘rov parametri bo‘ladi:
+Oldingi tomlardagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (jonli simulyatsiya bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. Bu tomda API kartasi ko‘pincha SDK metodi yoki so‘rov parametri bo‘ladi:
 
 ::: api client.messages.create({ model, max_tokens, messages }) ¦ @anthropic-ai/sdk
 Modelga bitta so‘rov yuboradi va to‘liq javobni (`Message`) qaytaradi. API **holatsiz**: model oldingi xabarlarni eslamaydi — suhbat tarixini har safar `messages` da o‘zingiz yuborasiz.

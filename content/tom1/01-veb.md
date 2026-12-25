@@ -14,11 +14,10 @@ lead: Vue va Nuxt’dagi ko‘p muammolarning ildizi frameworkda emas, platforma
 
 Foydalanuvchi `https://app.uz/tasks` manzilini ochganda ikki katta jarayon ketma-ket ishlaydi: **tarmoq** (sahifani olib kelish) va **rendering** (uni ekranga chizish). Frontend performansining deyarli barcha muammolari shu ikki zanjirning biror halqasida.
 
-::: fig Sahifa yuklanishining ikki zanjiri: tarmoq (1–5) va brauzer rendering’i (6–11)
-<!--dg:veb_pipeline-->
+::: sim url-sahifa | Tarmoq qismi. Birinchi kirish, qayta kirish va CDN — uch ssenariyni solishtiring.
 :::
 
-::: sim url-sahifa | Birinchi kirish, qayta kirish va CDN — uch ssenariyni solishtiring.
+::: sim render-quvur | Rendering qismi. Keyin `width`, `color` va `transform` o‘zgarganda zanjir qayerdan boshlanishini solishtiring.
 :::
 
 | Bosqich | Nima sodir bo‘ladi | Frontendchi nimani boshqaradi |
@@ -126,8 +125,7 @@ HTTP versiyasini server/CDN hal qiladi. Frontendchi uchun xulosa: HTTP/2+ da kod
 
 Eng tez so‘rov — umuman yuborilmagan so‘rov. HTTP keshi ikki mexanizmga tayanadi: **muddat** (`max-age` davomida tarmoqqa chiqmaydi) va **validatsiya** (muddat o‘tgach `ETag` bilan “o‘zgardimi?” deb so‘raydi, javob `304` bo‘lsa eski nusxa ishlatiladi).
 
-::: fig Kesh muddati va validatsiyasi: 200 → keshdan → 304
-<!--dg:veb_cache-->
+::: sim http-kesh | Uch holat: hash’li fayl, HTML va “tezroq bo‘lsin” deb qo‘yilgan bir kunlik kesh.
 :::
 
 | Direktiva | Ma’nosi | Qachon |
@@ -178,10 +176,6 @@ Foydalanuvchiga xos sahifa (`/dashboard`) `public` yoki `s-maxage` bilan keshlan
 
 **Origin** = protokol + domen + port. `https://app.uz` va `https://api.app.uz` — turli origin’lar. Brauzer bir origin’dagi JS’ga boshqa origin javobini o‘qishni **standart holatda taqiqlaydi** (same-origin policy). CORS — server bu taqiqni qaysi origin’lar uchun yumshatishini aytadigan mexanizm.
 
-::: fig CORS preflight: brauzer avval ruxsat so‘raydi, keyin asl so‘rovni yuboradi
-<!--dg:veb_cors-->
-:::
-
 ::: sim cors | Bir xil so‘rov to‘rt xil natija: qaysi header nimani hal qiladi.
 :::
 
@@ -215,8 +209,7 @@ CORS faqat **brauzerdagi JS** javobni o‘qishini cheklaydi. `curl`, Postman yok
 
 ### Skriptlar va CSS yuklanishi
 
-::: fig script, async, defer va module: HTML parse’ga ta’siri
-<!--dg:veb_scripts-->
+::: sim script-yuklash | Bitta skript, to‘rt atribut. Qizil bo‘lak — sahifa qotgan payt.
 :::
 
 | Resurs | Bloklaydi | Tavsiya |

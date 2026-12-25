@@ -89,7 +89,8 @@ export function usePlayer({ total, enter, jump, dwell = () => 1200, gate = null 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 export function fmt(s) {
   if (s == null) return ''
-  return esc(s).split(/(`[^`]+`)/).map(p => p[0] === '`' && p.length > 2 ? `<code>${p.slice(1, -1)}</code>` : p.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')).join('')
+  const code = [] // qalin yozuv ichida kod bo‘lishi mumkin: avval kod ajratib olinadi
+  return esc(s).replace(/`([^`]+)`/g, (_, x) => { code.push(x); return `\u0001${code.length - 1}\u0001` }).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\u0001(\d+)\u0001/g, (_, k) => `<code>${code[k]}</code>`)
 }
 export const COLORS = {
   blue: 'var(--blue)', teal: 'var(--teal)', amber: 'var(--amber)', coral: 'var(--coral)',

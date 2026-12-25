@@ -252,6 +252,8 @@ onMounted(() => {
 onBeforeUnmount(() => { ro && ro.disconnect(); io && io.disconnect() })
 
 const st = computed(() => (idx.value >= 0 ? steps.value[idx.value] : null))
+// jurnalda faqat bor ma’lumot ustunlari ko‘rinsin; vaqt ham, ichki matn ham bo‘lmasa, jurnal yig‘ilgan turadi
+const col = computed(() => ({ at: allMsgs.value.some(m => m.at), sz: allMsgs.value.some(m => m.sz), p: allMsgs.value.some(m => m.p) }))
 const lastMsg = computed(() => { const m = log.value[log.value.length - 1]; return m && idx.value >= 0 && m.si === idx.value ? m : null })
 // savol qadamdagi hamma xabarlar yetib borgach ko‘rinadi
 const askReady = computed(() => { const s = st.value; if (!s || !s.ask) return false; const k = msgsOf(idx.value); return !k.length || log.value.some(m => m.n === k[k.length - 1].n) })
@@ -362,7 +364,7 @@ defineExpose({ play, pause })
           <p v-if="st.s" class="sim-s">{{ st.s }}</p>
           <p v-html="fmt(st.d)"></p>
           <div v-if="askReady" class="sim-ask">
-            <b><Icon name="bulb" :size="15" /> {{ st.ask.q }}</b>
+            <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
             <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null"
               :class="answers[akey(idx)] != null ? (k === st.ask.a ? 'ok' : k === answers[akey(idx)] ? 'no' : '') : ''" @click="answer(idx, k)" v-html="fmt(o)"></button>
             <p v-if="answers[akey(idx)] != null" v-html="(answers[akey(idx)] === st.ask.a ? '<b class=ok>To‘g‘ri.</b> ' : '<b class=no>Aslida boshqacha.</b> ') + fmt(st.ask.w)"></p>
@@ -378,19 +380,19 @@ defineExpose({ play, pause })
       </aside></div>
     </div>
 
-    <details class="sim-log" open>
-      <summary><Icon name="list" :size="15" /> Hodisalar jurnali <span>{{ log.length }}/{{ allMsgs.length }}</span><em>qatorni bosing — xabar ichi ochiladi</em></summary>
+    <details class="sim-log" :open="col.p || col.at">
+      <summary><Icon name="list" :size="15" /> Hodisalar jurnali <span>{{ log.length }}/{{ allMsgs.length }}</span><em v-if="col.p">qatorni bosing — xabar ichi ochiladi</em></summary>
       <div ref="logBody" class="sim-lb">
         <table>
-          <thead><tr><th>#</th><th>Vaqt</th><th>Qayerdan → qayerga</th><th>Turi</th><th>Mazmuni</th><th>Hajm</th></tr></thead>
+          <thead><tr><th>#</th><th v-if="col.at">Vaqt</th><th>Qayerdan → qayerga</th><th>Turi</th><th>Mazmuni</th><th v-if="col.sz">Hajm</th></tr></thead>
           <tbody>
             <tr v-for="m in log" :key="m.n" :class="{ cur: m.si === idx, open: m.p }" @click="m.p && openInsp(m)">
               <td><span class="sim-no" :style="{ background: color(m.k) }">{{ m.n }}</span></td>
-              <td class="mono">{{ m.at || '—' }}</td>
+              <td v-if="col.at" class="mono">{{ m.at || '—' }}</td>
               <td>{{ lbl(m.f) }} → {{ lbl(m.t) }}</td>
               <td>{{ kindOf(m.k)[0] }}</td>
               <td class="mono">{{ m.i || m.l }}</td>
-              <td class="mono">{{ m.sz || '' }}</td>
+              <td v-if="col.sz" class="mono">{{ m.sz || '' }}</td>
             </tr>
             <tr v-if="!log.length"><td colspan="6" class="sim-none">Hali hech narsa yuborilmadi.</td></tr>
           </tbody>

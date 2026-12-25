@@ -35,8 +35,7 @@ Har savolga ovoz chiqarib javob bering. Ikkilansangiz — o‘sha bob sizga kera
 | Uzun matn flex elementini nega “yorib” yuboradi? | [6 · CSS](#t0-bob-6) |
 | `array.includes` ni sikl ichida chaqirish qachon muammo bo‘ladi? | [7 · Algoritmlar](#t0-bob-7) |
 
-::: fig Poydevor boblari va ular keyin qayerda kerak bo‘lishi
-<!--dg:poydevor_map-->
+::: sim poydevor-xarita | Kartochkani bosing: bu bilim keyingi tomlarda qayerda kerak bo‘lishi orqasida yozilgan.
 :::
 
 ## Qanday o‘rganamiz: ko‘r, qil, eslab qol
