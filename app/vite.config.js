@@ -41,9 +41,11 @@ export default defineConfig(({ mode }) => ({
     outDir: 'dist',
     assetsDir: 'assets',
     target: 'es2022',
+    // light-dark() brauzerning o‘ziga qolsin: Lightning CSS uni o‘zgaruvchilarga aylantirsa, mavzuni JS orqali almashtirish ishlamaydi
+    cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
     modulePreload: { polyfill: false },
     cssCodeSplit: false,
     chunkSizeWarningLimit: 3000,
-    rollupOptions: { input: { index: 'index.html', ...(process.env.RUNTEST ? { rt: 'rt.html' } : {}), ...(process.env.KIT ? { kit: 'kit.html' } : {}) } },
+    rolldownOptions: { input: { index: 'index.html', ...(process.env.RUNTEST ? { rt: 'rt.html' } : {}), ...(process.env.KIT ? { kit: 'kit.html' } : {}) } },
   },
 }))

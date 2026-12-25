@@ -82,8 +82,8 @@
 .rvs-mine { padding: 10px 14px; border-radius: 12px; background: var(--panel); margin-bottom: 14px; } .rvs-mine small { color: var(--muted); font-size: 12.5px; } .rvs-mine p { margin: 2px 0 0; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rvs-a { padding-left: 15px; border-left: 3px solid var(--teal-s); animation: qb-in .24s var(--ease); } .rvs-a > :first-child { margin-top: 0; } .rvs-a > :last-child { margin-bottom: 0; } .rvs-a p, .rvs-a li { font-size: 16px; line-height: 1.65; }
 .rvs-ask { margin: 22px 0 9px; font-weight: 650; color: var(--ink); } .rvs-card .grd { max-width: none; } .rvs-card .grd-b { padding: 11px 8px 12px; }
-.rvs-end { display: grid; justify-items: center; text-align: center; padding: 48px 16px; } .rvs-ei { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--teal-s); margin-bottom: 16px; animation: pop .4s var(--ease); }
-@keyframes pop { from { transform: scale(.5); opacity: 0; } }
+.rvs-end { display: grid; justify-items: center; text-align: center; padding: 48px 16px; } .rvs-ei { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--teal-s); margin-bottom: 16px; animation: popIn .4s var(--ease); }
+@keyframes popIn { from { transform: scale(.5); opacity: 0; } }
 .rvs-ea { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
 .sb-nav em.sb-due, .tabbar em { padding: 0 7px; min-width: 20px; height: 20px; border-radius: 99px; display: inline-grid; place-items: center; font: 700 12px var(--sans); color: #fff; background: var(--blue-s); }
 @media (max-width: 640px) {

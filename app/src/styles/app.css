@@ -116,7 +116,7 @@ main { flex: 1; outline: none; }
 /* ---------- top bar ---------- */
 .top { position: sticky; top: 0; z-index: 30; height: var(--top-h); display: flex; align-items: center; gap: 10px;
   padding: 0 max(24px, env(safe-area-inset-right)) 0 28px; background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+  backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
 .crumbs { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); min-width: 0; flex: 1; }
 .crumbs a { color: var(--muted); }
 .crumbs a, .crumbs > .ic { flex: none; } .crumbs span { min-width: 0; }
@@ -653,8 +653,8 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
 
 .boot { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 60vh; color: var(--muted); }
 .boot-l { stroke: var(--line); stroke-width: 6; fill: none; stroke-linecap: round; }
-.boot-d { fill: var(--bg); stroke: var(--blue-s); stroke-width: 3; animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 50% { fill: var(--blue-s); } }
+.boot-d { fill: var(--bg); stroke: var(--blue-s); stroke-width: 3; animation: bootPulse 1.2s ease-in-out infinite; }
+@keyframes bootPulse { 50% { fill: var(--blue-s); } }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 18px max(28px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) 28px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .foot-s { display: inline-flex; align-items: center; gap: 5px; }
 .tabbar { display: none; }
@@ -742,7 +742,7 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
   .chv-end { flex-direction: column; padding: 18px; }
   .pn-a { max-width: none; flex: 1; }
   .pn { flex-direction: column; }
-  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 2px; padding: 8px 0 7px; font: 600 11px var(--sans); color: var(--muted); background: none; border: 0; text-decoration: none !important; cursor: pointer; }
   .tabbar .on { color: var(--blue); }
   .toasts { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(72px + env(safe-area-inset-bottom)); justify-items: stretch; }
