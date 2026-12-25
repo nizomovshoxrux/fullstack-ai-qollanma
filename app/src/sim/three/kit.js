@@ -17,6 +17,8 @@ function parse(s) {
   return new Color().setRGB(n[0] / 255, n[1] / 255, n[2] / 255, SRGBColorSpace)
 }
 /** Sahifadagi CSS o‘zgaruvchilaridan ranglar (yorug‘ va qorong‘i mavzu uchun bir xil nomlar). */
+/** CSS rangini (masalan, `var(--v3)`) joriy mavzuda three.js rangiga aylantiradi. */
+export function cssColor(el, expr) { const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;color:' + expr; el.appendChild(p); const c = parse(getComputedStyle(p).color); p.remove(); return c }
 export function palette(el) {
   const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'; el.appendChild(p)
   const get = v => { p.style.color = `var(${v})`; return parse(getComputedStyle(p).color) }

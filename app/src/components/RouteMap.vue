@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { stationsOf, chapterProgress, currentChapter, ZONES } from '../lib/store.js'
 import { volByN } from '../lib/volumes.js'
 import { chHash } from '../lib/router.js'
+import Blocks3D from '../sim/three/Blocks3D.vue'
 const props = defineProps({ vol: { type: Number, default: 1 } })
 const list = computed(() => stationsOf(props.vol))
 
@@ -77,6 +78,22 @@ function words(t, max) {
   return out.slice(0, 2)
 }
 const maxChars = computed(() => Math.max(9, Math.floor((geo.value.step - 6) / 7.4)))
+/* 3D: bekatlar ilon izi bo‘lib joylashadi, bosib o‘tilgan yo‘l yonadi, o‘qilgan bekat ko‘tariladi */
+const slim = computed(() => W.value < 620)
+const items = computed(() => {
+  const st = stations.value, n = st.length, o = [], per = slim.value ? 3 : Math.ceil(n / 2), sx = slim.value ? 2.35 : Math.min(2, 13.4 / Math.max(1, per - 1)), sz = slim.value ? 2.4 : 3, R = Math.ceil(n / per), d = slim.value ? .92 : .98
+  const P = i => { const r = Math.floor(i / per), k = i % per; return [((r % 2 ? per - 1 - k : k) - (per - 1) / 2) * sx, (r - (R - 1) / 2) * sz] }
+  st.forEach((s, i) => {
+    const [x, z] = P(i), done = s.state === 'done', h = s.na ? .1 : done ? .5 : .24 + s.pr.pct * .2, me = i === here.value, id = 's' + s.c.num
+    o.push({ id, s: 'cyl', p: [x, 0, z], z: [d, h, d], c: s.color, o: s.na ? .35 : 1, fade: true, g: done || me ? .2 : 0, pick: !s.na, k: 3.4, l: String(s.c.num), lc: done ? 'inv' : 'bare', la: .5, ly: h * .5 + .05, stay: true })
+    if (!done && !s.na) o.push({ id: 'k' + s.c.num, s: 'cyl', p: [x, h - .01, z], z: [d * .74, .06, d * .74], c: 'body', pick: true, sh: false, k: 3.4 })
+    o.push({ id: 'n' + s.c.num, p: [x, 0, z + .56], z: [slim.value ? .01 : 1.5, .01, .3], o: 0, sh: false, l: words(s.c.short, slim.value ? 13 : 12).join('\n'), lc: (me ? 'on' : 'sm') + ' ml', la: 0, lz: slim.value ? -.04 : .06 })
+    if (me) o.push({ id: 'you', s: 'model', m: 'user', p: [x + .3, h + .02, z - .16], z: .42, c: 'amber', l: 'Siz shu yerda', lc: 'on', la: 1 })
+    if (i) { const [a, b] = P(i - 1), D = Math.hypot(x - a, z - b), t = d / 2 / D, on = i <= here.value || (done && st[i - 1].state === 'done'); o.push({ id: 'l' + i, s: 'link', p: [a + (x - a) * t, .12, b + (z - b) * t], b: [x - (x - a) * t, .12, z - (z - b) * t], z: on ? .1 : .07, c: s.color, o: on ? 1 : .4, g: on ? .3 : 0, fade: true, sh: false, fl: { n: 1, s: on ? .5 : .22, c: s.color, r: on ? .13 : .09 } }) }
+  })
+  return o
+})
+const pick = id => { const m = id.match(/^[sk](\d+)$/); if (m) location.hash = chHash(props.vol, +m[1]) }
 // izoh: shu tomdagi zonalar o‘z nomi bilan
 const legend = computed(() => {
   const m = new Map()
@@ -87,6 +104,7 @@ const legend = computed(() => {
 
 <template>
   <div ref="box" class="rmap">
+    <Blocks3D :key="slim" :items="items" :h="slim ? 660 : 420" :az="slim ? -.07 : -.2" :el="slim ? .92 : .7" :floor=".7" :pad="{ x: slim ? 12 : 20, t: 24, b: 26 }" :label="`O‘quv yo‘li: ${list.length} bekat, har biri bitta bob`" @pick="pick"><template #flat>
     <div ref="scroller" class="rmap-sc" :class="{ 'is-narrow': narrow }">
       <svg :width="geo.w" :height="geo.h" :viewBox="`0 0 ${geo.w} ${geo.h}`" role="img" :aria-label="`O‘quv yo‘li: ${list.length} bekat, har biri bitta bob`">
         <g fill="none" stroke-linecap="round">
@@ -111,6 +129,7 @@ const legend = computed(() => {
         </g>
       </svg>
     </div>
+    </template></Blocks3D>
     <ul class="rmap-legend">
       <li v-for="z in legend" :key="z.css"><span :style="{ background: z.css }"></span>{{ z.name }}</li>
     </ul>

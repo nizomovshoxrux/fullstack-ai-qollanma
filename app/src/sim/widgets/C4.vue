@@ -4,7 +4,6 @@ import { ref, computed } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
 import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
-import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 // quti: [id, nom, texnologiya/tur, izoh, x, y, w, tur, ichkariga]
 const LV = {

@@ -3,6 +3,8 @@ import { computed, onMounted, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import Ring from '../components/Ring.vue'
 import NetworkMap from '../components/NetworkMap.vue'
+import Model3D from '../components/Model3D.vue'
+import { VOL3 } from '../lib/models3d.js'
 import Heatmap from '../components/Heatmap.vue'
 import { SIMS, seen, simsOf } from '../sim/registry.js'
 import LabCard from '../components/LabCard.vue'
@@ -110,6 +112,7 @@ onMounted(() => {
         <a v-for="v in vols" :key="v.n" class="vcard" :class="'st-' + v.status" :href="volHash(v.n)" :style="{ '--vc': v.color, '--vb': v.bg }">
           <span class="vc-top">
             <span class="vc-n">{{ v.n }}</span>
+            <Model3D :spec="VOL3[v.n]" still />
             <span class="vc-s">{{ STATUS[v.status] }}<template v-if="v.status === 'writing'"> · {{ v.written }}/{{ v.total }} bob</template></span>
           </span>
           <b class="vc-t">{{ v.title }}</b>

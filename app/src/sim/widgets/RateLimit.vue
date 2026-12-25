@@ -46,7 +46,6 @@ function loop(ts) {
 function start() { if (running.value) return; running.value = true; lastReal = performance.now(); raf = requestAnimationFrame(loop) }
 function stop() { running.value = false; cancelAnimationFrame(raf) }
 function reset() { stop(); now.value = 0; events.value = []; queue = []; tokens = LIM; lastTok = 0; tok.value = LIM; acc = 0 }
-const x = t => (1 - (now.value - t) / SPAN) * 100
 const vis = computed(() => events.value.filter(e => now.value - e.t < SPAN))
 const wins = computed(() => { const o = []; for (let w = Math.floor((now.value - SPAN) / WIN) * WIN; w <= now.value; w += WIN) if (w > now.value - SPAN && w > 0) o.push(w); return o })
 const stat = k => { const v = vis.value; return { ok: v.filter(e => e[k]).length, no: v.filter(e => !e[k]).length } }

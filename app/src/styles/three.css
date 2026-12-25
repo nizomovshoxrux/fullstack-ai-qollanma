@@ -52,7 +52,7 @@
 .b3-l b { font: 650 13px/1.25 var(--sans); color: var(--head); background: color-mix(in srgb, var(--bg) 84%, transparent); border-radius: 7px; padding: 1px 7px; box-shadow: 0 2px 8px -4px rgb(10 25 60 / .35); }
 .b3-l small { font: 500 11.5px/1.35 var(--mono); color: var(--body); background: color-mix(in srgb, var(--bg) 66%, transparent); border-radius: 5px; padding: 0 5px; margin-top: 1px; }
 .b3-l.bare b, .b3-l.bare small { background: none; box-shadow: none; padding: 0; } .b3-l.inv b { color: #fff; background: none; box-shadow: none; padding: 0; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
-.b3-l.row { flex-direction: row; gap: 4px; } @container sim (max-width: 560px) { .b3-l.nx small, .b3-l.nh { display: none; } }
+.b3-l.row { flex-direction: row; gap: 4px; } .b3-l.ml b { white-space: pre; text-align: center; } @container sim (max-width: 560px) { .b3-l.nx small, .b3-l.nh { display: none; } }
 .b3-l.ok b { color: var(--v2); background: var(--v2-bg); } .b3-l.bad b { color: var(--coral); background: var(--coral-bg); } .b3-l.on b { color: #fff; background: var(--blue-s); } .b3-l.mono b { font-family: var(--mono); } .b3-l.sm b { font-size: 11.5px; padding: 0 5px; }
 .qt-t { margin: 0; font-size: 15px; } .qt-t b { font: 700 17px var(--mono); color: var(--ink); } .qt-t.bad b { color: var(--coral); }
 
@@ -110,3 +110,10 @@
 .wd-st { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
 .wd-st > div { padding: 11px 14px 12px; border-radius: 13px; background: linear-gradient(180deg, var(--k1, var(--bg)), var(--k2, var(--bg-2, var(--bg)))); border: 1px solid var(--line); box-shadow: 0 4px 0 var(--ks, #cbd7e8), 0 12px 18px -14px rgb(10 30 70 / .5); }
 .wd-st b { display: block; font: 700 20px/1.2 var(--sans); font-variant-numeric: tabular-nums; } .wd-st small { display: block; font-weight: 400; margin-top: 3px; font-size: 12.5px; line-height: 1.3; color: var(--muted); } .wd-st .bad b { color: var(--coral); } .wd-st .ok b { color: var(--v2); }
+
+/* ---------- sarlavhadagi jonli 3D buyumlar ---------- */
+.m3d { display: block; aspect-ratio: 460 / 260; height: auto; opacity: 0; transition: opacity .9s; pointer-events: none; } .m3d.on { opacity: 1; }
+.chv-hero-in > .m3d, .vv-in > .m3d { position: absolute; right: -8px; top: 50%; translate: 0 -50%; width: min(360px, 36%); }
+@media (min-width: 900px) { .chv-hero-in > :not(.m3d), .vv-in > :not(.m3d) { max-width: min(62ch, 62%); } }
+@media (max-width: 899px) { .chv-hero-in > .m3d, .vv-in > .m3d { top: -16px; right: -10px; translate: none; width: 142px; } .chv-hero-in > .chv-k, .vv-in > .vv-k { padding-right: 132px; flex-wrap: wrap; min-height: 52px; align-content: center; } }
+.vcard .m3d { width: 146px; flex: none; margin: -12px auto -10px; } .vcard .vc-top { gap: 4px; }

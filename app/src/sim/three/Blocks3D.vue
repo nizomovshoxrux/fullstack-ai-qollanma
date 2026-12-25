@@ -5,7 +5,7 @@ import { ref, shallowRef, computed, watch, inject, onMounted, onBeforeUnmount } 
 import Icon from '../../components/Icon.vue'
 import { canGL, claim, release } from './gl.js'
 const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String })
-const emit = defineEmits(['pick', 'ready', 'ground'])
+const emit = defineEmits(['pick', 'ready', 'ground', 'hover'])
 const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value), HH = computed(() => (big && big.value ? Math.max(props.h, Math.min(780, innerHeight - 300)) : props.h))
 const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), fit = ref(0), gl = canGL(), L = {}
 const tags = computed(() => (props.items || []).filter(i => i.l != null || i.ls != null))
@@ -17,13 +17,13 @@ const place = st => {
     const C = e.C, s = it.s || 'box', H = s === 'ball' ? C.w * 2 : s === 'model' ? 1.45 * C.w : s === 'ring' || s === 'link' ? 0 : C.h, a = it.la ?? 1
     if (s === 'link') { v.x = (C.x + C.bx) / 2; v.y = (C.y + C.by) / 2; v.z = (C.z + C.bz) / 2 } else { v.x = C.x + (it.lx || 0); v.y = C.y + H * a + (it.ly || 0); v.z = C.z + (it.lz ?? (a === 0 ? (s === 'model' ? 1 : (C.d || C.w) / 2 + .12) * (s === 'model' ? C.w : 1) : 0)) }
     st.place(v, o); const w = el.offsetWidth / 2 + 2, h = el.offsetHeight, x = Math.max(w, Math.min(st.sw - w, o.x)), y = Math.max(2, Math.min(st.sh - h - 2, o.y + (a === 0 ? 4 : a === .5 ? -h / 2 : -h - 4)))
-    spots.push({ el, e, it, x, y, w, h, pr: /on|bad|ok/.test(it.lc || '') ? 0 : 1 })
+    spots.push({ el, e, it, x, y, w, h, pr: /\b(on|bad|ok)\b/.test(it.lc || '') ? 0 : 1 })
   }
   // yorliqlar ustma-ust tushsa — muhimi joyida qoladi, qolgani yuqoriga yoki pastga suriladi
   const put = []; spots.sort((p, q) => p.pr - q.pr || p.y - q.y)
   for (const s of spots) {
-    const clash = d => put.some(r => Math.abs(r.x - s.x) < r.w + s.w - 2 && s.y + d < r.y + r.h + 1 && s.y + d + s.h > r.y - 1); let d = 0
-    if (s.it.lc !== 'inv' && clash(0)) { for (const t of [-1, 1, -2, 2, -3, 3]) if (!clash(t * (s.h + 3))) { d = t * (s.h + 3); break } }
+    const clash = d => put.some(r => Math.abs(r.x - s.x) < r.w + s.w - 8 && s.y + d < r.y + r.h + 1 && s.y + d + s.h > r.y - 1); let d = 0
+    if (!s.it.stay && s.it.lc !== 'inv' && clash(0)) { for (const t of [-1, 1, -2, 2, -3, 3]) if (!clash(t * (s.h + 3))) { d = t * (s.h + 3); break } }
     s.el.dy = (s.el.dy ?? d) + (d - (s.el.dy ?? d)) * .16; if (Math.abs(s.el.dy - d) > .4) st.wake(.3); put.push({ x: s.x, y: s.y + d, w: s.w, h: s.h })
     s.el.style.transform = `translate(${s.x.toFixed(1)}px, ${(s.y + s.el.dy).toFixed(1)}px) translateX(-50%)`; s.el.style.opacity = s.e.gone ? 0 : Math.min(1, s.e.C.k * 1.2) * (s.it.lo ?? 1)
   }
@@ -38,7 +38,7 @@ watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(
 const lost = e => { e.preventDefault(); if (dead || !S.value || e.target !== cv.value) return; drop(); if (vis) setTimeout(make, 400) } // brauzer kontekstni tortib oldi (telefonda ilova fonga o‘tsa bo‘ladi)
 function bind(c) {
   off && off(); const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }; let hov = null, from = null
-  const h = id => { if (id === hov || !S.value) return; const a = S.value.map.get(hov), b = S.value.map.get(id); if (a) a.hv = 0; if (b) b.hv = 1; hov = id; c.style.cursor = id != null ? 'pointer' : ''; S.value.wake(.6) }
+  const h = id => { if (id === hov || !S.value) return; const a = S.value.map.get(hov), b = S.value.map.get(id); if (a) a.hv = 0; if (b) b.hv = 1; hov = id; c.style.cursor = id != null ? 'pointer' : ''; S.value.wake(.6); emit('hover', id) }
   const dn = e => { if (e.button) return; drag = [e.clientX, e.clientY]; from = drag; c.setPointerCapture(e.pointerId) }
   const mv = e => { const s = S.value; if (!s) return; if (drag) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5 && !moved.value) return; s.orbit(e.clientX - drag[0], e.pointerType === 'touch' ? 0 : e.clientY - drag[1]); drag = [e.clientX, e.clientY]; moved.value = true } else if (e.pointerType === 'mouse') h(s.hit(...at(e))) }
   const up = e => { if (drag && e.type === 'pointerup' && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && S.value) { const id = S.value.hit(...at(e)); if (id != null) emit('pick', id); else { const q = S.value.ground(...at(e)); q && emit('ground', q) } } drag = null }, lv = () => h(null)

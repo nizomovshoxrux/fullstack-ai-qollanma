@@ -5,6 +5,8 @@ import ExerciseCard from '../components/ExerciseCard.vue'
 import SimBlock from '../sim/SimBlock.vue'
 import QBlock from '../review/QBlock.vue'
 import TermPop from '../components/TermPop.vue'
+import Model3D from '../components/Model3D.vue'
+import { chapterSpec } from '../lib/models3d.js'
 import { loadGlossary, markTerms } from '../lib/terms.js'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
 import { volByN, exShort } from '../lib/volumes.js'
@@ -108,6 +110,7 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
     <div class="rprog" aria-hidden="true"><i :style="{ transform: `scaleX(${prog})` }"></i></div>
     <header class="chv-hero">
       <div class="chv-hero-in">
+        <Model3D :spec="chapterSpec(vol, ch.num, ch.short)" />
         <div class="chv-k"><span class="chv-st">{{ ch.num }}</span><a class="chv-vol" :href="'#tom-' + vol">{{ vol }}-tom · {{ V.title }}</a><span class="chv-dot">·</span><span>{{ ch.zonename || 'Kirish' }}</span></div>
         <h1 class="chv-t" v-html="ch.title"></h1>
         <p class="chv-en">{{ ch.en }}</p>

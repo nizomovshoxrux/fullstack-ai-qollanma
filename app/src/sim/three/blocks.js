@@ -3,7 +3,7 @@
    Shakllar: box, cyl, ball, ring, cone, link (a → b; fl: { n, s, c } — ustida yuguradigan nuqtalar), model (m: 'server'). Qo‘shilgani o‘sib chiqadi, olingani kichrayib yo‘qoladi. */
 import { Color, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, NeutralToneMapping, NoToneMapping } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { Kit, palette } from './kit.js'
+import { Kit, cssColor, palette } from './kit.js'
 import { model, tint } from './models.js'
 import { environment, lights, renderer } from './stage.js'
 
@@ -21,7 +21,7 @@ export class Blocks {
     if (!this.r) this.r = renderer(this.canvas, this.P); else this.r.toneMapping = this.P.dark ? NeutralToneMapping : NoToneMapping
     this.env = environment(this.r, this.scene, this.P); lights(this.scene, this.P, this.o.span || 9); this.resize()
   }
-  color(c) { return c == null ? this.P.body : c.isColor ? c : this.P[c] || new Color(c) }
+  color(c) { return c == null ? this.P.body : c.isColor ? c : this.P[c] || (this.P[c] = c.startsWith('var(') ? cssColor(this.host, c) : new Color(c)) }
   retheme() { const it = this.items; this.clear(); this.boot(); this.first = true; this.set(it) }
   /** Yangi holat. Bir xil `id` — o‘sha buyum, yangi joyiga silliq boradi. */
   set(items) {
@@ -93,7 +93,7 @@ export class Blocks {
     for (const e of [...this.map.values()]) if (e.dirty || e.tk || e.hv !== e.ho) { if (this.step(e, dt)) busy = true }
     for (const e of this.map.values()) if (e.dt) { const L = e.L || 0, n = e.dt.length, q = e.fl.r || .085; e.dt.forEach((d, i) => { const k = (this.t * (e.fl.s || .4) + i / n) % 1; d.position.y = (k - .5) * L; d.scale.setScalar(q * Math.max(.01, Math.min(1, 7 * k, 7 * (1 - k)))) }); busy = true }
     this.r.render(this.scene, this.cam); this.o.onPlace && this.o.onPlace(this)
-    this.raf = busy && this.live ? requestAnimationFrame(this.tick) : 0
+    this.raf = (busy || this.t < this.until) && this.live ? requestAnimationFrame(this.tick) : 0
   }
   step(e, dt) {
     const { C, T, it } = e, k = this.calm ? 90 : it.k || this.k; let m = false

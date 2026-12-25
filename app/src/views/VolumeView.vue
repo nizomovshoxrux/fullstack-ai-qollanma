@@ -2,6 +2,8 @@
 import { computed, onMounted } from 'vue'
 import Icon from '../components/Icon.vue'
 import RouteMap from '../components/RouteMap.vue'
+import Model3D from '../components/Model3D.vue'
+import { VOL3 } from '../lib/models3d.js'
 import { route, chHash } from '../lib/router.js'
 import { isCode } from '../runner/exercise.js'
 import { volByN, STATUS } from '../lib/volumes.js'
@@ -38,6 +40,7 @@ const written = computed(() => st.value.filter(s => s.ch).length)
           <span class="bar"><i :style="{ width: Math.round(pr.pct * 100) + '%' }"></i></span>
           <span>{{ Math.round(pr.pct * 100) }}% · {{ pr.done }}/{{ pr.total }} mashq · {{ pr.read }}/{{ pr.chapters }} bob o‘qilgan</span>
         </div>
+        <Model3D :spec="VOL3[n]" />
         <div v-if="cta" class="dh-cta vv-cta"><a class="btn btn-pri btn-lg" :href="cta.href"><Icon name="play" :size="16" /> {{ cta.label }} <span class="btn-sub">{{ cta.sub }}</span></a></div>
       </div>
     </header>
