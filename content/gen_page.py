@@ -35,6 +35,13 @@ for f in sorted((DIST / 'assets').iterdir()):
             s = js.read_text(encoding='utf-8')
             if f.name in s:
                 js.write_text(re.sub(re.escape(f.name) + r'(?!\.wasm)', new.name, s), encoding='utf-8')
+# Artifact matn faylida boshqaruv belgilarini (NUL, ESC…) qabul qilmaydi; Vite 8 minifikatori esa satrdagi \0 va \x1b ni
+# xom bayt qilib yozadi. Ular faqat satr ichida uchraydi, shuning uchun qochirilgan ko‘rinishi (\xNN) — aynan o‘sha qiymat.
+for f in (DIST / 'assets').glob('*.js'):
+    b = f.read_bytes()
+    q = re.sub(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', lambda m: b'\\x%02x' % m.group(0)[0], b)
+    if q != b:
+        f.write_bytes(q)
 files = {}
 for f in sorted((DIST / 'assets').glob('*.js')):
     files['assets/' + f.name] = str(f)
