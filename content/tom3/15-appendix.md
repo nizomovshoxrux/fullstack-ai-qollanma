@@ -8,72 +8,72 @@ zonename: Ma’lumotnoma
 roadmap: doimiy foydalanish uchun
 time: ma’lumotnoma
 versions: holat — 2026-yil dekabr
-lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps atamalari lug‘ati; SQL, psql, EXPLAIN, Prisma, Redis, Docker, nginx, GitHub Actions va PromQL bo‘yicha qisqa jadvallar; capstone loyihaning ma’lumotlar va infratuzilma qismi uchun tekshiruv ro‘yxati va production’ga chiqishdan oldingi ro‘yxat. Har qatorda batafsil tushuntirilgan bobga havola bor.
+lead: Bu bobga kerak bo‘lganda qaytasiz. Ichida baza va server so‘zlari lug‘ati; SQL, psql, Prisma, Redis, Docker, nginx va GitHub Actions uchun qisqa jadvallar; loyiha uchun tekshiruv ro‘yxati va saytni odamlarga ochishdan oldingi ro‘yxat bor. Har qatorda mavzu qaysi bobda tushuntirilgani yozilgan.
 ---
 
 ## A. Atamalar lug‘ati
 
 | Atama | Inglizcha | Ma’nosi | Bob |
 |---|---|---|---|
-| ACID | Atomicity, Consistency, Isolation, Durability | Tranzaksiyaning to‘rt kafolati | 5 |
-| Advisory lock | Advisory lock | Ilova o‘zi ma’no beradigan PostgreSQL qulfi (`pg_advisory_xact_lock`) | 5 |
-| Anti-join | Anti-join | “Mos qatori yo‘qlar”: `NOT EXISTS` / `LEFT JOIN … IS NULL` | 3 |
-| At-least-once | At-least-once delivery | Xabar kamida bir marta yetkaziladi — takror bo‘lishi mumkin | 8 |
-| Backoff | Backoff | Qayta urinishlar orasidagi kutish (exponential + jitter) | 8 |
-| B-tree | B-tree | PostgreSQL’ning standart indeksi: tenglik, oraliq, tartib | 4 |
-| Build context | Build context | `docker build` ga yuboriladigan papka (`.dockerignore` bilan) | 9 |
-| Bucket | Bucket | Obyekt omborida obyektlar konteyneri: siyosat, CORS, versiyalash, lifecycle | 13 |
-| Burn rate | Burn rate | Xato byudjetining sarflanish tezligi | 12 |
-| Cache-aside | Cache-aside | Avval kesh, yo‘q bo‘lsa baza va keshga yozish; yozishda `DEL` | 7 |
-| Cardinality | Cardinality | Ustundagi noyob qiymatlar soni; metrikada — vaqt qatorlari soni | 4, 12 |
-| CTE | Common Table Expression | `WITH` bilan nomlangan so‘rov qismi; `RECURSIVE` — daraxtlar | 3 |
-| Covering index | Covering index | `INCLUDE` bilan — so‘rov jadvalga qaytmasdan indeksdan javob oladi | 4 |
-| Deadlock | Deadlock | Ikki tranzaksiya bir-birining qulfini kutadi (`40P01`) | 5 |
-| DLQ | Dead letter queue | Barcha urinishlari tugagan xabarlar joyi | 8 |
-| Drift | Schema drift | Baza sxemasi va migratsiyalar/schema fayli mos emas | 6, 11 |
-| Dual write | Dual write | Ikki tizimga alohida yozish — biri muvaffaqiyatsiz bo‘lishi mumkin | 8 |
-| Error budget | Error budget | `1 − SLO`: ruxsat etilgan “yomon” so‘rovlar ulushi | 12 |
-| Eviction | Eviction | Xotira to‘lganda Redis kalitlarni o‘chirish siyosati | 7 |
-| Expand–contract | Expand–contract | Orqaga mos migratsiya: qo‘shish → ko‘chirish → o‘chirish | 6, 11 |
-| Egress | Egress | Ombordan tashqariga chiqqan trafik — bulutda ko‘pincha pullik (R2’da bepul) | 13 |
-| Erasure coding | Erasure coding | Ma’lumot bo‘laklari + paritet: bir nechta disk ishdan chiqsa ham tiklanadi (MinIO) | 13 |
-| GIN | Generalized Inverted Index | `jsonb`, massiv, to‘liq matn, trigram uchun indeks | 4 |
-| Healthcheck | Healthcheck | Konteyner/servis sog‘lomligini tekshirish buyrug‘i yoki endpoint’i | 9, 12 |
-| Histogram | Histogram | Qiymatlarni savatlarga bo‘lib sanash — persentillar uchun | 12 |
-| Idempotency | Idempotency | Takroriy bajarish natijani o‘zgartirmaydi | 8 |
-| Image / layer | Image / layer | O‘zgarmas konteyner shabloni va uning qatlamlari | 9 |
-| Isolation level | Isolation level | `READ COMMITTED`, `REPEATABLE READ`, `SERIALIZABLE` | 5 |
-| Keyset pagination | Keyset (cursor) pagination | `WHERE (sort, id) > (…)` — `OFFSET` siz sahifalash | 4 |
-| Liveness / readiness | Liveness / readiness | “Tirikmi” (qayta ishga tushirish) / “so‘rov qabul qila oladimi” (trafik) | 12 |
-| Lost update | Lost update | Parallel yozishda bir o‘zgarishning yo‘qolishi | 5 |
-| Multi-stage build | Multi-stage build | Bir Dockerfile’da bir nechta `FROM`; yakuniyga faqat natija | 9 |
-| MVCC | Multi-Version Concurrency Control | Har yozish yangi qator versiyasi; o‘quvchilar yozuvchilarni bloklamaydi | 5 |
-| N+1 | N+1 query problem | Ro‘yxat uchun 1 + har element uchun N ta so‘rov | 3, 6 |
-| Normalization | Normalization | Takrorlanishni kamaytirish (1NF–3NF) | 2 |
-| OIDC (CI) | OpenID Connect | CI’dan bulutga uzoq muddatli kalitsiz kirish | 11 |
-| Optimistic locking | Optimistic locking | `version` ustuni bilan to‘qnashuvni yozishda aniqlash | 5 |
-| Outbox | Transactional outbox | Hodisa biznes o‘zgarish bilan bitta tranzaksiyada jadvalga, keyin relay | 8 |
-| Partial index | Partial index | `WHERE` shartli indeks (`WHERE deleted_at IS NULL`) | 4 |
-| Reverse proxy | Reverse proxy | Mijoz va ilova orasidagi server: TLS, statik, marshrutlash | 10 |
-| RLS | Row-Level Security | Qator darajasidagi ruxsat siyosatlari (tenant izolyatsiyasi) | 5 |
-| SARGable | Search ARGument-able | Indeks ishlata oladigan shart (ustun funksiyaga o‘ralmagan) | 4 |
-| Shadow database | Shadow database | Migratsiyalarni solishtirish uchun vaqtinchalik baza (Prisma) | 6, 11 |
-| SKIP LOCKED | SKIP LOCKED | Band qatorlarni o‘tkazib olish — navbat ishchilari uchun | 5, 8 |
-| SLI / SLO | Service Level Indicator / Objective | O‘lchov va uning maqsadi (99,5% so‘rov < 500 ms) | 12 |
-| S3 API | Amazon S3 API | Obyekt omborlarining amaldagi standarti: AWS S3, MinIO, R2, SeaweedFS, Garage | 13 |
-| SigV4 | Signature Version 4 | S3 so‘rovlarini maxfiy kalit bilan HMAC-SHA256 orqali imzolash | 13 |
-| Span / trace | Span / trace | Treys — so‘rov yo‘li; span — uning bitta qadami | 12 |
-| Stampede | Cache stampede | Kesh tugaganda ko‘p so‘rov bir vaqtda bazaga | 7 |
-| Stalled job | Stalled job | Worker qulfni yangilamagan vazifa — qayta beriladi | 8 |
-| Presigned URL | Presigned URL | Bitta obyekt uchun qisqa muddatli imzolangan havola (yuklash/yuklab olish) | 13 |
-| TTL | Time to live | Kalitning yashash vaqti | 7 |
-| Multipart upload | Multipart upload | Katta obyektni bo‘laklab yuklash (5 MiB–5 GiB, ≤ 10 000 bo‘lak) | 13 |
-| Obyekt ombori | Object storage | Fayllar uchun HTTP API’li ombor: bucket + kalit + obyekt, papkalarsiz | 13 |
-| Upsert | Upsert | `INSERT … ON CONFLICT DO UPDATE/NOTHING/SELECT` | 3 |
-| VACUUM | VACUUM | O‘lik qator versiyalarini tozalash; `ANALYZE` — statistika | 4, 5 |
-| Volume | Volume | Konteynerdan tashqarida yashaydigan ma’lumot | 9 |
-| Window function | Window function | Qatorlarni guruhlamasdan agregatsiya: `OVER (PARTITION BY …)` | 3 |
-| WAL | Write-Ahead Log | O‘zgarishlar jurnali: tiklash va replikatsiya asosi | 5 |
+| ACID | Atomicity, Consistency, Isolation, Durability | Tranzaksiyaning to‘rt va’dasi: hammasi yoki hech narsa, qoidalar buzilmaydi, boshqalar xalaqit bermaydi, saqlangani yo‘qolmaydi | 5 |
+| Advisory lock | Advisory lock | Ma’nosini o‘zingiz beradigan qulf: “hisobotni faqat bitta server tuzsin” | 5 |
+| Anti-join | Anti-join | “Jufti yo‘qlarini top”: vazifasi yo‘q odamlar | 3 |
+| At-least-once | At-least-once delivery | Xabar kamida bir marta yetib boradi, ba’zan ikki marta | 8 |
+| Backoff | Backoff | Qayta urinishlar orasida har safar uzoqroq kutish | 8 |
+| B-tree | B-tree | Odatiy indeks: qiymatlar tartib bilan daraxtda turadi | 4 |
+| Build context | Build context | `docker build` ga beriladigan papka; keraksizi `.dockerignore` da yoziladi | 9 |
+| Bucket | Bucket | Obyekt omboridagi katta “idish”, fayllar shuning ichida | 13 |
+| Burn rate | Burn rate | Xato byudjeti qanchalik tez sarflanayotgani | 12 |
+| Cache-aside | Cache-aside | Avval keshga qarash, yo‘q bo‘lsa bazadan olib, keshga yozib qo‘yish; o‘zgarsa, o‘chirish | 7 |
+| Cardinality | Cardinality | Nechta har xil qiymat borligi | 4, 12 |
+| CTE | Common Table Expression | `WITH` bilan nom berilgan oraliq natija | 3 |
+| Covering index | Covering index | Ichida kerakli hamma ustun bor indeks: jadvalga borish shart emas | 4 |
+| Deadlock | Deadlock | Ikki tranzaksiya bir-birini kutib qolishi | 5 |
+| DLQ | Dead letter queue | Hamma urinishi tugagan, odam ko‘rishi kerak bo‘lgan vazifalar | 8 |
+| Drift | Schema drift | Bazaning haqiqiy tuzilishi yozib qo‘yilgandan farq qilib qolishi | 6, 11 |
+| Dual write | Dual write | Ikki tizimga ketma-ket yozish: orada uzilsa, biri yozilmay qoladi | 8 |
+| Error budget | Error budget | Qancha xatoga chidasa bo‘ladi: maqsad 99,5% bo‘lsa, 0,5% | 12 |
+| Eviction | Eviction | Xotira to‘lganda Redis nimani o‘chirishi | 7 |
+| Expand–contract | Expand–contract | Jadvalni saytni to‘xtatmasdan o‘zgartirish: qo‘shish → ko‘chirish → olib tashlash | 6, 11 |
+| Egress | Egress | Ombordan yuklab olingan ma’lumot; bulutda ko‘pincha pullik | 13 |
+| Erasure coding | Erasure coding | Faylni ehtiyot qismi bilan bir nechta diskka bo‘lib yozish: biri buzilsa ham tiklanadi | 13 |
+| GIN | Generalized Inverted Index | “Ichida shu so‘z bormi?” uchun indeks: JSON, teglar, matn | 4 |
+| Healthcheck | Healthcheck | “Tirikmisan?” deb vaqti-vaqti bilan tekshirish | 9, 12 |
+| Histogram | Histogram | Qiymatlarni oraliqlarga bo‘lib sanash, p95 ni hisoblash uchun | 12 |
+| Idempotency | Idempotency | Ikki marta bajarilsa ham, natija bir marta bajarilgandagidek | 8 |
+| Image / layer | Image / layer | Dasturning tayyor qutisi va uning qatlamlari | 9 |
+| Isolation level | Isolation level | Tranzaksiya boshqalarning o‘zgarishini qachon ko‘rishi | 5 |
+| Keyset pagination | Keyset (cursor) pagination | “Oxirgi ko‘rganimdan keyingisini ber” deb sahifalash | 4 |
+| Liveness / readiness | Liveness / readiness | “Tirikmi?” va “so‘rov qabul qila oladimi?” | 12 |
+| Lost update | Lost update | Ikki kishi birga o‘zgartirganda birining ishi yo‘qolishi | 5 |
+| Multi-stage build | Multi-stage build | Bir bosqichda yig‘ib, ikkinchisiga faqat tayyorini olish: image kichik bo‘ladi | 9 |
+| MVCC | Multi-Version Concurrency Control | O‘zgarishda yangi nusxa yoziladi, shuning uchun o‘qiyotganlar kutmaydi | 5 |
+| N+1 | N+1 query problem | Ro‘yxatga bitta, har elementiga yana bittadan so‘rov | 3, 6 |
+| Normalization | Normalization | Har ma’lumotni faqat bitta joyda yozish | 2 |
+| OIDC (CI) | OpenID Connect | CI bulutga doimiy kalitsiz, qisqa muddatli ruxsat bilan kirishi | 11 |
+| Optimistic locking | Optimistic locking | Versiya raqami bilan “orada birov o‘zgartirmadimi?” deb tekshirish | 5 |
+| Outbox | Transactional outbox | Xabarni o‘zgarish bilan birga bazaga yozib, keyin yuborish | 8 |
+| Partial index | Partial index | Faqat ba’zi qatorlar uchun indeks | 4 |
+| Reverse proxy | Reverse proxy | Dastur oldidagi “qabulxona”: shifrlash, tayyor fayllar, yo‘naltirish | 10 |
+| RLS | Row-Level Security | Bazaning o‘zi begona tashkilot qatorlarini ko‘rsatmaydi | 5 |
+| SARGable | Search ARGument-able | Indeks ishlay oladigan qilib yozilgan shart: ustun funksiya ichida emas | 4 |
+| Shadow database | Shadow database | Migratsiyalarni solishtirish uchun vaqtincha bo‘sh baza | 6, 11 |
+| SKIP LOCKED | SKIP LOCKED | Band qatorlarni o‘tkazib yuborish, navbat uchun | 5, 8 |
+| SLI / SLO | Service Level Indicator / Objective | Nimani o‘lchaymiz va maqsad qancha: “99,5% javob 500 ms dan tez” | 12 |
+| S3 API | Amazon S3 API | Obyekt omborlari tushunadigan umumiy buyruqlar | 13 |
+| SigV4 | Signature Version 4 | S3 so‘roviga maxfiy kalit bilan imzo qo‘yish usuli | 13 |
+| Span / trace | Span / trace | Trace — so‘rovning butun yo‘li, span — bitta qadami | 12 |
+| Stampede | Cache stampede | Kesh tugaganda hamma so‘rov birdan bazaga borishi | 7 |
+| Stalled job | Stalled job | Ishchi olib, javob bermay qo‘ygan vazifa; boshqasiga beriladi | 8 |
+| Presigned URL | Presigned URL | Bitta faylga bir necha daqiqalik ruxsat beradigan imzolangan havola | 13 |
+| TTL | Time to live | Kalit yoki kesh qancha vaqt yashashi | 7 |
+| Multipart upload | Multipart upload | Katta faylni bo‘laklab yuklash | 13 |
+| Obyekt ombori | Object storage | Fayllar uchun ombor: bucket ichida nomi bilan saqlanadi, papkalar yo‘q | 13 |
+| Upsert | Upsert | “Bor bo‘lsa yangila, yo‘q bo‘lsa qo‘sh” | 3 |
+| VACUUM | VACUUM | Bazadagi eski, keraksiz nusxalarni tozalash | 4, 5 |
+| Volume | Volume | Konteyner o‘chsa ham qoladigan ma’lumot joyi | 9 |
+| Window function | Window function | Qatorlarni yig‘masdan, har birining yoniga o‘rni yoki jamini yozish | 3 |
+| WAL | Write-Ahead Log | Bazaning jurnali: o‘zgarish avval shu yerga yoziladi, shundan tiklanadi | 5 |
 
 ## B. Cheat sheet’lar
 
@@ -106,15 +106,15 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps a
 
 ### EXPLAIN o‘qish
 
-| Belgi | Ma’nosi | Nima qilish |
+| Rejada nima yozilgan | Ma’nosi | Nima qilish |
 |---|---|---|
-| `Seq Scan` + `rows removed by filter` katta | Butun jadval o‘qilgan | Mos indeks, shartni SARGable qilish |
-| `Index Scan` / `Index Only Scan` | Indeks ishlatilgan (Only — jadvalga qaytmagan) | `INCLUDE`, visibility map (`VACUUM`) |
-| `Bitmap Heap Scan` | Ko‘p qator, indeks + sahifalar | Odatda normal |
-| `Sort` + `external merge` | Saralash diskka tushgan | `ORDER BY` ga mos indeks yoki `work_mem` |
-| `Nested Loop` + katta `loops` | Ichki qism ko‘p marta | Join ustunida indeks |
-| `rows=` taxmin ≠ haqiqiy | Statistika eskirgan yoki korrelyatsiya | `ANALYZE`, kengaytirilgan statistika |
-| `Buffers: shared read` ko‘p | Diskdan o‘qish | Indeks, kesh, `EXPLAIN (ANALYZE, BUFFERS, IO)` |
+| `Seq Scan`, ko‘p qator tashlab yuborilgan | Butun jadval o‘qilgan | Indeks qo‘shish |
+| `Index Scan` / `Index Only Scan` | Indeks ishlagan (Only — jadvalga bormagan) | Yaxshi |
+| `Bitmap Heap Scan` | Ko‘proq qator, indeks orqali | Odatda yaxshi |
+| `Sort` + `external merge` | Saralash xotiraga sig‘magan | `ORDER BY` ga mos indeks |
+| `Nested Loop`, `loops` katta | Ichki qism juda ko‘p takrorlangan | `JOIN` ustuniga indeks |
+| `rows=` taxmini haqiqatdan uzoq | Bazaning ma’lumoti eskirgan | `ANALYZE` |
+| `shared read` ko‘p | Diskdan ko‘p o‘qilgan | Indeks yoki kesh |
 
 ### Prisma 7
 
@@ -188,41 +188,41 @@ lead: Bu bob o‘qish uchun emas, qaytib kelish uchun: ma’lumotlar va DevOps a
 
 | Talab | Bob | ✓ |
 |---|---|---|
-| Sxema: `uuidv7` yoki identity kalitlar, `NOT NULL`, `CHECK`, `UNIQUE`, FK `ON DELETE` qarori, `timestamptz` | 2 | ☐ |
-| Tenant izolyatsiyasi: har jadvalda `org_id`, tarkibiy FK’lar, RLS siyosatlari (`FORCE`) | 2, 5 | ☐ |
-| Indekslar asosiy so‘rovlar uchun `EXPLAIN (ANALYZE, BUFFERS)` bilan tekshirilgan; keyset pagination | 4 | ☐ |
-| Parallel yozish: optimistic locking (`version`) yoki `FOR UPDATE`; idempotent upsert’lar | 5 | ☐ |
-| Prisma 7: `prisma.config.ts`, driver adapter, repository qatlami, migratsiyalar repoda | 6 | ☐ |
-| Migratsiyalar orqaga mos (expand–contract), CI’da drift tekshiruvi | 6, 11 | ☐ |
-| Redis: kalit nomlari va TTL’lar, cache-aside + invalidatsiya, rate limit, qulflar `DELEX` bilan | 7 | ☐ |
-| Navbatlar: idempotent handler’lar, backoff + jitter, `UnrecoverableError`, DLQ kuzatuvi, outbox | 8 | ☐ |
-| Docker: multi-stage, `USER node`, exec `CMD`, `HEALTHCHECK`, `.dockerignore`, sirlarsiz image | 9 | ☐ |
-| Compose: healthcheck + `depends_on` shartlari, migratsiya servisi, ichki tarmoq, volume’lar | 9 | ☐ |
-| nginx/Caddy: HTTPS (avtomatik yangilash), SPA, `/api` proxy, xavfsizlik header’lari, chekkada limit | 10 | ☐ |
-| CI: lint, typecheck, testlar haqiqiy PostgreSQL/Redis bilan, build, action’lar SHA bilan, minimal huquqlar | 11 | ☐ |
-| CD: SHA tag’li image’lar, migratsiya → deploy → health check, orqaga qaytish (`workflow_dispatch`) | 11 | ☐ |
-| Kuzatuv: JSON loglar (redaksiya), RED metrikalari, treyslar, Sentry, liveness/readiness | 12 | ☐ |
-| Alertlar: xatolar, kechikish (SLO), navbat yoshi, disk, sertifikat; har biriga runbook | 12 | ☐ |
-| Zaxira: kunlik `pg_dump` (yoki WAL arxivi), boshqa joyda saqlash, **oylik tiklash sinovi** | 5, 12 | ☐ |
+| Jadvallar: `id`, `NOT NULL`, `CHECK`, `UNIQUE`, tashqi kalitlar, vaqt — `timestamptz` | 2 | ☐ |
+| Tashkilotlar ajratilgan: har jadvalda `org_id`, ikki ustunli kalit, RLS | 2, 5 | ☐ |
+| Asosiy so‘rovlar `EXPLAIN` bilan tekshirilgan, indekslar bor; cursor bilan sahifalash | 4 | ☐ |
+| Bir vaqtda o‘zgartirish hal qilingan: versiya raqami yoki qulf | 5 | ☐ |
+| Prisma 7 sozlangan, migratsiyalar repo’da | 6 | ☐ |
+| Migratsiyalar eski kodni buzmaydi, CI’da tekshiriladi | 6, 11 | ☐ |
+| Redis: kalit nomlari, muddatlar, o‘zgarsa o‘chirish, so‘rovlarni cheklash | 7 | ☐ |
+| Navbat: takrorga chidamli, qayta urinish, bo‘lmaganlar kuzatiladi, outbox | 8 | ☐ |
+| Docker: ko‘p bosqichli, `USER node`, `HEALTHCHECK`, `.dockerignore`, ichida parol yo‘q | 9 | ☐ |
+| Compose: tayyorlikni kutish, migratsiya, ichki tarmoq, volume’lar | 9 | ☐ |
+| nginx yoki Caddy: `https` o‘zi yangilanadi, `/api`, himoya headerlari, cheklov | 10 | ☐ |
+| CI: testlar haqiqiy baza bilan, qadamlar aniq raqam bilan, kam huquq | 11 | ☐ |
+| CD: image aniq raqam bilan, migratsiya → chiqarish → tekshirish, orqaga qaytish yo‘li bor | 11 | ☐ |
+| Kuzatuv: jurnal JSON’da, sonlar, so‘rov yo‘llari, Sentry, “tirikmisan?” | 12 | ☐ |
+| Ogohlantirishlar: xato, sekinlik, navbat, disk, sertifikat; har biriga nima qilish yozilgan | 12 | ☐ |
+| Zaxira: har kuni, boshqa joyda, **oyda bir marta tiklab ko‘riladi** | 5, 12 | ☐ |
 
 ## D. Production’ga chiqishdan oldin
 
 | # | Tekshiruv |
 |---|---|
-| 1 | `.env` faqat serverda, `chmod 600`; sirlar repoda, image’da va loglarda yo‘q |
-| 2 | Faqat 80/443 ochiq; baza, Redis, `/metrics` — ichki tarmoqda |
-| 3 | Zaxira avtomatik va **tiklab ko‘rilgan**; RPO/RTO yozib qo‘yilgan |
-| 4 | Deploy va orqaga qaytish bir marta staging’da sinab ko‘rilgan |
-| 5 | Tashqi uptime tekshiruvi va kamida bitta “page” alert telefonga keladi |
-| 6 | Runbook’lar: “baza to‘ldi”, “navbat tiqildi”, “sertifikat muddati”, “orqaga qaytish” |
-| 7 | Image’lar, PostgreSQL minor, nginx — yangilash jadvali (Dependabot + chorak) |
-| 8 | Fayllar: bucket private, presigned URL’lar qisqa muddatli, tozalash ishi va lifecycle qoidalari yoqilgan, ombor zaxirasi bor |
+| 1 | `.env` faqat serverda; parollar repo’da, image’da va jurnalda yo‘q |
+| 2 | Tashqariga faqat 80 va 443 ochiq; baza, Redis, `/metrics` ichkarida |
+| 3 | Zaxira avtomatik va **tiklab ko‘rilgan**; qancha ma’lumot yo‘qolsa chidaymiz va necha soatda tiklaymiz — yozilgan |
+| 4 | Chiqarish va orqaga qaytish sinov serverida bir marta qilib ko‘rilgan |
+| 5 | Sayt tashqaridan ham tekshiriladi, muhim xabar telefonga keladi |
+| 6 | Yozib qo‘yilgan: disk to‘lsa, navbat to‘xtasa, sertifikat tugasa, orqaga qaytish kerak bo‘lsa nima qilinadi |
+| 7 | Image, PostgreSQL va nginx’ni yangilash jadvali bor |
+| 8 | Fayllar: bucket yopiq, havolalar qisqa muddatli, keraksizlari tozalanadi, zaxirasi bor |
 
 ## E. Keyingi tom
 
 | Tom | Mavzular | Bu tomdan nimaga tayanadi |
 |---|---|---|
-| **4-tom — AI Engineering** | LLM API’lar, prompt engineering, tool calling, RAG, embedding’lar va **pgvector**, agentlar va MCP serverlar, AI xavfsizligi (prompt injection), baholash, xarajat va kuzatuv | PostgreSQL va indekslar (1–4-boblar → vektor indekslari), navbatlar (8 → uzoq AI vazifalari), Redis (7 → kesh va limitlar), kuzatuv (12 → token, kechikish va narx metrikalari), CI/CD (11 → baholash pipeline’lari) |
+| **4-tom — AI Engineering** | AI modellarni kod orqali ishlatish, yaxshi ko‘rsatma yozish, o‘z hujjatlaringizdan javob topish (RAG), agentlar, MCP, xavfsizlik, sifatini o‘lchash | PostgreSQL va indekslar (1–4), navbatlar (8), Redis (7), kuzatuv (12), CI/CD (11) |
 
 ::: src
 - [PostgreSQL 19 hujjatlari](https://www.postgresql.org/docs/19/)

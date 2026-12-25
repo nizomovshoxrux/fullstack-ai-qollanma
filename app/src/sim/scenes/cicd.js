@@ -1,9 +1,9 @@
 // CI/CD: yashil, test yiqildi, rollback
 export default {
   title: 'CI/CD: kommitdan production’gacha',
-  intro: '`git push` qildingiz. Keyingi 5 daqiqada kodingiz tekshiriladi, image quriladi va serverga chiqadi — odam aralashmaydi. Muhim g‘oya: **bir marta qurilgan image** hamma joyda ishlatiladi, serverda hech narsa qurilmaydi.',
+  intro: '`git push` qildingiz. Keyingi 5 daqiqada kod o‘zi tekshiriladi, image qilib yig‘iladi va serverga chiqadi — odam aralashmaydi. Tekshirish qismi **CI**, chiqarish qismi **CD** deyiladi. Muhimi: image **bir marta** yig‘iladi va hamma joyda aynan shu ishlatiladi.',
   facts: [['Tekshiruv', 'lint, typecheck, test — parallel'], ['Image tegi', '`sha-3f2a1c` (commit)'], ['Deploy', 'yangi image → migratsiya → health → almashtirish']],
-  watch: ['Test yiqilsa image quriladimi?', 'Sog‘lom bo‘lmagan versiya foydalanuvchiga yetadimi?', 'Orqaga qaytish qancha vaqt oladi?'],
+  watch: ['Test o‘tmasa, image yig‘iladimi?', 'Ishlamaydigan versiya odamlarga yetib boradimi?', 'Eski versiyaga qaytish qancha vaqt oladi?'],
   nodes: {
     d: { label: 'Dasturchi', sub: 'git push', icon: 'user', x: 8, y: 40, mx: 14, my: 14, c: 'blue' },
     gh: { label: 'GitHub Actions', sub: 'runner', icon: 'cog', x: 34, y: 40, mx: 52, my: 30, c: 'violet' },
@@ -16,29 +16,29 @@ export default {
     {
       id: 'green', label: 'Yashil',
       steps: [
-        { t: 'Push', d: 'Commit `3f2a1c` main’ga tushdi. Workflow o‘zi boshlanadi.', set: { srv: { ishlayapti: 'sha-a0b1' } }, m: [{ f: 'd', t: 'gh', k: 'git', l: '3f2a1c' }] },
-        { t: 'Tekshiruvlar parallel', d: 'Lint, typecheck, testlar (haqiqiy PostgreSQL konteyneri bilan) bir vaqtda. Biri yiqilsa — hammasi to‘xtaydi.', m: [{ f: 'gh', t: 'gh', k: 'ci', l: 'lint ✓ test ✓ 412', set: { gh: { test: '412 ✓' } } }] },
-        { t: 'Image quriladi va yuklanadi', d: 'Bitta image, tegi — commit SHA. `latest` emas: qaysi versiya ishlayotganini **aniq** bilish kerak.', m: [{ f: 'gh', t: 'reg', k: 'img', l: 'push sha-3f2a1c', set: { reg: { oxirgi: 'sha-3f2a1c' } } }] },
-        { t: 'Deploy', d: 'Server **aynan shu** image’ni tortadi, migratsiyani qo‘llaydi, yangi konteynerni ishga tushiradi va `/health/ready` ni kutadi. Shundan keyingina trafik o‘tadi.', m: [{ f: 'gh', t: 'srv', k: 'dep', l: 'deploy 3f2a1c' }, { f: 'reg', t: 'srv', k: 'img', l: 'image', set: { srv: { ishlayapti: 'sha-3f2a1c ✓' } } }, { f: 'srv', t: 'u', k: 'dep', l: 'yangi versiya' }], mark: { srv: 'ok' } },
+        { t: 'Push', d: 'O‘zgarish `main` ga tushdi, tekshiruv o‘zi boshlandi.', set: { srv: { ishlayapti: 'sha-a0b1' } }, m: [{ f: 'd', t: 'gh', k: 'git', l: '3f2a1c' }] },
+        { t: 'Tekshiruvlar parallel', d: 'Kod uslubi, tiplar va testlar bir vaqtda tekshiriladi, testlarda haqiqiy PostgreSQL ishlaydi. Bittasi o‘tmasa, hammasi to‘xtaydi.', m: [{ f: 'gh', t: 'gh', k: 'ci', l: 'lint ✓ test ✓ 412', set: { gh: { test: '412 ✓' } } }] },
+        { t: 'Image quriladi va yuklanadi', d: 'Image yig‘ilib, omborga qo‘yildi. Nomida kodning aniq raqami bor (`latest` emas): serverda qaysi versiya turganini doim bilasiz.', m: [{ f: 'gh', t: 'reg', k: 'img', l: 'push sha-3f2a1c', set: { reg: { oxirgi: 'sha-3f2a1c' } } }] },
+        { t: 'Deploy', d: 'Server **aynan shu** image’ni yuklab oldi, jadvallarni yangiladi, yangi versiyani ochdi va “tayyormisan?” deb so‘radi. Tayyor bo‘lgachgina odamlar unga o‘tkaziladi.', m: [{ f: 'gh', t: 'srv', k: 'dep', l: 'deploy 3f2a1c' }, { f: 'reg', t: 'srv', k: 'img', l: 'image', set: { srv: { ishlayapti: 'sha-3f2a1c ✓' } } }, { f: 'srv', t: 'u', k: 'dep', l: 'yangi versiya' }], mark: { srv: 'ok' } },
       ],
-      end: { t: 'Push → production 5 daqiqada', d: 'Hech kim serverga SSH qilib “git pull” demadi. Kim, qachon, nimani chiqargani — git tarixida.' },
+      end: { t: 'Push → production 5 daqiqada', d: 'Hech kim serverga kirib, qo‘lda buyruq yozmadi. Kim, qachon, nimani chiqargani git tarixida turibdi.' },
     },
     {
       id: 'red', label: 'Test yiqildi', bad: true,
       steps: [
-        { t: 'Push', d: 'Bitta testni buzadigan o‘zgarish.', set: { srv: { ishlayapti: 'sha-a0b1' } }, m: [{ f: 'd', t: 'gh', k: 'git', l: 'b7d9e2' }] },
-        { t: 'Test yiqildi', d: '`tasks.service.spec.ts` — begona tashkilot vazifasini ko‘rsatish xatosi. CI to‘xtadi.', mark: { gh: 'bad' }, m: [{ f: 'gh', t: 'gh', k: 'bad', l: 'test ✗ 1/412' }, { f: 'gh', t: 'd', k: 'bad', l: 'xato xabari' }], ask: { q: 'Production’da nima o‘zgardi?', o: ['Yangi versiya chiqdi', 'Hech narsa — eski versiya ishlayapti'], a: 1, w: 'Image qurilmadi, deploy boshlanmadi. Xato foydalanuvchiga emas, sizga yetdi. CI’ning butun ma’nosi shu.' } },
+        { t: 'Push', d: 'Bu safar o‘zgarishda xato bor.', set: { srv: { ishlayapti: 'sha-a0b1' } }, m: [{ f: 'd', t: 'gh', k: 'git', l: 'b7d9e2' }] },
+        { t: 'Test yiqildi', d: 'Test uni topdi: boshqa tashkilotning vazifasi ko‘rinib qolyapti ekan. Jarayon shu yerda to‘xtadi.', mark: { gh: 'bad' }, m: [{ f: 'gh', t: 'gh', k: 'bad', l: 'test ✗ 1/412' }, { f: 'gh', t: 'd', k: 'bad', l: 'xato xabari' }], ask: { q: 'Production’da nima o‘zgardi?', o: ['Yangi versiya chiqdi', 'Hech narsa — eski versiya ishlayapti'], a: 1, w: 'Image yig‘ilmadi, hech narsa chiqmadi. Xato foydalanuvchiga emas, sizga yetib keldi.' } },
       ],
-      end: { t: 'Xato 2 daqiqada, dasturchining oldida', d: 'Branch protection: main’ga faqat yashil CI bilan merge. “Shoshilinch” deb o‘chirib qo‘ymang — aynan shunda xatolar chiqadi.' },
+      end: { t: 'Xato 2 daqiqada, dasturchining oldida', d: '`main` ga faqat testlari o‘tgan kod qo‘shilsin. “Shoshilinch” deb buni o‘chirib qo‘ymang: xatolar aynan shunda chiqadi.' },
     },
     {
       id: 'roll', label: 'Rollback', bad: true,
       steps: [
-        { t: 'CI o‘tdi, lekin…', d: 'Testlar yashil. Production’da esa yangi environment o‘zgaruvchi (`AI_KEY`) unutilgan — ilova ishga tusha olmaydi.', set: { srv: { ishlayapti: 'sha-3f2a1c' } }, m: [{ f: 'gh', t: 'srv', k: 'dep', l: 'deploy 88aa10' }, { f: 'reg', t: 'srv', k: 'img', l: 'image' }] },
-        { t: 'Health check o‘tmadi', d: 'Yangi konteyner 60 soniyada `/health/ready` ga 200 bermadi. Deploy skripti buni ko‘rdi — **eski konteyner hali ishlayapti**.', mark: { srv: 'bad' }, m: [{ f: 'srv', t: 'srv', k: 'bad', l: 'ready ✗ 503', set: { srv: { yangi: '88aa10 ✗' } } }] },
-        { t: 'Avtomatik qaytish', d: 'Skript eski tegni qayta ishga tushiradi (`sha-3f2a1c` registry’da turibdi) va jamoaga xabar beradi. Bitta serverda bir necha soniya uzilish bo‘ladi, ikki nusxali (blue/green) deploy’da — umuman bo‘lmaydi.', mark: { srv: 'ok' }, m: [{ f: 'srv', t: 'srv', k: 'dep', l: '3f2a1c qoldi', set: { srv: { yangi: null, ishlayapti: 'sha-3f2a1c ✓' } } }, { f: 'srv', t: 'd', k: 'bad', l: 'deploy bekor' }] },
+        { t: 'CI o‘tdi, lekin…', d: 'Testlar o‘tdi, lekin serverda yangi sozlama (`AI_KEY`) yozilmagan. Dastur ishga tusha olmayapti.', set: { srv: { ishlayapti: 'sha-3f2a1c' } }, m: [{ f: 'gh', t: 'srv', k: 'dep', l: 'deploy 88aa10' }, { f: 'reg', t: 'srv', k: 'img', l: 'image' }] },
+        { t: 'Health check o‘tmadi', d: 'Yangi versiya 60 soniyada “tayyorman” demadi. Chiqaruvchi skript buni ko‘rdi, **eski versiya esa hali ishlayapti**.', mark: { srv: 'bad' }, m: [{ f: 'srv', t: 'srv', k: 'bad', l: 'ready ✗ 503', set: { srv: { yangi: '88aa10 ✗' } } }] },
+        { t: 'Avtomatik qaytish', d: 'Skript eski versiyani qoldirdi va jamoaga xabar berdi. Eski image omborda turgani uchun qaytish oson.', mark: { srv: 'ok' }, m: [{ f: 'srv', t: 'srv', k: 'dep', l: '3f2a1c qoldi', set: { srv: { yangi: null, ishlayapti: 'sha-3f2a1c ✓' } } }, { f: 'srv', t: 'd', k: 'bad', l: 'deploy bekor' }] },
       ],
-      end: { t: 'Rollback — tugma, panika emas', d: 'Har image registry’da saqlanadi → qaytish 30 soniya. Migratsiyalar esa **orqaga mos** bo‘lishi kerak: ustunni avval qo‘shing, keyingi deploy’da eskisini o‘chiring.' },
+      end: { t: 'Rollback — tugma, panika emas', d: 'Qaytish 30 soniya oladi. Lekin bazadagi o‘zgarish orqaga qaytmaydi, shuning uchun u eski kodni buzmaydigan bo‘lsin: ustunni avval qo‘shing, eskisini keyingi safar o‘chiring.' },
     },
   ],
 }

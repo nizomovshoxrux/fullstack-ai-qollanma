@@ -10,18 +10,18 @@ const nodes = {
 }
 const kinds = { l: ['Log', 'amber'], m: ['Metrika', 'coral'], t: ['Trace', 'violet'], g: ['Ko‘rish', 'green'], x: ['Ogohlantirish', 'cyan'] }
 export default {
-  title: 'Uch signal, bitta voqea', nodes, kinds, intro: 'Metrika **nimadir yomon** ekanini, trace **qayerda** ekanini, log **nega** ekanini aytadi. Uchalasini `trace_id` bog‘laydi.', watch: ['Muammoni birinchi qaysi signal ko‘rsatdi?', 'Uchalasini nima bog‘ladi?'],
+  title: 'Uch signal, bitta voqea', nodes, kinds, intro: 'Server ishlayotganda uch xil iz qoldiradi. **Metrika** (sonlar) — nimadir yomon ekanini aytadi. **Trace** (so‘rov yo‘li) — aynan qayerda ekanini. **Log** (jurnal) — nega ekanini. Uchalasini bitta raqam — `trace_id` bog‘laydi.', watch: ['Muammoni birinchi bo‘lib qaysi iz ko‘rsatdi?', 'Uchalasini nima bog‘ladi?'],
   variants: [
     { id: 'sig', label: 'Uch signal', steps: [
-      { t: 'Bitta so‘rov — uch iz', d: 'Ilova log’ni stdout’ga JSON qilib yozadi, metrikani sanaydi, har bosqich uchun span ochadi. Hammasida **bir xil** `trace_id`.', m: [{ f: 'a', t: 'c', k: 'l', l: '{ level, trace_id, … }', p: [['level', '`info`'], ['trace_id', '`4bf92f…`'], ['route', '`/api/tasks`'], ['ms', '`812`']] }, { f: 'a', t: 'c', k: 't', l: 'span’lar' }] },
-      { t: 'Har biri o‘z omboriga', d: 'Loglar — matn, metrikalar — sonlar, treyslar — daraxt. Boshqa-boshqa ombor, chunki so‘rash usuli boshqacha.', m: [{ f: 'c', t: 'l', k: 'l', l: 'loglar' }, { f: 'p', t: 'a', via: ['c'], k: 'm', l: 'GET /metrics · 15 s' }, { f: 'c', t: 't', k: 't', l: 'treyslar' }] },
-      { t: 'Bitta oynada', d: 'Grafana uchalasini o‘qiydi. Grafikdagi nuqtadan treysga, treysdan shu so‘rovning loglariga — bir bosishda.', m: [{ f: 'l', t: 'g', k: 'g', l: 'LogQL' }, { f: 'p', t: 'g', k: 'g', l: 'PromQL' }, { f: 't', t: 'g', k: 'g', l: 'TraceQL' }] },
-    ], end: { t: 'Narxi ham uch xil', d: 'Metrika arzon — hammasini saqlang. Trace qimmat — namuna oling (xatolar 100 %, qolgani 5–10 %). Log eng qimmati — muddat qo‘ying.' } },
+      { t: 'Bitta so‘rov — uch iz', d: 'Bitta so‘rovdan uchta iz chiqdi: jurnalga qator, sonlarga +1 va yo‘lining har qadami. Hammasida **bir xil** raqam.', m: [{ f: 'a', t: 'c', k: 'l', l: '{ level, trace_id, … }', p: [['level', '`info`'], ['trace_id', '`4bf92f…`'], ['route', '`/api/tasks`'], ['ms', '`812`']] }, { f: 'a', t: 'c', k: 't', l: 'span’lar' }] },
+      { t: 'Har biri o‘z omboriga', d: 'Har biri o‘z omboriga ketdi: matnlar, sonlar va yo‘llar alohida saqlanadi, chunki ulardan qidirish usuli boshqa-boshqa.', m: [{ f: 'c', t: 'l', k: 'l', l: 'loglar' }, { f: 'p', t: 'a', via: ['c'], k: 'm', l: 'GET /metrics · 15 s' }, { f: 'c', t: 't', k: 't', l: 'treyslar' }] },
+      { t: 'Bitta oynada', d: 'Grafana uchalasini bitta oynada ko‘rsatadi. Grafikdagi nuqtadan so‘rovga, undan uning jurnaliga bir bosishda o‘tasiz.', m: [{ f: 'l', t: 'g', k: 'g', l: 'LogQL' }, { f: 'p', t: 'g', k: 'g', l: 'PromQL' }, { f: 't', t: 'g', k: 'g', l: 'TraceQL' }] },
+    ], end: { t: 'Narxi ham uch xil', d: 'Sonlar arzon, hammasini saqlang. So‘rov yo‘llari qimmatroq, 5–10 foizini oling (xatolarning hammasini). Jurnal eng qimmati, saqlash muddatini qo‘ying.' } },
     { id: 'find', label: 'Tungi qo‘ng‘iroq', steps: [
-      { t: '03:12 — ogohlantirish', d: '“Javoblarning 6 % i xato, 5 daqiqadan beri”. Metrika **nima** bo‘layotganini aytdi, sababini emas.', mark: { a: 'bad' }, m: [{ f: 'p', t: 'e', k: 'x', l: 'xato > 5 %' }] },
-      { t: 'Metrika: qayerda', d: 'Grafik: faqat `/api/projects/:id/stats`, faqat 03:05 dan. Deploy 03:04 da bo‘lgan.', m: [{ f: 'p', t: 'g', k: 'm', l: 'route bo‘yicha' }] },
-      { t: 'Trace: qaysi qadam', d: 'Sekin so‘rovning treysi: 2.9 soniya **bitta** SQL’da, qolgani millisekundlar.', m: [{ f: 't', t: 'g', k: 't', l: 'SELECT … 2.9 s' }] },
-      { t: 'Log: nega', d: 'Shu `trace_id` bo‘yicha log: `canceling statement due to statement timeout`, `org=42`. Katta tashkilot, yangi so‘rovda indeks yo‘q.', m: [{ f: 'l', t: 'g', k: 'l', l: 'timeout, org=42' }], ask: { q: 'Endi birinchi ish nima?', o: ['Indeks qo‘shish uchun kod yozish', 'Rollback, keyin bemalol sababini tuzatish', 'Ogohlantirishni o‘chirish'], a: 1, w: 'Avval foydalanuvchini qutqaring. 03:04 dagi versiya aybdorligi ko‘rinib turibdi.' } },
-    ], end: { t: '9 daqiqada topildi', d: 'Kuzatuvsiz bu “serverga kirib, loglarni varaqlash” bo‘lardi — odatda bir necha soat.' } },
+      { t: '03:12 — ogohlantirish', d: 'Tungi 03:12, telefonga xabar: “javoblarning 6 foizi xato, 5 daqiqadan beri”. Nima bo‘layotgani ma’lum, sababi hali yo‘q.', mark: { a: 'bad' }, m: [{ f: 'p', t: 'e', k: 'x', l: 'xato > 5 %' }] },
+      { t: 'Metrika: qayerda', d: 'Grafikni ochdik: faqat bitta manzil, faqat 03:05 dan beri. Yangi versiya 03:04 da chiqqan ekan.', m: [{ f: 'p', t: 'g', k: 'm', l: 'route bo‘yicha' }] },
+      { t: 'Trace: qaysi qadam', d: 'Bitta sekin so‘rovning yo‘lini ochdik: 2,9 soniya **bitta** SQL so‘roviga ketgan, qolgani millisekundlar.', m: [{ f: 't', t: 'g', k: 't', l: 'SELECT … 2.9 s' }] },
+      { t: 'Log: nega', d: 'Shu raqam bilan jurnalni qidirdik: “so‘rov vaqti tugadi, `org=42`”. Katta tashkilot, yangi so‘rovga indeks qo‘yilmagan.', m: [{ f: 'l', t: 'g', k: 'l', l: 'timeout, org=42' }], ask: { q: 'Endi birinchi ish nima?', o: ['Indeks qo‘shish uchun kod yozish', 'Rollback, keyin bemalol sababini tuzatish', 'Ogohlantirishni o‘chirish'], a: 1, w: 'Avval sayt ishlasin. Aybdor versiya ko‘rinib turibdi, eskisiga qaytasiz, sababini esa bemalol tuzatasiz.' } },
+    ], end: { t: '9 daqiqada topildi', d: '9 daqiqada topildi. Bularsiz serverga kirib, jurnalni qo‘lda varaqlash bir necha soat olardi.' } },
   ],
 }

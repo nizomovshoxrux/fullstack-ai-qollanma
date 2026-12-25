@@ -8,35 +8,35 @@ zonename: Ma’lumotlar
 roadmap: 9-hafta
 time: 10–12 soat
 versions: PostgreSQL 19 (18 ham) · uuidv7 · btree_gist
-lead: Kod har oy qayta yoziladi, sxema esa yillar yashaydi — va unga har servis, har skript, har hisobot tayanadi. Yaxshi sxema noto‘g‘ri ma’lumotni bazaga **kiritib bo‘lmaydigan** qiladi: dublikat email, yo‘q loyihaga vazifa, manfiy narx, boshqa tashkilot loyihasidagi vazifa. Bu bob TaskFlow sxemasini noldan quradi: kalit tanlash, foreign key siyosatlari, cheklovlar, normalizatsiya va qachon undan chekinish, ko‘pga-ko‘p bog‘lanish, soft delete, multi-tenancy, trigger’lar, rollar va jadvalni ishlab turgan tizimda o‘zgartirish.
+lead: **Sxema** — jadvallar qanday tuzilgani va qanday qoidalar borligi. Kod tez-tez o‘zgaradi, sxema esa yillab qoladi. Yaxshi sxemada noto‘g‘ri ma’lumotni **yozib bo‘lmaydi**: takror email, yo‘q loyihaga vazifa, manfiy narx. Bobda TaskFlow jadvallari noldan quriladi: kalitlar, qoidalar, jadvallarni to‘g‘ri bo‘lish, o‘chirish, tashkilotlarni ajratish va ishlab turgan jadvalni xavfsiz o‘zgartirish.
 ---
 
 ## Nega qoidalar bazada turishi kerak
 
-**Vazifasi.** Sxema — ma’lumot haqidagi qoidalarning eng ishonchli joyi. Ilova kodida yozilgan tekshiruv faqat o‘sha kod orqali kelgan yozuvni himoya qiladi; bazadagi cheklov esa **hamma** yo‘lni: ikkinchi servis, migratsiya skripti, admin panel, psql’da qo‘lda yozilgan `UPDATE`, ikki parallel so‘rov.
+Kodda ham tekshirsa bo‘ladi, lekin u faqat **shu kod orqali** kelgan ma’lumotni to‘xtatadi. Bazadagi qoida esa hammasini: boshqa dasturni ham, qo‘lda yozilgan so‘rovni ham, bir vaqtda kelgan ikki so‘rovni ham.
 
-| Qoida | Kodda (Zod, servis) | Bazada (cheklov) |
+| Qoida | Kodda | Bazada |
 |---|---|---|
-| Format, foydalanuvchiga tushunarli xabar | ✓ birinchi qator | — |
-| Majburiy maydon, qiymat oralig‘i | ✓ | ✓ `NOT NULL`, `CHECK` |
-| Noyoblik (email band) | Faqat taxminiy — ikki parallel so‘rov ikkalasi “bo‘sh” deb ko‘radi | ✓ `UNIQUE` — yagona ishonchli usul |
-| Bog‘langan yozuv mavjudligi | Taxminiy (orada o‘chirilishi mumkin) | ✓ `FOREIGN KEY` |
-| Murakkab biznes qoidasi (“loyihada 50 tadan ortiq vazifa emas”) | ✓ | Mumkin, lekin odatda kodda + tranzaksiya (5-bob) |
+| Ko‘rinishi to‘g‘rimi, tushunarli xabar | ✓ | — |
+| Bo‘sh emas, oraliqda | ✓ | ✓ `NOT NULL`, `CHECK` |
+| Takrorlanmas (email band emasmi) | Ishonchsiz: ikki so‘rov bir vaqtda kelsa, ikkalasi ham “bo‘sh” deb ko‘radi | ✓ `UNIQUE` — yagona ishonchli yo‘l |
+| Bog‘langan qator bormi | Ishonchsiz: orada o‘chirilib qolishi mumkin | ✓ `FOREIGN KEY` |
+| Murakkab qoida (“loyihada 50 tadan ko‘p vazifa bo‘lmasin”) | ✓ | Odatda kodda, tranzaksiya bilan (5-bob) |
 
-Qoida: **validatsiya — kodda (yaxshi xabar uchun), invariant — bazada (kafolat uchun).** API’ga `23505` kabi xato kelsa, uni `409 Conflict` ga aylantirish — 2-tomdagi xatolar formatining davomi.
+**Qisqasi:** kodda — odamga tushunarli xabar uchun, bazada — kafolat uchun. Baza takror email haqida `23505` xatosini bersa, API uni `409 Conflict` ga aylantiradi.
 
 ## Domendan jadvalga
 
-Sxema loyihalashning birinchi qadami — **obyektlar** (entity) va ular orasidagi **bog‘lanishlar**ni ajratish:
+Avval qanday **narsalar** borligini (odam, loyiha, vazifa), keyin ular qanday bog‘langanini aniqlaysiz:
 
-| Bog‘lanish | Misol | Jadvalda qanday |
+| Bog‘lanish | Misol | Jadvalda |
 |---|---|---|
-| Birga-ko‘p (1:N) | Loyihaning ko‘p vazifasi bor | “Ko‘p” tomonda foreign key: `tasks.project_id` |
-| Ko‘pga-ko‘p (N:M) | Vazifada ko‘p teg, tegda ko‘p vazifa | Oraliq jadval: `task_labels (task_id, label_id)` |
-| Birga-bir (1:1) | Foydalanuvchi va uning sozlamalari | Ikkinchi jadvalda `user_id` ham PK, ham FK; ko‘pincha bitta jadval yetadi |
-| Bog‘lanishning o‘z ma’lumoti | A’zolik: foydalanuvchi + tashkilot + **rol** | Oraliq jadval ustunlari: `memberships.role` |
+| Birga ko‘p (1:N) | Bitta loyihada ko‘p vazifa | Raqam “ko‘p” tomonda: `tasks.project_id` |
+| Ko‘pga ko‘p (N:M) | Vazifada ko‘p belgi, belgi ko‘p vazifada | O‘rtada alohida jadval: `task_labels` |
+| Birga bir (1:1) | Odam va uning sozlamalari | Ko‘pincha bitta jadval yetadi |
+| Bog‘lanishning o‘z ma’lumoti bor | Odam tashkilotda **qaysi rolda** | O‘rtadagi jadvalning ustuni: `memberships.role` |
 
-::: sim taskflow-sxema | Sxemani bo‘lak-bo‘lak quring, keyin begona loyihaga ko‘chirishni sinang.
+::: sim taskflow-sxema | Jadvallarni birin-ketin quring, keyin begona loyihaga yozib ko‘ring.
 :::
 
 ```sql
@@ -88,25 +88,36 @@ CREATE TABLE tasks (
 );
 ```
 
-Bob davomida har qarorning sababi ochib beriladi.
+::: izoh
+`uuid PRIMARY KEY DEFAULT uuidv7()` :: Takrorlanmas raqam, baza o‘zi yasaydi.
+`CHECK (slug ~ '^[a-z0-9-]{3,40}$')` :: Manzil uchun qisqa nom: faqat kichik harf, raqam va chiziqcha.
+`ON users (lower(email))` :: `Ali@X.uz` va `ali@x.uz` bitta email deb hisoblanadi.
+`CHECK (role IN (…` :: Rol faqat shu to‘rttadan biri bo‘la oladi.
+`PRIMARY KEY (org_id, user_id)` :: Bir odam bitta tashkilotda faqat bir marta.
+`WHERE archived_at IS NULL` :: Nom takrorlanmasin degan qoida faqat ochiq loyihalarga tegishli.
+`REFERENCES users ON DELETE SET NULL` :: Odam o‘chirilsa, vazifa qoladi, faqat egasiz bo‘ladi.
+`FOREIGN KEY (org_id, project_id)…` :: Vazifa va uning loyihasi **bir tashkilotda** bo‘lishi shart.
+:::
+
+Har qarorning sababi quyida tushuntiriladi.
 
 ## Asosiy kalit
 
-Har jadvalda **asosiy kalit** (`PRIMARY KEY`) bo‘ladi: noyob, `NULL` emas, o‘zgarmaydi. Ikki yo‘l bor:
+**Asosiy kalit** (`PRIMARY KEY`) — qatorni aniq topadigan qiymat: takrorlanmaydi, bo‘sh bo‘lmaydi, o‘zgarmaydi. Uni qayerdan olamiz?
 
-- **Tabiiy kalit** — domendagi haqiqiy qiymat (email, INN, mamlakat kodi `UZ`). Muammo: “o‘zgarmaydi” deyilgan narsa o‘zgaradi (email almashtiriladi), shaxsiy ma’lumot URL va loglarga tarqaladi.
-- **Surrogat kalit** — ma’nosiz identifikator (`bigint` yoki `uuid`). Deyarli har doim shu tanlanadi; tabiiy kalit esa `UNIQUE` cheklov bo‘lib qoladi.
+- **Haqiqiy qiymatdan** (email, pasport raqami). Yomon tanlov: email ham o‘zgaradi, maxfiy ma’lumot esa havola va jurnallarga tarqaladi.
+- **Maxsus yasalgan raqamdan** — hech qanday ma’nosi yo‘q `id`. Deyarli doim shuni tanlang, email esa `UNIQUE` bo‘lib qoladi.
 
-Surrogat kalit uchun uchta asosiy variant:
+`id` ning uch turi bor:
 
-| Tur | Hajm | Afzalligi | Kamchiligi | Qachon |
-|---|---|---|---|---|
-| `bigint GENERATED ALWAYS AS IDENTITY` | 8 bayt | Kichik, tez, o‘qishga oson | Ketma-ket: API’da ochiq bo‘lsa — sonini va o‘sishini oshkor qiladi, ID’ni “taxmin qilish” oson | Ichki jadvallar, ID tashqariga chiqmasa |
-| `uuid` v4 (`gen_random_uuid()`) | 16 bayt | Taxmin qilib bo‘lmaydi, klientda yaratish mumkin | **Tasodifiy** — B-tree indeksga har joyga yoziladi, kesh samarasi past, katta jadvalda sekinlashadi | Eskirgan tanlov, mavjud tizimlar |
-| **`uuid` v7 (`uuidv7()`, PG 18+)** | 16 bayt | Boshi — vaqt (ms), oxiri — tasodif: indeksga oxiridan qo‘shiladi, taxmin qilib bo‘lmaydi | Yaratilgan vaqtni oshkor qiladi | **Yangi loyihalar uchun standart** — TaskFlow tanlovi |
+| Turi | Yaxshi tomoni | Kamchiligi | Qachon |
+|---|---|---|---|
+| `bigint GENERATED ALWAYS AS IDENTITY` | Kichik, tez: 1, 2, 3… | Keyingisini taxmin qilsa bo‘ladi, nechtaligi ham bilinadi | Tashqariga chiqmaydigan jadvallar |
+| `uuid` v4 (`gen_random_uuid()`) | Taxmin qilib bo‘lmaydi | Butunlay tasodifiy: katta jadvalda yozish sekinlashadi | Eski tizimlar |
+| **`uuid` v7 (`uuidv7()`, PG 18+)** | Taxmin qilib bo‘lmaydi va vaqt bo‘yicha tartiblangan | Qachon yaratilgani bilinadi | **Yangi loyihalar**, TaskFlow ham |
 
 ::: api uuidv7() · uuid_extract_timestamp(uuid) ¦ PostgreSQL 18+
-`uuidv7()` — RFC 9562 bo‘yicha 7-versiyali UUID: birinchi 48 bit — Unix vaqti (millisekund), qolgani — tasodifiy. Shu sababli bir sessiyada keyin yaratilgan qiymat oldingisidan katta bo‘ladi. `uuid_extract_timestamp()` ichidagi vaqtni qaytaradi; `uuidv4()` — `gen_random_uuid()` ning yangi nomi.
+`uuidv7()` — boshi vaqt, oxiri tasodifiy bo‘lgan uzun belgi. Keyin yaratilgani oldingisidan doim “katta” chiqadi, shuning uchun baza ularni tartib bilan joylaydi. `uuid_extract_timestamp()` ichidagi vaqtni ajratib beradi.
 
 ```sql
 CREATE TABLE tasks (id uuid PRIMARY KEY DEFAULT uuidv7(), …);
@@ -114,43 +125,43 @@ SELECT uuidv7();                                   -- 019a8f3e-6c2b-7d41-9c0e-3b
 SELECT uuid_extract_timestamp('019a8f3e-6c2b-7d41-9c0e-3b5a1f2e7d90');
 ```
 
-**Qachon:** ID API’da, URL’da ko‘rinadigan jadvallar; ID’ni klient yoki boshqa servis oldindan yaratishi kerak bo‘lganda. **Qachon emas:** yaratilish vaqti sir bo‘lishi kerak bo‘lsa (masalan, foydalanuvchi qachon ro‘yxatdan o‘tganini yashirish) — v4.
-
-**Tipik xato:** UUID’ni `text` ustunda saqlash — ikki baravar ko‘p joy va sekin solishtirish. Tur — `uuid`. PG 17 va undan oldingi versiyalarda `uuidv7()` yo‘q: ilovada yarating (Node’da `uuid` paketining `v7()`).
+**Tipik xato:** UUID’ni `text` ustunda saqlash — ikki baravar ko‘p joy oladi. Turi `uuid` bo‘lsin. PostgreSQL 17 va eskisida `uuidv7()` yo‘q, uni kodda yarating (`uuid` paketining `v7()` funksiyasi).
 :::
 
 ::: warn Diqqat
-**Ketma-ket ID ≠ xavfsizlik muammosi o‘z-o‘zidan.** `/api/tasks/41` ni `/api/tasks/42` ga almashtirib boshqa tashkilot vazifasini ko‘rish mumkin bo‘lsa — bu **avtorizatsiya** xatosi (BOLA, 2-tom 9–10-boblar), ID turi emas. UUID uni faqat qiyinlashtiradi; ruxsat tekshiruvi baribir har so‘rovda kerak.
+**Taxmin qilib bo‘lmaydigan `id` — himoya emas.** `/api/tasks/41` ni 42 ga almashtirib birovning vazifasini ko‘rsa bo‘lsa, muammo `id` turida emas, ruxsat tekshirilmaganida (2-tom 9-bob). UUID’da ham tekshirish shart.
 :::
 
 ## Foreign key va o‘chirish siyosatlari
 
 ::: api REFERENCES jadval (ustun) ON DELETE … ON UPDATE … ¦ PostgreSQL
+**Tashqi kalit** — bu ustundagi raqam boshqa jadvalda haqiqatan bor bo‘lishini kafolatlaydi. Yo‘q loyihaga vazifa yozib bo‘lmaydi (`23503` xatosi). `ON DELETE` esa o‘sha qator o‘chirilsa nima bo‘lishini aytadi:
+
 Ustun qiymati boshqa jadvaldagi mavjud qatorga ishora qilishini kafolatlaydi: yo‘q `id` ni yozib bo‘lmaydi (`23503`), havola qilingan qatorni esa siyosatga ko‘ra o‘chirish mumkin yoki mumkin emas. Havola qilinadigan ustun(lar) `PRIMARY KEY` yoki `UNIQUE` bo‘lishi shart.
 
-| `ON DELETE` | Ota qator o‘chirilsa | TaskFlow’da |
+| `ON DELETE` | Nima bo‘ladi | TaskFlow’da |
 |---|---|---|
-| `NO ACTION` (standart) / `RESTRICT` | O‘chirish rad etiladi | Loyiha egasi — avval egalikni o‘tkazish kerak |
-| `CASCADE` | Bog‘langan qatorlar ham o‘chadi | Loyiha → vazifalar, vazifa → izohlar |
-| `SET NULL` | Havola `NULL` bo‘ladi | Foydalanuvchi o‘chsa — vazifa ijrochisiz qoladi |
-| `SET DEFAULT` | Standart qiymat | Kam ishlatiladi |
+| `NO ACTION` (odatiy) / `RESTRICT` | O‘chirishga ruxsat bermaydi | Loyiha egasi: avval boshqasiga topshiring |
+| `CASCADE` | Bog‘langanlar ham o‘chadi | Loyiha o‘chsa, vazifalari ham |
+| `SET NULL` | Bog‘lanish bo‘shatiladi | Odam o‘chsa, vazifa egasiz qoladi |
+| `SET DEFAULT` | Odatiy qiymat qo‘yiladi | Kam ishlatiladi |
 
 ```sql
 assignee_id uuid REFERENCES users ON DELETE SET NULL,
 FOREIGN KEY (org_id, project_id) REFERENCES projects (org_id, id) ON DELETE CASCADE
 ```
 
-**Qachon:** har bog‘lanishda. `NO ACTION` va `RESTRICT` farqi: `NO ACTION` tekshiruvni buyruq (yoki deferred bo‘lsa — tranzaksiya) oxirigacha kechiktirishi mumkin, `RESTRICT` — darhol.
-
-**Tipik xato:** FK ustuniga indeks qo‘ymaslik. PostgreSQL **havola qiluvchi** ustunga indeksni avtomatik yaratmaydi: `DELETE FROM projects` har vazifa jadvalini to‘liq ko‘rib chiqadi, `JOIN` lar sekinlashadi. Deyarli har FK ustuniga indeks kerak (4-bob).
+**Tipik xato:** bu ustunga **indeks** qo‘ymaslik. PostgreSQL uni o‘zi yaratmaydi. Usiz loyihani o‘chirganda baza hamma vazifani birma-bir ko‘rib chiqadi (4-bob).
 :::
 
-`CASCADE` qulay, lekin xavfli: bitta `DELETE FROM organizations` minglab qatorni jim o‘chiradi. Shuning uchun “ota” jadvallarda ko‘pincha **soft delete** ishlatiladi, haqiqiy o‘chirish esa — alohida, nazoratli jarayon (masalan, 30 kundan keyin fon vazifasi).
+`CASCADE` qulay, lekin xavfli: bitta tashkilotni o‘chirsangiz, minglab qator jimgina ketadi. Shuning uchun muhim jadvallarda qator darhol o‘chirilmaydi, avval “arxivlangan” deb belgilanadi va masalan, 30 kundan keyin butunlay yo‘q qilinadi.
 
 ## Cheklovlar
 
+**Cheklov** — bazaning o‘zi qo‘riqlaydigan qoida. Buzadigan qatorni yozmoqchi bo‘lsangiz, xato chiqadi.
+
 ::: api UNIQUE (ustunlar) [NULLS NOT DISTINCT] ¦ PostgreSQL
-Ustun yoki ustunlar kombinatsiyasi takrorlanmasligini kafolatlaydi; buning uchun avtomatik noyob indeks yaratiladi. Standart holatda `NULL` lar bir-biriga teng emas — ikki `NULL` ruxsat. PG 15+ dagi `NULLS NOT DISTINCT` ularni ham teng deb hisoblaydi.
+Qiymat takrorlanmasin. Bir necha ustun yozilsa, ularning **birgalikdagi** qiymati takrorlanmasin. Bo‘sh qiymatlar (`NULL`) odatda takror hisoblanmaydi; hisoblansin desangiz — `NULLS NOT DISTINCT`.
 
 ```sql
 CREATE TABLE memberships (…, PRIMARY KEY (org_id, user_id));            -- juftlik noyob
@@ -160,11 +171,11 @@ CREATE TABLE invites (
 );
 ```
 
-**Qachon:** “ikkita bo‘lishi mumkin emas” qoidasi — email, slug, (tashkilot, nom) juftligi. **Tipik xato:** avval `SELECT` bilan tekshirib keyin `INSERT` qilish (“check-then-insert”) — ikki parallel so‘rov ikkalasi “bo‘sh” deb ko‘radi. To‘g‘risi — cheklov + `INSERT` + `23505` ni ushlash yoki `ON CONFLICT` (3-bob).
+**Tipik xato:** avval `SELECT` bilan “bormi?” deb tekshirib, keyin yozish. Ikki so‘rov bir vaqtda kelsa, ikkalasi ham “yo‘q” degan javobni oladi va ikkita takror qator yoziladi. To‘g‘risi: `UNIQUE` qo‘ying, yozing va `23505` xatosini ushlang.
 :::
 
 ::: api CREATE UNIQUE INDEX nom ON jadval (ifoda) [WHERE shart] ¦ PostgreSQL
-Ifoda (`lower(email)`) yoki shartli (**partial**) noyoblik — oddiy `UNIQUE` cheklov buni qila olmaydi.
+Oddiy `UNIQUE` qila olmaydigan ikki ish: hisoblangan qiymat bo‘yicha takrorlanmaslik (`lower(email)`) va faqat **ba’zi qatorlar** uchun qoida (`WHERE` bilan).
 
 ```sql
 -- Katta-kichik harfsiz email
@@ -173,11 +184,11 @@ CREATE UNIQUE INDEX users_email_key ON users (lower(email));
 CREATE UNIQUE INDEX projects_active_name ON projects (org_id, lower(name)) WHERE archived_at IS NULL;
 ```
 
-**Qachon:** registrsiz solishtirish, soft delete bilan noyoblik, “har foydalanuvchida bittadan asosiy manzil” (`WHERE is_primary`). **Tipik xato:** ifoda indeksi bor, lekin so‘rov boshqacha yozilgan: indeks `lower(email)` bo‘yicha, so‘rov esa `WHERE email = $1` — indeks ishlamaydi va topilmaydi ham. So‘rovda ham `lower(email) = lower($1)`. Muqobil — `citext` turi (registrsiz matn).
+**Tipik xato:** so‘rov boshqacha yozilgan. Indeks `lower(email)` bo‘yicha, siz esa `WHERE email = $1` deb qidirasiz — indeks ishlamaydi. So‘rovda ham `lower(email) = lower($1)` yozing.
 :::
 
 ::: api CHECK (shart) ¦ PostgreSQL
-Har qator uchun shart `false` bo‘lsa, yozish rad etiladi (`23514`). Shart `NULL` bo‘lsa — **o‘tadi** (shuning uchun majburiylik uchun `NOT NULL` alohida). Bitta qator doirasida ishlaydi — boshqa qatorlar yoki jadvallarga qaray olmaydi.
+Shart bajarilmasa, qator yozilmaydi (`23514` xatosi). Qiymat bo‘sh bo‘lsa, tekshiruv **o‘tib ketadi**, shuning uchun `NOT NULL` ni ham alohida yozing. Faqat shu qatorning o‘zini ko‘radi, boshqa jadvalga qaray olmaydi.
 
 ```sql
 priority smallint NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3),
@@ -185,16 +196,16 @@ CONSTRAINT due_after_start CHECK (due_date IS NULL OR due_date >= start_date),
 CONSTRAINT price_positive CHECK (price > 0)
 ```
 
-**Qachon:** qiymat oralig‘i, ro‘yxatdan qiymat, ustunlar orasidagi munosabat. Cheklovga **nom** bering (`CONSTRAINT due_after_start`) — xato xabarida va migratsiyalarda shu nom ko‘rinadi. **Qachon emas:** “boshqa jadvalda shunday qator bormi” — buning uchun FK yoki trigger/tranzaksiya.
+**Qachon:** oraliq (1 dan 3 gacha), ro‘yxatdagi qiymat, ikki ustun munosabati (tugash sanasi boshlanishidan keyin). Qoidaga **nom** bering (`CONSTRAINT due_after_start`), xatoda shu nom ko‘rinadi.
 
-**Tipik xato:** `CHECK` ichida `now()` ishlatish (`due_date > now()`) — eski qatorlar ertaga “noto‘g‘ri” bo‘lib qoladi, `pg_dump`/tiklash ham buzilishi mumkin. Vaqtga bog‘liq qoida — ilovada.
+**Tipik xato:** `CHECK` ichida `now()`. “Muddat kelajakda bo‘lsin” degan qoida ertaga eski qatorlarni noto‘g‘ri qilib qo‘yadi. Vaqtga bog‘liq qoida kodda bo‘lsin.
 :::
 
-Yana ikki cheklov turi: **`EXCLUDE`** — “ikki qator shu shart bo‘yicha to‘qnashmasin” (bron qilingan vaqtlar kesishmasin, pastdagi mashq), va **`DEFERRABLE`** — tekshiruvni tranzaksiya oxiriga qoldirish (o‘zaro havolali qatorlarni bir tranzaksiyada yaratish).
+Yana ikkitasi bor: **`EXCLUDE`** — “vaqtlari ustma-ust tushmasin” (xona band qilish, pastdagi mashq), **`DEFERRABLE`** — tekshiruvni tranzaksiya oxirida qilish.
 
 ## Normalizatsiya: har fakt bir joyda
 
-Normalizatsiyaning amaliy ma’nosi bitta: **har fakt bitta joyda saqlanadi.** Aks holda u ikki joyda turli qiymat oladi.
+**Bu nima.** Har ma’lumot **faqat bitta joyda** yozilsin. Loyiha nomi yuzta vazifa qatorida takrorlansa, uni o‘zgartirganda bittasi unutiladi va ikki xil nom paydo bo‘ladi. Mana shunday yomon jadval:
 
 ```text
 tasks_flat (normallashmagan)
@@ -203,25 +214,27 @@ tasks_flat (normallashmagan)
   2 | Push xabarlar | Mobil ilova  | ali@taskflow.uz     | malika@taskflow.uz
 ```
 
-Muammolar (**anomaliyalar**): loyiha nomini o‘zgartirish uchun ko‘p qatorni yangilash kerak, birontasi unutilsa — ikki xil nom (**yangilash anomaliyasi**); vazifasiz loyihani saqlab bo‘lmaydi (**qo‘shish**); oxirgi vazifa o‘chsa — loyiha haqidagi ma’lumot ham yo‘qoladi (**o‘chirish**).
+Bunda uch xil muammo chiqadi: nomni o‘zgartirsangiz, ko‘p qatorni tuzatish kerak; vazifasi yo‘q loyihani yozib bo‘lmaydi; oxirgi vazifa o‘chsa, loyiha haqidagi ma’lumot ham yo‘qoladi.
 
-| Normal forma | Qoida (soddalashtirilgan) | Buzilish misoli |
+To‘g‘ri bo‘lish uchun uch qoida bor (**normal formalar**):
+
+| Qoida | Oddiy tilda | Buzilgani |
 |---|---|---|
-| 1NF | Har katakda bitta qiymat; takrorlanuvchi ustunlar yo‘q | `labels = 'ui,api'`, `phone1, phone2, phone3` |
-| 2NF | Kalit qismiga emas, butun kalitga bog‘liq | `task_labels(task_id, label_id, label_name)` — nom faqat `label_id` ga bog‘liq |
-| 3NF | Kalit bo‘lmagan ustun boshqa kalit bo‘lmagan ustunga bog‘liq emas | `tasks.project_name` — `project_id` orqali bog‘liq |
+| 1NF | Bitta katakda bitta qiymat | `labels = 'ui,api'` |
+| 2NF | Ustun kalitning bir qismiga emas, hammasiga tegishli | `task_labels` ichida belgi nomi: u faqat belgiga tegishli |
+| 3NF | Ustun boshqa oddiy ustunga emas, kalitga tegishli | `tasks` ichida loyiha nomi: u loyihaga tegishli |
 
-::: sim normalizatsiya | Bir xil to‘rt amalni ikkala sxemada bajaring: nechta joy o‘zgaradi, nima yo‘qoladi?
+::: sim normalizatsiya | Bir xil amalni ikkala usulda bajaring: nechta joy o‘zgaradi, nima yo‘qoladi?
 :::
 
-**Qachon chekinish (denormalizatsiya) to‘g‘ri:**
+**Qachon takror yozish to‘g‘ri:**
 
-- **Tarixiy surat** — buyurtma vaqtidagi narx va manzil: `order_items.unit_price` mahsulot narxining nusxasi emas, **o‘sha paytdagi fakt**.
-- **O‘qish tezligi** uchun hisoblagich (`projects.task_count`) yoki materialized view — lekin yangilash mexanizmi (trigger, navbat) va tekshiruv bilan.
-- **Hisoblanadigan ustun** — `GENERATED ALWAYS AS` bilan baza o‘zi izchil saqlaydi.
+- **O‘sha paytdagi holat** — buyurtmadagi narx. Mahsulot narxi ertaga o‘zgarsa ham, bu buyurtma o‘z narxida qoladi.
+- **Tez o‘qish** uchun tayyor son (`projects.task_count`). Lekin uni yangilab turadigan narsa ham bo‘lsin.
+- **Hisoblanadigan ustun** — uni bazaning o‘zi to‘g‘ri ushlab turadi:
 
 ::: api ustun tur GENERATED ALWAYS AS (ifoda) [STORED | VIRTUAL] ¦ PostgreSQL 12+ / 18+
-Qiymati boshqa ustunlardan hisoblanadigan ustun; unga qo‘lda yozib bo‘lmaydi (`428C9`). `STORED` — yozishda hisoblanib diskda saqlanadi (indeks qo‘yish mumkin); `VIRTUAL` (PG 18+, standart) — o‘qishda hisoblanadi, joy egallamaydi.
+Qiymati boshqa ustunlardan o‘zi hisoblanadigan ustun: jami = soni × narxi. Unga qo‘lda yozib bo‘lmaydi. `STORED` — hisoblab, diskka saqlaydi; `VIRTUAL` — har o‘qishda hisoblaydi (PG 18 dan odatiy).
 
 ```sql
 CREATE TABLE order_items (
@@ -233,9 +246,9 @@ CREATE TABLE order_items (
 INSERT INTO order_items (order_id, qty, unit_price) VALUES (1, 3, 12.50) RETURNING total;   -- 37.50
 ```
 
-**Qachon:** bir xil ifoda ko‘p so‘rovda takrorlansa, ifoda bo‘yicha saralash yoki qidiruv kerak bo‘lsa (`search tsvector GENERATED ALWAYS AS (to_tsvector(…)) STORED`, 3-bob). **Qachon emas:** ifoda boshqa jadvallarga yoki `now()` ga bog‘liq bo‘lsa — faqat immutable funksiyalar ruxsat.
+**Qachon:** bir xil hisob ko‘p so‘rovda takrorlansa yoki shu bo‘yicha qidirish kerak bo‘lsa. Boshqa jadvalga yoki `now()` ga bog‘liq bo‘lsa, ishlamaydi.
 
-**Tipik xato:** ORM generated ustunga qiymat yuborishga urinadi — ORM sxemasida ustunni “faqat o‘qish” deb belgilang.
+**Tipik xato:** ORM bu ustunga ham qiymat yubormoqchi bo‘ladi. Unda “faqat o‘qish” deb belgilang.
 :::
 
 ## Ko‘pga-ko‘p: oraliq jadval
@@ -255,24 +268,30 @@ CREATE TABLE task_labels (
 CREATE INDEX ON task_labels (label_id);           -- “shu tegdagi vazifalar” uchun
 ```
 
-Tarkibiy asosiy kalit `(task_id, label_id)` ikki ishni qiladi: dublikatni taqiqlaydi va `task_id` bo‘yicha qidiruv uchun indeks bo‘ladi. Teskari yo‘nalish (`label_id` bo‘yicha) uchun alohida indeks kerak — tarkibiy indeks faqat **birinchi ustun**idan boshlab ishlaydi (4-bob).
+::: izoh
+`UNIQUE (org_id, name)` :: Bitta tashkilotda bir xil nomli belgi ikkita bo‘lmasin.
+`PRIMARY KEY (task_id, label_id)` :: Bitta belgi bitta vazifaga faqat bir marta qo‘yiladi. `task_id` bo‘yicha qidirish ham tez bo‘ladi.
+`CREATE INDEX ON task_labels (label_id)` :: Teskari savol uchun: “shu belgi qaysi vazifalarda?”
+:::
 
-`text[]` massiv (`tasks.labels = '{ui,api}'`) ham ishlaydi va oddiy teglar uchun qulay (GIN indeks bilan qidiriladi), lekin teg nomini o‘zgartirish, tegga rang qo‘shish yoki “tashkilotda qanday teglar bor” degan savol — oraliq jadvalni talab qiladi.
+O‘rniga `text[]` ustuni (`'{ui,api}'`) ham bor va oddiy teglar uchun qulay. Lekin tegning rangi bo‘lsa, nomi o‘zgarsa yoki “qanday teglar bor?” deb so‘ralsa, alohida jadval kerak.
 
 ## Holatlar ro‘yxati: `CHECK`, `ENUM` yoki jadval
 
-| Usul | Qo‘shish | O‘chirish/qayta nomlash | Qachon |
+Ustunda faqat ma’lum qiymatlar bo‘lsin (`todo`, `in_progress`, `done`). Uch yo‘li bor:
+
+| Usul | Yangi qiymat qo‘shish | O‘chirish | Qachon |
 |---|---|---|---|
-| `text` + `CHECK (status IN (…))` | `ALTER TABLE … DROP/ADD CONSTRAINT` — oson | Oson (avval ma’lumotni yangilash) | **Ko‘p hollarda eng amaliy** — TaskFlow tanlovi |
-| `CREATE TYPE … AS ENUM` | `ALTER TYPE … ADD VALUE` — oson | Qiyin: qiymatni o‘chirib bo‘lmaydi (yangi tur yaratib ko‘chirish kerak) | Ro‘yxat juda barqaror, joy tejash kerak (4 bayt) |
-| Alohida jadval (`task_statuses`) + FK | `INSERT` | `UPDATE`, FK bilan himoyalangan | Ro‘yxatni foydalanuvchi/admin boshqaradi, qo‘shimcha atributlar (rang, tartib) bor |
+| `text` + `CHECK (status IN (…))` | Oson | Oson | **Ko‘pincha eng qulayi**, TaskFlow ham |
+| `CREATE TYPE … AS ENUM` | Oson | Qiyin, deyarli iloji yo‘q | Hech qachon o‘zgarmaydigan ro‘yxat |
+| Alohida jadval va tashqi kalit | `INSERT` | Oson | Ro‘yxatni foydalanuvchi o‘zi boshqarsa, rang va tartib kerak bo‘lsa |
 
 ## Vaqt ustunlari, soft delete va trigger’lar
 
-Deyarli har jadvalda `created_at` va `updated_at` (`timestamptz NOT NULL DEFAULT now()`) bo‘ladi. `updated_at` ni har `UPDATE` da ilova yangilashni unutadi — buni **trigger** ishonchli qiladi.
+Deyarli har jadvalda `created_at` (qachon yaratilgan) va `updated_at` (qachon o‘zgargan) bo‘ladi. Ikkinchisini kodda yangilash esdan chiqadi, shuning uchun uni **trigger** qiladi.
 
 ::: api CREATE FUNCTION … RETURNS trigger · CREATE TRIGGER … BEFORE UPDATE ¦ PostgreSQL
-Trigger — jadvaldagi hodisada (`INSERT`/`UPDATE`/`DELETE`) avtomatik chaqiriladigan funksiya. `BEFORE … FOR EACH ROW` triggerida `NEW` — yoziladigan qator: uni o‘zgartirib qaytarsangiz, aynan o‘zgartirilgani yoziladi; `OLD` — eski qiymat.
+**Trigger** — jadvalda biror narsa o‘zgarganda bazaning o‘zi ishga tushiradigan funksiya. `NEW` — yozilayotgan yangi qator, `OLD` — eskisi.
 
 ```sql
 CREATE FUNCTION touch_row() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -287,33 +306,41 @@ BEFORE UPDATE ON tasks
 FOR EACH ROW EXECUTE FUNCTION touch_row();
 ```
 
-**Qachon:** texnik invariantlar — `updated_at`, versiya, audit jurnali (`AFTER` trigger o‘zgarishni `audit_log` ga yozadi). **Qachon emas:** biznes mantiqi (email yuborish, boshqa servisga so‘rov) — trigger’dagi mantiq ko‘rinmaydi, test qilish qiyin va tranzaksiyani sekinlashtiradi. Bunday ishlar — ilovada yoki outbox + navbat orqali (5-, 8-boblar).
-
-**Tipik xato:** `BEFORE` trigger’da `RETURN NEW` ni unutish (`RETURN NULL` — qator jim o‘tkazib yuboriladi) yoki `AFTER` trigger’da `NEW` ni o‘zgartirishga urinish (ta’siri yo‘q).
+::: izoh
+`NEW.updated_at := now()` :: Yozilishidan oldin vaqtni qo‘yadi.
+`OLD.version + 1` :: Versiya raqamini bittaga oshiradi.
+`RETURN NEW` :: O‘zgartirilgan qatorni qaytaradi. Unutilsa, qator jimgina yozilmay qoladi.
+`BEFORE UPDATE ON tasks` :: `tasks` dagi har o‘zgarishdan **oldin** ishlasin.
 :::
 
-**Soft delete** — qatorni o‘chirish o‘rniga belgilash: `archived_at timestamptz` (yoki `deleted_at`). Afzalligi — qaytarish mumkin, tarix saqlanadi, FK’lar buzilmaydi. Narxi — **har so‘rovda** `WHERE archived_at IS NULL` ni unutmaslik (view yoki ORM filtri yordam beradi), noyoblik faqat faol qatorlar orasida bo‘lishi uchun partial indeks, va shaxsiy ma’lumotni haqiqatan o‘chirish majburiyati (GDPR’dagi kabi “o‘chirish huquqi”) uchun alohida jarayon.
+**Qachon:** texnik ishlar — vaqt, versiya, kim o‘zgartirganini yozib qo‘yish. **Ishlatmang:** xat yuborish yoki boshqa xizmatga murojaat uchun: trigger kodda ko‘rinmaydi va uni topish qiyin.
+:::
+
+**Soft delete** — qatorni o‘chirmasdan, “o‘chirilgan” deb belgilash: `archived_at`. Qaytarsa bo‘ladi va tarix saqlanadi. Narxi: **har so‘rovda** `WHERE archived_at IS NULL` ni unutmaslik kerak. Foydalanuvchi “ma’lumotimni o‘chiring” desa, haqiqatan o‘chiradigan alohida jarayon ham bo‘lsin.
 
 ## Multi-tenancy: tashkilotlar ajralib tursin
 
-TaskFlow’da har tashkilot ma’lumoti boshqalardan ajralgan bo‘lishi kerak. Eng keng tarqalgan model — **umumiy jadvallar + `org_id` ustuni** (shared schema). Uni uch qatlamda himoyalash mumkin:
+Hamma tashkilotning ma’lumoti bitta jadvalda, har qatorda `org_id` yozilgan. Biri boshqasinikini ko‘rmasligi uch joyda himoyalanadi:
 
-1. **Ilova** — har so‘rovda `WHERE org_id = $currentOrg` (2-tom 9-bob; repository/ORM filtri).
-2. **Sxema** — tarkibiy FK: `tasks (org_id, project_id) → projects (org_id, id)`. Shunda vazifaning `org_id` si loyihasinikidan farq qilishi **mumkin emas** — kod xatosi bilan boshqa tashkilot loyihasiga vazifa yozib bo‘lmaydi.
-3. **Baza siyosati** — Row-Level Security: sessiyadagi `app.org_id` dan boshqa qatorlar ko‘rinmaydi (5-bob).
+1. **Kodda** — har so‘rovda `WHERE org_id = …` (2-tom 9-bob).
+2. **Sxemada** — ikki ustunli tashqi kalit: vazifa va loyihaning tashkiloti har xil bo‘lsa, baza yozmaydi.
+3. **Bazaning o‘zida** — Row-Level Security: boshqa tashkilot qatorlari umuman ko‘rinmaydi (5-bob).
+
+| Usul | Ajratish | Narxi | Qachon |
+|---|---|---|---|
 
 | Model | Izolyatsiya | Narxi | Qachon |
 |---|---|---|---|
-| Umumiy jadvallar + `org_id` | Mantiqiy (kod + FK + RLS) | Eng arzon, oddiy migratsiyalar | SaaS’larning ko‘pchiligi — TaskFlow |
-| Har tashkilotga sxema | Kuchliroq | Minglab sxema — migratsiya va ulanishlar murakkab | Kam sonli katta mijoz |
-| Har tashkilotga baza | To‘liq | Eng qimmat | Qat’iy talablar (bank, davlat), maxsus shartnoma |
+| Umumiy jadvallar + `org_id` | Kod, tashqi kalit va RLS bilan | Eng arzon | Ko‘pchilik, TaskFlow ham |
+| Har tashkilotga alohida sxema | Kuchliroq | Minglab sxemani yangilash qiyin | Kam sonli katta mijoz |
+| Har tashkilotga alohida baza | To‘liq | Eng qimmat | Bank, davlat |
 
 ## Rollar va huquqlar
 
-Ilova `postgres` superuser bilan ulanmasligi kerak. Odatiy bo‘linish:
+Bazaning o‘z foydalanuvchilari bor, ular **rol** deyiladi. Dastur hammasini qila oladigan `postgres` bilan emas, faqat kerakli huquqi bor rol bilan ulansin. Odatda uchta rol yetadi:
 
 ::: api CREATE ROLE · GRANT … ON … TO … · ALTER DEFAULT PRIVILEGES ¦ PostgreSQL
-Rol — foydalanuvchi yoki guruh. `GRANT` obyektlarga huquq beradi, `REVOKE` — oladi. `ALTER DEFAULT PRIVILEGES` kelajakda yaratiladigan jadvallar uchun huquqlarni oldindan belgilaydi.
+`CREATE ROLE` — foydalanuvchi yaratadi, `GRANT` — unga ruxsat beradi, `REVOKE` — oladi. `ALTER DEFAULT PRIVILEGES` — kelajakda yaratiladigan jadvallarga ham ruxsatni oldindan belgilaydi.
 
 ```sql
 CREATE ROLE taskflow_migrator LOGIN PASSWORD '…';   -- sxemani o‘zgartiradi (CI/CD’da)
@@ -327,24 +354,24 @@ ALTER DEFAULT PRIVILEGES FOR ROLE taskflow_migrator IN SCHEMA public
   GRANT SELECT ON TABLES TO taskflow_readonly;
 ```
 
-**Qachon:** har production bazada. Ilova roli jadval yarata, o‘chira, `TRUNCATE` qila olmaydi — SQL injection bo‘lsa ham zarar cheklanadi. **Tipik xato:** `GRANT ALL ON ALL TABLES` faqat **hozir mavjud** jadvallarga ta’sir qiladi; ertaga migratsiya yaratgan jadvalga ilovaning huquqi bo‘lmaydi — `ALTER DEFAULT PRIVILEGES` shu uchun.
+**Nega kerak:** hujumchi dastur orqali bazaga buyruq yuborsa ham, jadvalni o‘chira olmaydi. **Tipik xato:** `GRANT ALL ON ALL TABLES` faqat **hozir bor** jadvallarga ta’sir qiladi. Ertaga yaratilgan jadvalga dasturning ruxsati bo‘lmaydi, shu uchun `ALTER DEFAULT PRIVILEGES` kerak.
 :::
 
 ## Ishlab turgan jadvalni o‘zgartirish
 
-Production’dagi jadval o‘zgarishi — ehtiyotkor ish: ba’zi `ALTER TABLE` lar jadvalni **to‘liq qulflaydi** va qayta yozadi.
+Odamlar ishlatayotgan katta jadvalni o‘zgartirish xavfli: ba’zi buyruqlar uni **qulflab** qo‘yadi, tugaguncha hech kim yoza olmaydi. Xavfsiz yo‘llari:
 
 | O‘zgarish | Xavfi | Xavfsiz yo‘li |
 |---|---|---|
-| `ADD COLUMN … DEFAULT 'x'` (o‘zgarmas qiymat) | PG 11+ da tez, qayta yozmaydi | — |
-| `ADD COLUMN … DEFAULT now()` yoki `uuidv7()` (volatile) | Jadval qayta yoziladi | Defaultsiz qo‘shish → bo‘laklab to‘ldirish → keyin `DEFAULT` |
-| `SET NOT NULL` | Butun jadval tekshiriladi, qulf ostida | `ADD CONSTRAINT … CHECK (x IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` → `SET NOT NULL` (PG 18+: `ADD CONSTRAINT … NOT NULL x NOT VALID`) |
-| `ADD FOREIGN KEY` | Tekshiruv uzoq qulf ostida | `… NOT VALID` → `VALIDATE CONSTRAINT` (yengilroq qulf) |
-| `ALTER COLUMN TYPE` | Ko‘pincha qayta yozadi | Yangi ustun → ikki tomonlama yozish → ko‘chirish → almashtirish (6-bob) |
-| `CREATE INDEX` | Yozishni bloklaydi | `CREATE INDEX CONCURRENTLY` (4-bob) |
+| Ustun qo‘shish, odatiy qiymati oddiy (`DEFAULT 'x'`) | Yo‘q, tez | — |
+| Ustun qo‘shish, qiymati hisoblanadi (`uuidv7()`) | Butun jadval qayta yoziladi | Qiymatsiz qo‘shing → bo‘lak-bo‘lak to‘ldiring → keyin `DEFAULT` |
+| “Bo‘sh bo‘lmasin” (`SET NOT NULL`) | Hamma qator tekshiriladi, jadval qulflanadi | `CHECK (x IS NOT NULL) NOT VALID` → `VALIDATE` → `SET NOT NULL` (PG 18+: `NOT NULL x NOT VALID`) |
+| Tashqi kalit qo‘shish | Tekshiruv uzoq, qulf bilan | `NOT VALID` → `VALIDATE CONSTRAINT` |
+| Ustun turini almashtirish | Ko‘pincha qayta yoziladi | Yangi ustun ochib, asta ko‘chiring (6-bob) |
+| Indeks qo‘shish | Yozish to‘xtaydi | `CREATE INDEX CONCURRENTLY` (4-bob) |
 
 ::: api ALTER TABLE … ADD CONSTRAINT … NOT VALID · VALIDATE CONSTRAINT ¦ PostgreSQL
-Cheklovni ikki bosqichda qo‘shish: `NOT VALID` — faqat **yangi** yozuvlar tekshiriladi, buyruq bir zumda tugaydi; `VALIDATE CONSTRAINT` — eski qatorlarni tekshiradi, lekin yozishlarni bloklamaydigan qulf bilan.
+Qoidani ikki bosqichda qo‘shadi. `NOT VALID` — faqat **yangi** qatorlar tekshiriladi, bir zumda tugaydi. `VALIDATE` — eskilarini tekshiradi, lekin bu paytda boshqalar yozaveradi.
 
 ```sql
 ALTER TABLE tasks ADD CONSTRAINT tasks_priority_range CHECK (priority BETWEEN 1 AND 3) NOT VALID;
@@ -352,7 +379,7 @@ ALTER TABLE tasks ADD CONSTRAINT tasks_priority_range CHECK (priority BETWEEN 1 
 ALTER TABLE tasks VALIDATE CONSTRAINT tasks_priority_range;
 ```
 
-**Qachon:** katta jadvalga `CHECK` yoki `FOREIGN KEY` qo‘shishda. **Tipik xato:** migratsiyani bitta tranzaksiyada `ADD … NOT VALID` + `VALIDATE` qilib yozish — qulf baribir tranzaksiya oxirigacha ushlab turiladi; ularni alohida migratsiyalarga ajrating. Har migratsiyada `SET lock_timeout = '3s'` — qulfni kutib butun ilovani to‘xtatib qo‘ymaslik uchun.
+**Tipik xato:** ikkalasini bitta tranzaksiyada yozish: qulf baribir oxirigacha turadi. Alohida migratsiyalarga ajrating. Har migratsiyaga `SET lock_timeout = '3s'` qo‘shing: qulf bo‘shamasa, saytni to‘xtatib qo‘ymasdan voz kechadi.
 :::
 
 ::: rare
@@ -366,39 +393,39 @@ ALTER TABLE tasks VALIDATE CONSTRAINT tasks_priority_range;
 
 ## Muqobillar
 
-| Yondashuv | Kuchli tomoni | Zaif tomoni | Qachon |
+| Yo‘l | Yaxshi tomoni | Kamchiligi | Qachon |
 |---|---|---|---|
-| **SQL-first** (migratsiyalar SQL’da, ORM sxemani o‘qiydi) | Bazaning hamma imkoniyati: partial indeks, `EXCLUDE`, trigger’lar | Tiplarni generatsiya qilish qadami | Murakkab sxema, DBA bilan ishlash |
-| **ORM-first** (Prisma schema, Drizzle TS) | Bitta manba, avtomatik tiplar va migratsiyalar | Ba’zi imkoniyatlar faqat “raw SQL” migratsiya bilan | Ko‘p ilovalar — 6-bob |
-| **JSONB hamma narsa uchun** | Sxema o‘zgarishisiz yangi maydon | Cheklovlar, FK, statistika yo‘q; sifat kodga tushadi | Faqat haqiqatan o‘zgaruvchan qism (sozlamalar, integratsiya ma’lumoti) |
-| **EAV** (`entity, attribute, value` jadvali) | “Istalgan maydon” | So‘rovlar dahshatli, turlar yo‘q — **anti-pattern** | Deyarli hech qachon; o‘rniga JSONB |
-| **ID: ULID, Snowflake, NanoID** | Vaqt bo‘yicha tartib (ULID), qisqa (NanoID) | Bazaning o‘z turi emas | Mavjud tizimlar; yangi loyihada — `uuidv7` |
+| **Avval SQL** (jadvallar SQL’da yoziladi) | Bazaning hamma imkoniyati ochiq | Tiplarni alohida yasash kerak | Murakkab sxema |
+| **Avval ORM** (Prisma, Drizzle) | Tiplar va migratsiya o‘zi yasaladi | Ba’zi narsani SQL’da qo‘shish kerak | Ko‘p ilovalar, 6-bob |
+| **Hammasi JSONB’da** | Jadvalni o‘zgartirmasdan yangi maydon | Qoidalar va bog‘lanish yo‘q | Faqat haqiqatan o‘zgaruvchan qism |
+| **EAV** (“nomi, qiymati” jadvali) | Istalgan maydon | So‘rovlar juda chigal | Deyarli hech qachon |
+| **ULID, Snowflake, NanoID** | Boshqa turdagi `id` lar | Bazada alohida turi yo‘q | Mavjud tizimlar |
 
 ## Tipik xatolar
 
-1. **Cheklovsiz sxema** — “validatsiya kodda bor” deb `NOT NULL`, `UNIQUE`, `CHECK`, FK qo‘ymaslik.
-2. **Noyoblikni `SELECT` bilan tekshirish** — poyga holati; `UNIQUE` + `23505`.
-3. **FK ustunlariga indeks yo‘q** — sekin `JOIN` va `DELETE`.
-4. **Hamma joyda `CASCADE`** — bitta xato `DELETE` katta ma’lumotni o‘chiradi.
-5. **Registrli email noyobligi** — `Ali@x.uz` va `ali@x.uz` ikki hisob.
-6. **Tenant ustuni bor, lekin tarkibiy FK yoki RLS yo‘q** — bitta unutilgan `WHERE` ma’lumot sizishi.
-7. **`ENUM` ni tez-tez o‘zgaradigan ro‘yxat uchun** — qiymatni olib tashlash og‘riqli.
-8. **Hisoblagich yoki nusxa ustunlar yangilash mexanizmisiz** — vaqt o‘tib haqiqatdan uzoqlashadi.
-9. **Katta jadvalda bir martada `SET NOT NULL` yoki `ALTER TYPE`** — uzoq qulf, ilova to‘xtaydi.
-10. **Ilova superuser bilan ulanadi** — injection bo‘lsa butun server xavf ostida.
+1. **Qoidasiz jadval** — “kodda tekshiramiz” deb `NOT NULL`, `UNIQUE`, tashqi kalit qo‘ymaslik.
+2. **Takrorni `SELECT` bilan tekshirish** — `UNIQUE` kerak.
+3. **Tashqi kalit ustuniga indeks yo‘q.**
+4. **Hamma joyda `CASCADE`** — bitta xato ko‘p narsani o‘chiradi.
+5. **`Ali@x.uz` va `ali@x.uz` ikki hisob** bo‘lib qolgan.
+6. **`org_id` bor, lekin bazada himoyasi yo‘q.**
+7. **Tez o‘zgaradigan ro‘yxat uchun `ENUM`.**
+8. **Takror yozilgan son** (hisoblagich) yangilanmaydi.
+9. **Katta jadvalni bir yo‘la o‘zgartirish** — sayt to‘xtaydi.
+10. **Dastur `postgres` foydalanuvchisi bilan ulanadi.**
 
 ## Xavfsizlik
 
-- **Eng kam huquq:** alohida migrator, ilova va faqat o‘qish rollari; ilova roli DDL qila olmaydi.
-- **Sirlar** (`password_hash`, token xeshlari, API kalitlari) alohida ustunlarda va hech qachon `SELECT *` bilan API’ga chiqmaydi; ularni umuman alohida jadvalga ajratish ham mumkin.
-- **Tenant izolyatsiyasi** uch qatlamda: kod, tarkibiy FK, RLS (5-bob).
-- **Shaxsiy ma’lumot** — qaysi ustunlarda turgani hujjatlangan (`COMMENT ON COLUMN`), saqlash muddati va o‘chirish jarayoni bor.
-- **ID’lar avtorizatsiya o‘rnini bosmaydi** — UUID bo‘lsa ham har so‘rovda ruxsat tekshiriladi.
-- **Cheklov xatolari** foydalanuvchiga ichki nomlar bilan emas, tarjima qilingan holda (`users_email_key` → “Bu email band”).
+- **Uchta rol:** jadvallarni o‘zgartiradigan, dastur uchun va faqat o‘qiydigan.
+- **Maxfiy ustunlar** (`password_hash`) hech qachon API javobiga chiqmaydi; alohida jadvalga ajratsa ham bo‘ladi.
+- **Tashkilotlar** uch joyda ajratilgan: kod, tashqi kalit, RLS.
+- **Shaxsiy ma’lumot** qaysi ustunda ekani yozib qo‘yilgan va uni o‘chirish yo‘li bor.
+- **UUID ruxsat o‘rnini bosmaydi.**
+- **Baza xatosi** foydalanuvchiga tushunarli matn bilan: `users_email_key` → “Bu email band”.
 
 ::: new PostgreSQL 18–19
-- **PG 18:** `uuidv7()`; virtual generated ustunlar (standart); temporal `PRIMARY KEY/UNIQUE … WITHOUT OVERLAPS` va `FOREIGN KEY … PERIOD`; `NOT NULL` cheklovlarini `NOT VALID` bilan qo‘shish va nomlash; `ALTER TABLE … ALTER CONSTRAINT … NOT ENFORCED` (FK va CHECK uchun).
-- **PG 19:** foreign key tekshiruvlari tezlashdi (ommaviy `INSERT` ~2× tezroq); `REPACK (CONCURRENTLY)` — jadvalni bloklamasdan qayta joylash (5-bob).
+- **PG 18:** `uuidv7()`; o‘qishda hisoblanadigan ustunlar; vaqt oralig‘i ustma-ust tushmasin degan kalit (`WITHOUT OVERLAPS`); `NOT NULL` ni `NOT VALID` bilan qo‘shish.
+- **PG 19:** tashqi kalit tekshiruvi ~2 marta tezlashdi; `REPACK (CONCURRENTLY)` — jadvalni to‘xtatmasdan siqish (5-bob).
 :::
 
 ## Mashqlar

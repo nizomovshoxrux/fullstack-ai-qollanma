@@ -8,22 +8,24 @@ zonename: Ma’lumotlar
 roadmap: 10-hafta
 time: 12–14 soat
 versions: PostgreSQL 19 · node-postgres 8 · PgBouncer 1.2x
-lead: Bitta foydalanuvchi bilan hamma narsa ishlaydi. Muammolar ikki so‘rov bir vaqtda kelganda boshlanadi: ikki xaridor oxirgi mahsulotni oladi, ikki tahrir bir-birini o‘chiradi, pul bir hisobdan chiqib ikkinchisiga tushmay qoladi, cron ikki serverda ikki marta ishlaydi. Bu bob ularni yopadigan vositalarni beradi: tranzaksiyalar va `SAVEPOINT`, PostgreSQL’ning MVCC modeli, izolyatsiya darajalari, poyga holatlarining to‘rt xil yechimi, qator qulflari va `SKIP LOCKED` bilan navbat, advisory qulflar, tranzaksion outbox, Row-Level Security bilan tenant izolyatsiyasi va ulanishlar havzasi.
+lead: Bitta odam ishlaganda hammasi yaxshi. Muammo ikki so‘rov **bir vaqtda** kelganda chiqadi: ikki xaridor oxirgi tovarni oladi, biri ikkinchisining o‘zgarishini o‘chirib yuboradi, pul bir hisobdan chiqib, ikkinchisiga tushmaydi. Bobda bularning hammasiga yechim bor: tranzaksiyalar, qulflar, versiya raqami, navbat, xabarni yo‘qotmaslik va tashkilotlarni bazaning o‘zida ajratish.
 ---
 
 ## Tranzaksiya: hammasi yoki hech narsa
 
-**Vazifasi.** Tranzaksiya bir nechta amalni **bitta bo‘linmas birlik** qiladi: yo hammasi qo‘llanadi (`COMMIT`), yo hech biri (`ROLLBACK` yoki xato). Pul o‘tkazish — klassik misol: bir hisobdan ayirish va boshqasiga qo‘shish alohida bajarilsa, orada server o‘chsa pul “yo‘qoladi”.
+**Bu nima.** Tranzaksiya — bir nechta amalni bitta butun qilish: yo hammasi bajariladi (`COMMIT`), yo hech biri (`ROLLBACK`). Masalan, pul o‘tkazish: birinchi hisobdan ayirildi, ikkinchisiga qo‘shishdan oldin server o‘chib qoldi. Tranzaksiya bo‘lsa, birinchisi ham bekor bo‘ladi va pul yo‘qolmaydi.
 
-| ACID | Ma’nosi | PostgreSQL’da qanday |
+Tranzaksiya to‘rt narsani kafolatlaydi (**ACID**):
+
+| | Ma’nosi | Nima ta’minlaydi |
 |---|---|---|
-| **A**tomicity | Hammasi yoki hech narsa | `ROLLBACK`, xatoda avtomatik bekor |
-| **C**onsistency | Cheklovlar doim bajarilgan | `NOT NULL`, `CHECK`, FK, `UNIQUE` tranzaksiya oxirida ham to‘g‘ri |
-| **I**solation | Parallel tranzaksiyalar bir-biriga xalal bermaydi (darajasiga qarab) | MVCC + izolyatsiya darajalari |
-| **D**urability | `COMMIT` dan keyin ma’lumot yo‘qolmaydi | WAL (write-ahead log) diskka yoziladi |
+| **A**tomicity | Hammasi yoki hech narsa | `ROLLBACK`, xato bo‘lsa o‘zi bekor qiladi |
+| **C**onsistency | Qoidalar hech qachon buzilmaydi | `NOT NULL`, `CHECK`, `UNIQUE` |
+| **I**solation | Bir vaqtda ishlaganlar bir-biriga xalaqit bermaydi | Izolyatsiya darajalari (pastda) |
+| **D**urability | Saqlangan narsa server o‘chsa ham yo‘qolmaydi | O‘zgarishlar avval diskdagi jurnalga yoziladi |
 
 ::: api BEGIN … COMMIT | ROLLBACK ¦ PostgreSQL
-`BEGIN` tranzaksiyani ochadi, `COMMIT` saqlaydi, `ROLLBACK` bekor qiladi. Tranzaksiya ichidagi biror buyruq xato bersa, tranzaksiya **bekor holatga** o‘tadi: keyingi buyruqlar `25P02` bilan rad etiladi, `COMMIT` esa aslida `ROLLBACK` qiladi.
+`BEGIN` — boshlash, `COMMIT` — saqlash, `ROLLBACK` — bekor qilish. Ichidagi bitta buyruq xato bersa, qolganlari ham bajarilmaydi: `ROLLBACK` qilmaguningizcha baza hammasini rad etadi (`25P02`).
 
 ```sql
 BEGIN;
@@ -33,13 +35,13 @@ INSERT INTO transfers (from_id, to_id, amount) VALUES (1, 2, 300);
 COMMIT;
 ```
 
-**Qachon:** bir biznes amali bir nechta yozishdan iborat bo‘lsa (buyurtma + qatorlari + ombor qoldig‘i). `BEGIN` siz har buyruq o‘zi alohida tranzaksiya (**autocommit**).
+**Qachon:** bitta ish bir necha yozuvdan iborat bo‘lsa: buyurtma, uning mahsulotlari va ombordagi qoldiq. `BEGIN` yozilmasa, har buyruq alohida saqlanadi.
 
-**Tipik xato:** tranzaksiya ichida tashqi HTTP so‘rov, email yuborish yoki foydalanuvchini kutish — tranzaksiya (va qulflar) soniyalab ochiq qoladi. Tranzaksiya — qisqa, faqat baza ishi; tashqi effektlar — `COMMIT` dan keyin yoki outbox orqali (pastda).
+**Tipik xato:** tranzaksiya ichida xat yuborish yoki boshqa saytga so‘rov. U bir necha soniya ochiq turadi va boshqalarni kuttiradi. Ichida faqat bazaga oid qisqa ish bo‘lsin.
 :::
 
 ::: api SAVEPOINT nom · ROLLBACK TO SAVEPOINT nom · RELEASE SAVEPOINT nom ¦ PostgreSQL
-Tranzaksiya ichidagi “nazorat nuqtasi”: undan keyingi o‘zgarishlarni bekor qilib, tranzaksiyani davom ettirish mumkin. Xato bilan bekor holatga tushgan tranzaksiyani ham `ROLLBACK TO SAVEPOINT` “tiklaydi”.
+Tranzaksiya ichidagi “saqlash nuqtasi”, o‘yindagidek. Keyingi qism xato bersa, hammasini emas, faqat shu nuqtagacha qaytasiz.
 
 ```sql
 BEGIN;
@@ -51,15 +53,15 @@ INSERT INTO order_items (order_id, product_id, qty) VALUES (10, 1, 2);
 COMMIT;
 ```
 
-**Qachon:** ixtiyoriy qism muvaffaqiyatsiz bo‘lsa ham asosiy ish saqlanishi kerak; ORM’larda ichma-ich tranzaksiyalar savepoint bilan amalga oshiriladi. **Tipik xato:** har bir qator uchun savepoint (ommaviy importda) — har biri qo‘shimcha xarajat; xatoli qatorlarni oldindan filtrlang yoki `ON CONFLICT` ishlating.
+**Qachon:** qo‘shimcha qism bajarilmasa ham, asosiysi saqlanishi kerak. Bu yerda sovg‘a qo‘shilmadi, lekin buyurtma qoldi. Minglab qatorda har biriga savepoint qo‘ymang, sekinlashadi.
 :::
 
 ## Node.js’da tranzaksiya
 
-Havza (pool) har `query` ni **istalgan bo‘sh ulanishga** yuboradi. Tranzaksiyaning hamma buyruqlari esa **bitta ulanishda** bo‘lishi shart — shuning uchun ulanish olinadi va oxirida qaytariladi:
+Dasturda bir nechta tayyor ulanish bor (**pool**). Oddiy `pool.query` istalgan bo‘shini oladi. Tranzaksiyaning hamma buyrug‘i esa **bitta ulanishdan** ketishi shart. Shuning uchun ulanish alohida olinadi va oxirida qaytariladi:
 
 ::: api pool.connect() → client.query('BEGIN') … client.release() ¦ pg (node-postgres)
-`pool.connect()` havzadan alohida ulanish beradi; tranzaksiya shu `client` orqali bajariladi; `release()` — havzaga qaytarish (**`finally` da**, aks holda havza “oqadi” va bir kuni ilova osilib qoladi).
+`pool.connect()` — bitta ulanishni oladi, `release()` — qaytaradi. Qaytarish `finally` ichida bo‘lsin: unutilsa, ulanishlar tugab, sayt qotib qoladi.
 
 ```js
 export async function withTransaction(pool, fn) {
@@ -83,24 +85,32 @@ await withTransaction(pool, async tx => {
 })
 ```
 
-**Qachon:** har bir ko‘p qadamli yozish. Prisma’da — `prisma.$transaction(async tx => …)`, Drizzle’da — `db.transaction(async tx => …)` (6-bob); ichida doim `tx` ishlatiladi.
+::: izoh
+`const client = await pool.connect()` :: Bitta ulanishni o‘zimizga olamiz.
+`const result = await fn(client)` :: Asosiy ish shu yerda, u shu ulanishdan foydalanadi.
+`await client.query('COMMIT')` :: Hammasi yaxshi — saqlaymiz.
+`await client.query('ROLLBACK')` :: Xato bo‘ldi — hammasini bekor qilamiz.
+`client.release()` :: Nima bo‘lsa ham, ulanishni qaytaramiz.
+:::
 
-**Tipik xato:** tranzaksiya ichida `pool.query(…)` chaqirish — u **boshqa ulanishga** ketadi va tranzaksiyadan tashqarida bajariladi (va hali `COMMIT` qilinmagan qatorlarni ko‘rmaydi).
+Prisma’da buning tayyori bor: `prisma.$transaction(async tx => …)`, Drizzle’da — `db.transaction(async tx => …)` (6-bob).
+
+**Tipik xato:** tranzaksiya ichida `tx` o‘rniga `pool.query(…)` yozish. U **boshqa ulanishdan** ketadi va tranzaksiyaga kirmaydi.
 :::
 
 ## MVCC: o‘quvchilar yozuvchilarni kutmaydi
 
-PostgreSQL **MVCC** (Multi-Version Concurrency Control) bilan ishlaydi: `UPDATE` qatorni joyida o‘zgartirmaydi — eski versiyani “o‘chirilgan” deb belgilab, **yangi versiya** yozadi. Har qator versiyasida uni yaratgan (`xmin`) va o‘chirgan (`xmax`) tranzaksiya raqami bor. Har so‘rov o‘z **snapshot**’i bo‘yicha qaysi versiya ko‘rinishini hal qiladi.
+**Bu nima.** PostgreSQL qatorni o‘zgartirganda eskisini o‘chirmaydi, yoniga **yangi nusxa** yozadi. Shuning uchun kimdir uzun hisobotni o‘qib turganda, boshqasi bemalol o‘zgartira oladi: hisobot eski nusxani ko‘raveradi.
 
-::: sim mvcc | Olti qadam: versiyalar qanday to‘planadi va unutilgan tranzaksiya nega tozalashni to‘xtatadi.
+::: sim mvcc | Eski nusxalar qanday to‘planadi va yopilmagan tranzaksiya nega tozalashga xalaqit beradi.
 :::
 
-Oqibatlari:
+Bundan kelib chiqadi:
 
-- **O‘qish yozishni, yozish o‘qishni bloklamaydi.** Uzun hisobot so‘rovi `UPDATE` larni to‘xtatmaydi.
-- **Ikki yozuvchi** bir qatorni o‘zgartirsa, ikkinchisi birinchisining `COMMIT`/`ROLLBACK` ini **kutadi** (qator qulfi).
-- **O‘lik versiyalar** (dead tuples) jadvalda qoladi — ularni **VACUUM** (avtomatik: autovacuum) tozalab joyni qayta ishlatadi. `UPDATE` ko‘p jadvallar shishadi (bloat).
-- **Uzoq ochiq tranzaksiya** — eng xavflisi: undan keyingi hamma o‘lik versiyalarni VACUUM tozalay olmaydi, jadvallar va indekslar shishadi. `idle in transaction` holatidagi ulanishlar — tipik sabab.
+- **O‘qish yozishga, yozish o‘qishga xalaqit bermaydi.**
+- **Ikki kishi bitta qatorni o‘zgartirsa**, ikkinchisi birinchisini kutadi.
+- **Eski nusxalar** joy egallab turadi. Ularni **VACUUM** o‘zi tozalaydi.
+- **Uzoq ochiq qolgan tranzaksiya** tozalashni to‘xtatadi va jadval kattalashib boraveradi. Ko‘pincha sababi — kodda yopilmay qolgani.
 
 ```sql
 -- Uzoq ochiq tranzaksiyalar va "idle in transaction" ulanishlar
@@ -111,22 +121,22 @@ ORDER BY xact_start
 LIMIT 10;
 ```
 
-Himoya: `idle_in_transaction_session_timeout = '30s'`, `statement_timeout`, ilovada tranzaksiyalarni qisqa tutish. PG 19 dagi `REPACK (CONCURRENTLY)` shishgan jadvalni **bloklamasdan** qayta joylaydi (`VACUUM FULL` jadvalni to‘liq qulflardi).
+Himoya: `idle_in_transaction_session_timeout = '30s'` — unutilganini baza o‘zi yopadi. Kattalashib ketgan jadvalni PG 19 dagi `REPACK (CONCURRENTLY)` saytni to‘xtatmasdan siqadi.
 
 ## Izolyatsiya darajalari
 
-Izolyatsiya darajasi tranzaksiya boshqa tranzaksiyalarning o‘zgarishlarini **qachon** ko‘rishini belgilaydi:
+Tranzaksiya ishlab turganda boshqalarning o‘zgarishini ko‘radimi? Buni **izolyatsiya darajasi** belgilaydi:
 
-| Daraja | Snapshot | Mumkin bo‘lgan anomaliyalar | Qachon |
+| Daraja | Nimani ko‘radi | Qanday xato bo‘lishi mumkin | Qachon |
 |---|---|---|---|
-| **Read Committed** (standart) | Har **buyruq** boshida yangi | Takrorlanmaydigan o‘qish, “yo‘qolgan yangilanish” (o‘qib-yozishda), phantom | Ko‘p ilovalar; atomar `UPDATE` va qulflar bilan |
-| **Repeatable Read** | Tranzaksiya boshida bitta | Write skew; parallel o‘zgartirilgan qatorni yangilasa — `40001` xato | Izchil hisobot, bir nechta o‘qishli mantiq |
-| **Serializable** | Bitta + konfliktlar kuzatuvi | Yo‘q — natija qandaydir ketma-ket tartibdagidek; o‘rniga `40001` xatolar | Murakkab invariantlar (ikki qatorga bog‘liq qoida) |
+| **Read Committed** (odatiy) | Har buyruqda eng oxirgi saqlangan holat | O‘qib, hisoblab, yozsangiz, birovning ishini o‘chirib yuborishingiz mumkin | Ko‘p ilovalarda |
+| **Repeatable Read** | Boshidan oxirigacha bitta holat | Ikki qatorga bog‘liq qoida buzilishi mumkin; to‘qnashsa `40001` | Bir necha so‘rovli hisobot |
+| **Serializable** | Go‘yo hamma birma-bir ishlagandek | Yo‘q, lekin `40001` ko‘proq chiqadi | Murakkab qoidalar |
 
-PostgreSQL’da “Read Uncommitted” ham Read Committed kabi ishlaydi — **iflos o‘qish** (commit qilinmagan ma’lumotni ko‘rish) umuman yo‘q.
+Saqlanmagan o‘zgarishni boshqalar PostgreSQL’da hech qachon ko‘rmaydi.
 
 ::: api SET TRANSACTION ISOLATION LEVEL … · BEGIN ISOLATION LEVEL SERIALIZABLE ¦ PostgreSQL
-Joriy tranzaksiya izolyatsiyasini belgilaydi (birinchi so‘rovdan oldin). `REPEATABLE READ` va `SERIALIZABLE` da parallel konflikt bo‘lsa, baza tranzaksiyani `40001` (`could not serialize access…`) bilan rad etadi — **ilova uni qayta urinishi kerak**.
+Shu tranzaksiya uchun darajani tanlaydi. Kuchli darajada to‘qnashuv bo‘lsa, baza `40001` xatosini beradi: “boshqasi o‘zgartirib qo‘ydi, boshidan urinib ko‘ring”. **Qayta urinishni kodda o‘zingiz yozasiz.**
 
 ```js
 async function serializable(pool, fn, attempts = 3) {
@@ -144,16 +154,22 @@ async function serializable(pool, fn, attempts = 3) {
 }
 ```
 
-**Qachon:** qoida bir nechta qatorga bog‘liq va uni cheklov bilan ifodalab bo‘lmasa (“navbatchi shifokorlar soni 1 dan kam bo‘lmasin”). **Qachon emas:** oddiy hisoblagich — atomar `UPDATE` sodda va tez.
+::: izoh
+`SET TRANSACTION ISOLATION LEVEL SERIALIZABLE` :: Eng kuchli daraja yoqiladi.
+`if (e.code !== '40001' || i >= attempts) throw e` :: Boshqa xato bo‘lsa yoki 3 marta urinib bo‘lingan bo‘lsa, taslim bo‘ladi.
+`20 * 2 ** i + Math.random() * 20` :: Har safar uzoqroq va biroz tasodifiy kutadi, yana to‘qnashib qolmaslik uchun.
+:::
 
-**Tipik xato:** `SERIALIZABLE` qo‘yib, qayta urinish yozmaslik — foydalanuvchi tasodifiy 500 xatolarni ko‘radi.
+**Qachon:** qoida bir necha qatorga bog‘liq bo‘lsa: “navbatchi shifokorlar bittadan kam bo‘lmasin”. Oddiy hisoblagichga kerak emas.
+
+**Tipik xato:** `SERIALIZABLE` qo‘yib, qayta urinishni yozmaslik: foydalanuvchi tushunarsiz xatolar ko‘radi.
 :::
 
 ## Poyga holatlari va ularning yechimlari
 
-Eng ko‘p uchraydigan xato — ilovada **o‘qib, hisoblab, yozish** (read-modify-write):
+**Poyga holati** (race condition) — natija kim birinchi ulgurganiga bog‘liq bo‘lib qolishi. Eng ko‘p uchraydigani: kodda **o‘qib, hisoblab, keyin yozish**.
 
-::: sim izolyatsiya | To‘rt ssenariy: xato, qulf, SERIALIZABLE va deadlock.
+::: sim izolyatsiya | Pul yo‘qolishi va uch yechim. Oxirida — ikkalasi bir-birini kutib qolsa.
 :::
 
 ```js
@@ -163,17 +179,17 @@ if (rows[0].stock < 1) throw new Error('Tugagan')
 await db.query('UPDATE products SET stock = $1 WHERE id = $2', [rows[0].stock - 1, id])
 ```
 
-To‘rt yechim — birinchisidan boshlang:
+To‘rt yechim bor, birinchisidan boshlang:
 
 | Yechim | Qanday | Qachon |
 |---|---|---|
-| **1. Atomar `UPDATE`** | `UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock > 0 RETURNING stock` — 0 qator = tugagan | Hisoblagich, qoldiq, limit — eng sodda va tez |
-| **2. Cheklov** | `CHECK (stock >= 0)`, `UNIQUE` | Invariantni baza kafolatlaydi; xatoni 409 ga aylantirish |
-| **3. Pessimistik qulf** | `SELECT … FOR UPDATE` → hisob → `UPDATE` (bitta tranzaksiyada) | Mantiq murakkab, SQL’ga sig‘maydi; konflikt tez-tez |
-| **4. Optimistik qulf** | `version` ustuni: `UPDATE … WHERE id = $1 AND version = $2`; 0 qator → `409 Conflict` | Foydalanuvchi tahrirlari (formalar), konflikt kam; uzoq “o‘qish → yozish” oralig‘i |
+| **1. Hisobni bazaga topshirish** | `UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock > 0 RETURNING stock` — qator qaytmasa, tovar tugagan | Qoldiq, hisoblagich. Eng oddiy va tez |
+| **2. Bazadagi qoida** | `CHECK (stock >= 0)`, `UNIQUE` | Baza o‘zi yo‘l qo‘ymaydi |
+| **3. Oldindan qulflash** (pessimistik) | `SELECT … FOR UPDATE`, keyin hisob, keyin yozish | Hisob murakkab, to‘qnashuv ko‘p |
+| **4. Versiya raqami** (optimistik) | `WHERE id = $1 AND version = $2`; qator qaytmasa — `409` | Odam tahrirlaydigan formalar |
 
 ::: api UPDATE … SET …, version = version + 1 WHERE id = $1 AND version = $2 ¦ optimistic locking
-Klient o‘qigan `version` ni qaytarib yuboradi; yozish faqat versiya o‘zgarmagan bo‘lsa amalga oshadi. 0 qator — kimdir oraliqda o‘zgartirgan: API `409 Conflict` (yoki `If-Match`/`ETag` bilan `412`) qaytaradi, frontend yangilangan holatni ko‘rsatadi (1-tom, 2-tom 3-bob).
+Har qatorda versiya raqami bor. Sahifa ochilganda u brauzerga ham boradi va saqlashda qaytib keladi. Orada boshqa odam o‘zgartirgan bo‘lsa, raqam mos kelmaydi va hech narsa yozilmaydi.
 
 ```js
 const { rows } = await db.query(
@@ -187,22 +203,29 @@ if (!rows.length) {
 return { status: 200, task: rows[0] }
 ```
 
-**Qachon:** tahrirlash formalari, ko‘p qurilmali ilovalar, uzun “o‘qish → foydalanuvchi o‘ylaydi → yozish”. **Tipik xato:** versiyani **klientdan** olmasdan, o‘sha so‘rov ichida o‘qib tekshirish — bu poyga holatini yopmaydi.
+::: izoh
+`version = version + 1` :: Har o‘zgarishda raqam bittaga oshadi.
+`WHERE id = $1 AND version = $2` :: Faqat foydalanuvchi ko‘rgan versiya hali ham shu bo‘lsa yozadi.
+`if (!rows.length)` :: Hech narsa yozilmadi. Endi sababini aniqlaymiz:
+`{ status: 409 } : { status: 404 }` :: Vazifa bor — demak, boshqasi o‘zgartirgan (409). Yo‘q bo‘lsa — o‘chirilgan (404).
+:::
+
+**Tipik xato:** versiyani brauzerdan emas, shu so‘rovning ichida o‘qib olish. Bunda foydalanuvchi eski matnni ko‘rib turgani bilinmay qoladi.
 :::
 
 ## Qulflar
 
-**Qator qulflari** `UPDATE`/`DELETE` da avtomatik olinadi; `SELECT … FOR UPDATE` bilan oldindan:
+**Qulf** — “bu qator bilan ishlayapman, kutib turing” degani. `UPDATE` va `DELETE` uni o‘zi oladi. Oldindan olish uchun `SELECT` ga qo‘shiladi:
 
-| Rejim | Kimni bloklaydi | Qachon |
+| Yozuv | Nima qiladi | Qachon |
 |---|---|---|
-| `FOR UPDATE` | Boshqa `UPDATE/DELETE` va `FOR …` qulflar | Qatorni o‘qib, keyin o‘zgartirish |
-| `FOR NO KEY UPDATE` | Kamroq (FK tekshiruvlarini bloklamaydi) | Kalit ustunlari o‘zgarmasa — `UPDATE` o‘zi shuni oladi |
-| `FOR SHARE` | Yozishlarni | “Bu qator o‘chmasin” (bog‘langan qatorni yaratishda) |
-| `NOWAIT` · `SKIP LOCKED` | Kutish o‘rniga darhol xato · qulflanganlarni tashlab o‘tish | Foydalanuvchiga tez javob · **navbatlar** |
+| `FOR UPDATE` | Boshqalar bu qatorni o‘zgartira olmaydi, kutadi | O‘qib, keyin o‘zgartirmoqchisiz |
+| `FOR NO KEY UPDATE` | Shunga o‘xshash, lekin yengilroq | `UPDATE` ning o‘zi ko‘pincha shuni oladi |
+| `FOR SHARE` | Hech kim o‘zgartirmasin, lekin o‘qisa bo‘ladi | “Shu loyiha o‘chib ketmasin” |
+| `NOWAIT` · `SKIP LOCKED` | Kutmasdan xato berish · band qatorlarni o‘tkazib yuborish | Tez javob · **navbatlar** |
 
 ::: api SELECT … FOR UPDATE SKIP LOCKED LIMIT n ¦ PostgreSQL
-Boshqa tranzaksiya qulflagan qatorlarni **tashlab o‘tib**, bo‘shlarini qulflaydi. Bir nechta worker bitta jadvaldan vazifalarni bir-birini kutmasdan va ikki marta olmasdan oladi — PostgreSQL’da navbatning asosi (pg-boss, Graphile Worker shunday ishlaydi, 8-bob).
+Boshqalar olib qo‘ygan qatorlarni **o‘tkazib yuborib**, bo‘shini oladi. Bir nechta ishchi bitta ro‘yxatdan vazifa olganda, ular bir-birini kutmaydi va bitta ishni ikki marta bajarmaydi (8-bob).
 
 ```sql
 UPDATE jobs SET status = 'running', locked_by = $1, started_at = now()
@@ -216,14 +239,18 @@ WHERE id = (
 RETURNING id, kind, payload;
 ```
 
-**Qachon:** fon vazifalari, outbox relay, “bitta workerga bitta vazifa”. **Qachon emas:** hisobot — `SKIP LOCKED` ataylab **to‘liq bo‘lmagan** natija beradi.
-
-**Tipik xato:** `(status, run_at)` bo‘yicha indeks yo‘q — har worker butun jadvalni skanerlaydi; bajarilgan vazifalarni jadvalda abadiy saqlash — navbat sekinlashadi (arxivlash yoki partial indeks `WHERE status = 'queued'`).
+::: izoh
+`WHERE status = 'queued' AND run_at <= now()` :: Navbatda turgan va vaqti kelgan ishlar.
+`FOR UPDATE SKIP LOCKED` :: Boshqa ishchi olganlarini o‘tkazib yubor.
+`UPDATE jobs SET status = 'running'` :: Olingani darhol “bajarilmoqda” deb belgilanadi.
 :::
 
-**Jadval qulflari.** `ALTER TABLE`, `DROP`, `TRUNCATE`, oddiy `CREATE INDEX` jadvalni og‘ir qulf bilan oladi. Eng xavfli holat — **qulf navbati**: migratsiyadagi `ALTER TABLE` uzoq so‘rov tugashini kutadi, uning orqasida esa **hamma** oddiy `SELECT` lar ham navbatga turadi — ilova bir zumda to‘xtaydi. Himoya: migratsiyalarda `SET lock_timeout = '3s'` va qayta urinish (2-bob).
+**Tipik xato:** `(status, run_at)` ga indeks qo‘ymaslik va bajarilganlarni jadvalda abadiy qoldirish: navbat sekinlashib boradi.
+:::
 
-**Deadlock** — ikki tranzaksiya bir-birining qulfini kutadi (A: 1-qator, keyin 2-qator; B: 2-qator, keyin 1-qator). PostgreSQL buni ~1 soniyada (`deadlock_timeout`) aniqlab, birini `40P01` bilan bekor qiladi. Oldini olish: qulflarni **doim bir xil tartibda** olish (masalan, `ORDER BY id` bilan `FOR UPDATE`), tranzaksiyalarni qisqa tutish; ilovada `40P01` ni ham qayta urinish.
+**Jadvalning o‘zi ham qulflanadi** — uning tuzilishini o‘zgartirganda (`ALTER TABLE`). Eng xavflisi: o‘zgartirish uzun so‘rov tugashini kutadi, uning ortidan esa **hamma** oddiy so‘rovlar ham navbatga turadi va sayt to‘xtaydi. Himoya: `SET lock_timeout = '3s'` — ulgurmasa, voz kechadi (2-bob).
+
+**Deadlock** — ikki tranzaksiya bir-birini kutib qolishi. Baza 1 soniyada payqab, bittasini to‘xtatadi (`40P01`). Oldini olish: qatorlarni **doim bir xil tartibda** qulflang (`ORDER BY id`) va bu xatoda qayta urining.
 
 ```sql
 -- Kim kimni kutyapti
@@ -235,7 +262,7 @@ WHERE cardinality(pg_blocking_pids(a.pid)) > 0;
 ## Advisory qulflar
 
 ::: api pg_advisory_xact_lock(kalit) · pg_try_advisory_lock(kalit) · pg_advisory_unlock(kalit) ¦ PostgreSQL
-Hech qanday qatorga bog‘lanmagan, ilova o‘zi ma’no beradigan qulf (butun son kaliti). `_xact_` — tranzaksiya oxirida avtomatik bo‘shaydi; sessiya qulfi — `unlock` gacha yoki ulanish yopilguncha. `try` — kutmasdan `true/false`.
+Hech qaysi qatorga bog‘lanmagan qulf, ma’nosini o‘zingiz berasiz: “kunlik hisobotni kim tuzyapti”. `_xact_` — tranzaksiya tugashi bilan o‘zi ochiladi. `try` — kutmaydi, darhol “oldim” yoki “band” deydi.
 
 ```sql
 -- Cron vazifasi: 3 ta ilova nusxasidan faqat bittasi bajarsin
@@ -245,12 +272,12 @@ SELECT pg_try_advisory_xact_lock(hashtext('daily-report')) AS olindi;   -- false
 COMMIT;
 ```
 
-**Qachon:** migratsiyalarni bir vaqtda bitta jarayon bajarishi (shu qo‘llanma ilovasining `api/src/db/migrate.ts` i `pg_advisory_lock(72177)` ishlatadi), cron/scheduled vazifalar, “bitta foydalanuvchi uchun bitta eksport”. **Tipik xato:** sessiya qulfini PgBouncer’ning transaction rejimida ishlatish — keyingi so‘rov boshqa ulanishga tushadi va qulf “osilib” qoladi; tranzaksiya qulfi (`_xact_`) xavfsiz.
+**Qachon:** bir nechta serverdan **faqat bittasi** bajarishi kerak bo‘lgan ish: vaqtli vazifa, jadvallarni yangilash. Shu qo‘llanma serveri ham migratsiyada shundan foydalanadi. **Tipik xato:** PgBouncer bilan `_xact_` siz turini ishlatish: qulf boshqa ulanishda osilib qoladi.
 :::
 
 ## Tranzaksion outbox
 
-“Bazaga yozish” va “navbatga/brokerga hodisa yuborish” — ikki xil tizim; ularni bitta tranzaksiyada bajarib bo‘lmaydi (2-tom 11-bob). Yechim — hodisani **o‘sha tranzaksiyada** bazadagi `outbox` jadvaliga yozish, alohida jarayon (relay) esa uni o‘qib yuboradi:
+Vazifani bazaga yozdingiz, endi “yaratildi” degan xabarni navbatga yuborasiz. Bular ikki alohida tizim: orada server o‘chsa, vazifa bor, xabar yo‘q bo‘ladi. Yechim: xabarni ham **shu tranzaksiyada** `outbox` jadvaliga yozing, alohida jarayon esa uni o‘qib, navbatga yuboradi:
 
 ```sql
 BEGIN;
@@ -268,14 +295,20 @@ RETURNING o.id, o.type, o.payload;
 -- … navbatga yuborish; muvaffaqiyatsiz bo‘lsa — tranzaksiya ROLLBACK, keyinroq qayta
 ```
 
-Kafolat — **kamida bir marta** (at-least-once): relay yuborib, `COMMIT` dan oldin yiqilsa, hodisa qayta yuboriladi. Shuning uchun iste’molchilar **idempotent** bo‘lishi kerak (hodisa `id` si bo‘yicha takrorni tashlab yuborish, 8-bob).
+::: izoh
+`INSERT INTO outbox (aggregate,…` :: Vazifa bilan bir tranzaksiyada: yo ikkalasi, yo hech biri.
+`WHERE published_at IS NULL` :: Yuboruvchi jarayon hali ketmagan xabarlarni oladi.
+`SET published_at = now()` :: Yuborilganini belgilaydi.
+:::
+
+Xabar **kamida bir marta** yetib boradi, ba’zan ikki marta. Shuning uchun qabul qiluvchi raqamiga qarab takrorini tashlab yuborsin (8-bob).
 
 ## Row-Level Security
 
-2-bobda tenant izolyatsiyasining ikki qatlami bor edi — kod va tarkibiy FK. Uchinchisi — **baza siyosati**: ilova `WHERE org_id = …` ni unutsa ham, boshqa tashkilot qatorlari ko‘rinmaydi.
+**Bu nima.** Bazaning o‘zidagi filtr: “bu ulanish faqat o‘z tashkiloti qatorlarini ko‘radi”. Kodda `WHERE org_id = …` esdan chiqsa ham, begona qator chiqmaydi. Bu — 2-bobdagi himoyalarning uchinchisi.
 
 ::: api ALTER TABLE … ENABLE ROW LEVEL SECURITY · CREATE POLICY … USING (…) WITH CHECK (…) ¦ PostgreSQL
-RLS yoqilgan jadvalda har so‘rov avtomatik ravishda siyosat sharti bilan filtrlanadi: `USING` — qaysi qatorlar ko‘rinadi/o‘zgartiriladi, `WITH CHECK` — qanday qatorlarni yozish mumkin. Joriy tenant odatda sessiya sozlamasida: `set_config('app.org_id', $1, true)` (`true` — faqat shu tranzaksiya uchun).
+Jadvalda yoqiladi va qoida yoziladi. `USING` — qaysi qatorlar ko‘rinadi, `WITH CHECK` — qanday qatorlarni yozsa bo‘ladi. Hozirgi tashkilot har tranzaksiya boshida bazaga aytib qo‘yiladi.
 
 ```sql
 ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
@@ -288,19 +321,26 @@ SELECT set_config('app.org_id', $1, true);
 SELECT * FROM tasks;          -- faqat shu tashkilot vazifalari
 ```
 
-**Qachon:** multi-tenant SaaS — “ikkinchi himoya qatori”. **Muhim:** jadval egasi va `BYPASSRLS` rollar (superuser) siyosatni chetlab o‘tadi — ilova **alohida, egasi bo‘lmagan** rol bilan ulanishi kerak (yoki `ALTER TABLE … FORCE ROW LEVEL SECURITY`).
+::: izoh
+`ENABLE ROW LEVEL SECURITY` :: Shu jadvalda filtr yoqildi.
+`USING (org_id = current_setting('app.org_id')::uuid)` :: Faqat hozirgi tashkilot qatorlari ko‘rinadi.
+`SELECT set_config('app.org_id', $1, true)` :: “Hozir shu tashkilot nomidan ishlayapman”. `true` — faqat shu tranzaksiya uchun.
+`SELECT * FROM tasks;` :: Filtr yozilmagan, lekin baza baribir faqat o‘zinikini beradi.
+:::
 
-**Tipik xato:** `SET app.org_id = …` (sessiya darajasida) havza bilan — ulanish keyingi so‘rovga boshqa tashkilot nomidan qaytadi. Doim tranzaksiya ichida `set_config(…, true)` yoki `SET LOCAL`. Yana: sozlama berilmasa `current_setting('app.org_id')` xato beradi — bu yaxshi (“tenant yo‘q — hech narsa yo‘q”); `current_setting('app.org_id', true)` esa `NULL` qaytaradi va siyosat hech narsani ko‘rsatmaydi.
+**Muhim:** jadval egasi va admin bu filtrni chetlab o‘tadi. Dastur **boshqa rol** bilan ulansin yoki `FORCE ROW LEVEL SECURITY` yozing.
+
+**Tipik xato:** `set_config` o‘rniga oddiy `SET`. Ulanish pool’ga qaytadi va keyingi foydalanuvchi **oldingi tashkilot** nomidan ishlab qoladi.
 :::
 
 ## Ulanishlar va havza
 
-Har PostgreSQL ulanishi — alohida **jarayon** (bir necha MB xotira). `max_connections` odatda 100–200; 10 ta ilova nusxasi × 20 ulanishli havza = 200 — chegaraga yetdi. Qoidalar:
+Har ulanish bazada alohida jarayon va xotira oladi, soni cheklangan (odatda 100–200). 10 ta server × 20 ta ulanish — chegaraga yetdik. Qoidalar:
 
-- **Havza hajmi kichik bo‘lsin**: ko‘p hollarda 5–20 yetadi; ko‘proq ulanish ≠ ko‘proq tezlik (baza CPU yadrolari cheklangan). Boshlang‘ich formula: `yadrolar × 2 + disklar`.
-- **PgBouncer** (transaction rejimi) — minglab klient ulanishini o‘nlab server ulanishiga aylantiradi. Cheklovi: sessiya holati (sessiya `SET`, advisory sessiya qulflari, `LISTEN`) ishlamaydi; prepared statement’lar PgBouncer 1.21+ da qo‘llab-quvvatlanadi.
-- **Serverless** (Lambda, edge) — har chaqiruvda yangi ulanish; HTTP-asosli drayverlar yoki provayderning pooler’i kerak.
-- **Vaqt chegaralari**: `statement_timeout`, `idle_in_transaction_session_timeout`, `lock_timeout` — rol darajasida (`ALTER ROLE taskflow_app SET …`).
+- **Pool kichik bo‘lsin**: 5–20 ta yetadi. Ko‘p ulanish tezlik bermaydi, bazaning protsessori baribir bitta.
+- **PgBouncer** — minglab ulanishni o‘nlabiga yig‘adigan oraliq dastur. U bilan oddiy `SET` va ba’zi qulflar ishlamaydi.
+- **Serverless** (Lambda) — har chaqiruvda yangi ulanish ochiladi, tayyor pooler kerak.
+- **Vaqt chegaralari**: `statement_timeout`, `idle_in_transaction_session_timeout`, `lock_timeout` ni rolga yozib qo‘ying.
 
 ::: rare
 - **`LISTEN` / `NOTIFY`** — bazadan ilovaga xabar (outbox relay’ni uyg‘otish, kesh tozalash). PG 19 da ko‘p kanalli yuklamada tezlashdi. [Hujjat](https://www.postgresql.org/docs/current/sql-notify.html)
@@ -313,44 +353,44 @@ Har PostgreSQL ulanishi — alohida **jarayon** (bir necha MB xotira). `max_conn
 
 ## Muqobillar
 
-| Vosita | Qachon | Ehtiyot bo‘ling |
+| Vosita | Qachon | E’tibor bering |
 |---|---|---|
-| **Baza tranzaksiyasi** | Bitta baza ichidagi hamma narsa | Qisqa tuting |
-| **Saga** (kompensatsiyalovchi qadamlar) | Bir nechta servis/tizim (to‘lov provayderi + ombor) | Har qadamning “bekor qilish” amali, idempotentlik |
-| **Outbox + navbat** | Baza o‘zgarishi + tashqi effekt | At-least-once — iste’molchi idempotent |
-| **Redis qulfi** (`SET NX PX`) | Bazadan tashqari resurslar, juda tez qulflar | Redlock munozarali; to‘g‘rilik kerak bo‘lsa — baza qulfi + fencing token (7-bob) |
-| **Optimistik va pessimistik** | Konflikt kam — optimistik; ko‘p va qisqa — pessimistik | Optimistikda foydalanuvchiga 409 ni tushunarli ko‘rsatish |
+| **Baza tranzaksiyasi** | Hammasi bitta bazada | Qisqa bo‘lsin |
+| **Saga** | Bir necha xizmat: to‘lov va ombor | Har qadamning “orqaga qaytarish”i bo‘lsin |
+| **Outbox va navbat** | Bazaga yozish va tashqariga xabar | Xabar ikki marta kelishi mumkin |
+| **Redis qulfi** | Bazaga aloqasi yo‘q narsalar | Pul kabi muhim ishda bazaning qulfi yaxshiroq (7-bob) |
+| **Versiya raqami yoki qulf** | To‘qnashuv kam — versiya, ko‘p — qulf | 409 ni odamga tushunarli ko‘rsating |
 
 ## Tipik xatolar
 
-1. **Read-modify-write ilovada** — atomar `UPDATE`, cheklov yoki qulf o‘rniga.
+1. **Kodda o‘qib, hisoblab, yozish.**
 2. **Tranzaksiya ichida `pool.query`** — boshqa ulanish.
-3. **`client.release()` `finally` da emas** — havza oqishi.
-4. **Tranzaksiya ichida tashqi HTTP/email** — uzoq qulflar; outbox ishlating.
+3. **`release()` `finally` da emas** — ulanishlar tugaydi.
+4. **Tranzaksiya ichida xat yuborish yoki tashqi so‘rov.**
 5. **`SERIALIZABLE` qayta urinishsiz.**
-6. **Qulflarni har xil tartibda olish** — deadlock.
-7. **Migratsiyada `lock_timeout` yo‘q** — qulf navbati ilovani to‘xtatadi.
-8. **`idle in transaction`** — VACUUM to‘xtaydi, jadval shishadi.
-9. **RLS bilan sessiya darajasidagi `SET`** havza ortida — tenant sizishi.
-10. **Juda katta havza** — baza ulanishlari tugaydi, sekinlashadi.
+6. **Qulflar har xil tartibda** — deadlock.
+7. **Migratsiyada `lock_timeout` yo‘q** — sayt to‘xtab qoladi.
+8. **Yopilmagan tranzaksiya** — jadval kattalashadi.
+9. **RLS bilan oddiy `SET`** — tashkilotlar aralashadi.
+10. **Juda katta pool.**
 
 ## Xavfsizlik
 
-- **RLS** — multi-tenant ma’lumot uchun ikkinchi himoya qatori; ilova roli jadval egasi emas, `BYPASSRLS` yo‘q.
-- **Tenant konteksti** faqat tranzaksiya doirasida (`set_config(…, true)` / `SET LOCAL`).
-- **Moliyaviy amallar** — tranzaksiya + cheklovlar (`CHECK (balance >= 0)`) + idempotency kaliti (2-tom 3-bob) — takroriy so‘rov ikki marta pul o‘tkazmaydi.
-- **Vaqt chegaralari** — sekin yoki osilgan tranzaksiyalar DoS’ga aylanmasin.
-- **Advisory qulf kalitlari** — foydalanuvchi bergan qiymatdan bevosita emas (boshqa resurs qulfini egallab olmasin); `hashtext('nom-fazosi:' || id)`.
-- **Qulf kutish va xato tafsilotlari** foydalanuvchiga ko‘rsatilmaydi — `409`/`503` va qayta urinish maslahati.
+- **RLS** yoqilgan, dasturning roli jadval egasi emas.
+- **Tashkilot** faqat tranzaksiya ichida o‘rnatiladi (`set_config(…, true)`).
+- **Pul amallari:** tranzaksiya, `CHECK (balance >= 0)` va takrorga qarshi kalit (2-tom 3-bob).
+- **Vaqt chegaralari** — osilib qolgan so‘rov bazani band qilmasin.
+- **Advisory qulf kaliti** foydalanuvchi matnidan to‘g‘ridan-to‘g‘ri olinmasin.
+- **Qulf xatosi** foydalanuvchiga “birozdan keyin urinib ko‘ring” deb ko‘rsatiladi.
 
 ::: new PostgreSQL 18–19
-- **PG 19:** `REPACK (CONCURRENTLY)` — jadvalni bloklamasdan siqish (`VACUUM FULL`/`CLUSTER` o‘rniga); `pg_stat_lock` va `pg_stat_autovacuum_scores` ko‘rinishlari; avtovakuum indekslarni parallel tozalaydi va jadvallarni “ball” bo‘yicha tanlaydi; o‘qiyotgan so‘rovlar sahifalarni visibility map’da belgilay oladi; `WAIT FOR LSN`; `LISTEN/NOTIFY` tezlashdi.
-- **PG 18:** asinxron I/O; OAuth autentifikatsiyasi; `md5` parollar eskirgan.
+- **PG 19:** `REPACK (CONCURRENTLY)` — jadvalni saytni to‘xtatmasdan siqish; `pg_stat_lock` — qulflar statistikasi; tozalash (autovacuum) tezlashdi; `LISTEN/NOTIFY` tezlashdi.
+- **PG 18:** o‘qish tezlashdi; `md5` parollar eskirgan.
 :::
 
 ## Mashqlar
 
-Brauzerdagi baza **bitta ulanish** bilan ishlaydi — shuning uchun ikki sessiyali vaziyatlar (qulf kutish, deadlock, izolyatsiya anomaliyalari) yuqoridagi simulyatsiyalarda va savol-mashqlarda; ularni kompyuteringizda ikki `psql` oynasida ham takrorlab ko‘ring. SQL mashqlarida buyruqlar psql kabi bajariladi: xatodan keyin ham keyingi buyruqlar davom etadi (tranzaksiya ichida esa `ROLLBACK` gacha rad etiladi).
+Brauzerdagi baza **bitta ulanish** bilan ishlaydi, shuning uchun ikki odam bir vaqtda ishlaydigan holatlar simulyatsiya va savollarda. Kompyuteringizda ikkita `psql` oynasini ochib, ularni o‘zingiz ham takrorlab ko‘ring. SQL mashqlarida buyruqlar birma-bir bajariladi: xatodan keyin ham davom etadi, tranzaksiya ichida esa `ROLLBACK` gacha hammasi rad etiladi.
 
 :::: ex oson | Pul o‘tkazish
 `accounts (id, owner, balance)` da `balance >= 0` cheklovi bor. 1-hisobdan 2-hisobga 300 o‘tkazing va `transfers (from_id, to_id, amount)` ga yozuv qo‘shing — uchala amal bitta tranzaksiyada.

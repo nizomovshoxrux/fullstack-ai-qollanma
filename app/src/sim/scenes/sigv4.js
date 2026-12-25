@@ -9,18 +9,18 @@ const nodes = {
 }
 const kinds = { d: ['Ma’lumot', 'blue'], k: ['Kalit', 'amber'], h: ['Xesh', 'violet'], ok: ['Mos', 'green'], no: ['Rad', 'coral'] }
 export default {
-  title: 'Presigned URL ichidagi imzo', nodes, kinds, intro: 'Maxfiy kalit brauzerga berilmaydi. Server kalit bilan **so‘rovning o‘zini** imzolaydi va imzoni URL’ga qo‘shadi. Ombor xuddi shu hisobni takrorlaydi.', watch: ['Maxfiy kalit tarmoqdan o‘tadimi?', 'URL’da bitta harf o‘zgarsa nima bo‘ladi?'],
+  title: 'Presigned URL ichidagi imzo', nodes, kinds, intro: 'Omborning maxfiy kaliti brauzerga berilmaydi. Server shu kalit yordamida **so‘rovning o‘zidan** imzo hisoblaydi va uni havolaga qo‘shadi. Ombor ham xuddi shu hisobni qilib, solishtiradi.', watch: ['Maxfiy kalit internetdan o‘tadimi?', 'Havolada bitta harf o‘zgarsa nima bo‘ladi?'],
   variants: [
     { id: 'sign', label: 'Imzolash', steps: [
-      { t: '1. Kanonik so‘rov', d: 'Metod, yo‘l, parametrlar (**alifbo tartibida**), host. Ikki tomon ham aynan bir xil matn hosil qilishi shart.', m: [{ f: 'q', t: 'c', k: 'd', l: 'tartibga keltirish', p: [['', '`PUT`'], ['', '`/taskflow/o_7/hisobot.pdf`'], ['', '`X-Amz-Algorithm=…&X-Amz-Credential=…`'], ['', '`host:files.taskflow.uz`'], ['', '`UNSIGNED-PAYLOAD`']] }] },
-      { t: '2. Imzolanadigan satr', d: 'Algoritm nomi, vaqt, hudud va kanonik matnning SHA-256 xeshi.', m: [{ f: 'c', t: 's', k: 'h', l: 'SHA-256', p: [['', '`AWS4-HMAC-SHA256`'], ['', '`20261209T100000Z`'], ['', '`20261209/us-east-1/s3/aws4_request`'], ['', '`7344ae5b…`']] }] },
-      { t: '3. Imzo kaliti', d: 'Maxfiy kalitning o‘zi emas, undan **hosil qilingan** kalit: sana → hudud → xizmat → `aws4_request`. Bugungi kalit ertaga yaramaydi.', m: [{ f: 'k', t: 's', k: 'k', l: 'HMAC × 4' }] },
-      { t: '4. Imzo', d: '`HMAC(kalit, satr)` → 64 ta hex belgi. URL oxiriga `X-Amz-Signature=…` bo‘lib qo‘shiladi.', m: [{ f: 's', t: 'h', k: 'h', l: 'HMAC' }, { f: 'h', t: 'o', k: 'd', l: 'brauzer PUT qiladi' }] },
-      { t: 'Ombor takrorlaydi', d: 'Unda ham o‘sha maxfiy kalit bor. To‘rt qadamni o‘zi bajarib, imzolarni solishtirdi: mos — fayl qabul qilindi.', mark: { o: 'ok' }, m: [{ f: 'o', t: 'h', k: 'ok', l: 'bir xil' }] },
-    ], end: { t: 'Kalit hech qayerga ketmadi', d: 'URL — vaqtinchalik ruxsatnoma: bitta fayl, bitta amal, bir necha daqiqa.' } },
+      { t: '1. Kanonik so‘rov', d: 'So‘rov bir xil ko‘rinishga keltiriladi: amal, manzil, parametrlar **alifbo tartibida**, sayt nomi. Ikki tomonda ham aynan bir xil matn chiqishi shart.', m: [{ f: 'q', t: 'c', k: 'd', l: 'tartibga keltirish', p: [['', '`PUT`'], ['', '`/taskflow/o_7/hisobot.pdf`'], ['', '`X-Amz-Algorithm=…&X-Amz-Credential=…`'], ['', '`host:files.taskflow.uz`'], ['', '`UNSIGNED-PAYLOAD`']] }] },
+      { t: '2. Imzolanadigan satr', d: 'Bu matnning xeshi olinadi va yoniga vaqt, hudud hamda usul nomi yoziladi.', m: [{ f: 'c', t: 's', k: 'h', l: 'SHA-256', p: [['', '`AWS4-HMAC-SHA256`'], ['', '`20261209T100000Z`'], ['', '`20261209/us-east-1/s3/aws4_request`'], ['', '`7344ae5b…`']] }] },
+      { t: '3. Imzo kaliti', d: 'Imzo maxfiy kalitning o‘zi bilan emas, undan **yasalgan** bir kunlik kalit bilan qo‘yiladi. Bugungisi ertaga ishlamaydi.', m: [{ f: 'k', t: 's', k: 'k', l: 'HMAC × 4' }] },
+      { t: '4. Imzo', d: 'Shu kalit va matndan 64 belgilik imzo chiqadi. U havolaning oxiriga qo‘shiladi.', m: [{ f: 's', t: 'h', k: 'h', l: 'HMAC' }, { f: 'h', t: 'o', k: 'd', l: 'brauzer PUT qiladi' }] },
+      { t: 'Ombor takrorlaydi', d: 'Omborda ham o‘sha maxfiy kalit bor. U to‘rt qadamni o‘zi bajardi, imzo bir xil chiqdi — fayl qabul qilindi.', mark: { o: 'ok' }, m: [{ f: 'o', t: 'h', k: 'ok', l: 'bir xil' }] },
+    ], end: { t: 'Kalit hech qayerga ketmadi', d: 'Kalit hech qayerga yuborilmadi. Havola esa vaqtinchalik ruxsatnoma: bitta fayl, bitta amal, bir necha daqiqa.' } },
     { id: 'bad', label: 'URL o‘zgartirildi', bad: true, steps: [
-      { t: 'Boshqa fayl nomini qo‘ydi', d: 'Hujumchi URL’dagi `o_7` ni `o_8` ga almashtirdi. Imzo esa eskisi — yangisini hisoblash uchun kalit kerak.', m: [{ f: 'q', t: 'o', via: ['c', 's', 'h'], k: 'd', l: '/o_8/… + eski imzo' }] },
-      { t: '403 SignatureDoesNotMatch', d: 'Ombor o‘zi hisoblagan imzo boshqacha chiqdi.', mark: { o: 'bad' }, m: [{ f: 'o', t: 'q', via: ['k'], k: 'no', l: '403' }], ask: { q: 'O‘zingizning URL’ingiz ham shu xatoni beryapti. Birinchi tekshiriladigan narsa?', o: ['Fayl hajmi', 'Host: proxy yoki Docker nomi bilan imzolangan (`minio:9000`), brauzer esa boshqa manzilga boryapti', 'Internet tezligi'], a: 1, w: 'Host imzoga kiradi. Ikkinchi sabab — soat: server vaqti 15 daqiqadan ko‘p farq qilsa ham rad etiladi.' } },
-    ], end: { t: 'Har belgi imzoda', d: 'Muddat (`X-Amz-Expires`) ham: uni uzaytirib yuborib bo‘lmaydi.' } },
+      { t: 'Boshqa fayl nomini qo‘ydi', d: 'Hujumchi havoladagi tashkilot raqamini `o_7` dan `o_8` ga almashtirdi. Imzo eski qoldi: yangisini hisoblash uchun kalit kerak.', m: [{ f: 'q', t: 'o', via: ['c', 's', 'h'], k: 'd', l: '/o_8/… + eski imzo' }] },
+      { t: '403 SignatureDoesNotMatch', d: 'Ombor hisoblagan imzo boshqacha chiqdi — `403`.', mark: { o: 'bad' }, m: [{ f: 'o', t: 'q', via: ['k'], k: 'no', l: '403' }], ask: { q: 'O‘zingizning URL’ingiz ham shu xatoni beryapti. Birinchi tekshiriladigan narsa?', o: ['Fayl hajmi', 'Host: proxy yoki Docker nomi bilan imzolangan (`minio:9000`), brauzer esa boshqa manzilga boryapti', 'Internet tezligi'], a: 1, w: 'Sayt nomi ham imzoga kiradi. Ikkinchi ko‘p uchraydigan sabab — server soati 15 daqiqadan ko‘proqqa farq qilishi.' } },
+    ], end: { t: 'Har belgi imzoda', d: 'Muddat ham imzoda: uni uzaytirib yozsangiz ham, havola ishlamaydi.' } },
   ],
 }

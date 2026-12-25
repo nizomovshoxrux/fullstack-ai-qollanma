@@ -8,37 +8,33 @@ zonename: Kesh va navbat
 roadmap: 11-hafta
 time: 10–12 soat
 versions: Redis 8.12 · Valkey 9.1 · node-redis 6 · ioredis 6
-lead: PostgreSQL to‘g‘ri va ishonchli, lekin har so‘rovda diskka yaqin ishlaydi va bitta serverda turadi. Ba’zi ishlar uchun boshqa vosita kerak: millisekunddan kam javob beradigan kesh, ilovaning hamma nusxalari bo‘lishadigan hisoblagich (rate limit), sessiya va bekor qilingan token’lar ro‘yxati, “faqat bitta server bajarsin” qulfi, reyting jadvali, real vaqt xabarlari. Bu ishlarning standart vositasi — **Redis** (va uning ochiq fork’i Valkey). Bob ma’lumot turlari va buyruqlarni, kesh naqshlari va ularning tuzoqlarini (stampede, eskirgan ma’lumot), rate limit algoritmlarini, qulflar va ularning chegaralarini, Pub/Sub va Streams’ni, production sozlamalari va xavfsizlikni beradi. Mashqlar sandbox’dagi o‘quv Redis bilan.
+lead: **Redis** — ma’lumotni diskda emas, xotirada saqlaydigan juda tez ombor. Bobda u nimalarga kerakligi ko‘rsatiladi: tez-tez so‘raladigan natijani saqlab turish (kesh), so‘rovlar sonini cheklash, chiqib ketgan foydalanuvchini eslab qolish, “bu ishni faqat bitta server qilsin” degan qulf, reyting va jonli xabarlar. Har birining xavfli joyi ham bor. Mashqlar shu sahifadagi o‘quv Redis’da ishlaydi.
 ---
 
 ## Redis nima va qachon kerak
 
-**Vazifasi.** Redis — ma’lumotni **xotirada** saqlaydigan server: kalit → qiymat, lekin qiymat oddiy satr emas, **ma’lumot tuzilmasi** (hash, ro‘yxat, to‘plam, tartiblangan to‘plam, stream). Buyruqlar bitta oqimda ketma-ket bajariladi — har biri **atomar**; javob vaqti — mikrosekundlar.
+**Bu nima.** Redis kalit va qiymatni xotirada saqlaydi, javobi millisekunddan ham tez. Qiymat oddiy matn, ro‘yxat, obyekt yoki tartiblangan reyting bo‘lishi mumkin. Buyruqlar bitta-bittadan bajariladi, shuning uchun ikki so‘rov bir vaqtda kelsa ham adashmaydi.
 
-| Vazifa | Redis tuzilmasi | TaskFlow’da |
+| Nima uchun | Qanday turi | TaskFlow’da |
 |---|---|---|
-| Kesh | `STRING` (JSON) + TTL | Loyiha statistikasi, foydalanuvchi profili |
-| Rate limit | `INCR` + `EXPIRE` yoki `ZSET` | Login, API limitlari (2-tom 10-bob) |
-| Sessiya, token qora ro‘yxati | `STRING`/`HASH` + TTL | Bekor qilingan refresh token’lar |
-| Taqsimlangan qulf | `SET NX PX` | Cron bitta nusxada, “bitta eksport” |
-| Reyting | `ZSET` | Haftalik XP reytingi |
-| Navbat | `LIST`/`STREAM` (BullMQ ichida) | Email, eksport, webhook (8-bob) |
-| Real vaqt xabarlari | Pub/Sub, Streams | WebSocket’larni bir nechta server orasida tarqatish |
+| Kesh | Matn, muddati bilan | Loyiha statistikasi |
+| So‘rovlarni cheklash | Hisoblagich | Kirish urinishlari (2-tom 10-bob) |
+| Sessiya, bekor qilingan tokenlar | Matn yoki obyekt, muddati bilan | Chiqib ketgan foydalanuvchi |
+| Qulf | “Yo‘q bo‘lsa yoz” buyrug‘i | Hisobotni faqat bitta server tuzsin |
+| Reyting | Tartiblangan to‘plam | Haftalik ballar |
+| Navbat | Ro‘yxat (BullMQ ichida) | Email, eksport (8-bob) |
+| Jonli xabarlar | Pub/Sub | Serverlar orasida xabar tarqatish |
 
-**Qachon emas:** asosiy, yagona ma’lumot ombori sifatida (xotira cheklangan, murakkab so‘rov yo‘q, sozlamaga qarab qayta ishga tushganda yo‘qotish mumkin). Redis’dagi ma’lumot — **qayta tiklanadigan** yoki **vaqtinchalik** bo‘lishi kerak; haqiqat manbai — PostgreSQL.
+**Asosiy baza o‘rnida ishlatmang.** Xotira cheklangan va server o‘chsa, ma’lumot yo‘qolishi mumkin. Redis’da faqat **qayta tiklasa bo‘ladigan** yoki vaqtinchalik narsa tursin. Asl ma’lumot — PostgreSQL’da.
 
 ## Redis, Valkey va litsenziya
 
-2024-yilda Redis litsenziyasi o‘zgardi (RSAL/SSPL — ochiq kodli emas), va Linux Foundation qo‘llab-quvvatlagan **Valkey** fork’i paydo bo‘ldi (BSD litsenziya; AWS, Google, Oracle va boshqalar). 2025-yilda Redis 8 bilan **AGPLv3** ham variant sifatida qaytdi. Amalda:
-
-- Ilova uchun farq kam: protokol bir xil, `redis` va `ioredis` klientlari ikkalasi bilan ishlaydi.
-- Boshqariladigan xizmatlar (AWS ElastiCache, Google Memorystore, Upstash va boshqalar) ko‘pincha Valkey’ni taklif qiladi.
-- Redis 8 ning yangi imkoniyatlari (vektor to‘plamlari, `INCREX`, `DELEX`) Valkey’da bo‘lmasligi mumkin — yangi buyruqni ishlatishdan oldin tekshiring.
+2024-yilda Redis litsenziyasi o‘zgargach, undan **Valkey** ajralib chiqdi: deyarli bir xil, to‘liq ochiq kodli. 2025-yilda Redis ham ochiq litsenziyani (AGPLv3) qaytardi. Siz uchun farqi kam: ikkalasi bilan bir xil kutubxona ishlaydi. Bulut xizmatlari ko‘pincha Valkey beradi; Redis 8 ning eng yangi buyruqlari unda bo‘lmasligi mumkin.
 
 ## Ulanish
 
 ::: api createClient({ url }) · client.connect() ¦ node-redis (`redis` paketi)
-Klient yaratadi; `connect()` dan keyin buyruqlar yuboriladi. Klient uzilsa o‘zi qayta ulanadi (`reconnectStrategy`); `error` hodisasini **albatta** tinglang — aks holda Node jarayoni yiqiladi.
+Redis’ga ulanadi. Aloqa uzilsa, o‘zi qayta ulanadi. `error` hodisasini **albatta** tinglang, aks holda aloqa uzilganda butun dastur yiqiladi.
 
 ```ts
 import { createClient } from 'redis'
@@ -53,17 +49,22 @@ await redis.connect()
 await redis.set('taskflow:health', 'ok', { EX: 30 })
 ```
 
-**Qachon:** ilova bo‘ylab bitta klient (Nest’da — provider). Pub/Sub uchun alohida klient — `redis.duplicate()` (subscriber rejimidagi ulanish boshqa buyruqlarni bajarmaydi).
+::: izoh
+`url: process.env.REDIS_URL` :: Manzil va parol. `rediss://` — shifrlangan ulanish.
+`reconnectStrategy: retries => …` :: Uzilsa, har safar biroz uzoqroq kutib qayta urinadi, ko‘pi bilan 3 soniya.
+`redis.on('error',…` :: Xatoni jurnalga yozadi, dastur yiqilmaydi.
+`{ EX: 30 }` :: Bu qiymat 30 soniyadan keyin o‘zi o‘chadi.
+:::
 
-**Tipik xato:** `connect()` siz buyruq — `ClientClosedError`; `error` tinglovchisiz — ulanish uzilganda jarayon tushadi. **ioredis** — boshqa mashhur klient (BullMQ shuni ishlatadi): API o‘xshash, buyruqlar kichik harf bilan (`redis.set('k', 'v', 'EX', 30)`).
+**Muhim:** butun dasturga bitta ulanish yetadi. Jonli xabarlarni (Pub/Sub) tinglash uchun alohidasi kerak: `redis.duplicate()`. **ioredis** — ikkinchi mashhur kutubxona, BullMQ shuni ishlatadi; yozilishi biroz boshqacha: `redis.set('k', 'v', 'EX', 30)`.
 :::
 
 ## Ma’lumot turlari va buyruqlar
 
-**Kalit nomlari** — ikki nuqta bilan ierarxiya: `taskflow:task:019a…`, `taskflow:org:42:stats`, `taskflow:rl:login:ip:1.2.3.4`. Prefiks — ilova nomi (bitta Redis’ni bir nechta servis bo‘lishsa), keyin obyekt turi va identifikatori.
+**Kalit nomi** qismlarga ikki nuqta bilan bo‘linadi: `taskflow:org:42:stats` — qaysi dastur, nimaning, qaysi raqamlisi. Shunda nomlar aralashmaydi.
 
 ::: api SET kalit qiymat [EX s | PX ms] [NX | XX] [GET] · GET kalit ¦ Redis
-Satr qiymat yozadi. `EX`/`PX` — yashash vaqti (TTL), `NX` — faqat kalit **yo‘q** bo‘lsa (qulf, “birinchi marta”), `XX` — faqat bor bo‘lsa, `GET` — eski qiymatni qaytaradi. Javob: `'OK'` yoki shart bajarilmasa `null`.
+`SET` — yozadi, `GET` — o‘qiydi. `EX` — necha soniya yashasin (muddat, **TTL**). `NX` — faqat bunday kalit **yo‘q bo‘lsa** yoz. Yozilsa `'OK'`, shart bajarilmasa `null` qaytadi.
 
 ```ts
 await redis.set('taskflow:task:42', JSON.stringify(task), { EX: 300 })     // 5 daqiqalik kesh
@@ -73,11 +74,18 @@ const raw = await redis.get('taskflow:task:42')                            // st
 const task = raw ? JSON.parse(raw) : null
 ```
 
-**Qachon:** kesh, qulf, oddiy qiymatlar. **Tipik xato:** obyektni `JSON.stringify` siz yozish (`'[object Object]'`), yoki `SET` keyin alohida `EXPIRE` — orada jarayon yiqilsa kalit abadiy qoladi; TTL’ni `SET` ning o‘zida bering.
+::: izoh
+`JSON.stringify(task), { EX: 300 }` :: Obyekt matnga aylantirib yoziladi va 5 daqiqa turadi.
+`{ NX: true, PX: 30_000 }` :: Qulf: birinchi kelgan yozadi, qolganlari `null` oladi. 30 soniyada o‘zi ochiladi.
+`if (ok !== 'OK') return` :: Boshqa server ishlayapti, biz chiqib ketamiz.
+`raw ? JSON.parse(raw) : null` :: O‘qilgani matn, uni yana obyektga aylantiramiz.
+:::
+
+**Tipik xato:** muddatni alohida `EXPIRE` bilan berish. Orada dastur o‘chsa, kalit abadiy qolib ketadi. Uni `SET` ning o‘zida yozing.
 :::
 
 ::: api INCR · INCRBY · EXPIRE · TTL ¦ Redis
-`INCR` — butun sonni atomar oshiradi (kalit yo‘q bo‘lsa 0 dan) va yangi qiymatni qaytaradi; parallel so‘rovlar hech qachon bir xil qiymat olmaydi. `EXPIRE k s` — TTL qo‘yish (`NX` — faqat TTL yo‘q bo‘lsa); `TTL` — qolgan soniyalar (`-1` — TTL yo‘q, `-2` — kalit yo‘q).
+`INCR` — sonni bittaga oshirib, yangisini qaytaradi. Bir vaqtda kelgan ikki so‘rov hech qachon bir xil son olmaydi. `EXPIRE` — muddat qo‘yadi, `TTL` — necha soniya qolganini aytadi (`-1` — muddatsiz, `-2` — bunday kalit yo‘q).
 
 ```ts
 const n = await redis.incr(`taskflow:rl:login:${ip}`)
@@ -85,11 +93,17 @@ if (n === 1) await redis.expire(`taskflow:rl:login:${ip}`, 60)     // oyna boshl
 if (n > 10) throw new TooManyRequestsException()
 ```
 
-**Qachon:** hisoblagichlar, limitlar, ketma-ket raqamlar. **Tipik xato:** `INCR` va `EXPIRE` orasida yiqilish — TTL’siz kalit va foydalanuvchi abadiy bloklanadi. Ishonchli variant: `MULTI`/`EXEC` bilan birga yoki `EXPIRE … NX` ni har safar chaqirish; Redis 8.8+ da — bitta `INCREX` buyrug‘i.
+::: izoh
+`await redis.incr(…` :: Shu manzildan kelgan urinishlar soni bittaga oshdi.
+`if (n === 1) await redis.expire(…, 60)` :: Birinchi urinishda 60 soniyalik hisob boshlanadi.
+`if (n > 10) throw…` :: Bir daqiqada 10 tadan oshsa, rad etiladi.
+:::
+
+**Tipik xato:** `INCR` va `EXPIRE` orasida dastur o‘chsa, muddat qo‘yilmay qoladi va odam **abadiy** bloklanadi. Ikkalasini `MULTI`/`EXEC` bilan birga yuboring yoki Redis 8.8 dagi `INCREX` dan foydalaning.
 :::
 
 ::: api HSET · HGET · HGETALL · HINCRBY ¦ Redis
-Hash — kalit ichida maydon → qiymat (kichik obyekt). Maydonlarni alohida o‘qish/yozish mumkin; `HGETALL` hammasini obyekt sifatida qaytaradi (qiymatlar — satr).
+**Hash** — kalit ichida kichik obyekt: maydon va qiymatlar. Har maydonni alohida o‘zgartirsa bo‘ladi. Diqqat: qiymatlar doim **matn** bo‘lib qaytadi (`'12'`).
 
 ```ts
 await redis.hSet('taskflow:org:42:stats', { open: 12, done: 30 })
@@ -97,11 +111,11 @@ await redis.hIncrBy('taskflow:org:42:stats', 'done', 1)
 const s = await redis.hGetAll('taskflow:org:42:stats')       // { open: '12', done: '31' }
 ```
 
-**Qachon:** obyektning ayrim maydonlari tez-tez alohida o‘zgaradi (hisoblagichlar, sessiya). **Tipik xato:** hash’ga TTL har maydon uchun emas, butun kalit uchun (Redis 7.4+/Valkey 9 da maydon TTL’i ham bor, lekin klientda qo‘llab-quvvatlanishini tekshiring).
+**Qachon:** obyektning bitta-bitta maydoni tez-tez o‘zgarsa. **E’tibor bering:** muddat butun obyektga qo‘yiladi, alohida maydonga emas.
 :::
 
 ::: api ZADD · ZINCRBY · ZRANGE … REV · ZRANK ¦ Redis
-Tartiblangan to‘plam (sorted set): har a’zoning **bali** (score) bor, to‘plam bal bo‘yicha tartiblangan. Qo‘shish va o‘rinni topish — `O(log n)`.
+**Tartiblangan to‘plam** — har a’zoning bali bor va ular doim ball bo‘yicha tartibda turadi. Reyting uchun tayyor narsa.
 
 ```ts
 await redis.zIncrBy('taskflow:lb:2026-w49', 20, userId)                     // +20 XP
@@ -109,17 +123,23 @@ const top = await redis.zRangeWithScores('taskflow:lb:2026-w49', 0, 9, { REV: tr
 const rank = await redis.zRevRank('taskflow:lb:2026-w49', userId)           // 0 dan boshlanadi
 ```
 
-**Qachon:** reytinglar, “eng so‘nggi N”, vaqt oynasidagi hodisalar (bal — vaqt), ustuvorlik navbati. **Tipik xato:** `ZRANGE 0 -1` bilan millionlab a’zoni o‘qish — sahifalang (`LIMIT`).
+::: izoh
+`redis.zIncrBy(…, 20, userId)` :: Odamga 20 ball qo‘shadi.
+`zRangeWithScores(…, 0, 9, { REV: true })` :: Eng ko‘p ball to‘plagan 10 kishi.
+`zRevRank(…` :: Shu odam nechanchi o‘rinda, 0 dan sanaladi.
 :::
 
-Yana: **List** (`LPUSH`/`RPOP` — oddiy navbat, “oxirgi 100 ta hodisa” `LTRIM` bilan), **Set** (`SADD`/`SISMEMBER` — noyob to‘plam: onlayn foydalanuvchilar, teglar), **Stream** (pastda), **HyperLogLog**, **Bitmap**, **Geo**.
+**Yana qayerda:** “oxirgi 1 soatdagi hodisalar” (ball o‘rnida vaqt). Millionlab a’zoni birdan o‘qimang.
+:::
+
+Boshqa turlar: **List** — oddiy navbat yoki “oxirgi 100 ta voqea”; **Set** — takrorlanmas to‘plam, masalan, hozir saytda kimlar bor; **Stream** — pastda.
 
 ## Kesh naqshlari
 
-::: sim kesh | Miss → hit, invalidatsiya va stampede.
+::: sim kesh | Birinchi so‘rov, keyingilari, ma’lumot o‘zgarganda va kesh tugaganda.
 :::
 
-**Cache-aside** (lazy loading) — eng keng tarqalgan naqsh: ilova avval keshdan so‘raydi; yo‘q bo‘lsa (**miss**) bazadan o‘qib keshga TTL bilan yozadi; ma’lumot o‘zgarganda kesh kalitini **o‘chiradi**.
+Eng ko‘p ishlatiladigan usul — **cache-aside**: avval keshga qaraysiz; yo‘q bo‘lsa (**miss**), bazadan olib, keshga yozib qo‘yasiz; ma’lumot o‘zgarsa, keshdagini **o‘chirasiz**.
 
 ```ts
 async function getProjectStats(orgId: string, projectId: string) {
@@ -137,48 +157,55 @@ async function updateTask(...) {
 }
 ```
 
-| Naqsh | Qanday | Qachon |
-|---|---|---|
-| **Cache-aside** | Ilova o‘qiydi/to‘ldiradi; yozishda kalit o‘chiriladi | Ko‘p hollarda — standart |
-| **Read-through** | Kesh qatlami o‘zi bazadan yuklaydi (kutubxona) | Bir xil yuklash mantiqi ko‘p joyda |
-| **Write-through** | Yozish keshga va bazaga birga | Yozilgan narsa darhol ko‘p o‘qiladi |
-| **Write-behind** | Avval keshga, bazaga keyinroq (navbat) | Hisoblagichlar, analitika — yo‘qotishga chidamli |
+::: izoh
+`const key = …` :: Kalitda tashkilot, loyiha va versiya bor. `v1` — javob ko‘rinishi o‘zgarsa, `v2` qilasiz, eski kesh o‘zi yo‘qoladi.
+`if (hit) return JSON.parse(hit)` :: Keshda bor — bazaga bormaymiz.
+`EX: 300 + Math.floor(Math.random() * 60)` :: 5 daqiqa va biroz tasodifiy vaqt: hamma kalit birdan tugamasin.
+`await redis.del(…` :: Vazifa o‘zgardi — statistika eskirdi, o‘chiramiz.
+:::
 
-**Kesh kaliti** so‘rovni to‘liq aniqlashi kerak: tenant (`org`), parametrlar (filtr, sahifa), format versiyasi (`:v1` — javob shakli o‘zgarsa eski kesh avtomatik e’tiborsiz). **Ruxsatlarga bog‘liq** javob (foydalanuvchiga qarab boshqacha) — kalitda foydalanuvchi yoki roli bo‘lmasa, keshlanmaydi.
+| Usul | Qanday | Qachon |
+|---|---|---|
+| **Cache-aside** | Yo‘q bo‘lsa o‘zingiz to‘ldirasiz, o‘zgarsa o‘chirasiz | Ko‘pincha |
+| **Read-through** | Shu ishni kutubxona qiladi | Bir xil kod ko‘p joyda takrorlansa |
+| **Write-through** | Bazaga va keshga birga yozasiz | Yozilgan narsa darhol ko‘p o‘qilsa |
+| **Write-behind** | Avval keshga, bazaga keyinroq | Hisoblagichlar: ozroq yo‘qolsa ham bo‘ladi |
+
+**Kalit javobni to‘liq bildirsin:** tashkilot, filtr, sahifa. Javob odamga qarab boshqacha bo‘lsa, kalitda odam ham bo‘lsin, aks holda birovning ma’lumoti chiqadi.
 
 ## Kesh muammolari
 
 | Muammo | Nima bo‘ladi | Yechim |
 |---|---|---|
-| **Stampede** (thundering herd) | Mashhur kalit tugaydi → yuzlab so‘rov bir vaqtda bazaga | Single-flight (bitta yuklovchi, qolganlar kutadi), qisqa qulf, muddatidan oldin fon yangilash |
-| **Avalanche** | Ko‘p kalit bir vaqtda tugaydi (bir xil TTL bilan yozilgan) | TTL’ga tasodifiy **jitter** |
-| **Penetration** | Mavjud bo‘lmagan id’lar so‘ralaveradi — har biri miss | Yo‘qlikni ham qisqa TTL bilan keshlash (negative caching), id formatini tekshirish |
-| **Eskirgan ma’lumot** | Yozish va kesh to‘ldirish poygasi: eski qiymat keshda qoladi | Yozishdan **keyin** o‘chirish, qisqa TTL, versiyali kalitlar; kritik ma’lumotni keshlamaslik |
-| **Issiq kalit** | Bitta kalitga sekundiga 100 000 so‘rov | Ilova ichidagi kichik LRU kesh (ikki darajali), replikalar |
-| **Xotira to‘ldi** | `maxmemory` ga yetdi | Eviction siyosati (pastda), TTL’siz kalitlarni topish |
+| **Stampede** | Mashhur kalit tugadi, yuzlab so‘rov birdan bazaga bordi | Bittasi hisoblasin, qolgani kutsin |
+| **Avalanche** | Ko‘p kalit bir vaqtda tugadi | Muddatga tasodifiy vaqt qo‘shish |
+| **Penetration** | Yo‘q narsa qayta-qayta so‘raladi, har safar bazaga boriladi | “Yo‘q” degan javobni ham qisqa vaqtga saqlash |
+| **Eskirgan ma’lumot** | O‘zgardi, lekin eskisi ko‘rinyapti | Yozgandan **keyin** o‘chirish, qisqa muddat |
+| **Issiq kalit** | Bitta kalitga soniyada 100 000 so‘rov | Server xotirasida ham kichik kesh |
+| **Xotira to‘ldi** | Yangi yozuv sig‘maydi | Nimani o‘chirish qoidasi (pastda) |
 
 ::: warn Diqqat
-**“Avval keshni o‘chirish, keyin bazaga yozish” — xato tartib.** O‘chirish va yozish orasida boshqa so‘rov miss oladi, **eski** ma’lumotni bazadan o‘qib, keshga yozadi — yangilanish ko‘rinmay qoladi (TTL tugaguncha). To‘g‘ri tartib: bazaga yozish (`COMMIT`) → keshni o‘chirish. Tranzaksiya ichida bo‘lsa — `COMMIT` dan keyin.
+**Tartib muhim: avval baza, keyin keshni o‘chirish.** Teskari qilsangiz, orada kelgan so‘rov bazadan **eskisini** o‘qib, yana keshga yozib qo‘yadi. Tranzaksiya bo‘lsa, keshni `COMMIT` dan keyin o‘chiring.
 :::
 
 ## Rate limiting
 
-2-tomda rate limit xotirada edi — bitta server uchun. Ilova bir nechta nusxada ishlasa, hisoblagich **umumiy** bo‘lishi kerak → Redis.
+2-tomda so‘rovlar soni server xotirasida sanalgan edi. Serverlar bir nechta bo‘lsa, har biri o‘zicha sanaydi va chegara ishlamay qoladi. Hisob **umumiy** joyda — Redis’da bo‘lishi kerak.
 
-::: sim rate-limit | Uch algoritm bir xil trafikda. Farqi — hisoblagich endi hamma nusxalar uchun umumiy joyda, Redis’da turadi.
+::: sim rate-limit | Uch usul bir xil so‘rovlar oqimida. Endi hisob hamma serverlar uchun umumiy joyda.
 :::
 
-| Algoritm | Redis’da | Kuchli tomoni | Zaif tomoni |
+| Usul | Redis’da qanday | Yaxshi tomoni | Kamchiligi |
 |---|---|---|---|
-| **Belgilangan oyna** (fixed window) | `INCR` + `EXPIRE` (kalitda oyna raqami) | Juda oddiy, 1 kalit | Oyna chegarasida 2× portlash |
-| **Siljuvchi oyna jurnali** | `ZSET`: bal — vaqt; eskilarini `ZREMRANGEBYSCORE`, sanash `ZCARD` | Aniq | Har so‘rov — bitta a’zo (xotira) |
-| **Token bucket** | Hash (`tokens`, `ts`) + Lua yoki Redis 8.8 `INCREX` | Portlashga ruxsat, o‘rtacha tezlik cheklangan | Atomar bo‘lishi uchun skript kerak |
+| **Fixed window** | `INCR` va `EXPIRE` | Juda oddiy | Daqiqa chegarasida ikki baravar o‘tib ketadi |
+| **Sliding window** | Tartiblangan to‘plam: ball — vaqt | Aniq | Har so‘rov xotirada turadi |
+| **Token bucket** | Hash va kichik skript yoki `INCREX` | Qisqa muddat tez yuborsa bo‘ladi | Skript kerak |
 
-NestJS’da `@nestjs/throttler` uchun Redis saqlagichi (`ThrottlerStorageRedisService`) shu ishni qiladi. Javobda `429 Too Many Requests` va `Retry-After` (2-tom 3-bob).
+NestJS’da `@nestjs/throttler` ni Redis bilan ulasangiz, bularni o‘zi qiladi. Chegaradan oshsa, `429` va `Retry-After` qaytadi.
 
 ## Sessiyalar va token qora ro‘yxati
 
-Access JWT’ni bekor qilib bo‘lmaydi — u muddati tugaguncha amal qiladi. Darhol bekor qilish kerak bo‘lsa (chiqish, parol almashtirish, o‘g‘irlik), token `jti` sini **qora ro‘yxatga** qo‘shing — TTL tokenning qolgan umriga teng:
+Access token’ni bekor qilib bo‘lmaydi, u muddati tugaguncha ishlaydi (2-tom 8-bob). Odam chiqib ketsa yoki parolni almashtirsa-chi? Tokenning raqamini Redis’dagi **qora ro‘yxatga** yozamiz va har so‘rovda tekshiramiz. Token tugagan payti yozuv ham o‘zi o‘chadi:
 
 ```ts
 async function revoke(jti: string, expUnix: number) {
@@ -189,14 +216,14 @@ async function isRevoked(jti: string) {
 }
 ```
 
-Sessiyaga asoslangan auth’da (cookie + server sessiyasi) Redis — sessiya ombori (`connect-redis`): hamma nusxa bir xil sessiyani ko‘radi, chiqishda kalit o‘chiriladi.
+Cookie va sessiya bilan ishlasangiz, sessiyaning o‘zi ham Redis’da turadi: hamma server bir xil ma’lumotni ko‘radi.
 
 ## Taqsimlangan qulf
 
-“Faqat bitta jarayon bajarsin” — cron, hisobot, bitta resursni qayta ishlash:
+Bir nechta server bor, lekin hisobotni **faqat bittasi** tuzishi kerak:
 
 ::: api SET qulf token NX PX ttl · DELEX qulf IFEQ token ¦ Redis 8.4+
-Qulf olish: tasodifiy `token` bilan `SET … NX PX` — kalit yo‘q bo‘lsa yoziladi (`'OK'`), bor bo‘lsa `null`. TTL — jarayon yiqilsa qulf abadiy qolmasligi uchun. Bo‘shatish: **faqat o‘z token’ingiz bo‘lsa** o‘chirish — Redis 8.4+ da `DELEX … IFEQ token` (atomar); eski versiyalarda va Valkey’da — kichik Lua skripti.
+Birinchi bo‘lib yozgan server qulfni oladi (`NX`). Muddat (`PX`) — server o‘chib qolsa, qulf abadiy qolmasligi uchun. Ochishda **faqat o‘zimizniki bo‘lsa** o‘chiramiz (`DELEX … IFEQ`).
 
 ```ts
 async function withLock<T>(name: string, ttlMs: number, fn: () => Promise<T>): Promise<T | null> {
@@ -211,30 +238,37 @@ async function withLock<T>(name: string, ttlMs: number, fn: () => Promise<T>): P
 }
 ```
 
-**Qachon:** “ikki marta bajarilsa noqulay, lekin falokat emas” (takroriy email, ortiqcha hisob). **Qachon emas:** **to‘g‘rilik** qulfga bog‘liq bo‘lsa (pul, ombor): ish TTL’dan uzoq davom etsa yoki jarayon “muzlasa” (GC pauza), qulf tugaydi va ikkinchi jarayon ham kiradi. Bunday hollarda baza darajasidagi kafolat kerak: tranzaksiya + `FOR UPDATE`, advisory qulf (5-bob) yoki **fencing token** (har qulf olishda oshadigan raqam, yozishda tekshiriladi).
+::: izoh
+`const token = crypto.randomUUID()` :: Bizning belgimiz: qulf kimniki ekani shundan bilinadi.
+`!== 'OK') return null` :: Qulf band, chiqib ketamiz.
+`return await fn()` :: Asosiy ish.
+`['DELEX', key, 'IFEQ', token]` :: Ichida hali ham bizning belgimiz bo‘lsagina o‘chiradi.
+:::
 
-**Tipik xato:** oddiy `DEL` bilan bo‘shatish — sizning TTL’ingiz tugab, qulfni boshqasi olgan bo‘lsa, siz **uning** qulfini o‘chirasiz. Redlock (bir nechta Redis’da qulf) — munozarali algoritm; ko‘p hollarda kerak emas.
+**Qachon:** ish ikki marta bajarilsa noqulay, lekin falokat emas. **Pul va ombor uchun yetmaydi:** ish qulf muddatidan uzoqqa cho‘zilsa, ikkinchi server ham kirib qoladi. Unda bazaning qulfi kerak (5-bob).
+
+**Tipik xato:** oddiy `DEL` bilan ochish. Muddatingiz tugab, qulfni boshqasi olgan bo‘lsa, siz **uning** qulfini ochib yuborasiz.
 :::
 
 ## Pub/Sub va Streams
 
-**Pub/Sub** — `PUBLISH kanal xabar`: shu paytda obuna bo‘lgan **hamma** klientga yuboriladi; obunachi bo‘lmasa — xabar yo‘qoladi (fire-and-forget). Ishlatilishi: WebSocket serverlari orasida xabar tarqatish (foydalanuvchi A serverga, xabar B serverdan), kesh invalidatsiyasini hamma nusxaga e’lon qilish.
+**Pub/Sub** — radio kabi: xabar shu paytda tinglayotgan **hammaga** boradi, hech kim tinglamasa, yo‘qoladi. Bir necha server orasida jonli xabar tarqatish uchun: foydalanuvchi A serverga ulangan, voqea esa B serverda bo‘ldi.
 
-**Streams** — doimiy, tartiblangan jurnal: `XADD` qo‘shadi, iste’molchi guruhlar (`XREADGROUP`) xabarlarni o‘zaro taqsimlaydi, `XACK` — qayta ishlandi; tasdiqlanmaganlar qayta beriladi (at-least-once). Kafka’ning kichik, oddiy varianti. Redis 8.6 da `XADD … IDMP` — idempotent qo‘shish (takroriy yuborish ikkinchi yozuv yaratmaydi).
+**Streams** — xabarlar daftari: yozilgani saqlanadi, ishchilar ularni bo‘lishib oladi va “bajardim” deb belgilaydi. Belgilanmagani qayta beriladi.
 
 | | Pub/Sub | Streams | Navbat (BullMQ, 8-bob) |
 |---|---|---|---|
-| Saqlanadimi | Yo‘q | Ha (hajm/vaqt bo‘yicha qirqiladi) | Ha |
-| Kim oladi | Hamma obunachi | Guruh ichida bittasi, guruhlar — hammasi | Bitta worker |
-| Qayta urinish | Yo‘q | Pending ro‘yxat, qo‘lda | Avtomatik, backoff bilan |
+| Saqlanadimi | Yo‘q | Ha | Ha |
+| Kim oladi | Tinglayotgan hamma | Guruhdan bittasi | Bitta ishchi |
+| Xato bo‘lsa | Yo‘qoladi | Qo‘lda qayta | O‘zi qayta urinadi |
 
 ## Production’da Redis
 
-- **Saqlash (persistence):** RDB — davriy surat (tez tiklanish, oxirgi daqiqalar yo‘qolishi mumkin); AOF — har yozuv jurnali (`appendfsync everysec`). Faqat kesh bo‘lsa — saqlashsiz ham bo‘ladi.
-- **Xotira:** `maxmemory` va **eviction** siyosati: kesh uchun `allkeys-lru` (yoki `allkeys-lfu`); sessiya/qulf ham bo‘lgan Redis’da — `volatile-lru` (faqat TTL’li kalitlar o‘chiriladi) yoki ularni **alohida** instansiyaga ajrating. Navbat (BullMQ) uchun — `noeviction` (vazifalar jim yo‘qolmasin). Redis 8.6 da yozuvga ko‘p yuklamalar uchun `allkeys-lrm`/`volatile-lrm`.
-- **Mavjudlik:** replika + Sentinel (avtomatik almashtirish) yoki Redis Cluster (sharding); boshqariladigan xizmatlarda — tayyor.
-- **Kuzatuv:** `INFO` (xotira, hit/miss, ulanishlar), `SLOWLOG`, `LATENCY`; hit ratio — kesh samaradorligi (12-bob).
-- **Taqiqlar:** production’da `KEYS *` (butun serverni bloklaydi) — `SCAN`; katta kalitlar (10 MB qiymat, millionlik to‘plam); `FLUSHALL` uchun ACL bilan ruxsat yo‘q.
+- **Diskka saqlash:** RDB — vaqti-vaqti bilan nusxa (oxirgi daqiqalar yo‘qolishi mumkin), AOF — har yozuv jurnalga. Faqat kesh bo‘lsa, umuman saqlamasa ham bo‘ladi.
+- **Xotira to‘lsa** nimani o‘chirish: keshda `allkeys-lru` — eng ko‘p ishlatilmaganini; navbatda `noeviction` — **hech narsani**, vazifalar yo‘qolmasin. Shuning uchun kesh va navbat alohida Redis’da bo‘lgani yaxshi.
+- **Server o‘chsa:** nusxa (replika) va avtomatik almashtirish; tayyor xizmatlarda bu bor.
+- **Kuzatish:** `INFO` — xotira va keshdan topish foizi, `SLOWLOG` — sekin buyruqlar (12-bob).
+- **Ishlatmang:** `KEYS *` — butun serverni to‘xtatib qo‘yadi, o‘rniga `SCAN`. 10 MB lik qiymat ham yozmang.
 
 ::: rare
 - **Lua skriptlar va Functions** (`EVAL`, `FUNCTION LOAD`) — bir nechta buyruqni atomar bajarish (token bucket, murakkab qulflar). [Hujjat](https://redis.io/docs/latest/develop/programmability/)
@@ -249,46 +283,46 @@ async function withLock<T>(name: string, ttlMs: number, fn: () => Promise<T>): P
 
 | Vosita | Qachon |
 |---|---|
-| **Ilova ichidagi LRU** (`lru-cache`) | Bitta nusxa yoki juda issiq, kichik ma’lumot; Redis oldida ikkinchi daraja |
-| **Valkey** | Redis bilan mos, BSD litsenziya, bulut provayderlarida standart |
-| **DragonflyDB, KeyDB, Garnet** | Redis protokoli, ko‘p oqimli; yuqori yuklama |
-| **Memcached** | Faqat oddiy kesh, ko‘p oqimli; tuzilmalar yo‘q |
-| **PostgreSQL** (`UNLOGGED` jadval, advisory qulf, `SKIP LOCKED` navbat) | Qo‘shimcha infratuzilmasiz kichik/o‘rta yuklama |
-| **CDN / HTTP kesh** | Ommaviy, foydalanuvchiga bog‘liq bo‘lmagan javoblar (2-tom 3-bob) |
+| **Server xotirasidagi kesh** (`lru-cache`) | Bitta server yoki juda issiq, kichik ma’lumot |
+| **Valkey** | Redis bilan bir xil, ochiq kodli |
+| **DragonflyDB, KeyDB, Garnet** | Juda katta yuk |
+| **Memcached** | Faqat oddiy kesh |
+| **PostgreSQL** | Kichik loyihada qulf va navbat uchun ham yetadi |
+| **CDN** | Hammaga bir xil javoblar (2-tom 3-bob) |
 
 ## Tipik xatolar
 
-1. **Redis — yagona haqiqat manbai** (kesh yo‘qolsa ma’lumot ham yo‘qoladi).
-2. **TTL’siz kesh kalitlari** — xotira to‘ladi, eski ma’lumot abadiy.
-3. **Avval kesh, keyin baza** tartibi — eskirgan kesh.
-4. **Bir xil TTL** — avalanche; jitter qo‘shing.
-5. **Kalitda tenant/parametr yo‘q** — boshqa tashkilot ma’lumoti keshdan.
+1. **Ma’lumot faqat Redis’da** — yo‘qolsa, tiklab bo‘lmaydi.
+2. **Muddatsiz kalitlar** — xotira to‘ladi, eski ma’lumot qoladi.
+3. **Avval kesh, keyin baza** — eskisi ko‘rinib turadi.
+4. **Hamma kalitda bir xil muddat** — birdan tugaydi.
+5. **Kalitda tashkilot yo‘q** — birovning ma’lumoti chiqadi.
 6. **`INCR` va `EXPIRE` alohida** — abadiy blok.
-7. **Qulfni oddiy `DEL` bilan bo‘shatish** yoki to‘g‘rilikni Redis qulfiga ishonish.
-8. **`KEYS *` production’da.**
-9. **Navbat va kesh bitta Redis’da `allkeys-lru` bilan** — vazifalar o‘chib ketadi.
-10. **`error` tinglovchisi yo‘q** — Redis uzilganda ilova yiqiladi.
+7. **Qulfni oddiy `DEL` bilan ochish.**
+8. **Serverda `KEYS *`.**
+9. **Navbat va kesh bitta Redis’da** — vazifalar o‘chib ketadi.
+10. **`error` tinglanmagan** — aloqa uzilsa, dastur yiqiladi.
 
 ## Xavfsizlik
 
-- **Redis’ni internetga ochmang** (`6379`) — eng ko‘p buziladigan servislardan; faqat ichki tarmoq, `protected-mode yes`.
-- **Parol va ACL:** ilova foydalanuvchisiga faqat kerakli buyruqlar va kalit prefikslari (`~taskflow:*`, `-flushall -config -keys`).
-- **TLS** (`rediss://`) — tarmoq ichida ham, ayniqsa bulutda.
-- **Keshdagi shaxsiy ma’lumot** — minimal, qisqa TTL; xotira dampi va zaxiralarda ham bor.
-- **Kesh kalitiga foydalanuvchi matnini** to‘g‘ridan-to‘g‘ri qo‘shmang — uzunlikni cheklang yoki xeshlang (juda katta kalitlar, boshqa prefiksga “sakrash”).
-- **Rate limit Redis ishlamaganda:** login va parol tiklash uchun **fail-closed** (rad etish yoki zaxira limit), oddiy o‘qishlar uchun **fail-open** — qarorni oldindan qiling.
+- **Redis’ni internetga ochmang** (`6379` port) — eng ko‘p buziladigan serverlardan.
+- **Parol va ruxsatlar:** dasturga faqat o‘z kalitlari (`~taskflow:*`) va kerakli buyruqlar.
+- **Shifrlangan ulanish** (`rediss://`), ayniqsa bulutda.
+- **Shaxsiy ma’lumot** keshda iloji boricha kam va qisqa tursin.
+- **Kalitga odam yozgan matnni** to‘g‘ridan-to‘g‘ri qo‘shmang: juda uzun bo‘lishi mumkin.
+- **Redis ishlamay qolsa:** kirish va parolni tiklashda rad eting, oddiy o‘qishda o‘tkazib yuboring. Buni oldindan hal qiling.
 
 ::: new Redis va Valkey 2025–2026
-- **Redis 8.0** (2025): AGPLv3 litsenziya varianti; JSON, qidiruv, vaqt qatorlari va ehtimollik tuzilmalari asosiy tarkibga kirdi; vektor to‘plamlari.
-- **Redis 8.4:** `DELEX` va `SET … IFEQ` (shartli o‘chirish/yozish — qulflar Lua’siz), `MSETEX`, gibrid (matn + vektor) qidiruv.
-- **Redis 8.6** (2026-fevral): `XADD … IDMP` (idempotent stream yozuvi), `allkeys-lrm`/`volatile-lrm` eviction, `HOTKEYS`, ko‘plab tezlik va xotira optimizatsiyalari.
-- **Redis 8.8:** `INCREX` (rate limit uchun bitta atomar buyruq), yangi Array tuzilmasi, `XNACK`. Hozirgi versiya — **8.12** (2026-noyabr).
-- **Valkey 9.0** (2025) va **9.1** (2026-may): kalit boshiga ~10% kam xotira, TLS sertifikatlarini avtomatik qayta yuklash, baza darajasidagi ACL, `CLUSTERSCAN`; Valkey Search 1.2 va GLIDE 2.4 klienti.
+- **Redis 8.0** (2025): ochiq litsenziya varianti (AGPLv3); JSON va qidiruv ichida.
+- **Redis 8.4:** `DELEX` va `SET … IFEQ` — qulfni skriptsiz xavfsiz ochish.
+- **Redis 8.6** (2026-fevral): Streams’da takrorni o‘zi aniqlash (`IDMP`), xotira to‘lganda yangi qoidalar, `HOTKEYS` — eng ko‘p so‘raladigan kalitlar.
+- **Redis 8.8:** `INCREX` — so‘rovlarni cheklash uchun bitta buyruq. Hozirgi versiya — **8.12** (2026-noyabr).
+- **Valkey 9.0** (2025) va **9.1** (2026-may): ~10% kam xotira, sertifikatlarni o‘zi yangilash.
 :::
 
 ## Mashqlar
 
-Sandbox’da `import { createClient } from 'redis'` — **o‘quv Redis**: node-redis API’si (`get`, `set` + `EX/PX/NX`, `incr`, `expire`, `ttl`, `hSet`, `zAdd`, `zIncrBy`, `zRangeWithScores`, `multi()`, `sendCommand(['DELEX', …])` va boshqalar), ma’lumot xotirada, TTL `Date.now()` bo‘yicha — testlar `vi.useFakeTimers()` bilan vaqtni siljitadi. Hamma klientlar bitta “server”ni ko‘radi. Lua (`eval`) yo‘q.
+Sahifada **o‘quv Redis** bor: `import { createClient } from 'redis'`, buyruqlari haqiqiysidagidek (`get`, `set`, `incr`, `hSet`, `zAdd`, `multi()` va boshqalar). Ma’lumot xotirada turadi, testlar vaqtni oldinga surib, muddatlarni tekshiradi. Skriptlar (`eval`) yo‘q.
 
 :::: ex oson | Cache-aside
 `getTask(id)` yozing: avval `task:{id}` kalitidan o‘qisin (JSON), bo‘lmasa `loadTask(id)` (sekin “baza”) dan olib, keshga **60 soniya** TTL bilan yozsin. `loadTask` `null` qaytarsa — keshlamasin va `null` qaytarsin.

@@ -8,103 +8,104 @@ zonename: Ma’lumotnoma
 roadmap: har oy qayta ko‘rib chiqish
 time: 2 soat
 versions: holat — 2026-yil 25-dekabr
-lead: Ma’lumotlar va infratuzilma qatlami frontend’dan sekinroq o‘zgaradi, lekin uning o‘zgarishlari qimmatroq: baza versiyasini yangilash — reja, zaxira va sinov, CI’dagi xavfsizlik siyosati esa bir kunda butun jamoa ishini to‘xtatishi mumkin. So‘nggi 15 oyda PostgreSQL ikki major chiqardi (18 va 19), Prisma Rust dvigatelidan voz kechdi va 6-versiya qo‘llab-quvvatlanishini to‘xtatdi, BullMQ PostgreSQL’da ham ishlay boshladi, Docker Compose 2 dan 5 ga sakradi, nginx sarlavhalar merosi muammosini hal qildi, GitHub Actions esa `pull_request_target` ni ochiq repolarda o‘chirdi. Bu bob o‘zgarishlarni bir joyga yig‘adi, TaskFlow’ga ta’sirini ko‘rsatadi va ularni qanday kuzatish hamda xavfsiz yangilashni beradi.
+lead: Baza va serverlar saytga qaraganda sekinroq o‘zgaradi, lekin har o‘zgarishi qimmatroq: baza versiyasini yangilash uchun reja va zaxira kerak. So‘nggi 15 oyda PostgreSQL’ning ikki yangi versiyasi chiqdi, Prisma qaytadan yozildi, MinIO’ning bepul versiyasi to‘xtadi, GitHub xavfli sozlamani o‘chirdi. Bobda shularning hammasi bir joyda: nima o‘zgardi, TaskFlow’ga ta’siri va xavfsiz yangilash tartibi.
 ---
 
 ## 15 oylik xronologiya
 
-::: sim yangilik-data | O‘n olti bekat: baza, kesh, konteyner, CI va kuzatuvda nima o‘zgardi.
+::: sim yangilik-data | O‘n olti voqea: baza, kesh, konteyner, CI va kuzatuvda nima o‘zgardi.
 :::
 
 ## Joriy versiyalar
 
-| Texnologiya | Holat (2026-12-25) | Eslatma | Bob |
+**EOL** — bu versiyaga endi tuzatish chiqmaydi degani, yangilash shart.
+
+| Texnologiya | Holati (2026-12-25) | Izoh | Bob |
 |---|---|---|---|
-| PostgreSQL | **19.0** (2026-11-19); 18.7, 17.12 | 14 — 2026-11-12 da EOL; 15 — 2027-11 gacha | 1–5 |
-| Prisma ORM | **8.0** (2026-12-22); 7.10 | 8 — faqat PostgreSQL uchun tayyor, API boshqa; 6 — 2026-11-19 da EOL; Accelerate (alohida) — 2026-12-01 da yopildi | 6 |
-| Drizzle / Kysely / TypeORM | 0.45 / 0.29 / 1.1 | Muqobil ORM va query builder’lar | 6 |
-| Redis | **8.12** (2026-11) | AGPLv3 varianti; 8.4 `DELEX`, 8.6 `XADD IDMP`, 8.8 `INCREX` | 7 |
-| Valkey | **9.1** (2026-05) | BSD; bulut provayderlarida standart | 7 |
-| node-redis / ioredis | 6.4 / 6.2 | BullMQ — ioredis (ixtiyoriy peer) | 7–8 |
-| BullMQ / pg-boss | **6.9** / 12.43 | BullMQ 6 — PostgreSQL backend; pg-boss — tranzaksiya adapterlari | 8 |
-| Docker Engine / Compose | **29.10** / **5.8** | containerd image store standart; Compose v5 — Bake orqali build | 9 |
-| nginx | **1.30.8** stable / 1.31.10 mainline | `add_header_inherit`, upstream keepalive standart; noyabr CVE’lari | 10 |
-| Caddy / Traefik | 2.11 / 3.8 | Avtomatik HTTPS | 10 |
-| GitHub Actions | checkout v7, setup-node v7, build-push v7 | node24 runtime; `ubuntu-latest` = 26.04 | 11 |
-| OpenTelemetry JS | **3.x** (API 1.10) | Node 22.15+, `@opentelemetry/sdk-trace` | 12 |
-| Prometheus / Grafana | 3.16 / 13.3 | Native histogram’lar, OTLP qabul | 12 |
-| pino / Sentry JS | 10 / 11 | | 12 |
-| MinIO (community) | maintenance mode, repo arxivlangan | Rasmiy image’lar yo‘q; fork — **Silo** (`pgsty/silo`, RELEASE.2026-08-06) | 13 |
+| PostgreSQL | **19.0** (2026-11-19); 18.7, 17.12 | 14 — 2026-11-12 dan EOL; 15 — 2027-yil noyabrgacha | 1–5 |
+| Prisma ORM | **8.0** (2026-12-22); 7.10 | 8 da so‘rovlar boshqacha, faqat PostgreSQL uchun tayyor; 6 — EOL | 6 |
+| Drizzle / Kysely / TypeORM | 0.45 / 0.29 / 1.1 | Prisma o‘rniga ishlatsa bo‘ladi | 6 |
+| Redis | **8.12** (2026-11) | Yangi buyruqlar: `DELEX`, `INCREX` | 7 |
+| Valkey | **9.1** (2026-05) | Redis’ning to‘liq ochiq nusxasi | 7 |
+| node-redis / ioredis | 6.4 / 6.2 | BullMQ ioredis ishlatadi | 7–8 |
+| BullMQ / pg-boss | **6.9** / 12.43 | BullMQ PostgreSQL bilan ham ishlaydi | 8 |
+| Docker Engine / Compose | **29.10** / **5.8** | — | 9 |
+| nginx | **1.30.8** / sinov tarmog‘i 1.31.10 | Noyabrda xavfsizlik teshiklari yopildi | 10 |
+| Caddy / Traefik | 2.11 / 3.8 | `https` o‘zi sozlanadi | 10 |
+| GitHub Actions | checkout v7, setup-node v7, build-push v7 | `ubuntu-latest` endi 26.04 | 11 |
+| OpenTelemetry JS | **3.x** | Node 22.15+ | 12 |
+| Prometheus / Grafana | 3.16 / 13.3 | — | 12 |
+| pino / Sentry JS | 10 / 11 | — | 12 |
+| MinIO (bepul) | rivojlanishi to‘xtagan | Davomi — **Silo** (`pgsty/silo`, RELEASE.2026-08-06) | 13 |
 
 ## PostgreSQL 18 va 19
 
 ::: new PostgreSQL 18 (2025-sentabr) va 19 (2026-noyabr)
-- **18:** asinxron I/O (o‘qish 2–3× gacha tezroq), `uuidv7()`, **virtual** generated ustunlar standart, `RETURNING old.*, new.*`, temporal `PRIMARY KEY/UNIQUE … WITHOUT OVERLAPS`, B-tree skip scan, `EXPLAIN ANALYZE` da `BUFFERS` standart, OAuth autentifikatsiyasi, `md5` parollar eskirgan, `pg_upgrade` statistikani saqlaydi (yangilangandan keyin `ANALYZE` kutmasdan tez ishlaydi).
-- **19:** `INSERT … ON CONFLICT DO SELECT`, window funksiyalarda `IGNORE NULLS`, `REPACK (CONCURRENTLY)` (`VACUUM FULL`/`CLUSTER` o‘rniga, bloklamasdan), `EXPLAIN (IO)`, `pg_plan_advice`, `pg_stat_lock`, `WAIT FOR LSN` (replikadan “o‘z yozganini o‘qish”), JIT standart o‘chirilgan, `COPY … FORMAT json`, FK tekshiruvlari tezroq, `casefold()`, `array_sort()`.
-- **Docker image’lari** (18+): ma’lumot papkasi `/var/lib/postgresql/18/docker`, volume `/var/lib/postgresql` ga ulanadi — eski `…/data` mount bilan yangi versiya bo‘sh baza bilan ishga tushadi (9-bob).
+- **18:** o‘qish 2–3 baravargacha tez; `uuidv7()`; `UPDATE` dan eski va yangi qiymatni birga olish; vaqt oraliqlari ustma-ust tushmasin degan kalit (`WITHOUT OVERLAPS`); yangi versiyaga o‘tgandan keyin baza darhol tez ishlaydi; eski `md5` parollar o‘rniga SCRAM.
+- **19:** “bor bo‘lsa ol, yo‘q bo‘lsa yarat” (`ON CONFLICT DO SELECT`); jadvalni to‘xtatmasdan siqish (`REPACK (CONCURRENTLY)`); `lag`/`lead` da bo‘shlarni o‘tkazib yuborish; tashqi kalit tekshiruvi tezlashdi.
+- **Docker’da diqqat** (18 dan): volume `/var/lib/postgresql` ga ulanadi. Eski `…/data` yo‘li qolsa, baza **bo‘m-bo‘sh** ochiladi (9-bob).
 :::
 
-**TaskFlow’ga ta’siri:** yangi loyiha — PG 19 (yoki 18); identifikatorlar uchun `uuidv7()` (tartiblangan — B-tree uchun qulay, 2-bob); hisob-kitob ustunlari — virtual generated; bronlash/jadval kesishmalari — `WITHOUT OVERLAPS`; “bor bo‘lsa ol, yo‘q bo‘lsa yarat” — `DO SELECT`. Mavjud baza 14 da bo‘lsa — u **qo‘llab-quvvatlanmaydi**, yangilash rejasi zarur (mashqlarda).
+**TaskFlow uchun:** yangi loyiha — PG 19 yoki 18; `id` lar — `uuidv7()`. Bazangiz 14 da bo‘lsa, unga endi tuzatish chiqmaydi, yangilash rejasini tuzing (mashqlarda bor).
 
 ## ORM va ma’lumotlarga kirish
 
-- **Prisma 7** (2025-noyabr) — Rust’siz TypeScript client, ESM, `prisma.config.ts`, driver adapterlar; **Prisma 6 — EOL** (2026-11-19): xavfsizlik tuzatishlari yo‘q. **Prisma 8** (2026-12-22) — qayta yozilgan: `contract.prisma`, zanjirli so‘rovlar, migratsiya grafi va `ops.json`, RLS sxemaning o‘zida. PostgreSQL uchun tayyor, qolgan bazalar — Early Access. `npm i prisma` endi 8 ni o‘rnatadi — mavjud loyihada `@7` ni qotirib qo‘ying; 7 yana 18 oy tuzatish oladi.
-- **Prisma Accelerate** alohida xizmat sifatida 2026-12-01 da yopildi — undan foydalangan loyihalar ulanishlar pulini PgBouncer/Supavisor’ga yoki Prisma Postgres’ga ko‘chiradi.
-- **Drizzle** 1.0 sari (relational queries v2), **Kysely 0.29**, **TypeORM 1.x** — loyiha yangi tirilgan va faol.
+- **Prisma 7** (2025-noyabr) to‘liq TypeScript’da. **Prisma 6** ga xavfsizlik tuzatishlari ham chiqmaydi. **Prisma 8** (2026-12-22) qaytadan yozilgan va hozircha faqat PostgreSQL uchun tayyor. `npm i prisma` endi 8 ni o‘rnatadi, mavjud loyihada `@7` deb yozib qo‘ying; 7 yana 18 oy tuzatib boriladi.
+- **Prisma Accelerate** alohida xizmat sifatida 2026-12-01 da yopildi: ulanishlarni PgBouncer yoki Prisma Postgres’ga o‘tkazing.
+- **Drizzle** 1.0 ga yaqinlashyapti, **Kysely 0.29** va **TypeORM 1.x** ham rivojlanyapti.
 
 ## Kesh va navbatlar
 
-- **Redis 8.x** — har ~3 oyda minor: 8.2 (2025-08), 8.4 (2025-11: `DELEX`, `SET IFEQ`, `MSETEX`, gibrid qidiruv), 8.6 (2026-02: `XADD IDMP`, LRM eviction, `HOTKEYS`), 8.8 (2026-05: `INCREX`, Array turi, `XNACK`), 8.10 (2026-07), 8.12 (2026-11).
-- **Valkey 9.0** (2025-10) va **9.1** (2026-05): kam xotira, baza darajasidagi ACL, TLS sertifikatlarini avtomatik qayta yuklash.
-- **BullMQ 6** (2026-iyul): almashtiriladigan backend’lar — **PostgreSQL** ham; `repeat` olib tashlandi (job scheduler’lar); 6.4 — Relay. **pg-boss 12**: `fromPrisma(tx)` bilan biznes tranzaksiyasida vazifa qo‘shish — outbox’siz.
+- **Redis 8.x** — har uch oyda yangi versiya. Eng foydalilari: 8.4 da qulfni xavfsiz ochish (`DELEX`), 8.8 da so‘rovlarni cheklash uchun bitta buyruq (`INCREX`).
+- **Valkey 9.0** va **9.1**: kamroq xotira, sertifikatlarni o‘zi yangilaydi.
+- **BullMQ 6** (2026-iyul): navbat PostgreSQL’da ham bo‘ladi; `repeat` o‘rniga job scheduler. **pg-boss 12**: vazifani bazadagi o‘zgarish bilan bitta tranzaksiyada qo‘shadi, outbox kerak emas.
 
 ## Konteynerlar, proxy va TLS
 
-- **Docker Engine 29** (2025-11): containerd image store standart, nftables (eksperimental), cgroup v1 eskirgan; **29.10** (2026-11): daemon jobs (eksperimental), API 1.57.
-- **Compose v5** (2025-12): 2.40 → 5, Go SDK, build — Bake orqali; 5.8 — hozirgi.
-- **nginx 1.30** stable (2026-04): backend’larga HTTP/2, upstream keepalive va HTTP/1.1 standart, `add_header_inherit`, ECH, ochiq versiyada sticky sessiyalar; **1.31**: control API, predicate location’lar, JSON moduli. **nginx ACME moduli** (2025-08) — sertifikatlarni nginx o‘zi oladi.
-- **TLS:** Let’s Encrypt OCSP’ni to‘xtatdi (2025-08), 45 kunlik sertifikatlarga o‘tish rejasi (2026-05 — ixtiyoriy profil, 2027-02 — 64 kun, 2028-02 — 45 kun); CA/B Forum: 2029-yilda maksimal 47 kun.
+- **Docker Engine 29** (2025-11): image’lar yangi usulda saqlanadi.
+- **Compose v5** (2025-12): 2.40 dan keyin darhol 5; ishlatilishi o‘zgarmadi.
+- **nginx 1.30** (2026-04): ichkariga ulanishlar o‘zi tezlashadi, `add_header_inherit` header tuzog‘ini hal qiladi. nginx sertifikatni ham o‘zi olishi mumkin (ACME moduli).
+- **`https` sertifikatlari qisqaryapti:** Let’s Encrypt 90 kundan 64 (2027-02), keyin 45 kunga (2028-02) o‘tadi. Avtomatik yangilash shart.
 
 ## CI/CD
 
-- **GitHub Actions:** narxlar 39% gacha arzonlashdi (2026-01), YAML anchor’lar (2025-09), `case()` (2026-01), cron `timezone` va `deployment: false` (2026-03), parallel qadamlar (2026-06), **workflow execution protections** GA (2026-09) — ochiq repolarda `pull_request_target` 2026-12-02 dan standart o‘chirilgan; `ubuntu-latest` → Ubuntu 26.04 (2026-10/11).
-- **Action’lar:** `checkout@v7` (fork PR’larini `pull_request_target`/`workflow_run` da rad etadi), `setup-node@v7`, Docker action’lari yangi major’larda — hammasi node24’da; eski runner’lar (< 2.327.1) ularni ishga tushira olmaydi.
+- **GitHub Actions:** arzonlashdi; jadvalda vaqt mintaqasi bor; qadamlar bir vaqtda bajarilishi mumkin; ochiq repo’larda xavfli `pull_request_target` 2026-12-02 dan odatda o‘chiq; `ubuntu-latest` — Ubuntu 26.04.
+- **Tayyor qadamlar:** `checkout@v7` begona odamning kodini xavfli joyda ishga tushirishga yo‘l qo‘ymaydi.
 
 ## Kuzatuv
 
-- **OpenTelemetry JS 3.0** (2026-11): Node 22.15+, trace SDK paketlari birlashtirildi, `api-logs` API ichida, ESM va CommonJS birga; `startNodeSdk()` va declarative config.
-- **Grafana 13** (2026-04), **Loki** — Kafka asosida qabul, **Alloy** — Collector YAML’ini qabul qiladi; **Prometheus 3.x** — OTLP qabul, native histogram’lar.
-- **Sentry JS 11** (2026-09), **pino 10** (2025-10).
+- **OpenTelemetry JS 3.0** (2026-11): Node 22.15+, sozlash qisqardi (`startNodeSdk()`).
+- **Grafana 13**, **Prometheus 3.x**, **Sentry JS 11**, **pino 10** chiqdi.
 
 ## Obyekt ombori
 
-- **MinIO community** — 2025-may konsoldan boshqaruv funksiyalari olib tashlandi, 2025-oktyabr image va binarlar to‘xtadi, 2025-dekabr maintenance mode, 2026-yilda repo arxivlandi. Tijoriy mahsulot — AIStor.
-- **Silo** — Pigsty loyihasining `pgsty/minio` fork’i (2026-fevral) 2026-avgustda Silo deb qayta nomlandi: S3 API, `MINIO_*` o‘zgaruvchilari va disk formati saqlangan.
-- **Muqobillar**: SeaweedFS, Garage, RustFS (self-hosted); Cloudflare R2 — egress bepul. Batafsil — 13-bob.
+- **MinIO** ning bepul versiyasi: 2025-oktyabrdan tayyor image’lar yo‘q, dekabrdan rivojlanmaydi, 2026-yilda repo yopildi.
+- **Silo** — uning davomi, buyruq va fayllari bir xil.
+- **O‘rniga:** o‘z serveringizda SeaweedFS, Garage, RustFS; tayyor xizmatlardan Cloudflare R2 da yuklab olish bepul (13-bob).
 
 ## Xavfsizlik voqealari
 
-| Voqea | Nima bo‘ldi | Saboq | Bob |
+| Nima | Nima bo‘ldi | Saboq | Bob |
 |---|---|---|---|
-| **RediShell** (CVE-2025-49844, 2025-10) | Redis Lua dvigatelida 13 yillik use-after-free — autentifikatsiyadan o‘tgan foydalanuvchi uchun kod bajarish (CVSS 10) | Redis internetga ochiq bo‘lmasin, parol/ACL, `EVAL` ga ruxsatni cheklash, tez yangilash | 7 |
-| **PostgreSQL 2026 CVE’lari** | Yil davomida ~90 ta; noyabr to‘plami (18.7, 17.12, 16.16, 15.20): PL/pgSQL va FDW orqali kod bajarish, `pg_restore`/`pg_dump` arxivlari orqali buyruq bajarish | Minor relizlarni har chorak o‘rnatish; ishonchsiz dump’ni tiklamaslik | 5 |
-| **nginx** (2026-10/11) | HTTP/2, HTTP/3, `try_files` + `alias`, `rewrite` bo‘yicha bir qator CVE (1.30.8 / 1.31.9) | `nginx:stable-alpine` image’ini muntazam yangilash | 10 |
-| **tj-actions/changed-files** (2025-03) va keyingi “pwn request”lar | Mashhur action’ning tag’lari zararli commit’ga ko‘chirildi — CI loglarida sirlar | Action’larni SHA bilan mahkamlash, minimal `permissions` | 11 |
-| **Shai-Hulud** npm qurti (2025-09, 2025-11) | Zararlangan paketlar o‘rnatilganda token’larni o‘g‘irlab, o‘zini tarqatdi | `npm ci --ignore-scripts`, cooldown, CI sirlari minimal (2-tom) | 9, 11 |
+| **RediShell** (CVE-2025-49844, 2025-10) | Redis’dagi 13 yillik xato: ichkariga kira olgan odam serverda buyruq bajara olgan | Redis internetga ochiq bo‘lmasin, tez yangilang | 7 |
+| **PostgreSQL teshiklari** (2026) | Yil davomida ~90 ta; begona zaxira faylini tiklash orqali ham buyruq bajarilishi mumkin edi | Kichik yangilanishlarni har uch oyda o‘rnating, begona dump’ni tiklamang | 5 |
+| **nginx** (2026-10/11) | HTTP/2, HTTP/3 va `try_files` + `alias` dagi teshiklar | `nginx:stable-alpine` ni yangilab turing | 10 |
+| **tj-actions/changed-files** (2025-03) | Mashhur tayyor qadam buzildi, repo’larning kalitlari jurnallarga chiqdi | Qadamlarni aniq raqam bilan yozing | 11 |
+| **Shai-Hulud** (2025-09, 2025-11) | npm’dagi o‘zi tarqaladigan qurt kalitlarni o‘g‘irladi | `npm ci --ignore-scripts`, yangi versiyani darhol o‘rnatmang (2-tom) | 9, 11 |
 
 ## Yangiliklarni qanday kuzatish
 
-| Manba | Nima uchun | Qanchalik tez-tez |
+| Qayerdan | Nima bilasiz | Qanchada bir |
 |---|---|---|
-| **postgresql.org/about/news** va `pgsql-announce` | Minor/xavfsizlik relizlari (har chorak, oldindan rejalashtirilgan) | Har relizda |
-| **postgresql.org/support/versioning** va **endoflife.date** (`/postgresql`, `/redis`, `/nginx`, `/nodejs`) | Qo‘llab-quvvatlash muddatlari | Chorakda |
-| GitHub → Watch → **Releases**: `prisma/prisma`, `taskforcesh/bullmq`, `docker/compose`, `nginx/nginx`, `open-telemetry/opentelemetry-js` | Relizlar va o‘zgarishlar birinchi qo‘ldan | Avtomatik |
-| **GitHub Changelog** (Actions bo‘limi) | CI xatti-harakatidagi o‘zgarishlar va muddatlar | Haftalik |
-| **Dependabot / Renovate** (npm, docker, github-actions ekotizimlari) | Eskirgan image’lar, action’lar va paketlar | Haftalik |
-| Postgres Weekly, DB Weekly, SRE Weekly | Umumiy obzor, amaliy maqolalar | Haftalik |
+| **postgresql.org/about/news** | Yangi va xavfsizlik versiyalari | Uch oyda bir chiqadi |
+| **postgresql.org/support/versioning**, **endoflife.date** (`/postgresql`, `/redis`, `/nginx`, `/nodejs`) | Qaysi versiya qachon to‘xtaydi | Uch oyda |
+| GitHub → Watch → **Releases**: `prisma/prisma`, `taskforcesh/bullmq`, `docker/compose`, `nginx/nginx` | Yangi versiyalar | O‘zi xabar beradi |
+| **GitHub Changelog** | CI’dagi o‘zgarishlar | Haftada |
+| **Dependabot / Renovate** | Loyihangizdagi eski paket va image’lar | Haftada |
+| Postgres Weekly, SRE Weekly | Umumiy ko‘rinish | Haftada |
 
 ::: rule Ma’lumotlar va infratuzilmani yangilash strategiyasi
-1) **PostgreSQL minor** (18.6 → 18.7) — har chorak, xavfsizlik relizlarida 1–2 hafta ichida: faqat image tag’i va qayta ishga tushirish. 2) **PostgreSQL major** — har 1–2 yilda, EOL’dan kamida 6 oy oldin: staging’da `pg_upgrade --check`, zaxiradan tiklash sinovi, kengaytmalar mosligi, ilova testlari yangi versiyada; production’da `pg_upgrade --link` (qisqa to‘xtash) yoki logical replication (deyarli to‘xtashsiz). 3) **ORM major** (Prisma 6 → 7) — alohida branch, migratsiya qo‘llanmasi, generatsiya qilingan SQL’ni solishtirish. 4) **Image’lar** — Dependabot `docker` ekotizimi, digest bilan mahkamlash, CI’da skaner. 5) **CI action’lari** — SHA + Dependabot `cooldown`. 6) Har major — **ADR** va qaytish rejasi.
+1) **PostgreSQL’ning kichik versiyasi** (18.6 → 18.7) — har uch oyda, xavfsizlik tuzatishi bo‘lsa 1–2 haftada: image versiyasini almashtirib, qayta ishga tushirasiz. 2) **Katta versiyasi** (18 → 19) — muddati tugashidan kamida 6 oy oldin: avval sinov serverida, zaxiradan tiklab ko‘rib, testlarni yangi versiyada o‘tkazib. 3) **ORM’ning katta versiyasi** — alohida branch’da, qo‘llanmasini o‘qib. 4) **Image’lar** — Dependabot orqali. 5) **CI qadamlari** — aniq raqam bilan, yangisini bir necha kun kutib. 6) Har katta yangilanishni yozib qo‘ying (ADR) va orqaga qaytish rejasi bo‘lsin.
 :::
 
 ## Mashqlar

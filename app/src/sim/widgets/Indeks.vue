@@ -34,7 +34,7 @@ const items = computed(() => { const o = [], L = levels.value, top = 1 + (L.leng
   return o })
 </script>
 <template>
-  <WidgetFrame title="Indeks: B-daraxt va to‘liq skan" intro="Jadval hajmini va nechta qator mos kelishini o‘zgartiring. PostgreSQL har safar **arzonroq** yo‘lni tanlaydi — indeks bor bo‘lsa ham, ba’zan uni ishlatmaydi." note="Taxminiy model: 8 KB sahifa, ~100 qator/sahifa, xotiradagi sahifa 6 mks, tasodifiy sahifa 12 mks. O‘rtacha tanlovda PostgreSQL **Bitmap Heap Scan** ni ham tanlaydi. Haqiqiy raqamlar uchun — `EXPLAIN (ANALYZE, BUFFERS)`.">
+  <WidgetFrame title="Indeks: kerakli qatorni tez topish" intro="**Indeks** — kitob oxiridagi ko‘rsatkichga o‘xshaydi: so‘z qaysi betda ekanini aytadi, butun kitobni varaqlamaysiz. Jadval hajmini va nechta qator kerakligini o‘zgartiring: baza har safar **arzonroq** yo‘lni tanlaydi, ba’zan indeks bo‘lsa ham uni ishlatmaydi." note="Raqamlar taxminiy: baza ma’lumotni 8 KB lik sahifalar bilan o‘qiydi, bitta sahifada 100 ga yaqin qator bor. Haqiqiy raqamni `EXPLAIN (ANALYZE, BUFFERS)` ko‘rsatadi.">
     <div class="wd-c">
       <label>Jadvaldagi qatorlar <b>{{ fmtN(N) }}</b><input v-model.number="nExp" type="range" min="3" max="8" step=".25" /></label>
       <label>Mos keladi <b>{{ fmtN(M) }} qator · {{ pct }}</b><input v-model.number="selExp" type="range" min="-7" max="0" step=".1" /></label>
@@ -44,7 +44,7 @@ const items = computed(() => { const o = [], L = levels.value, top = 1 + (L.leng
     <div class="ix">
       <section class="ix-m" :class="{ win: !useIdx }">
         <h5>Seq Scan <em v-if="!useIdx">✓ tanlandi</em></h5>
-        <p>Hamma <b>{{ fmtN(pages) }}</b> sahifa o‘qiladi — nechta qator mos kelishidan qat’i nazar.</p>
+        <p>Hamma <b>{{ fmtN(pages) }}</b> sahifa o‘qiladi. Kerakli qator bitta bo‘lsa ham, baza hammasini ko‘rib chiqadi.</p>
         <div class="ix-bar"><i :style="{ width: scale(seqMs) + '%' }"></i><b>{{ ms(seqMs) }}</b></div>
       </section>
       <section class="ix-m ix-i" :class="{ win: useIdx }">
@@ -54,9 +54,9 @@ const items = computed(() => { const o = [], L = levels.value, top = 1 + (L.leng
       </section>
     </div>
     <p class="wd-say">
-      <template v-if="useIdx && M < 50">Bitta qator uchun {{ fmtN(N) }} o‘rniga <b>{{ height + 2 }} ta sahifa</b> o‘qildi. Jadval 100 baravar o‘ssa, daraxtga yana bitta qavat qo‘shiladi, xolos.</template>
-      <template v-else-if="useIdx">Indeks hali foydali, lekin natija ko‘paygani sari har qator uchun jadvalga alohida “sakrash” kerak bo‘ladi.</template>
-      <template v-else>Jadvalning katta qismi mos keladi — indeks orqali tasodifiy sakrashlardan ko‘ra hammasini ketma-ket o‘qish arzonroq. PostgreSQL to‘g‘ri tanladi, indeks “ishlamayapti” deb o‘ylamang.</template>
+      <template v-if="useIdx && M < 50">Bitta qator uchun {{ fmtN(N) }} o‘rniga <b>{{ height + 2 }} ta sahifa</b> o‘qildi. Jadval 100 baravar kattalashsa ham, daraxtga faqat bitta qavat qo‘shiladi, ya’ni deyarli sekinlashmaydi.</template>
+      <template v-else-if="useIdx">Indeks hali foydali. Lekin har topilgan qator uchun jadvalga alohida borish kerak, shuning uchun natija ko‘paygani sari foydasi kamayadi.</template>
+      <template v-else>Jadvalning katta qismi kerak. Har qator uchun alohida yugurgandan ko‘ra, hammasini boshidan oxirigacha o‘qish arzonroq. Baza to‘g‘ri tanladi, indeks “ishlamayapti” degani emas.</template>
     </p>
   </WidgetFrame>
 </template>

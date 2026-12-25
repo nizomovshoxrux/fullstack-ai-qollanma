@@ -8,30 +8,30 @@ zonename: DevOps
 roadmap: 31-hafta · capstone
 time: 8–10 soat
 versions: OpenTelemetry JS 3 · Prometheus 3.16 · Grafana 13 · pino 10 · Sentry 11
-lead: TaskFlow production’da. Dushanba ertalab foydalanuvchi “sayt sekin” deb yozadi. Qaysi endpoint? Hammadami yoki bitta tashkilotdami? Bazami, Redis’mi, tashqi servismi? Qachondan beri? Kuzatuvsiz bu savollarga javob — taxmin. **Kuzatuv** (observability) — tizim ichida nima bo‘layotganini tashqaridan, kodni o‘zgartirmasdan bilish imkoniyati. Uchta asosiy signal: **loglar** (nima bo‘ldi), **metrikalar** (qancha va qanchalik tez) va **treyslar** (so‘rov qayerda vaqt sarfladi); ularga xatolarni kuzatish (Sentry) va sog‘liq tekshiruvlari qo‘shiladi. Bob strukturali loglarni (pino), Prometheus metrikalarini va gistogrammalarni, OpenTelemetry treyslarini, liveness/readiness’ni, alertlar va SLO’larni (xato byudjeti, burn rate) beradi. Mashqlarda maxfiy ma’lumotni logdan yashirish, gistogrammadan p95 hisoblash, RED metrikalari, readiness tekshiruvi, burn rate va Prometheus alert qoidalarini yozasiz.
+lead: Sayt ishlayapti. Dushanba ertalab kimdir “sekin” deb yozdi. Qaysi sahifa? Hammada shundaymi yoki bitta tashkilotdami? Bazami yoki boshqa saytmi? **Kuzatuv** bo‘lmasa, javob — taxmin. Bobda server o‘zi haqida qoldiradigan uch xil iz tushuntiriladi: **jurnal** (nima bo‘ldi), **sonlar** (qancha va qanchalik tez) va **so‘rov yo‘li** (vaqt qayerga ketdi). Keyin xatolarni yig‘ish, ogohlantirish va “qancha xatoga chidasa bo‘ladi” degan hisob.
 ---
 
 ## Monitoring va kuzatuv
 
-::: sim kuzatuv | “Tungi qo‘ng‘iroq” ssenariysida ogohlantirishdan sababgacha to‘rt qadamda boring.
+::: sim kuzatuv | “Tungi qo‘ng‘iroq”ni tanlab, ogohlantirishdan sababigacha to‘rt qadam yuring.
 :::
 
-**Monitoring** — oldindan ma’lum savollar: “CPU 90% dan oshdimi?”, “sayt ochilyaptimi?”. **Kuzatuv** — oldindan o‘ylanmagan savollarga ham javob topish: “nega faqat `org=42` da `/api/projects/:id/stats` 3 soniya, va faqat soat 9 dan keyin?”. Buning uchun signallar **kontekst bilan** (so‘rov id’si, tenant, versiya) va **bir-biriga bog‘langan** bo‘lishi kerak: metrikadagi sakrashdan treysga, treysdan shu so‘rovning loglariga.
+**Monitoring** — oldindan ma’lum savollar: “sayt ochilyaptimi?”, “xotira to‘lmadimi?”. **Kuzatuv** — kutilmagan savolga ham javob topa olish: “nega faqat 42-tashkilotda, faqat soat 9 dan keyin sekin?”. Buning uchun har yozuvda qaysi so‘rov, qaysi tashkilot va qaysi versiya ekani yozilgan bo‘lsin.
 
-| Signal | Savol | Shakli | Vosita |
+| Iz | Qaysi savolga javob beradi | Ko‘rinishi | Asboblar |
 |---|---|---|---|
-| **Log** | Aynan nima bo‘ldi? | Hodisa: JSON qator | pino → stdout → Loki / Elasticsearch |
-| **Metrika** | Qancha, qanchalik tez, qanchalik tez-tez? | Vaqt qatori: son + label’lar | prom-client / OTel → Prometheus |
-| **Treys** | So‘rov qaysi qismlarda vaqt sarfladi? | Span’lar daraxti | OpenTelemetry → Tempo / Jaeger |
-| **Xato** | Qaysi xato, qaysi versiyada, nechta foydalanuvchida? | Stack trace + kontekst | Sentry |
-| **Profil** | Qaysi funksiya CPU/xotirani yeydi? | Flame graph | Pyroscope (rare) |
+| **Log** (jurnal) | Aynan nima bo‘ldi? | JSON qator | pino → Loki |
+| **Metrika** (son) | Qancha, qanchalik tez? | Vaqt bo‘yicha sonlar | prom-client → Prometheus |
+| **Trace** (so‘rov yo‘li) | Vaqt qayerga ketdi? | Ketma-ket qadamlar | OpenTelemetry → Tempo |
+| **Xato** | Qaysi xato, nechta odamda? | Xato matni va joyi | Sentry |
+| **Profil** | Qaysi funksiya ko‘p protsessor oladi? | Olov grafigi | Pyroscope (kam kerak) |
 
 ## Strukturali loglar
 
-**Vazifasi.** Log — mashina o‘qiydigan hodisa yozuvi: **JSON**, bitta qator, doimiy maydonlar (`level`, `time`, `msg`, `reqId`, `traceId`, `orgId`). `console.log('user ' + id + ' created task')` ni qidirib, guruhlab, filtrlash qiyin; `{"msg":"vazifa yaratildi","taskId":"…","orgId":"42"}` — oson.
+**Nega JSON.** `console.log('user 5 created task')` dan keyin qidirib, sanab bo‘lmaydi. JSON qatorda esa har narsa o‘z nomi bilan: `{"msg":"vazifa yaratildi","taskId":"…","orgId":"42"}`. “42-tashkilotdagi hamma xatolar” degan savolga bir soniyada javob topasiz.
 
 ::: api pino({ level, redact, base }) · logger.child(bindings) ¦ pino 10
-Eng tez Node logger’i: JSON yozadi, darajalar (`trace` … `fatal`), child logger’lar (doimiy maydonlar bilan), **redaction** (maxfiy maydonlarni yashirish). NestJS’da — `nestjs-pino` (har so‘rovga `req.id` va avtomatik so‘rov/javob logi).
+Tez jurnal kutubxonasi. `level` — qanchalik mayda narsalarni yozish, `redact` — maxfiy maydonlarni yashirish. NestJS uchun `nestjs-pino` har so‘rovni o‘zi yozadi.
 
 ```ts
 // app.module.ts
@@ -53,31 +53,40 @@ this.logger.info({ taskId: task.id, projectId }, 'vazifa yaratildi')
 this.logger.error({ err, jobId: job.id }, 'eksport muvaffaqiyatsiz')     // err — stack bilan seriyalanadi
 ```
 
-**Darajalar:** `error` — kimdir aralashishi kerak; `warn` — g‘ayrioddiy, lekin ishlayapti (qayta urinish, sekin so‘rov); `info` — muhim biznes hodisalari va so‘rovlar; `debug` — faqat muammoni qidirganda (production’da o‘chiq, kerak bo‘lsa vaqtincha yoqiladi).
-
-**Tipik xato:** parol, token, cookie, to‘liq so‘rov tanasi logda; har tsikl iteratsiyasida `info` (log hajmi va narxi portlaydi); xato matnini string sifatida (`'xato: ' + err`) — stack yo‘qoladi; loglarni faylga yozish (konteynerda — faqat stdout).
+::: izoh
+`genReqId: req => …` :: So‘rov raqami: nginx berganini oladi yoki yangisini yasaydi.
+`redact: {` :: Token, cookie va parol o‘rniga `[REDACTED]` yoziladi.
+`customProps: req => (` :: Har qatorga tashkilot va foydalanuvchi raqamini qo‘shadi.
+`autoLogging: { ignore:…` :: “Tirikmisan?” so‘rovlari yozilmaydi, ular juda ko‘p.
+`this.logger.error({ err, jobId: job.id },…` :: Xatoning o‘zi obyekt bo‘lib beriladi, shunda qaysi qatorda chiqqani ham saqlanadi.
 :::
 
-**Korrelyatsiya:** nginx `X-Request-Id` beradi → API uni `reqId` qiladi → BullMQ vazifasiga `data.reqId` sifatida o‘tadi → worker loglarida ham shu id. OpenTelemetry yoqilgan bo‘lsa, pino har qatorga `trace_id`/`span_id` qo‘shadi — Grafana’da logdan treysga bir bosishda o‘tiladi.
+**Darajalar:** `error` — kimdir qarashi kerak; `warn` — g‘alati, lekin ishlayapti; `info` — muhim voqealar; `debug` — faqat xato qidirganda.
+
+**Tipik xato:** xatoni matnga qo‘shish (`'xato: ' + err`) — joyi yo‘qoladi; jurnalni faylga yozish — konteynerda faqat ekranga (stdout).
+:::
+
+**Raqam bilan bog‘lash.** Nginx so‘rovga raqam beradi → API uni jurnalga yozadi → navbatdagi vazifaga ham qo‘shadi → ishchining jurnalida ham shu raqam. Bitta raqam bo‘yicha butun yo‘lni topasiz.
 
 ## Metrikalar
 
-**Vazifasi.** Metrika — vaqt bo‘yicha o‘lchanadigan son: so‘rovlar soni, xatolar, kechikish, navbat uzunligi. Arzon (raqamlar, matn emas), uzoq saqlanadi, alertlar va dashboard’lar shularga quriladi.
+**Bu nima.** Vaqt o‘tishi bilan o‘zgaradigan son: soniyadagi so‘rovlar, xatolar, javob vaqti, navbat uzunligi. Matn emas, son bo‘lgani uchun arzon va uzoq saqlanadi. Grafik va ogohlantirishlar shundan quriladi.
 
-**Nimani o‘lchash:**
+**Nimani o‘lchash kerak:**
 
-- **RED** (har servis uchun): **R**ate — sekundiga so‘rovlar, **E**rrors — xatolar ulushi, **D**uration — kechikish taqsimoti (p50, p95, p99).
-- **USE** (har resurs uchun): **U**tilization, **S**aturation (navbat, kutish), **E**rrors — CPU, xotira, ulanishlar puli, disk.
+- **Har xizmatda (RED):** nechta so‘rov, necha foizi xato, qancha vaqt oladi.
+- **Har resursda (USE):** qancha band, navbat bormi, xato bormi — protsessor, xotira, ulanishlar.
+- **Biznesda:** nechta ro‘yxatdan o‘tish, nechta vazifa. Server “yashil”, lekin ro‘yxatdan o‘tish nolga tushgan bo‘lishi mumkin.
 - **Biznes metrikalari:** yaratilgan vazifalar, faol tashkilotlar, eksportlar — texnik grafik “yashil”, lekin ro‘yxatdan o‘tish nolga tushgan bo‘lishi mumkin.
 
-| Tur | Nima | Misol | PromQL |
+| Turi | Nima | Misol | Qanday o‘qiladi |
 |---|---|---|---|
-| **Counter** | Faqat o‘sadi (qayta ishga tushganda 0 dan) | `http_requests_total` | `rate(x[5m])` — sekundiga |
-| **Gauge** | Ixtiyoriy qiymat | `bullmq_queue_waiting`, `db_pool_in_use` | To‘g‘ridan-to‘g‘ri |
-| **Histogram** | Qiymatlar “savat”larga (bucket) bo‘lingan soni | `http_request_duration_seconds` | `histogram_quantile(0.95, …)` |
+| **Counter** | Faqat o‘sadigan son | Jami so‘rovlar | `rate(x[5m])` — soniyada qancha |
+| **Gauge** | Ko‘tarilib-tushadigan son | Navbatda nechta turibdi | O‘zi |
+| **Histogram** | Qiymatlar oraliqlarga bo‘lib sanalgan | Javob vaqti | `histogram_quantile(0.95, …)` |
 
 ::: api new Histogram({ name, help, labelNames, buckets }) ¦ prom-client 15
-Kechikish kabi qiymatlarning taqsimoti: har kuzatuv mos `le` (≤) savatga tushadi; Prometheus o‘rtacha emas, **persentil**larni hisoblaydi. O‘rtacha yolg‘on gapiradi: 99 ta 50 ms va 1 ta 10 s so‘rovning o‘rtachasi 150 ms, lekin har yuzinchi foydalanuvchi 10 soniya kutdi.
+Javob vaqtini oraliqlarga bo‘lib sanaydi: 50 ms gacha nechta, 100 ms gacha nechta… Nega o‘rtachasi emas? 99 ta so‘rov 50 ms, bittasi 10 soniya bo‘lsa, o‘rtacha 150 ms — yaxshi ko‘rinadi, lekin bitta odam 10 soniya kutgan. **p95** — 100 ta so‘rovdan 95 tasi shundan tez.
 
 ```ts
 const httpDuration = new Histogram({
@@ -98,16 +107,23 @@ histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_
 sum(rate(http_requests_total{status_class="5xx"}[5m])) / sum(rate(http_requests_total[5m]))
 ```
 
-**Kardinallik:** har noyob label kombinatsiyasi — alohida vaqt qatori. Label’da **route shabloni** (`/api/tasks/:id`) bo‘lsin, haqiqiy URL (`/api/tasks/019a…`) yoki `userId` emas — aks holda millionlab qator va Prometheus xotirasi tugaydi.
+::: izoh
+`labelNames: ['method', 'route', 'status_class']` :: Alohida-alohida sanash uchun belgilar: qaysi metod, manzil va natija.
+`buckets: [0.025, 0.05,…` :: Oraliqlar, soniyada.
+`httpDuration.startTimer(` :: Vaqt o‘lchashni boshlaydi, so‘rov tugagach `end()` to‘xtatadi.
+`rate(http_requests_total{status_class="5xx"}[5m])` :: Oxirgi 5 daqiqada soniyasiga nechta server xatosi.
+:::
 
-**Tipik xato:** counter’ni `gauge` qilib `set()` qilish; `rate()` siz counter grafigi (faqat o‘sib boradi); `/metrics` endpoint’ini internetga ochish.
+**Belgilar soniga ehtiyot bo‘ling.** Har yangi qiymat — alohida qator. Manzil **andozasini** yozing (`/api/tasks/:id`), haqiqiy manzil yoki foydalanuvchi raqamini emas: aks holda millionlab qator paydo bo‘lib, xotira tugaydi.
+
+**Tipik xato:** `/metrics` sahifasini internetga ochiq qoldirish.
 :::
 
 ## Treyslar: OpenTelemetry
 
-**Vazifasi.** **Treys** — bitta so‘rovning butun yo‘li: HTTP handler → Prisma so‘rovlari → Redis → BullMQ’ga qo‘shish → worker → tashqi API. Har qadam — **span** (nom, boshlanish, davomiylik, atributlar, holat), span’lar ota-bola daraxti. Kontekst servislar orasida `traceparent` header’i (W3C Trace Context) orqali uzatiladi.
+**Bu nima.** **Trace** — bitta so‘rovning butun yo‘li: tekshirish → baza → Redis → tashqi sayt. Har qadam **span** deyiladi, uning boshlanishi va davomiyligi yozilgan. Yonma-yon qo‘yilsa, vaqt qayerga ketgani darhol ko‘rinadi.
 
-**OpenTelemetry (OTel)** — loglar, metrikalar va treyslar uchun ochiq standart va SDK’lar: ilova bir marta instrumentatsiya qilinadi, ma’lumot esa istalgan backend’ga (Tempo, Jaeger, Grafana Cloud, Datadog, Honeycomb) OTLP protokoli bilan yuboriladi.
+**OpenTelemetry** — buning umumiy standarti: kodni bir marta sozlaysiz, natijani istalgan dasturga (Tempo, Jaeger, Datadog) yuborasiz.
 
 ```ts
 // telemetry.mjs — ilovadan OLDIN yuklanadi: node --import ./telemetry.mjs dist/main.js
@@ -134,26 +150,34 @@ OTEL_TRACES_SAMPLER=parentbased_traceidratio
 OTEL_TRACES_SAMPLER_ARG=0.1          # so‘rovlarning 10% i
 ```
 
-- **Avtomatik instrumentatsiya** HTTP, NestJS, `pg`/Prisma (`@prisma/instrumentation`), ioredis/redis, BullMQ, `fetch` span’larini o‘zi yaratadi.
-- **Qo‘lda span** — muhim biznes qadamlari uchun: `tracer.startActiveSpan('export.render', span => { … span.setAttribute('rows', n); span.end() })`.
-- **Namunalash (sampling):** hamma treysni saqlash qimmat. *Head sampling* — so‘rov boshida (10%); *tail sampling* (Collector’da) — tugagach: xatoli va sekin treyslar 100%, qolganlari 5%.
-- **OTel Collector** — ilova va backend orasidagi agent: qabul qiladi, filtrlaydi, maxfiy atributlarni o‘chiradi, namunalaydi va kerakli joylarga yuboradi. Grafana Alloy — Collector’ning distributivi.
+::: izoh
+`node --import ./telemetry.mjs dist/main.js` :: Bu fayl dasturdan **oldin** yuklanishi shart.
+`'service.version': process.env.GIT_SHA…` :: Qaysi versiya: “sekinlashish yangi versiyadan keyin boshlandimi?” degan savol uchun.
+`getNodeAutoInstrumentations({` :: HTTP, baza va Redis chaqiruvlarini o‘zi o‘lchaydi.
+`OTEL_TRACES_SAMPLER_ARG=0.1` :: So‘rovlarning 10 foizi saqlanadi.
+:::
 
-::: sim sharshara | Sekin so‘rovning treysi: qaysi chiziq aybdor? Tuzatishlarni yoqib, taxminingizni tekshiring.
+- **O‘z qadamingizni qo‘shish** ham mumkin: `tracer.startActiveSpan('export.render', …)`.
+- **Hammasini saqlash qimmat.** Boshida tanlasangiz — 10 foizi. Oxirida tanlasangiz (Collector’da) — xato va sekinlarning hammasi, qolganining 5 foizi.
+- **Collector** — oradagi dastur: qabul qiladi, maxfiy narsalarni o‘chiradi va kerakli joyga yuboradi.
+
+::: sim sharshara | Sekin so‘rov: qaysi bo‘lak aybdor? Tuzatishni yoqib, taxminingizni tekshiring.
 :::
 
 ## Sog‘liq tekshiruvlari
 
 | | **Liveness** (`/health/live`) | **Readiness** (`/health/ready`) |
 |---|---|---|
-| Savol | Jarayon tirikmi (osilib qolmaganmi)? | Hozir so‘rov qabul qila oladimi? |
-| Tekshiradi | Faqat jarayonning o‘zi | Baza, Redis (qisqa timeout bilan) |
-| Muvaffaqiyatsiz bo‘lsa | Konteyner **qayta ishga tushiriladi** | Trafik **yuborilmaydi** (LB/proxy chetlaydi) |
-| Xato | Bazaga bog‘lash — baza 1 daqiqa ishlamasa, hamma API qayta ishga tushadi va vaziyat yomonlashadi | Tekshiruvsiz — deploy paytida tayyor bo‘lmagan nusxaga trafik |
+| Savol | Dastur tirikmi? | Hozir so‘rov qabul qila oladimi? |
+| Nimani tekshiradi | Faqat o‘zini | Baza va Redis’ni ham |
+| Javob yomon bo‘lsa | **Qayta ishga tushiriladi** | So‘rov **yuborilmay turadi** |
+| Ko‘p uchraydigan xato | Bazani ham tekshirish: baza bir daqiqa ishlamasa, hamma server qayta ishga tushadi | Umuman bo‘lmasligi: tayyor bo‘lmagan serverga so‘rov ketadi |
 
-NestJS’da `@nestjs/terminus`: `PrismaHealthIndicator`, `MicroserviceHealthIndicator` (Redis), o‘zingizniki — har biri **timeout** bilan, parallel. Readiness `503` qaytarsa, Docker healthcheck (9-bob) va deploy health check’i (11-bob) shunga tayanadi.
+NestJS’da buning uchun `@nestjs/terminus` bor. Har tekshiruvga kutish chegarasi qo‘ying. Docker (9-bob) va chiqarish skripti (11-bob) aynan shu javobga qaraydi.
 
 ## Xatolarni kuzatish: Sentry
+
+**Sentry** — dasturdagi xatolarni yig‘adigan xizmat. Bir xil xatolarni bittaga to‘playdi va qaysi versiyada, nechta odamda chiqqanini ko‘rsatadi:
 
 ```ts
 // instrument.ts — main.ts’da birinchi import
@@ -171,16 +195,20 @@ imports: [SentryModule.forRoot(), …]             // '@sentry/nestjs/setup'
 providers: [{ provide: APP_FILTER, useClass: SentryGlobalFilter }]
 ```
 
-Sentry xatolarni **guruhlaydi** (bir xil stack — bitta issue), qaysi relizda paydo bo‘lganini, nechta foydalanuvchiga ta’sir qilganini va oldingi qadamlarni (breadcrumbs) ko‘rsatadi. Frontend’da ham (`@sentry/vue`) — source map’lar CI’da yuklanadi (11-bob), production’da ochiq berilmaydi. `4xx` (validatsiya, ruxsat yo‘q) — Sentry’ga yuborilmaydi: bu xato emas, normal javob.
+Saytning o‘zida ham ishlaydi (`@sentry/vue`). Noto‘g‘ri kiritilgan forma yoki “ruxsat yo‘q” (4xx) — xato emas, ularni yubormang. `sendDefaultPii: false` — shaxsiy ma’lumot ketmasin.
 
 ## Alertlar va SLO
 
-**SLI** (indikator) — o‘lchov: “muvaffaqiyatli (`!5xx`) va 500 ms dan tez javoblar ulushi”. **SLO** (maqsad) — “30 kun ichida 99,5%”. **Xato byudjeti** — `1 − SLO`: 30 kunda 0,5% so‘rov “yomon” bo‘lishi mumkin. Byudjet qolgan bo‘lsa — tez chiqaramiz; tugab qolsa — ishonchlilikka e’tibor.
+**Alert** — ogohlantirish. Qachon kechasi uyg‘otish kerak, qachon ertalabgacha kutsa bo‘ladi? Buni hisoblash uchun uch tushuncha:
 
-::: sim xato-byudjeti | Hodisa kattaligini o‘zgartiring: byudjet qachon tugaydi va navbatchi qachon uyg‘onadi?
+- **SLI** — nimani o‘lchaymiz: “xatosiz va 500 ms dan tez javoblar foizi”.
+- **SLO** — maqsad: “30 kunda 99,5 foiz”.
+- **Xato byudjeti** — qolgan 0,5 foiz: shuncha xatoga chidasa bo‘ladi. Byudjet bor ekan — yangi narsa chiqaraveramiz, tugasa — ishonchlilikka e’tibor beramiz.
+
+::: sim xato-byudjeti | Nosozlik kattaligini o‘zgartiring: byudjet qachon tugaydi va kechasi kimni uyg‘otish kerak?
 :::
 
-**Burn rate** — byudjetning sarflanish tezligi: `xato_ulushi / (1 − SLO)`. 1 — byudjet aynan 30 kunda tugaydi; 14,4 — 2 kunda (1 soatda 2%). **Ko‘p oynali alert** (Google SRE): “1 soatlik **va** 5 daqiqalik burn rate ikkalasi ham > 14,4” — tez yonish (darhol uyg‘otish); “6 soatlik va 30 daqiqalik > 6” — sekinroq (tiket). Qisqa oyna alert muammo tugagach tez o‘chishini, uzun oyna — bir martalik sakrashga uyg‘otmaslikni ta’minlaydi.
+**Burn rate** — byudjet qanchalik tez sarflanayotgani. 1 bo‘lsa, aynan 30 kunga yetadi; 14,4 bo‘lsa, 2 kunda tugaydi. Google tavsiyasi: 1 soat **va** 5 daqiqa ichida 14,4 dan oshsa — darhol uyg‘oting; 6 soat va 30 daqiqada 6 dan oshsa — ertalab qarang.
 
 ```yaml
 # prometheus/alerts.yml
@@ -202,17 +230,29 @@ groups:
         labels: { severity: ticket }
 ```
 
-**Alert qoidalari:** **simptom** bo‘yicha (foydalanuvchi sezadigan: xatolar, kechikish, navbat yoshi), sabab bo‘yicha emas (CPU 80% — o‘zi muammo emas); har alert **harakat talab qiladi** va **runbook**’ga ega (nima tekshiriladi, qanday tuzatiladi); `page` (hozir uyg‘otish) va `ticket` (ish vaqtida) ajratilgan. Har kuni o‘zi o‘chib qoladigan alert — e’tiborsiz qoldiriladi (alert charchog‘i). Yana: **tashqi uptime tekshiruvi** (sayt butunlay ishlamasa, ichki Prometheus ham jim bo‘lishi mumkin), **sertifikat muddati**, **disk**, **zaxira nusxa muvaffaqiyati**.
+::: izoh
+`expr: |` :: Shart: oxirgi 5 daqiqada xatolar 5 foizdan oshgan.
+`for: 5m` :: Va bu 5 daqiqa davom etgan. Bir lahzalik sakrashga xabar kelmaydi.
+`labels: { severity: page }` :: `page` — hozir uyg‘ot, `ticket` — ish vaqtida qarasa bo‘ladi.
+`runbook_url:…` :: “Nima qilish kerak” yozilgan sahifa havolasi.
+:::
+
+**Yaxshi ogohlantirish qoidalari:**
+
+- Odamlar **sezadigan** narsaga: xato, sekinlik, navbat to‘xtagani. Protsessor 80 foiz bo‘lgani o‘zi muammo emas.
+- Har biri **biror ish qilishni** talab qilsin va nima qilish yozilgan bo‘lsin.
+- Har kuni bekorga kelsa, hech kim qaramay qo‘yadi.
+- Sayt butunlay o‘chsa, ichki kuzatuv ham jim bo‘ladi: **tashqaridan** ham tekshiring. Sertifikat muddati, disk va zaxira nusxani ham.
 
 ## TaskFlow uchun kuzatuv tizimi
 
-| Variant | Tarkibi | Qachon |
+| Yo‘l | Nima kerak | Qachon |
 |---|---|---|
-| **O‘z serverida (Compose)** | OTel Collector (yoki Alloy) + Prometheus + Loki + Tempo + Grafana + Alertmanager | Ma’lumot o‘zingizda; sozlash va saqlash vaqti bor |
-| **Boshqariladigan** | Grafana Cloud, Better Stack, Axiom, Honeycomb, Datadog | Tez start, bepul tariflar; narx hajm bilan o‘sadi |
-| **Minimal start** | pino → stdout, `/metrics` + bitta Grafana, Sentry, tashqi uptime | Kichik jamoa, birinchi oylar |
+| **Eng oddiysi** | Jurnal ekranga, bitta Grafana, Sentry, tashqi tekshiruv | Boshlanishida |
+| **Tayyor xizmat** | Grafana Cloud, Better Stack, Honeycomb, Datadog | Tez boshlash; hajm o‘ssa, narxi ham |
+| **O‘z serveringizda** | Prometheus, Loki, Tempo, Grafana, Alertmanager | Ma’lumot o‘zingizda qolsin desangiz |
 
-Ilova kodi uchala holatda **bir xil** — OTel va Prometheus formatlari standart; backend’ni almashtirish — Collector konfiguratsiyasi.
+Kod uchalasida ham **bir xil**, faqat qayerga yuborish o‘zgaradi.
 
 ::: rare
 - **Exemplar’lar** — metrikadagi nuqtadan aynan shu so‘rovning treysiga havola.
@@ -228,41 +268,41 @@ Ilova kodi uchala holatda **bir xil** — OTel va Prometheus formatlari standart
 
 | Vosita | Qachon |
 |---|---|
-| **Grafana LGTM** (Loki, Grafana, Tempo, Mimir/Prometheus) | Ochiq kodli to‘liq stek, o‘z serverida yoki Grafana Cloud |
-| **SigNoz, OpenObserve, Uptrace** | OTel’ga asoslangan “hammasi bittada” ochiq platformalar |
-| **Elastic / OpenSearch** | Kuchli log qidiruvi, mavjud ELK infratuzilmasi |
-| **Datadog, New Relic, Dynatrace** | To‘liq SaaS, ko‘p integratsiyalar; qimmat |
-| **Honeycomb** | Yuqori kardinallikdagi treys/hodisa tahlili |
-| **Better Stack, Axiom** | Arzon loglar + uptime, sodda |
-| **Sentry / GlitchTip** | Xatolarni kuzatish (GlitchTip — Sentry API’siga mos, o‘z serverida) |
+| **Grafana, Loki, Tempo, Prometheus** | Ochiq kodli to‘liq to‘plam |
+| **SigNoz, OpenObserve, Uptrace** | Ochiq, hammasi bittada |
+| **Elastic / OpenSearch** | Jurnaldan kuchli qidiruv |
+| **Datadog, New Relic, Dynatrace** | To‘liq tayyor, qimmat |
+| **Honeycomb** | So‘rov yo‘llarini chuqur tahlil |
+| **Better Stack, Axiom** | Arzon va sodda |
+| **Sentry / GlitchTip** | Xatolarni yig‘ish |
 
 ## Tipik xatolar
 
-1. **Matnli loglar** (`console.log`) — qidirib bo‘lmaydi, kontekst yo‘q.
-2. **Maxfiy ma’lumot logda** — parol, token, cookie, shaxsiy ma’lumot.
-3. **O‘rtacha kechikish** — persentillar (p95, p99) o‘rniga.
-4. **Yuqori kardinallikdagi label’lar** — `userId`, haqiqiy URL.
-5. **Liveness bazaga bog‘langan** — baza tebranishi barcha API’larni qayta ishga tushiradi.
-6. **Sabab bo‘yicha alertlar** va runbook’siz alertlar — charchoq, muhim alert e’tiborsiz.
-7. **Faqat ichki monitoring** — tizim butunlay tushsa, xabar beradigan hech kim yo‘q.
-8. **Treyslar 100% namunalangan** — narx va ortiqcha yuklama; yoki 0% — kerak bo‘lganda yo‘q.
-9. **`release`/versiya belgilanmagan** — xato qaysi deploy’dan keyin boshlangani noma’lum.
-10. **Zaxira nusxa kuzatilmaydi** — tiklash kerak bo‘lgandagina u ishlamagani ma’lum bo‘ladi.
+1. **`console.log`** — keyin qidirib bo‘lmaydi.
+2. **Parol va token jurnalda.**
+3. **Faqat o‘rtacha vaqtga qarash** — p95 va p99 kerak.
+4. **Metrikada foydalanuvchi raqami** — xotira tugaydi.
+5. **“Tirikmisan?” da bazani tekshirish.**
+6. **Hech narsa qilish shart bo‘lmagan ogohlantirishlar.**
+7. **Faqat ichkaridan kuzatish.**
+8. **So‘rov yo‘llarining 100 foizini saqlash** — yoki umuman saqlamaslik.
+9. **Versiya yozilmagan** — xato qachondan boshlangani noma’lum.
+10. **Zaxira nusxa tekshirilmaydi** — kerak bo‘lganda ishlamagani bilinadi.
 
 ## Xavfsizlik
 
-- **Loglarda shaxsiy va maxfiy ma’lumot yo‘q:** redaction ro‘yxati (auth header, cookie, parol, token, karta), so‘rov tanasini logga yozmaslik; email/telefonni kerak bo‘lsa niqoblash.
-- **Saqlash muddati va kirish:** loglar ham shaxsiy ma’lumot — retention (masalan 14–30 kun), Grafana/Loki’ga faqat kerakli odamlar, SSO bilan.
-- **`/metrics`, Collector, Prometheus, Grafana** — ichki tarmoqda yoki auth ortida; `/metrics` ichki ma’lumotni (route’lar, versiyalar) ochadi.
-- **Treys atributlari:** SQL parametrlari, header’lar — Collector’da filtrlash (`attributes` processor).
-- **Sentry:** `sendDefaultPii: false`, `beforeSend` bilan qo‘shimcha tozalash; source map’lar ochiq emas.
-- **Log inyeksiyasi:** foydalanuvchi matnidagi `\n` soxta log qatori yaratmasin — JSON loglar buni o‘zi hal qiladi.
-- **Audit log** (kim, qachon, nimani o‘zgartirdi) — oddiy logdan alohida, o‘zgartirib bo‘lmaydigan joyda (5-bob, RLS bilan bazada).
+- **Jurnalda maxfiy narsa yo‘q:** token, cookie, parol, karta; so‘rovning to‘liq matnini yozmang.
+- **Saqlash muddati** (14–30 kun) va faqat kerakli odamlarga ruxsat.
+- **`/metrics`, Prometheus, Grafana** ichki tarmoqda yoki parol bilan.
+- **So‘rov yo‘lidagi** SQL qiymatlari va headerlar Collector’da o‘chiriladi.
+- **Sentry:** `sendDefaultPii: false`; source map’lar ochiq turmasin.
+- **Soxta jurnal qatori:** odam yozgan yangi qator belgisi JSON’da zarar qilmaydi.
+- **Kim nimani o‘zgartirgani** (audit) oddiy jurnaldan alohida, o‘zgartirib bo‘lmaydigan joyda (5-bob).
 
 ::: new Kuzatuv vositalari 2025–2026
-- **OpenTelemetry JS 3.0** (2026-noyabr): Node 22.15+, trace SDK paketlari bitta `@opentelemetry/sdk-trace` ga birlashtirildi, `api-logs` — `@opentelemetry/api` ichida, har paketda ESM va CommonJS birga; `sdk-node` da yangi `startNodeSdk()` va declarative config (`OTEL_CONFIG_FILE`).
-- **Prometheus 3** (3.0 — 2024-noyabr; hozir 3.16): yangi UI, OTLP qabul qilish, UTF-8 metrika nomlari, native histogram’lar.
-- **Grafana 13** (2026-aprel): dinamik dashboard’lar GA, Git bilan ikki tomonlama sinxron, RED/USE shablonlari; **Loki** — Kafka asosidagi qabul va yangi so‘rov rejalashtiruvchi; **Alloy** — OTel Collector YAML’ini to‘g‘ridan-to‘g‘ri qabul qiladi; **Pyroscope 2.0**.
+- **OpenTelemetry JS 3.0** (2026-noyabr): Node 22.15+, sozlash qisqardi — `startNodeSdk()`.
+- **Prometheus 3** (hozir 3.16): yangi ko‘rinish, OpenTelemetry ma’lumotini to‘g‘ridan-to‘g‘ri qabul qiladi.
+- **Grafana 13** (2026-aprel): oynalarni Git bilan saqlash, tayyor andozalar.
 - **Sentry JS SDK 11** (2026-sentabr), **pino 10** (2025-oktabr), **@nestjs/terminus 12** (2026-avgust).
 :::
 

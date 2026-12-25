@@ -8,30 +8,30 @@ zonename: Ma’lumotlar
 roadmap: 10-hafta
 time: 10–12 soat
 versions: PostgreSQL 19 · EXPLAIN · pg_stat_statements · pg_trgm
-lead: Sekin API’ning sababi ko‘pincha kodda emas — bitta so‘rovda: 50 000 qatorli jadvalni har safar boshidan oxirigacha o‘qish, yoki ORM yashirincha yuborgan 200 ta mayda so‘rov. Bu bob ikki ko‘nikmani beradi: PostgreSQL so‘rovni **qanday bajarishini** `EXPLAIN` orqali o‘qish va unga to‘g‘ri **indeks** berish — B-tree, tarkibiy, partial, ifoda, covering, GIN, GiST, BRIN. So‘ng — planner nega indeksni “e’tiborsiz qoldiradi”, N+1 ni qanday topish va production’da sekin so‘rovlarni qanday kuzatish. Mashqlardagi rejalar brauzerdagi haqiqiy PostgreSQL 19 planneri tomonidan quriladi.
+lead: Sayt sekin bo‘lsa, sababi ko‘pincha kodda emas, bitta so‘rovda: baza 50 000 qatorni har safar boshidan oxirigacha o‘qiydi yoki kod bilinmasdan 200 ta mayda so‘rov yuboradi. Bobda ikki narsani o‘rganasiz: baza so‘rovni **qanday bajarganini** ko‘rish (`EXPLAIN`) va uni **indeks** bilan tezlashtirish.
 ---
 
 ## Indeks nima
 
-**Vazifasi.** Jadval (**heap**) — qatorlar tartibsiz yozilgan sahifalar (har biri 8 KB). Indeks bo‘lmasa, `WHERE assignee_id = 42` uchun baza **hamma** sahifani o‘qiydi (*Seq Scan*). Indeks — alohida tuzilma: kalit qiymatlari **tartiblangan** holda va har biri yonida qatorning manzili (`ctid`). Kitob oxiridagi atamalar ko‘rsatkichi kabi: “indeks — 214-bet”.
+**Bu nima.** Jadvalda qatorlar tartibsiz yotadi. “42-odamning vazifalari” kerak bo‘lsa, baza **hammasini** o‘qib chiqadi. **Indeks** — kitob oxiridagi ko‘rsatkichga o‘xshash alohida ro‘yxat: qiymatlar tartib bilan yozilgan va har birining yonida qator qayerda ekani ko‘rsatilgan. Baza undan kerakli joyni bir necha qadamda topadi.
 
-::: sim indeks | Jadvalni 100 mln qatorgacha kattalashtiring va PostgreSQL tanlovini kuzating.
+::: sim indeks | Jadvalni 100 million qatorgacha kattalashtiring va bazaning tanlovini kuzating.
 :::
 
-Indeks bepul emas:
+Indeks tekin emas:
 
-| Foyda | Narx |
+| Foydasi | Narxi |
 |---|---|
-| Kam qator qaytaradigan filtrlar va join’lar tezlashadi | Har `INSERT/UPDATE/DELETE` hamma indekslarni yangilaydi — yozish sekinlashadi |
-| `ORDER BY … LIMIT` saralashsiz | Disk va xotira (indeks ham keshda joy egallaydi) |
-| Noyoblik kafolati (`UNIQUE`) | Indekslangan ustun o‘zgarsa “HOT update” bo‘lmaydi — jadval tezroq shishadi |
+| Kam qator so‘ralganda qidirish juda tez | Har yozishda indeks ham yangilanadi, yozish sekinlashadi |
+| Tartib tayyor, saralash kerak emas | Disk va xotirada joy oladi |
+| Takrorlanmaslikni ta’minlaydi (`UNIQUE`) | Ko‘p o‘zgaradigan jadval tezroq shishadi |
 
-Qoida: **indeks — aniq so‘rov uchun.** “Har ustunga indeks” — yozishni sekinlashtiradi va baribir murakkab so‘rovlarga yordam bermaydi.
+**Qoida:** indeks aniq bir **so‘rov** uchun yaratiladi. “Har ustunga bittadan” — yozishni sekinlashtiradi, foydasi esa kam.
 
 ## `EXPLAIN`: baza qanday bajaradi
 
 ::: api EXPLAIN [(ANALYZE, BUFFERS, FORMAT …)] so‘rov ¦ PostgreSQL
-`EXPLAIN` — planner tanlagan **rejani** ko‘rsatadi (so‘rov bajarilmaydi): tugunlar daraxti, har birida taxminiy narx va qatorlar soni. `ANALYZE` — so‘rovni **haqiqatan bajaradi** va haqiqiy vaqt va qatorlarni qo‘shadi; PG 18+ da `ANALYZE` bilan `BUFFERS` standart (sahifalar: keshdan `hit`, diskdan `read`).
+So‘rov oldiga `EXPLAIN` yozsangiz, baza uni bajarmasdan **rejasini** ko‘rsatadi: qaysi jadvalni qanday o‘qiydi, indeksdan foydalanadimi. `EXPLAIN ANALYZE` esa so‘rovni **haqiqatan bajaradi** va qancha vaqt ketganini ham yozadi.
 
 ```text
 EXPLAIN ANALYZE SELECT id, title FROM tasks WHERE project_id = 7 AND status = 'todo' ORDER BY due_date LIMIT 20;
@@ -44,35 +44,38 @@ Planning Time: 0.140 ms
 Execution Time: 0.112 ms
 ```
 
-| Maydon | Ma’nosi |
+| Yozuv | Nima degani |
 |---|---|
-| `cost=0.29..45.10` | Taxminiy narx: birinchi qatorgacha .. hammasigacha (shartli birliklar, 1 = bitta sahifani ketma-ket o‘qish) |
-| `rows=20` | Planner **taxmini**; `actual … rows=` — haqiqatda |
-| `loops=1` | Tugun necha marta bajarildi (nested loop ichida — ko‘p); haqiqiy jami = `rows × loops` |
-| `Buffers: shared hit/read` | Keshdan / diskdan o‘qilgan sahifalar — vaqtdan ko‘ra barqarorroq o‘lchov |
+| `Index Scan using …` | Indeksdan foydalandi. `Seq Scan` bo‘lsa — butun jadvalni o‘qidi |
+| `cost=0.29..45.10` | Bazaning taxminiy “narxi”, vaqt emas. Kichigi yaxshi |
+| `rows=20` | Nechta qator chiqadi deb **o‘yladi**; `actual … rows=` — aslida nechta chiqdi |
+| `loops=1` | Shu ish necha marta takrorlandi |
+| `Buffers: shared hit/read` | Nechta sahifa xotiradan (`hit`) va diskdan (`read`) o‘qildi |
 
-**Qachon:** har sekin so‘rovda — taxmin qilmasdan avval reja. **Qanday o‘qish:** daraxt **ichidan tashqariga** bajariladi; eng ko‘p vaqt va buffer olgan tugunni toping; `rows` taxmini haqiqatdan 10×+ farq qilsa — statistika eskirgan yoki ustunlar korrelyatsiyasi (pastda).
+**Qanday o‘qiladi:** eng ichkaridagi qator birinchi bajariladi. Eng ko‘p vaqt olgan qatorni toping. Taxmin haqiqatdan 10 baravar farq qilsa, baza adashgan: ma’lumotlari eskirgan (pastda).
 
-**Tipik xato:** production’da `EXPLAIN ANALYZE DELETE …` — so‘rov **haqiqatan bajariladi**. O‘zgartiruvchi so‘rovlarni `BEGIN; EXPLAIN ANALYZE …; ROLLBACK;` ichida tekshiring.
+**Tipik xato:** `EXPLAIN ANALYZE DELETE …` — u **haqiqatan o‘chiradi**. Bunday so‘rovni `BEGIN; … ROLLBACK;` ichida tekshiring.
 :::
 
-Ko‘p uchraydigan tugunlar:
+Rejada ko‘p uchraydigan so‘zlar:
 
-| Tugun | Nima qiladi | Qachon yaxshi |
+| So‘z | Baza nima qilyapti | Qachon yaxshi |
 |---|---|---|
-| **Seq Scan** | Butun jadvalni o‘qiydi | Kichik jadval yoki qatorlarning katta qismi kerak |
-| **Index Scan** | Indeksdan manzil → jadvaldan qator | Kam qator, yoki indeks tartibi `ORDER BY` ga mos |
-| **Index Only Scan** | Faqat indeksning o‘zidan (jadvalga bormaydi) | Kerakli hamma ustun indeksda va sahifalar “all-visible” |
-| **Bitmap Index/Heap Scan** | Avval mos sahifalar xaritasi, keyin sahifalarni tartib bilan o‘qish | O‘rtacha selektivlik, bir nechta indeksni `AND/OR` bilan birlashtirish |
-| **Nested Loop** | Tashqi har qator uchun ichkini qidirish | Tashqi tomon kichik va ichkida indeks bor |
-| **Hash Join** | Kichik tomondan xesh jadval, kattasini o‘tish | Katta, saralanmagan to‘plamlar |
-| **Merge Join** | Ikkala tomon tartiblangan bo‘lsa birlashtirish | Ikkalasi indeks tartibida |
-| **Sort** · **Limit** · **Aggregate** | Saralash · kesish · agregat | `Sort` katta bo‘lsa — indeks bilan yo‘qotish mumkin |
+| **Seq Scan** | Butun jadvalni boshidan oxirigacha o‘qiydi | Jadval kichik yoki qatorlarning ko‘pi kerak |
+| **Index Scan** | Indeksdan joyini topib, jadvaldan qatorni oladi | Kam qator kerak |
+| **Index Only Scan** | Kerakli hammasi indeksda bor, jadvalga bormaydi | Eng tezi |
+| **Bitmap Scan** | Avval kerakli sahifalarni belgilab oladi, keyin tartib bilan o‘qiydi | O‘rtacha miqdor |
+| **Nested Loop** | Birinchi jadvalning har qatori uchun ikkinchisidan qidiradi | Birinchisi kichik, ikkinchisida indeks bor |
+| **Hash Join** | Kichik jadvalni xotiraga olib, kattasini solishtiradi | Katta jadvallar |
+| **Merge Join** | Ikkalasi tartiblangan bo‘lsa, yonma-yon yuradi | Ikkalasida ham indeks bor |
+| **Sort** · **Limit** · **Aggregate** | Saralash · kesish · sanash | Katta `Sort` ni indeks yo‘qotishi mumkin |
 
 ## B-tree: standart indeks
 
+**B-tree** — odatiy indeks turi. Qiymatlar daraxt bo‘lib turadi: har qavatda “kattami, kichikmi?” deb so‘rab, 3–4 qadamda kerakli joyga tushasiz.
+
 ::: api CREATE INDEX [CONCURRENTLY] nom ON jadval [USING usul] (ustunlar) [INCLUDE (…)] [WHERE …] ¦ PostgreSQL
-Indeks yaratadi; standart usul — **B-tree**: `=`, `<`, `>`, `BETWEEN`, `IN`, `IS NULL`, `ORDER BY` va prefiksli `LIKE 'abc%'` (C collation yoki `text_pattern_ops` bilan) uchun.
+Indeks yaratadi. B-tree teng, katta, kichik, oraliq (`BETWEEN`), saralash va so‘z boshidan qidirish (`LIKE 'abc%'`) uchun ishlaydi.
 
 ```sql
 CREATE INDEX tasks_assignee_idx ON tasks (assignee_id);                    -- FK ustuni
@@ -80,38 +83,38 @@ CREATE INDEX tasks_project_status_due_idx ON tasks (project_id, status, due_date
 CREATE INDEX CONCURRENTLY tasks_created_idx ON tasks (created_at);         -- production’da
 ```
 
-**Qachon:** `WHERE`, `JOIN … ON`, `ORDER BY … LIMIT` da tez-tez ishlatiladigan va **selektiv** (natija — jadvalning kichik qismi) ustunlar. **Qachon emas:** kichik jadvallar (bir necha ming qator — seq scan tezroq), qiymatlari kam xil ustunlar yolg‘iz o‘zi (`status` 3 xil qiymat — butun jadvalning uchdan biri).
+**Qachon:** `WHERE`, `JOIN` va `ORDER BY` da tez-tez uchraydigan ustun, agar natija jadvalning **kichik qismi** bo‘lsa. **Kerak emas:** jadval kichik (bir necha ming qator) yoki ustunda atigi 2–3 xil qiymat bor.
 
-**Tipik xato:** indeks nomini bermaslik — avtomatik nom (`tasks_project_id_status_due_date_idx`) uzun va migratsiyalarda noqulay; o‘zingiz qisqa, mazmunli nom bering.
+**Maslahat:** indeksga o‘zingiz qisqa nom bering, keyin topish oson.
 :::
 
 ### Tarkibiy indeks: ustunlar tartibi
 
-`(project_id, status, due_date)` indeksi — avval `project_id`, uning ichida `status`, uning ichida `due_date` bo‘yicha tartiblangan ro‘yxat. Telefon kitobi kabi: familiya → ism. Shundan qoidalar:
+Indeks bir necha ustundan bo‘lishi mumkin: `(project_id, status, due_date)`. Ro‘yxat avval loyiha, ichida holat, ichida muddat bo‘yicha tartiblanadi — telefon kitobidagi familiya va ism kabi.
 
 ::: sim tarkibiy-indeks | To‘rt so‘rov: kerakli qatorlar yonma-yonmi yoki sochilganmi?
 :::
 
-1. **Chapdan boshlab** ishlatiladi: `WHERE project_id = 7` ✓, `WHERE project_id = 7 AND status = 'todo'` ✓, `WHERE status = 'todo'` — odatda ✗ (PG 18+ da birinchi ustunning qiymatlari kam bo‘lsa, **skip scan** bilan qisman ✓).
-2. **Tenglik ustunlari avval, oraliq va saralash — keyin**: `project_id = ? AND status = ? ORDER BY due_date` — indeks tartibi aynan `ORDER BY` ga mos, `Sort` tuguni yo‘qoladi, `LIMIT 20` indeksdan 20 qator o‘qib to‘xtaydi.
-3. Oraliqdan (`due_date > …`) keyingi ustunlar faqat filtr sifatida ishlaydi, tartib uchun emas.
-4. `(a, b)` indeksi `(a)` indeksini **ortiqcha qiladi** — ikkalasini saqlamang.
+1. **Chapdan boshlab ishlaydi.** Loyiha bo‘yicha qidirsa bo‘ladi, loyiha va holat bo‘yicha ham. Faqat holat bo‘yicha — odatda yo‘q (familiyani bilmay, ism bo‘yicha qidirishdek).
+2. **Avval aniq qiymatlar, keyin oraliq va saralash:** `project_id = ? AND status = ? ORDER BY due_date`. Shunda tartib tayyor bo‘ladi, `LIMIT 20` da 20 qator o‘qilib, to‘xtaydi.
+3. Oraliqdan (`due_date > …`) keyingi ustunlar deyarli yordam bermaydi.
+4. `(a, b)` indeksi bor bo‘lsa, alohida `(a)` **ortiqcha**.
 
 ## Index Only Scan va `INCLUDE`
 
-So‘rovga kerakli **hamma** ustun indeksda bo‘lsa, baza jadvalga umuman bormaydi — eng tez o‘qish. `INCLUDE` — qidiruvda ishtirok etmaydigan, faqat “olib ketish” uchun ustunlar (B-tree tartibiga ta’sir qilmaydi, noyoblikda hisobga olinmaydi):
+So‘rovga kerakli **hamma** ustun indeksning o‘zida bo‘lsa, baza jadvalga umuman bormaydi. `INCLUDE` — indeksga shunday “olib ketish uchun” ustunlarni qo‘shadi, ular bo‘yicha qidirilmaydi:
 
 ```sql
 CREATE INDEX tasks_project_cover ON tasks (project_id) INCLUDE (id, title);
 SELECT id, title FROM tasks WHERE project_id = 7;      -- Index Only Scan
 ```
 
-Shart: sahifalar **visibility map** da “hamma qator ko‘rinadi” deb belgilangan bo‘lishi kerak (buni `VACUUM` qiladi, 5-bob). Tez-tez yangilanadigan jadvalda `Heap Fetches` ko‘p bo‘ladi — reja “Index Only” bo‘lsa ham jadvalga boradi.
+Tez-tez o‘zgaradigan jadvalda bu kamroq foyda beradi: baza qator eskirmaganini tekshirish uchun baribir jadvalga borishi mumkin (rejada `Heap Fetches`).
 
 ## Partial va ifoda indekslari
 
 ::: api CREATE INDEX … WHERE shart · CREATE INDEX … ON jadval (ifoda) ¦ PostgreSQL
-**Partial** indeks faqat shartga mos qatorlarni saqlaydi — kichikroq, tezroq yangilanadi. **Ifoda** indeksi ustunning o‘zi emas, ifoda natijasini indekslaydi.
+**Partial** — faqat ba’zi qatorlar uchun indeks (masalan, bajarilmaganlar): kichik va tez. **Ifoda indeksi** — ustunning o‘zi emas, undan hisoblangan qiymat uchun: `lower(email)`.
 
 ```sql
 -- Ochiq vazifalar — jadvalning 30%; “mening ochiq vazifalarim” ro‘yxati uchun
@@ -120,40 +123,41 @@ CREATE INDEX tasks_open_assignee ON tasks (assignee_id, due_date) WHERE status <
 CREATE INDEX users_email_lower ON users (lower(email));
 ```
 
-**Qachon:** so‘rovlar doim bir xil filtr bilan keladi (faol, o‘chirilmagan, navbatdagi `pending`); ustun funksiya ichida solishtiriladi. **Shart:** so‘rovdagi ifoda indeksdagisi bilan **aynan bir xil** bo‘lishi kerak — `WHERE lower(email) = $1` ✓, `WHERE email ILIKE $1` ✗; partial indeks uchun so‘rov sharti indeks shartini mantiqan qamrab olishi kerak (`status <> 'done'` → `status = 'todo'` ✓).
+**Shart:** so‘rovda ham **aynan shunday** yozilgan bo‘lsin. Indeks `lower(email)` bo‘yicha bo‘lsa, `WHERE lower(email) = $1` ishlaydi, `WHERE email ILIKE $1` — yo‘q. Partial indeksda ham so‘rov sharti indeksnikiga to‘g‘ri kelsin.
 
-**Tipik xato:** parametrlangan so‘rovda partial shart: `WHERE status <> $1` — planner `$1` qiymatini oldindan bilmasa (generic plan) indeksni ishlata olmaydi. Doimiy shartlarni SQL matnida qoldiring.
+**Tipik xato:** shartni parametr qilib yuborish (`WHERE status <> $1`): baza qiymatni oldindan bilmaydi va indeksdan foydalanmaydi. Doimiy shartni so‘rov matnida qoldiring.
 :::
 
 ## Planner nega indeksni ishlatmaydi
 
-Indeks bor-u, rejada `Seq Scan` — eng ko‘p beriladigan savol. Sabablar:
+**Planner** — bazaning so‘rovni qanday bajarishni tanlaydigan qismi. Indeks bor, lekin rejada `Seq Scan` turibdi. Sabablari:
 
-| Sabab | Misol | Yechim |
+| Sababi | Misol | Yechimi |
 |---|---|---|
-| Ustun ifoda ichida | `WHERE date_trunc('day', created_at) = …`, `WHERE created_at::date = …` | Oraliq: `created_at >= $1 AND created_at < $1 + 1 kun`, yoki ifoda indeksi |
-| Tur mos emas | `text` ustun `= 42` bilan; `uuid` ni `text` sifatida solishtirish | Turlarni moslang |
-| Boshida wildcard | `ILIKE '%hisob%'` | Trigram GIN indeksi yoki FTS |
-| Selektivlik past | `WHERE status = 'done'` (70% qatorlar) | Bu holatda seq scan **to‘g‘ri** |
-| Kichik jadval | 500 qator | To‘g‘ri — muammo emas |
-| Statistika eskirgan | Katta import’dan keyin `rows=1` taxmini | `ANALYZE jadval` (autovacuum ham qiladi) |
-| `OR` turli ustunlar bo‘yicha | `WHERE assignee_id = 1 OR author_id = 1` | Ikkala indeks + BitmapOr, yoki `UNION` |
-| Korrelyatsiyalangan ustunlar | `city = 'Toshkent' AND region = 'Toshkent'` — planner ehtimollarni ko‘paytiradi | `CREATE STATISTICS … (dependencies) ON city, region` |
+|---|---|---|
+| Ustun funksiya ichida | `WHERE created_at::date = …` | Oraliq yozing: `created_at >= $1 AND created_at < $1 + 1 kun` |
+| Turi boshqa | Matn ustuni songa solishtirilgan | Turlarni moslang |
+| Qidiruv `%` bilan boshlangan | `ILIKE '%hisob%'` | Trigram indeksi |
+| Natija juda ko‘p | Qatorlarning 70 foizi `done` | Bu **to‘g‘ri**, hammasini o‘qish tezroq |
+| Jadval kichik | 500 qator | To‘g‘ri, muammo emas |
+| Baza jadval haqida eski ma’lumotga ega | Katta importdan keyin | `ANALYZE jadval` |
+| `OR` bilan ikki xil ustun | `WHERE assignee_id = 1 OR author_id = 1` | Ikkalasiga indeks yoki `UNION` |
+| Ustunlar bir-biriga bog‘liq | Shahar va viloyat | `CREATE STATISTICS … (dependencies) ON city, region` |
 
-Tajriba uchun: `SET enable_seqscan = off;` — planner indeksni majburan tanlaydi; agar shunda ham sekinroq bo‘lsa, planner haq edi. Production’da bunday sozlamalarni yoqmang.
+Sinab ko‘rish uchun `SET enable_seqscan = off;` yozsangiz, baza indeksni ishlatishga majbur bo‘ladi. Shunda sekinroq chiqsa, demak u to‘g‘ri tanlagan ekan. Haqiqiy serverda buni yoqmang.
 
 ## Boshqa indeks turlari
 
-| Usul | Nima uchun | Misol |
+| Turi | Nima uchun | Misol |
 |---|---|---|
-| **GIN** | “Ichida bormi”: JSONB (`@>`, `?`), massivlar (`&&`, `@>`), FTS (`@@`), trigram (`ILIKE '%…%'`) | `CREATE INDEX ON tasks USING gin (meta jsonb_path_ops)` |
-| **GiST** | Oraliqlar, geometriya, `EXCLUDE` cheklovlari, yaqinlik (`<->`) | `USING gist (during)` — bron kesishuvi |
-| **BRIN** | Juda katta, tabiiy tartiblangan jadvallar (log, metrika — vaqt bo‘yicha qo‘shiladi) — kichkina indeks | `USING brin (created_at)` |
-| **Hash** | Faqat `=`; B-tree’dan kamdan-kam ustun | Juda uzun kalitlar |
+| **GIN** | “Ichida bormi?”: JSON, ro‘yxat, matn qidiruvi | `CREATE INDEX ON tasks USING gin (meta jsonb_path_ops)` |
+| **GiST** | Vaqt oraliqlari, xarita, eng yaqini | `USING gist (during)` — xona band qilish |
+| **BRIN** | Juda katta, vaqt bo‘yicha to‘lib boradigan jadval (jurnal). Indeks juda kichik | `USING brin (created_at)` |
+| **Hash** | Faqat teng (`=`); kam kerak | Juda uzun qiymatlar |
 | **SP-GiST, Bloom** | Maxsus tuzilmalar (IP prefikslari, ko‘p ustunli tenglik) | [Hujjat](https://www.postgresql.org/docs/current/indexes-types.html) |
 
 ::: api CREATE INDEX … USING gin (ustun [opclass]) ¦ PostgreSQL
-GIN (Generalized Inverted Index) — har element (JSON kaliti, massiv elementi, so‘z, trigram) uchun uni o‘z ichiga olgan qatorlar ro‘yxati. “Shu narsani o‘z ichiga olganlar” savollari uchun.
+GIN — har bir **bo‘lak** (JSON kaliti, teg, so‘z) uchun u qaysi qatorlarda borligi ro‘yxati. “Shu so‘z qayerda bor?” degan savolga tez javob beradi.
 
 ```sql
 CREATE INDEX tasks_meta_gin ON tasks USING gin (meta jsonb_path_ops);      -- faqat @>, kichikroq
@@ -164,10 +168,12 @@ CREATE INDEX tasks_title_trgm ON tasks USING gin (title gin_trgm_ops);
 SELECT id FROM tasks WHERE title ILIKE '%hisobot%';
 ```
 
-**Qachon:** JSONB filtrlari, teglar massivi, matn qidiruvi. **Narx:** yozish sekinroq (GIN `fastupdate` ro‘yxati bilan yumshatiladi), indeks katta. **Tipik xato:** `meta->>'source' = 'import'` yozib GIN’dan foyda kutish — GIN `@>` ni tushunadi; `->>` uchun ifoda B-tree indeksi kerak: `CREATE INDEX ON tasks ((meta->>'source'))`.
+**Tipik xato:** `meta->>'source' = 'import'` deb yozib, GIN’dan foyda kutish. GIN `@>` ni tushunadi. `->>` uchun oddiy indeks kerak: `CREATE INDEX ON tasks ((meta->>'source'))`. GIN yozishni sekinlashtiradi, uni faqat kerakli ustunga qo‘ying.
 :::
 
 ## N+1: ko‘rinmas sekinlik
+
+**Bu nima.** Ro‘yxatni bitta so‘rov bilan olasiz, keyin har elementi uchun **yana bittadan** yuborasiz: 1 + N ta so‘rov.
 
 ```js
 // N+1: 1 ta so‘rov loyihalar uchun + har loyiha uchun yana bitta
@@ -177,18 +183,18 @@ for (const p of projects.rows) {
 }
 ```
 
-Har so‘rov tez (1 ms), lekin 200 ta loyihada — 201 so‘rov, har biri tarmoq aylanishi bilan: sahifa 300 ms yuklanadi. ORM’larda bu yashirin bo‘ladi (“lazy loading”, sikl ichida `project.tasks`). Yechimlar:
+Har biri 1 millisekund, lekin 200 ta loyihada 201 ta so‘rov bo‘ladi va sahifa sekin ochiladi. ORM’da bu ko‘rinmaydi: sikl ichida `project.tasks` deb yozsangiz, u o‘zi so‘rov yuboradi. Yechimi:
 
-1. **Bitta qo‘shimcha so‘rov** — hamma id’lar bilan: `WHERE project_id = ANY($1)` va xotirada guruhlash (2 so‘rov, N’dan qat’i nazar).
-2. **`JOIN`** yoki JSON yig‘ish (3-bob) — 1 so‘rov.
-3. **ORM’da** “eager loading”: Prisma `include`, Drizzle `with` (6-bob); GraphQL’da — DataLoader.
+1. **Ikkita so‘rov** — ikkinchisi hamma `id` bilan birga: `WHERE project_id = ANY($1)`, keyin kodda guruhlaysiz.
+2. **`JOIN`** yoki JSON yig‘ish (3-bob) — bitta so‘rov.
+3. **ORM’da** buning tayyor yozuvi bor: Prisma `include`, Drizzle `with` (6-bob).
 
-Aniqlash: har so‘rov uchun bazaga ketgan so‘rovlar sonini log/metrikaga yozing (12-bob), testda chegaralang (“bu endpoint 5 tadan ko‘p so‘rov yubormasin”).
+Qanday topiladi: har so‘rovda bazaga necha marta murojaat bo‘lganini yozib boring, testda cheklang (“5 tadan oshmasin”).
 
 ## Indekslarni boshqarish
 
 ::: api CREATE INDEX CONCURRENTLY · DROP INDEX CONCURRENTLY · REINDEX … CONCURRENTLY ¦ PostgreSQL
-Oddiy `CREATE INDEX` jadvalga yozishni indeks tugaguncha **bloklaydi** (katta jadvalda — daqiqalar). `CONCURRENTLY` — yozishlarni bloklamasdan, ikki marta o‘tib yaratadi: sekinroq, lekin ilova ishlayveradi.
+Oddiy `CREATE INDEX` tugaguncha jadvalga hech kim yoza olmaydi, katta jadvalda bu bir necha daqiqa. `CONCURRENTLY` bilan sekinroq yaratiladi, lekin sayt ishlayveradi.
 
 ```sql
 SET lock_timeout = '5s';
@@ -198,12 +204,12 @@ SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
 DROP INDEX CONCURRENTLY tasks_open_assignee;   -- keyin qayta urinish
 ```
 
-**Qachon:** production’dagi har qanday jadvalda. **Cheklov:** tranzaksiya ichida ishlamaydi — migratsiya vositasida bu migratsiya tranzaksiyasiz bajarilishi kerak (Prisma, Drizzle, Flyway’da alohida sozlanadi, 6-bob).
+**Qachon:** haqiqiy serverdagi har jadvalda. Tranzaksiya ichida ishlamaydi, shuning uchun migratsiya vositasida alohida sozlanadi (6-bob).
 
-**Tipik xato:** noyob indeksni `CONCURRENTLY` bilan yaratish dublikatlar tufayli yiqiladi va `INVALID` indeks qoladi — u baribir har yozishda yangilanadi. Tekshirib, o‘chiring.
+**Tipik xato:** yarim yo‘lda xato bo‘lsa, **yaroqsiz** (`INVALID`) indeks qolib ketadi: foydasi yo‘q, yozishni esa sekinlashtiradi. Yuqoridagi so‘rov bilan topib, o‘chiring.
 :::
 
-Muntazam tekshiruvlar:
+Vaqti-vaqti bilan keraksiz indekslarni qidiring:
 
 ```sql
 -- Hech ishlatilmagan indekslar (statistika yig‘ilgandan beri)
@@ -214,12 +220,12 @@ WHERE idx_scan = 0
 ORDER BY pg_relation_size(indexrelid) DESC;
 ```
 
-Natijadagi indeksni o‘chirishdan oldin: replikalarda ham ishlatilmayaptimi, `UNIQUE`/PK emasmi, oylik hisobot uchun kerak emasmi — tekshiring.
+O‘chirishdan oldin tekshiring: u `UNIQUE` yoki asosiy kalit emasmi, oyda bir marta ishlaydigan hisobotga kerak emasmi.
 
 ## Sekin so‘rovlarni topish
 
 ::: api pg_stat_statements ¦ PostgreSQL kengaytmasi
-Serverdagi har **so‘rov shakli** (parametrlarsiz) bo‘yicha statistika: necha marta, jami va o‘rtacha vaqt, qatorlar, buffer’lar. “Qaysi so‘rov bazaning vaqtini yeyapti” savoliga eng aniq javob.
+Har xil so‘rov necha marta bajarilgani va jami qancha vaqt olganini yozib boradi. “Bazani nima band qilyapti?” degan savolga eng aniq javob.
 
 ```sql
 -- postgresql.conf: shared_preload_libraries = 'pg_stat_statements'
@@ -232,14 +238,12 @@ ORDER BY total_exec_time DESC
 LIMIT 10;
 ```
 
-**Qachon:** har production bazada yoqilgan bo‘lsin (boshqariladigan Postgres’larda odatda tayyor). Eng ko‘p **jami** vaqt olgan so‘rovlardan boshlang — 1 ms lik, lekin sekundiga 5000 marta chaqiriladigan so‘rov 2 s lik kamyob hisobotdan muhimroq.
-
-**Tipik xato:** faqat `mean_exec_time` ga qarash. Shuningdek, statistikani optimallashtirishdan oldin va keyin solishtirish uchun `pg_stat_statements_reset()` vaqtini yozib qo‘ying.
+**Qachon:** har haqiqiy bazada yoqilgan bo‘lsin. Ro‘yxatni **jami** vaqt bo‘yicha saralang: 1 millisekundlik, lekin soniyada 5000 marta keladigan so‘rov kamdan-kam keladigan 2 soniyalikdan muhimroq.
 :::
 
-Qo‘shimcha vositalar: `log_min_duration_statement = '500ms'` — sekin so‘rovlarni logga yozish; `auto_explain` — sekin so‘rovlarning rejasini ham; APM/trace’lar (12-bob) — qaysi endpoint qaysi so‘rovni chaqirganini ko‘rsatadi.
+Yana: `log_min_duration_statement = '500ms'` — shundan sekin so‘rovlar jurnalga yoziladi; `auto_explain` — ularning rejasi ham.
 
-**Ish tartibi:** 1) `pg_stat_statements` dan nomzodni olish → 2) haqiqiy parametrlar bilan `EXPLAIN (ANALYZE, BUFFERS)` → 3) eng qimmat tugun va taxmin xatolarini topish → 4) indeks, so‘rovni qayta yozish yoki `ANALYZE` → 5) qayta o‘lchash.
+**Ish tartibi:** 1) sekin so‘rovni toping → 2) `EXPLAIN (ANALYZE, BUFFERS)` bilan ko‘ring → 3) eng qimmat joyini aniqlang → 4) indeks qo‘shing yoki so‘rovni o‘zgartiring → 5) qayta o‘lchang.
 
 ::: rare
 - **`CREATE STATISTICS`** — bog‘liq ustunlar uchun kengaytirilgan statistika (`dependencies`, `ndistinct`, `mcv`). [Hujjat](https://www.postgresql.org/docs/current/planner-stats.html#PLANNER-STATS-EXTENDED)
@@ -252,40 +256,40 @@ Qo‘shimcha vositalar: `log_min_duration_statement = '500ms'` — sekin so‘ro
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Yo‘l | Qachon |
 |---|---|
-| **Indeks** | Birinchi qadam — selektiv filtrlar, join, sort |
-| **So‘rovni qayta yozish** | Ifoda ichidagi ustun, `OR`, `NOT IN`, fan-out, keraksiz `DISTINCT` |
-| **Kesh** (Redis, 7-bob) | Bir xil natija ko‘p marta o‘qiladi, biroz eskirishi mumkin |
-| **Materialized view / jamlovchi jadval** | Og‘ir hisobotlar, dashboard |
-| **O‘qish replikasi** | O‘qish yuklamasi bitta serverga sig‘maydi |
-| **Bo‘laklash (partitioning)** | Yuz millionlab qator, vaqt bo‘yicha eski ma’lumotni o‘chirish |
-| **Analitik baza** (ClickHouse, DuckDB) | Katta agregatlar, OLAP |
+| **Indeks** | Birinchi qadam |
+| **So‘rovni boshqacha yozish** | Ustun funksiya ichida, `OR`, `NOT IN` |
+| **Kesh** (Redis, 7-bob) | Bir xil natija ko‘p so‘ralsa va biroz eskirsa ham bo‘lsa |
+| **Tayyor hisoblangan jadval** | Og‘ir hisobotlar |
+| **O‘qish uchun nusxa baza** (replika) | O‘qish bitta serverga sig‘may qolsa |
+| **Jadvalni bo‘laklash** | Yuz millionlab qator |
+| **Tahliliy baza** (ClickHouse, DuckDB) | Juda katta hisobotlar |
 
 ## Tipik xatolar
 
-1. **FK ustunlariga indeks yo‘q** — sekin join va `ON DELETE` tekshiruvlari.
-2. **Har ustunga alohida indeks** o‘rniga so‘rovga mos tarkibiy indeks.
-3. **Tarkibiy indeksda noto‘g‘ri tartib** — oraliq yoki saralash ustuni birinchi.
-4. **Ustun funksiya ichida** (`date(created_at)`, `lower(email)`) — mos ifoda indeksisiz.
-5. **`LIKE '%…%'`** oddiy B-tree bilan — trigram kerak.
-6. **`EXPLAIN` taxminini haqiqat deb o‘qish** — `ANALYZE` bilan solishtiring.
-7. **Production’da `CREATE INDEX` `CONCURRENTLY` siz** — yozishlar to‘xtaydi.
-8. **Ishlatilmaydigan va takroriy indekslar** — yozish narxi, foydasi yo‘q.
-9. **N+1** — ORM sikllari; so‘rovlar sonini o‘lchamaslik.
-10. **Katta import’dan keyin `ANALYZE` siz** — planner noto‘g‘ri rejalar tuzadi.
+1. **Tashqi kalit ustuniga indeks yo‘q.**
+2. **Har ustunga bittadan indeks** — so‘rovga mos bittasi yaxshiroq.
+3. **Ko‘p ustunli indeksda tartib noto‘g‘ri** — sana birinchi turibdi.
+4. **Ustun funksiya ichida**, indeks esa oddiy.
+5. **`LIKE '%…%'`** uchun oddiy indeks.
+6. **Taxminni haqiqat deb o‘ylash** — `ANALYZE` bilan ko‘ring.
+7. **Haqiqiy serverda `CONCURRENTLY` siz** indeks yaratish.
+8. **Ishlatilmaydigan indekslar.**
+9. **N+1** — sikl ichida so‘rov.
+10. **Katta importdan keyin `ANALYZE` qilmaslik.**
 
 ## Xavfsizlik
 
-- **Indekssiz filtrlar — DoS eshigi:** API foydalanuvchiga istalgan ustun bo‘yicha filtr/saralash bersa, bitta so‘rov butun jadvalni skanerlaydi. Ruxsat etilgan filtrlar ro‘yxati va ularga indekslar.
-- **`statement_timeout`** ilova roli uchun (masalan, `ALTER ROLE taskflow_app SET statement_timeout = '5s'`) — og‘ir so‘rov bazani bosib qolmaydi.
-- **`EXPLAIN ANALYZE` — so‘rovni bajaradi**: o‘zgartiruvchi so‘rovlarni `ROLLBACK` bilan tekshiring; faqat o‘qish roli bilan ishlang.
-- **`pg_stat_statements` da so‘rov matnlari** — konstantalar o‘rnida `$1`, lekin ba’zan matnli ma’lumot qolishi mumkin; unga kirish cheklangan rol bilan.
-- **Qidiruvga uzun kiritma** — trigram va regex og‘irlashadi; uzunlikni cheklang.
+- **Indekssiz qidiruv — hujum yo‘li:** odam istalgan ustun bo‘yicha qidira olsa, bitta so‘rov butun jadvalni o‘qitadi. Ruxsat berilgan ustunlar ro‘yxati bo‘lsin.
+- **Vaqt chegarasi:** `ALTER ROLE taskflow_app SET statement_timeout = '5s'` — og‘ir so‘rov 5 soniyada to‘xtatiladi.
+- **`EXPLAIN ANALYZE` so‘rovni bajaradi:** faqat o‘qiydigan rol bilan ishlating.
+- **`pg_stat_statements`** da so‘rov matnlari bor, unga kirishni cheklang.
+- **Juda uzun qidiruv matnini** qabul qilmang.
 
 ::: new PostgreSQL 18–19
-- **PG 18:** B-tree **skip scan** — tarkibiy indeksning birinchi ustuni shartsiz bo‘lsa ham (qiymatlari kam bo‘lsa) ishlatiladi; `EXPLAIN ANALYZE` da `BUFFERS` standart, “Index Searches” ko‘rsatkichi; GIN indekslarini parallel yaratish; asinxron I/O.
-- **PG 19:** `EXPLAIN (ANALYZE, IO)`; `pg_plan_advice` va `pg_stash_advice`; join’dan oldin agregatsiya (`enable_eager_aggregate`); `NOT IN` → anti-join; avtovakuum indekslarni parallel tozalaydi; JIT standart holatda o‘chirilgan.
+- **PG 18:** ko‘p ustunli indeks birinchi ustun yozilmasa ham ba’zan ishlaydi (**skip scan**); `EXPLAIN ANALYZE` sahifalar sonini o‘zi ko‘rsatadi.
+- **PG 19:** `EXPLAIN (ANALYZE, IO)`; rejani kod o‘zgartirmasdan tuzatish (`pg_plan_advice`); `NOT IN` tezlashdi.
 :::
 
 ## Mashqlar

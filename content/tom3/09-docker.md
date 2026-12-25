@@ -8,30 +8,30 @@ zonename: DevOps
 roadmap: 11- va 29-haftalar
 time: 10–12 soat
 versions: Docker Engine 29.10 · Compose 5.8 · BuildKit 0.35 · Dockerfile 1.29
-lead: TaskFlow endi to‘rt qismdan iborat — API, worker, PostgreSQL, Redis — va frontend. Yangi dasturchi loyihani ishga tushirishi uchun Node’ning to‘g‘ri versiyasi, PostgreSQL 18, Redis 8, o‘nta muhit o‘zgaruvchisi va “mening kompyuterimda ishlaydi” degan sehr kerak. Server’da ham xuddi shunday. **Docker** ilovani va uning muhitini bitta **image**’ga qadoqlaydi — u noutbukda, CI’da va server’da bir xil ishlaydi; **Docker Compose** esa butun tizimni bitta faylda tasvirlaydi va `docker compose up` bilan ko‘taradi. Bob image qatlamlari va keshni, Dockerfile’ni to‘g‘ri yozishni (multi-stage, root’siz, sirlar build’ga tushmasin), Compose’ni (sog‘liq tekshiruvlari, migratsiya konteyneri, tarmoqlar, volume’lar, dev rejimi) va konteyner xavfsizligini beradi. Misol — shu qo‘llanmaning o‘z repozitoriyasi (`compose.yaml`, `api/Dockerfile`). Mashqlarda Dockerfile va `compose.yaml` yozasiz — testlar ularni tahlil qilib tekshiradi.
+lead: TaskFlow endi bir necha qismdan iborat: sayt, API, ishchi, PostgreSQL va Redis. Har kompyuterda ularning to‘g‘ri versiyasini o‘rnatish qiyin, serverda ham shunday. **Docker** dasturni kerakli hamma narsasi bilan bitta “quti”ga joylaydi va u hamma joyda bir xil ishlaydi. **Docker Compose** esa shunday qutilarning hammasini bitta buyruq bilan ishga tushiradi. Mashqlarda Dockerfile va `compose.yaml` ni o‘zingiz yozasiz.
 ---
 
 ## Konteyner nima
 
-**Vazifasi.** Konteyner — host’ning yadrosida ishlaydigan, lekin o‘z fayl tizimi, jarayonlari, tarmog‘i va resurs chegaralari bilan **izolyatsiya qilingan jarayon** (Linux namespaces + cgroups). Virtual mashinadan farqi — o‘z operatsion tizimi yo‘q: millisekundlarda ishga tushadi, megabaytlar o‘lchamda.
+**Bu nima.** Konteyner — alohida “xonacha”da ishlaydigan dastur: o‘z fayllari, o‘z tarmog‘i bor, qo‘shnilariga xalaqit bermaydi. Virtual mashinadan farqi — ichida butun operatsion tizim yo‘q, shuning uchun bir zumda ochiladi va kam joy oladi.
 
-| Tushuncha | Nima | O‘xshatish |
+| So‘z | Nima | O‘xshatish |
 |---|---|---|
-| **Image** | O‘zgarmas shablon: fayl tizimi qatlamlari + metama’lumot (CMD, ENV, USER) | Sinf |
-| **Container** | Image’dan ishga tushirilgan jarayon + yoziladigan yupqa qatlam | Obyekt |
-| **Dockerfile** | Image qurish retsepti | Manba kod |
-| **Registry** | Image’lar ombori: Docker Hub, GHCR (`ghcr.io`), ECR | npm registry |
-| **Volume** | Konteynerdan tashqarida yashaydigan ma’lumot (baza fayllari) | Tashqi disk |
-| **Tag / digest** | `node:26-alpine` — o‘zgaruvchan nom; `@sha256:…` — aniq, o‘zgarmas | Branch / commit |
+| **Image** | Tayyor quti: dastur va unga kerakli hammasi, o‘zgarmaydi | Retsept bo‘yicha muzlatilgan taom |
+| **Container** | Image’dan ishga tushirilgan dastur | Isitilgan taom |
+| **Dockerfile** | Image’ni yasash ko‘rsatmasi | Retsept |
+| **Registry** | Image’lar ombori: Docker Hub, GHCR | Do‘kon |
+| **Volume** | Konteynerdan tashqarida turadigan ma’lumot (baza fayllari) | Tashqi disk |
+| **Tag / digest** | `node:26-alpine` — nomi, keyin o‘zgarishi mumkin; `@sha256:…` — aniq nusxa | Nom va shtrix-kod |
 
-**Asosiy qoida:** konteyner — **bir martalik**. Uni istalgan payt o‘chirib, yangisini ishga tushirish mumkin bo‘lishi kerak: holat (baza, yuklangan fayllar) volume’da yoki tashqi servisda, sozlamalar — muhit o‘zgaruvchilarida, loglar — `stdout`’da (12-factor).
+**Asosiy qoida:** konteynerni istalgan payt o‘chirib, yangisini ochsa bo‘ladigan bo‘lsin. Shuning uchun ma’lumot uning ichida emas, volume’da; sozlamalar — muhit o‘zgaruvchilarida; jurnal — ekranga.
 
 ## Image qatlamlari va kesh
 
 ::: sim docker-qatlam | Bitta harf o‘zgardi — qaysi qatorlar qayta bajariladi?
 :::
 
-Har `RUN`, `COPY`, `ADD` — yangi **qatlam**. BuildKit qatlamni keshdan oladi, agar ko‘rsatma va unga kirgan fayllar o‘zgarmagan bo‘lsa. **Bitta qatlam o‘zgarsa — undan keyingi hammasi qayta quriladi.** Shuning uchun tartib muhim: kamdan-kam o‘zgaradigan narsa (bog‘liqliklar) — yuqorida, tez-tez o‘zgaradigan (kod) — pastda.
+Dockerfile’ning har qatori — alohida **qatlam**. O‘zgarmagan qatlam tayyor olinadi, lekin **bittasi o‘zgarsa, undan keyingi hammasi** qaytadan bajariladi. Shuning uchun kam o‘zgaradigan narsa (kutubxonalar) yuqorida, ko‘p o‘zgaradigani (kod) pastda turadi.
 
 ```dockerfile
 # ✗ har kod o‘zgarishida npm ci qaytadan (2–3 daqiqa)
@@ -44,7 +44,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 ```
 
-**Build context** — `docker build` ga yuboriladigan papka. `.dockerignore` siz `node_modules`, `.git`, `.env` ham yuboriladi: build sekinlashadi, kesh buziladi va **sir image’ga tushishi** mumkin.
+`docker build` butun papkani Docker’ga beradi. Keraksiz narsalarni `.dockerignore` ga yozing: aks holda `node_modules` va `.git` yig‘ishni sekinlashtiradi, `.env` esa image ichiga tushib, **parollaringiz** oshkor bo‘ladi.
 
 ```gitignore
 # .dockerignore
@@ -60,7 +60,7 @@ coverage
 ## Dockerfile ko‘rsatmalari
 
 ::: api FROM image[:tag][@digest] [AS nom] ¦ Dockerfile
-Asos image va (multi-stage’da) bosqich nomi. Tag’ni aniq bering — `node:latest` bugun 26, ertaga 28 bo‘lishi mumkin. Variantlar: `-alpine` (kichik, musl), `-slim` (Debian, glibc — ba’zi native modullar uchun ishonchliroq), **distroless/hardened** (shell va paket menejeri yo‘q — hujum yuzasi minimal; masalan Docker Hardened Images `dhi.io/node`).
+Nimaning ustiga quramiz. Versiyani aniq yozing: `latest` bugun 26, ertaga 28 bo‘lib qolishi mumkin. `-alpine` — eng kichigi, `-slim` — biroz kattaroq, lekin ba’zi kutubxonalar bilan ishonchliroq, **distroless** — ichida terminal ham yo‘q, eng xavfsizi.
 
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -68,11 +68,11 @@ ARG NODE_VERSION=26
 FROM node:${NODE_VERSION}-alpine AS build
 ```
 
-**Qachon digest:** production’da takrorlanuvchanlik uchun `node:26-alpine@sha256:…` + Dependabot/Renovate yangilaydi. **Tipik xato:** `latest`; turli bosqichlarda turli Node versiyalari.
+**Maslahat:** haqiqiy serverda aniq nusxani yozing (`node:26-alpine@sha256:…`), Dependabot uni yangilab turadi. **Tipik xato:** `latest` va har bosqichda har xil Node versiyasi.
 :::
 
 ::: api COPY [--from=bosqich] [--chown=u:g] manba… manzil · RUN [--mount=…] buyruq ¦ Dockerfile
-`COPY` — context’dan (yoki boshqa bosqichdan `--from`) fayl ko‘chiradi; `ADD` faqat arxiv/URL kerak bo‘lsa. `RUN` — build paytida buyruq bajaradi va natijani qatlamga yozadi. BuildKit `--mount`’lari qatlamga **tushmaydi**: `type=cache` (npm keshi build’lar orasida saqlanadi), `type=secret` (token faqat shu `RUN` paytida fayl sifatida ko‘rinadi), `type=bind`.
+`COPY` — fayllarni image ichiga nusxalaydi. `RUN` — yig‘ish paytida buyruq bajaradi. `--mount` bilan berilgan narsa image’da **qolmaydi**: `type=cache` — npm yuklab olganlarini saqlab turadi, `type=secret` — maxfiy token, faqat shu qatorda ko‘rinadi.
 
 ```dockerfile
 RUN --mount=type=cache,target=/root/.npm \
@@ -80,11 +80,14 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund
 ```
 
-**Tipik xato:** `npm install` (lock faylni o‘zgartirishi mumkin) — `npm ci`; `RUN apt-get update` va `install` alohida qatlamlarda (eski kesh); vaqtinchalik faylni keyingi `RUN` da o‘chirish — u oldingi qatlamda baribir qoladi.
+**Tipik xato:** `npm install` — u versiyalarni o‘zgartirib yuborishi mumkin, `npm ci` yozing. Yana biri: ortiqcha faylni keyingi `RUN` da o‘chirish. U oldingi qatlamda baribir qoladi.
 :::
 
 ::: api CMD ["exe", "arg"] · ENTRYPOINT · HEALTHCHECK · USER · EXPOSE ¦ Dockerfile
-`CMD` — konteyner ishga tushganda bajariladigan buyruq. **Exec shakli** (`["node", "dist/main.js"]`) — jarayon PID 1 bo‘ladi va `SIGTERM` ni oladi; shell shakli (`CMD node dist/main.js`) `sh -c` orqali ishlaydi va signal ilovaga yetmaydi — graceful shutdown buziladi. `USER` — jarayon egasi (`node` — rasmiy image’dagi root bo‘lmagan foydalanuvchi). `HEALTHCHECK` — Docker konteyner “sog‘lom”ligini tekshiradi (Compose `depends_on: condition: service_healthy` shunga tayanadi). `EXPOSE` — faqat hujjat, portni ochmaydi.
+- `CMD` — konteyner ochilganda ishga tushadigan buyruq. Uni **qavs ichida** yozing: `["node", "dist/main.js"]`. Aks holda “to‘xta” degan signal dasturga yetib bormaydi.
+- `USER` — kim nomidan ishlaydi. `node` yozing, admin (`root`) emas.
+- `HEALTHCHECK` — “tirikmisan?” deb vaqti-vaqti bilan tekshirish.
+- `EXPOSE` — qaysi port ishlatilishini aytib qo‘yadi, lekin uni ochmaydi.
 
 ```dockerfile
 USER node
@@ -94,11 +97,17 @@ HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
 CMD ["node", "dist/main.js"]
 ```
 
-**PID 1 muammosi:** PID 1 dagi jarayon signallarni standart ishlov bermaydi va “zombi” bola jarayonlarni yig‘maydi — Compose’da `init: true` (yoki `tini`) kichik init’ni oldiga qo‘yadi.
+::: izoh
+`USER node` :: Buzilgan taqdirda ham hujumchi admin huquqini olmaydi.
+`--interval=15s --timeout=3s…` :: Har 15 soniyada so‘raydi, 3 soniyada javob kutadi, 3 marta javob bo‘lmasa “kasal” deydi.
+`fetch('http://127.0.0.1:3000/api/health/ready')` :: Dasturning o‘ziga so‘rov yuboradi: javob yaxshi bo‘lsa 0, aks holda 1.
+:::
+
+Compose’da `init: true` ham yozing: u “to‘xta” signalini to‘g‘ri yetkazadigan kichik yordamchini qo‘shadi.
 :::
 
 ::: api ENV · ARG ¦ Dockerfile
-`ARG` — faqat build paytidagi parametr (`--build-arg`), `ENV` — image’ga yoziladigan muhit o‘zgaruvchisi. **Ikkalasi ham sir uchun emas:** `docker history` va image metama’lumotida ko‘rinadi. Sirlar — build’da `--mount=type=secret`, ishga tushirishda — muhit o‘zgaruvchisi yoki Docker/Compose secrets.
+`ENV` — image ichida qoladigan sozlama, `ARG` — faqat yig‘ish paytida beriladigan qiymat. **Ikkalasiga ham parol yozmang**: image’ni olgan har kim ko‘radi. Maxfiy narsa yig‘ishda `--mount=type=secret` bilan, ishga tushirishda tashqaridan beriladi.
 
 ```dockerfile
 ENV NODE_ENV=production NODE_OPTIONS=--enable-source-maps
@@ -109,7 +118,7 @@ ENV NODE_ENV=production NODE_OPTIONS=--enable-source-maps
 
 ## TaskFlow API uchun multi-stage Dockerfile
 
-**Multi-stage** — bir Dockerfile’da bir nechta `FROM`: build bosqichida kompilyator, devDependencies, manba kod; yakuniy bosqichga faqat natija (`dist`, production `node_modules`) ko‘chiriladi. Image 1 GB dan ~150 MB ga tushadi, hujum yuzasi kichrayadi.
+**Nega bir necha bosqich.** Yig‘ish uchun kompilyator va yordamchi kutubxonalar kerak, ishlash uchun — yo‘q. Birinchi bosqichda yig‘amiz, oxirgisiga faqat tayyor natijani ko‘chiramiz. Image 1 GB o‘rniga 150 MB bo‘ladi.
 
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -151,23 +160,31 @@ HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
 CMD ["node", "dist/main.js"]
 ```
 
-Worker (8-bob) uchun alohida image kerak emas — o‘sha image, boshqa buyruq: `command: ["node", "dist/main.worker.js"]`. Oxirgi bosqich standart target; `docker build --target migrate` — migratsiya image’i. Shu qo‘llanmaning `api/Dockerfile` i xuddi shu tuzilishda (Drizzle bilan).
+::: izoh
+`FROM node:${NODE_VERSION}-alpine AS build` :: 1-bosqich: hamma kutubxona, kodni yig‘ish.
+`npx prisma generate` :: Prisma kodini yasaydi. Bazaga ulanmaydi, shunchaki manzil so‘ragani uchun soxtasi berilgan.
+`npm ci --omit=dev --ignore-scripts` :: 2-bosqich: faqat ishlash uchun kerakli kutubxonalar.
+`FROM build AS migrate` :: 3-bosqich: jadvallarni yangilaydigan bir martalik image.
+`COPY --from=build /app/dist ./dist` :: Oxirgi bosqichga faqat tayyor kod ko‘chiriladi.
+:::
 
-| Bosqich | O‘lcham (taxminan) | Ichida |
+Ishchi uchun alohida image kerak emas: xuddi shu image, faqat boshqa buyruq — `command: ["node", "dist/main.worker.js"]`. Shu qo‘llanmaning `api/Dockerfile` i ham aynan shunday tuzilgan.
+
+| Bosqich | Hajmi | Ichida |
 |---|---|---|
-| `node:26` (Debian, to‘liq) | ~1,1 GB | Kompilyatorlar, git, python |
-| `build` | ~600 MB | + devDependencies, manba kod |
-| `runtime` (`-alpine`) | ~150–200 MB | Node, `dist`, production `node_modules` |
-| distroless/hardened | ~100 MB | Shell ham yo‘q |
+| `node:26` (to‘liq) | ~1,1 GB | Kompilyatorlar, git, python |
+| `build` | ~600 MB | Hamma kutubxona va kod |
+| `runtime` (`-alpine`) | ~150–200 MB | Node, tayyor kod, kerakli kutubxonalar |
+| distroless | ~100 MB | Terminal ham yo‘q |
 
-**Frontend image** — Vite build’ini nginx beradi (10-bob): `FROM node AS build` → `npm run build` → `FROM nginx:stable-alpine` + `COPY --from=build /app/dist /usr/share/nginx/html` (qo‘llanmaning `deploy/web.Dockerfile` i).
+**Sayt uchun image** — birinchi bosqichda Vite yig‘adi, ikkinchisida tayyor fayllar nginx’ga qo‘yiladi (10-bob).
 
 ## Docker Compose
 
-::: sim compose-tarmoq | Ishga tushish tartibi, so‘rov yo‘li va “qulay bo‘lsin” deb ochib qo‘yilgan port.
+::: sim compose-tarmoq | Ishga tushish tartibi, so‘rov yo‘li va “qulay bo‘lsin” deb ochilgan port.
 :::
 
-**Vazifasi.** `compose.yaml` — bir nechta konteynerdan iborat tizimning tavsifi: servislar, image yoki build, muhit, portlar, tarmoqlar, volume’lar, bog‘liqliklar. `docker compose up -d` hammasini to‘g‘ri tartibda ko‘taradi, `down` — o‘chiradi (volume’lar `-v` bilan).
+**Bu nima.** `compose.yaml` — bir nechta konteynerning umumiy tavsifi: qaysi image, qanday sozlama, qaysi port, kim kimni kutadi. `docker compose up -d` hammasini ishga tushiradi, `down` — to‘xtatadi.
 
 ```yaml
 name: taskflow
@@ -246,17 +263,18 @@ networks:
   frontend:
 ```
 
-Muhim jihatlar:
+Eng muhim joylari:
 
-- **Servis nomi — DNS nomi:** konteyner ichidan baza `db:5432`, `localhost:5432` emas (`localhost` — konteynerning o‘zi).
-- **`depends_on` + `condition`:** `service_healthy` — healthcheck o‘tguncha kutadi; `service_completed_successfully` — bir martalik konteyner (migratsiya) muvaffaqiyatli tugaguncha. Shartsiz `depends_on` faqat **ishga tushish tartibi**, tayyorlik emas.
-- **`${VAR:?xabar}`** — `.env` da yo‘q bo‘lsa Compose xato bilan to‘xtaydi; `${VAR:-standart}` — standart qiymat. `.env` repoga tushmaydi, `.env.example` — tushadi.
-- **`x-` maydonlar va anchor’lar** (`&app`, `<<: *app`) — takrorlanishni kamaytiradi. **`profiles`** — ixtiyoriy servislar (`docker compose --profile tls up`).
-- **Ma’lumot:** named volume (`pgdata`) — Docker boshqaradi, `down` da qoladi; bind mount (`./src:/app/src`) — dev uchun. Zaxira — `docker compose exec db pg_dump …` (yoki 12-bobdagi avtomatik nusxa).
+- **Konteynerlar bir-birini nomi bilan topadi:** baza `db:5432` da. `localhost` esa konteynerning **o‘zi** degani.
+- **Kutish:** `condition: service_healthy` — baza haqiqatan tayyor bo‘lguncha, `service_completed_successfully` — jadvallar yangilanib bo‘lguncha. `condition` siz faqat ochilish tartibi saqlanadi.
+- **`${VAR:?xabar}`** — `.env` da yozilmagan bo‘lsa, xabar chiqarib to‘xtaydi; `${VAR:-qiymat}` — odatiy qiymat. `.env` git’ga tushmaydi, namunasi (`.env.example`) tushadi.
+- **`&app` va `<<: *app`** — takrorlanadigan qismni bir marta yozib, qayta ishlatish.
+- **`volumes`** — baza fayllari shu yerda saqlanadi: konteyner o‘chsa ham qoladi. `down -v` esa ularni ham o‘chiradi, ehtiyot bo‘ling.
+- **`backend: { internal: true }`** — baza va Redis internetdan ajratilgan.
 
 ### Dev rejimi: `compose watch`
 
-Lokal ishlashda image’ni har o‘zgarishda qayta qurish shart emas — `develop.watch` fayllarni konteynerga sinxronlaydi yoki kerak bo‘lsa qayta quradi:
+O‘z kompyuteringizda har o‘zgarishda qayta yig‘ish shart emas: `watch` o‘zgargan fayllarni ishlab turgan konteynerga o‘zi ko‘chiradi:
 
 ```yaml
 # compose.override.yaml — faqat lokal (docker compose avtomatik qo‘shadi)
@@ -273,16 +291,16 @@ services:
     ports: ["127.0.0.1:5432:5432"]                 # lokal IDE/psql uchun, faqat shu kompyuterdan
 ```
 
-`docker compose up --watch` — kod saqlanishi bilan konteyner ichida yangilanadi, `package-lock.json` o‘zgarsa image qayta quriladi.
+`docker compose up --watch` deb ishga tushirasiz. Kod o‘zgarsa — nusxalanadi, kutubxonalar o‘zgarsa — image qayta yig‘iladi.
 
 ## Production’dagi konteyner
 
-- **Bitta jarayon — bitta konteyner:** API, worker, migratsiya — alohida servislar (bir image).
-- **Loglar `stdout`/`stderr` ga** (JSON, 12-bob) — fayllarga emas; Docker ularni yig‘adi (`docker compose logs -f api`).
-- **Graceful shutdown:** exec-form `CMD`, `init: true`, ilovada `SIGTERM` → `app.close()` / `worker.close()`, `stop_grace_period`.
-- **Resurs chegaralari:** `deploy.resources.limits` (`memory: 512M`, `cpus: "1.0"`); Node heap’i limitga sig‘sin — zamonaviy Node cgroup limitini hisobga oladi, kerak bo‘lsa `--max-old-space-size` ni limitdan ~25% kichik bering.
-- **Restart siyosati:** `unless-stopped`; healthcheck’siz “ishlab turibdi, lekin javob bermaydi” holati ko‘rinmaydi.
-- **Image’lar CI’da quriladi** va registry’ga (GHCR) tag bilan push qilinadi; server faqat `pull` qiladi (11-bob).
+- **Bitta konteyner — bitta ish:** API, ishchi va migratsiya alohida.
+- **Jurnal ekranga** yoziladi, faylga emas. Ko‘rish: `docker compose logs -f api`.
+- **To‘g‘ri to‘xtash:** `CMD` qavs ichida, `init: true`, kodda `SIGTERM` ushlanadi.
+- **Chegaralar:** `memory: 512M`, `cpus: "1.0"` — bitta konteyner hamma xotirani yeb qo‘ymasin.
+- **`restart: unless-stopped`** — yiqilsa, o‘zi qayta ishga tushadi.
+- **Image serverda yig‘ilmaydi:** uni GitHub yig‘ib, omborga qo‘yadi, server faqat yuklab oladi (11-bob).
 
 ::: rare
 - **`docker buildx bake`** — bir nechta image’ni bitta faylda (HCL/JSON/Compose) tasvirlab, parallel qurish; Compose v5 build’ni Bake’ga topshiradi.
@@ -299,47 +317,45 @@ services:
 
 | Vosita | Qachon |
 |---|---|
-| **Podman** (+ `podman compose`) | Daemon’siz, root’siz; RHEL/Fedora muhiti |
-| **containerd + nerdctl** | Docker’siz minimal runtime; Kubernetes tugunlari |
-| **Kubernetes** | Ko‘p server, avtomasshtab, rolling update — katta jamoalar (Compose’dan keyingi qadam) |
-| **PaaS** (Railway, Render, Fly.io) | Dockerfile’ni berasiz, server’ni ular boshqaradi |
-| **Nix / Devbox** | Lokal muhitni konteynersiz takrorlanuvchan qilish |
-| **Buildpacks** (`pack`) | Dockerfile’siz, avtomatik image |
+| **Podman** | Docker o‘rniga, admin huquqisiz ishlaydi |
+| **containerd + nerdctl** | Minimal muhit, Kubernetes |
+| **Kubernetes** | Ko‘p server va katta jamoa — Compose’dan keyingi qadam |
+| **Tayyor xizmat** (Railway, Render, Fly.io) | Dockerfile’ni berasiz, serverni ular yuritadi |
+| **Nix / Devbox** | Kompyuterda bir xil muhit, konteynersiz |
+| **Buildpacks** | Dockerfile yozmasdan image yasash |
 
 ## Tipik xatolar
 
-1. **`COPY . .` keyin `npm ci`** — har o‘zgarishda bog‘liqliklar qayta o‘rnatiladi.
-2. **`.dockerignore` yo‘q** — `node_modules`, `.git`, `.env` image’ga tushadi.
-3. **Sir `ENV`/`ARG` da** — `docker history` da hamma ko‘radi.
-4. **Root foydalanuvchi** bilan ishlash.
-5. **`latest` tag** va turli bosqichlarda turli versiyalar.
-6. **Shell shaklidagi `CMD`** — `SIGTERM` ilovaga yetmaydi, deploy’da vazifalar uziladi.
-7. **Konteyner ichida `localhost`** orqali boshqa servisga murojaat — servis nomi kerak.
-8. **Shartsiz `depends_on`** — baza tayyor bo‘lmasdan API yiqiladi; healthcheck + `condition`.
-9. **Baza portini internetga ochish** (`ports: ["5432:5432"]` serverda).
-10. **Ma’lumot konteyner qatlamida** (volume’siz) — konteyner yangilanganda yo‘qoladi.
+1. **Avval `COPY . .`, keyin `npm ci`** — har safar kutubxonalar qayta o‘rnatiladi.
+2. **`.dockerignore` yo‘q** — `.env` image’ga tushadi.
+3. **Parol `ENV` yoki `ARG` da.**
+4. **Admin (`root`) nomidan ishlash.**
+5. **`latest`** versiya.
+6. **`CMD` qavssiz** — dastur “to‘xta” signalini olmaydi.
+7. **Konteyner ichida `localhost`** — boshqa konteynerning nomini yozing.
+8. **`condition` siz `depends_on`** — baza tayyor bo‘lmasdan API yiqiladi.
+9. **Baza porti internetga ochiq** (`5432:5432`).
+10. **Ma’lumot volume’siz** — konteyner yangilansa, yo‘qoladi.
 
 ## Xavfsizlik
 
-- **Minimal va yangilangan asos:** alpine/slim/hardened image, Dependabot/Renovate bilan tag yoki digest yangilash; CI’da skaner (Docker Scout, Trivy, Grype) — kritik CVE bo‘lsa build to‘xtaydi.
-- **Root’siz:** `USER node`; Compose’da `read_only: true` + `tmpfs: [/tmp]`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]` — shu qo‘llanmaning `compose.yaml` idagi `api` servisi aynan shunday.
-- **Sirlar:** build’da `--mount=type=secret`, ishga tushishda env yoki `secrets:`; `.env` — `chmod 600`, repoda emas.
-- **Tarmoq:** baza va Redis `internal: true` tarmoqda; tashqariga faqat reverse proxy (80/443); lokal portlar `127.0.0.1:` bilan.
-- **`/var/run/docker.sock` ni konteynerga ulamang** — bu host’ga to‘liq root huquqi.
-- **Ta’minot zanjiri:** `npm ci --ignore-scripts` (production bosqichida), lock fayl, rasmiy image’lar, SBOM/provenance, imzolangan image’lar (cosign).
+- **Kichik va yangi asos:** alpine yoki slim, Dependabot yangilab tursin; image’ni skaner (Trivy, Docker Scout) tekshirsin.
+- **Admin emas:** `USER node`; Compose’da `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`. Shu qo‘llanma API’si ham shunday ishlaydi.
+- **Maxfiy qiymatlar:** yig‘ishda `--mount=type=secret`, ishlaganda muhit o‘zgaruvchisi; `.env` git’da yo‘q.
+- **Tarmoq:** baza va Redis ichki tarmoqda; tashqariga faqat 80 va 443.
+- **`/var/run/docker.sock` ni konteynerga bermang** — u butun serverga to‘liq huquq beradi.
+- **Kutubxonalar:** `npm ci --ignore-scripts`, lock fayl, rasmiy image’lar.
 
 ::: new Docker 2025–2026
-- **Docker Engine 29** (2025-noyabr): yangi o‘rnatishlarda **containerd image store** standart; nftables firewall backend’i (eksperimental); daemon kamida API v1.44 talab qiladi; cgroup v1 eskirgan (2029-maygacha qo‘llab-quvvatlanadi).
-- **Engine 29.10** (2026-noyabr): `insecure-registries` berilgan bo‘lsa loopback registry’lar avtomatik “insecure” emas; daemon boshqaradigan **jobs** (bir martalik va cron, eksperimental); Engine API spetsifikatsiyasi OpenAPI 3.2 ga o‘tdi (API 1.57). Hozirgi versiya — **29.10.1**.
-- **Docker Compose v5** (2025-dekabr): 2.40 dan keyin to‘g‘ridan-to‘g‘ri 5 — fayl formati “version 3” bilan chalkashmasin; Go SDK; ichki builder olib tashlandi — build Bake orqali. 5.x: `up --wait` paytida loglar, `umask` atributi, rejaga (plan) asoslangan `up`/`start`. Hozirgi versiya — **5.8.1**.
-- **BuildKit 0.35**, Dockerfile frontend **1.29** (`# syntax=docker/dockerfile:1` doim oxirgisini oladi).
-- **Docker Hardened Images** — minimal, root’siz, doimiy yamaladigan image’lar katalogi (`dhi.io/…`) Apache 2.0 ostida bepul.
-- **Docker Desktop 4.101** (2026-noyabr): Docker VMM umumiy foydalanishga chiqdi.
+- **Docker Engine 29** (2025-noyabr): image’lar yangi usulda saqlanadi (containerd). Hozirgi versiya — **29.10.1**; unda vaqti-vaqti bilan ishlaydigan vazifalar (jobs) sinovda.
+- **Docker Compose v5** (2025-dekabr): 2.40 dan keyin to‘g‘ridan-to‘g‘ri 5. Bu dasturning versiyasi, fayl formatiniki emas. Hozirgisi — **5.8.1**.
+- **Dockerfile** — `# syntax=docker/dockerfile:1` yozilsa, doim eng yangi imkoniyatlar ishlaydi.
+- **Docker Hardened Images** — juda kichik va doim yangilanadigan image’lar (`dhi.io/…`), bepul.
 :::
 
 ## Mashqlar
 
-Mashqlarda yozgan **Dockerfile** yoki **compose.yaml** bajarilmaydi — sandbox uni tahlil qiladi (`dockerfile.stages`, `dockerfile.get('RUN')`, `dockerfile.user()`; YAML uchun — `config` obyekti, anchor va `<<` merge bilan) va testlar qoidalarni tekshiradi. “Ishga tushirish” tugmasi tahlil natijasini konsolga chiqaradi.
+Yozgan **Dockerfile** yoki **compose.yaml** haqiqatan ishga tushmaydi: sahifa uni o‘qib chiqadi va testlar qoidalarni tekshiradi (nechta bosqich, qaysi foydalanuvchi, kim kimni kutadi). “Ishga tushirish” tugmasi o‘qilgan natijani konsolga chiqaradi.
 
 :::: ex oson | Dockerfile’ni tuzatish
 Starter’dagi Dockerfile ishlaydi, lekin yomon: `node:latest`, avval hamma kod keyin `npm install`, root, shell shaklidagi `CMD`. Tuzating: `node:26-alpine`, avval faqat `package.json` va `package-lock.json` → `npm ci` → keyin kod, `npm run build`, `USER node`, exec shaklidagi `CMD ["node", "dist/main.js"]`.

@@ -3,16 +3,16 @@ const ROW = [[3, 'done', '11-02'], [3, 'todo', '11-20'], [3, 'todo', '12-01'], [
 const HIT = [() => false, r => r[0] === 7, r => r[0] === 7 && r[1] === 'todo', r => r[1] === 'todo', r => r[2] > '12-01']
 export default {
   kind: 'blocks', start: 0, title: 'Uch ustunli indeks telefon kitobidek', cam: { h: 440, az: -.14, el: .8, floor: .7, pad: { x: 22, t: 28, b: 24 }, tor: { h: 380, az: -.05, el: .92, pad: { x: 16, t: 28, b: 24 } } },
-  intro: '`(project_id, status, due_date)` — avval loyiha, ichida status, uning ichida sana bo‘yicha tartiblangan. Savol: kerakli qatorlar **yonma-yon** turibdimi?',
-  watch: ['Yashil bo‘lak uzluksizmi?', 'Tartiblash (Sort) kerak bo‘ladimi?'],
+  intro: 'Indeks bir nechta ustundan bo‘lishi mumkin, telefon kitobidagi “familiya, keyin ism” kabi. Bu yerda tartib shunday: avval loyiha, uning ichida holat, uning ichida sana. Kerakli qatorlar **yonma-yon** tursa — tez, sochilib ketgan bo‘lsa — sekin.',
+  watch: ['Kerakli (yashil) qatorlar yonma-yonmi?', 'Natijani yana saralash kerakmi?'],
   steps: [
-    { t: 'Indeks — tartiblangan ro‘yxat', d: 'Rang — loyiha, balandlik — status (past: done, baland: todo). Chapdan o‘ngga o‘qiladi.' },
-    { t: 'WHERE project_id = 7', d: 'Bitta **uzluksiz** bo‘lak. Baza boshini topadi va oxirigacha o‘qiydi — boshqa loyihalarga tegmaydi.' },
-    { t: '… AND status = todo ORDER BY due_date', d: 'Bo‘lak yana toraydi va ichida sana **allaqachon** tartiblangan. `Sort` yo‘q; `LIMIT 20` bo‘lsa, 20 tasini olib to‘xtaydi.' },
-    { t: 'WHERE status = todo', d: 'Kerakli qatorlar **sochilgan**: birinchi ustun aytilmagan. Familiyasini bilmay, ismi bo‘yicha qidirishdek. PostgreSQL 18+ loyihalar soni kam bo‘lsa, sakrab o‘qiy oladi (skip scan).', ask: { q: 'Bu so‘rov ko‘p ishlatilsa, nima qilasiz?', o: ['`(status)` ni shu indeks oxiriga qo‘shasiz', '`(status, due_date)` indeksini alohida yaratasiz', 'Hech narsa'], a: 1, w: 'Indeks tartibi **so‘rovga** qarab tanlanadi. Lekin har yangi indeks yozishni sekinlashtiradi.' } },
-    { t: 'WHERE due_date > 12-01', d: 'Eng yomoni: uchinchi ustun yolg‘iz. Deyarli hamma joyda bittadan. Baza ko‘pincha butun jadvalni o‘qishni tanlaydi.' },
+    { t: 'Indeks — tartiblangan ro‘yxat', d: 'Rang — loyiha, balandlik — holat (past — bajarilgan, baland — boshlanmagan). Ro‘yxat chapdan o‘ngga tartiblangan.' },
+    { t: 'WHERE project_id = 7', d: '**7-loyiha vazifalari.** Hammasi bir joyda, ketma-ket. Baza boshini topadi va oxirigacha o‘qiydi, boshqa loyihalarga tegmaydi.' },
+    { t: '… AND status = todo ORDER BY due_date', d: '**7-loyihaning boshlanmaganlari, muddat bo‘yicha.** Bo‘lak yana kichraydi, ichida sanalar tartibi tayyor. Saralash kerak emas: 20 tasi so‘ralsa, 20 tasini olib to‘xtaydi.' },
+    { t: 'WHERE status = todo', d: '**Hamma boshlanmaganlar.** Loyiha aytilmagan, shuning uchun kerakli qatorlar har joyda sochilgan. Familiyasini bilmasdan, ismi bo‘yicha qidirishdek.', ask: { q: 'Bu so‘rov ko‘p ishlatilsa, nima qilasiz?', o: ['`(status)` ni shu indeks oxiriga qo‘shasiz', '`(status, due_date)` indeksini alohida yaratasiz', 'Hech narsa'], a: 1, w: 'Indeks tartibi **so‘rovga** qarab tanlanadi. Lekin indekslar ko‘paysa, yozish sekinlashadi.' } },
+    { t: 'WHERE due_date > 12-01', d: '**Faqat sana bo‘yicha.** Eng yomoni: uchinchi ustun, deyarli har joyda bittadan. Baza ko‘pincha butun jadvalni o‘qishni tanlaydi.' },
   ],
-  end: { t: 'Tartib qoidasi', d: 'Avval **tenglik** ustunlari (`=`), keyin oraliq yoki saralash ustuni. `(a, b)` indeksi bor joyda alohida `(a)` ortiqcha.' },
+  end: { t: 'Tartib qoidasi', d: 'Qoida: avval aniq qiymat bilan qidiriladigan ustunlar (`=`), keyin oraliq yoki saralash ustuni. `(a, b)` indeksi bo‘lsa, alohida `(a)` kerak emas.' },
   draw(i) {
     const q = Math.max(0, i), o = [], C = { 3: 'blue', 7: 'teal', 9: 'violet' }, hit = ROW.map(HIT[q]), good = q === 1 || q === 2
     ROW.forEach((r, k) => { const h = hit[k], x = (k - 4.5) * 1.1; o.push({ id: 'r' + k, p: [x, 0, q && h ? .9 : 0], z: [.92, r[1] === 'todo' ? 1.0 : .5, 1.25], c: q === 0 ? C[r[0]] : h ? (good ? 'green' : 'coral') : 'body2', g: q && h ? .22 : 0, l: r[2], lc: q && h ? (good ? 'ok' : 'bad') : 'sm', la: k % 2 ? 0 : 1, k: 2.6, stay: true }) })

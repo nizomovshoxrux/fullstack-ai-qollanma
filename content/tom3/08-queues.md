@@ -8,55 +8,54 @@ zonename: Kesh va navbat
 roadmap: 11-hafta
 time: 10–12 soat
 versions: BullMQ 6.9 · pg-boss 12 · @nestjs/bullmq 12
-lead: Foydalanuvchi “Eksport” tugmasini bosdi — 40 soniyalik ishni HTTP so‘rov ichida bajarsangiz, so‘rov timeout bo‘ladi, server band bo‘ladi, xato bo‘lsa hammasi yo‘qoladi. Email, webhook, eksport, rasm qayta ishlash, AI chaqiruvlari, tunda hisobot — bularning hammasi **fon vazifalari**: so‘rov ularni navbatga qo‘yadi va darhol javob qaytaradi, alohida **worker** jarayon esa bajaradi, xato bo‘lsa qayta uriniladi. Bob navbatning asosiy tushunchalarini, BullMQ 6 (Redis va endi PostgreSQL ustida) va pg-boss 12 ni, qayta urinish va backoff’ni, “kamida bir marta” yetkazishning oqibati — idempotentlikni, baza va navbatga birga yozish muammosi va **transactional outbox**’ni, worker’larni production’da yuritishni beradi. Mashqlar o‘quv BullMQ va sandbox’dagi PostgreSQL bilan.
+lead: Odam “Eksport” tugmasini bosdi, tayyorlash 40 soniya oladi. Uni shuncha kuttirib bo‘lmaydi. Yechim — **navbat**: server ishni yozib qo‘yib, darhol “qabul qilindi” deydi, alohida dastur (**ishchi**) esa uni orqa fonda bajaradi va xato bo‘lsa, qayta urinadi. Bobda BullMQ bilan navbat qurish, qayta urinish qoidalari, ishning ikki marta bajarilib qolishi va xabarni yo‘qotmaslik (outbox) tushuntiriladi.
 ---
 
 ## Nega fon vazifalari
 
-**Vazifasi.** HTTP so‘rov tez (yuzlab millisekund) va ishonchli bo‘lishi kerak. Sekin, tashqi servisga bog‘liq yoki ko‘p resurs talab qiladigan ish so‘rovdan **ajratiladi**: so‘rov ishni tavsiflovchi kichik xabarni (**job**) navbatga yozadi, `202 Accepted` qaytaradi, worker esa uni o‘z tezligida bajaradi.
+Javob tez kelishi kerak bo‘lgan so‘rov ichida sekin ish bajarmang. So‘rov navbatga kichik yozuv (**job** — vazifa) qo‘yadi va `202 Accepted` qaytaradi, qolganini ishchi qiladi.
 
 | Ish | Qayerda | Nega |
 |---|---|---|
-| Vazifani saqlash, ruxsat tekshiruvi | So‘rov ichida | Natija darhol kerak, tez |
-| Taklif emaili, bildirishnoma | Navbat | SMTP sekin va ba’zan ishlamaydi — qayta urinish kerak |
-| CSV/PDF eksport | Navbat + progress | Uzoq; foydalanuvchi holatni kuzatadi |
-| Tashqi webhook (Slack, Telegram) | Navbat | Begona servis — timeout, 5xx, rate limit |
-| AI xulosa (4-tom) | Navbat | Sekunddan minutgacha, qimmat, limitli |
-| Eski sessiyalarni tozalash, kunlik hisobot | Rejalashtirilgan job | Vaqt bo‘yicha, bitta nusxada |
+| Vazifani saqlash, ruxsatni tekshirish | So‘rovning o‘zida | Javob darhol kerak |
+| Email, bildirishnoma | Navbatda | Pochta sekin va ba’zan ishlamaydi |
+| CSV yoki PDF tayyorlash | Navbatda, foizini ko‘rsatib | Uzoq davom etadi |
+| Telegram yoki Slack’ka xabar | Navbatda | Begona xizmat, xato berishi mumkin |
+| AI xulosasi (4-tom) | Navbatda | Sekin va qimmat |
+| Har kecha tozalash, hisobot | Vaqt bo‘yicha vazifa | Bir marta bajarilsin |
 
-Navbat yana uchta narsa beradi: **yuklamani tekislash** (1000 ta so‘rov birdan kelsa, worker’lar ularni o‘z tezligida bajaradi), **izolyatsiya** (email servisi ishlamasa, API ishlayveradi) va **masshtab** (worker’lar sonini API’dan alohida oshirish).
+Yana foydasi: birdan 1000 ta so‘rov kelsa, ishchi ularni o‘z tezligida bajaradi; pochta ishlamasa ham, sayt ishlayveradi; ishchilarni alohida ko‘paytirsa bo‘ladi.
 
-**Asosiy kafolat — kamida bir marta (at-least-once).** Worker vazifani bajarib, “tayyor” deb belgilashga ulgurmay yiqilsa, vazifa qayta beriladi. Demak, **har bir handler takroriy bajarilishga chidamli** (idempotent) bo‘lishi kerak — bu bobning eng muhim g‘oyasi.
+**Eng muhim gap.** Navbat ishni **kamida bir marta** bajaradi. Ishchi ishni qilib, “bajardim” deb yozishga ulgurmay o‘chsa, vazifa yana beriladi. Demak, har vazifa **takrorlansa ham zarar qilmaydigan** (idempotent) bo‘lishi kerak.
 
 ## Tushunchalar va vazifa hayoti
 
-::: sim vazifa-hayoti | Muvaffaqiyat, qayta urinishlar va o‘rtasida yiqilgan worker.
+::: sim vazifa-hayoti | Muvaffaqiyat, qayta urinish va yarim yo‘lda o‘chgan ishchi.
 :::
 
-- **Producer** — vazifani qo‘shadi (`queue.add`): odatda API.
-- **Queue** — nomlangan navbat (`emails`, `exports`); vazifalar Redis yoki PostgreSQL’da saqlanadi.
-- **Worker** — navbatdan vazifa oladi va **processor** funksiyasini chaqiradi; `concurrency` — bir vaqtda nechta.
-- **Job** — `name`, `data` (JSON — `Date` satrga, `Map`/`class` yo‘qoladi), `opts` (urinishlar, kechiktirish, ustuvorlik), holat, `attemptsMade`, natija (`returnvalue`) yoki `failedReason`.
-- **Holatlar:** `waiting` → `active` → `completed` | `failed`; `delayed` (kechiktirilgan yoki backoff kutyapti), `prioritized`.
-- **Stalled** — worker vazifani olgan, lekin u “tirik”ligini bildirmay qo‘ydi (jarayon yiqildi yoki event loop bloklandi): vazifa boshqa worker’ga qayta beriladi.
+- **Producer** — vazifa qo‘shuvchi, odatda API.
+- **Queue** — navbat, nomi bor: `emails`, `exports`. Redis yoki PostgreSQL’da saqlanadi.
+- **Worker** — ishchi: navbatdan olib, bajaradigan dastur.
+- **Job** — vazifa: nomi, ma’lumoti (faqat JSON), nechta urinish, natijasi yoki xatosi.
+- **Holatlar:** `waiting` (kutyapti) → `active` (bajarilyapti) → `completed` (tayyor) yoki `failed` (bo‘lmadi); `delayed` — vaqti kelishini kutyapti.
+- **Stalled** — ishchi olib, keyin javob bermay qo‘ygan vazifa. U boshqasiga beriladi.
 
 ## Vosita tanlash
 
 | | **BullMQ + Redis** | **BullMQ 6 + PostgreSQL** | **pg-boss 12** |
 |---|---|---|---|
-| Saqlash | Redis (alohida servis) | Mavjud PostgreSQL (`bullmq` sxemasi) | Mavjud PostgreSQL (`pgboss` sxemasi) |
-| Tezlik | Eng yuqori | Redis’dan ~1,5–2× kam (hujjat bo‘yicha) | O‘rtacha, ko‘p ilovalar uchun yetarli |
-| Bazaviy tranzaksiyada qo‘shish | Yo‘q | Yo‘q (alohida ulanish) | **Ha** (`db: fromPrisma(tx)`) |
-| Imkoniyatlar | Eng boy: flow’lar, rate limit, scheduler, dedup, metrikalar, dashboard’lar | BullMQ bilan bir xil API | Retry, DLQ, cron, policy’lar (singleton, stately), pub/sub, dashboard |
-| Til | Node, Python, Elixir, Go, .NET, PHP, Rust | Shular | Node (+ SQL) |
-| NestJS | `@nestjs/bullmq` | `@nestjs/bullmq` (`backendFactory`) | Qo‘lda provider |
+| Qayerda saqlanadi | Redis | O‘zingizning PostgreSQL | O‘zingizning PostgreSQL |
+| Tezligi | Eng tez | 1,5–2 marta sekinroq | O‘rtacha, ko‘pchilikka yetadi |
+| Bazaga yozish bilan bitta tranzaksiyada qo‘shish | Yo‘q | Yo‘q | **Ha** |
+| Imkoniyatlari | Eng ko‘p | Xuddi shunday | Asosiylari bor |
+| NestJS | `@nestjs/bullmq` | `@nestjs/bullmq` (`backendFactory`) | Qo‘lda ulanadi |
 
-**TaskFlow uchun:** Redis kesh va rate limit uchun baribir bor (7-bob) — **BullMQ + Redis** tabiiy tanlov. Redis’siz kichik loyihada — pg-boss (tranzaksiyada qo‘shish outbox’ni keraksiz qiladi) yoki BullMQ PostgreSQL backend’i (keyin Redis’ga bir qator bilan o‘tish mumkin).
+**TaskFlow’da** Redis kesh uchun baribir bor, shuning uchun **BullMQ + Redis**. Redis’siz kichik loyihada pg-boss qulay: vazifani bazadagi o‘zgarish bilan birga yozadi.
 
 ## BullMQ: producer
 
 ::: api new Queue(name, { connection, defaultJobOptions }) ¦ bullmq 6
-Navbatga ulanish. `connection` — Redis manzili (`{ host, port }` yoki `ioredis` klienti; BullMQ 6 da `ioredis` — alohida o‘rnatiladigan peer dependency). Bir xil nomli `Queue` va `Worker` bir navbatni ko‘radi — turli jarayonlarda va mashinalarda ham.
+Navbatni ochadi. Nomi bir xil bo‘lsa, boshqa serverdagi `Worker` ham shu navbatni ko‘radi. `ioredis` paketini alohida o‘rnatish kerak.
 
 ```ts
 import { Queue } from 'bullmq'
@@ -72,11 +71,18 @@ export const emailQueue = new Queue('emails', {
 })
 ```
 
-**Qachon:** har navbat uchun bitta obyekt (Nest’da — `BullModule.registerQueue`). **Tipik xato:** `removeOnComplete` siz — tugagan vazifalar Redis’da cheksiz yig‘iladi; navbat nomida `:` — BullMQ ruxsat bermaydi.
+::: izoh
+`attempts: 5` :: Xato bo‘lsa, jami 5 marta urinadi.
+`backoff: { type: 'exponential', delay: 1000 }` :: Urinishlar orasida 1, 2, 4, 8 soniya kutadi.
+`removeOnComplete: { count: 1000 }` :: Bajarilganlardan oxirgi 1000 tasi qoladi, qolgani o‘chadi. Usiz xotira to‘lib ketadi.
+`removeOnFail: { age: 7 * 24 * 3600 }` :: Bo‘lmaganlari 7 kun saqlanadi, sababini ko‘rish uchun.
+:::
+
+**Tipik xato:** navbat nomida ikki nuqta (`:`) ishlatish — BullMQ ruxsat bermaydi.
 :::
 
 ::: api queue.add(name, data, opts?) ¦ bullmq 6
-Vazifa qo‘shadi va `Job` qaytaradi. Asosiy `opts`: `attempts`, `backoff` (`{ type: 'fixed' | 'exponential', delay, jitter }`), `delay` (ms), `priority` (1 — eng yuqori; berilmagan vazifalar ustuvorlilardan oldin), `jobId` (o‘z id’ingiz — bor bo‘lsa yangisi qo‘shilmaydi), `deduplication: { id, ttl? }`, `removeOnComplete`/`removeOnFail`, `lifo`.
+Navbatga vazifa qo‘shadi. Sozlamalari: `attempts` — nechta urinish, `delay` — qancha kutib boshlash, `priority` — muhimligi (1 — eng yuqori), `jobId` — o‘z raqamingiz, `deduplication` — takrorini qo‘shmaslik.
 
 ```ts
 // taklif emaili: bitta foydalanuvchiga bitta — qayta bosilsa ham
@@ -89,15 +95,22 @@ await exportQueue.add('csv', { orgId, projectId }, {
 })
 ```
 
-**`jobId` va `deduplication` farqi:** `jobId` — shu id’li vazifa **saqlanib turgan** ekan (hatto tugagan bo‘lsa ham, `removeOnComplete` o‘chirmaguncha), yangisi qo‘shilmaydi. `deduplication` (oddiy rejim) — faqat oldingi vazifa **tugaguncha**; `ttl` bilan — berilgan vaqt davomida.
+::: izoh
+`{ inviteId: invite.id, to: invite.email }` :: Butun taklif emas, faqat raqami va manzil. Qolganini ishchi bazadan o‘qiydi.
+``{ jobId: `invite-${invite.id}` }`` :: Tugma ikki marta bosilsa ham, shu raqamli vazifa bitta bo‘ladi.
+``deduplication: { id: `export-${orgId}` }`` :: Tashkilotning eksporti tayyor bo‘lguncha ikkinchisi qo‘shilmaydi.
+`priority: org.plan === 'pro' ? 1 : 10` :: Pullik tarifdagilar oldinroq.
+:::
 
-**Tipik xato:** `jobId` sifatida butun son (`42`) yoki `:` li satr — BullMQ xato beradi (`invite-42` yozing); `data` ga katta obyekt (butun fayl, 5 MB JSON) — faqat id’lar, qolgani worker’da bazadan o‘qiladi.
+**Farqi:** `jobId` — shu raqamli vazifa **saqlanib turgan** bo‘lsa (tugagan bo‘lsa ham), yangisi qo‘shilmaydi. `deduplication` — faqat oldingisi **tugaguncha**.
+
+**Tipik xato:** `jobId` ga oddiy son berish (`42`) — xato chiqadi, `invite-42` deb yozing. Vazifa ichiga katta fayl ham solmang.
 :::
 
 ## BullMQ: worker
 
 ::: api new Worker(name, processor, { connection, concurrency, limiter }) ¦ bullmq 6
-Navbatdagi vazifalarni bajaradi. `processor(job)` — async funksiya: qaytargan qiymati `returnvalue` ga yoziladi, xato otsa — urinish muvaffaqiyatsiz (qolgan urinish bo‘lsa, backoff’dan keyin qayta). `concurrency` — bitta worker bir vaqtda nechta vazifa bajaradi (I/O ishlari uchun 5–50). `limiter: { max, duration }` — navbat bo‘yicha tezlik chegarasi (masalan, tashqi API: soniyasiga 10 ta).
+Navbatdan olib bajaradigan ishchi. Ikkinchi argument — ishning o‘zi: natija qaytarsa, tayyor; xato tashlasa, qayta uriniladi. `concurrency` — bir vaqtda nechta, `limiter` — soniyada nechta.
 
 ```ts
 import { Worker, UnrecoverableError } from 'bullmq'
@@ -115,13 +128,20 @@ worker.on('failed', (job, err) => logger.warn({ jobId: job?.id, attempt: job?.at
 worker.on('error', err => logger.error({ err }, 'worker xatosi'))
 ```
 
-**`UnrecoverableError`** — urinishlar qolgan bo‘lsa ham darhol `failed`: noto‘g‘ri ma’lumot, o‘chirilgan obyekt, 4xx javob. **Hodisalar:** `active`, `progress`, `completed`, `failed` (har muvaffaqiyatsiz urinishda), `drained`, `error`. Boshqa jarayondan kuzatish — `QueueEvents`.
+::: izoh
+`await invites.findById(job.data.inviteId)` :: Raqami bo‘yicha eng yangi ma’lumotni bazadan oladi.
+`throw new UnrecoverableError('Taklif o‘chirilgan')` :: Doimiy xato: qayta urinishdan foyda yo‘q, darhol to‘xtaydi.
+`if (invite.sentAt) return { skipped: true }` :: Oldin yuborilgan bo‘lsa, ikkinchi marta yubormaydi.
+`await invites.markSent(…` :: “Yuborildi” deb belgilab qo‘yadi.
+`limiter: { max: 50, duration: 1000 }` :: Soniyada 50 tadan oshmasin, pochta xizmati bloklab qo‘ymasligi uchun.
+`worker.on('failed',…` :: Har xato jurnalga yoziladi.
+:::
 
-**Tipik xato:** processor’da `throw 'matn'` — `Error` obyekti oting; CPU’ni uzoq band qiladigan ish (katta PDF, rasm) — event loop bloklanadi, vazifa “stalled” bo‘lib boshqa worker’da **ikkinchi marta** boshlanadi (sandboxed processor yoki worker thread’da bajaring).
+**Tipik xato:** og‘ir hisobni (katta PDF, rasm) shu yerning o‘zida qilish. Ishchi qotib qoladi, tizim uni “o‘chgan” deb o‘ylab, vazifani **ikkinchi marta** boshlatadi. Uni alohida oqimda bajaring.
 :::
 
 ::: api job.updateProgress(n) · QueueEvents · job.waitUntilFinished(events) ¦ bullmq 6
-Uzoq vazifa holatini bildirish: worker `updateProgress(45)` chaqiradi, API `queue.getJob(id)` bilan `progress` va holatni o‘qib, frontendga beradi (polling yoki SSE/WebSocket). `QueueEvents` — navbat hodisalarini istalgan jarayonda tinglash.
+Uzoq ishning foizini bildirish. Ishchi `updateProgress(45)` deydi, API vazifani raqami bo‘yicha topib, foizini saytga beradi.
 
 ```ts
 // worker
@@ -137,7 +157,7 @@ return { state: await job.getState(), progress: job.progress, url: job.returnval
 
 ### Rejalashtirilgan vazifalar
 
-`@nestjs/schedule` ning `@Cron()` i **har bir nusxada** ishlaydi: API 3 ta replikada bo‘lsa, tungi hisobot 3 marta yuboriladi. Ikki yechim: Redis qulfi (7-bob) yoki navbatning o‘z scheduler’i — u ishni bitta vazifa qilib navbatga qo‘yadi, bajaradigan esa bitta worker:
+`@nestjs/schedule` ning `@Cron()` i **har serverda** ishlaydi: 3 ta server bo‘lsa, hisobot 3 marta yuboriladi. Navbatning o‘z jadvali buni hal qiladi: vazifa bitta qo‘shiladi va bitta ishchi bajaradi:
 
 ```ts
 // ilova ishga tushganda (har nusxa chaqirsa ham — bitta scheduler, “upsert”)
@@ -148,7 +168,7 @@ await maintenanceQueue.upsertJobScheduler(
 )
 ```
 
-BullMQ 6 da eski `repeat` opsiyasi va `getRepeatableJobs()` olib tashlangan — faqat **job scheduler**’lar (`upsertJobScheduler`, `removeJobScheduler`).
+`upsert` — “bor bo‘lsa yangila”: har server chaqirsa ham, jadval bitta bo‘lib qoladi. BullMQ 6 da eski `repeat` sozlamasi olib tashlangan, faqat shu usul bor.
 
 ## NestJS bilan
 
@@ -187,45 +207,52 @@ export class EmailsProcessor extends WorkerHost {
 }
 ```
 
-**Worker’ni alohida jarayonda ishga tushiring:** bir kod bazasi, ikki kirish nuqtasi — `main.ts` (HTTP) va `main.worker.ts` (`NestFactory.createApplicationContext(WorkerModule)`, HTTP’siz). Docker Compose’da — ikki servis, bitta image (9-bob). Shunda og‘ir eksport API javoblarini sekinlashtirmaydi va worker’lar sonini alohida o‘zgartirish mumkin. PostgreSQL backend’i uchun: `BullModule.forRoot({ connection: env.DATABASE_URL, backendFactory: createPostgresBackend })`.
+::: izoh
+`BullModule.registerQueue({ name: 'emails' },…` :: Qanday navbatlar borligini aytadi.
+`@InjectQueue('emails')` :: Servisga navbatni beradi, u vazifa qo‘shadi.
+`@Processor('emails', { concurrency: 10 })` :: Bu klass — `emails` navbatining ishchisi.
+`switch (job.name)` :: Bitta navbatda har xil vazifa bo‘lsa, nomiga qarab bajaradi.
+:::
+
+**Ishchini alohida dastur qilib ishga tushiring.** Kod bitta, lekin kirish joyi ikkita: `main.ts` — sayt uchun, `main.worker.ts` — ishchi uchun (HTTP’siz). Shunda og‘ir eksport saytni sekinlashtirmaydi va ishchilarni alohida ko‘paytirsa bo‘ladi (9-bob). PostgreSQL bilan: `BullModule.forRoot({ connection: env.DATABASE_URL, backendFactory: createPostgresBackend })`.
 
 ## Qayta urinish va backoff
 
-Xatolar ikki xil: **vaqtinchalik** (timeout, `503`, `429`, ulanish uzildi) — qayta urinish yordam beradi; **doimiy** (`400`, `404`, validatsiya, o‘chirilgan obyekt) — 100 marta urinsangiz ham bir xil. Birinchisi — oddiy `Error` (navbat qayta uradi), ikkinchisi — `UnrecoverableError`.
+Xato ikki xil bo‘ladi. **Vaqtinchalik** — aloqa uzildi, `503`, `429`: qayta urinsa, o‘tishi mumkin. **Doimiy** — manzil noto‘g‘ri, obyekt o‘chirilgan: 100 marta urinsangiz ham bir xil. Birinchisiga oddiy xato, ikkinchisiga `UnrecoverableError` tashlang.
 
-**Exponential backoff** — har urinishdan keyin kutish ikki baravar: `delay × 2^(urinish − 1)`, yuqori chegara bilan. **Jitter** — kutishga tasodifiylik: 1000 ta vazifa bir vaqtda yiqilgan bo‘lsa (tashqi servis 1 daqiqa ishlamadi), ular bir vaqtda qayta urib servisni yana yiqitmasin. Keng tarqalgan variant — **full jitter**: `random(0, min(cap, base × 2^n))`.
+**Backoff** — urinishlar orasida kutish. Har safar ikki baravar uzoqroq (**exponential**). **Jitter** — kutishga tasodifiy vaqt qo‘shish: 1000 ta vazifa birdan xato bergan bo‘lsa, hammasi birdan qaytib kelib, xizmatni yana yiqitmasin.
 
-| Urinish | Fixed 5 s | Exponential (1 s) | Exp. + full jitter |
+| Urinish | Doim 5 soniya | Ortib boradi | Ortib boradi + tasodifiy |
 |---|---|---|---|
 | 2 | 5 s | 1 s | 0–1 s |
 | 3 | 5 s | 2 s | 0–2 s |
 | 5 | 5 s | 8 s | 0–8 s |
 | 8 | 5 s | 64 s | 0–64 s |
 
-**`429 Retry-After`** — tashqi API qachon qayta urishni aytsa, o‘sha vaqtni ishlating (BullMQ’da `settings.backoffStrategy` yoki `job.moveToDelayed`). **Urinishlar soni** — vazifaning qiymatiga qarab: email — 5–8 (bir necha soat ichida), to‘lov webhook’i — 10+ (bir necha kun), AI xulosa — 2–3.
+Xizmat `Retry-After` yuborsa, o‘sha vaqtni kuting. **Nechta urinish:** email — 5–8, to‘lov xabari — 10 va undan ko‘p (bir necha kun), AI — 2–3.
 
 ### Yakuniy xato va DLQ
 
-Barcha urinishlar tugagan vazifa — **dead letter**: uni yo‘qotmaslik, ko‘rish, sababini tuzatib qayta yuborish kerak. BullMQ’da `failed` holati shu vazifani bajaradi (`removeOnFail` bilan bir necha kun saqlang), dashboard (Bull Board, Taskforce.sh) orqali ko‘riladi va `job.retry()` bilan qayta yuboriladi. pg-boss’da navbatga `deadLetter: 'emails-dlq'` beriladi — tugagan vazifa o‘sha navbatga ko‘chadi. **Monitoring:** `failed` soni o‘sishi va **eng eski kutayotgan vazifa yoshi** — eng foydali ikki alert (12-bob).
+Hamma urinish tugadi. Vazifa yo‘qolmasin: uni ko‘rib, sababini tuzatib, qayta yuborish kerak. Bunday vazifalar ro‘yxati **DLQ** (dead letter queue) deyiladi. BullMQ’da bu `failed` holati, `job.retry()` bilan qaytariladi. **Kuzating:** `failed` ko‘payyaptimi va navbatda eng uzoq kutayotgan vazifa necha daqiqadan beri turibdi (12-bob).
 
 ## Idempotentlik
 
-At-least-once yetkazishda bir vazifa ikki marta bajarilishi **normal holat**: worker email yubordi, lekin `completed` deb belgilashdan oldin konteyner o‘chirildi → vazifa qayta beriladi. Bunga uch qatlamda javob beriladi:
+**Idempotent** — ikki marta bajarilsa ham, natija bir marta bajarilgandagidek. Vazifa takrorlanishi **odatiy hol**: ishchi xatni yubordi, lekin belgilashdan oldin o‘chib qoldi. Himoya uch joyda:
 
-1. **Producer:** bir hodisa — bitta vazifa (`jobId: invite-${id}`, `deduplication`).
-2. **Handler’ning o‘zi idempotent:** “holatni o‘rnatish” “o‘zgartirish”dan yaxshi (`status = 'sent'` — ha, `count = count + 1` — yo‘q); bajarilganini tekshirish (`if (invite.sentAt) return`); `INSERT … ON CONFLICT DO NOTHING`.
-3. **Qayta ishlangan xabarlar jadvali:** `processed_messages (id PRIMARY KEY)` — xabar id’si **biznes o‘zgarish bilan bitta tranzaksiyada** yoziladi; ikkinchi marta `INSERT` konflikt beradi va handler hech narsa qilmaydi.
+1. **Qo‘shishda:** bitta voqeaga bitta vazifa (`jobId`).
+2. **Bajarishda:** avval tekshirish (`if (invite.sentAt) return`); “bittaga oshir” emas, “holatini shunday qil” deb yozish.
+3. **Jadval bilan:** bajarilgan xabarlarning raqami `processed_messages` jadvaliga **shu o‘zgarish bilan bitta tranzaksiyada** yoziladi. Ikkinchi marta kelsa, baza takrorni yozmaydi va ish qilinmaydi.
 
-Tashqi API’lar uchun — ularning **idempotency key**’i (`Idempotency-Key: job-${job.id}` — to‘lov tizimlari ikkinchi so‘rovni yangi to‘lov deb hisoblamaydi). Email’ni to‘liq idempotent qilib bo‘lmaydi (yuborildi, lekin belgilashga ulgurmadi) — kamdan-kam takror maqbul, yo‘qolish esa yo‘q.
+To‘lov kabi tashqi xizmatlarga **idempotency key** yuboring (`Idempotency-Key: job-…`): ular takrorini yangi to‘lov deb hisoblamaydi. Xatni butunlay takrorlanmaydigan qilib bo‘lmaydi, kamdan-kam ikkita kelsa mayli, yo‘qolishi esa yomon.
 
 ## Transactional outbox
 
-::: sim outbox | Yo‘qolgan email, outbox va qayta urinishlar.
+::: sim outbox | Yo‘qolgan xat, outbox va qayta urinishlar.
 :::
 
-**Dual write muammosi:** “vazifani bazaga yozish” va “navbatga hodisa qo‘shish” — ikki xil tizim. Har qanday tartibda ikkinchisi yiqilishi mumkin: baza `COMMIT` bo‘ldi, `queue.add` — Redis ishlamadi → hodisa yo‘qoldi; yoki avval `add`, keyin tranzaksiya `ROLLBACK` → worker mavjud bo‘lmagan vazifa haqida xabar oladi.
+**Muammo.** “Bazaga yozish” va “navbatga qo‘yish” — ikki alohida tizim. Bazaga yozildi, navbatga qo‘yishda Redis ishlamadi — xabar yo‘qoldi. Teskari tartibda esa yo‘q vazifa haqida xabar ketadi.
 
-**Outbox:** hodisa navbatga emas, **o‘sha tranzaksiyada** bazadagi `outbox` jadvaliga yoziladi — ikkalasi birga saqlanadi yoki birga bekor bo‘ladi. Alohida **relay** jarayoni `outbox` dan yuborilmaganlarini o‘qiydi, navbatga/brokerga yuboradi va `published_at` ni belgilaydi. Relay yiqilsa — keyingi safar qayta yuboradi (yana at-least-once → iste’molchi idempotent).
+**Yechim.** Xabar navbatga emas, **shu tranzaksiyaning o‘zida** bazadagi `outbox` jadvaliga yoziladi. Alohida jarayon (**relay**) undan yuborilmaganlarini olib, navbatga qo‘yadi va belgilaydi. U o‘chib qolsa, keyin davom etadi:
 
 ```sql
 CREATE TABLE outbox (
@@ -256,7 +283,14 @@ for (const r of rows) {
 }
 ```
 
-**Qisqa yo‘l — pg-boss:** vazifa PostgreSQL’da, shuning uchun uni **biznes tranzaksiyasining o‘zida** qo‘shish mumkin — outbox jadvali va relay kerak emas:
+::: izoh
+`await tx.outbox.create(` :: Vazifa bilan bitta tranzaksiyada: yo ikkalasi yoziladi, yo hech biri.
+`WHERE published_at IS NULL` :: Hali yuborilmaganlar.
+`FOR UPDATE SKIP LOCKED` :: Ikkita relay bo‘lsa, bir-birinikini olmaydi (5-bob).
+``{ jobId: `outbox-${r.id}` }`` :: Ikki marta yuborilsa ham, navbatda bitta vazifa bo‘ladi.
+:::
+
+**Qisqaroq yo‘l — pg-boss.** Uning navbati PostgreSQL’ning o‘zida, shuning uchun vazifani to‘g‘ridan-to‘g‘ri shu tranzaksiyada qo‘shsa bo‘ladi, outbox kerak emas:
 
 ```ts
 import { PgBoss, fromPrisma } from 'pg-boss'
@@ -267,17 +301,17 @@ await prisma.$transaction(async tx => {
 })
 ```
 
-**Qachon outbox:** hodisalar boshqa servislarga, Kafka/RabbitMQ’ga yoki Redis’dagi navbatga ketadi va yo‘qolishi qabul qilinmaydi (to‘lov, audit, integratsiyalar). Kichik, “yo‘qolsa ham mayli” ishlar (bildirishnoma) uchun `COMMIT` dan keyin oddiy `queue.add` + monitoring ko‘pincha yetarli.
+**Qachon outbox kerak:** xabar yo‘qolishi mumkin bo‘lmasa (to‘lov, tashqi tizimlar). Oddiy bildirishnomaga `COMMIT` dan keyin `queue.add` yetadi.
 
 ## Worker’lar production’da
 
-- **Graceful shutdown:** `SIGTERM` (deploy, masshtab kamaytirish) kelganda `await worker.close()` — yangi vazifa olinmaydi, faol vazifalar tugaydi. Docker/Kubernetes’da `stop_grace_period`/`terminationGracePeriodSeconds` eng uzun vazifadan katta bo‘lsin; juda uzun ishlarni bo‘laklarga bo‘ling.
-- **Stalled vazifalar:** worker har ~15 soniyada qulfni yangilaydi (`lockDuration` standart 30 s); yangilanmasa vazifa “stalled” deb boshqa worker’ga beriladi (`maxStalledCount` dan oshsa — `failed`). Sabab ko‘pincha — event loop’ni bloklovchi sinxron ish.
-- **Timeout:** tashqi chaqiruvlarga `AbortSignal.timeout(10_000)`; vazifa cheksiz osilib qolmasin.
-- **Redis sozlamasi:** `maxmemory-policy noeviction` (vazifalar jim o‘chmasin), persistence (AOF), `ioredis` da `maxRetriesPerRequest: null` (worker ulanishi uchun BullMQ talabi).
-- **Retention:** `removeOnComplete`/`removeOnFail` — aks holda xotira/jadval o‘sadi.
-- **Kuzatuv:** navbat chuqurligi (`getJobCounts`), eng eski `waiting` vazifa yoshi, `failed` tezligi, bajarilish vaqti (p95); OpenTelemetry — BullMQ’ning telemetriya interfeysi va `bullmq-otel` paketi (12-bob). Dashboard: Bull Board (`@bull-board/nestjs`), pg-boss uchun `@pg-boss/dashboard` — faqat admin’ga, auth ortida.
-- **Masshtab:** worker replikalari soni × `concurrency` = parallel vazifalar; tashqi API limitlari va baza ulanishlari (pool) shunga mos bo‘lsin.
+- **To‘g‘ri to‘xtash.** Yangi versiya chiqayotganda server ishchiga “to‘xta” deydi (`SIGTERM`). `await worker.close()` yangi vazifa olmaydi va boshlaganini tugatadi. Docker’da kutish vaqti (`stop_grace_period`) eng uzun vazifadan katta bo‘lsin.
+- **Qotib qolgan vazifa.** Ishchi 30 soniya xabar bermasa, vazifa boshqasiga beriladi. Sababi ko‘pincha og‘ir hisob.
+- **Kutish chegarasi.** Tashqi so‘rovlarga `AbortSignal.timeout(10_000)`.
+- **Redis sozlamasi.** `maxmemory-policy noeviction` — xotira to‘lsa ham vazifalar o‘chmasin; `ioredis` da `maxRetriesPerRequest: null`.
+- **Tugaganlarini o‘chirish.** `removeOnComplete`, `removeOnFail`.
+- **Kuzatish.** Navbatda nechta turibdi, eng eskisi necha daqiqa kutyapti, nechta xato (12-bob). Oynada ko‘rish uchun Bull Board, faqat admin uchun.
+- **Ko‘paytirish.** Ishchilar soni × `concurrency` = bir vaqtdagi vazifalar. Baza ulanishlari ham shunga yetsin.
 
 ::: rare
 - **Flow’lar** (`FlowProducer`) — ota-bola vazifalar: bolalar tugagach ota bajariladi (masalan, 10 ta bo‘lak eksport → birlashtirish). [Hujjat](https://docs.bullmq.io/guide/flows)
@@ -293,48 +327,47 @@ await prisma.$transaction(async tx => {
 
 | Vosita | Qachon |
 |---|---|
-| **BullMQ + Redis** | Node’da standart: tez, boy imkoniyatlar, katta ekotizim |
-| **BullMQ + PostgreSQL** (6.0+) | Redis’siz, lekin BullMQ API’si va tillar ekotizimi kerak |
-| **pg-boss** | PostgreSQL ichida, tranzaksiyada qo‘shish; o‘rta yuklama |
-| **Graphile Worker** | PostgreSQL, juda past kechikish (LISTEN/NOTIFY), SQL’dan ham qo‘shish |
-| **RabbitMQ, NATS JetStream** | Servislararo xabar almashish, murakkab marshrutlash |
-| **Kafka / Redpanda** | Hodisalar oqimi, qayta o‘qish, juda katta hajm, analitika |
-| **AWS SQS, Google Cloud Tasks** | Boshqariladigan, infratuzilmasiz; bulutga bog‘lanish |
-| **Temporal, Inngest** | Uzoq workflow’lar, holatli jarayonlar |
+| **BullMQ + Redis** | Node.js’da birinchi tanlov |
+| **BullMQ + PostgreSQL** (6.0+) | Redis’siz, lekin BullMQ qulayliklari kerak |
+| **pg-boss** | PostgreSQL ichida, tranzaksiyada qo‘shish |
+| **Graphile Worker** | PostgreSQL, juda tez boshlanadi |
+| **RabbitMQ, NATS JetStream** | Ko‘p xizmat o‘zaro xabar almashsa |
+| **Kafka / Redpanda** | Juda katta voqealar oqimi |
+| **AWS SQS, Google Cloud Tasks** | Tayyor bulut xizmati |
+| **Temporal, Inngest** | Kunlab davom etadigan ko‘p bosqichli jarayonlar |
 
 ## Tipik xatolar
 
-1. **Sekin ishni so‘rov ichida bajarish** (email, eksport, AI) — timeout va zanjirli yiqilishlar.
-2. **Handler idempotent emas** — takroriy bajarilishda ikki email, ikki to‘lov.
-3. **Dual write** — `COMMIT` va `queue.add` orasida hodisa yo‘qoladi.
-4. **`data` da butun obyekt** — eskirgan nusxa va katta xabarlar; id yuboring.
-5. **Doimiy xatoni qayta urish** — `404`/validatsiya uchun `UnrecoverableError`.
-6. **Jitter’siz bir xil backoff** — tiklangan servisni yana yiqitish.
-7. **`removeOnComplete` yo‘q** — Redis xotirasi to‘ladi.
-8. **Graceful shutdown yo‘q** — deploy’da yarim bajarilgan vazifalar.
-9. **`@Cron()` ko‘p replikada** — ish N marta bajariladi.
-10. **Navbat Redis’ida `allkeys-lru`** — vazifalar jim yo‘qoladi; `failed` va navbat yoshi kuzatilmaydi.
+1. **Sekin ishni so‘rov ichida qilish.**
+2. **Takrorga tayyor emas** — ikkita xat, ikkita to‘lov.
+3. **Bazaga yozib, keyin navbatga qo‘yish** — orada xabar yo‘qoladi.
+4. **Vazifa ichida butun obyekt** — eskirib qoladi; raqamini yuboring.
+5. **Doimiy xatoni qayta urish.**
+6. **Hamma bir vaqtda qayta uradi** — jitter qo‘shing.
+7. **`removeOnComplete` yo‘q** — xotira to‘ladi.
+8. **Ishchi birdan o‘chiriladi** — yarim qolgan ishlar.
+9. **`@Cron()` bir necha serverda.**
+10. **Redis’da `allkeys-lru`** — vazifalar jimgina o‘chib ketadi.
 
 ## Xavfsizlik
 
-- **Navbat ma’lumoti — ishonchsiz kirish:** worker `data` ni validatsiya qilsin (Zod), ruxsatlarni **qayta** tekshirsin (vazifa qo‘shilgandan keyin foydalanuvchi o‘chirilgan yoki roli o‘zgargan bo‘lishi mumkin).
-- **Maxfiy ma’lumot `data` da emas:** token, parol, to‘liq karta raqami — Redis’da, log’da, dashboard’da ko‘rinadi. Id yuboring, maxfiyni worker o‘zi oladi.
-- **Tenant izolyatsiyasi:** `orgId` ni vazifaga qo‘shing va worker’da RLS kontekstini o‘rnating (5-bob) — worker ham ilova kabi ruxsatlar bilan ishlaydi.
-- **Dashboard’lar** (Bull Board, pg-boss dashboard) — faqat admin rolida, auth ortida; ular orqali vazifani qayta yuborish yoki o‘chirish mumkin.
-- **Webhook yuborishda** (foydalanuvchi bergan URL) — SSRF: ichki manzillarni (`localhost`, `169.254.169.254`, `10.0.0.0/8`) bloklang, timeout va javob hajmi chegarasi, imzo (`HMAC`) bilan yuboring.
-- **Resurs chegaralari:** `concurrency`, `limiter`, xotira — bitta tenant ming vazifa bilan hammani bloklamasin (navbatni tenant bo‘yicha cheklash yoki ustuvorlik).
+- **Vazifadagi ma’lumotga ishonmang:** ishchi uni Zod bilan tekshirsin va ruxsatni **qaytadan** ko‘rsin: orada odam o‘chirilgan bo‘lishi mumkin.
+- **Parol, token, karta raqami** vazifa ichida bo‘lmasin: Redis’da va jurnalda ko‘rinib qoladi.
+- **Tashkilot (`orgId`)** vazifada yozilsin va ishchi shu tashkilot nomidan ishlasin (5-bob).
+- **Navbat oynasi** faqat admin uchun: undan vazifani o‘chirsa bo‘ladi.
+- **Foydalanuvchi bergan havolaga** xabar yuborishda ichki manzillarni bloklang (SSRF, 2-tom 10-bob).
+- **Bitta tashkilot** minglab vazifa bilan hammani kuttirib qo‘ymasin.
 
 ::: new BullMQ, pg-boss va NestJS 2025–2026
-- **BullMQ 6.0** (2026-iyul): **almashtiriladigan backend’lar** — Redis va **PostgreSQL** (`createPostgresBackend`, `runMigrations`, `withBackend`); `ioredis` endi ixtiyoriy peer dependency; eski `repeat` opsiyasi va repeatable API olib tashlandi (faqat job scheduler’lar); `debounce` o‘rniga `deduplication`; `Job#discard()` o‘rniga `UnrecoverableError`; `paused` holati olib tashlandi.
-- **BullMQ 6.4** — eksperimental **Relay** (jarayonlararo xabarlar); **6.6** — deduplication uchun `schedule` opsiyasi; **6.7** — vaqtgacha bo‘lgan kechiktirilgan vazifalarni sanash. Hozirgi versiya — **6.9**.
-- **@nestjs/bullmq 12** (2026-avgust): NestJS 12 va BullMQ 6, `backendFactory` opsiyasi.
-- **pg-boss 12** (2025-noyabrdan; hozir 12.43): Node 22.12+, ESM (`import { PgBoss } from 'pg-boss'`), tranzaksiya adapterlari (`fromPrisma`, `fromDrizzle`, `fromKysely`, `fromKnex`), PGlite adapteri, `@pg-boss/dashboard`, CLI va OpenTelemetry.
-- **Redis 8.6** `XADD … IDMP` — Redis Streams’ga idempotent yozish (7-bob).
+- **BullMQ 6.0** (2026-iyul): Redis o‘rniga **PostgreSQL** ham bo‘ladi; `ioredis` alohida o‘rnatiladi; eski `repeat` o‘rniga `upsertJobScheduler`; `debounce` o‘rniga `deduplication`. Hozirgi versiya — **6.9**.
+- **@nestjs/bullmq 12** (2026-avgust): NestJS 12 va BullMQ 6.
+- **pg-boss 12** (hozir 12.43): Node 22.12+, faqat ESM; Prisma, Drizzle va Kysely tranzaksiyasida vazifa qo‘shish; tayyor oyna (`@pg-boss/dashboard`).
+- **Redis 8.6** — Streams’da takrorni o‘zi aniqlaydi (7-bob).
 :::
 
 ## Mashqlar
 
-Sandbox’da `import { Queue, Worker, QueueEvents, UnrecoverableError } from 'bullmq'` — **o‘quv BullMQ**: navbatlar xotirada (Redis kerak emas), API BullMQ 6 niki: `add` + `attempts`/`backoff`/`delay`/`priority`/`jobId`/`deduplication`, `Worker` + `concurrency`, hodisalar, `getJob`, `getJobCounts`, `upsertJobScheduler` (`every`). Vaqt `setTimeout` bo‘yicha — testlar `vi.useFakeTimers()` va `vi.advanceTimersByTimeAsync()` bilan siljitadi. Outbox va idempotentlik mashqlarida — sandbox’dagi PostgreSQL (`db.query`, `db.transaction`).
+Sahifada **o‘quv BullMQ** bor: `import { Queue, Worker, UnrecoverableError } from 'bullmq'`. Buyruqlari haqiqiysidagidek, lekin navbat xotirada, Redis kerak emas. Testlar vaqtni oldinga surib, qayta urinishlarni tekshiradi. Outbox mashqlarida haqiqiy PostgreSQL ishlaydi (`db.query`, `db.transaction`).
 
 :::: ex oson | Taklif emaili navbatga
 `enqueueInvite(invite)` yozing: `emails` navbatiga `invite` nomli vazifa, `data` — faqat `{ inviteId }`, `attempts: 5`, exponential backoff 1000 ms bilan, `jobId` — `invite-{id}` (ikki marta chaqirilsa ham bitta vazifa). Natija — `Job`.

@@ -28,23 +28,23 @@ const N3 = computed(() => {
   return { m, T: [['users', ['id', 'name', 'phone'], users], ['projects', ['id', 'name', 'owner_id'], projects], ['tasks', ['id', 'title', 'project_id'], tasks], ['labels', ['id', 'name'], labels], ['task_labels', ['task_id', 'label_id'], tl]] }
 })
 const SAY = {
-  phone: ['Ilova bitta qatorni yangiladi, ikkinchisi esa qoldi. Endi Malikaning **ikkita** telefoni bor va qaysi biri to‘g‘ri ekanini baza ham bilmaydi. Bu — “yangilash anomaliyasi”.', 'Telefon faqat `users` da turadi: **bitta** qator o‘zgardi. Hamma vazifa va loyiha uni shu yerdan ko‘radi.'],
-  del: ['Vazifa bilan birga **Ilova loyihasi va Bekzodning telefoni** ham yo‘qoldi — ular boshqa hech qayerda yozilmagan edi. Bu — “o‘chirish anomaliyasi”.', '`tasks` dan bitta qator (va uning teg bog‘lanishi) ketdi. Loyiha ham, Bekzod ham joyida.'],
-  add: ['Vazifasiz loyihani yozish uchun `NULL` lar kerak bo‘ldi. `id` bo‘sh qator — asosiy kalit buni rad etadi. Bu — “qo‘shish anomaliyasi”.', '`projects` ga bitta qator qo‘shildi. Vazifa bo‘lishi shart emas.'],
-  tag: ['`UPDATE … SET labels = replace(labels, \'ui\', \'frontend\')` — va `build` teg ham buzildi: b**ui**ld ichida ham “ui” bor. Katakdagi ro‘yxat — matn, baza uni teglar deb bilmaydi (1NF).', '`labels` da bitta qator o‘zgardi. Bog‘lanishlar raqam bilan yozilgani uchun ularga tegish shart emas.'],
+  phone: ['Dastur bitta qatorda telefonni o‘zgartirdi, ikkinchisini unutdi. Endi Malikaning **ikkita** telefoni bor va qaysi biri to‘g‘ri ekani noma’lum.', 'Telefon faqat `users` jadvalida yozilgan: **bitta** joy o‘zgardi. Vazifalar ham, loyihalar ham uni shu yerdan oladi.'],
+  del: ['Vazifa o‘chirildi va u bilan birga **Ilova loyihasi hamda Bekzodning telefoni** ham yo‘qoldi: ular faqat shu qatorda yozilgan edi.', 'Faqat vazifa o‘chdi. Loyiha ham, Bekzod ham o‘z jadvalida joyida turibdi.'],
+  add: ['Yangi loyihada hali vazifa yo‘q, lekin jadval har qatorda vazifa bo‘lishini kutadi. Bo‘sh joylar (`NULL`) bilan yozmoqchi bo‘ldik, baza rad etdi: `id` bo‘sh bo‘lishi mumkin emas.', '`projects` jadvaliga bitta qator qo‘shildi, tamom. Vazifa bo‘lishi shart emas.'],
+  tag: ['Teglar bitta katakda vergul bilan yozilgan. `ui` ni `frontend` ga almashtirdik va `build` ham buzildi: b**ui**ld ichida ham “ui” bor. Baza uchun bu shunchaki matn, teglar ro‘yxati emas.', '`labels` jadvalida bitta nom o‘zgardi. Vazifalar tegni raqami bilan biladi, ularga tegish shart emas.'],
 }
 const run = k => { op.value = op.value === k ? null : k; emit('finish') }
 const C = [['id', 'id'], ['t', 'vazifa'], ['p', 'loyiha'], ['o', 'egasi'], ['tel', 'egasi_tel'], ['l', 'teglar']]
 </script>
 <template>
-  <WidgetFrame title="Bitta keng jadvalmi yoki bir nechta kichikmi?" intro="Ikkala sxemada bir xil ma’lumot. Bir xil amalni ikkalasida ham bajarib ko‘ring: nechta joy o‘zgaradi va nima buziladi?">
+  <WidgetFrame title="Bitta keng jadvalmi yoki bir nechta kichikmi?" intro="Bir xil ma’lumot ikki xil saqlangan: hammasi bitta keng jadvalda yoki har narsa o‘z jadvalida. Bitta amalni ikkalasida ham bajarib ko‘ring: nechta joy o‘zgaradi va nima buziladi?">
     <div class="jn-tabs"><button type="button" :class="{ on: flat }" @click="flat = true">Hammasi bitta jadvalda</button><button type="button" :class="{ on: !flat }" @click="flat = false">Normallashgan (3NF)</button></div>
     <div class="cd-p"><button v-for="(o, k) in OPS" :key="k" type="button" class="btn btn-sm" :class="{ 'btn-soft': op === k }" @click="run(k)"><Icon :name="o[1]" :size="14" /> {{ o[0] }}</button></div>
     <div v-if="flat" class="wnm-w"><table class="wnm"><caption>tasks_flat</caption><thead><tr><th v-for="c in C" :key="c[0]">{{ c[1] }}</th></tr></thead>
       <TransitionGroup tag="tbody" name="sqr"><tr v-for="r in F.r" :key="String(r.id)"><td v-for="c in C" :key="c[0]" :class="F.m[r.id + '.' + c[0]]">{{ r[c[0]] ?? 'NULL' }}</td></tr></TransitionGroup></table></div>
     <div v-else class="wnm-g"><table v-for="[n, cs, rs] in N3.T" :key="n" class="wnm"><caption>{{ n }}</caption><thead><tr><th v-for="c in cs" :key="c" :class="{ fk: /_id$/.test(c) }">{{ c }}</th></tr></thead>
       <TransitionGroup tag="tbody" name="sqr"><tr v-for="r in rs" :key="n === 'task_labels' ? r.join() : r[0]"><td v-for="(x, i) in r" :key="i" :class="N3.m[`${n}.${r[0]}.${i}`]">{{ x }}</td></tr></TransitionGroup></table></div>
-    <p class="wd-say" aria-live="polite" v-html="fmt(op ? SAY[op][flat ? 0 : 1] : 'Amalni tanlang. Yashil katak — o‘zgargan joy, qizil — buzilgan.')"></p>
+    <p class="wd-say" aria-live="polite" v-html="fmt(op ? SAY[op][flat ? 0 : 1] : 'Yuqoridan amalni tanlang. Yashil katak — o‘zgargan joy, qizil — buzilgan joy.')"></p>
     <p class="wd-hint">Normallashtirish narxi — o‘qishda <code>JOIN</code>. Hisobot sekinlashsa, <b>ataylab</b> nusxa saqlash (denormalizatsiya) mumkin, lekin asosiy manba bitta bo‘lib qoladi.</p>
   </WidgetFrame>
 </template>

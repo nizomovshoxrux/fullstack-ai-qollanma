@@ -11,13 +11,13 @@ const FIX = [['json', 'JSON’ni tezroq yig‘ish', 'kutubxonani almashtirish'],
 function build(f) {
   const S = [], add = (id, n, k, at, d, x) => { S.push({ id, n, k, at, d, ...x }); return at + d }
   let t = 6
-  t = add('auth', 'JWT tekshiruvi', 'app', t, 3, { i: 'Imzo va muddat. Doim tez.' })
-  t = add('proj', 'SELECT projects', 'db', t, 4, { i: 'Asosiy kalit bo‘yicha bitta qator.' })
-  t = add('tasks', 'SELECT tasks', 'db', t, f.index ? 6 : 310, { i: f.index ? 'Indeks bo‘yicha 40 qator.' : '`Seq Scan`: 40 ta qator uchun 1,2 mln qator o‘qildi.', q: 'WHERE project_id = $1 AND status <> \'done\'' })
-  t = f.n1 ? add('own', 'SELECT users IN (…)', 'db', t, 5, { i: 'Bitta so‘rov, 40 ta egasi.' }) : add('own', 'SELECT users × 40', 'db', t, 40 * 4, { i: 'Bir xil so‘rov 40 marta — N+1 ning imzosi: bir xil mayda bo‘laklar.', many: 40 })
+  t = add('auth', 'JWT tekshiruvi', 'app', t, 3, { i: 'Kim so‘rayotganini tekshirish. Doim tez.' })
+  t = add('proj', 'SELECT projects', 'db', t, 4, { i: 'Loyihaning o‘zini olish: raqami bo‘yicha bitta qator.' })
+  t = add('tasks', 'SELECT tasks', 'db', t, f.index ? 6 : 310, { i: f.index ? 'Indeks bo‘yicha 40 qator.' : 'Indeks yo‘q: 40 ta kerakli qator uchun baza butun jadvalni, 1,2 million qatorni o‘qib chiqdi.', q: 'WHERE project_id = $1 AND status <> \'done\'' })
+  t = f.n1 ? add('own', 'SELECT users IN (…)', 'db', t, 5, { i: 'Bitta so‘rov, 40 ta egasi.' }) : add('own', 'SELECT users × 40', 'db', t, 40 * 4, { i: 'Bir xil so‘rov 40 marta ketdi, har vazifaning egasi uchun bittadan. Yonma-yon turgan bir xil mayda bo‘laklar — N+1 belgisi.', many: 40 })
   const c = f.cache ? 2 : 260, k = 190
-  const a = add('rate', f.cache ? 'Redis GET kurs' : 'GET valyuta kursi', f.cache ? 'db' : 'ext', t, c, { i: f.cache ? 'Kurs kuniga bir marta o‘zgaradi — keshdan olindi.' : 'Tashqi API. Kurs esa kuniga bir marta o‘zgaradi.' })
-  const b = add('cal', 'GET kalendar', 'ext', f.par ? t : a, k, { i: 'Tashqi API, har safar yangi javob kerak.' })
+  const a = add('rate', f.cache ? 'Redis GET kurs' : 'GET valyuta kursi', f.cache ? 'db' : 'ext', t, c, { i: f.cache ? 'Kurs kuniga bir marta o‘zgaradi, shuning uchun saqlab qo‘yilganini oldik.' : 'Boshqa saytdan valyuta kursi so‘ralyapti. Kurs esa kuniga faqat bir marta o‘zgaradi.' })
+  const b = add('cal', 'GET kalendar', 'ext', f.par ? t : a, k, { i: 'Boshqa saytdan kalendar. U har safar yangi bo‘lishi kerak, saqlab qo‘yib bo‘lmaydi.' })
   t = add('json', 'JSON yig‘ish', 'app', Math.max(a, b), f.json ? 3 : 8, { i: 'Natijani matnga aylantirish.' })
   return { S, T: t + 2 }
 }
@@ -26,8 +26,8 @@ const gain = computed(() => Object.fromEntries(FIX.map(([k]) => [k, build({ ...f
 const sel = ref('tasks'), cur = computed(() => tr.value.S.find(s => s.id === sel.value) || tr.value.S[0]), n = computed(() => FIX.filter(f => fx[f[0]]).length)
 const say = computed(() => {
   const big = [...tr.value.S].sort((a, b) => b.d - a.d)[0], best = FIX.filter(f => !fx[f[0]]).sort((a, b) => gain.value[b[0]] - gain.value[a[0]])[0]
-  if (tr.value.T <= goal) return `**${tr.value.T} ms** — maqsad bajarildi, ${n.value} ta o‘zgarish bilan. Endi eng uzun bo‘lak — ${big.n} (${big.d} ms): u bizning kodimiz emas, undan tezroq javob faqat uni fonga chiqarsangiz bo‘ladi.`
-  if (fx.json && n.value === 1) return 'Bir kun ishlandi, yutuq — **5 ms**. Shuning uchun avval o‘lchanadi, keyin tuzatiladi: eng uzun bo‘lakdan boshlang.'
+  if (tr.value.T <= goal) return `**${tr.value.T} ms** — maqsadga yetdik, ${n.value} ta o‘zgarish kerak bo‘ldi. Endi eng uzuni — ${big.n} (${big.d} ms). U boshqa sayt, tezlashtirib bo‘lmaydi; faqat orqa fonga chiqarsa bo‘ladi.`
+  if (fx.json && n.value === 1) return 'Bir kun ishladingiz, foydasi — **5 ms**. Shuning uchun avval o‘lchang, keyin eng uzun bo‘lakdan boshlang.'
   return `Jami ${tr.value.T} ms. Eng uzun bo‘lak — **${big.n}** (${big.d} ms).${n.value ? ` Endi eng foydali keyingi qadam: ${best[1].toLowerCase()} (−${gain.value[best[0]]} ms).` : ' Qaysi tuzatish eng ko‘p foyda beradi — taxmin qiling, keyin yoqing.'}`
 })
 // 3D Gantt: gorizontal — vaqt, chuqurlik — bosqichlar tartibi
@@ -41,7 +41,7 @@ const pick = id => { const s = tr.value.S.find(x => id === 'p' + x.id || (id.sta
 watch(fx, () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Treysni o‘qish: vaqt qayerga ketdi" :intro="`\`GET /projects/42/stats\` ${base} ms da javob beryapti. Maqsad — ${goal} ms. Bo‘lakni bossangiz — ichini ko‘rasiz, pastda — beshta tuzatish.`">
+  <WidgetFrame title="Sahifa sekin: vaqt qayerga ketdi?" :intro="`Bitta so‘rov ichida bir nechta ish bajariladi: tekshirish, bazadan olish, boshqa saytdan so‘rash. **Treys** har biri qachon boshlanib, qancha davom etganini ko‘rsatadi. Bu so‘rov ${base} ms da javob beryapti, kerakligi — ${goal} ms. Bo‘lakni bossangiz, izohi chiqadi; pastda beshta tuzatish bor.`">
     <div class="wts-h"><b :class="{ fine: tr.T <= goal }">{{ tr.T }} ms</b><span class="wts-t"><i :style="{ width: tr.T / base * 100 + '%' }" :class="{ fine: tr.T <= goal }"></i><em :style="{ left: goal / base * 100 + '%' }"></em></span><small>maqsad {{ goal }} ms</small></div>
     <Blocks3D :items="items" :h="slim ? 430 : 390" :az="slim ? -.1 : -.22" :el="slim ? .82 : .62" :tor="false" :floor=".35" :pad="{ x: 14, t: 26, b: 26 }" label="So‘rov treysi: bosqichlar vaqt o‘qida" @pick="pick" />
     <div class="cd-p"><button v-for="s in tr.S" :key="s.id" type="button" class="btn btn-sm" :class="{ 'btn-soft': sel === s.id }" @click="sel = s.id">{{ s.n }} · {{ s.d }} ms</button></div>
@@ -49,6 +49,6 @@ watch(fx, () => emit('finish'))
     <div class="ax-o"><label v-for="f in FIX" :key="f[0]" class="wd-ch" :class="{ on: fx[f[0]] }"><input v-model="fx[f[0]]" type="checkbox" /><span><b>{{ f[1] }}</b><small>{{ f[2] }}</small></span><em v-if="fx[f[0]]">−{{ gain[f[0]] }} ms</em></label></div>
     <div class="cd-lg"><span><i class="wts-c k-app"></i>bizning kod</span><span><i class="wts-c k-db"></i>baza va kesh</span><span><i class="wts-c k-ext"></i>tashqi API</span></div>
     <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
-    <p class="wd-hint"><Icon name="bulb" :size="14" /> Bir xil mayda kublar qatori — N+1. Bitta uzun bo‘lak — indeks yoki tashqi servis. Ketma-ket turgan mustaqil bo‘laklar — parallel qilsa bo‘ladi.</p>
+    <p class="wd-hint"><Icon name="bulb" :size="14" /> Bir xil mayda bo‘laklar qatori — N+1. Bitta uzun bo‘lak — indeks yo‘q yoki boshqa sayt sekin. Bir-birini kutib turgan, lekin bog‘liq bo‘lmagan bo‘laklarni bir vaqtda bajarsa bo‘ladi.</p>
   </WidgetFrame>
 </template>

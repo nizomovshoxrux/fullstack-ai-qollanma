@@ -22,13 +22,13 @@ ORDER BY jami DESC
 LIMIT ${lim.value};`)
 const LINE = { from: 2, where: 3, group: 4, having: 5, select: 1, order: 6, limit: 7 }
 const STAGES = [
-  { id: 'from', t: 'FROM', d: 'Avval **jadval** olinadi — hamma 12 qator. SQL yozilish tartibida emas, mantiqiy tartibda bajariladi: `SELECT` birinchi yozilsa ham, deyarli oxirida ishlaydi.' },
-  { id: 'where', t: 'WHERE', d: 'Har **qator** alohida tekshiriladi. Shu yerda `sum()` ishlatib bo‘lmaydi — guruhlar hali yo‘q.' },
-  { id: 'group', t: 'GROUP BY', d: 'Qolgan qatorlar loyiha bo‘yicha **guruhlanadi**. Endi alohida qatorlar emas, guruhlar bilan ishlaymiz.' },
-  { id: 'having', t: 'HAVING', d: '**Guruhlar** filtrlanadi: jami soati yetarli bo‘lmaganlari chiqib ketadi. `WHERE` — qatorlar, `HAVING` — guruhlar uchun.' },
-  { id: 'select', t: 'SELECT', d: 'Endigina ustunlar hisoblanadi: `count(*)`, `sum(soat)`. Shuning uchun `jami` taxallusini `WHERE` da ishlatib bo‘lmaydi — u hali yo‘q edi.' },
-  { id: 'order', t: 'ORDER BY', d: 'Natija saralanadi. Bu bosqichda taxallus (`jami`) allaqachon bor — ishlatish mumkin.' },
-  { id: 'limit', t: 'LIMIT', d: 'Eng oxirida — faqat birinchi N qator. Shuning uchun `ORDER BY` siz `LIMIT` — tasodifiy qatorlar!' },
+  { id: 'from', t: 'FROM', d: '**FROM** — qaysi jadvaldan. Avval hamma 12 qator olinadi. `SELECT` birinchi yozilsa ham, bajarilishda oxiriga yaqin turadi.' },
+  { id: 'where', t: 'WHERE', d: '**WHERE** — qaysi qatorlar kerak. Har qator alohida tekshiriladi, mos kelmagani chiqib ketadi. Bu yerda `sum()` yozib bo‘lmaydi: hali guruhlar yo‘q.' },
+  { id: 'group', t: 'GROUP BY', d: '**GROUP BY** — bir xillarini to‘plash. Qolgan qatorlar loyihasiga qarab guruhlarga yig‘ildi. Endi har guruhdan bitta qator chiqadi.' },
+  { id: 'having', t: 'HAVING', d: '**HAVING** — qaysi guruhlar kerak. Jami soati kam guruhlar chiqib ketadi. Farqi: `WHERE` qatorlarni, `HAVING` guruhlarni tanlaydi.' },
+  { id: 'select', t: 'SELECT', d: '**SELECT** — nimani ko‘rsatish. Endi har guruh uchun soni va yig‘indisi hisoblanadi. `jami` degan nom shu yerda paydo bo‘ladi, shuning uchun uni `WHERE` da ishlatib bo‘lmasdi.' },
+  { id: 'order', t: 'ORDER BY', d: '**ORDER BY** — qaysi tartibda. Natija jami soat bo‘yicha saralandi. `jami` nomi endi bor, uni ishlatsa bo‘ladi.' },
+  { id: 'limit', t: 'LIMIT', d: '**LIMIT** — nechtasi. Eng oxirida birinchi bir nechta qator qoladi. `ORDER BY` yozilmasa, qaysi qatorlar qolishi tasodifiy bo‘ladi.' },
 ]
 const stage = ref(-1)
 const { idx, playing, speed, done, atEnd, play, next, prev, goTo, reset } = usePlayer({
@@ -66,7 +66,7 @@ const items = computed(() => { const o = []
   if (after('having') && cur.value === 'having') o.push({ id: 'cut', p: [0, minH.value * .17, 0], z: [Math.max(2, G.length) * 1.9 + .6, .02, 1.9], c: 'coral', o: .4, sh: false, l: `> ${minH.value}`, lc: 'bad', la: 1, lx: -Math.max(2, G.length) * .95 }); return o })
 </script>
 <template>
-  <WidgetFrame title="SQL so‘rovi qaysi tartibda bajariladi" intro="So‘rovni o‘zgartiring va har bosqichda qatorlar bilan nima bo‘lishini ko‘ring.">
+  <WidgetFrame title="SQL so‘rovi qaysi tartibda bajariladi" intro="Biz so‘rovni `SELECT` dan boshlab yozamiz, baza esa uni **boshqa tartibda** bajaradi. Qiymatlarni o‘zgartiring va har bosqichda qaysi qatorlar qolganini ko‘ring.">
     <div class="sq">
       <div class="sq-l">
         <div class="code tr-hl sq-code"><pre><code><span v-for="(l, i) in lines" :key="i" class="tr-l" :class="{ on: cur && LINE[cur] === i + 1 }"><span v-html="l"></span></span></code></pre></div>

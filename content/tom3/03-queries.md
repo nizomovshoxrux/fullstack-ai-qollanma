@@ -8,51 +8,53 @@ zonename: Ma’lumotlar
 roadmap: 9–10-haftalar
 time: 12–14 soat
 versions: PostgreSQL 19 · pg_trgm · SQL/JSON
-lead: Ko‘p backend’chilar SQL’dan faqat `SELECT … WHERE id = $1` ni ishlatadi, qolganini JavaScript’da sikl bilan qiladi — bazadan minglab qator olib, xotirada guruhlab, saralab, kesib. Bu bob o‘sha sikllarning o‘rnini bosadigan vositalarni beradi: `EXISTS` va ichki so‘rovlar, CTE va rekursiya, window funksiyalar (reyting, yig‘ma summa, “har guruhdan eng yaxshisi”), `LATERAL`, `UPSERT` va PG 19 ning “get or create”i, JSONB va API javobini SQL’da yig‘ish, to‘liq matnli va xatoga chidamli qidiruv, keyset sahifalash.
+lead: Ko‘pchilik bazadan minglab qatorni olib kelib, qolganini JavaScript’da sikl bilan qiladi: guruhlaydi, saralaydi, kesadi. Ko‘pincha buni bitta SQL so‘rovi tezroq bajaradi. Bobda shunday so‘rovlar tushuntiriladi: “bormi?” deb tekshirish, uzun so‘rovni qismlarga bo‘lish, ichma-ich izohlar, reyting va yig‘ma jami, “bor bo‘lsa yangila, yo‘q bo‘lsa qo‘sh”, JSON, matn qidirish va tez sahifalash.
 ---
 
 ## Nega murakkab so‘rov bazada yoziladi
 
-**Vazifasi.** Ma’lumot bazada turibdi; uni ilovaga tashib, keyin qayta ishlash — tarmoq, xotira va vaqt isrofi. 10 000 vazifadan “har loyihaning eng shoshilinch 3 tasi”ni topish uchun JS’da hammasini olib kelish kerak; SQL’da esa javob — 30 qator.
+Ma’lumot bazada turibdi. Uni to‘liq olib kelib, keyin hisoblash — ortiqcha yo‘l va xotira. 10 000 vazifadan “har loyihaning eng shoshilinch 3 tasi” kerak bo‘lsa, JavaScript’ga hammasini olib kelish kerak, SQL esa darhol 30 ta qator beradi.
 
-| Vazifa | JavaScript’da | SQL’da |
+| Nima kerak | JavaScript’da | SQL’da |
 |---|---|---|
-| Guruh bo‘yicha son | Hammasini olib `reduce` | `GROUP BY` (1-bob) |
-| “Bormi?” | Ro‘yxatni olib `some` | `EXISTS` |
-| Har guruhdan top-N | Hammasini olib sort + slice | Window funksiya yoki `LATERAL` |
-| Daraxt (izoh javoblari) | N+1 so‘rov yoki rekursiv funksiya | `WITH RECURSIVE` |
-| “Bor bo‘lsa yangila, bo‘lmasa qo‘sh” | `SELECT` + `if` + `INSERT` (poyga holati!) | `ON CONFLICT` |
-| Ichma-ich JSON javob | Ko‘p so‘rov + yig‘ish | `json_agg` + `jsonb_build_object` |
+| Guruh bo‘yicha soni | Hammasini olib, `reduce` | `GROUP BY` (1-bob) |
+| “Bormi?” | Ro‘yxatni olib, `some` | `EXISTS` |
+| Har guruhdan eng yaxshi 3 tasi | Hammasini olib, saralab, kesish | Window funksiya yoki `LATERAL` |
+| Izohga javob, javobga javob | Har biriga alohida so‘rov | `WITH RECURSIVE` |
+| “Bor bo‘lsa yangila, yo‘q bo‘lsa qo‘sh” | Avval so‘rab, keyin yozish — ikki so‘rov to‘qnashib qoladi | `ON CONFLICT` |
+| Loyiha ichida vazifalar ro‘yxati | Ko‘p so‘rov | `json_agg` |
 
-Chegara ham bor: biznes qoidalari, tashqi servislar bilan ishlash va murakkab tarmoqlanish — ilovada. SQL — **ma’lumotni tanlash va shakllantirish** uchun.
+SQL **ma’lumotni tanlash va tayyorlash** uchun. Dastur qoidalari va boshqa xizmatlar bilan ishlash kodda qoladi.
+
+## `JOIN` lar chuqurroq
+
+1-bobda `INNER` va `LEFT` ni ko‘rdik. Qolganlari:
 
 ## `JOIN` lar chuqurroq
 
 1-bobdagi `INNER` va `LEFT` dan tashqari:
 
-| Tur | Natija | Misol |
+| Turi | Nima beradi | Misol |
 |---|---|---|
-| `RIGHT JOIN` | O‘ng jadvalning hamma qatori | Kam ishlatiladi — jadvallar o‘rnini almashtirib `LEFT` yozish o‘qishga oson |
-| `FULL JOIN` | Ikkala tomonning hamma qatori | Ikki ro‘yxatni solishtirish (eski va yangi narxlar) |
-| `CROSS JOIN` | Har juftlik (dekart ko‘paytma) | Kunlar × loyihalar jadvali (bo‘sh kunlarni ham ko‘rsatish) |
-| Self-join | Jadval o‘zi bilan | `comments c JOIN comments p ON p.id = c.parent_id` |
+| `RIGHT JOIN` | O‘ngdagi jadvaldan hammasi | Kam kerak: joyini almashtirib `LEFT` yozing |
+| `FULL JOIN` | Ikkala tomondan hammasi | Eski va yangi narxlar ro‘yxatini solishtirish |
+| `CROSS JOIN` | Hammasini hammasi bilan juftlaydi | Har kun × har loyiha jadvali |
+| O‘zi bilan (self-join) | Jadval o‘ziga bog‘lanadi | Izoh va u javob bergan izoh |
 
 ::: warn Diqqat
-**Ko‘payish (fan-out) tuzog‘i.** Vazifani ham izohlari, ham teglari bilan bir so‘rovda `JOIN` qilsangiz, har vazifa `izohlar × teglar` marta takrorlanadi: 3 izoh va 2 tegli vazifa 6 qator bo‘ladi, `sum(estimate)` esa 6 baravar oshadi. Bir nechta “ko‘p” tomonni birlashtirganda har birini **alohida agregatlang** (ichki so‘rov yoki `LATERAL`), keyin birlashtiring.
+**Qatorlar ko‘payib ketadi.** Vazifada 3 ta izoh va 2 ta belgi bo‘lsa, ikkalasini birga `JOIN` qilsangiz, 3 × 2 = 6 qator chiqadi. Endi `sum(estimate)` ham 6 marta oshgan bo‘ladi. Har birini **alohida** hisoblab, keyin birlashtiring.
 :::
 
 ## Ichki so‘rovlar va `EXISTS`
 
-Ichki so‘rov (subquery) — boshqa so‘rov ichidagi `SELECT`. Uch ko‘rinishi bor:
+**Ichki so‘rov** — so‘rov ichidagi yana bir `SELECT`. Uch xil ishlatiladi:
 
-- **Skalyar** — bitta qiymat: `SELECT title, (SELECT count(*) FROM comments c WHERE c.task_id = t.id) AS izohlar FROM tasks t`.
-- **Ro‘yxat** — `IN (SELECT …)`, `= ANY(…)`.
-- **Mavjudlik** — `EXISTS (SELECT 1 …)`.
-
-Tashqi qatorga murojaat qiluvchi ichki so‘rov — **korrelyatsiyalangan**: mantiqan har tashqi qator uchun bajariladi (planner ko‘pincha uni join’ga aylantiradi).
+- **Bitta qiymat o‘rnida:** `SELECT title, (SELECT count(*) FROM comments c WHERE c.task_id = t.id) AS izohlar FROM tasks t` — har vazifa yonida izohlari soni.
+- **Ro‘yxat o‘rnida:** `IN (SELECT …)`.
+- **“Bormi?” degan savol:** `EXISTS (SELECT 1 …)`.
 
 ::: api EXISTS (SELECT 1 FROM … WHERE …) · NOT EXISTS ¦ PostgreSQL
-Ichki so‘rov kamida bitta qator qaytarsa `true`. Qiymatlarga qaramaydi — `SELECT 1` odatiy yozuv. Birinchi mos qatorni topishi bilan to‘xtaydi.
+Shunday qator **bormi** degan savolga “ha” yoki “yo‘q” deydi. Birinchisini topishi bilan to‘xtaydi, shuning uchun tez. Qaysi ustun yozilishi muhim emas, odatda `SELECT 1` yoziladi.
 
 ```sql
 -- Kamida bitta ochiq vazifasi bor loyihalar
@@ -64,17 +66,15 @@ SELECT u.name FROM users u
 WHERE NOT EXISTS (SELECT 1 FROM comments c WHERE c.author_id = u.id);
 ```
 
-**Qachon:** “bormi/yo‘qmi” savollari, ayniqsa “yo‘q”i. **Qachon emas:** ichki jadvaldan ustunlar ham kerak bo‘lsa — `JOIN`.
-
-**Tipik xato:** `NOT EXISTS` o‘rniga `NOT IN (SELECT author_id FROM comments)` — ichki natijada bitta `NULL` bo‘lsa, so‘rov **hech narsa** qaytarmaydi (1-bobdagi uch qiymatli mantiq). `NOT EXISTS` `NULL` lardan ta’sirlanmaydi. Yana bir xato — “bormi” uchun `count(*) > 0`: hammasini sanaydi, `EXISTS` esa birinchisida to‘xtaydi.
+**Tipik xatolar:** 1) `NOT IN (SELECT …)`: ichida bitta bo‘sh qiymat bo‘lsa ham, natija butunlay bo‘sh chiqadi (1-bob). `NOT EXISTS` da bunday muammo yo‘q. 2) “Bormi?” uchun `count(*) > 0`: u hammasini sanab chiqadi, `EXISTS` esa birinchisida to‘xtaydi.
 :::
 
 ## CTE: `WITH` bilan so‘rovni qismlarga bo‘lish
 
-**CTE** (Common Table Expression) — so‘rov ichida nomlangan vaqtinchalik natija. Murakkab so‘rovni o‘qiladigan qadamlarga bo‘ladi:
+**CTE** — so‘rov ichida nom berilgan oraliq natija. Uzun so‘rovni “avval buni top, keyin undan foydalan” degan qadamlarga bo‘ladi, o‘qish oson bo‘ladi.
 
 ::: api WITH nom AS (SELECT …) SELECT … FROM nom ¦ PostgreSQL
-Bir yoki bir nechta nomlangan ichki so‘rovni e’lon qiladi; keyingi CTE’lar va asosiy so‘rov ularga jadval kabi murojaat qiladi. PG 12+ da oddiy CTE asosiy so‘rovga “ichiga joylashtiriladi” (inline) — tezlikda ichki so‘rovdan farqi yo‘q; `AS MATERIALIZED` — bir marta hisoblab saqlashni majburlaydi.
+`WITH` dan keyin nom va qavs ichida so‘rov yoziladi. Keyin shu nomni oddiy jadval kabi ishlatasiz. Tezlikka ta’siri yo‘q, faqat o‘qishga qulay.
 
 ```sql
 WITH open_tasks AS (
@@ -90,12 +90,16 @@ FROM per_user p JOIN users u ON u.id = p.assignee_id
 ORDER BY p.hours DESC NULLS LAST;
 ```
 
-**Qachon:** 3+ qadamli hisobotlar, bir natijadan ikki marta foydalanish, data-modifying so‘rovlar (pastda). **Qachon emas:** bitta oddiy filtr uchun — ortiqcha.
-
-**Tipik xato:** PG 11 va undan oldingi versiyalardagi “CTE — optimallashtirish to‘sig‘i” maslahatiga hozir ham amal qilish. PG 12+ da bu faqat `MATERIALIZED`, rekursiv yoki ma’lumot o‘zgartiruvchi CTE uchun to‘g‘ri.
+::: izoh
+`WITH open_tasks AS (` :: 1-qadam: faqat bajarilmagan vazifalar.
+`per_user AS (` :: 2-qadam: ularni odamlar bo‘yicha sanaymiz va soatini qo‘shamiz.
+`FROM per_user p JOIN users u…` :: Oxirida ismlarni qo‘shib, natijani chiqaramiz.
 :::
 
-**Ma’lumot o‘zgartiruvchi CTE** — bitta so‘rovda bir nechta yozish amali, hammasi bitta tranzaksiyada va bitta “surat”da:
+**Qachon:** hisobot bir necha qadamdan iborat bo‘lsa yoki bitta natija ikki marta kerak bo‘lsa.
+:::
+
+`WITH` ichida **o‘chirish va qo‘shish** ham mumkin. Bu yerda eski vazifalar bir jadvaldan ikkinchisiga ko‘chiriladi, hammasi bitta buyruqda:
 
 ```sql
 -- Bajarilgan eski vazifalarni arxiv jadvaliga ko‘chirish — bitta buyruq
@@ -107,10 +111,16 @@ WITH moved AS (
 INSERT INTO tasks_archive SELECT * FROM moved;
 ```
 
+::: izoh
+`DELETE FROM tasks` :: Eski bajarilgan vazifalarni o‘chiradi…
+`RETURNING *` :: …va o‘chirilgan qatorlarni qaytaradi.
+`INSERT INTO tasks_archive SELECT * FROM moved` :: Ular darhol arxiv jadvaliga yoziladi. Orada uzilib qolsa, hech biri bajarilmaydi.
+:::
+
 ## Rekursiv CTE: daraxtlar va graflar
 
 ::: api WITH RECURSIVE nom AS (boshlang‘ich UNION ALL rekursiv qism) ¦ PostgreSQL
-Boshlang‘ich so‘rov natijasidan boshlab, rekursiv qism yangi qator qaytarmaguncha o‘zini qayta chaqiradi. Daraxtlar (izoh javoblari, kategoriyalar, tashkiliy tuzilma), graflar (vazifalar bog‘liqligi) va ketma-ketliklar uchun.
+Ichma-ich narsalar uchun: izohga javob, unga yana javob; kategoriya ichida kategoriya. Avval birinchi qavat topiladi, keyin har safar “endi topilganlarining bolalari” qidiriladi, yangisi qolmaguncha.
 
 ```sql
 WITH RECURSIVE thread AS (
@@ -125,28 +135,33 @@ FROM thread
 ORDER BY path;                                                 -- daraxt tartibi
 ```
 
-**Qachon:** chuqurligi oldindan noma’lum ierarxiyalar. **Qachon emas:** chuqurlik doim 1–2 bo‘lsa — oddiy join tushunarliroq.
+::: izoh
+`WHERE task_id = 2 AND parent_id IS NULL` :: Boshlanishi: hech kimga javob bo‘lmagan izohlar.
+`JOIN thread t ON c.parent_id = t.id` :: Keyingi qadam: topilganlarga yozilgan javoblar. Shu qism qayta-qayta bajariladi.
+`t.depth + 1` :: Nechanchi qavat ekani.
+`t.path || c.id` :: Shu izohgacha bo‘lgan yo‘l. U bo‘yicha saralansa, javoblar o‘z izohining tagida turadi.
+:::
 
-**Tipik xato:** graf aylanma bo‘lsa (A → B → A) — cheksiz rekursiya. Himoya: `path` da id borligini tekshirish (`WHERE NOT c.id = ANY(t.path)`), chuqurlik chegarasi (`WHERE depth < 20`) yoki PG 14+ dagi `CYCLE id SET is_cycle USING path`.
+**Tipik xato:** aylana bo‘lib qolsa (A → B → A), so‘rov hech qachon tugamaydi. Himoya: chuqurlikni cheklang (`WHERE depth < 20`) yoki yo‘lda bor `id` ni o‘tkazib yuboring (`WHERE NOT c.id = ANY(t.path)`).
 :::
 
 ## Window funksiyalar
 
-Agregat (`GROUP BY`) qatorlarni bitta qatorga **yig‘adi**. Window funksiya esa har qatorni **saqlab qoladi** va unga “oyna” — qo‘shni qatorlar guruhi bo‘yicha hisoblangan qiymatni qo‘shadi: tartib raqami, guruhdagi o‘rni, oldingi qator qiymati, yig‘ma summa.
+`GROUP BY` qatorlarni bittaga **yig‘ib qo‘yadi**. Window funksiya esa har qatorni **qoldiradi** va yoniga hisob yozadi: guruhdagi o‘rni, oldingi qatordagi qiymat, shu paytgacha jami.
 
-::: sim window | Funksiyani tanlab, qatorni bosing: oynaga qaysi qatorlar kirdi? `sum` da teng qatorlar tuzog‘ini toping.
+::: sim window | Funksiyani tanlab, qatorni bosing: hisobga qaysi qatorlar kirdi? `sum` da teng natijalarga e’tibor bering.
 :::
 
 ::: api funksiya() OVER (PARTITION BY … ORDER BY …) ¦ PostgreSQL
-`PARTITION BY` — oynani guruhlarga bo‘ladi (yo‘q bo‘lsa — butun natija bitta oyna); `ORDER BY` — oyna ichidagi tartib. Asosiy funksiyalar:
+`OVER` — “qaysi qatorlarga qarab hisoblash”. `PARTITION BY` — guruhlarga bo‘lish (har loyiha alohida), `ORDER BY` — guruh ichidagi tartib.
 
-| Funksiya | Nima qaytaradi |
+| Funksiya | Nima beradi |
 |---|---|
-| `row_number()` | 1, 2, 3, … (tenglarga ham turli raqam) |
-| `rank()` · `dense_rank()` | Tenglar bir xil o‘rin; `rank` keyin bo‘sh joy qoldiradi (1, 1, 3), `dense_rank` — yo‘q (1, 1, 2) |
-| `lag(x)` · `lead(x)` | Oldingi / keyingi qatordagi qiymat (PG 19: `IGNORE NULLS`) |
-| `first_value(x)` · `last_value(x)` | Oynadagi birinchi / oxirgi |
-| `sum(x)`, `count(*)`, `avg(x)` `OVER (…)` | Agregat — lekin har qatorda |
+| `row_number()` | 1, 2, 3… Tenglarga ham har xil raqam |
+| `rank()` · `dense_rank()` | O‘rin. Tenglar bir xil: `rank` — 1, 1, 3; `dense_rank` — 1, 1, 2 |
+| `lag(x)` · `lead(x)` | Oldingi yoki keyingi qatordagi qiymat |
+| `first_value(x)` · `last_value(x)` | Guruhdagi birinchi yoki oxirgi qiymat |
+| `sum(x)`, `count(*)`, `avg(x)` | Jami, soni, o‘rtachasi — har qatorning yonida |
 
 ```sql
 SELECT p.name AS loyiha, t.title, t.priority, t.due_date,
@@ -155,12 +170,16 @@ FROM tasks t JOIN projects p ON p.id = t.project_id
 WHERE t.status <> 'done';
 ```
 
-**Qachon:** reyting va o‘rinlar, har guruhdan top-N, oldingi davr bilan solishtirish, yig‘ma summa, ulush (`x / sum(x) OVER ()`). **Qachon emas:** faqat guruh natijasi kerak bo‘lsa — `GROUP BY` sodda.
-
-**Tipik xato:** window funksiyani `WHERE` da ishlatish — u `SELECT` bosqichida hisoblanadi (1-bobdagi tartib). “Top-3” uchun ichki so‘rov yoki CTE: `SELECT * FROM (… row_number() … AS rn) s WHERE rn <= 3`.
+::: izoh
+`PARTITION BY t.project_id` :: Har loyihada raqamlash 1 dan qayta boshlanadi.
+`ORDER BY t.priority, t.due_date` :: Loyiha ichida avval shoshilinchlari, keyin muddati yaqinlari.
+`AS orin` :: Natija: “bu vazifa o‘z loyihasida nechanchi o‘rinda”.
 :::
 
-**Yig‘ma summa va freym.** `ORDER BY` bor oynada agregat standart holatda “boshidan joriy qatorgacha” hisoblanadi — shuning uchun `sum(x) OVER (ORDER BY day)` yig‘ma summa beradi. Oynani aniq ko‘rsatish — **freym**: `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` (7 kunlik siljuvchi o‘rtacha).
+**Tipik xato:** natijani darhol `WHERE orin <= 3` deb tanlash. U hali hisoblanmagan bo‘ladi. So‘rovni ichkariga oling: `SELECT * FROM (… AS rn) s WHERE rn <= 3`.
+:::
+
+**Yig‘ilib boruvchi jami.** `sum(x) OVER (ORDER BY day)` — shu kungacha bo‘lganlarning yig‘indisi. Faqat oxirgi 7 kun kerak bo‘lsa, oraliq yoziladi: `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`.
 
 ```sql
 SELECT day, done,
@@ -170,15 +189,15 @@ FROM daily_done;
 ```
 
 ::: tip Maslahat
-**Bo‘sh kunlar.** Hisobotda hodisa bo‘lmagan kunlar ham ko‘rinishi kerak (grafikda chiziq uzilmasin). Kunlar ro‘yxatini `generate_series(date '2026-11-23', date '2026-11-29', interval '1 day')` bilan yarating va hodisalarni unga `LEFT JOIN` qiling — `COALESCE(count, 0)`.
+**Bo‘sh kunlar.** Hech narsa bo‘lmagan kun natijada umuman chiqmaydi va grafik buziladi. Avval hamma kunlar ro‘yxatini yarating: `generate_series(date '2026-11-23', date '2026-11-29', interval '1 day')`, keyin ma’lumotni unga `LEFT JOIN` qiling.
 :::
 
 ## `DISTINCT ON` va `LATERAL`: har guruhdan eng yaxshisi
 
-“Har loyihaning eng yaqin muddatli vazifasi”, “har foydalanuvchining oxirgi kirishi” — eng ko‘p uchraydigan hisobot savollaridan. PostgreSQL’da uchta yo‘l bor: window funksiya (yuqorida), `DISTINCT ON` va `LATERAL`.
+“Har loyihaning eng yaqin muddatli vazifasi”, “har odamning oxirgi kirishi” — juda ko‘p so‘raladigan savol. Window funksiyadan tashqari yana ikki qisqa yo‘li bor.
 
 ::: api SELECT DISTINCT ON (guruh) … ORDER BY guruh, tartib ¦ PostgreSQL
-Har guruhdan **birinchi** qatorni qoldiradi; “birinchi” — `ORDER BY` dagi guruh ustunlaridan keyingi tartib bo‘yicha. PostgreSQL’ga xos, juda ixcham.
+Har guruhdan **birinchi** qatorni qoldiradi. Qaysi biri birinchi ekanini `ORDER BY` belgilaydi. Faqat PostgreSQL’da bor.
 
 ```sql
 SELECT DISTINCT ON (project_id) project_id, id, title, due_date
@@ -187,13 +206,13 @@ WHERE status <> 'done' AND due_date IS NOT NULL
 ORDER BY project_id, due_date, id;          -- har loyihada eng yaqin muddat
 ```
 
-**Qachon:** har guruhdan aynan bitta qator. **Qachon emas:** har guruhdan N ta — window yoki `LATERAL`.
+**Qachon:** har guruhdan aynan bitta kerak bo‘lsa. Bir nechta kerak bo‘lsa — keyingi usul.
 
-**Tipik xato:** `ORDER BY` `DISTINCT ON` ifodalari bilan boshlanmasa — xato; ikkinchi tartib ustunini yozmaslik — qaysi qator qolishi tasodifiy.
+**Tipik xato:** `ORDER BY` da guruhdan keyingi tartibni yozmaslik: qaysi qator qolishi tasodifiy bo‘ladi.
 :::
 
 ::: api FROM a CROSS JOIN LATERAL (SELECT … WHERE … = a.id LIMIT n) b ¦ PostgreSQL
-`LATERAL` ichki so‘rovga chap tomondagi qatorlarni ko‘rish imkonini beradi — “har tashqi qator uchun shu so‘rovni bajar”. Har guruhdan top-N va har qator uchun murakkab hisob uchun.
+“Har loyiha uchun shu so‘rovni alohida bajar”. Ichki so‘rov tashqaridagi qatorni (`p.id`) ko‘ra oladi, oddiy ichki so‘rov bunday qila olmaydi.
 
 ```sql
 SELECT p.name, t.title, t.priority
@@ -207,15 +226,21 @@ CROSS JOIN LATERAL (
 -- vazifasiz loyihalar ham kerak bo‘lsa: LEFT JOIN LATERAL (…) t ON true
 ```
 
-**Qachon:** top-N per group, ayniqsa `(project_id, priority)` indeksi bo‘lsa — har loyiha uchun indeksdan aynan N qator o‘qiladi (4-bob). **Tipik xato:** `CROSS JOIN LATERAL` ichki natija bo‘sh bo‘lgan tashqi qatorlarni tashlab yuboradi — kerak bo‘lsa `LEFT JOIN LATERAL … ON true`.
+::: izoh
+`CROSS JOIN LATERAL (` :: Har loyiha uchun qavs ichidagi so‘rov bajariladi.
+`WHERE project_id = p.id` :: Aynan shu loyihaning vazifalari.
+`LIMIT 2` :: Har loyihadan faqat 2 tasi.
+:::
+
+**Tipik xato:** vazifasi yo‘q loyihalar natijadan tushib qoladi. Ular ham kerak bo‘lsa, `LEFT JOIN LATERAL (…) t ON true` yozing.
 :::
 
 ## UPSERT: `ON CONFLICT`
 
-“Bor bo‘lsa yangila, bo‘lmasa qo‘sh” ni ilovada `SELECT` → `if` → `INSERT/UPDATE` bilan yozish — klassik poyga holati: ikki parallel so‘rov ikkalasi “yo‘q” deb ko‘radi, biri `23505` oladi. Bazada buni **atomar** qiladigan buyruq bor.
+“Bor bo‘lsa yangila, yo‘q bo‘lsa qo‘sh”. Kodda avval so‘rab, keyin yozsangiz, ikki so‘rov bir vaqtda kelganda ikkalasi ham “yo‘q” degan javobni oladi va biri xato beradi. Bazada buni bitta buyruq qiladi.
 
 ::: api INSERT … ON CONFLICT (ustunlar) DO UPDATE SET … | DO NOTHING | DO SELECT ¦ PostgreSQL 9.5+ / 19
-Noyoblik to‘qnashuvi bo‘lsa, xato o‘rniga belgilangan amal bajariladi. `EXCLUDED` — qo‘shilmoqchi bo‘lgan qator. `DO UPDATE … WHERE` — shartli yangilash. **PG 19:** `DO SELECT` — to‘qnashgan mavjud qatorni `RETURNING` da qaytaradi (“get or create” bitta so‘rovda).
+Qo‘shmoqchi bo‘lgan qator allaqachon bor bo‘lsa, xato o‘rniga nima qilishni aytasiz: yangilash (`DO UPDATE`), hech narsa qilmaslik (`DO NOTHING`) yoki borini qaytarish (`DO SELECT`, PG 19).
 
 ```sql
 -- Foydalanuvchi sozlamasi: bor bo‘lsa — yangilash
@@ -229,16 +254,22 @@ ON CONFLICT (org_id, name) DO SELECT
 RETURNING id;
 ```
 
-**Qachon:** sinxronlash, hisoblagichlar (`SET n = t.n + EXCLUDED.n`), idempotent import, “get or create”. Konflikt maqsadi (`(user_id, key)`) aniq noyob indeksga mos kelishi kerak.
-
-**Tipik xato:** `DO NOTHING … RETURNING id` — to‘qnashuvda **hech narsa** qaytarmaydi (qator qo‘shilmadi). PG 18 va undan oldin “get or create” uchun: `DO UPDATE SET name = EXCLUDED.name RETURNING id` (soxta yangilash — qatorni qayta yozadi va trigger’larni chaqiradi) yoki CTE + qayta `SELECT`. PG 19 da — `DO SELECT`.
+::: izoh
+`ON CONFLICT (user_id, key)` :: Shu odamning shu sozlamasi allaqachon bor bo‘lsa…
+`DO UPDATE SET value = EXCLUDED.value` :: …yangi qiymat bilan almashtir. `EXCLUDED` — biz qo‘shmoqchi bo‘lgan qator.
+`DO SELECT` :: Teg bor bo‘lsa, yangisini yaratmay, borining `id` sini qaytaradi.
 :::
 
-`MERGE` (PG 15+, PG 17 da `RETURNING` bilan) — standart SQL’dagi kengroq variant: bir manbadan qatorlarni solishtirib, `WHEN MATCHED THEN UPDATE/DELETE`, `WHEN NOT MATCHED THEN INSERT`. Import va sinxronlash skriptlari uchun qulay; oddiy upsert uchun `ON CONFLICT` sodda va parallel yozishlarda ishonchliroq.
+`ON CONFLICT` dagi ustunlarda `UNIQUE` bo‘lishi shart, baza takrorni shundan biladi.
+
+**Tipik xato:** `DO NOTHING … RETURNING id`: qator bor bo‘lsa, **hech narsa qaytmaydi**. PG 19 da `DO SELECT`, eskisida `DO UPDATE SET name = EXCLUDED.name RETURNING id` yozing.
+:::
+
+`MERGE` — kengroq buyruq: ikki ro‘yxatni solishtirib, borini yangilaydi, yo‘g‘ini qo‘shadi, ortig‘ini o‘chiradi. Import skriptlari uchun; oddiy holatda `ON CONFLICT` yetadi.
 
 ## To‘plam amallari
 
-`UNION` — ikki natijani birlashtiradi va **takrorlarni olib tashlaydi** (saralash yoki xesh — qimmat); `UNION ALL` — olib tashlamaydi (tez; takror bo‘lmasligi ma’lum bo‘lsa doim shuni yozing). `INTERSECT` — ikkalasida bor; `EXCEPT` — birinchisida bor, ikkinchisida yo‘q. Ustunlar soni va turlari mos bo‘lishi kerak.
+Ikki so‘rov natijasini birlashtirish: `UNION` — qo‘shadi va takrorlarni olib tashlaydi, `UNION ALL` — hammasini qo‘shadi (tezroq). `INTERSECT` — ikkalasida ham borlari, `EXCEPT` — birinchisida bor, ikkinchisida yo‘qlari. Ustunlar soni va turi bir xil bo‘lsin.
 
 ```sql
 -- Faoliyat lentasi: izohlar va bajarilgan vazifalar bitta ro‘yxatda
@@ -251,23 +282,23 @@ LIMIT 20;
 
 ## JSONB: hujjat bazaning ichida
 
-`jsonb` — ikkilik formatda saqlanadigan JSON: kalitlar tartiblangan, takrorlar yo‘q, tez qidiriladi va indekslanadi (GIN, 4-bob). `json` — matnni aynan saqlaydi (kam kerak).
+`jsonb` — erkin tuzilishdagi ma’lumot (JSON) saqlanadigan ustun: har qatorda har xil maydon bo‘lishi mumkin. Ichidan qidirsa ham bo‘ladi. (`json` turi ham bor, u matnni o‘zgartirmay saqlaydi, kam kerak.)
 
-| Operator / funksiya | Ma’nosi | Misol → natija |
+| Yozuv | Nima qiladi | Misol |
 |---|---|---|
-| `->` · `->>` | Maydon (JSON sifatida) · maydon (matn sifatida) | `settings->>'theme'` → `dark` |
-| `#>>` | Ichma-ich yo‘l | `payload #>> '{user,email}'` |
-| `@>` | O‘z ichiga oladimi (indekslanadi) | `meta @> '{"source":"import"}'` |
-| `?` | Kalit bormi | `meta ? 'external_id'` |
-| `jsonb_build_object(k, v, …)` | Obyekt yasash | |
-| `jsonb_agg(x)` · `json_agg(x)` | Qatorlarni massivga yig‘ish | |
-| `jsonb_set(doc, path, value)` · `doc \|\| '{"a":1}'` | O‘zgartirish · birlashtirish | |
-| `JSON_TABLE(…)` (PG 17+) | JSON’ni jadvalga aylantirish | Import uchun |
+| `->` · `->>` | Maydonni oladi: JSON holida · matn holida | `settings->>'theme'` → `dark` |
+| `#>>` | Ichma-ich maydonni oladi | `payload #>> '{user,email}'` |
+| `@>` | Ichida shular bormi | `meta @> '{"source":"import"}'` |
+| `?` | Shunday kalit bormi | `meta ? 'external_id'` |
+| `jsonb_build_object(k, v, …)` | Obyekt yasaydi | |
+| `jsonb_agg(x)` · `json_agg(x)` | Qatorlarni ro‘yxatga yig‘adi | |
+| `jsonb_set(doc, path, value)` · `doc \|\| '{"a":1}'` | O‘zgartiradi · birlashtiradi | |
+| `JSON_TABLE(…)` (PG 17+) | JSON’ni jadvalga aylantiradi | Import uchun |
 
-**Qachon JSONB:** sxemasi o‘zgaruvchan yoki tashqi manbadan kelgan ma’lumot (webhook payload, integratsiya sozlamalari, foydalanuvchi sozlamalari). **Qachon oddiy ustun:** filtrlanadigan, saralanadigan, bog‘lanadigan, majburiy maydonlar — ularga tur, cheklov, FK va statistikalar kerak.
+**Qachon JSONB:** tuzilishi oldindan noma’lum — boshqa tizimdan kelgan xabar, foydalanuvchi sozlamalari. **Qachon oddiy ustun:** qidiriladigan, saralanadigan va majburiy maydonlar: ularga tur va qoida kerak.
 
 ::: api jsonb_build_object(…) · json_agg(…) — javobni SQL’da yig‘ish ¦ PostgreSQL
-Ichma-ich JSON javobni bitta so‘rovda tayyorlaydi — “loyiha va uning vazifalari” uchun N+1 so‘rov o‘rniga bittasi.
+Loyiha va uning ichida vazifalari ro‘yxatini **bitta so‘rovda** tayyor JSON qilib beradi. Aks holda loyihaga bitta, vazifalarga yana bitta so‘rov kerak.
 
 ```sql
 SELECT jsonb_build_object(
@@ -282,19 +313,23 @@ FROM projects p
 WHERE p.id = $1;
 ```
 
-**Qachon:** o‘qish uchun “og‘ir” endpoint’lar, eksport, BFF. **Qachon emas:** javob shakli ilovada ko‘p o‘zgarsa yoki ORM bu ishni yaxshi qilsa — SQL’dagi JSON qurilishi o‘qish va testlashga qiyinroq.
+::: izoh
+`jsonb_build_object(` :: Obyekt yasaydi: kalit, qiymat, kalit, qiymat…
+`(SELECT json_agg(…` :: Shu loyihaning vazifalarini ro‘yxatga yig‘adi.
+`'[]')` :: Vazifa bo‘lmasa, `NULL` emas, bo‘sh ro‘yxat bo‘lsin (`COALESCE`).
+:::
 
-**Tipik xato:** `json_agg` bo‘sh to‘plamda `NULL` qaytaradi, `[]` emas — `COALESCE(…, '[]')`. `jsonb_agg` esa kalit tartibini o‘zgartiradi; tartib muhim bo‘lsa — `json_agg`.
+**Qachon:** ko‘p ma’lumotli sahifalar va eksport. Javob ko‘rinishi tez-tez o‘zgarsa, kodda yig‘ish qulayroq.
 :::
 
 ## Matn qidiruvi
 
-`ILIKE '%so‘z%'` kichik jadvallarda yetadi, lekin oddiy indeksni ishlata olmaydi va “hisobotlar” so‘roviga “hisobot” topmaydi. PostgreSQL’da ikki kuchli vosita bor:
+`ILIKE '%so‘z%'` kichik jadvalga yetadi. Kattasida sekin, xato yozilgan so‘zni ham topmaydi. PostgreSQL’da ikki kuchli usul bor.
 
-**1. To‘liq matnli qidiruv (FTS).** Matn **leksemalar** vektoriga (`tsvector`) aylantiriladi, so‘rov — `tsquery` ga; mos kelishi `@@` operatori bilan tekshiriladi, natija `ts_rank` bilan tartiblanadi.
+**1. To‘liq matnli qidiruv.** Matn oldindan so‘zlarga ajratib qo‘yiladi, qidiruv shu tayyor ro‘yxatdan bo‘ladi va eng mosi birinchi chiqadi.
 
 ::: api to_tsvector(konfig, matn) @@ websearch_to_tsquery(konfig, so‘rov) ¦ PostgreSQL
-`to_tsvector` matnni so‘zlarga bo‘lib normallashtiradi; `websearch_to_tsquery` foydalanuvchi yozgan qatorni (qo‘shtirnoq, `-so‘z`, `or`) xavfsiz so‘rovga aylantiradi. `setweight` — sarlavhaga tavsifdan ko‘ra ko‘proq og‘irlik.
+`to_tsvector` — matnni so‘zlarga ajratadi, `websearch_to_tsquery` — odam yozgan qidiruvni bazaga tushunarli qiladi, `@@` — mos keladimi, `ts_rank` — qanchalik mos.
 
 ```sql
 ALTER TABLE tasks ADD COLUMN search tsvector GENERATED ALWAYS AS (
@@ -310,12 +345,19 @@ ORDER BY rank DESC, id
 LIMIT 20;
 ```
 
-**Qachon:** ko‘p so‘zli qidiruv, natijani moslik bo‘yicha tartiblash. **Konfiguratsiya:** PostgreSQL’da o‘zbek tili lug‘ati yo‘q — `simple` (faqat kichik harfga o‘tkazadi) ishlatiladi; qo‘shimchalarni (`-lar`, `-ni`) hisobga olish uchun prefiks qidiruvi (`to_tsquery('simple', 'hisobot:*')`) yoki trigram.
-
-**Tipik xato:** foydalanuvchi matnini `to_tsquery` ga to‘g‘ridan-to‘g‘ri berish — `&`, `|`, `(` belgilari sintaksis xatosi beradi. Foydalanuvchi kiritmasi uchun — `websearch_to_tsquery` yoki `plainto_tsquery`.
+::: izoh
+`ALTER TABLE tasks ADD COLUMN search tsvector…` :: Tayyor so‘zlar ustuni. Vazifa o‘zgarsa, o‘zi yangilanadi.
+`setweight(…, 'A')` :: Sarlavhadagi so‘z tavsifdagidan (`'B'`) muhimroq.
+`USING gin (search)` :: Shu ustun uchun qidiruv indeksi, usiz sekin bo‘ladi.
+`websearch_to_tsquery('simple', $1)` :: Foydalanuvchi yozgan matn. `simple` — tilga bog‘lanmagan sozlama.
 :::
 
-**2. Trigram (`pg_trgm`).** Matnni uch harfli bo‘laklarga ajratib o‘xshashlikni o‘lchaydi: xatoli yozuvlar (`hisbot` → `hisobot`), `ILIKE '%…%'` ni indeks bilan tezlashtirish (GIN `gin_trgm_ops`), avtoto‘ldirish.
+PostgreSQL’da o‘zbek tili lug‘ati yo‘q: “hisobotlar” deb qidirilsa, “hisobot” topilmaydi. So‘z boshidan qidirish yordam beradi: `to_tsquery('simple', 'hisobot:*')`.
+
+**Tipik xato:** odam yozgan matnni `to_tsquery` ga berish: undagi `&` yoki `(` xato chiqaradi. `websearch_to_tsquery` ishlating.
+:::
+
+**2. Trigram (`pg_trgm`).** Matn uch harfli bo‘laklarga bo‘linadi va o‘xshashligi o‘lchanadi. Shuning uchun `hisbot` deb xato yozilsa ham “hisobot” topiladi.
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -330,10 +372,10 @@ LIMIT 10;
 
 ## Keyset sahifalash
 
-`OFFSET 100000` — baza 100 000 qatorni o‘qib tashlab yuboradi, sahifalar orasida qo‘shilgan/o‘chirilgan qatorlar esa takror yoki tushib qolishga olib keladi. **Keyset** (cursor) sahifalash oxirgi ko‘rilgan qatorning kalitidan davom etadi.
+`OFFSET 100000` da baza 100 000 qatorni o‘qib, tashlab yuboradi — sekin. Orada yangi qator qo‘shilsa, bittasi takrorlanadi. **Keyset** usulida “oxirgi ko‘rganimdan keyingisini ber” deyiladi.
 
 ::: api WHERE (ustun, id) < ($1, $2) ORDER BY ustun DESC, id DESC LIMIT n ¦ PostgreSQL
-Qator konstruktori bilan solishtirish: `(a, b) < (x, y)` — avval `a`, teng bo‘lsa `b` bo‘yicha. Tartib noyob bo‘lishi uchun oxirida `id`. `(created_at, id)` bo‘yicha indeks bo‘lsa, har sahifa — indeksdan aynan `n` qator.
+Sahifaning oxirgi qatoridagi vaqt va `id` eslab qolinadi, keyingi sahifa shundan davom etadi. Vaqti bir xil qatorlar adashmasligi uchun `id` ham qo‘shiladi. Shu ikki ustunga indeks bo‘lsa, har sahifa bir xil tez ochiladi.
 
 ```sql
 -- 1-sahifa
@@ -345,16 +387,16 @@ ORDER BY created_at DESC, id DESC
 LIMIT 20;
 ```
 
-**Qachon:** cheksiz lenta, API ro‘yxatlari, eksport (2-tom 3-bobdagi cursor pagination’ning SQL tomoni). **Qachon emas:** “7-sahifaga o‘tish” kerak bo‘lsa — offset (kichik jadvallarda).
+**Qachon:** cheksiz lenta, API ro‘yxatlari. “7-sahifaga o‘tish” kerak bo‘lsa, `OFFSET` qoladi.
 
-**Tipik xato:** tartib yo‘nalishi va solishtirish belgisi mos emas (`DESC` + `>`), yoki aralash yo‘nalish (`created_at DESC, id ASC`) — qator konstruktori bilan yozib bo‘lmaydi. Ilovada keyingi sahifa borligini bilish uchun `LIMIT n + 1`.
+**Tipik xato:** tartib va belgi mos emas: `DESC` bo‘lsa `<`, `ASC` bo‘lsa `>`. Yana sahifa bor-yo‘qligini bilish uchun bittasini ortiqcha so‘rang: `LIMIT n + 1`.
 :::
 
 ## View va materialized view
 
-**View** — saqlangan so‘rov: har murojaatda qayta bajariladi, ma’lumot saqlamaydi. Murakkab join’larni yashirish, huquqlarni cheklash (faqat ba’zi ustunlar) va soft delete filtri (`active_projects`) uchun.
+**View** — nom berib saqlangan so‘rov. Uni jadval kabi ishlatasiz, u esa har safar qayta bajariladi. Uzun so‘rovni yashirish yoki faqat ba’zi ustunlarni ko‘rsatish uchun.
 
-**Materialized view** — natija diskda saqlanadi va `REFRESH` bilan yangilanadi. Og‘ir hisobotlar (dashboard statistikasi) uchun: o‘qish bir zumda, ma’lumot biroz eskiradi.
+**Materialized view** — natijasi ham saqlab qo‘yilgan so‘rov. O‘qish juda tez, lekin ma’lumot oxirgi yangilangan paytdagidek bo‘ladi. Og‘ir hisobotlar uchun: masalan, har 5 daqiqada yangilanadi.
 
 ```sql
 CREATE MATERIALIZED VIEW project_stats AS
@@ -376,40 +418,40 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY project_stats;      -- o‘qishlarni blok
 
 ## Muqobillar
 
-| Vosita | Kuchli tomoni | Zaif tomoni | Qachon |
+| Yo‘l | Yaxshi tomoni | Kamchiligi | Qachon |
 |---|---|---|---|
-| **SQL (shu bob)** | Ma’lumot yonida, bitta so‘rov, tranzaksiyaviy | Murakkab SQL’ni o‘qish va o‘zgartirish qiyinroq | Hisobotlar, top-N, upsert, qidiruv |
-| **ORM/query builder** (Prisma, Drizzle, Kysely) | Tiplar, kompozitsiya | Window, rekursiya, `LATERAL` — ko‘pincha raw SQL | Oddiy CRUD; murakkabi — TypedSQL yoki `sql` tegi (6-bob) |
-| **Ilovada qayta ishlash** | Har qanday mantiq | Tarmoq va xotira, N+1 | Kichik ma’lumot, murakkab biznes qoida |
-| **Qidiruv dvigateli** (Meilisearch, Typesense, OpenSearch) | Xatoga chidamlilik, facet’lar, tillar, tez | Alohida tizim, sinxronlash | Qidiruv — mahsulotning markaziy qismi |
-| **Analitik baza** (ClickHouse, DuckDB) | Milliardlab qatorda agregatlar | Tranzaksiyaviy emas, ETL kerak | Katta hisobot va analitika |
+| **SQL (shu bob)** | Tez, bitta so‘rov | Murakkabini o‘qish qiyinroq | Hisobot, reyting, qidiruv |
+| **ORM** (Prisma, Drizzle, Kysely) | Tiplar, oddiy ishlarda qulay | Window va rekursiyani baribir SQL’da yozasiz | Oddiy qo‘shish va o‘qish (6-bob) |
+| **Kodda hisoblash** | Har qanday qoida | Ko‘p ma’lumot tashiladi | Ma’lumot kam bo‘lsa |
+| **Qidiruv dasturi** (Meilisearch, Typesense, OpenSearch) | Juda tez, xatoga chidamli | Yana bitta server, ma’lumotni unga ham yuborib turish kerak | Qidiruv — saytning asosiy ishi bo‘lsa |
+| **Tahliliy baza** (ClickHouse, DuckDB) | Milliardlab qatorni sanaydi | Kundalik yozish uchun emas | Katta hisobotlar |
 
 ## Tipik xatolar
 
-1. **Fan-out** — bir nechta “ko‘p” jadvalni birga `JOIN` qilib `sum`/`count` — natija ko‘payadi.
-2. **`NOT IN` + `NULL`** — `NOT EXISTS` yozing.
-3. **Window funksiyani `WHERE` da** — ichki so‘rov kerak.
-4. **`DISTINCT ON` da to‘liq bo‘lmagan `ORDER BY`** — qaysi qator qolishi tasodifiy.
-5. **Check-then-insert** — `ON CONFLICT` o‘rniga `SELECT` + `INSERT`.
-6. **`DO NOTHING RETURNING`** to‘qnashuvda bo‘sh natija berishini unutish.
-7. **`json_agg` bo‘sh to‘plamda `NULL`** — `COALESCE(…, '[]')`.
-8. **Foydalanuvchi matni `to_tsquery` ga** — sintaksis xatolari; `websearch_to_tsquery`.
-9. **`UNION` o‘rniga `UNION ALL` kerak bo‘lgan joyda** — ortiqcha saralash.
-10. **Katta `OFFSET`** — keyset sahifalash.
+1. **Ikkita “ko‘p” jadvalni birga `JOIN`** qilib sanash — natija ko‘payib ketadi.
+2. **`NOT IN` va bo‘sh qiymat** — `NOT EXISTS` yozing.
+3. **Window funksiyani `WHERE` da ishlatish.**
+4. **`DISTINCT ON` da tartib to‘liq emas.**
+5. **Avval so‘rab, keyin yozish** — `ON CONFLICT` kerak.
+6. **`DO NOTHING RETURNING`** ba’zan bo‘sh qaytishini unutish.
+7. **`json_agg` bo‘sh bo‘lsa `NULL`** — `COALESCE(…, '[]')`.
+8. **Odam matnini `to_tsquery` ga berish.**
+9. **`UNION ALL` yetadigan joyda `UNION`** — ortiqcha ish.
+10. **Katta `OFFSET`.**
 
 ## Xavfsizlik
 
-- **Dinamik `ORDER BY` va ustun nomlari** — faqat oq ro‘yxatdan; qiymat — `$n` parametr.
-- **`LIKE` ga foydalanuvchi matni** — `%` va `_` belgilari wildcard: `foo%` hamma narsani topadi. Ekranlang (`replace` yoki `LIKE $1 ESCAPE '\'`) yoki FTS/trigram ishlating.
-- **Regex (`~`) foydalanuvchidan** — og‘ir naqsh CPU’ni band qiladi (ReDoS); `statement_timeout` bilan cheklang.
-- **SQL’da qurilgan JSON** ham API javobi — unga parol xeshi kabi maydonlar tushmasin; ustunlarni aniq sanang.
-- **Hisobot so‘rovlari** — alohida faqat o‘qish roli va replikada; `statement_timeout` (masalan, 5 s) og‘ir so‘rov bazani bosib qolmasligi uchun.
-- **Materialized view** huquqlari ham alohida: unga kirish asosiy jadvallardagi RLS’ni chetlab o‘tishi mumkin (5-bob).
+- **Saralash ustuni** faqat tayyor ro‘yxatdan; qiymatlar `$n` bilan.
+- **`LIKE` ga odam yozgan matn:** `%` hamma narsani topadi. Belgilarni ekranlang yoki to‘liq matnli qidiruvdan foydalaning.
+- **Odam yozgan regex** bazani band qilib qo‘yishi mumkin; `statement_timeout` bilan vaqtni cheklang.
+- **SQL’da yig‘ilgan JSON** ham API javobi: ustunlarni birma-bir yozing, parol xeshi tushib qolmasin.
+- **Hisobotlar** faqat o‘qiydigan rol bilan va vaqt chegarasi bilan bajarilsin.
+- **Materialized view** ga ruxsat alohida: u asosiy jadvaldagi RLS’ni chetlab o‘tishi mumkin (5-bob).
 
 ::: new PostgreSQL 17–19
-- **PG 19:** `INSERT … ON CONFLICT DO SELECT`; `lead/lag/first_value/last_value/nth_value … IGNORE NULLS`; SQL/JSON path’da matn metodlari (`lower()`, `replace()`, `split_part()`); `NOT IN` → anti-join (NULL bo‘lmasa); join’dan oldin agregatsiya (`enable_eager_aggregate`).
-- **PG 18:** `RETURNING old.*, new.*`; B-tree “skip scan” (tarkibiy indeksning birinchi ustuni shartsiz ham ishlatiladi — 4-bob).
-- **PG 17:** `JSON_TABLE`, `JSON_QUERY/JSON_VALUE/JSON_EXISTS`; `MERGE … RETURNING`.
+- **PG 19:** `ON CONFLICT DO SELECT`; `lag`, `lead` da bo‘shlarni o‘tkazib yuborish (`IGNORE NULLS`); `NOT IN` tezlashdi.
+- **PG 18:** `RETURNING old.*, new.*`; indeks birinchi ustun yozilmasa ham ishlashi mumkin (4-bob).
+- **PG 17:** `JSON_TABLE`; `MERGE … RETURNING`.
 :::
 
 ## Mashqlar

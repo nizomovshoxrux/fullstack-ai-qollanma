@@ -8,49 +8,49 @@ zonename: Kirish
 roadmap: 9–11-haftalar · capstone
 time: 30 daqiqa
 versions: PostgreSQL 19 · Prisma 7 · Redis 8 / Valkey 9 · Docker · GitHub Actions
-lead: 2-tomda TaskFlow API’si ma’lumotlarni xotiradagi repository’da saqladi — server qayta ishga tushsa, hammasi yo‘qolardi. Bu tomda ma’lumot doimiy bo‘ladi va ilova haqiqiy serverga chiqadi: PostgreSQL’da sxema loyihalash, SQL, indekslar va tranzaksiyalar, Prisma bilan ishlash, Redis’da kesh va navbatlar, keyin Docker, Nginx, CI/CD va kuzatuv. SQL mashqlari shu yerning o‘zida — brauzerda ishlaydigan haqiqiy PostgreSQL 19 da tekshiriladi.
+lead: 2-tomda TaskFlow ma’lumotni xotirada saqlagan edi: server qayta ishga tushsa, hammasi yo‘qolardi. Bu tomda ikki narsa qilamiz: ma’lumotni **bazada** doimiy saqlaymiz va ilovani **haqiqiy serverga** chiqaramiz. SQL mashqlari shu yerning o‘zida, brauzerda ishlaydigan haqiqiy PostgreSQL’da tekshiriladi.
 ---
 
 ## Bu tom nimani beradi
 
-Roadmapning **3-bosqichi (9–11-haftalar)** — PostgreSQL, Prisma, Redis, Docker va CI/CD — shu tomda. Tomning ikkinchi yarmi capstone (26–32-haftalar) uchun infratuzilma poydevori: ilovani konteynerga solish, reverse proxy ortiga qo‘yish, avtomatik test va deploy, production’da nima bo‘layotganini ko‘rish.
+Tomning birinchi yarmi — ma’lumot bilan ishlash, ikkinchi yarmi — dasturni serverda yuritish. Tom oxirida quyidagilarni qila olasiz:
 
-Tom oxirida quyidagilarni qila olishingiz kerak:
-
-- Domenni jadvallar, kalitlar va cheklovlarga aylantirish; qaysi qoida bazada, qaysi biri kodda turishini asoslash.
-- SQL’da yozish va o‘qish: `JOIN`, agregatlar, `CTE`, window funksiyalar, `UPSERT`, JSONB va matn qidiruvi.
-- `EXPLAIN ANALYZE` ni o‘qish, to‘g‘ri indeks tanlash, N+1 va sekin so‘rovlarni topish.
-- Tranzaksiyalar, izolyatsiya darajalari, qulflar va optimistic locking bilan poyga holatlarini (race condition) yopish.
-- Prisma 7 bilan sxema, migratsiya va tipli so‘rovlar; migratsiyani to‘xtovsiz (zero-downtime) o‘tkazish.
-- Redis’ni kesh, rate limit, sessiya va taqsimlangan qulf uchun; navbatlar bilan og‘ir ishni so‘rovdan ajratish.
-- Node.js ilovasi uchun kichik va xavfsiz Docker image, Compose bilan butun stek, Nginx reverse proxy.
-- GitHub Actions’da test → image → deploy zanjiri; log, metrika va trace’lar bilan kuzatuv.
+- Ma’lumotni jadvallarga to‘g‘ri bo‘lish va “bunday bo‘lishi mumkin emas” degan qoidalarni bazaning o‘ziga yozish.
+- SQL bilan qo‘shish, qidirish, jadvallarni birlashtirish, hisobot chiqarish.
+- So‘rov nega sekinligini aniqlash va indeks bilan tezlashtirish.
+- Bir vaqtda ikki odam bitta narsani o‘zgartirsa, ma’lumot buzilmasligini ta’minlash.
+- Prisma bilan bazaga TypeScript’dan murojaat qilish va jadval tuzilishini xavfsiz o‘zgartirish.
+- Redis bilan tezlashtirish va og‘ir ishni navbatga qo‘yish.
+- Dasturni Docker konteyneriga solish va Nginx orqali saytga chiqarish.
+- GitHub’ga yuborilgan kod o‘zi tekshirilib, o‘zi serverga chiqadigan qilish va serverda nima bo‘layotganini kuzatish.
 
 ## Loyiha: TaskFlow ma’lumotlar bazasi
 
-2-tomdagi TaskFlow API o‘zgarmaydi — controller’lar, servislar, auth va ruxsatlar joyida qoladi. Almashadigan narsa — **repository qatlami**: `MemoryTasksRepository` o‘rniga PostgreSQL bilan ishlaydigan implementatsiya keladi. 2-tomda arxitektura aynan shunga tayyorlangan edi.
+API o‘zgarmaydi: manzillar, kirish va ruxsatlar joyida qoladi. Faqat bitta qism almashadi — **repository**, ya’ni ma’lumotni saqlaydigan qatlam. Oldin u xotiraga yozardi, endi PostgreSQL’ga yozadi. 2-tomda kod aynan shunday almashtirish uchun bo‘lingan edi.
 
-| Jadval | Asosiy ustunlar | Qaysi bobda chuqurlashadi |
-|---|---|---|
-| `organizations` | `id`, `name`, `slug` | 2 — kalitlar va cheklovlar |
-| `users` | `id`, `email`, `name`, `password_hash` | 2 — noyoblik (katta-kichik harfsiz email) |
-| `memberships` | `org_id`, `user_id`, `role` | 2 — ko‘pga-ko‘p bog‘lanish, 5 — RLS |
-| `projects` | `id`, `org_id`, `name`, `archived_at` | 2 — tenant ustuni, 4 — indekslar |
-| `tasks` | `id`, `project_id`, `title`, `status`, `priority`, `assignee_id`, `due_date`, `version` | 1–5 — deyarli hamma narsa shu jadvalda |
-| `comments` | `id`, `task_id`, `author_id`, `body` | 3 — agregatlar, matn qidiruvi |
-| `labels`, `task_labels` | `id`, `org_id`, `name` · `task_id`, `label_id` | 3 — ko‘pga-ko‘p so‘rovlar |
-| `outbox`, `jobs` | hodisalar va fon vazifalari | 5, 8 — tranzaksion outbox va navbat |
+| Jadval | Nimani saqlaydi | Asosiy ustunlar | Bob |
+|---|---|---|---|
+| `organizations` | Tashkilotlar | `id`, `name`, `slug` | 2 |
+| `users` | Foydalanuvchilar | `id`, `email`, `name`, `password_hash` | 2 |
+| `memberships` | Kim qaysi tashkilotda va qanday rolda | `org_id`, `user_id`, `role` | 2, 5 |
+| `projects` | Loyihalar | `id`, `org_id`, `name`, `archived_at` | 2, 4 |
+| `tasks` | Vazifalar | `id`, `project_id`, `title`, `status`, `priority`, `assignee_id`, `due_date`, `version` | 1–5 |
+| `comments` | Izohlar | `id`, `task_id`, `author_id`, `body` | 3 |
+| `labels`, `task_labels` | Belgilar va qaysi vazifada qaysi belgi borligi | `id`, `org_id`, `name` · `task_id`, `label_id` | 3 |
+| `outbox`, `jobs` | Yuborilishi kerak xabarlar va orqa fon ishlari | — | 5, 8 |
 
-Ikkinchi, haqiqiy misol — **shu qo‘llanma ilovasining o‘zi**. Uning backend’i (`api/`) NestJS 12 + PostgreSQL’da ishlaydi: foydalanuvchilar, refresh token’lar, progress va reyting jadvallari, Drizzle migratsiyalari, Docker Compose, Nginx va GitHub Actions. DevOps boblarida (9–12) har mavzu shu repodan olingan konfiguratsiya bilan ko‘rsatiladi — “o‘quv misoli” emas, haqiqatan ishlab turgan tizim.
+Ikkinchi misol — **shu qo‘llanmaning o‘zi**. Uning serveri ham NestJS va PostgreSQL’da ishlaydi. 9–12-boblardagi Docker, Nginx va GitHub Actions sozlamalari aynan shu loyihadan olingan.
+
+## Har mavzu qanday tushuntiriladi
+
+Tartib oldingi tomlardagidek: **bu nima**, **nega kerak**, **qanday ishlaydi** (simulyatsiya bilan), kodi va u nima qilishi, ko‘p uchraydigan xatolar, mashqlar. Kartochkalarda endi ko‘pincha SQL buyrug‘i yoki sozlama turadi. Masalan:
 
 ## Har mavzu bitta shablon bo‘yicha
 
 1–2-tomlardagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (jonli simulyatsiya bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. Bu tomda API kartasi ko‘pincha SQL buyrug‘i yoki konfiguratsiya direktivasi bo‘ladi: sintaksisi, nima qaytaradi, misol va natijasi, qachon kerak va qachon emas, tipik xato.
 
 ::: api INSERT INTO jadval (ustunlar) VALUES (…) RETURNING … ¦ PostgreSQL
-Jadvalga bir yoki bir nechta qator qo‘shadi. `RETURNING` qo‘shilgan qatorlarni (baza bergan `id`, standart qiymatlar bilan) shu so‘rovning o‘zida qaytaradi — alohida `SELECT` kerak emas.
-
-**Qaytaradi:** `RETURNING` bo‘lmasa — faqat qo‘shilgan qatorlar soni (`INSERT 0 2`); bo‘lsa — ko‘rsatilgan ustunlar bilan qatorlar.
+Jadvalga yangi qator qo‘shadi. `RETURNING` yozilsa, qo‘shilgan qatorni darhol qaytaradi: bazaning o‘zi bergan `id` ni bilish uchun alohida so‘rov kerak emas.
 
 ```sql
 INSERT INTO tasks (project_id, title, priority)
@@ -61,63 +61,65 @@ RETURNING id, title, status;
 --  8 | Testlar  | todo
 ```
 
-**Qachon:** deyarli har “yaratish” endpoint’ida — API javobiga yangi resursni qaytarish uchun. **Qachon emas:** millionlab qatorni yuklashda — `COPY` tezroq.
+::: izoh
+`INSERT INTO tasks (project_id, title, priority)` :: Qaysi jadvalga va qaysi ustunlarga yozamiz.
+`VALUES (1, 'Hisobot', 1), (1, 'Testlar', 3)` :: Ikkita yangi qator. Qiymatlar ustunlar tartibida turadi.
+`RETURNING id, title, status` :: Qo‘shilgan qatorlardan shu ustunlarni qaytar.
+= Biz `status` ni yozmadik, baza o‘zi odatiy qiymatni (`todo`) qo‘ydi.
+:::
 
-**Tipik xato:** ustunlar ro‘yxatini yozmaslik (`INSERT INTO tasks VALUES (…)`) — jadvalga ustun qo‘shilgan kuni so‘rov buziladi yoki qiymatlar boshqa ustunlarga tushadi.
+**Qachon:** yangi narsa yaratiladigan deyarli har joyda. Millionlab qatorni birdan yuklashda `COPY` tezroq.
+
+**Tipik xato:** ustunlar ro‘yxatini yozmaslik (`INSERT INTO tasks VALUES (…)`). Jadvalga yangi ustun qo‘shilgan kuni qiymatlar boshqa ustunga tushib qoladi.
 :::
 
 ## Mashqlar bu tomda qanday ishlaydi
 
-Bu tomning eng katta yangiligi: **SQL mashqlari brauzerdagi haqiqiy PostgreSQL 19 da bajariladi.** Bu — [PGlite](https://pglite.dev/): PostgreSQL’ning WebAssembly’ga kompilyatsiya qilingan to‘liq nusxasi. Birinchi SQL mashqini ochganingizda u bir marta yuklanadi (~5 MB), keyin har so‘rov millisekundlarda bajariladi.
+SQL mashqlari brauzeringizdagi **haqiqiy PostgreSQL 19** da bajariladi ([PGlite](https://pglite.dev/)). Birinchi mashqda u bir marta yuklanadi (~5 MB), hech narsa o‘rnatish shart emas.
 
-- **SQL mashqlari.** Har mashqda tayyor jadvallar va ma’lumotlar bor (“Tayyor jadvallar” bo‘limida ko‘rinadi). Siz so‘rov yozasiz → baza har safar toza holatdan qayta yaratiladi → buyruqlaringiz psql’dagi kabi bittalab bajariladi → natija jadval ko‘rinishida chiqadi → testlar natijani va bazaning yakuniy holatini tekshiradi. Xato bo‘lsa — PostgreSQL’ning asl xabari, qator raqami va o‘zbekcha izoh.
-- **Nima ishlaydi:** jadvallar va cheklovlar, `JOIN`, CTE, window funksiyalar, JSONB, indekslar va `EXPLAIN ANALYZE`, tranzaksiyalar (`BEGIN`/`COMMIT`/`ROLLBACK`, `SAVEPOINT`), PL/pgSQL funksiyalar va trigger’lar, rollar va Row-Level Security, `uuidv7()`.
-- **Nima ishlamaydi:** baza **bitta ulanish** bilan ishlaydi — ikki parallel sessiya kerak bo‘lgan holatlar (qulf kutish, deadlock, izolyatsiya anomaliyalari) simulyatsiya va savol ko‘rinishida beriladi. Tezlik raqamlari serverdagidan farq qiladi: `EXPLAIN` da **reja shakli** muhim, millisekundlar emas.
-- **JavaScript + baza mashqlari.** Repository yoki servis yozadigan mashqlarda sandbox’da `db` obyekti bor — node-postgres (`pg`) ga o‘xshash: `await db.query('SELECT … WHERE id = $1', [id])` → `{ rows, rowCount, fields }`; xatoda `err.code` (masalan, `23505` — noyoblik buzildi) va `err.constraint`.
-- **Redis, navbat, Docker, Nginx, CI** brauzerda haqiqiy holda ishlamaydi. Redis mashqlari uchun sandbox’da o‘quv `redis` klienti (asosiy buyruqlar, TTL, soxta soat bilan), qolganlari — konfiguratsiyani o‘qish, xatoni topish va “natijani toping” turida.
+- **SQL mashqlari.** Har mashqda tayyor jadvallar bor. So‘rov yozasiz, natija jadval bo‘lib chiqadi, testlar uni tekshiradi. Xato bo‘lsa, bazaning xabari va o‘zbekcha izohi ko‘rinadi. Har safar baza boshidan toza yaratiladi, buzib qo‘yishdan qo‘rqmang.
+- **Nima ishlamaydi.** Baza bitta ulanish bilan ishlaydi. Ikki odam bir vaqtda ishlaydigan holatlar simulyatsiyada ko‘rsatiladi. Tezlik ham serverdagidan boshqa.
+- **JavaScript va baza.** Ba’zi mashqlarda kodda `db` tayyor turadi: `await db.query('SELECT … WHERE id = $1', [id])`. U haqiqiy `pg` kutubxonasi kabi ishlaydi.
+- **Redis, navbat, Docker, Nginx, CI** brauzerda ishga tushmaydi. Redis uchun o‘quv nusxasi bor, qolganlarida sozlamani o‘qib, xatosini topasiz.
 
-Mashqdan tashqari ham erkin so‘rov yozsangiz bo‘ladi: matndagi SQL misollarda **▶ Sinab ko‘rish** tugmasi, [Konsol](#konsol) da esa 15 jadvalli namuna baza bilan **SQL** oynasi bor.
+Matndagi SQL misollarda **▶ Sinab ko‘rish** tugmasi bor. [Konsol](#konsol) da esa 15 jadvalli tayyor bazada istagan so‘rovingizni yozib ko‘rasiz.
 
 ::: tip Maslahat
-Sandbox — g‘oyani tez sinash uchun. Shu bilan birga kompyuteringizda haqiqiy PostgreSQL ham bo‘lsin: `docker run --name pg -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 -d postgres:19` va `psql` yoki DBeaver bilan ulaning. Ko‘p narsani — ayniqsa ikki sessiyali qulflarni — faqat ikki terminal oynasida ko‘rasiz.
+Kompyuteringizda ham PostgreSQL bo‘lsin: `docker run --name pg -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 -d postgres:19`. Keyin `psql` yoki DBeaver bilan ulanasiz. Ikki odam bir vaqtda ishlaganini faqat ikki oynada ko‘rsa bo‘ladi.
 :::
 
 ## Ish muhiti
 
-| Vosita | Versiya | Nima uchun |
+| Dastur | Versiya | Nima uchun |
 |---|---|---|
-| PostgreSQL | 19 (2026-noyabr) yoki 18 | Asosiy baza; yangi loyiha — 19, mavjudlari 18/17 da ham to‘liq qo‘llab-quvvatlanadi |
-| `psql` | bazaga mos versiya | Terminal klienti: `\d`, `\x`, `\timing`, `EXPLAIN` |
-| GUI klient | DBeaver, pgAdmin 4, DataGrip yoki TablePlus | Sxemani ko‘rish, so‘rovlar, ma’lumot tahriri |
-| Docker Engine + Compose | 29.10 / Compose 5.8 | Bazani, Redis’ni va butun stekni lokal ko‘tarish |
+| PostgreSQL | 19 (2026-noyabr) yoki 18 | Asosiy baza |
+| `psql` | bazaga mos | Bazaga terminaldan murojaat qilish |
+| DBeaver, pgAdmin 4, DataGrip yoki TablePlus | — | Jadvallarni oynada ko‘rish va tahrirlash |
+| Docker Engine + Compose | 29.10 / Compose 5.8 | Baza, Redis va dasturni o‘z kompyuteringizda ishga tushirish |
 | Node.js | 26 LTS | 2-tomdagi kabi |
-| Prisma ORM | 7.10 (8.0 — 2026-12-22, yangi API) | ORM va migratsiyalar (6-bob) |
-| Redis yoki Valkey | 8.x / 9.x | Kesh, rate limit, navbatlar (7–8-boblar) |
+| Prisma ORM | 7.10 (8.0 — 2026-12-22, so‘rovlar boshqacha) | Bazaga TypeScript’dan murojaat (6-bob) |
+| Redis yoki Valkey | 8.x / 9.x | Tezkor xotira va navbatlar (7–8-boblar) |
 
 ::: warn Diqqat
-**Production bazasini hech qachon `docker run` bilan qo‘lda yuritmang.** Zaxira nusxa, yangilash, monitoring va disk — bularning hammasi kerak. Boshlash uchun eng soddasi — boshqariladigan PostgreSQL (bulut provayderlari), o‘z serveringizda esa — 9-bobdagi Compose sozlamasi va zaxira skripti bilan.
+**Haqiqiy foydalanuvchilar bazasini `docker run` bilan qo‘lda yuritmang.** Zaxira nusxa, yangilash va kuzatuv kerak. Eng oson yo‘l — tayyor xizmat (bulutdagi PostgreSQL). O‘z serveringizda bo‘lsa, 9-bobdagi sozlama va zaxira skripti bilan.
 :::
 
 ## Bob va hafta xaritasi
 
-| Bob | Roadmap haftasi | Capstone’dagi o‘rni |
+| Bob | Hafta | Loyihada nima qilasiz |
 |---|---|---|
-| 1 · SQL asoslari | 9-hafta | so‘rovlar, agregatlar, `JOIN` |
-| 2 · Sxema dizayni | 9-hafta | TaskFlow sxemasi, cheklovlar, kalitlar |
-| 3 · Murakkab so‘rovlar | 9–10-haftalar | hisobotlar, reyting, qidiruv |
-| 4 · Indekslar | 10-hafta | tez ro‘yxatlar va filtrlar |
-| 5 · Tranzaksiyalar | 10-hafta | optimistic locking, outbox, RLS |
-| 6 · Prisma | 10-hafta | repository qatlami, migratsiyalar |
-| 7 · Redis va kesh | 11-hafta | kesh, rate limit, sessiyalar |
-| 8 · Navbatlar | 11-hafta | email, eksport, webhook’lar |
-| 9–10 · Docker va Nginx | 11- va 29-haftalar | konteyner, reverse proxy, TLS |
-| 11 · CI/CD | 30-hafta | test → image → deploy |
-| 12 · Kuzatuv | 31-hafta | log, metrika, trace, alert |
-| 13 · Fayl saqlash: S3 va MinIO | 31-hafta | fayl biriktirish, presigned URL, tozalash |
-
-::: note Eslatma
-Bu tom yozilish jarayonida: tayyor boblar sidebar’da ochiq, qolganlari “yozilmoqda” belgisi bilan ko‘rinadi. Har bob tayyor bo‘lishi bilan shu yerga qo‘shiladi.
-:::
+| 1 · SQL asoslari | 9-hafta | So‘rov yozish, sanash, jadvallarni birlashtirish |
+| 2 · Sxema dizayni | 9-hafta | TaskFlow jadvallari va qoidalari |
+| 3 · Murakkab so‘rovlar | 9–10-haftalar | Hisobot, reyting, qidiruv |
+| 4 · Indekslar | 10-hafta | Sekin so‘rovni tezlashtirish |
+| 5 · Tranzaksiyalar | 10-hafta | Bir vaqtda o‘zgartirish, ma’lumot buzilmasligi |
+| 6 · Prisma | 10-hafta | Bazaga TypeScript’dan murojaat |
+| 7 · Redis va kesh | 11-hafta | Tez-tez kerak ma’lumotni xotirada saqlash |
+| 8 · Navbatlar | 11-hafta | Email va hisobotni orqa fonda bajarish |
+| 9–10 · Docker va Nginx | 11- va 29-haftalar | Dasturni serverda ishga tushirish, `https` |
+| 11 · CI/CD | 30-hafta | Kodni o‘zi tekshirib, serverga chiqarish |
+| 12 · Kuzatuv | 31-hafta | Serverda nima bo‘layotganini ko‘rish |
+| 13 · Fayl saqlash: S3 va MinIO | 31-hafta | Vazifaga fayl biriktirish |
 
 ::: src
 - [PostgreSQL 19 Released (2026-11-19)](https://www.postgresql.org/about/news/postgresql-19-released-3449/)

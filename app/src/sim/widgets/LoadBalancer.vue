@@ -5,7 +5,7 @@ import WidgetFrame from './WidgetFrame.vue'
 import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
 const emit = defineEmits(['finish'])
-const ALG = { rr: ['Round robin', 'navbat bilan: 1, 2, 3, 4, 1…'], lc: ['Least connections', 'hozir eng kam ishi borga'], p2c: ['Ikkitadan yaxshisi', 'tasodifiy ikkitadan bo‘shrog‘iga'] }
+const ALG = { rr: ['Round robin', 'navbat bilan: 1, 2, 3, 4, 1…'], lc: ['Least connections', 'kimda ish kam bo‘lsa, unga'], p2c: ['Ikkitadan yaxshisi', 'tasodifiy ikkitadan bo‘shrog‘iga'] }
 const alg = ref('rr'), rps = ref(7), slow = ref(true), running = ref(false)
 const CAP = 6
 const S = reactive([0, 1, 2, 3].map(i => ({ i, y: 28 + i * 54, q: [], cur: null, served: 0, down: 0 })))
@@ -59,7 +59,7 @@ onBeforeUnmount(() => { running.value = false; cancelAnimationFrame(raf); io && 
 </script>
 <template>
   <div ref="root">
-    <WidgetFrame title="Load balancer: kimga berish kerak?" intro="4 ta server, ulardan biri sekin. Algoritmni almashtiring va **p95** ni kuzating — o‘rtacha emas, eng sekin 5% foydalanuvchi nimani his qilyapti." note="Real tizimda ko‘pincha **least connections** yoki “ikkitadan yaxshisi” ishlatiladi: hamma holatni bilish shart emas, lekin sekin serverni sezadi. Nginx’da — `least_conn;`.">
+    <WidgetFrame title="So‘rovni qaysi serverga berish kerak?" intro="**Load balancer** — so‘rovlarni bir nechta server orasida bo‘lib beradigan dastur. Bu yerda 4 ta server bor, biri sekin. Usulni almashtiring va **p95** ga qarang: 100 ta so‘rovdan eng sekin 5 tasi qancha kutgani. O‘rtacha son yaxshi ko‘rinsa ham, shu 5 tasi qiynalayotgan bo‘lishi mumkin." note="Amalda ko‘pincha “kimda ish kam bo‘lsa” yoki “tasodifiy ikkitadan yaxshisi” usuli tanlanadi: ular sekin serverni o‘zi sezib, unga kamroq beradi. Nginx’da `least_conn;` deb yoziladi.">
       <template #actions>
         <button type="button" class="btn btn-pri btn-sm" @click="start"><Icon :name="running ? 'pause' : 'play'" :size="14" /> {{ running ? 'Pauza' : 'Boshlash' }}</button>
         <button type="button" class="btn btn-sm" aria-label="Tozalash" @click="clear"><Icon name="reset" :size="14" /></button>

@@ -29,12 +29,12 @@ const sql = computed(() => {
 const say = computed(() => {
   const r = list.value[sel.value], w = win.value[sel.value], who = `**${r.n}**`, tie = list.value.filter((x, i) => w.p.includes(i) && x.y === r.y).length > 1, wh = part.value ? `\`${r.j}\` ichida` : 'hammaning orasida'
   switch (fn.value) {
-    case 'row_number': return `${who} ${wh} ${w.v}-raqam.${tie ? ' Natijasi teng odam bor, lekin `row_number` baribir **har xil** raqam beradi — qaysi biri oldinligi kafolatlanmagan. Tartibga `id` ni ham qo‘shing.' : ''}`
-    case 'rank': return `${who} ${wh} ${w.v}-o‘rin: undan ko‘p yopganlar ${w.v - 1} ta.${tie ? ' Tenglar bir xil o‘rin oladi, **keyingi raqam sakraydi**.' : ''}`
-    case 'dense_rank': return `${who} ${wh} ${w.v}-o‘rin. \`dense_rank\` raqamni **sakratmaydi**: “eng yaxshi uchta natija” kerak bo‘lsa, shu mos.`
-    case 'lag': return w.v === null ? `${who} oynadagi birinchi — oldingi qator yo‘q, natija \`NULL\`. Standart qiymat: \`lag(yopilgan, 1, 0)\`.` : `${who} dan oldingi qatorda **${w.v}**. Farq: ${r.y} − ${w.v} = ${r.y - w.v}. “O‘tgan oyga nisbatan” hisobotlari shunday quriladi.`
-    case 'sum': return !O.value ? `Tartib yo‘q — oyna butun guruh: ${w.ys.join(' + ')} = **${w.S}**. Hamma qatorda bir xil.` : `${w.ys.join(' + ')} = **${w.S}**.${tie ? (rows.value ? ' `ROWS` — aynan shu qatorgacha: teng qatorlar ham alohida qo‘shiladi.' : ' Tuzoq: standart freym (`RANGE`) **teng qatorlarni birga** oladi, shuning uchun ikkalasida bir xil summa. Qatorma-qator kerak bo‘lsa — `ROWS`.') : ''}`
-    default: return `${who}: ${r.y} / ${w.S} = **${w.v}**. \`GROUP BY\` bilan bu yerda ikkita so‘rov kerak bo‘lardi: qatorlar yig‘ilib ketadi.`
+    case 'row_number': return `${who} ${wh} ${w.v}-raqam.${tie ? ' Unga teng natijali odam ham bor, `row_number` esa baribir **har xil** raqam beradi. Qaysi biri oldin turishi tasodifiy, shuning uchun tartibga `id` ni ham qo‘shing.' : ''}`
+    case 'rank': return `${who} ${wh} ${w.v}-o‘rin: undan ko‘p yopganlar ${w.v - 1} ta.${tie ? ' Teng natijalilar bir xil o‘rin oladi, keyin raqam **sakraydi**: 1, 2, 2, 4.' : ''}`
+    case 'dense_rank': return `${who} ${wh} ${w.v}-o‘rin. \`dense_rank\` da teng natijadan keyin raqam **sakramaydi**: 1, 2, 2, 3. “Eng yaxshi uchta natija” kerak bo‘lsa, shuni oling.`
+    case 'lag': return w.v === null ? `\`lag\` — oldingi qatordagi qiymat. ${who} birinchi turibdi, undan oldin hech kim yo‘q, shuning uchun natija \`NULL\`. Bo‘sh o‘rniga 0 kerak bo‘lsa: \`lag(yopilgan, 1, 0)\`.` : `\`lag\` — oldingi qatordagi qiymat. ${who} dan oldin **${w.v}** turibdi, farqi: ${r.y} − ${w.v} = ${r.y - w.v}. “O‘tgan oyga nisbatan qancha o‘zgardi” degan hisobot shunday qilinadi.`
+    case 'sum': return !O.value ? `Tartib berilmagan, shuning uchun hammasi qo‘shiladi: ${w.ys.join(' + ')} = **${w.S}**. Har qatorda bir xil son.` : `${w.ys.join(' + ')} = **${w.S}**.${tie ? (rows.value ? ' `ROWS` yozilgan: aynan shu qatorgacha qo‘shiladi, teng natijalilar ham alohida.' : ' Diqqat: teng natijali qatorlar **birga** qo‘shiladi, shuning uchun ikkalasida bir xil summa chiqdi. Har qatorda alohida kerak bo‘lsa, `ROWS` ni yoqing.') : ''}`
+    default: return `Ulush: ${who} yopgani jamidan qancha qismi. ${r.y} / ${w.S} = **${w.v}**. \`GROUP BY\` bilan buning uchun ikkita so‘rov kerak bo‘lardi.`
   }
 })
 // 3D: ustun balandligi — yopilgan vazifalar, shaffof quti — tanlangan qatorning oynasi
@@ -46,7 +46,7 @@ const pick = id => { const i = list.value.findIndex(q => 'c' + q.n === id); if (
 watch([fn, part, ord, rows, sel], () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Window funksiya: har qatorning o‘z oynasi" intro="Funksiyani tanlang va ustunni (yoki jadvaldagi qatorni) bosing. Shaffof ko‘k quti — shu qiymatni hisoblashda ishtirok etgan “oyna”.">
+  <WidgetFrame title="Window funksiya: har qatorda guruh bo‘yicha hisob" intro="Oddiy `GROUP BY` hamma qatorni bittaga yig‘ib qo‘yadi. **Window funksiya** esa qatorlarni qoldiradi va har biriga qo‘shimcha son yozadi: o‘rni, oldingi qiymat, jami. Ustunlar — kim nechta vazifa yopgani. Bittasini bosing: ko‘k quti — shu sonni hisoblashda qaralgan qatorlar (“oyna”).">
     <div class="jn-tabs"><button v-for="(t, k) in FN" :key="k" type="button" :class="{ on: fn === k }" @click="fn = k"><code>{{ t }}</code></button></div>
     <div class="wd-c wwn-c"><label class="wd-ch"><input v-model="part" type="checkbox" /> <code>PARTITION BY jamoa</code></label><label v-if="fn === 'sum'" class="wd-ch"><input v-model="ord" type="checkbox" /> <code>ORDER BY</code></label><label v-if="fn === 'sum' && ord" class="wd-ch"><input v-model="rows" type="checkbox" /> <code>ROWS</code> freym</label></div>
     <Blocks3D :items="items" :h="340" :az="-.24" :el=".4" :floor=".5" :pad="{ x: 16, t: 30, b: 34 }" label="Qatorlar va oyna, 3D" @pick="pick" />

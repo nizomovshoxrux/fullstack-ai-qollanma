@@ -8,24 +8,24 @@ zonename: ORM va migratsiya
 roadmap: 10-hafta
 time: 10–12 soat
 versions: Prisma ORM 7.10 · @prisma/adapter-pg · NestJS 12 · Prisma 8.0 (yangi)
-lead: 1–5-boblarda SQL’ni qo‘lda yozdik. Haqiqiy ilovada yuzlab so‘rov bo‘ladi va ularning har biri ustun nomi, turi va `NULL` bo‘lishi bilan kodga mos kelishi kerak. ORM bu ko‘prikni avtomatlashtiradi: sxemadan TypeScript tiplari, tipli so‘rovlar, migratsiyalar. Bu bob roadmap tanlovi — Prisma ORM 7 ni to‘liq ko‘rsatadi: Rust’siz ESM client va driver adapterlar, sxema va bog‘lanishlar, CRUD va sahifalash, tranzaksiyalar, xom SQL va TypedSQL, xatolar, Client Extensions, migratsiyalar va ularni to‘xtovsiz o‘tkazish. Oxirida TaskFlow’ning `PrismaTasksRepository` si va muqobillar — Drizzle (shu qo‘llanma backend’i undan foydalanadi), Kysely va Prisma 8.
+lead: Oldingi boblarda SQL’ni qo‘lda yozdik. Dasturda bunday so‘rovlar yuzlab bo‘ladi va har birida ustun nomi va turi kodga to‘g‘ri kelishi kerak. **ORM** bu ishni o‘z zimmasiga oladi: bazaga TypeScript’dan murojaat qilasiz, xato yozsangiz, muharrir darhol ko‘rsatadi. Bobda Prisma 7: jadvallarni tasvirlash, o‘qish va yozish, tranzaksiya, SQL yozish kerak bo‘lgan holatlar, jadval tuzilishini xavfsiz o‘zgartirish va TaskFlow’ning saqlash qatlami.
 ---
 
 ## ORM nima va qachon kerak
 
-**Vazifasi.** ORM (Object-Relational Mapper) jadvallar va kod obyektlari orasidagi tarjimani o‘z zimmasiga oladi: so‘rov tiplari, natija shakli, bog‘langan yozuvlarni yuklash, migratsiyalar. Uch daraja bor:
+**Bu nima.** ORM — jadval qatorlarini kod obyektlariga aylantiradigan kutubxona. `SELECT …` o‘rniga `prisma.task.findMany(…)` yozasiz, SQL’ni u o‘zi tuzadi. Uch xil yo‘l bor:
 
-| Daraja | Misol | Kuchli tomoni | Zaif tomoni |
+| Yo‘l | Misol | Yaxshi tomoni | Kamchiligi |
 |---|---|---|---|
-| **Xom SQL** | `pg` (1-bob) | To‘liq nazorat, hamma imkoniyat | Tiplar qo‘lda, natija shakli tekshirilmaydi |
-| **Query builder** | Kysely, Drizzle (SQL uslubi) | SQL’ga yaqin, tipli, oldindan aytib bo‘ladigan SQL | Sxema/migratsiya — alohida yoki qo‘lda |
-| **ORM** | Prisma, TypeORM, MikroORM | Yuqori darajali API, bog‘lanishlar, migratsiyalar, generator | Murakkab SQL (window, `LATERAL`) — xom SQL orqali; abstraksiya “sizadi” |
+| **SQL’ni o‘zingiz yozasiz** | `pg` (1-bob) | Hammasi qo‘lingizda | Tiplar yo‘q, xatoni ishga tushganda bilasiz |
+| **Query builder** — SQL’ni kod bilan yig‘ish | Kysely, Drizzle | SQL’ga yaqin, tiplar bor | Ba’zi ishlar qo‘lda |
+| **ORM** | Prisma, TypeORM | Qulay, bog‘lanishlar va migratsiya tayyor | Murakkab so‘rovni baribir SQL’da yozasiz |
 
-**Prisma’ning modeli:** bitta **sxema fayli** (`schema.prisma`) — jadvallar va bog‘lanishlarning manbasi. Undan `prisma generate` tipli **client** yaratadi, `prisma migrate` esa SQL **migratsiyalar** yozadi. Shuning uchun tiplar va baza doim bir xil manbadan kelib chiqadi.
+**Prisma qanday ishlaydi.** Jadvallar bitta faylda tasvirlanadi — `schema.prisma`. `prisma generate` undan tiplari bor tayyor kod yasaydi, `prisma migrate` esa bazani o‘zgartiradigan SQL yozadi. Shuning uchun kod va baza bir-biridan farq qilib qolmaydi.
 
 ## O‘rnatish va sozlash (Prisma 7)
 
-Prisma 7 (2025-noyabr) — katta qayta qurilish: Rust’dagi query engine olib tashlandi, client TypeScript’da yozilgan ES modul, baza bilan **driver adapter** (PostgreSQL uchun — `pg`) orqali gaplashadi. Natija: kichikroq bundle, tezroq so‘rovlar, edge muhitlarda ishlaydi.
+Prisma 7 to‘liq TypeScript’da yozilgan va bazaga **adapter** orqali ulanadi (PostgreSQL uchun — `pg`).
 
 ```sh
 npm install @prisma/client@7 @prisma/adapter-pg@7 dotenv
@@ -34,7 +34,7 @@ npx prisma init --datasource-provider postgresql
 ```
 
 ::: warn `@7` ni tushirib qoldirmang
-2026-yil 22-dekabrdan `npm install prisma` **8** ni o‘rnatadi. Uning buyruqlari ham, so‘rov API’si ham boshqa: `prisma migrate dev` va `prisma generate` u yerda yo‘q. Bu bob 7 ustida qurilgan: ko‘p loyihalar shu versiyada va u yana 18 oy tuzatish oladi. 8 haqida — bob oxiridagi “Yangi” qutisida.
+2026-yil 22-dekabrdan `npm install prisma` **8** ni o‘rnatadi, unda buyruqlar ham, so‘rovlar ham boshqacha: `prisma migrate dev` va `prisma generate` yo‘q. Bu bob 7 haqida: ko‘p loyihalar shunda va u yana 18 oy tuzatib boriladi. 8 haqida bob oxirida.
 :::
 
 ```prisma
@@ -61,10 +61,17 @@ export default defineConfig({
 })
 ```
 
-Talablar: Node.js 20.19+ (22+ tavsiya), TypeScript 5.4+, loyiha ESM (`"type": "module"`). Prisma 6 dan o‘tishda: `$use` middleware yo‘q (o‘rniga Client Extensions), `migrate dev` endi seed’ni o‘zi ishga tushirmaydi (`prisma db seed`), `generate` ni ham alohida chaqirish kerak.
+::: izoh
+`provider = "prisma-client"` :: Qanday kod yasash kerakligi.
+`"../src/generated/prisma"` :: Yasalgan kod qaysi papkaga tushishi. Yozish majburiy.
+`import 'dotenv/config'` :: `.env` faylini o‘qiydi, Prisma 7 buni o‘zi qilmaydi.
+`datasource: { url: env('DATABASE_URL') }` :: Bazaning manzili muhit o‘zgaruvchisidan olinadi.
+:::
+
+Kerak: Node.js 20.19+ (yaxshisi 22+), TypeScript 5.4+, `"type": "module"`. Prisma 6 dan o‘tayotgan bo‘lsangiz: `$use` o‘rniga Client Extensions, `generate` ni alohida ishga tushirish kerak.
 
 ::: api new PrismaClient({ adapter: new PrismaPg({ connectionString }) }) ¦ Prisma 7
-Client yaratish: driver adapter majburiy. Adapter `pg` havzasini boshqaradi — havza sozlamalari (`max`, `connectionTimeoutMillis`, `ssl`) adapterga beriladi.
+Bazaga murojaat qiladigan asosiy obyekt. Unga adapter beriladi, ulanishlar soni ham shu yerda yoziladi.
 
 ```ts
 // src/db/prisma.service.ts — NestJS
@@ -84,14 +91,21 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
 }
 ```
 
-**Qachon:** ilova bo‘ylab **bitta** nusxa (Nest’da — provider). **Qachon emas:** har so‘rovda `new PrismaClient()` — har biri o‘z havzasi bilan, ulanishlar tez tugaydi.
+::: izoh
+`extends PrismaClient` :: Servisning o‘zi Prisma obyekti bo‘ladi: `this.prisma.task…`.
+`max: 10` :: Bir vaqtda 10 tagacha ulanish.
+`omit: { user: { passwordHash: true } }` :: Parol xeshi hech qaysi so‘rovda tasodifan qaytmaydi.
+`async onModuleDestroy()` :: Server to‘xtaganda ulanishlar yopiladi.
+:::
 
-**Tipik xato:** Prisma 7 ga o‘tib SSL xatosi (`P1010`): Rust engine noto‘g‘ri sertifikatlarni jim o‘tkazardi, `pg` esa tekshiradi. To‘g‘ri yechim — CA sertifikatini ishonchli qilish (`NODE_EXTRA_CA_CERTS`), `rejectUnauthorized: false` emas.
+**Muhim:** butun dasturda **bitta** nusxa bo‘lsin. Har so‘rovda `new PrismaClient()` qilsangiz, ulanishlar tez tugaydi.
+
+**Tipik xato:** Prisma 7 ga o‘tgach, sertifikat xatosi (`P1010`). Tekshiruvni o‘chirib qo‘ymang (`rejectUnauthorized: false`), sertifikatni to‘g‘ri ko‘rsating (`NODE_EXTRA_CA_CERTS`).
 :::
 
 ## Sxema: modellar va bog‘lanishlar
 
-TaskFlow sxemasi (2-bobdagi SQL’ning Prisma ko‘rinishi):
+**Model** — bitta jadvalning tasviri. Har qatorda: maydon nomi, turi va qo‘shimcha belgilar (`@…`). Bu 2-bobdagi jadvallarning o‘zi:
 
 ```prisma
 model Organization {
@@ -156,27 +170,29 @@ model TaskLabel {                    // aniq (explicit) oraliq model
 }
 ```
 
-| Atribut | Vazifasi |
+| Belgi | Nima qiladi |
 |---|---|
-| `@id`, `@@id([a, b])` | Asosiy kalit (tarkibiy ham) |
-| `@default(…)` | `now()`, `autoincrement()`, `uuid(7)` (client yaratadi), `dbgenerated("uuidv7()")` (baza yaratadi) |
-| `@unique`, `@@unique` | Noyoblik |
-| `@relation(fields, references, onDelete)` | FK va o‘chirish siyosati (`Cascade`, `SetNull`, `Restrict`) |
-| `@map` / `@@map` | Kodda `camelCase`, bazada `snake_case` |
-| `@db.Uuid`, `@db.Timestamptz(6)`, `@db.Date` | Aniq PostgreSQL turi (standart `DateTime` — `timestamp(3)`, zonasiz!) |
-| `@updatedAt` | Har yangilashda Prisma o‘zi vaqt qo‘yadi (baza trigger’i emas) |
-| `@@index` | Indeks (Prisma 7 da partial indeks yo‘q — migratsiyada qo‘lda) |
+| `@id`, `@@id([a, b])` | Asosiy kalit, bir yoki bir nechta ustundan |
+| `@default(…)` | Odatiy qiymat: `now()` — hozirgi vaqt, `dbgenerated("uuidv7()")` — baza yasaydi |
+| `@unique`, `@@unique` | Takrorlanmasin |
+| `@relation(fields, references, onDelete)` | Qaysi jadvalga bog‘langan va u o‘chsa nima bo‘ladi |
+| `@map` / `@@map` | Kodda `projectId`, bazada `project_id` deb nomlash |
+| `@db.Uuid`, `@db.Timestamptz(6)`, `@db.Date` | Bazadagi aniq turi |
+| `@updatedAt` | Har o‘zgarishda vaqtni Prisma o‘zi yangilaydi |
+| `@@index` | Indeks |
+| `String?` | So‘roq belgisi — bo‘sh bo‘lishi mumkin |
+| `Task[]` | “Bu loyihaning vazifalari”. Bazada bunday ustun yo‘q, faqat kodda qulaylik uchun |
 
-Ko‘pga-ko‘p bog‘lanish uchun Prisma **yashirin** (implicit) oraliq jadval (`_LabelToTask`) ham yarata oladi, lekin unga ustun (kim qo‘shdi, qachon) qo‘shib bo‘lmaydi va nomi sxemaga mos emas. TaskFlow’da — **aniq** `TaskLabel` modeli.
+Vazifa va belgi orasidagi jadvalni Prisma o‘zi ham yarata oladi, lekin unga ustun qo‘shib bo‘lmaydi. Shuning uchun TaskFlow’da `TaskLabel` alohida yozilgan.
 
 ::: warn Diqqat
-**`DateTime` standart holatda `timestamp(3)` — zonasiz.** 1-bobdagi qoidaga ko‘ra hodisa vaqti `timestamptz` bo‘lishi kerak: har `DateTime` ustuniga `@db.Timestamptz(6)` yozing. Mavjud sxemani o‘zgartirish — migratsiya (`ALTER COLUMN … TYPE timestamptz USING … AT TIME ZONE 'UTC'`).
+**`DateTime` ga doim `@db.Timestamptz(6)` yozing.** Aks holda vaqt mintaqasiz saqlanadi va shaharlar orasida adashadi (1-bob).
 :::
 
 ## So‘rovlar: CRUD va sahifalash
 
 ::: api prisma.task.findMany({ where, orderBy, take, cursor, skip, select | include | omit }) ¦ Prisma Client
-Shartga mos yozuvlar ro‘yxati. `where` — filtrlar (`equals`, `in`, `contains`, `gte`, `AND/OR/NOT`, bog‘lanish bo‘yicha `some/every/none`), `select` — aniq maydonlar, `include` — bog‘langan yozuvlar, `omit` — chiqarib tashlash.
+Ro‘yxat olish — `SELECT` ning o‘zi. `where` — qaysilari, `orderBy` — tartib, `take` — nechta, `select` — qaysi maydonlar, `include` — bog‘langanlarini ham qo‘shish.
 
 ```ts
 const tasks = await prisma.task.findMany({
@@ -193,15 +209,23 @@ const tasks = await prisma.task.findMany({
 })
 ```
 
-**Qaytaradi:** `select` ga mos **aniq tiplangan** obyektlar massivi — `tasks[0].assignee?.name` tip darajasida tekshiriladi.
+::: izoh
+`status: { in: ['todo', 'in_progress'] }` :: Holati shu ikkitadan biri.
+`{ contains: q, mode: 'insensitive' }` :: Sarlavhada shu matn bor, katta-kichik harf farqsiz.
+`labels: { some: {…` :: Kamida bitta belgisi “backend”.
+`take: 21` :: 20 ta kerak, bittasi ortiqcha: yana sahifa bormi, shundan bilinadi.
+`cursor: { id: cursor }, skip: 1` :: Oxirgi ko‘rilganidan keyingisidan davom etadi.
+`assignee: { select: {…` :: Egasining faqat raqami va ismi.
+= Natija tiplangan: `tasks[0].assignee?.name` deb yozsangiz, muharrir bunday maydon borligini biladi.
+:::
 
-**Qachon:** ro‘yxat endpoint’lari. `findUnique` — `@id`/`@unique` bo‘yicha bitta; `findFirst` — birinchi mos; `count`, `aggregate`, `groupBy` — statistikalar.
+Boshqalari: `findUnique` — `id` bo‘yicha bitta, `findFirst` — birinchi to‘g‘ri kelgani, `count` — soni, `groupBy` — guruhlab sanash.
 
-**Tipik xato:** `include` ni chuqur va keng ishlatish (`include: { tasks: { include: { comments: true } } }`) — ko‘p ma’lumot va ko‘p so‘rov; faqat kerakli maydonlarni `select` qiling. Sikl ichida `findUnique` — N+1 (4-bob); o‘rniga bitta `findMany({ where: { id: { in: ids } } })`.
+**Tipik xato:** `include` ni o‘ylamay ishlatish: kerak bo‘lmagan minglab izoh ham keladi. Yana biri — sikl ichida `findUnique` (N+1, 4-bob); o‘rniga `findMany({ where: { id: { in: ids } } })`.
 :::
 
 ::: api prisma.task.create · update · upsert · delete (… Many) ¦ Prisma Client
-Yozish amallari. `create` ichma-ich (nested) yozishni qo‘llaydi — bog‘langan yozuvlar ham bitta tranzaksiyada; `update` — `id` bo‘yicha bitta (topilmasa `P2025` xato); `updateMany` — shart bo‘yicha ko‘p, `{ count }` qaytaradi; `upsert` — bor bo‘lsa yangilash, yo‘q bo‘lsa yaratish.
+Yozish: `create` — qo‘shish, `update` — o‘zgartirish (topilmasa `P2025` xatosi), `upsert` — bor bo‘lsa yangilash, yo‘q bo‘lsa qo‘shish, `delete` — o‘chirish. `Many` qo‘shilsa — bir nechtasini birdan.
 
 ```ts
 const task = await prisma.task.create({
@@ -221,20 +245,25 @@ const { count } = await prisma.task.updateMany({
 if (count === 0) throw new ConflictException('Vazifa boshqa foydalanuvchi tomonidan o‘zgartirilgan')
 ```
 
-**Qachon:** har “yaratish/tahrir” endpoint’i. `createMany`/`createManyAndReturn` — ommaviy qo‘shish.
-
-**Tipik xato:** `data: req.body` — mass assignment: klient `version`, `orgId` yoki `role` ni yuboradi. Doim DTO’dan aniq maydonlarni oling (2-tom 10-bob).
+::: izoh
+`project: { connect: { id: projectId } }` :: Mavjud loyihaga bog‘laydi.
+`labels: { create: dto.labelIds.map(…` :: Belgilarini ham shu yerning o‘zida qo‘shadi, hammasi bitta tranzaksiyada.
+`updateMany({` :: Versiya ham to‘g‘ri kelganini o‘zgartiradi, nechta o‘zgarganini qaytaradi.
+`if (count === 0)` :: 0 ta bo‘lsa — orada boshqa odam o‘zgartirgan (5-bob).
 :::
 
-Prisma `upsert` ko‘pincha `INSERT … ON CONFLICT` ga aylanadi, lekin shart murakkab bo‘lsa “avval o‘qish, keyin yozish” sifatida bajarilishi va parallel so‘rovlarda `P2002` berishi mumkin — kritik joylarda qayta urinish yoki xom SQL (3-bob).
+**Tipik xato:** `data: req.body`. Odam `role` yoki `orgId` ni ham yuborishi mumkin. Faqat kerakli maydonlarni birma-bir yozing (2-tom 9-bob).
+:::
 
-::: sim n1 | Ro‘yxatni uzaytiring, bazani uzoqlashtiring: N+1 qayerda sezila boshlaydi va `Promise.all` nega yechim emas?
+Prisma’ning `upsert` i ba’zan ikki so‘rovga bo‘linadi va bir vaqtda kelganda `P2002` xatosini berishi mumkin. Muhim joyda qayta urinib ko‘ring yoki SQL yozing (3-bob).
+
+::: sim n1 | Ro‘yxatni uzaytiring, bazani uzoqlashtiring: qachon sezila boshlaydi va `Promise.all` nega yechim emas?
 :::
 
 ## Tranzaksiyalar
 
 ::: api prisma.$transaction(async tx => { … }, { isolationLevel, timeout }) ¦ Prisma Client
-**Interaktiv** tranzaksiya: callback ichidagi hamma so‘rov `tx` orqali bitta ulanishda; xato tashlansa — `ROLLBACK`. **Batch** shakli — `prisma.$transaction([q1, q2])` — oldindan tayyorlangan so‘rovlar ro‘yxati.
+Ichidagi hamma ish bitta tranzaksiyada (5-bob): xato chiqsa, hammasi bekor bo‘ladi. Ichkarida `prisma` emas, **`tx`** ishlatiladi. Oddiy holat uchun ro‘yxat ham bersa bo‘ladi: `prisma.$transaction([q1, q2])`.
 
 ```ts
 await prisma.$transaction(async tx => {
@@ -245,15 +274,22 @@ await prisma.$transaction(async tx => {
 }, { isolationLevel: 'Serializable', timeout: 5_000 })
 ```
 
-**Qachon:** 5-bobdagi hamma holatlar. **Tipik xato:** callback ichida `prisma.…` (tashqi client) chaqirish — u tranzaksiyadan tashqarida bajariladi; ichida tashqi HTTP — `timeout` (standart 5 s) tugaydi va tranzaksiya bekor bo‘ladi.
+::: izoh
+`balance: { decrement: amount }` :: Puldan ayirishni bazaning o‘zi qiladi.
+`if (from.balance.lt(0)) throw…` :: Pul yetmasa, xato tashlaymiz va ayirish ham bekor bo‘ladi.
+`await tx.outbox.create(` :: Xabar ham shu tranzaksiyada yoziladi.
+`isolationLevel: 'Serializable', timeout: 5_000` :: Eng kuchli daraja, 5 soniyadan uzoq cho‘zilmasin.
+:::
+
+**Tipik xato:** ichkarida `tx` o‘rniga `prisma` yozish: u tranzaksiyaga kirmaydi.
 :::
 
 ## Xom SQL va TypedSQL
 
-ORM hamma narsani qila olmaydi: window funksiyalar, `LATERAL`, rekursiv CTE, `FOR UPDATE SKIP LOCKED`. Buning uchun:
+Ba’zi so‘rovlarni Prisma’da yozib bo‘lmaydi: window funksiya, `LATERAL`, `SKIP LOCKED`. Unda SQL yoziladi:
 
 ::: api prisma.$queryRaw`…${qiymat}…` · $executeRaw · Prisma.sql / Prisma.join ¦ Prisma Client
-Tagged template: `${}` ichidagi qiymatlar **parametr** sifatida yuboriladi (SQL’ga qo‘shilmaydi) — injection’dan himoyalangan. `Prisma.join([…])` — ro‘yxat, `Prisma.sql` — bo‘laklarni xavfsiz yig‘ish. `$queryRawUnsafe(text, …params)` — matnni o‘zingiz yig‘asiz: **xavfli**.
+SQL’ni o‘zingiz yozasiz. `${}` ichidagi qiymat matnga qo‘shilmaydi, **parametr** bo‘lib alohida ketadi — xavfsiz. `$queryRawUnsafe` esa qo‘shib yuboradi, uni ishlatmang.
 
 ```ts
 const top = await prisma.$queryRaw<{ name: string; title: string }[]>`
@@ -266,31 +302,31 @@ const top = await prisma.$queryRaw<{ name: string; title: string }[]>`
   WHERE p.org_id = ${orgId}::uuid`
 ```
 
-**Qachon:** ORM API’sida ifodalab bo‘lmaydigan so‘rovlar. **Tipik xato:** ustun yoki tartib nomini `${}` bilan berish — u qiymat sifatida yuboriladi va ishlamaydi; `$queryRawUnsafe` ga foydalanuvchi matnini qo‘shish — injection. Nomlar — faqat oq ro‘yxatdan `Prisma.raw`.
+**Tipik xato:** ustun nomini `${}` bilan berish: u qiymat deb ketadi va ishlamaydi. Nomni tayyor ro‘yxatdan `Prisma.raw` bilan oling.
 :::
 
-**TypedSQL** — SQL’ni alohida `.sql` faylda yozasiz (`prisma/sql/topTasks.sql`, parametrlar `$1`, `$2`), `prisma generate --sql` bazaga ulanib natija va parametr **tiplarini** chiqaradi, kodda esa `prisma.$queryRawTyped(topTasks(orgId, 3))` — to‘liq tipli xom SQL.
+**TypedSQL** — SQL’ni alohida `.sql` faylga yozasiz, `prisma generate --sql` esa natijasi va parametrlarining tiplarini o‘zi aniqlaydi. Kodda: `prisma.$queryRawTyped(topTasks(orgId, 3))`.
 
 ## Xatolar
 
-Prisma bazadagi xatolarni `PrismaClientKnownRequestError` ga o‘raydi (`code` — `P` bilan boshlanadi, `meta` — tafsilot):
+Bazadagi xatoni Prisma o‘z kodi bilan beradi (`P` bilan boshlanadi):
 
-| Kod | Ma’nosi | SQLSTATE | API javobi |
+| Kod | Nima bo‘ldi | Bazadagi kodi | API javobi |
 |---|---|---|---|
-| `P2002` | Noyoblik buzildi (`meta.target` — maydonlar) | `23505` | `409 Conflict` |
-| `P2003` | Foreign key buzildi | `23503` | `422` yoki `409` |
-| `P2025` | Yozuv topilmadi (`update`, `delete`, `findUniqueOrThrow`) | — | `404` |
-| `P2034` | Tranzaksiya konflikti / deadlock — qayta urinish kerak | `40001`, `40P01` | qayta urinish, so‘ng `409`/`503` |
-| `P1001`, `P1017` | Bazaga ulanib bo‘lmadi / ulanish uzildi | — | `503` |
+| `P2002` | Bunday qiymat allaqachon bor (`meta.target` — qaysi maydon) | `23505` | `409 Conflict` |
+| `P2003` | Bog‘langan qator yo‘q | `23503` | `422` yoki `409` |
+| `P2025` | O‘zgartirmoqchi bo‘lgan qator topilmadi | — | `404` |
+| `P2034` | Ikki tranzaksiya to‘qnashdi, qayta urinish kerak | `40001`, `40P01` | qayta urinish, keyin `409`/`503` |
+| `P1001`, `P1017` | Bazaga ulanib bo‘lmadi yoki aloqa uzildi | — | `503` |
 
-NestJS’da bularni bitta global filtrda HTTP’ga aylantiring (2-tom 6-bob) — servislar `try/catch` bilan to‘lib ketmaydi.
+NestJS’da ularni bitta filterda HTTP javobga aylantiring (2-tom 6-bob), har servisda alohida ushlash shart emas.
 
 ## Client Extensions
 
-Prisma 7 da `$use` middleware yo‘q; o‘rniga **Client Extensions** — client’ni kengaytirilgan nusxasi:
+Prisma obyektiga o‘z qoidangizni qo‘shish: masalan, “arxivlangan loyihalarni hech qachon ko‘rsatma”.
 
 ::: api prisma.$extends({ query | result | model | client }) ¦ Prisma Client
-`query` — so‘rovlarni ushlab o‘zgartirish (filtr qo‘shish, log); `result` — hisoblanadigan maydonlar; `model` — modelga o‘z metodlaringiz; `client` — client darajasidagi metodlar. Natija — **yangi** client (asl o‘zgarmaydi).
+`query` — har so‘rovni yo‘lda o‘zgartirish, `result` — natijaga hisoblanadigan maydon qo‘shish, `model` — yangi metod. Natija — **yangi** obyekt, eskisi o‘zgarmaydi.
 
 ```ts
 // Soft delete: o‘chirilganlar standart holatda ko‘rinmasin
@@ -314,18 +350,24 @@ export const db = prisma.$extends({
 })
 ```
 
-**Qachon:** kesishuvchi qoidalar — soft delete, tenant filtri (`orgId`), audit, so‘rov vaqtini o‘lchash. **Tipik xato:** tenant filtrini faqat extension’ga ishonib qoldirish — `findUnique`, `update`, `$queryRaw` ham bor; filtr hamma operatsiyalarga qo‘llanganini testlang va bazada RLS bilan mustahkamlang (5-bob).
+::: izoh
+`args.where = { ...args.where, archivedAt: null }` :: Har `findMany` ga “arxivlanmagan” shartini qo‘shadi.
+`needs: { dueDate: true, status: true }` :: Hisoblash uchun qaysi maydonlar kerak.
+`compute: t => …` :: Yangi `isOverdue` maydoni: vazifa kechikkanmi.
+:::
+
+**Tipik xato:** tashkilot filtrini faqat shunga ishonib qoldirish. Bu yerda faqat `findMany` o‘zgargan; `findUnique`, `update` va SQL so‘rovlar ham bor. Bazada RLS ham bo‘lsin (5-bob).
 :::
 
 ## Migratsiyalar
 
-Sxema o‘zgaradi → Prisma farqni SQL migratsiyaga aylantiradi → migratsiya repoda saqlanadi va har muhitda bir xil tartibda qo‘llanadi.
+**Migratsiya** — baza tuzilishini o‘zgartiradigan SQL fayl. Ular repo’da tartib bilan saqlanadi va har kompyuterda, har serverda bir xil bajariladi. `schema.prisma` ni o‘zgartirasiz, faylni Prisma yozib beradi.
 
 ::: api prisma migrate dev · migrate deploy · migrate status · db push ¦ Prisma CLI
-- `migrate dev --name add_labels` — **lokal**: sxema va oxirgi holat farqidan yangi `prisma/migrations/<vaqt>_add_labels/migration.sql` yozadi va qo‘llaydi. **Shadow database** (vaqtinchalik baza) bilan tekshiradi. `--create-only` — yozadi, lekin qo‘llamaydi (SQL’ni qo‘lda tahrirlash uchun).
-- `migrate deploy` — **CI/production**: faqat qo‘llanmagan migratsiyalarni ketma-ket bajaradi; hech narsa generatsiya qilmaydi, ma’lumotni o‘chirmaydi.
-- `migrate status` — qaysi migratsiyalar qo‘llangan; `migrate resolve --applied <nom>` — qo‘lda qo‘llanganini belgilash; `migrate diff` — ikki holat orasidagi SQL.
-- `db push` — migratsiyasiz sxemani bazaga “itarish”: faqat prototip va testlar uchun.
+- `migrate dev --name add_labels` — **o‘z kompyuteringizda**: nima o‘zgarganini topib, SQL fayl yozadi va bajaradi. `--create-only` — faqat yozadi, bajarmaydi (tahrirlamoqchi bo‘lsangiz).
+- `migrate deploy` — **serverda**: hali bajarilmagan fayllarni tartib bilan bajaradi, boshqa hech narsa qilmaydi.
+- `migrate status` — qaysilari bajarilgan; `migrate resolve --applied <nom>` — qo‘lda bajarilganini belgilash.
+- `db push` — faylsiz, to‘g‘ridan-to‘g‘ri o‘zgartirish: faqat sinov uchun.
 
 ```sh
 npx prisma migrate dev --name add_task_labels --create-only   # SQL’ni ko‘rib chiqish/tahrirlash
@@ -335,32 +377,32 @@ npx prisma generate                                            # client tiplari 
 npx prisma migrate deploy
 ```
 
-**Qachon:** har sxema o‘zgarishi — PR’da migratsiya SQL’i ko‘rib chiqiladi. **Qachon emas:** production’da `migrate dev` yoki `db push` — ular ma’lumotni o‘chirishni taklif qilishi mumkin.
+**Serverda hech qachon** `migrate dev` yoki `db push` ishlatmang: ular ma’lumotni o‘chirishni taklif qilishi mumkin.
 
-**Tipik xato:** qo‘llangan migratsiya faylini tahrirlash — checksum o‘zgaradi, boshqa muhitlarda “drift”. Xato bo‘lsa — **yangi** migratsiya.
+**Tipik xato:** bajarilgan migratsiya faylini tahrirlash. Boshqa serverlarda u eski holida bajarilgan, farq paydo bo‘ladi. Xato bo‘lsa, **yangi** migratsiya yozing.
 :::
 
-Prisma sxemasida ifodalab bo‘lmaydigan narsalar — `--create-only` bilan yaratilgan migratsiyaga qo‘lda: partial va ifoda indekslari, `CHECK` cheklovlari, `EXCLUDE`, trigger’lar, RLS siyosatlari, `GENERATED` ustunlar. `CREATE INDEX CONCURRENTLY` tranzaksiya ichida ishlamaydi — uni **alohida migratsiyada yolg‘iz** buyruq sifatida yozing yoki migratsiyadan tashqari skript bilan qo‘llang va keyin `migrate resolve` bilan belgilang.
+Prisma’da yozib bo‘lmaydigan narsalarni (partial indeks, `CHECK`, trigger, RLS) `--create-only` bilan yaratilgan faylga SQL qilib o‘zingiz qo‘shasiz. `CREATE INDEX CONCURRENTLY` esa **alohida faylda yolg‘iz** tursin, u tranzaksiya ichida ishlamaydi.
 
 ## To‘xtovsiz migratsiyalar: expand → contract
 
-Deploy paytida eski va yangi kod **bir vaqtda** ishlaydi (rolling update, 11-bob). Shuning uchun har migratsiya eski kodni ham buzmasligi kerak. Buzadigan o‘zgarishlar (ustun nomini o‘zgartirish, turini almashtirish, o‘chirish) bir necha deploy’ga bo‘linadi:
+Yangi versiya chiqayotganda eski va yangi kod bir necha daqiqa **birga** ishlaydi. Shuning uchun bazadagi o‘zgarish eski kodni buzmasligi kerak. Ustun nomini almashtirish kabi xavfli o‘zgarish bir necha bosqichga bo‘linadi:
 
-::: sim expand-contract | Avval bitta `RENAME` nima qilishini, keyin to‘rt bosqichni ko‘ring.
+::: sim expand-contract | Avval bitta buyruq nima qilishini, keyin to‘rt bosqichni ko‘ring.
 :::
 
-| Bosqich | Baza | Kod |
+| Bosqich | Bazada | Kodda |
 |---|---|---|
-| **1. Expand** | Yangi ustun `estimate_hours` qo‘shiladi (`NULL`li), eski bilan sinxronlovchi trigger | Eski kod ishlayveradi |
-| **2. Backfill** | Eski qatorlar bo‘laklab to‘ldiriladi (5-bobdagi kabi, tranzaksiya — har bo‘lak) | — |
-| **3. Kod almashadi** | — | Yangi kod yangi ustunni o‘qiydi va **ikkalasiga** yozadi |
-| **4. Contract** | Trigger va eski ustun o‘chiriladi (bir necha kundan keyin) | Eski ustun haqida hech narsa bilmaydi |
+| **1. Qo‘shish** (expand) | Yangi ustun paydo bo‘ladi, trigger ikkalasini teng ushlab turadi | Eski kod ishlayveradi |
+| **2. To‘ldirish** (backfill) | Eski qatorlar bo‘lak-bo‘lak to‘ldiriladi | — |
+| **3. Almashish** | — | Yangi kod yangi ustundan o‘qiydi |
+| **4. Olib tashlash** (contract) | Bir necha kundan keyin eski ustun o‘chiriladi | Eski ustun haqida hech narsa qolmagan |
 
-Qo‘shimcha qoidalar: har migratsiyada `SET lock_timeout`; katta jadvalga indeks — `CONCURRENTLY`; `NOT NULL` va FK — `NOT VALID` + `VALIDATE` (2-bob); ustunni o‘chirishdan oldin ORM sxemasidan olib tashlab deploy qilish (aks holda eski kod `SELECT` da yo‘q ustunni so‘raydi).
+Yana: har migratsiyada `SET lock_timeout`; katta jadvalga indeks — `CONCURRENTLY`; `NOT NULL` va tashqi kalit — `NOT VALID`, keyin `VALIDATE` (2-bob). Ustunni bazadan o‘chirishdan oldin uni koddan olib tashlab, chiqaring.
 
 ## TaskFlow: `PrismaTasksRepository`
 
-2-tomda servis `TasksRepository` port’iga tayangan edi (`MemoryTasksRepository`). Endi — Prisma implementatsiyasi; servis va controller o‘zgarmaydi:
+2-tomda servis `TasksRepository` degan talabga (interfeysga) tayangan edi va xotirada saqlardi. Endi o‘sha talabni Prisma bilan bajaradigan klass yozamiz. Servis va controller **o‘zgarmaydi**:
 
 ```ts
 @Injectable()
@@ -394,7 +436,16 @@ export class PrismaTasksRepository implements TasksRepository {
 // tasks.module.ts: { provide: TASKS_REPO, useClass: PrismaTasksRepository }
 ```
 
-Testlar — haqiqiy PostgreSQL’da (Testcontainers yoki CI servisi): `globalSetup` da `prisma migrate deploy`, har test faylidan oldin `TRUNCATE … RESTART IDENTITY CASCADE`. Shu qo‘llanma backend’ining `api/test/global-setup.ts` i aynan shunday (Drizzle bilan).
+::: izoh
+`where: { project: { orgId },…` :: Faqat shu tashkilot loyihalaridagi vazifalar.
+`take: q.limit + 1` :: Bittasi ortiqcha: keyingi sahifa bor-yo‘qligini bilish uchun.
+`nextCursor: rows.length > q.limit ?…` :: Yana bor bo‘lsa, oxirgi vazifaning raqami, yo‘q bo‘lsa `null`.
+`where: { id, version, project: { orgId } }` :: Uch shart: shu vazifa, shu versiya, shu tashkilot.
+`throw exists ? new VersionConflictError(id)…` :: O‘zgarmadi: vazifa bor bo‘lsa — to‘qnashuv, yo‘q bo‘lsa — topilmadi.
+`{ provide: TASKS_REPO, useClass: PrismaTasksRepository }` :: Bitta qator bilan xotira o‘rniga baza ulanadi.
+:::
+
+Buni haqiqiy PostgreSQL’da test qiling: bazani Docker’da ochib, `prisma migrate deploy` bajariladi, har fayldan oldin jadvallar tozalanadi. Shu qo‘llanma serverida ham aynan shunday.
 
 ::: rare
 - **Prisma Studio** (`npx prisma studio`) — ma’lumotni brauzerda ko‘rish/tahrirlash (Prisma 7 da yangilangan).
@@ -407,51 +458,51 @@ Testlar — haqiqiy PostgreSQL’da (Testcontainers yoki CI servisi): `globalSet
 
 ## Muqobillar
 
-| Vosita | Kuchli tomoni | Zaif tomoni | Qachon |
+| Vosita | Yaxshi tomoni | Kamchiligi | Qachon |
 |---|---|---|---|
-| **Prisma 7** | Eng yaxshi DX, aniq sxema, migratsiyalar, keng hujjat | Murakkab SQL — xom; partial indeks va boshqalar qo‘lda | Ko‘p jamoalar, roadmap tanlovi |
-| **Drizzle ORM** | SQL’ga yaqin, TS sxema, generatsiyasiz tiplar, yengil | Bog‘lanish API’si Prisma’dan kamroq qulay; 1.0 hali kelmagan | SQL biladigan jamoa, edge — **shu qo‘llanma `api/` i** (ADR 0002) |
-| **Kysely** | Tipli query builder, aniq SQL | Migratsiya va sxema — o‘zingiz | Murakkab so‘rovlar, mavjud baza |
-| **TypeORM 1.x / MikroORM 7** | Klassik ORM (decorator’lar, Unit of Work, identity map) | Ko‘proq “sehr”, yashirin xatti-harakat | Java/C# ORM tajribasi bor jamoa |
-| **Prisma 8** (2026-12) | Kichikroq va tezroq client, ko‘rib chiqiladigan `ops.json` migratsiyalar, RLS va qisman indekslar sxemaning o‘zida | Endi chiqdi: faqat PostgreSQL production uchun tayyor, API boshqa, tajriba kam | Yangi PostgreSQL loyihasida sinab ko‘rish; mavjudida 7 bilan yonma-yon |
+| **Prisma 7** | Qulay, sxemasi tushunarli, hujjati ko‘p | Murakkab so‘rov SQL’da | Ko‘p jamoalar |
+| **Drizzle ORM** | SQL’ga yaqin, yengil, kod yasash shart emas | 1.0 hali chiqmagan | SQL’ni yaxshi biladigan jamoa; **shu qo‘llanma serveri ham** |
+| **Kysely** | Tiplangan SQL | Migratsiya o‘zingizdan | Murakkab so‘rovlar, tayyor baza |
+| **TypeORM 1.x / MikroORM 7** | Klasslar va dekoratorlar bilan | Ko‘p narsa yashirin ishlaydi | Java yoki C# dan kelganlar |
+| **Prisma 8** (2026-12) | Kichik va tez, RLS va partial indeks ham sxemada | Endi chiqdi, yozilishi boshqacha, faqat PostgreSQL | Yangi loyihada sinab ko‘rish |
 
 ## Tipik xatolar
 
 1. **Har so‘rovda yangi `PrismaClient`** — ulanishlar tugaydi.
-2. **`DateTime` ni `timestamptz` qilmaslik** — zonasiz vaqt.
-3. **`data: req.body`** — mass assignment.
-4. **`include` ni ko‘r-ko‘rona** — ortiqcha ma’lumot, parol xeshi API’ga.
+2. **`DateTime` ga `Timestamptz` yozmaslik.**
+3. **`data: req.body`** — odam ortiqcha maydon yuboradi.
+4. **O‘ylamay `include`** — parol xeshi ham javobga tushadi.
 5. **Sikl ichida so‘rov** — N+1.
-6. **Tranzaksiya callback’ida tashqi `prisma`** — tranzaksiyadan tashqarida.
-7. **`$queryRawUnsafe` + foydalanuvchi matni** — injection.
-8. **Production’da `migrate dev` / `db push`.**
-9. **Qo‘llangan migratsiyani tahrirlash** — drift.
-10. **Buzuvchi migratsiyani bitta deploy’da** (ustunni qayta nomlash) — eski kod yiqiladi.
+6. **Tranzaksiyada `tx` o‘rniga `prisma`.**
+7. **`$queryRawUnsafe` ga odam matni.**
+8. **Serverda `migrate dev` yoki `db push`.**
+9. **Bajarilgan migratsiyani tahrirlash.**
+10. **Ustun nomini bitta buyruq bilan almashtirish.**
 
 ## Xavfsizlik
 
-- **Global `omit`** — `passwordHash`, token xeshlari hech qachon tasodifan javobga tushmaydi; API javoblari — aniq `select`.
-- **Xom SQL** — faqat tagged template yoki `Prisma.sql`; `Unsafe` variantlarni lint qoidasi bilan taqiqlash.
-- **Tenant filtri** — extension + RLS; `$queryRaw` larda ham `org_id` sharti.
-- **Migratsiya roli** alohida (DDL huquqi), ilova roli — faqat DML (2-bob); CI’da `migrate deploy` migrator roli bilan.
-- **`DATABASE_URL`** — sir saqlagichda; loglarda va xato xabarlarida ko‘rinmasin.
-- **Prisma xato xabarlari** (`meta` bilan) foydalanuvchiga emas — logga; foydalanuvchiga — tarjima qilingan matn.
+- **`omit` ni umumiy sozlang**: `passwordHash` hech qachon tasodifan qaytmasin.
+- **SQL faqat `` $queryRaw`…` `` bilan**, `Unsafe` turlarini lint bilan taqiqlang.
+- **Tashkilot filtri** hamma joyda, SQL so‘rovlarda ham; ustiga RLS.
+- **Migratsiya alohida rol bilan** bajarilsin, dasturning roli jadvalni o‘zgartira olmasin.
+- **`DATABASE_URL`** jurnal va xato matnida ko‘rinmasin.
+- **Prisma xatosi** odamga emas, jurnalga; odamga — tushunarli matn.
 
 ::: new Prisma 2025–2026
-- **Prisma 7** (2025-noyabr): Rust’siz TypeScript client, ESM, `prisma-client` generatori (kod loyihangizda), `prisma.config.ts`, driver adapterlar majburiy; ~3× tezroq so‘rovlar, ~90% kichikroq bundle, tip tekshiruvi tezroq. Hozirgi barqaror versiya — **7.10**.
-- **Prisma 8** (2026-yil 22-dekabr) — qayta yozilgan ORM:
-  - modellar `contract.prisma` da, `prisma contract emit` undan `contract.json` va tiplarni yasaydi;
-  - so‘rovlar zanjir ko‘rinishida: `User.where({ id: 1 }).include('posts')` — bog‘lanish bazaga bitta murojaatda yuklanadi;
-  - migratsiyalar SQL fayllar ro‘yxati emas, **graf**: `prisma migration plan` rejani va PR’da o‘qiladigan `ops.json` ni yozadi, `prisma db migrate` bazaga yetishmayotgan qadamlarnigina bajaradi;
-  - PostgreSQL production uchun tayyor; MySQL, MariaDB, SQLite va MongoDB — Early Access. Node 22.18+ kerak.
-- **7 dan 8 ga:** ikkalasi bitta bazada yonma-yon ishlaydi, so‘rovlarni bittalab ko‘chirasiz. Eski buyruqlar `@prisma/prisma7@7` paketida qoladi: `prisma7 migrate dev`. Shoshilmang: 7 yana 18 oy tuzatish oladi, yangi versiyaning birinchi haftalarida esa xatolar ko‘p topiladi.
-- **Prisma 6** — 2026-yil 19-noyabrdan **EOL**.
-- **Prisma Accelerate** alohida xizmat sifatida rasmiy jadval bo‘yicha 2026-yil 1-dekabrda to‘xtatildi (Prisma Postgres ichidagisi ishlaydi).
+- **Prisma 7** (2025-noyabr): to‘liq TypeScript’da, kod loyihangiz papkasiga yasaladi, `prisma.config.ts` va adapter majburiy; tezroq va kichikroq. Hozirgi barqaror versiya — **7.10**.
+- **Prisma 8** (2026-yil 22-dekabr) — qaytadan yozilgan:
+  - modellar `contract.prisma` da, `prisma contract emit` undan tiplarni yasaydi;
+  - so‘rov zanjir ko‘rinishida: `User.where({ id: 1 }).include('posts')`;
+  - migratsiya: `prisma migration plan` reja va uning o‘qiladigan ko‘rinishini (`ops.json`) yozadi, `prisma db migrate` faqat yetishmayotganini bajaradi;
+  - PostgreSQL uchun tayyor, boshqa bazalar hali sinovda. Node 22.18+ kerak.
+- **7 dan 8 ga:** ikkalasi bitta bazada yonma-yon ishlaydi, so‘rovlarni bittalab ko‘chirasiz. Eski buyruqlar `@prisma/prisma7@7` da: `prisma7 migrate dev`. Shoshilmang, 7 yana 18 oy tuzatib boriladi.
+- **Prisma 6** — 2026-yil 19-noyabrdan **qo‘llab-quvvatlanmaydi**.
+- **Prisma Accelerate** alohida xizmat sifatida 2026-yil 1-dekabrda to‘xtatildi.
 :::
 
 ## Mashqlar
 
-Prisma Node.js’da ishlaydi, brauzerdagi sandbox’da emas — shuning uchun bu bobdagi mashqlarning bir qismi sxema va kod yozish (javob bilan solishtiring), bir qismi esa brauzerda tekshiriladi: Prisma xatolarini HTTP’ga aylantirish, `findMany` argumentlarini yasash va migratsiya SQL’lari (haqiqiy PostgreSQL 19 da).
+Prisma brauzerda ishlamaydi. Shuning uchun mashqlarning bir qismida sxema va kod yozib, javob bilan solishtirasiz, qolgani brauzerda tekshiriladi: Prisma xatolarini HTTP’ga aylantirish, `findMany` uchun shart yasash va migratsiya SQL’lari.
 
 :::: ex o‘rta | Sxemani yozing
 `Comment` modelini yozing: `id` (uuid, bazada `uuidv7()`), `taskId` → `Task` (vazifa o‘chsa — izohlar ham), `authorId` → `User` (foydalanuvchi o‘chsa — izoh qolsin, muallifsiz), `parentId` → `Comment` (javob; ota izoh o‘chsa — javoblar ham), `body` (matn, 5000 belgigacha), `createdAt` (`timestamptz`). Jadval nomi `comments`, ustunlar `snake_case`; vazifa bo‘yicha va ota izoh bo‘yicha indekslar.

@@ -8,31 +8,31 @@ zonename: DevOps
 roadmap: 11- va 29-haftalar
 time: 8–10 soat
 versions: nginx 1.30 (stable) / 1.31 · Caddy 2.11 · Traefik 3.8
-lead: Foydalanuvchi `https://taskflow.uz` ni ochadi. Brauzerga Vue ilovasining fayllari kerak, `/api` so‘rovlari NestJS’ga ketishi kerak, ulanish shifrlangan bo‘lishi, eski HTTP manzil HTTPS’ga yo‘naltirilishi, fayllar siqilgan va keshlangan bo‘lishi, login’ni brute-force’dan himoya qilish kerak. Bularning hammasini ilova kodida qilish mumkin, lekin odatda ularni ilova oldida turgan **reverse proxy** — ko‘pincha **nginx** yoki **Caddy** — bajaradi. Bob nginx konfiguratsiyasining tuzilishini, `location` tanlash qoidalarini, SPA va statik fayllarni, `proxy_pass` va header’larni, WebSocket/SSE’ni, TLS va sertifikatlarni avtomatlashtirishni, xavfsizlik header’lari va chekkadagi rate limit’ni beradi. Misol — shu qo‘llanmaning `deploy/nginx/default.conf` va `deploy/Caddyfile` fayllari. Mashqlarda nginx konfiguratsiyasini yozasiz — testlar so‘rov qaysi `location` ga tushishini va qaysi header’lar qo‘yilishini hisoblab tekshiradi.
+lead: Odam `https://taskflow.uz` ni ochdi. Unga saytning fayllari kerak, `/api` so‘rovlari esa NestJS’ga ketishi kerak, hammasi shifrlangan bo‘lsin, parolni sinab topishning oldi olinsin. Bularning hammasini dastur oldida turadigan bitta dastur qiladi: **reverse proxy**, ko‘pincha **nginx** yoki **Caddy**. Bobda nginx sozlamasini yozish, so‘rovni to‘g‘ri joyga yuborish, `https` va himoya tushuntiriladi.
 ---
 
 ## Reverse proxy nima uchun
 
-::: sim nginx-proxy | Odatdagi yo‘l, o‘lik nusxa va `trust proxy` xatosi.
+::: sim nginx-proxy | Oddiy yo‘l, o‘chib qolgan API va `trust proxy` xatosi.
 :::
 
-**Vazifasi.** Reverse proxy — mijoz va ilova orasidagi server: mijoz faqat uni ko‘radi, u esa so‘rovni ichkaridagi servisga uzatadi yoki o‘zi javob beradi.
+**Bu nima.** Reverse proxy — binoning qabulxonasi: tashqaridan kelgan har kim avval unga uchraydi, u esa kerakli xonaga yo‘naltiradi yoki o‘zi javob beradi. Ichkaridagi dasturlar tashqaridan ko‘rinmaydi.
 
-| Vazifa | Nega proxy’da |
+| Vazifasi | Nega shu yerda |
 |---|---|
-| **TLS** (HTTPS) | Sertifikat va shifrlash bir joyda; ilova oddiy HTTP’da ishlaydi |
-| **Statik fayllar** | nginx fayllarni Node’dan o‘nlab marta samaraliroq beradi (sendfile, kesh) |
-| **Bitta origin** | `/` — frontend, `/api` — backend: CORS kerak emas, cookie `SameSite=Strict` ishlaydi |
-| **Siqish** | gzip/brotli, oldindan siqilgan `.gz` fayllar |
-| **Himoya** | Rate limit, so‘rov hajmi chegarasi, yashirin fayllarni bloklash, xavfsizlik header’lari |
-| **Sekin mijozlar** | Buferlash: sekin mobil internet API jarayonini band qilmaydi |
-| **Load balancing** | Bir nechta API nusxasi orasida taqsimlash, sog‘lom bo‘lmaganini chetlash |
+| **`https`** | Shifrlash bir joyda, dastur bu haqda o‘ylamaydi |
+| **Tayyor fayllar** | Rasm va skriptni Node’dan ancha tez beradi |
+| **Bitta manzil** | `/` — sayt, `/api` — server: CORS kerak emas |
+| **Siqish** | Fayllar kichrayib ketadi, tez ochiladi |
+| **Himoya** | So‘rovlarni cheklash, `.env` kabi fayllarni yopish |
+| **Sekin internet** | Sekin foydalanuvchi serverni band qilib turmaydi |
+| **Taqsimlash** | Bir nechta API bo‘lsa, so‘rovlarni bo‘lib beradi |
 
 ## Konfiguratsiya tuzilishi
 
-nginx konfiguratsiyasi — **direktivalar** (`nom argumentlar;`) va **bloklar** (`nom { … }`). Asosiy kontekstlar: `http` (umumiy HTTP sozlamalari) → `server` (bitta sayt: port + domen) → `location` (URI bo‘yicha qoidalar); `upstream` — backend serverlar guruhi. Rasmiy Docker image’ida `/etc/nginx/conf.d/*.conf` fayllari `http` bloki ichiga qo‘shiladi — shuning uchun ularda to‘g‘ridan-to‘g‘ri `server`, `upstream`, `map` yoziladi.
+Sozlama ikki narsadan tuziladi: **buyruqlar** (`nom qiymat;` — nuqtali vergul shart) va **bloklar** (`nom { … }`). Bloklar ichma-ich: `http` → `server` (bitta sayt) → `location` (bitta manzil uchun qoida). `upstream` — API serverlar ro‘yxati. Docker’dagi nginx’da faylingiz `/etc/nginx/conf.d/` ga tushadi va u yerda darhol `server` dan boshlaysiz.
 
-**Meros:** ko‘p direktivalar tashqi blokdan ichkiga meros o‘tadi (`root`, `gzip`, `proxy_read_timeout`). Lekin **massiv direktivalar** (`add_header`, `proxy_set_header`) faqat **ichki blokda bittasi ham bo‘lmasa** meros oladi — eng mashhur nginx tuzog‘i (pastda).
+**Tashqi blokdagi sozlama ichkarisiga ham o‘tadi.** Lekin `add_header` va `proxy_set_header` da istisno bor: ichkarida bittasini yozsangiz, tashqaridagilarning **hammasi** bekor bo‘ladi. Eng mashhur tuzoq shu (pastda).
 
 ```bash
 nginx -t                  # konfiguratsiyani tekshirish (deploy’dan oldin har doim)
@@ -43,7 +43,7 @@ docker compose exec web nginx -t && docker compose exec web nginx -s reload
 ## `server` va `location`
 
 ::: api server { listen; server_name; … } ¦ nginx
-Bitta virtual host. So‘rovga server **port** (`listen`) va **`Host` header** (`server_name`) bo‘yicha tanlanadi; mos kelmasa — o‘sha portdagi `default_server` (yoki birinchisi).
+Bitta saytning sozlamasi. `listen` — qaysi port, `server_name` — qaysi domen. Hech biri to‘g‘ri kelmasa, `default_server` deb belgilangani ishlaydi.
 
 ```nginx
 server {
@@ -57,13 +57,23 @@ server {
     …
 }
 ```
+::: izoh
+`server_name _;` :: Hech qaysi domenga to‘g‘ri kelmaganlar shu yerga tushadi.
+`return 444;` :: Javob bermasdan uzadi: IP manzil bo‘yicha kelgan botlarga sayt ko‘rsatilmaydi.
+:::
 :::
 
-::: sim nginx-location | To‘rtta manzil: har birida nginx qaysi qoidani tanlashini qadamma-qadam kuzating.
+::: sim nginx-location | To‘rtta manzil: har birida nginx qaysi qoidani tanlashini qadam-baqadam ko‘ring.
 :::
 
 ::: api location [= | ^~ | ~ | ~*] naqsh { … } ¦ nginx
-URI bo‘yicha qoidalar bloki. **Tanlash tartibi:** 1) `=` aniq moslik bo‘lsa — darhol shu; 2) prefiks location’lardan **eng uzun** mosi eslab qolinadi; 3) u `^~` bilan bo‘lsa — shu, regex’lar tekshirilmaydi; 4) aks holda regex’lar (`~` — katta-kichik harf farqli, `~*` — farqsiz) **fayldagi tartibda**, birinchi mosi g‘olib; 5) hech biri mos kelmasa — 2-qadamdagi prefiks. Fayldagi tartib faqat regex’lar uchun ahamiyatli.
+Manzilga qarab qoida. Nginx shunday tanlaydi:
+
+1. `=` bilan yozilgani aynan bir xil bo‘lsa — darhol shu.
+2. Bo‘lmasa, boshlanishi to‘g‘ri keladiganlardan **eng uzuni** eslab qolinadi.
+3. U `^~` bilan yozilgan bo‘lsa — shu.
+4. Aks holda regex qoidalari (`~`, harf kattaligi farqsiz bo‘lsa `~*`) fayldagi tartibda ko‘riladi, **birinchi** to‘g‘ri kelgani yutadi.
+5. Regex topilmasa — 2-qadamda eslab qolingani.
 
 ```nginx
 location = /healthz           { return 200 "ok\n"; }               # faqat aynan /healthz
@@ -73,10 +83,12 @@ location ~* \.(png|jpe?g|svg)$ { expires 30d; }
 location /                    { try_files $uri $uri/ /index.html; }  # qolgan hammasi
 ```
 
-**Tipik xato:** `location /api` (slash’siz) `/apiary` ni ham ushlaydi; regex `location` lar `^~` siz prefiksni “o‘g‘irlaydi” (`/assets/logo.png` → rasm qoidasi); `if` ni location ichida murakkab mantiq uchun ishlatish (“if is evil”) — `map` va alohida `location` lar yaxshiroq.
+**Tipik xatolar:** 1) `location /api` (oxirida chiziqcha yo‘q) `/apiary` ni ham olib ketadi. 2) `.png` regex qoidasi `/assets/logo.png` ni olib ketadi, `^~` qo‘ying. 3) `if` bilan murakkab shart yozish — alohida `location` yoki `map` yaxshiroq.
 :::
 
 ## Statik fayllar va SPA
+
+**SPA** — Vue’dagi kabi bitta sahifali sayt. `/projects/42` degan fayl aslida yo‘q, uni brauzerdagi router ochadi. Shuning uchun nginx topilmagan manzilga `index.html` ni berishi kerak:
 
 ```nginx
 server {
@@ -104,14 +116,23 @@ server {
 }
 ```
 
-- **`try_files $uri $uri/ /index.html`** — SPA uchun shart: aks holda `/projects/42` sahifasini yangilaganda `404`.
-- **Kesh strategiyasi:** hash’li fayllar — bir yil `immutable`; `index.html` — `no-cache` (har safar ETag bilan tekshiriladi), aks holda deploy’dan keyin foydalanuvchilar eski `index.html` orqali mavjud bo‘lmagan JS fayllarni so‘raydi.
-- **`root` va `alias`:** `root /srv/www;` + `location /img/` → `/srv/www/img/…`; `alias /srv/images/;` — location qismini almashtiradi. `alias` ni regex/`try_files` bilan aralashtirish — xatolar manbai (nginx 1.31.9 da shu kombinatsiyadagi zaiflik tuzatilgan).
+::: izoh
+`gzip_static on;` :: Oldindan siqilgan fayl bo‘lsa, o‘shani beradi.
+`location /assets/ {` :: Vite yasagan fayllar. Nomida maxsus belgi (hash) bor, shuning uchun hech qachon o‘zgarmaydi.
+`max-age=31536000, immutable` :: Brauzer bir yil saqlasin va qayta so‘ramasin.
+`try_files $uri $uri/ /index.html;` :: Shunday fayl bormi? Papka bormi? Bo‘lmasa — `index.html`.
+`"no-cache" always;` :: `index.html` har safar tekshirilsin, u eskirib qolmasin.
+`location ~ /\. { deny all; }` :: Nuqta bilan boshlanadigan fayllar (`.env`, `.git`) hech kimga berilmaydi.
+:::
+
+**Nega bunday kesh.** `index.html` ham uzoq saqlansa, yangi versiya chiqqach, brauzer eskisini ochadi va u yo‘q bo‘lgan fayllarni so‘raydi — oq ekran.
+
+`root` va `alias` farqi: `root /srv/www;` da manzil to‘liq qo‘shiladi (`/srv/www/img/…`), `alias` da `location` qismi almashtiriladi.
 
 ## Reverse proxy: `proxy_pass`
 
 ::: api proxy_pass URL ¦ nginx
-So‘rovni backend’ga uzatadi. **Slash qoidasi:** `proxy_pass` da URL’ning **yo‘l qismi bo‘lmasa** (`http://api`) — URI o‘zgarmay ketadi (`/api/tasks` → `/api/tasks`); **yo‘l bo‘lsa** (`http://api/` yoki `http://api/v1/`) — location prefiksi shu yo‘l bilan almashtiriladi (`/api/tasks` → `/tasks`).
+So‘rovni ichkaridagi dasturga uzatadi. **Oxiridagi chiziqcha muhim:** `http://api` — manzil o‘zgarmasdan ketadi (`/api/tasks` → `/api/tasks`); `http://api/` — `/api` qismi **kesiladi** (`/api/tasks` → `/tasks`).
 
 ```nginx
 upstream taskflow_api {
@@ -132,12 +153,23 @@ location /api/ {
 }
 ```
 
-**`X-Forwarded-*` va ishonch:** NestJS/Express’da `trust proxy` ni **faqat proxy manzillariga** qo‘ying (2-tom) — aks holda har kim `X-Forwarded-For: 1.2.3.4` yuborib, IP bo‘yicha rate limit’ni aylanib o‘tadi. **Eski konfiguratsiyalarda** `proxy_http_version 1.1; proxy_set_header Connection "";` (upstream keepalive uchun) uchraydi — nginx 1.29.7 dan buni standart qiladi.
+::: izoh
+`upstream taskflow_api {` :: API serverlar ro‘yxati. `backup` — faqat birinchisi ishlamasa.
+`proxy_set_header Host…` :: Odam qaysi domenni ochganini aytadi.
+`proxy_set_header X-Forwarded-For…` :: Haqiqiy foydalanuvchining manzilini yozadi, aks holda API faqat nginx’ni ko‘radi.
+`proxy_set_header X-Forwarded-Proto $scheme;` :: `https` bilan kelganini bildiradi.
+`$request_id` :: So‘rovga raqam beradi, jurnalda shu bo‘yicha topasiz.
+`client_max_body_size…` :: Yuborilgan ma’lumot 1 MB dan oshmasin, oshsa — `413`.
+:::
 
-**Tipik xato:** konteyner ichida `proxy_pass http://localhost:3000` — `localhost` nginx konteynerining o‘zi; `proxy_pass http://api/;` bilan `/api` prefiksi kutilmaganda kesiladi; katta yuklashlarda `413 Request Entity Too Large` — `client_max_body_size`.
+NestJS’da `trust proxy` ni **faqat nginx manziliga** qo‘ying (2-tom): aks holda har kim boshqa manzil yozib yuborib, cheklovni aylanib o‘tadi.
+
+**Tipik xato:** Docker ichida `proxy_pass http://localhost:3000`. `localhost` — nginx konteynerining o‘zi; API’ning nomini yozing: `http://api:3000`.
 :::
 
 ### WebSocket va SSE
+
+Jonli xabarlar uchun ulanish uzoq ochiq turadi. Nginx’ga buni alohida aytish kerak, aks holda u 60 soniyada uzadi:
 
 ```nginx
 map $http_upgrade $connection_upgrade {         # http darajasida
@@ -160,14 +192,20 @@ location /api/events {                           # Server-Sent Events
 }
 ```
 
-Bir nechta API nusxasida WebSocket xabarlari Redis Pub/Sub orqali tarqatiladi (7-bob); nginx’da sessiya yopishqoqligi (`ip_hash` yoki 1.29.6+ dagi `sticky`) faqat kerak bo‘lsa.
+::: izoh
+`proxy_set_header Upgrade…` :: “Oddiy HTTP’dan WebSocket’ga o‘tamiz” degan so‘rovni ichkariga ham uzatadi.
+`proxy_read_timeout 1h;` :: Bir soat jim tursa ham uzmaydi.
+`proxy_buffering off;` :: Xabarni to‘plab turmaydi, kelishi bilan uzatadi.
+:::
 
-::: sim load-balancer | Bitta server sekin bo‘lganda algoritmlarni solishtiring.
+API bir nechta bo‘lsa, jonli xabarlar ular orasida Redis orqali tarqatiladi (7-bob).
+
+::: sim load-balancer | Bitta server sekin bo‘lganda usullarni solishtiring.
 :::
 
 ## HTTPS va sertifikatlar
 
-**TLS** — trafikni shifrlaydi va server haqiqiyligini sertifikat orqali isbotlaydi. Sertifikat bepul — **Let’s Encrypt** (ACME protokoli), lekin qisqa muddatli: yangilash **albatta avtomatik** bo‘lishi kerak (CA/Browser Forum qarori bilan barcha ommaviy sertifikatlarning maksimal muddati bosqichma-bosqich kamayib, 2029-yilda 47 kunga tushadi; Let’s Encrypt 2028-yilgacha 90 kundan 45 kunga o‘tadi).
+`https` ikki ish qiladi: yo‘lda hech kim o‘qiy olmaydi (**TLS** shifrlash) va bu haqiqatan sizning saytingiz ekanini tasdiqlaydi (**sertifikat**). Sertifikatni **Let’s Encrypt** bepul beradi, lekin qisqa muddatga. Uni **avtomatik** yangilab turish shart: muddatlar yildan yilga qisqaryapti, 2029-yilda 47 kun bo‘ladi.
 
 ```nginx
 server {                                            # 80: faqat ACME va yo‘naltirish
@@ -194,14 +232,22 @@ server {
 }
 ```
 
-Sertifikat olish yo‘llari:
+::: izoh
+`location /.well-known/acme-challenge/…` :: Let’s Encrypt domen sizniki ekanini shu yerdan tekshiradi.
+`return 301 https://$host$request_uri;` :: `http` bilan kelgan hammani `https` ga o‘tkazadi.
+`listen 443 ssl;` :: Shifrlangan ulanish.
+`ssl_protocols TLSv1.2 TLSv1.3;` :: Eski, xavfsiz bo‘lmagan usullar o‘chiq.
+`Strict-Transport-Security…` :: Brauzer keyin ham bu saytga faqat `https` bilan kirsin.
+:::
+
+Sertifikatni qanday olish:
 
 | Yo‘l | Qanday | Qachon |
 |---|---|---|
-| **Caddy** | Hech narsa qilmaysiz — domen yozilsa, sertifikat avtomatik olinadi va yangilanadi | Kichik/o‘rta loyiha, oddiylik muhim (shu qo‘llanmaning `tls` profili) |
-| **nginx ACME moduli** (`ngx_http_acme_module`, 2025) | `acme_issuer` + `acme_certificate` — nginx o‘zi oladi va yangilaydi | nginx’da qolish kerak, certbot’siz |
-| **certbot** (webroot) | Alohida konteyner/cron, keyin `nginx -s reload` | An’anaviy usul |
-| **Bulut LB / CDN** (Cloudflare, ALB) | TLS chekkada, ichkarida HTTP yoki ichki sertifikat | Bulut infratuzilmasi |
+| **Caddy** | Domenni yozasiz, qolganini o‘zi qiladi | Eng oson, kichik va o‘rta loyiha |
+| **nginx’ning ACME moduli** (2025) | nginx o‘zi oladi va yangilaydi | nginx’da qolmoqchi bo‘lsangiz |
+| **certbot** | Alohida dastur, vaqti-vaqti bilan ishlaydi | Eski, ko‘p tarqalgan usul |
+| **Cloudflare yoki bulut** | Shifrlash ularda | Bulutdagi loyihalar |
 
 ```caddyfile
 # deploy/Caddyfile (qo‘llanma repozitoriysidan): shu 3 qator — HTTPS, sertifikat va uni yangilash
@@ -210,7 +256,7 @@ Sertifikat olish yo‘llari:
 }
 ```
 
-**HSTS** (`Strict-Transport-Security`) — brauzer domenga faqat HTTPS orqali kiradi. `includeSubDomains` va `preload` ni barcha subdomenlar HTTPS’ga tayyor bo‘lgandagina qo‘shing — orqaga qaytarish qiyin. **OCSP stapling:** Let’s Encrypt 2025-avgustda OCSP’ni to‘xtatdi — uning sertifikatlari uchun `ssl_stapling` endi kerak emas.
+`Strict-Transport-Security` ga `includeSubDomains` va `preload` ni hamma subdomenlar `https` da ishlagandagina qo‘shing: orqaga qaytarish qiyin.
 
 ## Xavfsizlik header’lari va `add_header` tuzog‘i
 
@@ -223,14 +269,16 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 add_header Strict-Transport-Security "max-age=31536000" always;
 ```
 
-**Tuzoq:** `server` darajasida 5 ta xavfsizlik header’i bor, `location /assets/` da esa `add_header Cache-Control …` — natijada `/assets/` javoblarida **faqat** `Cache-Control` qoladi: ichki blokda bitta `add_header` bo‘lsa, tashqisidagilar meros olinmaydi. Yechimlar:
+**Tuzoq.** `server` da 5 ta himoya headeri yozilgan. `location /assets/` ichida esa bitta `add_header Cache-Control …` bor. Natijada `/assets/` da **faqat** `Cache-Control` qoladi, beshtasi yo‘qoladi. Yechimi:
 
-1. Header’larni snippet’ga chiqarib, `add_header` ishlatadigan **har** location’ga `include` qilish (qo‘llanma repozitoriysidagi usul — eski nginx’larda ham ishlaydi).
-2. **nginx 1.29.3+** (1.30 stable): `add_header_inherit merge;` — ichki darajadagi header’lar tashqisidagilarga **qo‘shiladi**. `http` yoki `server` darajasida bir marta yozish yetarli.
+1. Himoya headerlarini alohida faylga yozib, har shunday `location` ga `include` qilish.
+2. nginx 1.29.3 dan boshlab `add_header_inherit merge;` deb bir marta yozish: ichkaridagisi tashqaridagilarga **qo‘shiladi**.
 
-`always` — header xato javoblarida (`404`, `500`) ham qo‘yilsin; usiz faqat `200/201/204/206/30x` da.
+`always` so‘zi header xato javoblarida ham (404, 500) qo‘yilishi uchun kerak.
 
 ## Chekkadagi himoya
+
+So‘rovlarni dasturga yetib bormasdan, shu yerning o‘zida cheklash:
 
 ```nginx
 # http darajasida: IP bo‘yicha xotira zonasi
@@ -243,9 +291,13 @@ location = /api/auth/login {
 }
 ```
 
-- **Rate limit chekkada** — og‘ir hujumni ilovagacha yetkazmaydi; ilovadagi limit (7-bob, Redis) esa foydalanuvchi/tenant bo‘yicha aniqroq. Ikkalasi bir-birini to‘ldiradi.
-- `server_tokens off;` — versiyani yashirish; `client_max_body_size` — har location uchun kerakligicha; `location ~ /\. { deny all; }`.
-- **Loglar:** `log_format` ga `$request_id` va `$request_time`; JSON log uchun `escape=json` (12-bob).
+::: izoh
+`limit_req_zone $binary_remote_addr…` :: Har IP manzil alohida sanaladi: daqiqada 5 ta.
+`limit_req zone=login burst=3 nodelay;` :: Birdan 3 tagacha ruxsat, keyin rad.
+`limit_req_status 429;` :: Rad javobi — “juda ko‘p so‘rov”.
+:::
+
+Bu yerdagi cheklov qo‘pol hujumni to‘xtatadi, dasturdagisi (7-bob) esa har foydalanuvchi bo‘yicha aniqroq sanaydi. Ikkalasi birga kerak. Yana: `server_tokens off;` — versiyani yashiradi.
 
 ::: rare
 - **`proxy_cache`** — javoblarni nginx’da keshlash (mikro-kesh: 1–5 soniya ham yuklamani keskin kamaytiradi), `proxy_cache_use_stale` — backend ishlamaganda eski javob.
@@ -261,48 +313,48 @@ location = /api/auth/login {
 
 | Vosita | Qachon |
 |---|---|
-| **Caddy** | Avtomatik HTTPS, sodda konfiguratsiya; kichik va o‘rta loyihalar |
-| **Traefik** | Docker/Kubernetes label’laridan avtomatik marshrutlash, avtomatik sertifikatlar |
-| **HAProxy** | Yuqori yuklamali L4/L7 balanslash, nozik sog‘liq tekshiruvlari |
-| **Envoy** | Service mesh, gRPC, dinamik konfiguratsiya |
-| **Angie, FreeNGINX** | nginx fork’lari (mos konfiguratsiya, qo‘shimcha imkoniyatlar) |
-| **Cloudflare / CDN** | Global kesh, DDoS himoyasi, TLS chekkada |
-| **Bulut LB** (AWS ALB, GCP LB) | Boshqariladigan, avtomasshtab |
+| **Caddy** | `https` o‘zi sozlanadi, juda sodda |
+| **Traefik** | Docker va Kubernetes’da xizmatlarni o‘zi topadi |
+| **HAProxy** | Juda katta yuk, aniq taqsimlash |
+| **Envoy** | Ko‘p xizmatli katta tizimlar |
+| **Angie, FreeNGINX** | nginx’dan ajralib chiqqan, sozlamasi bir xil |
+| **Cloudflare / CDN** | Butun dunyo bo‘ylab kesh, hujumdan himoya |
+| **Bulutning o‘zi** (AWS ALB) | Tayyor, o‘zi kattalashadi |
 
 ## Tipik xatolar
 
-1. **SPA’da `try_files … /index.html` yo‘q** — sahifani yangilaganda `404`.
-2. **`index.html` uzoq keshlangan** — deploy’dan keyin oq ekran.
-3. **`proxy_pass` slash’i** — `/api` prefiksi kutilmaganda kesiladi yoki qolib ketadi.
-4. **`location /api`** (slash’siz) — `/apiary` ham API’ga ketadi.
-5. **`add_header` merosi** — ichki blokda xavfsizlik header’lari yo‘qoladi.
-6. **Konteynerda `localhost`** — backend servis nomi kerak.
-7. **WebSocket’da `Upgrade`/`Connection` yo‘q** yoki `proxy_read_timeout` 60 s.
-8. **`X-Forwarded-For` ga ko‘r-ko‘rona ishonish** — IP’ni soxtalashtirish.
-9. **Konfiguratsiyani `nginx -t` siz yuklash** — xatoda sayt to‘xtaydi.
-10. **Sertifikat qo‘lda yangilanadi** — bir kuni muddati o‘tib qoladi.
+1. **`try_files … /index.html` yo‘q** — sahifani yangilaganda 404.
+2. **`index.html` uzoq keshlangan** — yangi versiyadan keyin oq ekran.
+3. **`proxy_pass` dagi chiziqcha** — `/api` kutilmaganda kesiladi.
+4. **`location /api`** chiziqchasiz.
+5. **Ichkarida `add_header`** — himoya headerlari yo‘qoladi.
+6. **Konteynerda `localhost`.**
+7. **WebSocket uchun `Upgrade` yozilmagan.**
+8. **`X-Forwarded-For` ga hammadan ishonish.**
+9. **`nginx -t` siz qayta yuklash** — xato bo‘lsa, sayt to‘xtaydi.
+10. **Sertifikatni qo‘lda yangilash** — bir kuni unutiladi.
 
 ## Xavfsizlik
 
-- **Faqat 80 va 443 ochiq**; API, baza, Redis — ichki tarmoqda (9-bob).
-- **TLS 1.2+**, zamonaviy shifrlar (Mozilla SSL Configuration Generator “intermediate” profili), HSTS.
-- **Xavfsizlik header’lari** har javobda (`always`, merosni tekshiring): CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors`.
-- **Yashirin va vaqtinchalik fayllar** (`.env`, `.git`, `*.bak`) — `deny`.
-- **Chekkada rate limit** (login, parol tiklash, ro‘yxatdan o‘tish) va so‘rov hajmi chegarasi.
-- **nginx’ni yangilab turing:** 2026-noyabrda 1.30.8/1.31.9 da HTTP/2, HTTP/3, `try_files` + `alias` bo‘yicha bir qator CVE yopildi — image tag’ini (`nginx:stable-alpine`) muntazam yangilang.
-- **Default server** noma’lum `Host` larga sayt ko‘rsatmaydi (`return 444`).
+- **Tashqariga faqat 80 va 443**; API, baza, Redis ichki tarmoqda.
+- **TLS 1.2 va yangisi**, HSTS yoqilgan.
+- **Himoya headerlari** har javobda bor, meros tuzog‘ini tekshiring.
+- **Yashirin fayllar** (`.env`, `.git`, `*.bak`) yopiq.
+- **Kirish, parolni tiklash, ro‘yxatdan o‘tish** cheklangan.
+- **nginx’ni yangilab turing:** 2026-noyabrda 1.30.8 va 1.31.9 da bir qator teshiklar yopildi.
+- **Noma’lum domenga** sayt ko‘rsatilmaydi (`return 444`).
 
 ::: new nginx, Caddy va TLS 2025–2026
-- **nginx 1.30** (stable, 2026-aprel; hozir 1.30.8): backend’larga **HTTP/2** (`proxy_http_version 2`), upstream **keepalive va HTTP/1.1 standart** (1.29.7), `add_header_inherit` (1.29.3), Encrypted ClientHello (`ssl_ech_file`), ochiq versiyada **sticky** sessiyalar, `early_hints` (103), `max_headers`, OpenSSL 4.0 mosligi.
-- **nginx 1.31** (mainline): `ngx_http_tunnel_module`, upstream’da `least_time`, **control API**, **predicate location’lar**, `ngx_http_json_module`, HTTP/2 da RFC 9218 ustuvorligi, MMDB formatidagi GeoIP; noyabrdagi 1.31.9–1.31.10 — xavfsizlik yangilanishlari.
-- **nginx ACME moduli** (2025-avgust, `nginx-acme` 0.4): sertifikatlarni nginx o‘zi oladi va yangilaydi.
-- **TLS sertifikatlar:** CA/Browser Forum — maksimal muddat 2026-martdan 200 kun, 2027-martdan 100 kun, 2029-martdan 47 kun. Let’s Encrypt: OCSP 2025-avgustda to‘xtatildi (o‘rniga CRL); 45 kunlik sertifikatlar 2026-maydan `tlsserver` profilida ixtiyoriy, standart profil 2027-fevralda 64 kunga, 2028-fevralda 45 kunga o‘tadi; 6 kunlik `shortlived` profil ham bor — yangilashni ACME Renewal Information (ARI) bilan avtomatlashtiring.
+- **nginx 1.30** (2026-aprel; hozir 1.30.8): ichkariga ulanishlar tezlashdi; `add_header_inherit`; foydalanuvchini bitta serverga bog‘lash (`sticky`) bepul versiyada.
+- **nginx 1.31** (sinov tarmog‘i): boshqaruv API’si, yangi taqsimlash usuli (`least_time`).
+- **nginx ACME moduli** (2025-avgust): sertifikatni nginx o‘zi oladi.
+- **Sertifikat muddatlari qisqaryapti:** 2026-martdan ko‘pi bilan 200 kun, 2027-martdan 100, 2029-martdan 47 kun. Let’s Encrypt 90 kundan 45 kunga o‘tadi (2028-yilgacha). Yangilashni avtomatlashtiring.
 - **Caddy 2.11**, **Traefik 3.8** (2026).
 :::
 
 ## Mashqlar
 
-Mashqlarda **nginx konfiguratsiyasini** yozasiz (Docker image’idagi `conf.d/default.conf` kabi: `upstream`, `map`, `limit_req_zone` va `server` bloklari). Sandbox uni tahlil qiladi, testlar esa nginx qoidalari bilan hisoblaydi: `nginxMatch(nginx, '/api/tasks')` — qaysi `location`; `nginxEffective(nginx, uri, { port })` — o‘sha so‘rov uchun amal qiladigan `add_header`, `proxy_set_header`, `proxy_pass` va boshqalar (meros qoidalari, `add_header_inherit` bilan). Sintaksis xatosi (`;` yoki `}` yo‘q) qator raqami bilan ko‘rsatiladi.
+Mashqlarda **nginx sozlamasini** yozasiz. Sahifa uni o‘qiydi, testlar esa nginx qoidalari bo‘yicha hisoblaydi: falon manzil qaysi `location` ga tushadi va javobda qaysi headerlar bo‘ladi. `;` yoki `}` unutilsa, qaysi qatorda ekani ko‘rsatiladi.
 
 :::: ex oson | SPA’ni berish
 Vue ilovasi uchun `server`: `listen 80`, `root /usr/share/nginx/html`, `gzip on`; `/assets/` — `try_files $uri =404` va `Cache-Control "public, max-age=31536000, immutable"`; qolgan hammasi (`/`) — `try_files $uri $uri/ /index.html` va `Cache-Control "no-cache"`. Ikkala header ham `always` bilan.

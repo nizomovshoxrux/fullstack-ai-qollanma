@@ -37,18 +37,18 @@ const items = computed(() => { const o = [], all = v.m === 'all', q = p.value.q,
   put('q0', q[0], 1); if (all) { const rows = Math.ceil((q.length - 1) / 10), rk = Math.ceil(rows / 12); for (let r = 0; r < rows; r += rk) for (let l = 0; l < 10; l++) { const a = q[1 + r * 10 + l]; if (a) put(`r${r / rk}-${l}`, [a[0], a[1] * Math.min(rk, rows - r), a[2]], rk) } } else for (let i = 1, n = 0; i < q.length; i += k, n++) { const e = q[Math.min(q.length - 1, i + k - 1)]; put('q' + (n + 1), [q[i][0], e[0] + e[1] - q[i][0], 0], k) }
   o.push({ id: 'db', s: 'model', m: 'database', p: [W / 2 + 1, 0, -.4], z: .85, c: 'amber', l: 'baza', lc: 'sm', la: 0 }, { id: 'api', s: 'model', m: 'server', p: [-W / 2 - 1, 0, -.4], z: .85, c: 'teal', l: 'API', lc: 'sm', la: 0 }, { id: 'fin', s: 'model', m: 'flag', p: [X(Math.max(t, .01)), .06, all ? 2.1 : 1.05], z: .5, c: p.value.t > 200 ? 'coral' : 'green', l: ms(t), lc: p.value.t > 200 ? 'bad' : 'ok', la: 0, snap: true }); return o })
 const say = computed(() => ({
-  loop: `**${v.n + 1} ta** so‘rov: bittasi ro‘yxat uchun, qolgani har vazifaning egasi uchun. Vaqtning deyarli hammasi baza ishiga emas, **yo‘lga** ketdi: ${v.n} × ${String(v.rtt).replace('.', ',')} ms. Mahalliy kompyuterda sezilmaydi — shuning uchun production’gacha yetib boradi.`,
-  all: `Tezroq ko‘rinadi, lekin so‘rovlar soni o‘sha **${v.n + 1} ta**. Endi bitta foydalanuvchi havzadagi ${POOL} ta ulanishning hammasini band qildi — boshqalar navbatda kutadi.`,
-  inc: 'Prisma id’larni yig‘ib, ikkinchi so‘rovni **bitta** `WHERE id IN (…)` bilan yubordi. Ro‘yxat 10 baravar uzaysa ham so‘rov soni 2 ta bo‘lib qoladi.',
-  join: 'Bitta borib-kelish: baza hammasini o‘zi birlashtirib qaytardi. Masofa katta bo‘lganda eng foydali usul.',
+  loop: `**${v.n + 1} ta** so‘rov ketdi: bittasi ro‘yxat uchun, qolgani har vazifaning egasi uchun. Vaqtning deyarli hammasi bazaning ishiga emas, **yo‘lga** ketdi: ${v.n} × ${String(v.rtt).replace('.', ',')} ms. O‘z kompyuteringizda baza yonida, shuning uchun sezilmaydi va haqiqiy serverga chiqib ketadi.`,
+  all: `Hammasini birdan yubordik, shuning uchun tezroq ko‘rinadi. Lekin so‘rovlar soni o‘sha **${v.n + 1} ta**. Bitta odam bazadagi ${POOL} ta ulanishning hammasini band qildi, boshqalar kutib qoldi.`,
+  inc: 'Prisma hamma egalarning raqamini yig‘ib, ularni **bitta** so‘rovda oldi: `WHERE id IN (…)`. Ro‘yxat 10 baravar uzaysa ham, so‘rovlar 2 taligicha qoladi.',
+  join: 'Bitta so‘rov: vazifa va egasini bazaning o‘zi birlashtirib qaytardi. Baza uzoqda bo‘lsa, eng foydalisi shu.',
 }[v.m]))
 </script>
 <template>
-  <WidgetFrame title="N+1: bitta ro‘yxat, nechta so‘rov?" intro="Vazifalar ro‘yxati va har birining egasi kerak. Ro‘yxatni uzaytiring, bazani uzoqlashtiring va usullarni solishtiring." note="Vaqtlar model bo‘yicha: bitta so‘rovning o‘zi ~0,3 ms, qolgani — tarmoq. Havza (pool) — 10 ta ulanish.">
+  <WidgetFrame title="N+1: bitta ro‘yxat, nechta so‘rov?" intro="Ro‘yxatda har vazifaning yonida egasining ismi ham ko‘rinsin. Eng oson yozilgan kod buning uchun **har vazifaga alohida so‘rov** yuboradi: 1 ta ro‘yxat + N ta ega. Shuning uchun nomi N+1. Ro‘yxatni uzaytiring, bazani uzoqlashtiring va usullarni solishtiring." note="Vaqtlar taxminiy: so‘rovning o‘zi 0,3 ms, qolgani — bazagacha borib kelish. Dastur bir vaqtda 10 ta ulanish ishlatadi.">
     <div class="jn-tabs"><button v-for="(m, k) in M" :key="k" type="button" :class="{ on: v.m === k }" @click="v.m = k">{{ m[0] }}<small>{{ P[k].q.length }} so‘rov · {{ ms(P[k].t) }}</small></button></div>
     <pre class="wst-c">{{ M[v.m][1] }}</pre>
     <div class="wd-c"><label><span>Vazifalar: <b>{{ v.n }}</b></span><input v-model.number="v.n" type="range" min="5" max="300" step="5" /></label><div class="wn1-r"><span>Baza: <b>{{ RN[v.rtt] }}</b></span><span class="ar-sg"><button v-for="r in RT" :key="r" type="button" :class="{ on: v.rtt === r }" @click="v.rtt = r">{{ String(r).replace('.', ',') }} ms</button></span></div></div>
-    <div class="wn1-k"><div><b>{{ shown.length }}</b><span>so‘rov ketdi</span></div><div :class="{ bad: p.t > 200 }"><b>{{ ms(p.t * cur) }}</b><span>javobgacha</span></div><div :class="{ bad: cap(v.m) < 200 }"><b>{{ cap(v.m) }}/s</b><span>shu havza ko‘taradigan yuklama</span></div></div>
+    <div class="wn1-k"><div><b>{{ shown.length }}</b><span>so‘rov ketdi</span></div><div :class="{ bad: p.t > 200 }"><b>{{ ms(p.t * cur) }}</b><span>javobgacha</span></div><div :class="{ bad: cap(v.m) < 200 }"><b>{{ cap(v.m) }}/s</b><span>soniyada shuncha odamga ulguradi</span></div></div>
     <Blocks3D :items="items" :h="300" :az="-.28" :el=".5" :floor=".5" :pad="{ x: 16, t: 28, b: 24 }" label="So‘rovlar vaqt o‘qida" />
     <div class="cd-p"><button type="button" class="btn btn-sm" @click="play"><Icon name="play" :size="14" /> Qayta o‘ynatish</button><span v-if="per > 1" class="wd-hint ds-mid">Bitta kub — {{ per }} ta so‘rov</span></div>
     <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>

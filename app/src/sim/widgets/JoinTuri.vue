@@ -7,10 +7,10 @@ const emit = defineEmits(['finish'])
 const users = [{ id: 1, n: 'Ali' }, { id: 2, n: 'Malika' }, { id: 3, n: 'Bekzod' }, { id: 4, n: 'Nodira' }]
 const tasks = [{ id: 'A', t: 'Login', u: 1 }, { id: 'B', t: 'Deploy', u: 1 }, { id: 'C', t: 'Testlar', u: 2 }, { id: 'D', t: 'Egasiz vazifa', u: null }]
 const J = {
-  inner: ['INNER JOIN', 'Faqat **juftligi bor** qatorlar. Vazifasi yo‘q odam ham, egasi yo‘q vazifa ham chiqmaydi.'],
-  left: ['LEFT JOIN', 'Chap jadvaldan **hammasi**. Juftligi bo‘lmasa — o‘ng ustunlar `NULL`. “Vazifasi yo‘q odamlar” shu bilan topiladi: `WHERE t.id IS NULL`.'],
-  right: ['RIGHT JOIN', 'O‘ng jadvaldan hammasi. Amalda kam ishlatiladi — jadvallar o‘rnini almashtirib `LEFT` yozish o‘qishga osonroq.'],
-  full: ['FULL OUTER JOIN', 'Ikkala tomondan hammasi. Ikki manbani solishtirishda (masalan, migratsiya tekshiruvi) foydali.'],
+  inner: ['INNER JOIN', '**INNER JOIN** — faqat jufti borlar. Vazifasi yo‘q odam ham, egasi yo‘q vazifa ham natijaga tushmaydi.'],
+  left: ['LEFT JOIN', '**LEFT JOIN** — chapdagi jadvaldan hammasi. Vazifasi yo‘q odam ham chiqadi, faqat vazifa ustuni bo‘sh (`NULL`). Vazifasi yo‘qlarni topish uchun: `WHERE t.id IS NULL`.'],
+  right: ['RIGHT JOIN', '**RIGHT JOIN** — o‘ngdagi jadvaldan hammasi. Kam ishlatiladi: jadvallar o‘rnini almashtirib, `LEFT` yozish tushunarliroq.'],
+  full: ['FULL OUTER JOIN', '**FULL JOIN** — ikkala tomondan hammasi, jufti bo‘lmasa bo‘sh joy. Ikki ro‘yxatni solishtirishda kerak.'],
 }
 const type = ref('left')
 const hover = ref(null)
@@ -35,7 +35,7 @@ watch(type, () => emit('finish'))
 const inRes = (side, id) => rows.value.some(r => r[side] && r[side].id === id)
 </script>
 <template>
-  <WidgetFrame title="JOIN: qaysi qatorlar natijaga tushadi" intro="JOIN turini tanlang. Orqadagi iplar — `users.id = tasks.user_id` mosligi, oldinda — natija. Qatorni bosing: u qayerdan kelganini ko‘rsatadi.">
+  <WidgetFrame title="JOIN: ikki jadvalni birlashtirish" intro="Odamlar bir jadvalda, vazifalar boshqasida. `JOIN` ularni birlashtiradi: iplar — kimning qaysi vazifasi borligi (`users.id = tasks.user_id`), oldinda — chiqqan natija. Turini almashtiring va kim ro‘yxatdan tushib qolishini ko‘ring.">
     <div class="jn-tabs"><button v-for="(v, k) in J" :key="k" type="button" :class="{ on: k === type }" @click="type = k">{{ v[0] }}</button></div>
     <Blocks3D :items="items" :h="slim ? 430 : 400" :az="slim ? -.08 : -.2" :el="slim ? .64 : .44" :tor="false" :floor=".5" :pad="{ x: 18, t: 34, b: 14 }" label="Ikki jadval va JOIN natijasi" @pick="pick" />
     <p class="wd-say" v-html="fmt(J[type][1])"></p>
@@ -43,7 +43,7 @@ const inRes = (side, id) => rows.value.some(r => r[side] && r[side].id === id)
       <h5>Natija: {{ rows.length }} qator</h5>
       <table><thead><tr><th>users.name</th><th>tasks.title</th></tr></thead>
         <TransitionGroup tag="tbody" name="sqr"><tr v-for="r in rows" :key="(r.u ? r.u.id : 'x') + (r.t ? r.t.id : 'x')" @mouseenter="hover = r" @mouseleave="hover = null"><td>{{ r.u ? r.u.n : '' }}<em v-if="!r.u">NULL</em></td><td>{{ r.t ? r.t.t : '' }}<em v-if="!r.t">NULL</em></td></tr></TransitionGroup></table>
-      <p class="wd-hint" v-html="fmt('Ali ikki marta chiqadi — ikkita vazifasi bor. JOIN qatorlarni **ko‘paytirishi** mumkin: `count(*)` da buni unutmang.')"></p>
+      <p class="wd-hint" v-html="fmt('Ali ikki marta chiqdi, chunki ikkita vazifasi bor. Ya’ni `JOIN` dan keyin qatorlar **ko‘payishi** mumkin, sanashda shuni yodda tuting.')"></p>
     </div>
   </WidgetFrame>
 </template>
