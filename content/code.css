@@ -28,3 +28,20 @@
 .code .gi{color:light-dark(#067647,#7ee2a8);background:light-dark(#ecfdf3,#0f2e1f);display:inline-block;width:100%}
 .code .gp{color:var(--muted);user-select:none}
 .code .go{color:var(--muted)}
+
+/* ---------- kod izohi: “bu kod nima qiladi” ---------- */
+.izoh{margin:-14px 0 22px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px 12px;font-size:.955em}
+.code + .izoh{border-top-left-radius:4px;border-top-right-radius:4px}
+.izoh p{margin:0}
+.izoh > p + p,.izoh > .izoh-l + p,.izoh > p + .izoh-l{margin-top:8px}
+.izoh-t{font-weight:700;font-size:13.5px;color:var(--blue)}
+.izoh-l{display:grid;margin:0 -8px}
+.izoh-q{display:grid;grid-template-columns:minmax(120px,32%) 1fr;gap:3px 16px;padding:8px;border-radius:7px;border-top:1px solid var(--line2,var(--line));cursor:pointer;outline-offset:-2px}
+.izoh-q:first-child{border-top-color:transparent}
+.izoh-q:hover,.izoh-q.on{background:var(--blue-bg)}
+.izoh-k code{overflow-wrap:anywhere;white-space:normal}
+.izoh-r{display:flex;gap:10px;border-top:1px solid var(--line2,var(--line));padding-top:9px}
+.izoh-r b{color:var(--teal);flex:none}
+::highlight(izoh){background-color:light-dark(#ffe28a,#6b5200);color:light-dark(#1b1400,#fff6d8)}
+@media (max-width:640px){.izoh{padding:11px 12px}.izoh-q{grid-template-columns:1fr}}
+@media print{.izoh{break-inside:avoid;margin-top:-2mm}.izoh-q{cursor:auto}}

@@ -1,6 +1,6 @@
 <script setup>
 import Icon from '../../components/Icon.vue'
-import { fmt } from '../player.js'
+import Txt from '../Txt.vue'
 import { inject, ref, onMounted, onUpdated } from 'vue'
 import Mini from '../three/Mini.vue'
 const sid = inject('simId', () => ''), root = ref(null)
@@ -15,8 +15,8 @@ defineProps({ title: String, intro: String, note: String })
       <Mini v-if="sid()" :id="sid()" /><div class="sim-ttl"><span class="sim-tag wd-tag"><Icon name="sliders" :size="13" /> Sozlanadigan</span><b>{{ title }}</b></div>
       <div class="wd-act"><slot name="actions" /></div>
     </header>
-    <p v-if="intro" class="wd-intro" v-html="fmt(intro)"></p>
+    <Txt v-if="intro" class="wd-intro" :s="intro" />
     <div class="wd-b"><slot /></div>
-    <p v-if="note" class="wd-note" v-html="fmt(note)"></p>
+    <Txt v-if="note" class="wd-note" :s="note" />
   </div>
 </template>

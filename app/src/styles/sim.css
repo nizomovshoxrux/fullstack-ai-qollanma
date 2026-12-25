@@ -727,3 +727,9 @@ button.ar-n { cursor: pointer; } button.ar-n:hover { border-color: var(--blue); 
 .dz-b { display: grid; gap: 12px; min-width: 0; transition: opacity .2s; } .dz-b.old { opacity: .45; }
 .dz-b .ar-dg { margin: 0; }
 .dz-f { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 13.5px; color: var(--muted); } .dz-f > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; } .dz-f .one svg { color: var(--coral); } .dz-f .two svg { color: var(--teal); } .dz .ar-tb { background: var(--line); }
+
+/* ---------- simulyatsiya matni: xatboshi va yorliqli qatorlar ---------- */
+.stx { display: grid; gap: 8px; line-height: 1.55; }
+.stx p { margin: 0; }
+.stx-l { display: grid; gap: 1px; padding-left: 11px; border-left: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); }
+.stx-l > b { font-size: 12.5px; color: var(--blue); font-weight: 700; }

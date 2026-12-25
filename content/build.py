@@ -304,6 +304,43 @@ def qa_static(m):
     return f'<div class="box box-q"><div class="box-t">Nazorat savollari</div>\n<ol>{li}</ol></div>\n'
 
 
+# ---- kod izohi: `::: izoh [sarlavha]` — kod ostidagi “bu kod nima qiladi” bloki
+#   oddiy qator            → umumiy gap
+#   `kod` :: tushuntirish  → qatorma-qator izoh (veb ilovada qatorga borilsa, koddagi joyi bo‘yaladi)
+#   = natija               → ishga tushganda nima chiqadi
+IZOH_BLOCK = re.compile(r"^::: izoh[ \t]*([^\n]*)\n(.*?)^:::[ \t]*$", re.S | re.M)
+
+
+def izoh_pre(body, fname=""):
+    def sub(m):
+        ttl = m.group(1).strip() or "Bu kod nima qiladi"
+        out, rows = [f'<div class="izoh"><p class="izoh-t">{MD.renderInline(ttl)}</p>'], []
+
+        def flush():
+            if rows:
+                out.append('<div class="izoh-l">' + "".join(rows) + "</div>")
+                rows.clear()
+        for ln in m.group(2).split("\n"):
+            ln = ln.strip()
+            if not ln:
+                continue
+            if " :: " in ln and ln.startswith("`"):
+                k, d = ln.split(" :: ", 1)
+                keys = [a or b for a, b in re.findall(r"`` ?(.+?) ?``|`([^`]+)`", k)]
+                rows.append(f'<div class="izoh-q" data-t="{html.escape(chr(10).join(keys)).replace(chr(10), "&#10;")}" tabindex="0"><p class="izoh-k">{MD.renderInline(k)}</p><p class="izoh-d">{MD.renderInline(d)}</p></div>')
+            elif ln.startswith("= "):
+                flush()
+                out.append(f'<p class="izoh-r"><b>Natija</b><span>{MD.renderInline(ln[2:])}</span></p>')
+            else:
+                flush()
+                out.append(f"<p>{MD.renderInline(ln)}</p>")
+        flush()
+        return "\n" + "".join(out) + "</div>\n"
+    # kod bloklari ichidagi namunalarga tegilmaydi
+    parts = re.split(r"(^```.*?^```[ \t]*$)", body, flags=re.S | re.M)
+    return "".join(p if p.startswith("```") else IZOH_BLOCK.sub(sub, p) for p in parts)
+
+
 # Mashq sharti va javobida bitta paragrafga tiqilgan “1) … 2) … 3) …” ro‘yxatga aylanadi.
 # markdown-it aks holda faqat birinchisini band deb oladi, qolganlari matn ichida qoladi.
 def enum_pre(body):
@@ -339,7 +376,7 @@ def render_chapters():
         meta, body = parse_front(f.read_text(encoding="utf-8"))
         num = int(meta.get("num", "0"))
         env = {"num": num, "sec": 0, "ex": 0, "ids": set(), "toc": []}
-        body_html = MD.render(qa_pre(enum_pre(body), num, f.name), env)
+        body_html = MD.render(qa_pre(izoh_pre(enum_pre(body), f.name), num, f.name), env)
         if not APP['on']:
             body_html = re.sub(r"<!--QA ([A-Za-z0-9+/=]+)-->", qa_static, body_html)
         body_html = re.sub(r"<strong>([^<]{2,34}:)</strong>", r'<strong class="lbl">\1</strong>', body_html)

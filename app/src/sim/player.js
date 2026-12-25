@@ -99,3 +99,10 @@ export const COLORS = {
   blue: 'var(--blue)', teal: 'var(--teal)', amber: 'var(--amber)', coral: 'var(--coral)',
   violet: 'var(--v4)', green: 'var(--v2)', cyan: 'var(--v5)', gray: 'var(--muted)',
 }
+/** Bir necha qatorli matn: har qator — alohida xatboshi, `**Yorliq:** …` bilan boshlansa — yorliqli qator. */
+export const rich = s => String(s ?? '').split('\n').filter(x => x.trim()).map(x => {
+  const m = /^\*\*([^*:]{2,40}):\*\*\s*(.*)$/.exec(x.trim())
+  return m ? `<p class="stx-l"><b>${fmt(m[1])}</b><span>${fmt(m[2].replace(/^\p{Ll}/u, c => c.toUpperCase()))}</span></p>` : `<p>${fmt(x)}</p>`
+}).join('')
+/** Matnni o‘qib chiqishga yetadigan vaqt (ms): texnik matn uchun sekundiga ~18 belgi. */
+export const readMs = (n, min = 2600) => Math.min(26000, Math.max(min, n * 55))

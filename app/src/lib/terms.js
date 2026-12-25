@@ -52,3 +52,28 @@ export function markTerms(roots, vol, ch) {
   }
   return n
 }
+
+// simulyatsiya matni (HTML satr) uchun: har atama birinchi uchragan joyida belgilanadi, `<code>` ichiga tegilmaydi
+const RX = new Map()
+function rxFor(vol) {
+  if (RX.has(vol)) return RX.get(vol)
+  const by = new Map()
+  GLOSSARY.value.forEach((g, i) => { if (g.k && !(g.l && !g.r.some(r => r[0] === vol))) for (const k of g.k) if (!by.has(low(k))) by.set(low(k), { i, cs: k === k.toUpperCase() && k.length <= 6, k }) })
+  const keys = [...by.keys()].sort((a, b) => b.length - a.length)
+  const v = { by, re: keys.length ? new RegExp(`(?<![\\p{L}\\p{N}_‘’\\-/.&])(${keys.map(k => esc(k.replace(/&/g, '&amp;'))).join('|')})(${SUF})(?![\\p{L}\\p{N}_‘\\-;])`, 'giu') : null }
+  if (GLOSSARY.value.length) RX.set(vol, v)
+  return v
+}
+export function markHtml(html, vol, seen = new Set()) {
+  const { by, re } = rxFor(vol); if (!re) return html
+  let code = 0
+  return html.split(/(<[^>]+>)/).map(p => {
+    if (p[0] === '<') { if (/^<(code|a|button)\b/.test(p)) code++; else if (/^<\/(code|a|button)>/.test(p)) code--; return p }
+    if (code || p.length < 3) return p
+    return p.replace(re, (m, w, suf) => {
+      const t = by.get(low(w.replace(/&amp;/g, '&')))
+      if (!t || seen.has(t.i) || (t.cs && w !== t.k)) return m
+      seen.add(t.i); return `<button type="button" class="glt" data-g="${t.i}" aria-haspopup="dialog">${w}</button>${suf}`
+    })
+  }).join('')
+}

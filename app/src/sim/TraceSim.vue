@@ -1,4 +1,5 @@
 <script setup>
+import Txt from './Txt.vue'
 // Kod ijrosi simulyatsiyasi: qatorma-qator bajarilish, chaqiruv steki, navbatlar, xotira va konsol.
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
@@ -7,7 +8,7 @@ import { pref } from './three/gl.js'
 import Mini from './three/Mini.vue'
 import { inject } from 'vue'
 const sid = inject('simId', () => '')
-import { usePlayer, fmt, COLORS, reduced } from './player.js'
+import { usePlayer, fmt, COLORS, reduced, readMs } from './player.js'
 import { highlight } from '../lib/highlight.js'
 
 const props = defineProps({ scene: Object })
@@ -90,7 +91,7 @@ const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset }
       if (!(await ctx.sleep(op[0] === 'log' ? 260 : 420))) return
     }
   },
-  dwell: i => { const st = steps.value[i]; return Math.min(8500, Math.max(1300, (st.d || '').length * 28)) },
+  dwell: i => { const st = steps.value[i]; return readMs((st.d || '').length, 1800) },
   gate: (i, ctx) => {
     const st = steps.value[i]
     if (!st.ask || answers[akey(i)] != null) return Promise.resolve(true)
@@ -149,13 +150,13 @@ onBeforeUnmount(() => io && io.disconnect())
     </div>
     <div class="tr-foot">
       <div class="tr-say" aria-live="polite">
-        <template v-if="idx < 0"><p v-html="fmt(V.intro || S.intro)"></p><ul v-if="S.watch"><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></template>
-        <template v-else-if="done && end"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p><h4 v-html="fmt(end.t)"></h4><p v-html="fmt(end.d)"></p>
+        <template v-if="idx < 0"><Txt :s="V.intro || S.intro" /><ul v-if="S.watch"><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></template>
+        <template v-else-if="done && end"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p><h4 v-html="fmt(end.t)"></h4><Txt :s="end.d" />
           <div v-if="variants.length > 1" class="sim-more"><button v-for="(v, i) in variants" v-show="i !== vi" :key="v.id" type="button" class="btn btn-soft btn-sm" @click="setVariant(i)">{{ v.label }}</button></div></template>
         <template v-else-if="st">
           <p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
           <h4 v-if="st.t" v-html="fmt(st.t)"></h4>
-          <p v-html="fmt(st.d)"></p>
+          <Txt :s="st.d" />
           <div v-if="st.ask" class="sim-ask">
             <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
             <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null" :class="answers[akey(idx)] != null ? (k === st.ask.a ? 'ok' : k === answers[akey(idx)] ? 'no' : '') : ''" @click="answer(idx, k)" v-html="fmt(o)"></button>

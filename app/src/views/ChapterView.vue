@@ -8,6 +8,7 @@ import TermPop from '../components/TermPop.vue'
 import Model3D from '../components/Model3D.vue'
 import { chapterSpec } from '../lib/models3d.js'
 import { loadGlossary, markTerms } from '../lib/terms.js'
+import { bindIzoh } from '../lib/izoh.js'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
 import { volByN, exShort } from '../lib/volumes.js'
 import { isCode } from '../runner/exercise.js'
@@ -96,7 +97,9 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
 })
-onBeforeUnmount(() => { io && io.disconnect(); window.removeEventListener('scroll', onScroll) })
+let offIzoh = null
+watch(body, el => { offIzoh && offIzoh(); offIzoh = el ? bindIzoh(el) : null }, { immediate: true, flush: 'post' })
+onBeforeUnmount(() => { offIzoh && offIzoh(); io && io.disconnect(); window.removeEventListener('scroll', onScroll) })
 
 const justRead = ref(false)
 function finish() {

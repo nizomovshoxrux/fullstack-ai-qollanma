@@ -1,10 +1,11 @@
 <script setup>
+import Txt from './Txt.vue'
 // Oqim simulyatsiyasi: tugunlar orasida harakatlanuvchi xabarlar, ketma-ketlik ko‘rinishi,
 // hodisalar jurnali va har bir xabarning ichini qatorma-qator tushuntiruvchi inspektor.
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
-import { usePlayer, fmt, COLORS, reduced, plain } from './player.js'
+import { usePlayer, fmt, COLORS, reduced, plain, readMs } from './player.js'
 import Scene3D from './three/Scene3D.vue'
 import { canGL, pref } from './three/gl.js'
 
@@ -181,7 +182,7 @@ const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset }
       if (!(await ctx.sleep(m.p || m.i ? 760 : 520))) return
     }
   },
-  dwell: i => { const st = steps.value[i]; const n = (st.d || '').length + (st.kv || []).length * 26; return Math.min(15000, Math.max(2600, n * 38)) },
+  dwell: i => { const st = steps.value[i]; const n = (st.d || '').length + (st.kv || []).length * 26; return readMs(n) },
   gate: (i, ctx) => {
     const st = steps.value[i]
     if (!st.ask || answers[akey(i)] != null) return Promise.resolve(true)
@@ -344,14 +345,14 @@ defineExpose({ play, pause })
         <template v-if="idx < 0">
           <p class="sim-k">Nimani ko‘ramiz</p>
           <h4>{{ V.title || S.title }}</h4>
-          <p v-html="fmt(V.intro || S.intro)"></p>
+          <Txt :s="V.intro || S.intro" />
           <table v-if="S.facts" class="sim-kv"><tr v-for="f in S.facts" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
           <div v-if="S.watch" class="sim-watch"><b><Icon name="eye" :size="14" /> Nimaga e’tibor bering</b><ul><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></div>
         </template>
         <template v-else-if="done && end">
           <p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p>
           <h4 v-html="fmt(end.t)"></h4>
-          <p v-html="fmt(end.d)"></p>
+          <Txt :s="end.d" />
           <table v-if="end.kv" class="sim-kv"><tr v-for="f in end.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
           <div v-if="variants.length > 1" class="sim-more">
             <span>Boshqa ssenariyni ham ko‘ring:</span>
@@ -362,7 +363,7 @@ defineExpose({ play, pause })
           <p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
           <h4 v-html="fmt(st.t)"></h4>
           <p v-if="st.s" class="sim-s">{{ st.s }}</p>
-          <p v-html="fmt(st.d)"></p>
+          <Txt :s="st.d" />
           <div v-if="askReady" class="sim-ask">
             <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
             <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null"
