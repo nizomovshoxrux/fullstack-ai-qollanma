@@ -8,26 +8,26 @@ zonename: Sifat va avtomatlashtirish
 roadmap: 28-hafta
 time: 5–6 soat
 versions: Claude Code 2.1.358 · claude -p · claude-code-action@v1 · @anthropic-ai/claude-agent-sdk
-lead: Hozirgacha agent bilan suhbatlashdik. Lekin uning eng katta foydasi ko‘pincha **siz yo‘q paytda** keladi: har PR’da review, har yangi issue’da tahlil, tunda bog‘liqliklarni yangilash, yuzlab fayllarni bir xil usulda migratsiya qilish. Buning uchun uch vosita bor: `claude -p` (skript va CI), GitHub Actions (`@claude` va avtomatik workflow’lar) va **Claude Agent SDK** — Claude Code siklini o‘z TypeScript yoki Python ilovangizga qo‘shish. Bobda ularning har biri, ruxsatlar va xarajat nazorati, va eng muhimi — nazoratsiz agentni xavfsiz qilish.
+lead: Hozirgacha agent bilan gaplashib ishladik. Lekin u **siz yo‘g‘ingizda** ham ishlashi mumkin: har pull request’ni ko‘rib chiqish, tunda paketlarni yangilash, yuzlab faylni bir xil o‘zgartirish. Buning uch yo‘li bor: skriptdan ishga tushirish (`claude -p`), GitHub’da o‘zi ishlashi va o‘z dasturingiz ichiga qo‘shish (**Agent SDK**). Bobda ularning har biri va eng muhimi — kuzatilmaydigan agentni qanday xavfsiz qilish.
 ---
 
 ## Uch yo‘l
 
-**Vazifasi.** Vazifaga mos darajani tanlash: bitta buyruq, CI workflow yoki to‘liq dastur.
+Vazifaga qarab yo‘lni tanlang:
 
 | Yo‘l | Nima | Qachon |
 |---|---|---|
-| **`claude -p`** | Claude Code’ni bir marta ishga tushirib, natijani stdout’ga | Shell skript, git hook, `package.json` skripti, oddiy CI qadami |
-| **GitHub Actions** | `anthropics/claude-code-action@v1` — workflow ichida Claude Code | `@claude` izohlari, PR/issue hodisalari, jadval |
-| **Agent SDK** | `query()` — Claude Code sikli kutubxona sifatida | O‘z ilovangiz: ichki bot, triage xizmati, maxsus asboblar va UI |
-| **Claude API** (4-tom) | Messages API — siklni o‘zingiz yozasiz | Kod agenti kerak emas: chat, RAG, strukturali chiqish |
+| **`claude -p`** | Bitta vazifani bajarib, natijasini chiqarib, yopiladi | Skript, oddiy CI qadami |
+| **GitHub Actions** | Claude GitHub’ning o‘zida ishlaydi | `@claude` izohi, yangi pull request, jadval |
+| **Agent SDK** | Agent sizning dasturingiz ichida | Ichki bot, o‘z xizmatingiz |
+| **Claude API** (4-tom) | Oddiy so‘rov-javob | Kod agenti kerak emas: chat, RAG |
 
-Uchalasining ostida **bir xil** sikl, asboblar, ruxsat tizimi va hook’lar — 1–12-boblarda o‘rganganingizning hammasi shu yerda ham amal qiladi.
+Birinchi uchtasida agent bir xil: ruxsatlar, hook’lar va asboblar oldingi boblardagidek ishlaydi.
 
 ## Headless: `claude -p`
 
 ::: api claude -p "<prompt>" [flag’lar] ¦ Claude Code CLI
-Claude Code’ni interaktiv interfeyssiz bir marta ishga tushiradi: prompt (va stdin) → agent sikli → natija stdout’ga. Muvaffaqiyatda exit `0`, xatoda noldan farqli.
+Claude Code’ni suhbatsiz ishga tushiradi: topshiriq berasiz, u bajaradi va natijani chiqaradi. Muvaffaqiyatli tugasa kodi `0`, xatoda boshqa son.
 
 ```bash
 claude -p "auth modulini tushuntir"                                   # matn
@@ -37,33 +37,41 @@ claude -p "Test to‘plamini ishga tushir va yiqilganlarini tuzat" \
 claude -p "Loyiha xulosasi" --output-format json | jq -r '.result'
 ```
 
-**Qachon:** takrorlanadigan, aniq chegarali vazifa; CI qadami; ko‘p faylga bir xil o‘zgarish. **Qachon emas:** noaniq, ko‘p qarorli ish — interaktiv sessiyada boshlang, keyin avtomatlashtiring.
-
-**Tipik xato:** `-p` interaktiv rejimdagidek “so‘raydi” deb kutish. `-p` Manual rejimda (v2.1.302+) boshlanadi va so‘rov kerak bo‘lgan chaqiruv **rad etiladi** — kerakli asboblarni `--allowedTools` bilan aniq bering.
+::: izoh
+`git diff main | claude -p` :: O‘zgarishlarni to‘g‘ridan-to‘g‘ri beradi.
+`--allowedTools "Read,Edit,Bash(pnpm test *)"` :: Faqat shularga ruxsat.
+`--permission-mode dontAsk` :: Qolgan hamma narsa rad etiladi, kutib qolmaydi.
+`--max-turns 20` :: Ko‘pi bilan 20 qadam.
+`--output-format json | jq -r '.result'` :: Natija JSON bo‘ladi, undan faqat matni olinadi.
 :::
 
-| Flag | Vazifasi |
+**Qachon:** aniq, takrorlanadigan ish. Noaniq ishni avval oddiy suhbatda qilib ko‘ring, keyin avtomatlashtiring.
+
+**Tipik xato:** u ham ruxsat so‘raydi deb kutish. So‘raydigan odam yo‘q, shuning uchun ruxsat kerak bo‘lgan ish **rad etiladi**. Kerakligini `--allowedTools` da yozing.
+:::
+
+| Sozlama | Nima qiladi |
 |---|---|
-| `--output-format text\|json\|stream-json` | Natija formati; `stream-json` uchun `--verbose` (va tokenlar uchun `--include-partial-messages`) |
-| `--json-schema '<schema>'` | Sxemaga mos `structured_output` (`--output-format json` bilan) |
-| `--allowedTools`, `--disallowedTools` | Ruxsat qoidalari (10-bob sintaksisi) |
-| `--permission-mode dontAsk\|acceptEdits\|auto` | Asosiy rejim; `dontAsk` — ro‘yxatdan tashqari hamma narsa rad |
-| `--permission-prompts none` | Javob beradigan odam yo‘q: prompt kutadigan har narsa rad |
-| `--max-turns N`, `--max-budget-usd X` | Sikl va xarajat chegarasi |
-| `--bare` | Hook, skill, plugin, MCP, `CLAUDE.md`, avto xotirani **avtomatik topmaydi** — tez va bashorat qilinadigan |
-| `--append-system-prompt`, `--settings`, `--mcp-config`, `--agents` | Kerakli kontekstni aniq berish (ayniqsa `--bare` bilan) |
-| `--continue`, `--resume <id>` | Oldingi sessiyani davom ettirish |
-| `--model`, `--fallback-model` | Model tanlash |
+| `--output-format text\|json\|stream-json` | Natija ko‘rinishi |
+| `--json-schema '<schema>'` | Javob aniq shakldagi JSON bo‘lsin (`structured_output`) |
+| `--allowedTools`, `--disallowedTools` | Ruxsat va taqiq (10-bobdagidek) |
+| `--permission-mode dontAsk\|acceptEdits\|auto` | Rejim |
+| `--permission-prompts none` | So‘raladigan hamma narsa rad |
+| `--max-turns N`, `--max-budget-usd X` | Qadam va pul chegarasi |
+| `--bare` | Hook, skill, server va `CLAUDE.md` siz: tez va bir xil ishlaydi |
+| `--append-system-prompt`, `--settings`, `--mcp-config`, `--agents` | Kerakli narsani aniq berish |
+| `--continue`, `--resume <id>` | Oldingi suhbatni davom ettirish |
+| `--model`, `--fallback-model` | Model va zaxirasi |
 
-**JSON natija** (`--output-format json`): `type: "result"`, `subtype` (`success`, `error_max_turns`, `error_during_execution`, `error_max_budget_usd`), `is_error`, `result` (matn), `structured_output`, `session_id`, `num_turns`, `duration_ms`, `total_cost_usd`, `usage`, `permission_denials`.
+**JSON natijada** nimalar bor: `subtype` — uddaladimi yoki nega to‘xtadi, `result` — matni, `total_cost_usd` — narxi, `num_turns` — qadamlar, `permission_denials` — nimalar rad etildi, `session_id`.
 
-**stream-json** — har qator alohida JSON hodisa: `system/init` (model, asboblar, MCP serverlar va holati, plugin’lar va `plugin_errors`), `assistant` (matn va `tool_use`), `user` (`tool_result`), `system/api_retry`, `stream_event` (token delta’lari) va oxirida `result`. Subagent xabarlarida `parent_tool_use_id` — qaysi chaqiruvga tegishli (mashq 13.2).
+**`stream-json`** — har qadam alohida qatorda keladi, oxirgisi `result` (13.2-mashq).
 
 ::: warn Diqqat
-`--bare` siz `claude -p` loyihaning `.claude/settings.json` hook’larini ishga tushiradi va `.mcp.json` serverlariga **ishonch oynasisiz** ulanadi (10-bob). Begona repo’da yoki issue/PR matni bilan ishlaganda: `--bare` (kerakli narsani flag bilan bering), `--setting-sources user` yoki `--settings '{"disableAllHooks": true}'`. `--bare` claude.ai login’ini ishlatmaydi — `ANTHROPIC_API_KEY` kerak.
+`--bare` siz ishga tushirilsa, loyihadagi hook’lar va serverlar **so‘ramasdan** ishlay boshlaydi (10-bob). Begona loyihada yoki begona matn bilan ishlaganda doim `--bare` qo‘shing. U obuna bilan ishlamaydi, `ANTHROPIC_API_KEY` kerak.
 :::
 
-**Ko‘p fayl — sikl bilan.** Best practices’dagi naqsh: bitta fayl — bitta run, aniq javob formati, chegaralangan asboblar.
+**Ko‘p faylga bir xil ish.** Har faylga alohida ishga tushiriladi:
 
 ```bash
 for file in $(cat files.txt); do
@@ -73,21 +81,27 @@ for file in $(cat files.txt); do
 done
 ```
 
-Avval 3 faylda sinang, promptni tuzating, keyin qolganini. Parallel ishlatsangiz — har biriga alohida worktree (`claude -w`) va umumiy xarajat chegarasi (mashq 13.5). Sessiya ichida bu ishni `/batch` qiladi: vazifani 5–30 bo‘lakka bo‘ladi, har biri o‘z worktree’sida, PR bilan.
+::: izoh
+`for file in $(cat files.txt)` :: Ro‘yxatdagi har fayl uchun.
+`Reply OK or FAIL.` :: Javobi aniq bo‘lsin, skript o‘qiy olsin.
+`--allowedTools "Read,Edit,Bash(git add *),Bash(git commit *)"` :: Faqat shu ishlar.
+:::
+
+Avval 3 ta faylda sinang, topshiriqni tuzating, keyin qolganiga. Bir vaqtda ishlatsangiz, har biriga loyihaning alohida nusxasi (`claude -w`) kerak. Oddiy suhbatda buni `/batch` qiladi.
 
 ## GitHub Actions
 
-**Vazifasi.** Claude Code’ni repo hodisalariga ulash: `@claude` izohi, yangi PR, yangi issue, jadval.
+**Bu nima.** Claude’ni GitHub’dagi hodisalarga ulash: izohda `@claude` yozilsa, yangi pull request ochilsa yoki jadval bo‘yicha o‘zi ishga tushadi.
 
-::: sim agent-ci | Oddiy review va zararli fork PR.
+::: sim agent-ci | Oddiy tekshirish va begona odamning zararli pull request’i.
 :::
 
-**O‘rnatish.** Eng tezi — Claude Code’da `/install-github-app`: Claude GitHub App’ni o‘rnatadi, sirni (`ANTHROPIC_API_KEY` yoki obuna uchun `CLAUDE_CODE_OAUTH_TOKEN`) qo‘shadi va workflow fayllari bilan PR ochadi. Qo‘lda: App’ni o‘rnating, sirni qo‘shing, `examples/claude.yml` ni nusxalang.
+**O‘rnatish.** Eng osoni — Claude Code’da `/install-github-app`: hammasini o‘zi sozlaydi va kerakli fayllar bilan pull request ochadi. Kalit GitHub’ning sirlar bo‘limida saqlanadi (`ANTHROPIC_API_KEY` yoki obuna uchun `CLAUDE_CODE_OAUTH_TOKEN`).
 
-**Ikki rejim** — `prompt` kiritmasiga qarab avtomatik:
+**Ikki xil ishlaydi:**
 
-- **Interaktiv** (`prompt` yo‘q): issue/PR izohida `@claude` (`trigger_phrase`) — Claude javobni o‘sha yerga izoh qilib yozadi va ish davomida yangilaydi.
-- **Avtomatlashtirish** (`prompt` bor): hodisa bo‘yicha darhol ishlaydi (PR ochildi, jadval); natija — workflow log’ida yoki prompt buyursa PR’da.
+- **Suhbat** (`prompt` yozilmagan): kimdir izohda `@claude` deb yozsa, o‘sha yerga javob yozadi.
+- **Avtomatik** (`prompt` yozilgan): hodisa bo‘lishi bilan ishlaydi.
 
 ```yaml
 name: Claude Code
@@ -117,7 +131,16 @@ jobs:
           claude_args: "--max-turns 15 --model claude-sonnet-5-6"
 ```
 
-PR review uchun avtomatlashtirish rejimi — rasmiy `code-review` plugin’i bilan:
+::: izoh
+`issue_comment:` :: Kimdir izoh yozganda ishga tushadi.
+`if: contains(github.event.comment.body, '@claude')` :: Faqat izohda `@claude` bo‘lsa.
+`timeout-minutes: 20` :: 20 daqiqadan keyin to‘xtaydi.
+`contents: write` :: Nimalarga ruxsat berilgani. Keragidan ortig‘ini bermang.
+`${{ secrets.ANTHROPIC_API_KEY }}` :: Kalit GitHub sirlaridan olinadi, faylga yozilmaydi.
+`claude_args: "--max-turns 15 --model claude-sonnet-5-6"` :: Oddiy sozlamalar, `claude -p` dagidek.
+:::
+
+Har pull request’ni o‘zi ko‘rib chiqishi uchun — tayyor `code-review` plugin’i bilan:
 
 ```yaml
 on:
@@ -139,33 +162,39 @@ jobs:
           claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
 ```
 
-| Kiritma | Vazifasi |
+::: izoh
+`types: [opened, synchronize, ready_for_review, reopened]` :: Ochilganda va yangi kod qo‘shilganda.
+`permissions: { contents: read, …` :: Faqat o‘qish huquqi.
+`prompt: "/code-review:code-review --comment …` :: Nima qilishi: tekshirib, izoh yozsin.
+:::
+
+| Sozlama | Nima uchun |
 |---|---|
-| `prompt` | Ko‘rsatma yoki skill (`/skill-nomi`, `/plugin:skill`) |
-| `claude_args` | Istalgan CLI flag’lari: `--max-turns`, `--model`, `--allowedTools`, `--mcp-config` |
-| `anthropic_api_key` / `claude_code_oauth_token` | Autentifikatsiya (sir orqali!) |
-| `settings` | Claude Code sozlamalari (JSON yoki fayl yo‘li) |
-| `plugin_marketplaces`, `plugins` | Plugin’larni o‘rnatish |
-| `trigger_phrase` | Standart `@claude` |
-| `use_bedrock` / `use_vertex` / `use_foundry` | Bulut provayderi (OIDC bilan, statik kalitsiz) |
+| `prompt` | Topshiriq yoki skill nomi |
+| `claude_args` | `claude -p` dagi hamma sozlamalar |
+| `anthropic_api_key` / `claude_code_oauth_token` | Kirish (sirlardan!) |
+| `settings` | Claude Code sozlamalari |
+| `plugin_marketplaces`, `plugins` | Plugin o‘rnatish |
+| `trigger_phrase` | Chaqiruvchi so‘z, odatda `@claude` |
+| `use_bedrock` / `use_vertex` / `use_foundry` | Bulut orqali ishlatish |
 
-**Kim ishga tushira oladi.** Issue va PR hodisalarida — faqat repo’ga **yozish huquqi** bor foydalanuvchi (`allowed_non_write_users` bilan kengaytirish mumkin, ehtiyot bo‘ling); bot’lar — faqat `allowed_bots` da ko‘rsatilsa (bot’lar bir-birini cheksiz chaqirmasin). Ochiq repo’larda fork PR’lari uchun GitHub sirlarni bermaydi — review faqat repo ichidagi branch’lardan.
+**Kim ishga tushira oladi.** Faqat loyihaga **yozish huquqi** borlar. `allowed_non_write_users` bilan kengaytirish mumkin, lekin ehtiyot bo‘ling. Begona nusxadan (fork) kelgan pull request’ga GitHub sirlarni bermaydi.
 
-**Xarajat.** Ikki xil: GitHub Actions daqiqalari va API tokenlari. Kamaytirish: aniq `@claude` so‘rovlari, issue shablonlari, qisqa `CLAUDE.md`, `--max-turns`, `timeout-minutes`, `concurrency` guruhlari.
+**Narxi.** GitHub daqiqalari va API tokenlari. Kamaytirish: aniq topshiriq, `--max-turns`, `timeout-minutes`.
 
 ::: note Eslatma
-`@beta` dan `@v1` ga o‘tish: `mode` kiritmasi olib tashlandi (avtomatik), `direct_prompt` → `prompt`, `max_turns`/`model` → `claude_args`, `custom_instructions` → `--append-system-prompt`. GitLab uchun — GitLab CI/CD integratsiyasi xuddi shu Agent SDK ustida.
+Eski `@beta` dan `@v1` ga o‘tganda: `mode` olib tashlangan, `direct_prompt` → `prompt`, `max_turns` va `model` → `claude_args`. GitLab uchun ham shunday integratsiya bor.
 :::
 
 ## Claude Agent SDK
 
-**Vazifasi.** Claude Code’ning sikli, asboblari, kontekst boshqaruvi, ruxsatlari va hook’larini **o‘z dasturingiz ichida** ishlatish — CLI’ni parse qilmasdan, tipli xabarlar va callback’lar bilan.
+**Bu nima.** Claude Code’ning butun mexanizmi — fayl o‘qish, buyruq ishlatish, ruxsatlar — kutubxona ko‘rinishida. Uni **o‘z dasturingizga** qo‘shasiz.
 
-::: sim sdk-tuzilma | Oddiy ish va ruxsat so‘rovi: ilovangiz qaysi paytda qaror qabul qiladi?
+::: sim sdk-tuzilma | Oddiy ish va ruxsat so‘rovi: dasturingiz qachon qaror qabul qiladi?
 :::
 
 ::: api query({ prompt, options }) → AsyncGenerator<SDKMessage> ¦ @anthropic-ai/claude-agent-sdk
-`npm install @anthropic-ai/claude-agent-sdk` (Python: `claude-agent-sdk`). Paket mos Claude Code binarini o‘zi bilan olib keladi. `query()` xabarlar oqimini qaytaradi; oxirgisi — `type: "result"`.
+Agentni ishga tushiradi va har qadamini **xabar** qilib berib turadi. Oxirgi xabar — `type: "result"`. O‘rnatish: `npm install @anthropic-ai/claude-agent-sdk` (Python: `claude-agent-sdk`).
 
 ```ts
 import { query } from '@anthropic-ai/claude-agent-sdk'
@@ -188,27 +217,38 @@ for await (const msg of query({
 }
 ```
 
-**Qachon:** agent kerak bo‘lgan **mahsulot**: ichki Slack bot, issue triage xizmati, kod generatsiya pipeline’i, o‘z UI’ingiz. **Qachon emas:** bitta CI qadami (`claude -p` yoki Action soddaroq) yoki kod agenti kerak bo‘lmagan chat (Messages API).
-
-**Tipik xato:** `allowedTools` ni “faqat shu asboblar” deb tushunish — u faqat **so‘ramay ruxsat beradi**, boshqalarini cheklamaydi. Cheklash — `disallowedTools`, `permissionMode: 'dontAsk'` va `canUseTool`.
+::: izoh
+`for await (const msg of query({` :: Har qadamni kelishi bilan olib boradi.
+`cwd: '/srv/taskflow'` :: Qaysi papkada ishlasin.
+`allowedTools: ['Read', 'Grep', 'Glob', 'Bash(pnpm test *)']` :: So‘ramasdan qila oladiganlari.
+`disallowedTools: ['WebFetch', 'Bash(curl *)']` :: Umuman mumkin emas.
+`permissionMode: 'dontAsk'` :: Qolgani rad etiladi.
+`maxBudgetUsd: 1` :: 1 dollardan ortiq sarflamasin.
+`settingSources: ['project']` :: Loyihadagi `CLAUDE.md` va skill’larni ham o‘qisin.
+`msg.subtype` :: Uddaladimi yoki nega to‘xtadi.
 :::
 
-**Asosiy `Options`:**
+**Qachon:** agent **mahsulotingizning** bir qismi bo‘lsa: ichki bot, o‘z xizmatingiz. Bitta CI qadami uchun `claude -p` yetadi.
 
-| Maydon | Vazifasi |
+**Tipik xato:** `allowedTools` ni “faqat shular” deb tushunish. U faqat **so‘ramasdan** ruxsat beradi. Cheklash — `disallowedTools` yoki `permissionMode: 'dontAsk'`.
+:::
+
+**Asosiy sozlamalar:**
+
+| Maydon | Nima uchun |
 |---|---|
-| `allowedTools` / `disallowedTools` | Ruxsat qoidalari; bare nom `disallowedTools` da asbobni kontekstdan olib tashlaydi |
-| `permissionMode` | `default`, `acceptEdits`, `plan`, `dontAsk`, `auto`, `bypassPermissions` |
-| `canUseTool(name, input, opts)` | Qoidalar hal qilmagan chaqiruv uchun **sizning** qaroringiz: `{ behavior: 'allow', updatedInput? }` yoki `{ behavior: 'deny', message }` |
-| `hooks` | `{ PreToolUse: [{ matcher: 'Edit\|Write', hooks: [async (input) => ({ … })] }] }` — 8-bobdagi JSON chiqishi bilan bir xil |
-| `mcpServers` | Tashqi serverlar yoki `createSdkMcpServer({ name, tools: [tool(...)] })` — jarayon ichidagi o‘z asboblaringiz |
-| `agents` | Subagentlar: `{ reviewer: { description, prompt, tools, model } }` |
-| `systemPrompt` | Satr (to‘liq almashtirish) yoki `{ type: 'preset', preset: 'claude_code', append }` |
-| `settingSources` | Qaysi `settings.json`/`CLAUDE.md`/skill’lar yuklanadi (`'user'`, `'project'`, `'local'`) |
-| `maxTurns`, `maxBudgetUsd`, `model`, `cwd`, `resume`, `env` | Chegara, model, papka, sessiyani davom ettirish, muhit |
-| `outputFormat` | `{ type: 'json_schema', schema }` → `result.structured_output` |
+| `allowedTools` / `disallowedTools` | Ruxsat va taqiq |
+| `permissionMode` | Rejim: `default`, `acceptEdits`, `plan`, `dontAsk`, `auto`, `bypassPermissions` |
+| `canUseTool(name, input, opts)` | Qoida bo‘lmagan holatda **sizning funksiyangiz** hal qiladi: `allow` yoki `deny` va sababi |
+| `hooks` | 8-bobdagi hook’lar, kod ichida |
+| `mcpServers` | Serverlar yoki o‘z funksiyalaringiz (pastda) |
+| `agents` | Yordamchi agentlar |
+| `systemPrompt` | Umumiy ko‘rsatma: o‘zingizniki yoki Claude Code’nikiga qo‘shimcha |
+| `settingSources` | Qaysi sozlama fayllari o‘qilsin |
+| `maxTurns`, `maxBudgetUsd`, `model`, `cwd`, `resume`, `env` | Chegaralar, model, papka, davom ettirish |
+| `outputFormat` | Javob aniq shakldagi JSON |
 
-**O‘z asbobingiz.** Agentga TaskFlow API’si kerak — MCP serverni alohida jarayon qilmasdan:
+**O‘z funksiyangizni berish.** Agentga TaskFlow ma’lumoti kerak, alohida server ko‘tarmasdan:
 
 ```ts
 import { query, tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk'
@@ -228,73 +268,79 @@ const q = query({
 })
 ```
 
-**Natija xabari** (`SDKResultMessage`): `subtype` (`success` yoki `error_max_turns`, `error_during_execution`, `error_max_budget_usd`, `error_max_structured_output_retries`), `result` (muvaffaqiyatda), `errors` (xatoda), `total_cost_usd`, `num_turns`, `usage`, `modelUsage`, `permission_denials`, `structured_output`, `session_id`. Xarajat — mijoz tomonidagi **taxmin**, hisob-faktura bilan farq qilishi mumkin.
+::: izoh
+`tool('get_task', 'Vazifani ID bo‘yicha o‘qiydi', { id: z.string() },` :: Nomi, izohi va qanday qiymat olishi.
+`createSdkMcpServer({` :: Funksiyalar to‘plami, dasturingizning o‘zida ishlaydi.
+`allowedTools: ['mcp__taskflow__get_task', 'Read', 'Grep']` :: To‘liq nomi bilan ruxsat beriladi.
+:::
+
+**Oxirgi xabarda** `subtype` ga qarang: `success` — uddaladi; `error_max_turns`, `error_max_budget_usd` — chegaraga yetdi; `error_during_execution` — xato. `total_cost_usd` — taxminiy narx.
 
 | | Agent SDK | Messages API (4-tom) | Claude Managed Agents |
 |---|---|---|---|
-| Sikl | Tayyor (Claude Code) | O‘zingiz yozasiz | Tayyor, serverda |
-| Asboblar | Fayl, Bash, qidiruv, MCP, subagent | O‘zingiz e’lon qilasiz | Boshqariladigan sandbox |
-| Qayerda ishlaydi | Sizning jarayon/konteyneringiz | Istalgan joy | Anthropic infratuzilmasi |
-| Qachon | Kod va fayllar bilan ishlaydigan agent | Chat, RAG, strukturali chiqish | O‘z infratuzilmasiz uzoq agent ishi |
+| Aylanma | Tayyor | O‘zingiz yozasiz | Tayyor, serverda |
+| Asboblar | Fayl, terminal, qidiruv, MCP | O‘zingiz berasiz | Alohida muhitda |
+| Qayerda ishlaydi | Sizning serveringizda | Istalgan joyda | Anthropic’da |
+| Qachon | Kod va fayllar bilan ishlaydigan agent | Chat, RAG | O‘z serveringiz bo‘lmasa |
 
 ## Nazoratsiz agentni xavfsiz qilish
 
-CI va SDK’da agent **siz yo‘qligingizda** ishlaydi va ko‘pincha ishonchsiz kontentni (issue matni, PR diff’i) o‘qiydi — 10-bobdagi “halokatli uchlik” bu yerda eng real:
+Bu yerda agent **siz yo‘g‘ingizda** ishlaydi va ko‘pincha begona matn o‘qiydi, shuning uchun 10-bobdagi xavf eng katta:
 
-1. **Minimal asboblar**: `--allowedTools`/`allowedTools` faqat kerakli; `dontAsk` yoki `--permission-prompts none`.
-2. **Minimal token**: workflow `permissions:` — faqat kerakli; review uchun `contents: read`.
-3. **Kim ishga tushiradi**: yozish huquqi tekshiruvi, `allowed_bots` ehtiyotkorlik bilan.
-4. **Chegara**: `--max-turns`, `--max-budget-usd`/`maxBudgetUsd`, `timeout-minutes`.
-5. **Izolyatsiya**: konteyner/runner, sandbox, tarmoq ro‘yxati; `--bare` begona konfiguratsiyaga qarshi.
-6. **Natija odamga**: agent PR ochadi — merge’ni odam qiladi; branch protection.
-7. **Kuzatuv**: `total_cost_usd`, `permission_denials`, transkript artefakt sifatida, OpenTelemetry.
+1. **Kam asbob:** faqat kerakligiga ruxsat, qolgani rad (`dontAsk`).
+2. **Kam huquqli kalit:** GitHub’da `permissions:` faqat kerakligi, tekshirish uchun `contents: read`.
+3. **Kim ishga tushiradi:** faqat yozish huquqi borlar.
+4. **Chegara:** qadam, pul va vaqt.
+5. **Alohida muhit:** konteyner, internet ro‘yxati, `--bare`.
+6. **Oxirgi so‘z odamda:** agent pull request ochadi, qo‘shishni odam qiladi.
+7. **Kuzatish:** narx, rad etilganlar, suhbat yozuvi saqlanadi.
 
 ::: rare
-- **`--input-format stream-json`** — `-p` ga xabarlarni oqim bilan yuborish (ko‘p turn’li dastur).
-- **`--permission-prompt-tool <mcp asbob>`** — ruxsat so‘rovlarini o‘z MCP asbobingizga yo‘naltirish.
-- **`claude ultrareview`** — CI’dan bulutli chuqur review, natija stdout’ga.
-- **`/schedule` va routines** — bulutdagi jadvalli vazifalar (noutbuk yopiq bo‘lsa ham); `/loop` — sessiya ichida takrorlash.
-- **`query.interrupt()`, `setPermissionMode()`** — oqim rejimida ishni to‘xtatish va rejimni o‘zgartirish.
-- **Workload identity federation** — Action’da statik API kalitsiz, GitHub OIDC orqali.
+- **`--input-format stream-json`** — `claude -p` ga xabarlarni ketma-ket berish.
+- **`--permission-prompt-tool <mcp asbob>`** — ruxsat so‘rovini o‘z funksiyangizga yo‘naltirish.
+- **`claude ultrareview`** — bulutdagi chuqur tekshiruv.
+- **`/schedule` va routines** — bulutda jadval bo‘yicha; `/loop` — suhbat ichida takrorlash.
+- **`query.interrupt()`, `setPermissionMode()`** — ish paytida to‘xtatish va rejimni almashtirish.
+- **Workload identity federation** — GitHub’da doimiy kalitsiz kirish.
 :::
 
 ## Muqobillar
 
 | Vosita | Qachon |
 |---|---|
-| **Code Review** (12-bob) | Faqat PR review kerak, workflow yozmasdan (Team/Enterprise) |
-| **Bulut sessiyalari** (claude.ai/code) | Vazifani bulutga topshirish, natijada PR |
-| **GitLab CI/CD** | GitLab’da xuddi shu Agent SDK |
-| **Messages API + o‘z siklingiz** | To‘liq nazorat, kod agenti emas |
-| **Renovate/Dependabot** | Deterministik bog‘liqlik yangilash — agent kerak emas |
+| **Code Review** (12-bob) | Faqat pull request tekshirish kerak |
+| **Bulutdagi suhbat** (claude.ai/code) | Vazifani topshirib, tayyor pull request olish |
+| **GitLab CI/CD** | GitLab ishlatsangiz |
+| **Messages API** | To‘liq nazorat, kod agenti kerak emas |
+| **Renovate, Dependabot** | Paketlarni yangilash — agent shart emas |
 
 ## Tipik xatolar
 
-1. **`claude -p` da `--allowedTools` siz ish kutish** — so‘raladigan hamma narsa rad etiladi.
-2. **`allowedTools` ni cheklov deb tushunish** — u faqat ruxsat beradi.
-3. **API kalitini workflow fayliga yozish** — faqat `${{ secrets.… }}`.
-4. **`--max-turns`, `timeout-minutes` siz workflow** — cheksiz xarajat.
-5. **Hamma foydalanuvchiga (`allowed_non_write_users: "*"`) `@claude` ni ochish.**
-6. **`stream-json` dan oxirgi qatorni natija deb olish** — `type === 'result'` bo‘yicha qidiring.
-7. **`structured_output` borligini tekshirmasdan ishlatish** — rad etilgan run’da u yo‘q.
-8. **Begona repo’da `--bare` siz `-p`** — hook’lar va `.mcp.json` ishonchsiz ishlaydi.
-9. **Agentga merge huquqi berish** — PR’ni odam tasdiqlasin.
-10. **Bir vaqtda o‘nlab run, bitta worktree’da** — o‘zgarishlar to‘qnashadi.
+1. **`claude -p` ga ruxsat bermaslik** — hammasi rad etiladi.
+2. **`allowedTools` ni cheklov deb tushunish.**
+3. **Kalitni workflow fayliga yozish.**
+4. **Qadam va vaqt chegarasi yo‘q.**
+5. **`@claude` ni hammaga ochish** (`allowed_non_write_users: "*"`).
+6. **Oqimning oxirgi qatorini natija deb olish** — `type === 'result'` ni qidiring.
+7. **`structured_output` borligini tekshirmaslik.**
+8. **Begona loyihada `--bare` siz ishlatish.**
+9. **Agentga qo‘shish (merge) huquqini berish.**
+10. **Bir vaqtda o‘nlab ish bitta papkada.**
 
 ## Xavfsizlik
 
-- Sirlar — faqat GitHub Secrets/OIDC; agent jarayoniga keraksiz tokenlarni bermang.
-- `GITHUB_TOKEN` bilan qilingan commit’lar boshqa workflow’larni ishga tushirmaydi — CI’ni App tokeni bilan ishlating, lekin huquqlarni minimal tuting.
-- Issue va PR matni — ishonchsiz kontent: tarmoq va yozish asboblarini cheklang.
-- `REVIEW.md`, `CLAUDE.md`, workflow fayllari o‘zgarishlarini CODEOWNERS orqali himoyalang — PR muallifi agent qoidalarini o‘zgartirmasin.
-- Har run’ning `total_cost_usd` va `permission_denials` ini log qiling; g‘ayrioddiy o‘sish — signal.
+- Sirlar faqat GitHub Secrets’da, agentga keraksizini bermang.
+- `GITHUB_TOKEN` bilan qilingan commit boshqa jarayonlarni ishga tushirmaydi. App kalitini ishlatsangiz, huquqi kam bo‘lsin.
+- Issue va pull request matni begona: internet va yozishni cheklang.
+- `REVIEW.md`, `CLAUDE.md` va workflow fayllarini CODEOWNERS bilan himoyalang.
+- Narx va rad etishlarni yozib boring: keskin oshsa, nimadir noto‘g‘ri.
 
 ::: new SDK va CI 2026
-- **`claude-code-action@v1`** — rejim avtomatik, `claude_args`, plugin’lar, workload identity federation.
-- **`-p` Manual rejimda boshlanadi** (v2.1.302+); `--permission-prompts none` (v2.1.259+).
-- **`--bare`** — tavsiya etilgan skript rejimi; kelajakda `-p` uchun standart bo‘ladi.
-- **`--json-schema`** va `structured_output`; `--max-budget-usd`.
-- **`/install-github-app`** — App, sir va workflow’lar bir buyruqda; review workflow’i PR’ga izoh yozadi.
+- **`claude-code-action@v1`** — rejimni o‘zi aniqlaydi, plugin’lar bilan ishlaydi.
+- **`claude -p` endi ruxsat so‘raydigan rejimda boshlanadi** (v2.1.302+).
+- **`--bare`** — skriptlar uchun tavsiya etiladi.
+- **`--json-schema`** va **`--max-budget-usd`**.
+- **`/install-github-app`** — hammasi bitta buyruqda.
 :::
 
 ## Mashqlar

@@ -102,6 +102,7 @@ async function runAssistant(user: User, messages: Anthropic.MessageParam[]) {
   throw new Error('Asbob chaqiruvlari limiti tugadi')
 }
 ```
+
 ::: izoh
 `for (let step = 0; step < 8; step++)` :: Ko‘pi bilan 8 aylanish. Chegarasiz qoldirmang.
 `messages.push({ role: 'assistant', content: msg.content })` :: Model javobi suhbatga to‘liq qo‘shildi.
@@ -203,6 +204,7 @@ export const tools: Anthropic.Tool[] = Object.entries(registry).map(([name, t]) 
   input_schema: z.toJSONSchema(t.schema) as Anthropic.Tool.InputSchema,
 }))
 ```
+
 ::: izoh
 `schema: SearchInput` :: Qanday qiymat olishi va tekshiruvi.
 `risk: 'read'` :: Xavf darajasi: tasdiq kerakmi, shundan bilinadi.

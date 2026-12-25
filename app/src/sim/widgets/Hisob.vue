@@ -24,21 +24,21 @@ const c = computed(() => {
   return { day, avg, peak, w, addDay, total, net, month, core, api, hot }
 })
 const rows = computed(() => { const x = c.value; return [
-  ['So‘rovlar / kun', `${T(v.dau)} × ${T(v.req)}`, T(x.day)],
-  ['O‘rtacha yuklama', `${T(x.day)} ÷ 86 400 s`, T(x.avg) + ' so‘rov/s', `tez hisob: ÷ 100 000 ≈ ${T(x.day / 1e5)}`],
-  ['Cho‘qqi yuklama', `${T(x.avg)} × ${v.peak}`, T(x.peak) + ' so‘rov/s', '', 'k'],
-  ['Shundan yozish', `${T(x.peak)} × ${String(v.wr).replace('.', ',')} %`, T(x.w) + ' yozuv/s', '', 'k'],
-  ['Yangi ma’lumot / kun', `${T(x.day * v.wr / 100)} × ${String(v.kb).replace('.', ',')} KB`, BY(x.addDay)],
-  [`${v.mon} oyda diskda`, `${BY(x.addDay)} × 30 × ${v.mon}`, BY(x.total), `indeks va nusxalar bilan ×3 ≈ ${BY(x.total * 3)}`, 'k'],
-  ['Tarmoq (cho‘qqi)', `${T(x.peak)} × ${v.resp} KB × 8`, x.net >= 1e9 ? T(x.net / 1e9) + ' Gbit/s' : T(x.net / 1e6) + ' Mbit/s', `oyiga ${BY(x.month)}`],
-  ['API nusxalari', `${T(x.peak)} × 8 ms ÷ 65 % band`, `${T(x.api)} + 1 zaxira`, `${x.core < 10 ? x.core.toFixed(1).replace('.', ',') : T(x.core)} yadro ish`, 'k'],
+  ['Kuniga nechta so‘rov', `${T(v.dau)} × ${T(v.req)}`, T(x.day)],
+  ['Soniyasiga o‘rtacha', `${T(x.day)} ÷ 86 400 s`, T(x.avg) + ' so‘rov/s', `tez hisob: ÷ 100 000 ≈ ${T(x.day / 1e5)}`],
+  ['Eng band paytda', `${T(x.avg)} × ${v.peak}`, T(x.peak) + ' so‘rov/s', '', 'k'],
+  ['Shundan bazaga yozish', `${T(x.peak)} × ${String(v.wr).replace('.', ',')} %`, T(x.w) + ' yozuv/s', '', 'k'],
+  ['Kuniga yangi ma’lumot', `${T(x.day * v.wr / 100)} × ${String(v.kb).replace('.', ',')} KB`, BY(x.addDay)],
+  [`${v.mon} oyda diskda`, `${BY(x.addDay)} × 30 × ${v.mon}`, BY(x.total), `indeks va zaxira nusxalar bilan ≈ ${BY(x.total * 3)}`, 'k'],
+  ['Internet tezligi (eng band payt)', `${T(x.peak)} × ${v.resp} KB × 8`, x.net >= 1e9 ? T(x.net / 1e9) + ' Gbit/s' : T(x.net / 1e6) + ' Mbit/s', `oyiga ${BY(x.month)}`],
+  ['Kerakli serverlar', `${T(x.peak)} × 8 ms ÷ 65 % band`, `${T(x.api)} + 1 zaxira`, `${x.core < 10 ? x.core.toFixed(1).replace('.', ',') : T(x.core)} ta protsessor yadrosi ishlaydi`, 'k'],
 ] })
 const verdict = computed(() => {
   const x = c.value, o = []
-  o.push(x.w < 1000 && x.total < 5e11 ? ['ok', '**Baza:** bitta PostgreSQL bemalol yetadi. Sharding haqida gapirmang ham.'] : x.w < 8000 && x.total < 5e12 ? ['mid', `**Baza:** bitta server hali ko‘taradi, lekin reja kerak: vaqt bo‘yicha bo‘limlash (partition), o‘qish replikasi, arxiv.`] : ['big', `**Baza:** ${x.w >= 8000 ? T(x.w) + ' yozuv/s' : BY(x.total)} — bitta serverdan oshdi. Sharding yoki shu ishga mo‘ljallangan ombor kerak.`])
-  o.push(x.peak < 300 ? ['ok', '**API:** 2 nusxa — yuklama uchun emas, biri yiqilsa ikkinchisi qolishi uchun.'] : x.peak < 5000 ? ['mid', '**API:** gorizontal masshtab, load balancer, holatsiz servis.'] : ['big', '**API:** avtomasshtab, bir nechta zona, CDN’siz bo‘lmaydi.'])
-  o.push(v.wr > 25 ? ['mid', '**Kesh:** yozish ko‘p — foydasi kam. Navbat va to‘plab yozish ko‘proq beradi.'] : x.peak < 100 ? ['ok', '**Kesh:** hozircha shart emas: to‘g‘ri indeks yetadi.'] : ['mid', `**Kesh:** o‘qish ${Math.round(100 - v.wr)} % — katta foyda. Issiq qism ≈ ${BY(c.value.hot)} RAM.`])
-  o.push(x.month > 5e13 ? ['big', `**Trafik:** oyiga ${BY(x.month)} — bulutda eng katta xarajat shu bo‘lishi mumkin. CDN birinchi navbatda.`] : ['ok', `**Trafik:** oyiga ${BY(x.month)} — muammo emas.`])
+  o.push(x.w < 1000 && x.total < 5e11 ? ['ok', '**Baza:** bitta PostgreSQL bemalol yetadi, bir nechta serverga bo‘lish haqida o‘ylamang.'] : x.w < 8000 && x.total < 5e12 ? ['mid', `**Baza:** bitta server hali ulguradi, lekin reja tuzing: jadvalni oylarga bo‘lish, o‘qish uchun nusxa (replika), eski ma’lumotni arxivlash.`] : ['big', `**Baza:** ${x.w >= 8000 ? T(x.w) + ' yozuv/s' : BY(x.total)} — bitta serverga sig‘maydi. Ma’lumotni bir nechta serverga bo‘lish (sharding) yoki maxsus baza kerak.`])
+  o.push(x.peak < 300 ? ['ok', '**Dastur serveri:** 2 ta. Yuk uchun emas, bittasi o‘chsa, ikkinchisi ishlab turishi uchun.'] : x.peak < 5000 ? ['mid', '**Dastur serveri:** bir nechta bir xil nusxa va oldida so‘rovlarni taqsimlovchi (load balancer). Server o‘zida hech narsa saqlamasin.'] : ['big', '**Dastur serveri:** soni o‘zi ko‘payib-kamayadigan bo‘lsin, turli data-markazlarda tursin, fayllar CDN’dan berilsin.'])
+  o.push(v.wr > 25 ? ['mid', '**Kesh (tayyor javoblar):** foydasi kam, chunki yozish ko‘p. Yozuvlarni navbatga yig‘ib, to‘plab yozish yaxshiroq.'] : x.peak < 100 ? ['ok', '**Kesh (tayyor javoblar):** hozircha kerak emas, to‘g‘ri indeks yetadi.'] : ['mid', `**Kesh (tayyor javoblar):** so‘rovlarning ${Math.round(100 - v.wr)} % i o‘qish, demak foydasi katta. Eng ko‘p so‘raladigan qism uchun ≈ ${BY(c.value.hot)} xotira kerak.`])
+  o.push(x.month > 5e13 ? ['big', `**Internet trafigi:** oyiga ${BY(x.month)}. Eng katta xarajat shu bo‘lishi mumkin, avval CDN qo‘shing.`] : ['ok', `**Internet trafigi:** oyiga ${BY(x.month)} — muammo emas.`])
   return o
 })
 // 3D: odamlar, API nusxalari, baza va fayllar hajmi — hammasi logarifmik
@@ -50,14 +50,14 @@ const items = computed(() => { const x = c.value, o = [], lg10 = q => Math.log10
 const S = [['Kunlik faol foydalanuvchi (DAU)', dau, 2, 8, () => T(v.dau)], ['So‘rov / foydalanuvchi / kun', req, 0, 3, () => T(v.req)], ['Yozish ulushi', wr, -1, 1.9, () => String(v.wr).replace('.', ',') + ' %'], ['Bitta yozuv hajmi', kb, -1, 3.7, () => BY(v.kb * 1000)], ['Bitta javob hajmi', resp, -1, 3.7, () => BY(v.resp * 1000)]]
 </script>
 <template>
-  <WidgetFrame title="Hajm hisobi: necha server, qancha disk?" intro="Slayderlarni suring — hisob qadamma-qadam qayta yoziladi. Aniq son emas, **tartib** muhim: o‘nmi, mingmi yoki yuz mingmi." note="Taxminlar: bitta so‘rovga 8 ms protsessor, server 65 % band. O‘z tizimingizda bu sonni yuklama testidan oling.">
+  <WidgetFrame title="Hisoblaymiz: nechta server va qancha disk kerak?" intro="Tizimni qurishdan oldin taxminiy hisob qilinadi: soniyasiga nechta so‘rov keladi, bir yilda qancha joy to‘ladi. Surgichlarni suring, hisob qadamma-qadam qayta yoziladi. Aniq son emas, **tartibi** muhim: o‘ntami, mingtami yoki yuz mingtami." note="Bu yerda bitta so‘rovga 8 millisekund protsessor ishi ketadi va server 65 % band ushlanadi deb olingan. O‘z tizimingizda bu sonni sinov bilan o‘lchang.">
     <div class="jn-tabs"><button v-for="(p, i) in PRE" :key="p[0]" type="button" :class="{ on: on === i }" @click="set(i)">{{ p[0] }}<small>{{ p[1] }}</small></button></div>
     <Blocks3D :items="items" :h="350" :az="-.26" :el=".5" :floor=".6" :pad="{ x: 16, t: 34, b: 26 }" label="Foydalanuvchilar, serverlar va baza hajmi" />
     <div class="hs">
       <div class="hs-in wd-c">
         <label v-for="s in S" :key="s[0]"><span>{{ s[0] }}: <b>{{ s[4]() }}</b></span><input v-model.number="s[1].value" type="range" :min="s[2]" :max="s[3]" step="0.05" /></label>
-        <label><span>Cho‘qqi / o‘rtacha: <b>×{{ v.peak }}</b></span><input v-model.number="v.peak" type="range" min="1" max="15" step="1" @input="on = -1" /></label>
-        <label><span>Saqlash muddati: <b>{{ v.mon }} oy</b></span><input v-model.number="v.mon" type="range" min="1" max="84" step="1" @input="on = -1" /></label>
+        <label><span>Eng band payt o‘rtachadan: <b>{{ v.peak }} barobar ko‘p</b></span><input v-model.number="v.peak" type="range" min="1" max="15" step="1" @input="on = -1" /></label>
+        <label><span>Ma’lumot saqlanadi: <b>{{ v.mon }} oy</b></span><input v-model.number="v.mon" type="range" min="1" max="84" step="1" @input="on = -1" /></label>
       </div>
       <ol class="hs-r"><li v-for="r in rows" :key="r[0]" :class="r[4]"><span>{{ r[0] }}</span><code>{{ r[1] }}</code><b>{{ r[2] }}</b><small v-if="r[3]">{{ r[3] }}</small></li></ol>
     </div>

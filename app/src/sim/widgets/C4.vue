@@ -8,21 +8,21 @@ const emit = defineEmits(['finish'])
 // quti: [id, nom, texnologiya/tur, izoh, x, y, w, tur, ichkariga]
 const LV = {
   context: {
-    t: '1 · Context', who: 'Hamma uchun: mijoz, rahbar, yangi dasturchi', q: 'Tizim kimga xizmat qiladi va nimalarga bog‘liq?',
-    b: [['user', 'Jamoa a’zosi', 'odam', 'Vazifalarni yaratadi, holatini kuzatadi, AI’dan xulosa so‘raydi.', 40, 20, 150, 'p'], ['admin', 'Tashkilot egasi', 'odam', 'A’zolar va to‘lovni boshqaradi.', 250, 20, 150, 'p'], ['tf', 'TaskFlow', 'bizning tizim', 'Loyiha va vazifalarni boshqarish. Ichini ko‘rish uchun bosing.', 130, 130, 180, 's', 'container'], ['mail', 'Email xizmati', 'tashqi', 'Bildirishnoma xatlari. Ishlamasa — xat kechikadi, tizim ishlaydi.', 20, 250, 125, 'e'], ['ai', 'Claude API', 'tashqi', 'Xulosa va savol-javob. Ishlamasa — tugma o‘chadi.', 158, 250, 125, 'e'], ['pay', 'To‘lov tizimi', 'tashqi', 'Obuna to‘lovi. Natija webhook orqali keladi.', 296, 250, 125, 'e']],
+    t: '1 · Context: butun tizim', who: 'Hammaga tushunarli: mijozga, rahbarga, yangi dasturchiga', q: 'Tizimdan kim foydalanadi va u qaysi boshqa tizimlarga bog‘liq?',
+    b: [['user', 'Jamoa a’zosi', 'odam', 'Vazifa yaratadi, holatini kuzatadi, AI’dan xulosa so‘raydi.', 40, 20, 150, 'p'], ['admin', 'Tashkilot egasi', 'odam', 'A’zolar va to‘lovni boshqaradi.', 250, 20, 150, 'p'], ['tf', 'TaskFlow', 'bizning tizim', 'Bizning tizim: loyiha va vazifalar shu yerda. Ichini ko‘rish uchun bosing.', 130, 130, 180, 's', 'container'], ['mail', 'Email xizmati', 'tashqi', 'Xabar xatlarini yuboradi. O‘chsa, xat kechikadi, tizim esa ishlayveradi.', 20, 250, 125, 'e'], ['ai', 'Claude API', 'tashqi', 'Xulosa yozadi va savolga javob beradi. O‘chsa, faqat AI tugmasi ishlamaydi.', 158, 250, 125, 'e'], ['pay', 'To‘lov tizimi', 'tashqi', 'Obuna to‘lovini oladi. To‘lov o‘tganini o‘zi xabar qiladi (webhook).', 296, 250, 125, 'e']],
     e: [['user', 'tf', 'ishlatadi'], ['admin', 'tf', 'boshqaradi'], ['tf', 'mail', 'SMTP/API'], ['tf', 'ai', 'HTTPS'], ['tf', 'pay', 'HTTPS']],
   },
   container: {
-    t: '2 · Container', who: 'Dasturchilar va DevOps uchun', q: 'Alohida ishga tushadigan qismlar qaysilar va ular qanday gaplashadi?',
-    b: [['web', 'Web ilova', 'Nuxt 4, SSR', 'Sahifalarni chizadi. Brauzer va Node’da ishlaydi.', 20, 26, 125, 'c'], ['api', 'API', 'NestJS', 'Biznes qoidalar, ruxsatlar. Ichini ko‘rish uchun bosing.', 160, 26, 125, 'c', 'component'], ['wk', 'Worker', 'Node.js, BullMQ', 'Email, embedding, hisobot: sekin ishlar fonda.', 300, 26, 125, 'c'], ['db', 'Baza', 'PostgreSQL', 'Yagona haqiqat manbai: jadvallar, pgvector, outbox. Tenant ajratish — RLS.', 8, 170, 100, 'd'], ['s3', 'Fayllar', 'S3 API', 'Biriktirilgan fayllar. Brauzer presigned URL bilan to‘g‘ridan-to‘g‘ri yuklaydi.', 118, 170, 100, 'd'], ['rd', 'Redis', 'kesh, navbat', 'Yo‘qolsa — sekinlashadi, ma’lumot yo‘qolmaydi.', 228, 170, 100, 'd'], ['ai', 'Claude API', 'tashqi', 'Faqat worker va API orqali, kalit serverda.', 338, 170, 100, 'e']], h: 250,
+    t: '2 · Container: katta qismlar', who: 'Dasturchilar uchun', q: 'Alohida ishga tushadigan qismlar qaysilar va ular qanday gaplashadi?',
+    b: [['web', 'Web ilova', 'Nuxt 4, SSR', 'Foydalanuvchi ko‘radigan sahifalar.', 20, 26, 125, 'c'], ['api', 'API', 'NestJS', 'So‘rovlarni qabul qiladi, qoida va ruxsatlarni tekshiradi. Ichini ko‘rish uchun bosing.', 160, 26, 125, 'c', 'component'], ['wk', 'Worker', 'Node.js, BullMQ', 'Sekin ishlarni fonda bajaradi: email, hisobot, AI uchun tayyorgarlik.', 300, 26, 125, 'c'], ['db', 'Baza', 'PostgreSQL', 'Asosiy ma’lumot shu yerda. Har tashkilot faqat o‘zinikini ko‘rishini ham baza nazorat qiladi (RLS).', 8, 170, 100, 'd'], ['s3', 'Fayllar', 'S3 API', 'Yuklangan fayllar. Brauzer vaqtinchalik ruxsatli havola bilan to‘g‘ridan-to‘g‘ri shu yerga yuklaydi.', 118, 170, 100, 'd'], ['rd', 'Redis', 'kesh, navbat', 'Tayyor javoblar va vazifalar navbati. O‘chsa, tizim sekinlashadi, asosiy ma’lumot yo‘qolmaydi.', 228, 170, 100, 'd'], ['ai', 'Claude API', 'tashqi', 'Tashqi AI xizmati. Kaliti faqat serverda turadi, brauzer uni ko‘rmaydi.', 338, 170, 100, 'e']], h: 250,
     e: [['web', 'api', 'JSON/HTTPS'], ['api', 'wk', 'navbat orqali'], ['api', 'db', 'SQL'], ['api', 's3', ''], ['api', 'rd', ''], ['wk', 'rd', ''], ['wk', 'ai', '']],
   },
   component: {
-    t: '3 · Component', who: 'Shu servis ustida ishlaydiganlar uchun', q: 'Bitta container ichida qanday modullar bor va kim kimga murojaat qila oladi?',
-    b: [['auth', 'Auth', 'modul', 'Kirish, sessiya, refresh token.', 20, 26, 125, 'c'], ['tasks', 'Tasks', 'modul', 'Vazifa qoidalari: holat o‘tishlari, ruxsat. Ichini ko‘rish uchun bosing.', 160, 26, 125, 'c', 'code'], ['ai', 'AI', 'modul', 'RAG, xulosa, token hisobi. Provayder — port ortida.', 300, 26, 125, 'c'], ['ev', 'Events', 'outbox', '“Vazifa yaratildi” hodisasi shu yerdan chiqadi.', 160, 146, 125, 'c'], ['notif', 'Notifications', 'modul', 'Hodisani tinglaydi, kanal tanlaydi.', 20, 256, 125, 'c'], ['idx', 'Search index', 'modul', 'Hodisani tinglaydi, embeddingni yangilaydi.', 300, 256, 125, 'c']],
+    t: '3 · Component: qismning ichi', who: 'Shu qismni yozadiganlar uchun', q: 'API ichida qanday bo‘limlar bor va qaysi biri qaysisini chaqiradi?',
+    b: [['auth', 'Auth', 'modul', 'Tizimga kirish va kim kirganini tekshirish.', 20, 26, 125, 'c'], ['tasks', 'Tasks', 'modul', 'Vazifa qoidalari: kim yopa oladi, qaysi holatdan qaysisiga o‘tadi. Ichini ko‘rish uchun bosing.', 160, 26, 125, 'c', 'code'], ['ai', 'AI', 'modul', 'Hujjatlardan qidirish, xulosa yozish, xarajat hisobi. AI kompaniyasini almashtirish oson bo‘lsin deb alohida qilingan.', 300, 26, 125, 'c'], ['ev', 'Events', 'outbox', '“Vazifa yaratildi” kabi xabarlar shu yerdan tarqaladi.', 160, 146, 125, 'c'], ['notif', 'Notifications', 'modul', 'Xabarni eshitadi va foydalanuvchiga yuboradi: saytda yoki emailda.', 20, 256, 125, 'c'], ['idx', 'Search index', 'modul', 'Xabarni eshitadi va qidiruv ma’lumotini yangilaydi.', 300, 256, 125, 'c']],
     e: [['tasks', 'auth', 'kim so‘rayapti?'], ['tasks', 'ev', 'hodisa'], ['ev', 'notif', ''], ['ev', 'idx', ''], ['ai', 'idx', 'qidiradi']],
   },
-  code: { t: '4 · Code', who: 'Hech kim uchun chizilmaydi', q: 'Kodning o‘zi — eng aniq diagramma. Kerak bo‘lsa, IDE chizib beradi.', code: `class Task {
+  code: { t: '4 · Code: kod', who: 'Bu daraja chizilmaydi', q: 'Kodning o‘zi eng aniq tasvir, rasm tez eskiradi.', code: `class Task {
   private constructor(readonly id: string, private status: Status) {}
 
   complete(by: Member) {
@@ -48,7 +48,7 @@ const cur = computed(() => (sel.value ? box(sel.value) : null))
 const hit = b => { if (b[8]) to(b[8]); else { sel.value = b[0]; emit('finish') } }
 </script>
 <template>
-  <WidgetFrame title="C4: arxitekturani xaritadek yaqinlashtirish" intro="Shahar xaritasi, mahalla xaritasi, bino rejasi — bitta joy, uch xil savol. Ko‘k qutini bosib, ichiga kiring." note="Amalda **Context** va **Container** yetadi. Component — faqat murakkab servis uchun, Code — chizilmaydi.">
+  <WidgetFrame title="Tizim xaritasi: uzoqdan yaqinga (C4)" intro="Tizimni bitta rasmga sig‘dirib bo‘lmaydi. **C4** usulida to‘rt xil yaqinlikda chiziladi: butun tizim, uning katta qismlari, bitta qismning ichi va kod. Shahar xaritasi, ko‘cha xaritasi, uy rejasidek. Ko‘k qutini bosib, ichiga kiring." note="Ko‘p loyihaga birinchi ikkitasi yetadi: **Context** (butun tizim) va **Container** (katta qismlar). Uchinchisi faqat murakkab qism uchun, to‘rtinchisi umuman chizilmaydi.">
     <div class="jn-tabs"><button v-for="k in ORD" :key="k" type="button" :class="{ on: lv === k }" @click="to(k)">{{ LV[k].t }}</button></div>
     <p class="wd-say"><b>{{ L.q }}</b> {{ L.who }}.</p>
     <pre v-if="lv === 'code'" class="c4-code"><code>{{ L.code }}</code></pre>
@@ -56,6 +56,6 @@ const hit = b => { if (b[8]) to(b[8]); else { sel.value = b[0]; emit('finish') }
       <Blocks3D :items="items" :h="430" :az="-.3" :el=".66" :floor=".8" :pad="{ x: 20, t: 18, b: 44 }" :label="L.t" @pick="pick" />
       <div class="cd-p"><button v-for="b in L.b" :key="b[0]" type="button" class="btn btn-sm" :class="{ 'btn-soft': sel === b[0] || b[8] }" @click="hit(b)">{{ b[1] }}<Icon v-if="b[8]" name="expand" :size="12" /></button></div>
     </template>
-    <p class="wd-hint" aria-live="polite"><template v-if="cur"><b>{{ cur[1] }}.</b> {{ cur[3] }}</template><template v-else-if="lv !== 'code'"><Icon name="target" :size="13" /> Qutini bosing: ko‘k — ichkariga kiradi, qolgani — izoh beradi.</template><template v-else>Bu daraja — 3-darajadagi “Tasks” qutisining ichi.</template></p>
+    <p class="wd-hint" aria-live="polite"><template v-if="cur"><b>{{ cur[1] }}.</b> {{ cur[3] }}</template><template v-else-if="lv !== 'code'"><Icon name="target" :size="13" /> Qutini bosing: ko‘k qutining ichiga kirasiz, qolganlari o‘z vazifasini aytadi.</template><template v-else>Bu — 3-darajadagi “Tasks” qutisining ichidagi kod.</template></p>
   </WidgetFrame>
 </template>

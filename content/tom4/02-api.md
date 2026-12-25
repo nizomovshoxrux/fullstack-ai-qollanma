@@ -93,6 +93,7 @@ Xabar matni oddiy satr yoki **bo‘laklar** ro‘yxati bo‘ladi: matn, rasm, hu
              "output_tokens_details": { "thinking_tokens": 96 }, "service_tier": "standard" }
 }
 ```
+
 ::: izoh
 `"content"` :: Javob bo‘laklari. Avval o‘ylash (`thinking`), keyin matn (`text`).
 `"stop_reason": "end_turn"` :: Nega to‘xtadi: gapini tugatdi.
@@ -169,6 +170,7 @@ async function send(text: string) {
   return textOf(msg)
 }
 ```
+
 ::: izoh
 `history.push({ role: 'user', content: text })` :: Odamning gapi ro‘yxatga qo‘shildi.
 `messages: history` :: Butun suhbat yuborildi.

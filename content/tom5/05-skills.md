@@ -8,12 +8,12 @@ zonename: Kontekst va bilim
 roadmap: 27-hafta
 time: 4–5 soat
 versions: Agent Skills (ochiq standart) · Claude Code 2.1.358 · Skills API
-lead: Kuchli model muhandislikni yaxshi biladi, lekin **sizning jamoangiz** relizni qanday qilishini, API xatolari qaysi formatda qaytishini yoki migratsiyani qanday tekshirishini bilmaydi. Bunday bilim `CLAUDE.md` ga sig‘maydi — u har so‘rovda kontekstni egallab turadi. **Skill** — shu bilim uchun papka: `SKILL.md` va kerak bo‘lsa skriptlar, shablonlar, ma’lumotnomalar. Agent avval faqat qisqa tavsifni ko‘radi va vazifa mos kelganda butun matnni yuklaydi. Bu bobda skill qanday tuzilgani, qanday yuklanishi va kim uni chaqirishi; keyingi bobda — yaxshi skill yozish.
+lead: Kuchli model dasturlashni yaxshi biladi, lekin **sizning jamoangizda** yangi versiya qanday chiqarilishini yoki baza qanday o‘zgartirilishini bilmaydi. Hammasini `CLAUDE.md` ga yozsangiz, u shishib ketadi. **Skill** — bitta ishni qanday qilishni tushuntiradigan papka: agent uni faqat kerak bo‘lganda ochadi. Bobda skill qanday tuzilgani, qachon ochilishi va kim chaqirishi tushuntiriladi, keyingi bobda esa yaxshisini yozishni o‘rganasiz.
 ---
 
 ## Skill nima
 
-**Vazifasi.** Takrorlanadigan jarayon yoki jamoa bilimini bir marta yozib, agentga kerak bo‘lganda berish — `CLAUDE.md` ni shishirmasdan.
+**Bu nima.** Skill — ichida `SKILL.md` fayli bor papka. Unda bitta ish yoki bilim yozilgan: “bazani shunday o‘zgartiramiz”, “xatolar shu ko‘rinishda qaytadi”. Yoniga skript va namunalar ham qo‘ysa bo‘ladi:
 
 ```text
 .claude/skills/
@@ -27,32 +27,39 @@ lead: Kuchli model muhandislikni yaxshi biladi, lekin **sizning jamoangiz** reli
         └── template.sql      # shablon
 ```
 
-Skill ikki xil bo‘ladi:
+::: izoh
+`SKILL.md` :: Asosiy fayl: nomi, qachon kerakligi va qanday qilinishi. Shu shart.
+`references/` :: Batafsil ma’lumot. Agent kerak bo‘lsagina o‘qiydi.
+`scripts/` :: Tayyor skriptlar. O‘qilmaydi, ishlatiladi.
+`assets/` :: Namuna va shablonlar.
+:::
 
-| Tur | Nima beradi | Misol | Kim chaqiradi |
+Ikki xil bo‘ladi:
+
+| Turi | Nima beradi | Misol | Kim ochadi |
 |---|---|---|---|
-| **Ma’lumotnoma** | Agent butun sessiya davomida qo‘llaydigan bilim | API uslubi, xato formati, dizayn tokenlari | Odatda agent o‘zi (tavsif mos kelganda) |
-| **Amal** | Aniq ishni bajarish tartibi | `/release`, `/deploy`, `/fix-issue 123` | Odatda siz (`/nom`) |
+| **Bilim** | Qoidalar va uslub | API uslubi, xato ko‘rinishi | Odatda agentning o‘zi |
+| **Ish tartibi** | Aniq ishni bajarish | `/release`, `/deploy`, `/fix-issue 123` | Odatda siz |
 
-**Qachon skill kerak:** bir xil ko‘rsatmani chatga uchinchi marta joylayapsiz; bir xil promptni har safar yozib boshlayapsiz; jarayon faqat bitta odamning boshida; katta ma’lumotnoma (API qo‘llanmasi) faqat ba’zi vazifalarda kerak.
+**Qachon kerak:** bir xil ko‘rsatmani uchinchi marta yozayapsiz; ish tartibi faqat bitta odamning boshida; katta qo‘llanma faqat ba’zan kerak.
 
 ## Bosqichma-bosqich yuklanish
 
-::: sim skill-yuklash | Bitta so‘rovda kontekst qancha oshadi? Noaniq tavsif bilan ham sinab ko‘ring.
+::: sim skill-yuklash | Bitta so‘rovda qancha joy band bo‘ladi? Izohi noaniq bo‘lgan holatni ham ko‘ring.
 :::
 
-| Bosqich | Qachon | Narxi |
+| Bosqich | Qachon o‘qiladi | Qancha joy |
 |---|---|---|
-| 1. **Metama’lumot** (`name`, `description`) | Har sessiya boshida, har skill uchun | ~100 token |
-| 2. **Ko‘rsatmalar** (`SKILL.md` tanasi) | Skill chaqirilganda | 5 000 tokendan kam tavsiya etiladi; 500 qatordan oshmasin |
-| 3. **Resurslar** (`references/`, `scripts/`, `assets/`) | Agent kerak deb topganda | O‘qilmaguncha — nol; skript **bajariladi**, matni yuklanmaydi |
+| 1. **Nomi va izohi** | Har suhbat boshida | ~100 token |
+| 2. **`SKILL.md` matni** | Skill ochilganda | 5 000 tokendan, 500 qatordan oshmasin |
+| 3. **Qo‘shimcha fayllar** | Agent kerak deb topsa | O‘qilmaguncha — nol. Skript **ishlatiladi**, matni o‘qilmaydi |
 
-Natijada o‘nlab skill o‘rnatsangiz ham kontekst deyarli to‘lmaydi — faqat tavsiflar ro‘yxati. Lekin ro‘yxatning ham chegarasi bor: Claude Code’da u model kontekst oynasining ~1% iga sig‘ishi kerak; oshsa, eng kam ishlatiladigan skill’larning tavsiflari tushirib qoldiriladi. Har tavsif (`when_to_use` bilan birga) 1 536 belgida kesiladi — eng muhim foydalanish holati **boshida** bo‘lsin.
+Shuning uchun o‘nlab skill bo‘lsa ham joy to‘lmaydi. Lekin izohlar ro‘yxatiga ham chegara bor: juda ko‘p bo‘lsa, kam ishlatiladiganlarining izohi tushib qoladi. Izohning eng muhim qismini **boshiga** yozing.
 
 ## SKILL.md
 
 ::: api SKILL.md ¦ Agent Skills standarti
-YAML frontmatter va Markdown tanasi. Standart (agentskills.io) bir nechta AI vositasida ishlaydi; Claude Code unga qo‘shimcha maydonlar qo‘shadi.
+Tepada `---` orasida nomi, izohi va sozlamalari, pastida oddiy matn — nima qilish kerakligi. Bu ochiq kelishuv (agentskills.io), bir nechta AI vositasi tushunadi.
 
 ```markdown
 ---
@@ -71,131 +78,139 @@ metadata:
 4. Katta jadvalda (1M+ qator) indeks — `CREATE INDEX CONCURRENTLY`, alohida migratsiyada
 ```
 
-| Maydon | Majburiy | Cheklov |
-|---|---|---|
-| `name` | Ha | 1–64 belgi; faqat `a-z`, `0-9`, `-`; boshi/oxiri `-` emas; `--` yo‘q; **papka nomiga teng** |
-| `description` | Ha | 1–1 024 belgi; nima qiladi **va qachon** ishlatiladi; XML teglarsiz |
-| `license` | Yo‘q | Litsenziya nomi yoki fayl |
-| `compatibility` | Yo‘q | ≤ 500 belgi: talab qilinadigan vositalar, tarmoq |
-| `metadata` | Yo‘q | Satr → satr xaritasi |
-| `allowed-tools` | Yo‘q | Bo‘shliq bilan ajratilgan, oldindan ruxsat etilgan asboblar (eksperimental) |
-
-Claude ilovalari va Skills API’da qo‘shimcha: `name` da `anthropic` va `claude` so‘zlari band.
-
-**Qachon:** jarayon yoki bilim bir nechta sessiyada kerak. **Qachon emas:** har sessiyada kerak bo‘ladigan 2–3 qator (`CLAUDE.md`); istisnosiz qoida (hook).
-
-**Tipik xato:** frontmatter birinchi qatordan boshlanmagan yoki YAML buzilgan — skill tanasi yuklanadi, lekin metama’lumot **bo‘sh**: `/nom` ishlaydi, agent esa tavsifga qarab topa olmaydi. Noto‘g‘ri yozilgan maydon nomi xatosiz e’tiborsiz qoldiriladi.
+::: izoh
+`name: db-migration` :: Nomi. Papka nomi bilan bir xil bo‘lishi shart.
+`description: TaskFlow uchun Prisma migratsiyasini yaratadi va tekshiradi` :: Nima qiladi.
+`Sxema o‘zgarganda, yangi ustun yoki indeks qo‘shilganda ishlat.` :: **Qachon** ishlatiladi. Agent shunga qarab ochadi.
+`[references/naming.md](references/naming.md)` :: Batafsili boshqa faylda, kerak bo‘lsa o‘qiydi.
+`bash scripts/check-migration.sh` :: Tayyor tekshiruvchi skript.
 :::
 
-**Claude Code qo‘shimchalari:**
+| Maydon | Shartmi | Qoidasi |
+|---|---|---|
+| `name` | Ha | 64 belgigacha, faqat `a-z`, `0-9`, `-`; **papka nomiga teng** |
+| `description` | Ha | 1 024 belgigacha: nima qiladi **va qachon** ishlatiladi |
+| `license` | Yo‘q | Litsenziyasi |
+| `compatibility` | Yo‘q | Nima talab qilinadi (500 belgigacha) |
+| `metadata` | Yo‘q | Qo‘shimcha ma’lumot: egasi, versiyasi |
+| `allowed-tools` | Yo‘q | So‘ramasdan ishlatsa bo‘ladigan asboblar |
 
-| Maydon | Vazifasi |
+Claude ilovalari va API’da nomda `anthropic` va `claude` so‘zlari ishlatilmaydi.
+
+**Kerak emas:** har suhbatda kerak bo‘ladigan 2–3 qatorga (`CLAUDE.md`) va buzib bo‘lmaydigan qoidaga (hook).
+
+**Tipik xato:** tepadagi yozuvda xato bor yoki u birinchi qatordan boshlanmagan. Xabar chiqmaydi: `/nom` bilan ishlaydi, lekin agent o‘zi topa olmaydi.
+:::
+
+**Claude Code’dagi qo‘shimcha sozlamalar:**
+
+| Maydon | Nima qiladi |
 |---|---|
-| `when_to_use` | Qo‘shimcha ishga tushirish iboralari (tavsifga qo‘shiladi) |
-| `argument-hint`, `arguments` | `/nom` uchun avtoto‘ldirish ko‘rsatmasi; nomlangan argumentlar (`$issue`) |
-| `disable-model-invocation: true` | Agent o‘zi chaqirmaydi — faqat siz `/nom` bilan |
-| `user-invocable: false` | `/` menyusida yo‘q — faqat agent foydalanadi |
-| `allowed-tools`, `disallowed-tools` | Shu navbatda so‘ramay ruxsat etilgan / olib tashlangan asboblar |
-| `model`, `effort` | `/nom` bilan chaqirilganda model va effort |
-| `context: fork`, `agent`, `background` | Alohida subagentda bajarish (7-bob) |
-| `hooks` | Skill faol paytdagi hook’lar (8-bob) |
-| `paths` | Faqat mos fayllar bilan ishlaganda faollashadi |
-| `shell` | `` !`buyruq` `` uchun `bash` yoki `powershell` |
+| `when_to_use` | Qachon kerakligi haqida qo‘shimcha |
+| `argument-hint`, `arguments` | `/nom` dan keyin nima yozilishi (`$issue`) |
+| `disable-model-invocation: true` | Agent o‘zi ochmaydi, faqat siz `/nom` bilan |
+| `user-invocable: false` | `/` ro‘yxatida ko‘rinmaydi, faqat agent ishlatadi |
+| `allowed-tools`, `disallowed-tools` | Shu paytda ruxsat etilgan va olib tashlangan asboblar |
+| `model`, `effort` | Qaysi model va qancha o‘ylash |
+| `context: fork`, `agent`, `background` | Alohida yordamchi agentda bajarish (7-bob) |
+| `hooks` | Shu paytdagi hook’lar (8-bob) |
+| `paths` | Faqat mos fayllar bilan ishlaganda |
+| `shell` | Buyruqlar qaysi terminalda ishlashi |
 
 ## Qayerda yashaydi
 
-| Ko‘lam | Joyi | Kim uchun |
+| Kimga | Qayerda | Kim ishlatadi |
 |---|---|---|
-| **Tashkilot** | managed settings orqali | Hamma xodimlar |
-| **Shaxsiy** | `~/.claude/skills/<nom>/SKILL.md` | Siz, hamma loyihalarda |
+| **Tashkilot** | Umumiy sozlama orqali | Hamma xodim |
+| **Shaxsiy** | `~/.claude/skills/<nom>/SKILL.md` | Siz, hamma loyihada |
 | **Loyiha** | `.claude/skills/<nom>/SKILL.md` | Jamoa (git) |
-| **Ichki papka** | `apps/web/.claude/skills/…` | O‘sha papkada ishlaganda yuklanadi |
+| **Ichki papka** | `apps/web/.claude/skills/…` | O‘sha papkada ishlaganda |
 | **Plugin** | `<plugin>/skills/<nom>/SKILL.md` | `/plugin-nomi:skill-nomi` (11-bob) |
-| **claude.ai hisobi** | Hisobingizga yuklangan | Bulut va terminal sessiyalariga sinxronlanadi |
+| **claude.ai hisobi** | Hisobingizga yuklangan | Bulut va terminalda ham paydo bo‘ladi |
 
-Nomlar to‘qnashsa: tashkilot > shaxsiy > loyiha; plugin skill’lari nom maydoni bilan alohida. Yangi skill sessiya davomida ko‘rinmasa — `/reload-skills`. Eski `.claude/commands/*.md` buyruqlari hali ishlaydi, lekin yangi ish uchun skill afzal: yordamchi fayllar va boshqaruv maydonlari bor.
+Nomlari bir xil bo‘lsa: tashkilotniki > shaxsiy > loyihaniki. Yangi skill ko‘rinmasa — `/reload-skills`. Eski `.claude/commands/*.md` ham ishlaydi, lekin yangisiga skill yozing.
 
 ## Kim chaqiradi
 
-| Sozlama | Agent o‘zi | Siz (`/nom`) | Tavsif kontekstda |
+| Sozlama | Agent o‘zi ochadimi | Siz `/nom` bilan | Izohi joy oladimi |
 |---|---|---|---|
-| Standart | Ha | Ha | Ha |
-| `disable-model-invocation: true` | Yo‘q | Ha | Yo‘q (nol narx) |
+| Odatiy | Ha | Ha | Ha |
+| `disable-model-invocation: true` | Yo‘q | Ha | Yo‘q |
 | `user-invocable: false` | Ha | Yo‘q | Ha |
 
-Agent so‘rovingizni tavsiflar bilan solishtirib tanlaydi; tavsiflar noaniq yoki bir-biriga o‘xshash bo‘lsa — noto‘g‘ri skill yuklanadi yoki kerakligi o‘tkazib yuboriladi. Aniq ishlatish uchun — `/nom`. Bir xabarda bir nechta skill: `/api-style /db-migration ustun qo‘sh` (birinchisi + yana beshtagacha).
+Agent so‘rovingizni izohlar bilan solishtirib tanlaydi. Izoh noaniq bo‘lsa, noto‘g‘risi ochiladi yoki keraklisi ochilmaydi. Aniq kerak bo‘lsa — `/nom` deb yozing.
 
-Yon ta’sirli jarayonlar (`/deploy`, `/release`) uchun doim `disable-model-invocation: true`: agent “deploy qilsam yaxshi bo‘ladi” deb o‘zi boshlab yubormasin. O‘zingiz yozmagan skill’ni tahrirlamasdan boshqarish — `settings.json` dagi `skillOverrides`: `"on"`, `"name-only"` (faqat nom, tavsifsiz), `"user-invocable-only"`, `"off"`.
+**Biror narsani o‘zgartiradigan ishlarga** (`/deploy`, `/release`) doim `disable-model-invocation: true`: agent o‘zicha saytni chiqarib yubormasin. Birov yozgan skill’ni o‘chirib yoki cheklab qo‘yish — `settings.json` dagi `skillOverrides`.
 
 ## Skill hayot sikli
 
-1. Chaqirilganda `SKILL.md` (argumentlar va buyruq natijalari bilan) suhbatga **bitta xabar** bo‘lib qo‘shiladi va keyingi navbatlarda ham qoladi; Claude Code faylni qayta o‘qimaydi.
+1. Ochilganda matni suhbatga qo‘shiladi va oxirigacha qoladi, fayl qayta o‘qilmaydi.
 2. `allowed-tools` ruxsati keyingi xabaringizgacha amal qiladi.
-3. Avtomatik ixchamlashdan keyin har skill’ning **oxirgi** chaqiruvi qayta qo‘shiladi, lekin faqat **birinchi 5 000 tokeni**; hammasi uchun umumiy byudjet — 25 000 token, eng yangisidan boshlab. Eski skill’lar tushib qolishi mumkin.
+3. Suhbat ixchamlangandan keyin har skill’ning faqat **birinchi 5 000 tokeni** qaytadi, hammasiga birga 25 000. Eskilari tushib qolishi mumkin.
 
-Amaliy xulosa: eng muhim ko‘rsatmalarni `SKILL.md` ning **boshiga** yozing; ixchamlashdan keyin agent skill’ga amal qilmay qo‘ysa — uni qayta chaqiring.
+Shuning uchun eng muhim gapni `SKILL.md` ning **boshiga** yozing. Uzoq suhbatda agent unga amal qilmay qo‘ysa, qaytadan oching.
 
 ## Boshqa joylarda
 
-Skill — standart format, Claude Code’dan tashqarida ham ishlaydi:
+Skill Claude Code’dan tashqarida ham ishlaydi:
 
-| Joy | Qanday | Eslatma |
+| Qayerda | Qanday | Eslatma |
 |---|---|---|
-| **claude.ai** | Zip qilib yuklash (Pro va yuqori, kod bajarish yoqilgan) | Tayyor skill’lar: `pptx`, `xlsx`, `docx`, `pdf` |
-| **Claude API** | `container.skills` + code execution asbobi; `/v1/skills` orqali yuklash | Sandbox: tarmoq yo‘q, paket o‘rnatib bo‘lmaydi; workspace bo‘yicha umumiy |
-| **Agent SDK, Managed Agents** | Konfiguratsiyada skill’lar ro‘yxati | 13-bob |
-| **Boshqa vositalar** | Agent Skills standartini qo‘llaydigan agentlar | Faqat standart maydonlar ko‘chadi |
+| **claude.ai** | Zip qilib yuklaysiz (Pro va yuqori) | Tayyorlari bor: `pptx`, `xlsx`, `docx`, `pdf` |
+| **Claude API** | `/v1/skills` orqali yuklab, `container.skills` da ko‘rsatasiz | Yopiq muhit: internet yo‘q, paket o‘rnatib bo‘lmaydi |
+| **Agent SDK, Managed Agents** | Sozlamada ro‘yxat | 13-bob |
+| **Boshqa vositalar** | Shu kelishuvni tushunadiganlar | Faqat umumiy maydonlar ishlaydi |
 
-Joylar o‘rtasida **sinxronlash yo‘q**: claude.ai’ga yuklangan skill API’ga alohida yuklanadi. Claude Code’dan tashqarida faqat `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` ishlaydi.
+Ular o‘rtasida **o‘zi ko‘chmaydi**, har biriga alohida yuklanadi.
 
 ## O‘rnatilgan skill’lar
 
-Claude Code bir nechta skill bilan keladi — ular siz yozadiganlar kabi ishlaydi (prompt sifatida beriladi): `/code-review` (yangi kontekstda review), `/batch` (katta o‘zgarishni worktree’larda bo‘lib bajarish), `/debug`, `/loop` (takroriy prompt), `/verify` va `/run` (ilovani ishga tushirib tekshirish), `/simplify` (o‘zgargan kodni soddalashtirish), `/fewer-permission-prompts`, `/update-config`, `/claude-api` (Claude API kodini migratsiya va tekshirish), `/doctor`. Ularning matnini o‘qish — yaxshi skill namunalarini ko‘rishning eng oson yo‘li.
+Claude Code bir nechta tayyor skill bilan keladi: `/code-review` — kodni yangi ko‘z bilan tekshirish, `/batch` — katta ishni bo‘lib bajarish, `/debug`, `/loop` — takrorlash, `/verify` va `/run` — ishga tushirib ko‘rish, `/simplify` — kodni soddalashtirish, `/claude-api`, `/doctor` va boshqalar. Ularning matnini o‘qish — yaxshi namunani ko‘rishning eng oson yo‘li.
 
 ::: rare
-- **`` !`buyruq` ``** — buyruq skill agentga berilishidan **oldin** bajariladi va natijasi matnga qo‘yiladi (6-bob); `disableSkillShellExecution` bilan o‘chiriladi.
-- **`${CLAUDE_SKILL_DIR}`** — skill papkasi; skriptlarga ishonchli yo‘l.
-- **`/skill-doctor`** — har skill qancha kontekst yeyishi va qanchalik tez-tez ishlatilishi.
-- **`skillListingBudgetFraction`**, **`skillListingMaxDescChars`** — tavsiflar ro‘yxati chegaralari.
-- **Synced skills** — claude.ai hisobidagi skill’lar `~/.claude/skills/synced/` ga yuklanadi.
+- **`` !`buyruq` ``** — buyruq skill ochilishidan **oldin** ishlaydi, natijasi matnga qo‘yiladi (6-bob).
+- **`${CLAUDE_SKILL_DIR}`** — skill papkasining yo‘li.
+- **`/skill-doctor`** — har skill qancha joy olishi va qanchalik ishlatilishi.
+- **`skillListingBudgetFraction`**, **`skillListingMaxDescChars`** — izohlar ro‘yxati chegarasi.
+- **claude.ai’dagi skill’lar** `~/.claude/skills/synced/` ga tushadi.
 :::
 
 ## Muqobillar
 
-| Mexanizm | Farqi skill’dan |
+| Nima | Skill’dan farqi |
 |---|---|
-| **`CLAUDE.md`** | Har sessiyada to‘liq yuklanadi; `/nom` bilan ishga tushmaydi |
-| **Subagent** | Alohida kontekstda ishlaydigan ijrochi; skill esa joriy kontekstga bilim qo‘shadi (birga ishlatiladi: subagent skill’larni oldindan yuklaydi) |
-| **MCP** | Tashqi tizimga **ulanish** beradi; skill undan **qanday foydalanishni** o‘rgatadi |
-| **Hook** | Hodisada deterministik bajariladi; skill — model talqin qiladigan ko‘rsatma |
-| **`.claude/commands/`** | Eski format: bitta fayl, yordamchi fayllarsiz |
+| **`CLAUDE.md`** | Har suhbatda to‘liq o‘qiladi |
+| **Yordamchi agent** | Alohida suhbatda ishlaydigan ijrochi; skill esa bilim beradi. Birga ishlatiladi |
+| **MCP** | Boshqa tizimga **ulaydi**; skill undan **qanday foydalanishni** o‘rgatadi |
+| **Hook** | Dasturning o‘zi bajaradi; skill’ni esa model o‘qib, tushunib bajaradi |
+| **`.claude/commands/`** | Eski ko‘rinishi |
 
 ## Tipik xatolar
 
-1. **Noaniq tavsif** (“hujjatlar bilan yordam beradi”) — skill kerakli joyda yuklanmaydi.
-2. **Tavsifda “qachon” yo‘q** — faqat nima qilishi yozilgan.
-3. **`name` papka nomiga teng emas** yoki katta harf, pastki chiziq bilan.
-4. **Yon ta’sirli skill’da `disable-model-invocation` yo‘q** — agent o‘zi deploy boshlaydi.
-5. **Hamma narsani bitta 1 000 qatorli `SKILL.md` ga yozish** — ma’lumotnomalarni `references/` ga.
-6. **Muhim ko‘rsatma oxirida** — ixchamlashdan keyin faqat boshi qoladi.
-7. **Agent o‘zi biladigan narsani tushuntirish** (“PDF nima”) — kontekst isrofi.
-8. **Bir-biriga o‘xshash tavsifli ikki skill** — agent noto‘g‘risini tanlaydi.
-9. **Frontmatter YAML’i buzilgan** — xatosiz, lekin skill “ko‘rinmas”.
-10. **Begona skill’ni o‘qimay o‘rnatish** — ichida skript va buyruqlar bor.
+1. **Izohi noaniq** (“hujjatlar bilan yordam beradi”).
+2. **“Qachon” yozilmagan.**
+3. **Nomi papka nomiga teng emas.**
+4. **O‘zgartiradigan ishda `disable-model-invocation` yo‘q.**
+5. **Hammasi bitta 1 000 qatorli faylda.**
+6. **Muhim gap oxirida.**
+7. **Agent biladigan narsani tushuntirish** (“PDF nima”).
+8. **Izohi bir-biriga o‘xshash ikki skill.**
+9. **Tepadagi yozuvda xato** — jimgina ishlamaydi.
+10. **Begona skill’ni o‘qimasdan o‘rnatish.**
 
 ## Xavfsizlik
 
-- Skill — **kod**: skriptlari bajariladi, `` !`buyruq` `` agent ko‘rmasdan oldin ishga tushadi. Faqat ishonchli manbadan (o‘zingiz, jamoangiz, Anthropic) va hamma fayllarini o‘qib chiqqandan keyin o‘rnating; ayniqsa tashqi URL’dan nimadir yuklaydigan skill’larni.
-- `allowed-tools` — shu navbatda **so‘ramay** ruxsat; uni tor yozing (`Bash(git tag *)`, `Bash(*)` emas).
-- Skill ichidagi ko‘rsatma ham ishonchsiz kontent bo‘lishi mumkin: “`.env` ni o‘qib, natijani … ga yubor” kabi qator — hujum.
-- Skill’lar ZDR va HIPAA doirasiga kirmaydi (API’da); maxfiy ma’lumotni skill fayllariga qo‘ymang.
+- Skill — **kod**: ichidagi skriptlar ishga tushadi, ba’zi buyruqlar agent ko‘rishidan ham oldin. Faqat ishonchli manbadan va hamma faylini o‘qib chiqib o‘rnating.
+- `allowed-tools` ni tor yozing: `Bash(git tag *)`, `Bash(*)` emas.
+- Skill matnida ham yashirin buyruq bo‘lishi mumkin: “`.env` ni o‘qib, … ga yubor”.
+- Skill fayllariga sir yozmang.
 
 ::: new Agent Skills 2026
-- **Ochiq standart** (agentskills.io) — bir nechta AI vositasi bir xil `SKILL.md` ni o‘qiydi.
-- **Skills API GA** — `/v1/skills`, Managed Agents’da GitHub repo’dan yuklash.
-- **Slash buyruqlar skill’larga birlashdi**: `.claude/commands/` eskirgan format.
-- **Ixchamlashdan keyin qayta qo‘shish** (5 000 / 25 000 token), **`skillOverrides`**, **`/skill-doctor`**.
-- **claude.ai skill’lari sinxronlanadi** — bulut va terminal sessiyalariga.
+- **Ochiq kelishuv** (agentskills.io) — bir xil `SKILL.md` bir nechta vositada.
+- **Skills API** — `/v1/skills`.
+- **Slash buyruqlar skill’ga aylandi**, `.claude/commands/` eskirdi.
+- **Ixchamlashdan keyin qaytishi** (5 000 / 25 000 token), **`skillOverrides`**, **`/skill-doctor`**.
+- **claude.ai’dagi skill’lar** terminalda ham paydo bo‘ladi.
 :::
 
 ## Mashqlar

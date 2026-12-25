@@ -99,6 +99,7 @@ server.registerTool('get_task', {
   return { content: [{ type: 'text', text: JSON.stringify(t) }], structuredContent: t }
 })
 ```
+
 ::: izoh
 `outputSchema: z.object({…` :: Natija shu shaklda bo‘lishi shart.
 `throw new Error(`` :: Topilmasa, modelga nima qilish kerakligi aytiladi.
@@ -119,6 +120,7 @@ server.registerPrompt('weekly_summary', {
   argsSchema: z.object({ project: z.string() }),
 }, ({ project }) => ({ messages: [{ role: 'user', content: { type: 'text', text: `“${project}” loyihasi bo‘yicha haftalik xulosa tayyorla…` } }] }))
 ```
+
 ::: izoh
 `new ResourceTemplate('task://{id}', …` :: Har vazifaning o‘z manzili bor, dastur uni o‘qiy oladi.
 `server.registerPrompt('weekly_summary', {` :: Odam ro‘yxatdan tanlaydigan tayyor ko‘rsatma.
@@ -176,6 +178,7 @@ const claudeTools = tools.map(t => ({ name: t.name, description: t.description ?
 // tool_use kelganda:
 const r = await client.callTool({ name: block.name, arguments: block.input })
 ```
+
 ::: izoh
 `await client.listTools()` :: Serverdagi funksiyalar ro‘yxati.
 `input_schema: t.inputSchema` :: Claude tushunadigan ko‘rinishga o‘tkaziladi, farqi faqat nomida.

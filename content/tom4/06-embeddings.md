@@ -137,6 +137,7 @@ function chunkMarkdown(doc: Doc, maxWords = 250): Chunk[] {
   return out
 }
 ```
+
 ::: izoh
 `doc.body.split(/\n{2,}/)` :: Matnni bo‘sh qatorlardan xatboshilarga ajratadi.
 `block.match(/^(#{1,3})\s+(.*)/)` :: Bu sarlavhami? (`#`, `##`, `###`)
@@ -165,6 +166,7 @@ CREATE TABLE doc_chunks (
   UNIQUE (doc_id, chunk_index)
 );
 ```
+
 ::: izoh
 `CREATE EXTENSION IF NOT EXISTS vector` :: Qo‘shimchani yoqadi.
 `org_id      uuid    NOT NULL` :: Qaysi tashkilotniki. Usiz begona hujjat chiqib qoladi.

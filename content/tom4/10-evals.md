@@ -169,6 +169,7 @@ writeJson('evals/out/triage.json', { report, results })
 const g = gate(report, loadJson('evals/baseline/triage.json'), { maxDrop: 0.02, min: { highRecall: 0.98 } })
 if (!g.pass) { console.error(g.reasons.join('\n')); process.exit(1) }
 ```
+
 ::: izoh
 `loadJsonl('evals/data/triage-v7.jsonl')` :: Misollar fayldan o‘qiladi: matn va to‘g‘ri javobi.
 `mapLimit(dataset, 8, async c => {` :: Bir vaqtda ko‘pi bilan 8 ta so‘rov.

@@ -8,13 +8,13 @@ zonename: Poydevor
 roadmap: 26-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · native installer · auto rejim · checkpoint’lar
-lead: Claude Code — terminalda, IDE’da, desktop ilovada va bulutda ishlaydigan bitta agent. Bu bobda uni o‘rnatamiz, birinchi sessiyani ochamiz va har kuni kerak bo‘ladigan narsalarni o‘rganamiz: buyruqlar va tugmalar, model va effort, ruxsat rejimlari (agent nimani so‘ramay qiladi), sessiyalarni davom ettirish va checkpoint’lar bilan xatoni orqaga qaytarish. Oxirida `.claude/` papkasi nimadan iboratligini ko‘ramiz — keyingi boblar uni to‘ldiradi.
+lead: Bu bobda Claude Code’ni o‘rnatib, birinchi suhbatni ochamiz va har kuni kerak bo‘ladigan narsalarni o‘rganamiz: tugmalar va buyruqlar, qaysi modelni tanlash, agentga nimani so‘ramasdan qilishga ruxsat berish, ertaga davom ettirish va xato bo‘lsa orqaga qaytarish. Oxirida sozlamalar qaysi papkada turishini ko‘ramiz.
 ---
 
 ## O‘rnatish
 
 ::: api curl -fsSL https://claude.ai/install.sh | bash ¦ native installer
-Tavsiya etilgan usul: bitta mustaqil binar fayl, Node.js shart emas, fonda **avtomatik yangilanadi**. O‘rnatilgandan keyin `claude --version` versiyani chiqaradi, `claude doctor` — o‘rnatish va sozlamalar diagnostikasi.
+Tavsiya etilgan o‘rnatish yo‘li: bitta buyruq. Node.js kerak emas, keyin **o‘zi yangilanib boradi**. `claude --version` versiyani, `claude doctor` hammasi joyidaligini ko‘rsatadi.
 
 ```bash
 # macOS, Linux, WSL
@@ -27,27 +27,25 @@ winget install Anthropic.ClaudeCode
 npm install -g @anthropic-ai/claude-code@latest   # Node.js 22+; sudo’siz!
 ```
 
-Talablar: macOS 13+, Windows 10 1809+, Ubuntu 20.04+, Debian 10+, Alpine 3.19+; 4 GB RAM; internet. Windows’da Git for Windows tavsiya etiladi (Bash asbobi uchun), WSL 2 da sandbox ham ishlaydi. Kirish: Claude **Pro, Max, Ultra, Team, Enterprise** obunasi yoki Console API kaliti (bepul reja kirmaydi); Bedrock, Google Cloud yoki Foundry orqali ham.
+**Nima kerak:** macOS 13+, Windows 10 1809+ yoki yangi Linux, 4 GB xotira, internet. Windows’da Git for Windows ham o‘rnating. Kirish uchun Claude obunasi (**Pro, Max, Ultra, Team, Enterprise**) yoki Console’dagi API kaliti; bepul reja bilan ishlamaydi.
 
-**Qachon:** shaxsiy kompyuter, devcontainer. **Qachon emas:** umumiy tarmoq diskidagi uy papkasi — binar sessiya davomida o‘qiladi, boshqa mashinadagi yangilanish uni o‘chirib yuborishi mumkin (lokal diskka o‘rnating).
-
-**Tipik xato:** `sudo npm install -g` — keyin avtomatik yangilanish ruxsat xatosi bilan to‘xtaydi. Yana biri — ikki xil usulda o‘rnatib, `PATH` da eski nusxa qolishi: `claude doctor` buni ko‘rsatadi.
+**Tipik xato:** `sudo npm install -g` — keyin o‘zi yangilana olmaydi. Yoki ikki xil usulda o‘rnatib, eskisi qolib ketishi: `claude doctor` buni ko‘rsatadi.
 :::
 
-**Yangilanish kanallari.** `autoUpdatesChannel`: `"latest"` (standart, darhol) yoki `"stable"` (taxminan bir hafta eski, jiddiy regressiyalarsiz). Jamoada `stable` + `minimumVersion` qulay; tashkilot `managed-settings` orqali kanalni majburlay oladi. Qo‘lda: `claude update`; o‘chirish: `DISABLE_AUTOUPDATER=1`.
+**Yangilanish.** `autoUpdatesChannel` sozlamasi: `"latest"` — yangisi darhol, `"stable"` — bir hafta sinalgani. Qo‘lda: `claude update`.
 
 ## Qayerda ishlaydi
 
-| Interfeys | Kod qayerda bajariladi | Qachon |
+| Qayerda | Kod qayerda ishlaydi | Qachon |
 |---|---|---|
-| **Terminal** (`claude`) | Kompyuteringizda | Asosiy ish usuli, hamma imkoniyatlar |
-| **VS Code, JetBrains** | Kompyuteringizda | Diff’ni muharrirda ko‘rish, tanlangan kod bilan ishlash |
-| **Desktop ilova** | Kompyuteringizda yoki bulutda | Bir nechta sessiya yonma-yon, vizual diff |
-| **Bulut** (claude.ai/code) | Anthropic VM’ida yoki tashkilotning o‘z muhitida | Lokal nusxasiz repo, uzoq vazifa, telefondan nazorat |
-| **Remote Control** | Kompyuteringizda, brauzerdan boshqariladi | Ish stolidan uzoqda turib lokal sessiyani davom ettirish |
-| **CI** (GitHub Actions, GitLab) | Runner’da | PR review, issue’dan PR (13-bob) |
+| **Terminal** (`claude`) | Kompyuteringizda | Asosiysi, hamma imkoniyat bor |
+| **VS Code, JetBrains** | Kompyuteringizda | O‘zgarishlarni muharrirda ko‘rish |
+| **Desktop ilova** | Kompyuteringizda yoki bulutda | Bir nechta suhbat yonma-yon |
+| **Bulut** (claude.ai/code) | Anthropic serverida | Uzoq vazifa, telefondan kuzatish |
+| **Remote Control** | Kompyuteringizda, brauzerdan boshqarasiz | Uzoqdan davom ettirish |
+| **CI** (GitHub Actions, GitLab) | GitHub serverida | Kodni o‘zi ko‘rib chiqishi (13-bob) |
 
-Agent sikli, asboblar va sozlamalar hammasida bir xil — o‘zgaradigani faqat kod qayerda ishlashi va siz qanday kuzatishingiz.
+Agentning ishlashi hammasida bir xil.
 
 ## Birinchi sessiya
 
@@ -56,129 +54,131 @@ cd ~/code/taskflow
 claude
 ```
 
-Birinchi ochilishda Claude Code papkaga **ishonish**ni so‘raydi: loyiha sozlamalaridagi `allow` qoidalari va hook’lar faqat shundan keyin kuchga kiradi (10-bob). Keyin:
+Birinchi marta papkaga **ishonasizmi** deb so‘raydi. Bu muhim: rozi bo‘lsangiz, loyihadagi tayyor buyruqlar (hook’lar) kompyuteringizda ishlay boshlaydi (10-bob). Keyin:
 
-1. `/init` — kod bazasini o‘qib, boshlang‘ich `CLAUDE.md` yozadi (4-bobda uni qisqartiramiz).
-2. Savol bering: “Bu loyihada autentifikatsiya qanday ishlaydi? Asosiy fayllarni ko‘rsat.”
-3. Kichik, tekshiriladigan vazifa: “`tasks.service.spec.ts` dagi yiqilgan testni tuzat va testni qayta ishga tushir.”
+1. `/init` — agent loyihani o‘qib, boshlang‘ich `CLAUDE.md` yozadi (4-bobda qisqartiramiz).
+2. Savol bering: “Bu loyihada saytga kirish qanday ishlaydi? Asosiy fayllarni ko‘rsat.”
+3. Kichik vazifa bering: “`tasks.service.spec.ts` dagi yiqilgan testni tuzat va qayta ishga tushir.”
 
-**Kiritish belgilari:**
+**Xabar yozishdagi belgilar:**
 
 | Belgi | Nima qiladi |
 |---|---|
-| `/` boshida | Buyruq yoki skill (`/init`, `/release`) |
-| `!` boshida | Shell rejimi: buyruqni o‘zingiz ishlatasiz, chiqishi suhbatga qo‘shiladi |
-| `@` | Fayl yo‘lini avtoto‘ldirish; fayl mazmuni xabarga qo‘shiladi |
-| `Ctrl+V` (`Alt+V` Windows’da) | Buferdagi rasmni joylash (skrinshot, maket) |
-| `\` + `Enter`, `Ctrl+J`, `Shift+Enter` | Ko‘p qatorli xabar |
-| `?` bo‘sh qatorda | Tugmalar yordamini ko‘rsatish |
+| `/` | Buyruq yoki skill: `/init` |
+| `!` | Terminal buyrug‘ini o‘zingiz ishlatasiz, natijasini agent ham ko‘radi |
+| `@` | Faylni tanlab, xabarga qo‘shish |
+| `Ctrl+V` (`Alt+V` Windows’da) | Rasmni qo‘yish: ekran surati, dizayn |
+| `Shift+Enter`, `Ctrl+J`, `\` + `Enter` | Yangi qator |
+| `?` | Tugmalar bo‘yicha yordam |
 
 **Eng kerakli tugmalar:**
 
-| Tugma | Vazifasi |
+| Tugma | Nima qiladi |
 |---|---|
-| `Esc` | Agentni darhol to‘xtatish (bajarilgan ish saqlanadi) |
-| `Esc` `Esc` | Bo‘sh qatorda — orqaga qaytish menyusi (`/rewind`) |
-| `Shift+Tab` | Ruxsat rejimini almashtirish |
-| `Ctrl+G` | Xabarni (yoki rejani) tashqi muharrirda ochish |
-| `Ctrl+O` | Batafsil transkript: har bir asbob chaqiruvi |
-| `Ctrl+B` | Ishlayotgan buyruq yoki agentni fonga o‘tkazish |
-| `Ctrl+T` | Agentning vazifalar ro‘yxatini ko‘rsatish/yashirish |
+| `Esc` | Agentni darhol to‘xtatadi, qilgani saqlanadi |
+| `Esc` `Esc` | Orqaga qaytarish (`/rewind`) |
+| `Shift+Tab` | Rejimni almashtirish |
+| `Ctrl+G` | Xabar yoki rejani muharrirda ochish |
+| `Ctrl+O` | Batafsil ko‘rish: agent nimalar qildi |
+| `Ctrl+B` | Ishlayotgan buyruqni fonga o‘tkazish |
+| `Ctrl+T` | Agentning vazifalar ro‘yxati |
 | `Ctrl+R` | Oldingi xabarlarni qidirish |
 | `Alt+P` / `Option+P` | Modelni almashtirish |
 | `Ctrl+C` ×2, `Ctrl+D` ×2 | Chiqish |
 
 ## Buyruqlar
 
-Ko‘p buyruqlar ish oqimining muayyan bosqichida kerak bo‘ladi:
+Buyruqlar qachon kerak bo‘lishiga qarab:
 
-| Bosqich | Buyruqlar |
+| Qachon | Buyruqlar |
 |---|---|
-| **Repo’dagi birinchi sessiya** | `/init` (CLAUDE.md), `/memory` (xotira fayllari), `/mcp` (serverlar), `/permissions` (qoidalar) |
-| **Vazifa davomida** | `/plan` (reja rejimi), `/model`, `/effort`, `/context` (kontekst nimadan iborat), `/compact [fokus]`, `/btw` (tarixga qo‘shilmaydigan savol) |
-| **Parallel ish** | `/tasks` (fondagi ishlar), `/background` (sessiyani fonga), `/batch` (katta o‘zgarishni bo‘laklarga bo‘lib, worktree’larda) |
-| **Topshirishdan oldin** | `/diff`, `/code-review` (yangi kontekstdagi reviewer), `/security-review`, `/verify` (ilovani ishga tushirib tekshirish) |
-| **Sessiyalar orasida** | `/clear [nom]`, `/resume`, `/rename`, `/branch` (suhbatni tarmoqlash), `/fork` (fon nusxasi) |
-| **Muammo bo‘lsa** | `/rewind` (orqaga qaytish), `/doctor` (sozlamalar tekshiruvi), `/debug`, `/feedback` |
-| **Xarajat** | `/usage` (`/cost`) — sessiya narxi, limitlar, nima ko‘p sarflayapti |
+| **Loyihada birinchi marta** | `/init` — qoidalar fayli, `/memory`, `/mcp` — ulangan serverlar, `/permissions` — ruxsatlar |
+| **Ish davomida** | `/plan` — avval reja, `/model`, `/effort`, `/context` — xotira nimaga ketgan, `/compact` — qisqartirish, `/btw` — chetki savol |
+| **Bir nechta ish birga** | `/tasks` — fondagi ishlar, `/background`, `/batch` — katta ishni bo‘lib bajarish |
+| **Topshirishdan oldin** | `/diff` — nima o‘zgardi, `/code-review` — yangi ko‘z bilan tekshirish, `/security-review`, `/verify` — ishga tushirib ko‘rish |
+| **Suhbatlar orasida** | `/clear` — toza boshlash, `/resume` — davom ettirish, `/rename`, `/branch` — ikkiga ajratish, `/fork` |
+| **Muammo bo‘lsa** | `/rewind` — orqaga, `/doctor` — tekshiruv, `/debug`, `/feedback` |
+| **Narx** | `/usage` (`/cost`) |
 
-Ro‘yxatdagi ba’zilari aslida **o‘rnatilgan skill**lar (`/code-review`, `/batch`, `/verify`, `/loop`, `/debug`): ular siz yozadigan skill’lar bilan bir xil ishlaydi (5-bob). Hammasini ko‘rish — `/help` yoki `/` yozib filtrlash.
+Ba’zilari aslida tayyor **skill** (`/code-review`, `/batch`, `/verify`, `/loop`, `/debug`) — siz yozadiganlaringiz ham shunday ishlaydi (5-bob). Hammasi: `/help`.
 
 ## Model va effort
 
-Standart: **Opus 5.6, `medium` effort** (ko‘p rejalar va provayderlarda; Claude Code v2.1.354+ kerak — `claude update`). `opus`, `sonnet`, `haiku` — taxalluslar, ular eng yangi versiyaga ishora qiladi. `/model sonnet` — oddiy ishlarda arzonroq, `/model haiku` — oddiy subagentlar uchun, `/model fable` — eng kuchli model.
+Odatda **Opus 5.6, `medium` effort** ishlaydi. `/model sonnet` — oddiy ishda arzonroq, `/model haiku` — mayda ishlar, `/model fable` — eng kuchlisi. **Effort** — model qancha o‘ylab ishlashi:
 
 | Effort | Qachon |
 |---|---|
-| `low` | Tez “oldinga-orqaga”: g‘oya, eskiz, bir necha faylda nom o‘zgartirish |
-| `medium` | Aniq doiradagi kundalik vazifalar (standart) |
-| `high`, `xhigh` | Begona koddagi bug, beqaror test, sxema o‘zgarishi — chegaraviy holatlar muhim joyda |
-| `max` | Siz qatnashmaydigan murakkab tahlil (masalan, zaiflik qidirish); oddiy ishda ortiqcha o‘ylaydi |
+| `low` | Tez va oddiy: eskiz, nom almashtirish |
+| `medium` | Kundalik ish (odatiy) |
+| `high`, `xhigh` | Notanish koddagi xato, baza o‘zgarishi |
+| `max` | Juda qiyin tahlil; oddiy ishda ortiqcha o‘ylaydi |
 
-Faqat bitta xabar uchun chuqurroq o‘ylash kerak bo‘lsa — xabarga `ultrathink` so‘zini qo‘shing. “Think harder”, “be thorough” kabi iboralar endi kalit so‘z emas — oddiy matn. `/fast` (fast mode) — tezroq chiqish, qimmatroq narx.
+Faqat bitta xabarda chuqurroq o‘ylasin desangiz, `ultrathink` so‘zini qo‘shing. “Yaxshilab o‘yla” degan gap esa oddiy matn, hech narsani yoqmaydi. `/fast` — tezroq, lekin qimmatroq.
 
 ## Ruxsat rejimlari
 
-**Vazifasi.** Agent nimani **so‘ramay** bajarishini belgilash — xavfsizlik va tezlik o‘rtasidagi muvozanat.
+**Bu nima.** **Rejim** — agent sizdan **so‘ramasdan** nimalar qila olishi. Kam ruxsat — xavfsiz, lekin sekin; ko‘p ruxsat — aksincha.
 
-::: sim rejimlar | Rejimni almashtiring: qaysi amal o‘tadi, qaysisi so‘raydi, qaysisi rad etiladi.
+::: sim rejimlar | Rejimni almashtiring: qaysi ish o‘zi bajariladi, qaysisi so‘raladi, qaysisi rad etiladi?
 :::
 
-| Rejim | So‘ramay bajaradi | Qachon |
+| Rejim | So‘ramasdan qiladi | Qachon |
 |---|---|---|
-| `default` (Manual) | Ishchi papkadagi fayllarni o‘qish | Notanish repo, har qadamni ko‘rmoqchisiz |
-| `acceptEdits` | O‘qish, fayl tahrirlari, `mkdir`, `mv`, `cp` kabi buyruqlar | Diff’ni keyin ko‘rasiz, buyruqlarni esa nazorat qilasiz |
-| `plan` | O‘qish (+ klassifikator ma’qullagan buyruqlar) — **tahrir yo‘q** | Katta o‘zgarishdan oldin reja |
-| `auto` | Hammasi, fonda klassifikator tekshiruvi bilan | Interaktiv sessiyalarda standart |
-| `dontAsk` | Faqat oldindan ruxsat berilganlar; so‘raladigan hamma narsa rad etiladi | Skriptlar, CI |
-| `bypassPermissions` | Hammasi (`deny` dan tashqari) | Faqat izolyatsiyalangan konteyner yoki VM |
+| `default` (Manual) | Faqat o‘qish | Notanish loyiha |
+| `acceptEdits` | O‘qish, faylni o‘zgartirish, `mkdir`, `mv`, `cp` | O‘zgarishni keyin ko‘raman, buyruqni so‘rasin |
+| `plan` | Faqat o‘qish, **o‘zgartirmaydi** | Katta ishdan oldin reja |
+| `auto` | Hammasini, fonda alohida tekshiruvchi bilan | Odatiy rejim |
+| `dontAsk` | Faqat oldindan ruxsat berilganini, qolgani rad | Skript, CI |
+| `bypassPermissions` | Hammasini (`deny` dan tashqari) | Faqat alohida konteynerda |
 
 ::: api --permission-mode <rejim> · permissions.defaultMode ¦ CLI · settings.json
-Sessiya qaysi rejimda boshlanishini belgilaydi. Tartib (birinchi mos kelgani yutadi): 1) `--permission-mode` yoki `--dangerously-skip-permissions` bayrog‘i; 2) sozlamalardagi `permissions.defaultMode` — lekin loyiha fayllaridagi (`.claude/settings.json`, `.claude/settings.local.json`) `"auto"` va `"bypassPermissions"` **e’tiborga olinmaydi** (begona repo rejimni o‘zi tanlay olmasin); 3) o‘rnatilgan standart — terminal va VS Code’da `auto` (v2.1.283+), `claude -p` va Agent SDK’da `default` (v2.1.302+).
+Suhbat qaysi rejimda boshlanishi. Avval buyruqda yozilganiga qaraladi, keyin sozlamaga, bo‘lmasa odatiysiga: terminalda `auto`, `claude -p` da `default`. Loyiha faylidagi `"auto"` va `"bypassPermissions"` **hisobga olinmaydi**: begona loyiha o‘ziga ruxsat bera olmasin.
 
 ```bash
 claude --permission-mode plan        # avval reja
 claude -p "…" --permission-mode dontAsk --allowedTools "Read,Bash(npm test)"
 ```
 
-Sessiya ichida `Shift+Tab`: `default` → `acceptEdits` → `plan` → (yoqilgan bo‘lsa `bypassPermissions`) → (mavjud bo‘lsa `auto`) → `default`. `dontAsk` aylanishda yo‘q.
+`Shift+Tab` rejimlarni navbat bilan almashtiradi. `dontAsk` unda yo‘q.
 
-**Qachon:** loyiha yoki skript uchun rejimni aniq belgilash. **Qachon emas:** `bypassPermissions` ni o‘z kompyuteringizda — Linux va macOS’da `root` yoki `sudo` ostida u umuman rad etiladi.
+**Ishlatmang:** `bypassPermissions` ni o‘z kompyuteringizda. `sudo` bilan u umuman ishlamaydi.
 
-**Tipik xato:** `.claude/settings.json` ga `"defaultMode": "auto"` yozib, jamoaning hammasida auto bo‘ladi deb kutish — loyiha faylidagi bu qiymat e’tiborsiz qoldiriladi; u shaxsiy (`~/.claude/settings.json`) sozlamada bo‘lishi kerak.
+**Tipik xato:** loyihadagi `.claude/settings.json` ga `"defaultMode": "auto"` yozib, hammada ishlaydi deb kutish. Bu faqat shaxsiy sozlamada (`~/.claude/settings.json`) ishlaydi.
 :::
 
-**Reja rejimi.** Agent o‘qiydi, o‘ylaydi va **reja** taklif qiladi; manba fayllarni tahrirlamaydi. Tasdiqlashda: “Ha, auto rejimda davom et”, “Ha, tahrirlarni qo‘lda tasdiqlayman” yoki “Yo‘q, rejalashtirishda davom et”; `Ctrl+G` — rejani muharrirda o‘zingiz tahrirlash. Rejadan chiqish uchun tasdiq oynasida avval `Esc` bosing — u yerda `Shift+Tab` rejani **tasdiqlaydi**.
+**Reja rejimi.** Agent o‘qiydi va **reja** taklif qiladi, faylga tegmaydi. Rejani tasdiqlaysiz, davom ettirasiz yoki `Ctrl+G` bilan o‘zingiz tuzatasiz. Diqqat: tasdiqlash oynasida `Shift+Tab` rejani **tasdiqlaydi**, chiqish uchun `Esc` bosing.
 
-**Auto rejim klassifikatori.** Avval qoidalar (`allow`/`ask`/`deny`), keyin o‘qish va ishchi papkadagi tahrirlar avtomatik o‘tadi, qolganini alohida model baholaydi. Standart bo‘yicha to‘xtatadi: `curl | bash`, majburiy push, `git reset --hard`, `git clean -fd`, `terraform destroy`, production deploy va migratsiyalar, maxfiy ma’lumotni tashqariga yuborish, IAM yoki repo huquqlarini berish, mavjud fayllarni qaytarib bo‘lmas o‘chirish, tasdiqlanmagan PR’ni merge qilish. Ketma-ket 3 ta (yoki jami 20 ta) bloklashdan keyin auto pauza qiladi va yana so‘ray boshlaydi.
+**Auto rejim.** O‘qish va loyiha ichidagi o‘zgarishlar o‘zi o‘tadi, qolganini alohida model baholaydi. Quyidagilarni to‘xtatadi: internetdan skript yuklab ishlatish (`curl | bash`), majburiy push, `git reset --hard`, `terraform destroy`, haqiqiy saytga chiqarish, sirni tashqariga yuborish, tasdiqlanmagan pull request’ni qo‘shish. Ketma-ket 3 ta shunday holatdan keyin yana sizdan so‘ray boshlaydi.
 
-**Himoyalangan yo‘llar.** `.git`, `.vscode`, `.idea`, `.husky`, `.devcontainer`, `.claude` papkalari va `.bashrc`, `.zshrc`, `.npmrc`, `.gitconfig`, `.mcp.json`, `.claude.json`, `.pre-commit-config.yaml` kabi fayllarga yozish `default`/`acceptEdits` da so‘raladi, `auto` da klassifikatorga boradi, `dontAsk` da rad etiladi. Sabab: bu fayllar orqali keyingi sessiyalarga yoki git hook’lariga kod “ekish” mumkin.
+**Himoyalangan joylar.** `.git`, `.vscode`, `.husky`, `.claude` papkalari va `.bashrc`, `.npmrc`, `.gitconfig`, `.mcp.json` kabi fayllarga yozish alohida so‘raladi. Sababi: ular orqali keyin o‘zi ishga tushadigan kod qo‘yib ketish mumkin.
 
 ## Sessiyalar
 
-Har bir suhbat lokal JSONL faylga yoziladi (`~/.claude/projects/`) va joriy papkaga bog‘langan. Yangi sessiya **toza kontekst** bilan boshlanadi — oldingi suhbatni eslamaydi (doimiy narsalar `CLAUDE.md` va avtomatik xotirada).
+Har suhbat kompyuteringizga yoziladi (`~/.claude/projects/`) va shu papkaga bog‘langan. Yangi suhbat **toza** boshlanadi, oldingisini eslamaydi. Doimiy narsalar `CLAUDE.md` ga yoziladi.
 
-| Amal | Qanday | Natija |
+| Nima qilmoqchisiz | Qanday | Natija |
 |---|---|---|
-| Oxirgisini davom ettirish | `claude --continue` (`-c`) | Shu sessiya, shu ID |
-| Tanlab davom ettirish | `claude --resume [nom]`, `/resume` | Ro‘yxatdan tanlash |
-| Nom berish | `/rename oauth-migration` | Keyin `claude --resume oauth-migration` |
-| Tarmoqlash | `/branch`, `--fork-session` | Yangi ID, asl suhbat o‘zgarmaydi |
-| Yangidan boshlash | `/clear [nom]` | Bo‘sh kontekst; eskisi nom bilan saqlanadi |
-| Parallel ish | `claude -w feature-auth` | Alohida git worktree’da yangi sessiya |
+| Oxirgisini davom ettirish | `claude --continue` (`-c`) | O‘sha suhbat |
+| Tanlab davom ettirish | `claude --resume [nom]`, `/resume` | Ro‘yxatdan tanlaysiz |
+| Nom berish | `/rename oauth-migration` | Keyin nomi bilan topasiz |
+| Ikkiga ajratish | `/branch`, `--fork-session` | Nusxasi, asli o‘zgarmaydi |
+| Toza boshlash | `/clear [nom]` | Bo‘sh, eskisi saqlanadi |
+| Yonma-yon ish | `claude -w feature-auth` | Loyihaning alohida nusxasida (worktree) |
 
 ::: sim sessiya | `/clear`, `/rewind` va `--resume` nimani saqlaydi, nimani o‘chiradi?
 :::
 
 ## Checkpoint’lar va orqaga qaytish
 
-Claude Code agent tahrirlagan fayllarning nusxasini har xabarda saqlaydi. `Esc` `Esc` (bo‘sh qatorda) yoki `/rewind` — oldingi xabarni tanlab, **kodni**, **suhbatni** yoki **ikkalasini** o‘sha holatga qaytarish; yoki suhbatning bir qismini xulosaga almashtirish. Bu jasoratli yondashuvni xavfsiz sinashga imkon beradi: ishlamasa — orqaga.
+**Bu nima.** Agent faylni o‘zgartirishdan oldin nusxasi saqlab qo‘yiladi (**checkpoint**). `Esc` `Esc` yoki `/rewind` bosib, **kodni**, **suhbatni** yoki **ikkalasini** oldingi holatiga qaytarasiz. Shuning uchun dadil sinab ko‘rsa bo‘ladi.
 
 ::: warn Diqqat
-Checkpoint faqat agentning **o‘z fayl asboblari** (`Edit`, `Write`) qilgan o‘zgarishlarni qaytaradi. `Bash` orqali o‘zgargan fayllar (`sed -i`, `npm run format`, kod generatori), baza, API va deploy — qaytmaydi. Checkpoint git’ning o‘rnini bosmaydi: muhim nuqtalarda commit qiling.
+Faqat agent **o‘zi** (`Edit`, `Write`) o‘zgartirgan fayllar qaytadi. Buyruq o‘zgartirgani (`npm run format`, `sed -i`), baza va saytga chiqarish — qaytmaydi. Bu git’ning o‘rnini bosmaydi: muhim joyda commit qiling.
 :::
 
 ## `.claude/` papkasi
+
+Sozlamalar ikki joyda: **shaxsiy** (`~/.claude/`, hamma loyihangizga) va **loyihaniki** (git’da, butun jamoaga):
 
 ```text
 ~/.claude/                     # shaxsiy, hamma loyihalar uchun
@@ -200,51 +200,49 @@ taskflow/                      # loyiha — git’ga commit qilinadi
     ├── skills/<nom>/SKILL.md  # loyiha skill’lari (5–6-boblar)
     └── agents/<nom>.md        # loyiha subagentlari (7-bob)
 ```
-
 ::: rare
-- **`/btw`** — joriy ishga aralashmaydigan tezkor savol; tarixga qo‘shilmaydi.
-- **`/tui fullscreen`** — miltillamaydigan to‘liq ekranli rejim, `/focus` — faqat oxirgi so‘rov va natija.
-- **`/remote-control`**, **`/teleport`**, **`/desktop`** — sessiyani boshqa qurilma yoki interfeysga ko‘chirish.
-- **`/statusline`**, **`/keybindings`**, **`/theme`** — interfeysni sozlash.
-- **`/voice`** — ovozli kiritish.
+- **`/btw`** — ishga aralashmaydigan tez savol.
+- **`/tui fullscreen`**, **`/focus`** — ekran ko‘rinishi.
+- **`/remote-control`**, **`/teleport`**, **`/desktop`** — suhbatni boshqa qurilmada davom ettirish.
+- **`/statusline`**, **`/keybindings`**, **`/theme`** — ko‘rinishni sozlash.
+- **`/voice`** — ovoz bilan yozish.
 :::
 
 ## Muqobillar
 
-| Ish usuli | Qachon |
+| Qayerda ishlash | Qachon |
 |---|---|
-| **Terminal** | Hamma imkoniyatlar, skriptlar, tmux bilan bir nechta oyna |
-| **IDE kengaytmasi** | Diff va tanlangan kodni muharrirda ko‘rish muhim bo‘lsa |
-| **Desktop ilova** | Bir nechta parallel sessiya, terminalsiz ish |
-| **Bulut sessiyasi** | Uzoq vazifa, lokal muhit kerak emas, telefondan kuzatish |
+| **Terminal** | Hamma imkoniyat, skriptlar |
+| **Muharrir kengaytmasi** | O‘zgarishni muharrirda ko‘rish muhim |
+| **Desktop ilova** | Bir nechta suhbat birga, terminalsiz |
+| **Bulut** | Uzoq vazifa, telefondan kuzatish |
 
 ## Tipik xatolar
 
-1. **`sudo` bilan o‘rnatish** — avtomatik yangilanish buziladi.
-2. **Ishonch so‘rovini o‘ylamay tasdiqlash** — begona repo hook’lari ishga tushadi.
-3. **Hamma narsani `bypassPermissions` da qilish** — xavfli buyruqlarga hech qanday to‘siq yo‘q.
-4. **Manual rejimda hamma narsani o‘qimay “Ha” bosish** — o‘ninchi so‘rovdan keyin diqqat yo‘qoladi; auto yoki aniq `allow` qoidalari yaxshiroq.
-5. **Reja rejimini ishlatmaslik** — katta o‘zgarish noto‘g‘ri yo‘nalishda boshlanadi.
-6. **Bir sessiyada kunlab ishlash** — `/clear` va nomlangan sessiyalar o‘rniga.
-7. **Checkpoint’ni git o‘rnida ko‘rish.**
-8. **Effort’ni doim `max` da ushlash** — sekin, qimmat, oddiy ishda foydasiz.
-9. **`Esc` o‘rniga `Ctrl+C`** — ish to‘xtaydi, lekin keyingi xabaringizni yozish o‘rniga chiqib ketish xavfi.
-10. **`.claude/settings.local.json` va `CLAUDE.local.md` ni commit qilish** — shaxsiy ruxsatlar jamoaga tarqaladi.
+1. **`sudo` bilan o‘rnatish.**
+2. **“Ishonasizmi?” ga o‘ylamay rozi bo‘lish** — begona loyihaning buyruqlari ishga tushadi.
+3. **Hammasini `bypassPermissions` da qilish.**
+4. **O‘qimasdan “Ha” bosaverish** — auto rejim yoki aniq ruxsatlar yaxshiroq.
+5. **Katta ishni rejasiz boshlash.**
+6. **Bitta suhbatda kunlab ishlash.**
+7. **Orqaga qaytarishni git o‘rnida ko‘rish.**
+8. **Doim `max` effort** — sekin va qimmat.
+9. **`Esc` o‘rniga `Ctrl+C`** — dasturdan chiqib ketasiz.
+10. **Shaxsiy fayllarni (`settings.local.json`, `CLAUDE.local.md`) git’ga qo‘shish.**
 
 ## Xavfsizlik
 
-- Begona repo’ni ochganda ishonch oynasini o‘qing: loyiha hook’lari — sizning kompyuteringizda bajariladigan kod.
-- `bypassPermissions` — faqat izolyatsiyalangan konteyner/VM’da va tarmoq cheklovi bilan.
-- Auto rejim — model bahosi, kafolat emas: “hech qachon” qoidalari `deny` va hook’larda (10-bob).
-- Sessiya transkriptlari (`~/.claude/projects/`) — agent ko‘rgan hamma narsa, maxfiy ma’lumot ham; saqlash muddatini sozlang, umumiy kompyuterda ehtiyot bo‘ling.
-- Binar butunligini tekshirish mumkin: imzolangan `manifest.json` va SHA256 (korporativ muhit uchun).
+- Begona loyihani ochganda o‘ylab rozi bo‘ling: undagi hook — kompyuteringizda ishlaydigan kod.
+- `bypassPermissions` faqat alohida konteynerda, internet ham cheklangan holda.
+- Auto rejim — modelning bahosi, kafolat emas. “Hech qachon” degan qoida `deny` yoki hook’ga yoziladi (10-bob).
+- Suhbat yozuvlarida agent ko‘rgan hamma narsa bor, sir ham. Umumiy kompyuterda ehtiyot bo‘ling.
 
 ::: new Claude Code 2026
-- **Auto rejim** — interaktiv sessiyalarda standart; reja rejimidan “auto bilan davom et”.
-- **Linux paket repozitoriylari** (apt, dnf, apk) — imzolangan, `stable`/`latest` kanallari.
-- **`/branch`, `/fork`, `/background`, `claude agents`** — parallel va fondagi ish.
-- **`/verify`, `/code-review`, `/batch`, `/goal`** — o‘rnatilgan skill va buyruqlar.
-- **`ultrathink`** — bitta xabar uchun chuqur o‘ylash; “think harder” endi kalit so‘z emas.
+- **Auto rejim** odatiy bo‘ldi; rejadan keyin “auto bilan davom et”.
+- **Linux’da apt, dnf, apk** orqali o‘rnatish.
+- **`/branch`, `/fork`, `/background`, `claude agents`** — bir nechta ish birga.
+- **`/verify`, `/code-review`, `/batch`, `/goal`** — tayyor buyruqlar.
+- **`ultrathink`** — bitta xabar uchun chuqur o‘ylash.
 :::
 
 ## Mashqlar

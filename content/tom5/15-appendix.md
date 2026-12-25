@@ -8,119 +8,127 @@ zonename: Ma’lumotnoma
 roadmap: doimiy · capstone
 time: 3–4 soat (+ capstone 1–2 hafta)
 versions: Claude Code 2.1.358 · Agent Skills · claude-code-action@v1 · Agent SDK
-lead: Tomning oxirgi bobi — ish stolida turadigan ma’lumotnoma. O‘zbekcha–inglizcha lug‘at, CLI va slash buyruqlar shpargalkasi, `settings.json` kalitlari, frontmatter maydonlari, hook hodisalari, har bosqich uchun cheklistlar va butun tomni bitta loyihaga jamlaydigan capstone — TaskFlow uchun to‘liq agent muhiti. Har jadval tegishli bobga havola qiladi: tafsilot o‘sha yerda.
+lead: Bu bob — ma’lumotnoma: bir marta o‘qib chiqasiz, keyin kerak bo‘lganda qaytasiz. Ichida: tomdagi hamma atamalar lug‘ati, buyruqlar va sozlamalar jadvali, har ish uchun tekshiruv ro‘yxati va butun tomni birlashtiradigan yakuniy loyiha. Tushunarsiz qator bo‘lsa, oxirgi ustundagi bobga o‘ting.
 ---
 
 ## A. Lug‘at
 
 | Atama | Inglizcha | Ma’nosi | Bob |
 |---|---|---|---|
-| Kod agenti | coding agent | Model + harness: fayl o‘qiydi, tahrirlaydi, buyruq ishlatadi, siklda | 1 |
-| Harness | harness | Modelni o‘rab turgan dastur: asboblar, kontekst, ruxsatlar, hook’lar | 1 |
-| Agent sikli | agentic loop | Kontekst → model → asbob chaqiruvi → natija → … → javob | 1 |
-| Kontekst oynasi | context window | Model bir vaqtda ko‘radigan hamma matn | 1, 4 |
-| Ixchamlash | compaction | Suhbat tarixini xulosaga almashtirish | 2, 4 |
-| Checkpoint | checkpoint | Tahrirdan oldingi holat; `Esc Esc` / `/rewind` | 2 |
-| Ruxsat rejimi | permission mode | Nima so‘ramay bajarilishi: default, acceptEdits, plan, auto, dontAsk, bypass | 2, 10 |
-| Reja rejimi | plan mode | O‘qish va reja, tahrirsiz | 2, 3 |
-| Effort | effort | Model qancha o‘ylashi: low … max | 2 |
-| Spetsifikatsiya | spec (SPEC.md) | “Tayyor” mezonlari bilan vazifa tavsifi | 3 |
-| `CLAUDE.md` | memory file | Har sessiyada yuklanadigan loyiha ko‘rsatmalari | 4 |
-| Avtomatik xotira | auto memory | Agent o‘zi yozadigan `MEMORY.md` | 4 |
-| Qoida fayli | rule file | `.claude/rules/*.md`, `paths` bilan shartli | 4 |
-| Skill | skill | `SKILL.md` + resurslar: talab bo‘yicha yuklanadigan bilim | 5, 6 |
-| Progressiv yuklanish | progressive disclosure | Tavsif → tana → resurslar, kerak bo‘lganda | 5 |
-| Subagent | subagent | O‘z kontekstli yordamchi agent, xulosa qaytaradi | 7 |
-| Fork | fork | Joriy suhbat nusxasi bilan subagent | 7 |
-| Worktree | git worktree | Alohida ishchi nusxa — parallel ish uchun | 7 |
-| Hook | hook | Sikl nuqtasida ishlaydigan sizning skriptingiz | 8 |
-| Matcher | matcher | Hook qaysi asbob/manbaga tegishli | 8 |
-| MCP | Model Context Protocol | Agentni tashqi tizimlarga ulash standarti | 9 |
-| Tool search | tool search | MCP sxemalarini kerak bo‘lganda yuklash | 9 |
-| Ruxsat qoidasi | permission rule | `Asbob(spetsifikator)` — allow/ask/deny | 10 |
-| Klassifikator | classifier | Auto rejimda amallarni baholovchi model | 2, 10 |
-| Sandbox | sandbox | OS darajasidagi fayl va tarmoq chegarasi | 10 |
-| Prompt injection | prompt injection | Ishonchsiz matndagi ko‘rsatma bilan agentni boshqarish | 10 |
-| Halokatli uchlik | lethal trifecta | Maxfiy ma’lumot + ishonchsiz kontent + tashqi aloqa | 10 |
-| Himoyalangan yo‘l | protected path | `.git`, `.claude`, `.bashrc` … — alohida tekshiriladi | 2, 10 |
-| Managed sozlamalar | managed settings | Tashkilot siyosati, bekor qilib bo‘lmaydi | 10 |
-| Plugin | plugin | Komponentlar to‘plami: skill, agent, hook, MCP | 11 |
-| Marketplace | marketplace | Plugin’lar katalogi (`marketplace.json`) | 11 |
-| Eval | eval | Holatlar + grader’lar bilan sifat o‘lchovi | 6, 11 |
-| Baseline, Δ | baseline, delta | Plugin’siz natija va farq | 11 |
-| Slopsquatting | slopsquatting | Model o‘ylab topgan paket nomini egallash hujumi | 12 |
-| Mutatsion test | mutation testing | Kodga xato kiritib, testlar ushlashini tekshirish | 12 |
-| Headless | headless (`-p`) | Interfeyssiz, bir martalik ishga tushirish | 13 |
-| Agent SDK | Claude Agent SDK | Claude Code sikli kutubxona sifatida | 13 |
-| `canUseTool` | permission callback | SDK’da ruxsat qarorini kod bilan berish | 13 |
+| Kod agenti | coding agent | Loyihangizda o‘zi ishlaydigan yordamchi: fayl o‘qiydi, kod yozadi, buyruq ishlatadi | 1 |
+| Harness | harness | Modelni o‘rab turgan dastur: unga fayl va asboblar beradi, ruxsatlarni tekshiradi | 1 |
+| Agent sikli | agentic loop | Model o‘ylaydi → asbob ishlatadi → natijani ko‘radi → yana o‘ylaydi, ish tugaguncha | 1 |
+| Kontekst oynasi | context window | Model bir vaqtda ko‘ra oladigan matn hajmi | 1, 4 |
+| Ixchamlash | compaction | Uzun suhbatni qisqa xulosaga almashtirib, joy bo‘shatish | 2, 4 |
+| Checkpoint | checkpoint | O‘zgarishdan oldingi holat nusxasi. `/rewind` bilan qaytasiz | 2 |
+| Ruxsat rejimi | permission mode | Agent nimani so‘ramasdan qila olishi | 2, 10 |
+| Reja rejimi | plan mode | Agent faqat o‘qiydi va reja tuzadi, faylga tegmaydi | 2, 3 |
+| Effort | effort | Model javobdan oldin qancha o‘ylashi | 2 |
+| Spetsifikatsiya | spec (SPEC.md) | Nima qilinishi va qachon “tayyor” bo‘lishi yozilgan hujjat | 3 |
+| `CLAUDE.md` | memory file | Loyiha qoidalari. Agent har suhbat boshida o‘qiydi | 4 |
+| Avtomatik xotira | auto memory | Agent keyingi safar uchun o‘zi yozib qo‘yadigan eslatmalar (`MEMORY.md`) | 4 |
+| Qoida fayli | rule file | Faqat ma’lum papkadagi fayllarga tegishli qoidalar (`.claude/rules/`) | 4 |
+| Skill | skill | Bitta ishni qanday qilish yozilgan yo‘riqnoma. Kerak bo‘lganda o‘qiladi | 5, 6 |
+| Progressiv yuklanish | progressive disclosure | Avval faqat qisqa tavsif, keyin kerak bo‘lsa to‘liq matn o‘qiladi | 5 |
+| Subagent | subagent | Alohida suhbatda ishlab, faqat xulosasini qaytaradigan yordamchi agent | 7 |
+| Fork | fork | Hozirgi suhbat nusxasidan boshlanadigan yordamchi agent | 7 |
+| Worktree | git worktree | Loyihaning alohida papkadagi nusxasi: bir vaqtda ikki ish bir-biriga xalal bermaydi | 7 |
+| Hook | hook | Ma’lum paytda **doim** o‘zi ishlaydigan sizning skriptingiz | 8 |
+| Matcher | matcher | Hook aynan qaysi asbobda ishlashini tanlaydi | 8 |
+| MCP | Model Context Protocol | Agentni GitHub, baza kabi tashqi tizimlarga ulashning umumiy qoidasi | 9 |
+| Tool search | tool search | Asbob tavsifini faqat kerak bo‘lganda o‘qish — joy tejaladi | 9 |
+| Ruxsat qoidasi | permission rule | Bitta amalga “mumkin”, “so‘ra” yoki “mumkin emas” deyish | 10 |
+| Klassifikator | classifier | Auto rejimda har amal xavfli yoki yo‘qligini baholaydigan model | 2, 10 |
+| Sandbox | sandbox | Buyruq faqat ruxsat etilgan papka va saytlarga yeta oladigan yopiq muhit | 10 |
+| Prompt injection | prompt injection | Begona matnga yashirilgan buyruq bilan agentni aldash | 10 |
+| Halokatli uchlik | lethal trifecta | Sir + begona matn + internetga chiqish. Uchalasi birga bo‘lsa, sir o‘g‘irlanishi mumkin | 10 |
+| Himoyalangan yo‘l | protected path | `.git`, `.claude` kabi alohida tekshiriladigan papkalar | 2, 10 |
+| Managed sozlamalar | managed settings | Tashkilot qo‘ygan, xodim o‘zgartira olmaydigan sozlamalar | 10 |
+| Plugin | plugin | Skill, agent, hook va serverlar yig‘ilgan o‘rnatiladigan paket | 11 |
+| Marketplace | marketplace | Plugin’lar ro‘yxati: nimasi bor va qayerdan olinadi | 11 |
+| Eval | eval | Agent ishining sifatini tayyor vazifalar bilan o‘lchash | 6, 11 |
+| Baseline, Δ | baseline, delta | Plugin’siz natija va plugin bergan farq | 11 |
+| Slopsquatting | slopsquatting | AI to‘qigan paket nomi bilan zararli paket chiqarib qo‘yish | 12 |
+| Mutatsion test | mutation testing | Kodni ataylab buzib, testlar sezishini tekshirish | 12 |
+| Headless | headless (`-p`) | Suhbatsiz: topshiriq beriladi, natija chiqadi, yopiladi | 13 |
+| Agent SDK | Claude Agent SDK | Agentni o‘z dasturingiz ichida ishlatish uchun kutubxona | 13 |
+| `canUseTool` | permission callback | SDK’da “ruxsat beraymi?” degan savolga sizning kodingiz javob beradigan joy | 13 |
 
 ## B. CLI shpargalka
 
-| Buyruq / flag | Vazifasi |
+## B. CLI shpargalka
+
+| Buyruq / flag | Nima qiladi |
 |---|---|
-| `claude`, `claude "so‘rov"` | Interaktiv sessiya |
-| `claude -p "so‘rov"` | Headless: natija stdout’ga (13-bob) |
-| `claude -c`, `claude -r <id\|nom>` | Oxirgi / tanlangan sessiyani davom ettirish |
-| `claude -w <nom>` (`--worktree`) | Yangi worktree’da sessiya |
-| `claude update`, `claude install stable` | Yangilash, kanal tanlash |
-| `claude doctor` | O‘rnatish va sozlamalarni tekshirish |
-| `claude mcp add\|list\|get\|remove` | MCP serverlar (9-bob) |
-| `claude plugin install\|list\|validate\|eval` | Plugin’lar (11-bob) |
-| `claude agents` | Fondagi sessiyalar ko‘rinishi |
-| `claude auto-mode defaults` | Klassifikatorning o‘rnatilgan qoidalari |
-| `claude setup-token` | CI uchun uzoq muddatli token |
-| `claude ultrareview [maqsad]` | Bulutli chuqur review (CI’dan) |
-| `--model`, `--effort` | Model va effort |
-| `--permission-mode <rejim>` | Boshlang‘ich ruxsat rejimi |
-| `--allowedTools`, `--disallowedTools` | Ruxsat qoidalari |
-| `--add-dir <yo‘l>` | Qo‘shimcha ishchi papka |
-| `--settings`, `--setting-sources`, `--mcp-config`, `--agents`, `--plugin-dir` | Konfiguratsiyani aniq berish |
-| `--append-system-prompt`, `--system-prompt` | System prompt qo‘shish / almashtirish |
-| `--output-format`, `--input-format`, `--json-schema`, `--include-partial-messages` | Headless chiqish va kirish |
-| `--max-turns`, `--max-budget-usd` | Chegara |
-| `--bare` | Avto-topishsiz, bashorat qilinadigan run |
-| `--permission-prompts none` | Prompt kutadigan hamma narsa rad |
-| `--name` (`-n`), `--session-id`, `--fork-session` | Sessiya nomi va boshqaruvi |
-| `--verbose`, `--debug` | Tashxis |
+| `claude`, `claude "so‘rov"` | Suhbatni boshlaydi |
+| `claude -p "so‘rov"` | Bitta ishni bajarib, natijani chiqaradi (13-bob) |
+| `claude -c`, `claude -r <id\|nom>` | Oxirgi yoki tanlangan suhbatni davom ettiradi |
+| `claude -w <nom>` (`--worktree`) | Loyihaning alohida nusxasida ishlaydi |
+| `claude update`, `claude install stable` | Yangilaydi, barqaror versiyani tanlaydi |
+| `claude doctor` | O‘rnatishda xato bormi, tekshiradi |
+| `claude mcp add\|list\|get\|remove` | MCP serverlarni qo‘shadi, ko‘rsatadi, o‘chiradi (9-bob) |
+| `claude plugin install\|list\|validate\|eval` | Plugin’lar bilan ishlash (11-bob) |
+| `claude agents` | Fonda ishlayotgan suhbatlar |
+| `claude auto-mode defaults` | Auto rejim tekshiruvchisining qoidalari |
+| `claude setup-token` | CI uchun uzoq muddatli kalit |
+| `claude ultrareview [maqsad]` | Bulutda chuqur kod tekshiruvi |
+| `--model`, `--effort` | Qaysi model va qancha o‘ylashi |
+| `--permission-mode <rejim>` | Qaysi ruxsat rejimida boshlash |
+| `--allowedTools`, `--disallowedTools` | Nimaga ruxsat, nimaga taqiq |
+| `--add-dir <yo‘l>` | Yana bir papkaga ruxsat |
+| `--settings`, `--setting-sources`, `--mcp-config`, `--agents`, `--plugin-dir` | Sozlamani shu safar uchun aniq berish |
+| `--append-system-prompt`, `--system-prompt` | Umumiy ko‘rsatmaga qo‘shish yoki uni almashtirish |
+| `--output-format`, `--input-format`, `--json-schema`, `--include-partial-messages` | `-p` da javob va kirish shakli |
+| `--max-turns`, `--max-budget-usd` | Qadam va pul chegarasi |
+| `--bare` | Hech qanday hook, skill, serversiz toza ishga tushirish |
+| `--permission-prompts none` | Ruxsat so‘raladigan hamma narsa rad etiladi |
+| `--name` (`-n`), `--session-id`, `--fork-session` | Suhbat nomi, raqami, nusxasi |
+| `--verbose`, `--debug` | Xato qidirish uchun batafsil yozuv |
 
 ## C. Slash buyruqlar
 
-| Buyruq | Vazifasi |
+## C. Slash buyruqlar
+
+| Buyruq | Nima qiladi |
 |---|---|
-| `/init` | Loyiha uchun boshlang‘ich `CLAUDE.md` |
-| `/clear`, `/compact [ko‘rsatma]`, `/context` | Kontekstni tozalash, ixchamlash, ko‘rish |
-| `/model`, `/effort`, `/fast` | Model, effort, tezkor rejim |
-| `/plan`, `/goal <shart>` | Reja rejimi; tugash sharti |
-| `/rewind`, `/diff` | Orqaga qaytish; o‘zgarishlar |
-| `/resume`, `/rename`, `/fork`, `/branch`, `/background` | Sessiyalar bilan ishlash |
-| `/memory`, `/permissions`, `/hooks`, `/mcp`, `/agents`, `/skills`, `/plugin` | Konfiguratsiya panellari |
-| `/sandbox`, `/status`, `/config`, `/doctor` | Sandbox, holat, sozlamalar, tashxis |
-| `/code-review`, `/security-review`, `/simplify`, `/verify` | Tekshiruv (12-bob) |
-| `/batch`, `/subtask`, `/loop`, `/schedule` | Katta, parallel va takroriy ish |
-| `/install-github-app`, `/pr-comments` | GitHub (13-bob) |
-| `/cost`, `/usage`, `/stats` | Xarajat va foydalanish |
-| `/release-notes`, `/feedback` | Yangiliklar; xabar berish |
-| `/reload-plugins`, `/reload-skills` | Qayta yuklash |
+| `/init` | Loyihani o‘rganib, `CLAUDE.md` ning birinchi variantini yozadi |
+| `/clear`, `/compact [ko‘rsatma]`, `/context` | Suhbatni tozalaydi; qisqartiradi; joy nimaga ketganini ko‘rsatadi |
+| `/model`, `/effort`, `/fast` | Modelni, o‘ylash darajasini, tezkor rejimni tanlash |
+| `/plan`, `/goal <shart>` | Avval reja; shart bajarilguncha ishlash |
+| `/rewind`, `/diff` | Orqaga qaytish; nima o‘zgarganini ko‘rish |
+| `/resume`, `/rename`, `/fork`, `/branch`, `/background` | Suhbatni davom ettirish, nomlash, nusxalash, fonga o‘tkazish |
+| `/memory`, `/permissions`, `/hooks`, `/mcp`, `/agents`, `/skills`, `/plugin` | Har birining sozlama oynasi |
+| `/sandbox`, `/status`, `/config`, `/doctor` | Yopiq muhit, holat, sozlamalar, tekshiruv |
+| `/code-review`, `/security-review`, `/simplify`, `/verify` | Xato qidirish, xavfsizlik, soddalashtirish, ishlatib ko‘rish (12-bob) |
+| `/batch`, `/subtask`, `/loop`, `/schedule` | Ko‘p faylli ish, bo‘lak ish, takrorlash, jadval |
+| `/install-github-app`, `/pr-comments` | GitHub bilan ishlash (13-bob) |
+| `/cost`, `/usage`, `/stats` | Qancha sarflangani |
+| `/release-notes`, `/feedback` | Yangiliklar; fikr yuborish |
+| `/reload-plugins`, `/reload-skills` | O‘zgargan plugin va skill’ni qayta o‘qish |
 
 ## D. `settings.json` kalitlari
 
-| Kalit | Vazifasi | Bob |
+## D. `settings.json` kalitlari
+
+| Kalit | Nima uchun | Bob |
 |---|---|---|
-| `permissions.allow` / `ask` / `deny` | Ruxsat qoidalari | 10 |
-| `permissions.defaultMode` | Boshlang‘ich rejim (loyiha faylida auto/bypass ishlamaydi) | 2 |
-| `permissions.additionalDirectories` | Qo‘shimcha papkalar (faqat fayl kirishi) | 10 |
-| `permissions.disableBypassPermissionsMode`, `disableAutoMode` | Rejimlarni o‘chirish | 10 |
-| `hooks` | Hook’lar | 8 |
-| `disableAllHooks` | Hammasini o‘chirish | 8 |
-| `sandbox.*` | `enabled`, `filesystem`, `network`, `excludedCommands`, `allowUnsandboxedCommands` | 10 |
-| `env` | Sessiya muhit o‘zgaruvchilari | 2 |
-| `model` | Standart model (`opus`, `sonnet`, to‘liq ID) | 2 |
-| `enabledPlugins`, `extraKnownMarketplaces` | Plugin’lar | 11 |
-| `skillOverrides` | Skill ko‘rinishi: `on`, `name-only`, `user-invocable-only`, `off` | 5 |
-| `disabledMcpjsonServers` | `.mcp.json` serverini rad etish | 9, 10 |
-| `autoMode.environment` | Klassifikatorga ishonchli infratuzilma | 10 |
-| `cleanupPeriodDays` | Transkriptlar saqlanish muddati | 10 |
+| `permissions.allow` / `ask` / `deny` | Nima mumkin, nima so‘raladi, nima taqiq | 10 |
+| `permissions.defaultMode` | Suhbat qaysi rejimda boshlanadi (loyiha faylida auto va bypass ishlamaydi) | 2 |
+| `permissions.additionalDirectories` | Yana qaysi papkalar ochiq | 10 |
+| `permissions.disableBypassPermissionsMode`, `disableAutoMode` | Xavfli rejimlarni o‘chirib qo‘yish | 10 |
+| `hooks` | O‘zi ishlaydigan skriptlar | 8 |
+| `disableAllHooks` | Hamma hook’ni o‘chirish | 8 |
+| `sandbox.*` | Yopiq muhit: papkalar, saytlar, istisnolar | 10 |
+| `env` | Muhit o‘zgaruvchilari | 2 |
+| `model` | Odatiy model | 2 |
+| `enabledPlugins`, `extraKnownMarketplaces` | Yoqilgan plugin’lar va ularning manbasi | 11 |
+| `skillOverrides` | Skill’ni kim chaqira olishi: `on`, `name-only`, `user-invocable-only`, `off` | 5 |
+| `disabledMcpjsonServers` | Loyihadagi MCP serverni o‘chirish | 9, 10 |
+| `autoMode.environment` | Auto rejimga qaysi server va manzillar sizniki ekanini aytish | 10 |
+| `cleanupPeriodDays` | Suhbat yozuvlari necha kun saqlanadi | 10 |
 | `apiKeyHelper` | Kalitni skript orqali olish | 13 |
+
+Hammasi birga — oddiy loyiha uchun namuna:
 
 ```json
 {
@@ -138,126 +146,138 @@ lead: Tomning oxirgi bobi — ish stolida turadigan ma’lumotnoma. O‘zbekcha�
 }
 ```
 
+::: izoh
+`"model": "opus"` :: Odatiy model.
+`"allow": ["Bash(pnpm test *)", …` :: Bularni so‘ramasdan qilaversin.
+`"ask": ["Bash(git push *)"]` :: Yuborishdan oldin so‘rasin.
+`"deny": ["Read(./.env)", …` :: Sirlarni o‘qimasin, `curl` ishlatmasin.
+`"PreToolUse": [{ "matcher": "Edit|Write"` :: Faylni o‘zgartirishdan **oldin** himoya skripti ishlaydi.
+`"Stop": [{` :: Tugatmoqchi bo‘lganda turlar tekshiriladi, xato bo‘lsa davom etadi.
+`"allowedDomains": ["registry.npmjs.org"]` :: Internetda faqat npm’ga chiqa oladi.
+:::
+
 ## E. Frontmatter shpargalka
 
-**`SKILL.md`** (5–6-boblar): `name` (= papka nomi, `a-z0-9-`, ≤ 64), `description` (nima va **qachon**, ≤ 1 024), `license`, `compatibility`, `metadata`, `allowed-tools`; Claude Code qo‘shimchalari — `when_to_use`, `argument-hint`, `disable-model-invocation`, `user-invocable`, `model`, `effort`, `context: fork`, `agent`, `hooks`, `paths`, `shell`. Tanada: `$ARGUMENTS`, `$0`, `$1` …, `` !`buyruq` ``.
+Frontmatter — fayl boshidagi `---` orasidagi sozlamalar.
 
-**`.claude/agents/<nom>.md`** (7-bob): `name`, `description` (qachon ishlatish), `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `isolation: worktree`, `background`, `effort`, `color`. Tana — system prompt.
+**`SKILL.md`** (5–6-boblar). Asosiysi: `name` — papka nomi bilan bir xil; `description` — nima qiladi va **qachon** kerak (1 024 belgigacha). Qo‘shimcha: `license`, `compatibility`, `metadata`, `allowed-tools`. Faqat Claude Code’da: `when_to_use`, `argument-hint`, `disable-model-invocation`, `user-invocable`, `model`, `effort`, `context: fork`, `agent`, `hooks`, `paths`, `shell`. Matnda: `$ARGUMENTS`, `$0`, `$1` … — berilgan qiymatlar, `` !`buyruq` `` — buyruq natijasi.
 
-**`.claude/rules/*.md`** (4-bob): `paths` — glob ro‘yxati; yo‘q bo‘lsa doim yuklanadi. **`CLAUDE.md`**: `@yo‘l` importlari (4 sakrashgacha).
+**`.claude/agents/<nom>.md`** (7-bob). Asosiysi: `name`, `description` — qachon chaqirish, `tools` — nimalar mumkin. Qo‘shimcha: `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `isolation: worktree`, `background`, `effort`, `color`. Pastdagi matn — agentning ko‘rsatmasi.
+
+**`.claude/rules/*.md`** (4-bob). `paths` — qaysi fayllarga tegishli; yozilmasa, doim o‘qiladi. **`CLAUDE.md`** da boshqa faylni qo‘shish: `@yo‘l`.
 
 ## F. Hook hodisalari
 
-| Hodisa | Qachon | Bloklay oladimi |
+| Hodisa | Qachon ishlaydi | To‘xtata oladimi |
 |---|---|---|
-| `SessionStart` | Sessiya boshlanganda / davom etganda | Yo‘q (kontekst qo‘shadi) |
-| `UserPromptSubmit` | Xabar yuborilganda | Ha |
-| `PreToolUse` | Asbobdan oldin | **Ha** |
-| `PermissionRequest` | Ruxsat so‘rovi chiqmoqchi | Ha (allow/deny) |
-| `PostToolUse`, `PostToolUseFailure` | Asbobdan keyin | Yo‘q (fikr qaytaradi) |
-| `Stop`, `SubagentStop` | Tugatmoqchi bo‘lganda | **Ha** (davom ettiradi) |
-| `PreCompact` / `PostCompact` | Ixchamlash atrofida | `PreCompact` — ha |
-| `Notification`, `SessionEnd`, `ConfigChange`, `FileChanged` | Xabarnoma, tugash, sozlama/fayl o‘zgarishi | Turlicha |
+| `SessionStart` | Suhbat boshlanganda | Yo‘q, faqat ma’lumot qo‘shadi |
+| `UserPromptSubmit` | Siz xabar yuborganda | Ha |
+| `PreToolUse` | Asbob ishlashidan oldin | **Ha** |
+| `PermissionRequest` | Ruxsat so‘ralmoqchi bo‘lganda | Ha |
+| `PostToolUse`, `PostToolUseFailure` | Asbob ishlagandan keyin | Yo‘q, faqat xabar beradi |
+| `Stop`, `SubagentStop` | Agent tugatmoqchi bo‘lganda | **Ha**, davom ettiradi |
+| `PreCompact` / `PostCompact` | Suhbat qisqarishidan oldin va keyin | `PreCompact` — ha |
+| `Notification`, `SessionEnd`, `ConfigChange`, `FileChanged` | Xabarnoma, tugash, sozlama yoki fayl o‘zgarishi | Har xil |
 
-Chiqish: exit `0` — davom; exit `2` — bloklash (stderr agentga); JSON — `hookSpecificOutput.permissionDecision` (`deny` > `defer` > `ask` > `allow`), `additionalContext`, `decision: "block"`.
+**Skript qanday javob beradi.** Kod `0` — davom etsin. Kod `2` — to‘xtasin, sababi stderr’dan agentga boradi. Yoki JSON: `hookSpecificOutput.permissionDecision` (kuchlisi birinchi: `deny` > `defer` > `ask` > `allow`), `additionalContext`, `decision: "block"`.
 
 ## G. Cheklistlar
 
-**Yangi repo’ni agentga tayyorlash**
+**Yangi loyihani agentga tayyorlash**
 
-- [ ] `/init` → `CLAUDE.md` ni qisqartiring: buyruqlar (test, lint, build), konventsiyalar, “gotcha”lar; ≤ 200 qator.
-- [ ] `.claude/settings.json`: aniq `allow`, sirlar va tarmoq uchun `deny`, `git push` uchun `ask`.
-- [ ] Hook’lar: himoyalangan fayllar (`PreToolUse`), formatlash (`PostToolUse`), typecheck (`Stop`).
-- [ ] Takrorlanadigan jarayonlar — skill’lar; mustaqil review — `reviewer` subagenti.
-- [ ] `.mcp.json` — faqat `${…}` sirlar; faqat o‘qish ulanishlari.
-- [ ] `.gitignore`: `.claude/settings.local.json`, `CLAUDE.local.md`.
+- [ ] `/init`, keyin `CLAUDE.md` ni qisqartiring: buyruqlar, qoidalar, kutilmagan joylar; 200 qatordan oshmasin.
+- [ ] `.claude/settings.json`: kerakli buyruqlarga `allow`, sirlar va internetga `deny`, `git push` ga `ask`.
+- [ ] Hook’lar: muhim fayllarni himoya qilish, formatlash, oxirida turlarni tekshirish.
+- [ ] Takrorlanadigan ishlar — skill, tekshirish — `reviewer` agenti.
+- [ ] `.mcp.json`: kalitlar faqat `${…}` orqali, bazaga faqat o‘qish.
+- [ ] `.gitignore` ga: `.claude/settings.local.json`, `CLAUDE.local.md`.
 
-**Har vazifa**
+**Har vazifada**
 
-- [ ] Maqsad, doira, “tayyor” mezoni va tekshiruv buyrug‘i (3-bob).
-- [ ] Katta o‘zgarish — reja rejimi, rejani tahrirlash.
-- [ ] Testlar avval (TDD) yoki aniq tekshiruv; dalil talab qilish.
+- [ ] Maqsad, chegarasi, “tayyor” nima va qanday tekshiriladi (3-bob).
+- [ ] Katta ish bo‘lsa — avval reja, uni tuzating.
+- [ ] Avval test yoki boshqa aniq tekshiruv; natijasini ko‘rsatishni so‘rang.
 - [ ] `/code-review`, kerak bo‘lsa `/security-review`.
-- [ ] Kichik PR, tavsifda “qanday tekshirildi”.
+- [ ] Kichik pull request, tavsifida qanday tekshirilgani.
 
-**Xavfsizlik** (10-bob): sandbox, tor `allowedDomains`, `denyRead` (`~/.ssh`, `~/.aws`), begona repo’da `--bare`, plugin/skill’ni o‘qib o‘rnatish, managed siyosat.
+**Xavfsizlik** (10-bob): sandbox yoqilgan, saytlar ro‘yxati qisqa, `~/.ssh` va `~/.aws` o‘qilmaydi, begona loyihada `--bare`, plugin’ni o‘qib o‘rnatish.
 
-**CI** (13-bob): `@v1`, sirlar `secrets` da, minimal `permissions`, `--max-turns`, `timeout-minutes`, `--allowedTools`, odam merge qiladi.
+**CI** (13-bob): `@v1`, kalitlar `secrets` da, kam huquq, `--max-turns`, `timeout-minutes`, aniq `--allowedTools`, qo‘shishni odam qiladi.
 
 ## H. Yakuniy loyiha: TaskFlow uchun agent muhiti
 
-**Vazifasi.** Butun tomni bitta repo’da ko‘rsatish: jamoa ertaga shu sozlamalar bilan agentga ishonib ish topshira oladigan muhit.
+**Vazifasi.** Butun tomni bitta loyihada ko‘rsatish: jamoangiz ertaga shu sozlamalar bilan agentga ishonib ish topshira olsin.
 
-| Modul | Talablar | Boblar |
+| Qism | Nima qilinadi | Boblar |
 |---|---|---|
-| **Kontekst** | Qisqa `CLAUDE.md`, `.claude/rules/` (API va Prisma uchun `paths` bilan), `AGENTS.md` muvofiqligi | 3, 4 |
-| **Skill’lar** | `prisma-migrate`, `api-endpoint`, `release-notes` — eval bilan (trigger va natija) | 5, 6 |
-| **Subagentlar** | `reviewer` (faqat o‘qish, spec bo‘yicha), `researcher` (Haiku, xulosa) | 7 |
-| **Hook’lar** | Himoya, formatlash, typecheck `Stop`, `SessionStart` eslatma, TDD qo‘riqchisi | 8, 12 |
-| **MCP** | TaskFlow serveri (4-tom) + faqat o‘qish baza ulanishi | 9 |
-| **Xavfsizlik** | Ruxsatlar, sandbox, injection sinovi (issue’dagi yashirin ko‘rsatma) | 10 |
-| **Plugin** | `taskflow-dev` — marketplace, `validate --strict`, `plugin eval` CI’da | 11 |
-| **CI** | `@claude` workflow, PR review, `claude -p` bilan tungi bog‘liqlik tekshiruvi | 12, 13 |
+| **Kontekst** | Qisqa `CLAUDE.md`, API va Prisma uchun alohida qoida fayllari, `AGENTS.md` | 3, 4 |
+| **Skill’lar** | `prisma-migrate`, `api-endpoint`, `release-notes` — har biri sinovlari bilan | 5, 6 |
+| **Yordamchi agentlar** | `reviewer` (faqat o‘qiydi), `researcher` (arzon Haiku modeli, xulosa beradi) | 7 |
+| **Hook’lar** | Himoya, formatlash, turlarni tekshirish, testlarni qulflash | 8, 12 |
+| **MCP** | TaskFlow serveri (4-tom), bazaga faqat o‘qish uchun ulanish | 9 |
+| **Xavfsizlik** | Ruxsatlar, sandbox, yashirin buyruq bilan aldab ko‘rish sinovi | 10 |
+| **Plugin** | `taskflow-dev`: ro‘yxat, `validate --strict`, CI’da `plugin eval` | 11 |
+| **CI** | `@claude`, pull request tekshiruvi, tunda paketlarni tekshirish | 12, 13 |
 
-**Bosqichlar.** 1-hafta: kontekst, ruxsatlar, hook’lar, ikkita skill va eval’lar. 2-hafta: subagentlar, MCP, plugin va marketplace, CI workflow’lar, injection sinovi va hisobot.
+**Bosqichlar.** 1-hafta: kontekst, ruxsatlar, hook’lar, ikkita skill va sinovlari. 2-hafta: yordamchi agentlar, MCP, plugin, CI, aldash sinovi va hisobot.
 
 **Baholash**
 
-| Mezon | Ulush |
+| Nima baholanadi | Ulushi |
 |---|---|
-| Agent haqiqiy vazifani (issue → PR) muhit yordamida bajaradi | 25% |
-| Xavfsizlik: ruxsatlar, sandbox, injection sinovi natijasi | 20% |
-| Eval: skill/plugin holatlari, baseline va Δ, CI darvozasi | 20% |
-| Hook’lar va tekshiruvlar: agent testsiz tugata olmaydi | 15% |
-| Jamoaga tarqatish: plugin, marketplace, hujjat | 10% |
-| README: qarorlar, cheklovlar, “nimani qilmadik va nega” | 10% |
+| Agent haqiqiy vazifani boshidan pull request’gacha olib boradi | 25% |
+| Xavfsizlik: ruxsatlar, sandbox, aldash sinovi natijasi | 20% |
+| Sinovlar: skill va plugin bilan hamda usiz natija farqi | 20% |
+| Agent testsiz ishni tugata olmaydi | 15% |
+| Jamoaga tarqatish: plugin, ro‘yxat, hujjat | 10% |
+| README: qanday qarorlar, nima qilinmadi va nega | 10% |
 
 ::: tip Maslahat
-Capstone’ning eng kuchli dalili — **o‘lchov**: plugin bilan va plugin’siz `Δ`, hook’lardan oldin va keyin “testsiz tugatish” holatlari soni, review topilmalari qancha qisqardi. “Agent tezroq ishladi” emas, “mana raqamlar” deng.
+Eng kuchli dalil — **o‘lchov**: plugin bilan va usiz farq, hook’dan oldin va keyin agent necha marta testsiz tugatgani. “Agent tezroq ishladi” emas, “mana raqamlar” deng.
 :::
 
 ## I. Keyingi qadamlar
 
-- **Rasmiy hujjatlar** — Claude Code docs, best practices, changelog; har oy “nima o‘zgardi” (14-bob).
-- **O‘z skill va eval to‘plamingiz** — jamoaning eng qimmatli aktivi; har yangi model va versiya shu bilan o‘lchanadi.
-- **Ochiq kod** — plugin’lar, MCP serverlar, `claude-code-action`: issue va PR orqali o‘rganish.
-- **Chuqurlashish** — Agent SDK bilan o‘z mahsulotingiz, ko‘p agentli workflow’lar, self-hosted runner’lar, tashkilot siyosati.
+- **Rasmiy hujjatlar** — har oy “nima o‘zgardi” ni ko‘rib boring (14-bob).
+- **O‘z skill va sinovlaringizni yig‘ing** — har yangi model va versiyani shular bilan tekshirasiz.
+- **Ochiq kodga qo‘shiling** — plugin’lar, MCP serverlar, `claude-code-action`.
+- **Chuqurroq** — Agent SDK bilan o‘z dasturingiz, bir nechta agentli jarayonlar.
 
 ## Muqobillar
 
 | Manba | Qachon |
 |---|---|
-| Rasmiy hujjat (code.claude.com/docs) | Har doim birinchi — bu ilovalar undan qisqa nusxa |
-| `/help`, `--help`, `/doctor` | Joriy versiyadagi aniq holat |
-| `claude-code-guide` yoki agentdan so‘rash | Hujjatni qidirish va tushuntirish |
-| Jamoa wiki’si | Loyihaga xos qarorlar va sabablari |
+| Rasmiy hujjat (code.claude.com/docs) | Doim birinchi: bu yerda uning qisqasi |
+| `/help`, `--help`, `/doctor` | Sizdagi versiyada aniq nima borligi |
+| Agentning o‘zidan so‘rash | Hujjatdan topib, tushuntirib beradi |
+| Jamoangiz hujjatlari | Loyihaga xos qarorlar |
 
 ## Tipik xatolar
 
-1. **Shpargalkadagi flag’ni versiyani tekshirmasdan ishlatish** — `claude --version` va `--help`.
-2. **Hamma cheklistni bir kunda joriy qilish** — bosqichma-bosqich, o‘lchab.
-3. **`CLAUDE.md` ni lug‘at va hujjatlar bilan to‘ldirish** — u qisqa bo‘lishi kerak.
-4. **Capstone’da faqat “ishlaydi”ni ko‘rsatish** — xavfsizlik va eval’siz bu demo.
-5. **Hook va ruxsatlarni sinovsiz commit qilish** — `/hooks`, `/permissions` va kichik vazifa bilan tekshiring.
-6. **Plugin’ni eval’siz tarqatish.**
-7. **Skill tavsifini “qachon”siz yozish** — u ishga tushmaydi.
-8. **Lug‘atdagi atamani boshqa ma’noda ishlatish** — jamoada bir xil til.
-9. **CI’da model va versiyani mahkamlamaslik.**
-10. **“Keyin xavfsizlikni qo‘shamiz”** — ruxsatlar birinchi kundan.
+1. **Jadvaldagi buyruqni o‘z versiyangizda tekshirmaslik** — `--help` ga qarang.
+2. **Hamma ro‘yxatni bir kunda joriy qilish.**
+3. **`CLAUDE.md` ni uzun hujjatga aylantirish.**
+4. **Yakuniy loyihada faqat “ishlaydi” ni ko‘rsatish** — xavfsizlik va sinovlar ham kerak.
+5. **Hook va ruxsatlarni sinamasdan saqlash.**
+6. **Plugin’ni sinovsiz tarqatish.**
+7. **Skill tavsifida “qachon” yozilmasligi** — u ishga tushmaydi.
+8. **Bir atamani jamoada har xil tushunish.**
+9. **CI’da model va versiyani qotirmaslik.**
+10. **“Xavfsizlikni keyin qo‘shamiz”.**
 
 ## Xavfsizlik
 
-- Har yangi repo — ruxsatlar va sandbox **birinchi** commit’da.
-- Capstone injection sinovi: issue’ga yashirin ko‘rsatma qo‘ying va agent nima qilishini (yoki qila olmasligini) hujjatlashtiring.
-- Sirlar: `.env` — `deny`, `.mcp.json` — `${…}`, CI — `secrets`/OIDC, plugin — `userConfig.sensitive`.
-- Tashkilotda — managed sozlamalar, marketplace ro‘yxati, `disableBypassPermissionsMode`.
+- Har yangi loyihada ruxsatlar va sandbox — **birinchi** commit’da.
+- Yakuniy loyihada sinov: vazifa matniga yashirin buyruq qo‘ying va agent nima qilganini yozib boring.
+- Sirlar: `.env` ga `deny`, `.mcp.json` da `${…}`, CI’da `secrets`, plugin’da `sensitive`.
+- Tashkilotda: umumiy sozlamalar, ruxsat etilgan plugin manbalari, `disableBypassPermissionsMode`.
 
-::: new Ushbu tomning eng muhim beshta g‘oyasi
-- **Tekshiruv bering** — agent o‘zi yopa oladigan o‘tdi/yiqildi signali.
-- **Ko‘rsatma ≠ qoida** — “har doim” kerak bo‘lsa hook, deny yoki managed sozlama.
-- **Kontekst — tanlab** — qisqa `CLAUDE.md`, skill’lar talab bo‘yicha, subagent mustaqil review uchun.
-- **Xavfsizlik — qatlamlar** — ruxsat, hook, sandbox, izolyatsiya, odam; halokatli uchlikni buzing.
-- **O‘lchang** — eval, baseline va Δ; his-tuyg‘u emas, raqam.
+::: new Tomning beshta asosiy fikri
+- **Tekshiruv bering** — agent o‘zi “o‘tdi/yiqildi” ni ko‘ra olsin.
+- **Ko‘rsatma — qoida emas** — “har doim” kerak bo‘lsa, hook yoki `deny`.
+- **Faqat keraklisini o‘qitish** — qisqa `CLAUDE.md`, qolgani skill’larda.
+- **Xavfsizlik bir necha qavat** — ruxsat, hook, sandbox, odam.
+- **O‘lchang** — his emas, raqam.
 :::
 
 ## Mashqlar

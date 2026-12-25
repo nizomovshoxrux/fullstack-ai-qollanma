@@ -8,16 +8,16 @@ const nodes = {
 }
 const kinds = { q: ['Vazifa', 'blue'], a: ['Natija', 'teal'], ok: ['Foyda bor', 'green'], no: ['Foyda yo‘q', 'coral'], e: ['Tuzatish', 'amber'] }
 export default {
-  title: 'Skill foyda beryaptimi — isbotlang', nodes, kinds, intro: 'Skill yozildi, “yaxshi ko‘rinyapti”. Ikki savolga raqam bilan javob kerak: **to‘g‘ri paytda** yuklanadimi va yuklansa, natija **yaxshiroqmi**.', watch: ['Skill’siz natija nima uchun kerak?', 'Qaysi muammo tavsifda, qaysisi matnda?'],
+  title: 'Skill foyda beryaptimi — isbotlang', nodes, kinds, intro: 'Skill yozdingiz, “yaxshi chiqdi shekilli”. Ikki narsani tekshiring: **kerak paytda** ochilyaptimi va ochilganda natija **haqiqatan yaxshiroqmi**.', watch: ['Skill’siz natija nega kerak?', 'Qaysi muammo izohida, qaysisi matnida?'],
   variants: [
     { id: 'ok', label: 'Baholash', steps: [
-      { t: 'Avval holatlar', d: 'Skill yozishdan **oldin** 3–5 ta haqiqiy vazifa: “shu migratsiyani xavfsiz qil”. Va 3 ta aloqasi yo‘q so‘rov — u jim tursin.', m: [{ f: 'h', t: 'b', k: 'q', l: '8 ta holat' }, { f: 'h', t: 's', k: 'q', l: '8 ta holat' }] },
-      { t: 'Ikkita toza sessiya', d: 'Har holat yangi sessiyada: oldingi suhbat aralashmasin. Skill’siz — `skillOverrides: "off"`.', m: [{ f: 'b', t: 'r', k: 'a', l: '3 / 5 · 40k token' }, { f: 's', t: 'r', k: 'a', l: '5 / 5 · 46k token' }] },
-      { t: 'Arziydimi?', d: '+2 ta to‘g‘ri natija, +15 % token. Migratsiya uchun — albatta arziydi.', mark: { s: 'ok' }, m: [{ f: 'r', t: 'f', k: 'ok', l: 'qoldiramiz' }] },
-    ], end: { t: 'Eng ko‘p uchraydigan natija', d: '“Skill’siz ham 5 / 5”. Unda skill kerak emas: kontekst va e’tibor bekorga ketadi.' } },
+      { t: 'Avval holatlar', d: 'Skill yozishdan **oldin** 3–5 ta haqiqiy vazifa tayyorlang. Yana 3 ta aloqasi yo‘q so‘rov: ularda skill ochilmasligi kerak.', m: [{ f: 'h', t: 'b', k: 'q', l: '8 ta holat' }, { f: 'h', t: 's', k: 'q', l: '8 ta holat' }] },
+      { t: 'Ikkita toza sessiya', d: 'Har birini yangi suhbatda sinang, oldingisi aralashmasin. Bir marta skill bilan, bir marta usiz (`skillOverrides: "off"`).', m: [{ f: 'b', t: 'r', k: 'a', l: '3 / 5 · 40k token' }, { f: 's', t: 'r', k: 'a', l: '5 / 5 · 46k token' }] },
+      { t: 'Arziydimi?', d: 'Skill bilan ikkita ko‘p to‘g‘ri natija, 15 foiz ko‘p token. Bazani o‘zgartirishdek xavfli ishda albatta arziydi.', mark: { s: 'ok' }, m: [{ f: 'r', t: 'f', k: 'ok', l: 'qoldiramiz' }] },
+    ], end: { t: 'Eng ko‘p uchraydigan natija', d: 'Ko‘pincha esa shunday chiqadi: “skill’siz ham hammasi to‘g‘ri”. Unda skill kerak emas, faqat joy egallaydi.' } },
     { id: 'desc', label: 'Uyg‘onmayapti', bad: true, steps: [
-      { t: 'Tavsif noaniq', d: '`description: "Baza bilan yordam beradi"`. Beshtadan ikkitasida yuklandi — agent tavsifga qarab qaror qiladi, matnni **ko‘rmaydi**.', mark: { s: 'bad' }, m: [{ f: 'h', t: 's', k: 'q', l: '8 ta holat' }, { f: 's', t: 'r', k: 'no', l: '2 / 5 yuklandi' }] },
-      { t: 'Tavsifni tuzatish', d: '“Prisma migratsiyasini yaratish yoki tuzatishda ishlat: ustun qo‘shish, nomini almashtirish, `migrate dev` xatolari”. Foydalanuvchi **aytadigan** so‘zlar bilan.', m: [{ f: 'f', t: 's', k: 'e', l: 'yangi tavsif' }, { f: 'h', t: 's', k: 'q', l: 'qayta' }, { f: 's', t: 'r', k: 'a', l: '5 / 5 yuklandi' }], ask: { q: 'Endi aloqasi yo‘q so‘rovlarda ham yuklanyapti. Nima qilasiz?', o: ['Hech narsa, zarari yo‘q', 'Tavsifga qachon **kerak emasligini** ham yozish', 'Skill’ni ikkiga nusxalash'], a: 1, w: 'Ortiqcha yuklanish ham narx: token va chalg‘ituvchi ko‘rsatma.' } },
-    ], end: { t: 'Tavsif — skill’ning yarmi', d: 'Yuklanmagan skill yo‘q bilan barobar. Avval tavsifni, keyin matnni sayqallang.' } },
+      { t: 'Tavsif noaniq', d: 'Izohi: “Baza bilan yordam beradi”. Beshta vazifadan ikkitasida ochildi: agent izohga qarab hal qiladi, matnini **ko‘rmaydi**.', mark: { s: 'bad' }, m: [{ f: 'h', t: 's', k: 'q', l: '8 ta holat' }, { f: 's', t: 'r', k: 'no', l: '2 / 5 yuklandi' }] },
+      { t: 'Tavsifni tuzatish', d: 'Izoh tuzatildi: “Ustun qo‘shish, nomini almashtirish yoki `migrate dev` xatosida ishlat”. Odam **aytadigan** so‘zlar bilan.', m: [{ f: 'f', t: 's', k: 'e', l: 'yangi tavsif' }, { f: 'h', t: 's', k: 'q', l: 'qayta' }, { f: 's', t: 'r', k: 'a', l: '5 / 5 yuklandi' }], ask: { q: 'Endi aloqasi yo‘q so‘rovlarda ham ochilyapti. Nima qilasiz?', o: ['Hech narsa, zarari yo‘q', 'Tavsifga qachon **kerak emasligini** ham yozish', 'Skill’ni ikkiga nusxalash'], a: 1, w: 'Keraksiz ochilish ham zarar: token ketadi va agent chalg‘iydi.' } },
+    ], end: { t: 'Tavsif — skill’ning yarmi', d: 'Ochilmagan skill yo‘q bilan teng. Avval izohini, keyin matnini yaxshilang.' } },
   ],
 }

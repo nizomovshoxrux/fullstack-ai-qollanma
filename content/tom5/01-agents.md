@@ -8,54 +8,56 @@ zonename: Poydevor
 roadmap: 26-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · Opus 5.6 · 1M kontekst
-lead: Kod agenti — bu model va uning atrofidagi **harness** (jabduq): model o‘ylaydi, harness esa unga asboblar beradi, kontekstni yig‘adi, ruxsatlarni tekshiradi va natijani qaytaradi. Agent qanday “ko‘rishi”, qaysi asbob nima qilishi va kontekst qanday to‘lishini bilsangiz, uning xatolarini oldindan ko‘ra olasiz va kamroq vaqt yo‘qotasiz. Bob oxirida xuddi shunday kichik agentni o‘zingiz yozasiz.
+lead: Kod agenti ikki qismdan iborat: **o‘ylaydigan model** va uning atrofidagi dastur (**harness**). Model “shu faylni o‘qi”, “shu testni ishlat” deydi, dastur esa bajaradi, sizdan ruxsat so‘raydi va natijani qaytaradi. Agent nimani ko‘radi, nimani ko‘rmaydi va nega adashadi — shularni bilsangiz, kamroq vaqt yo‘qotasiz. Bob oxirida shunday kichik agentni o‘zingiz yozasiz.
 ---
 
 ## Avtoto‘ldirishdan agentgacha
 
-| Avlod | Nima ko‘radi | Nima qiladi | Odamning roli |
-|---|---|---|---|
-| **Avtoto‘ldirish** (2021–) | Joriy fayl, kursor atrofi | Keyingi qatorni taklif qiladi | Har bir qatorni qabul qiladi |
-| **Chat** (2023–) | Siz joylagan kod | Javob va kod parchasi beradi | Nusxalab, o‘zi qo‘llaydi va tekshiradi |
-| **Agent** (2025–) | Butun repo, terminal, git, tashqi tizimlar | O‘qiydi, tahrirlaydi, buyruq ishlatadi, tekshiradi | Maqsad va chegarani beradi, natijani qabul qiladi |
+AI yordamchilar uch bosqichda o‘zgardi:
 
-Farq — **harakat**: agent o‘z qadamining natijasini ko‘radi va keyingi qadamni shunga qarab tanlaydi. “Yiqilgan testni tuzat” deganda u testni ishga tushiradi, xatoni o‘qiydi, tegishli faylni topadi, tahrirlaydi va testni qayta ishga tushiradi — o‘nlab qadam, siz aralashmasangiz ham.
+| Turi | Nimani ko‘radi | Nima qiladi | Siz nima qilasiz |
+|---|---|---|---|
+| **Avtoto‘ldirish** (2021–) | Ochiq fayl | Keyingi qatorni taklif qiladi | Har qatorni qabul qilasiz |
+| **Chat** (2023–) | Siz yuborgan kod | Javob va kod bo‘lagi beradi | Ko‘chirib, o‘zingiz qo‘yasiz |
+| **Agent** (2025–) | Butun loyiha, terminal, git | O‘qiydi, o‘zgartiradi, buyruq ishlatadi, tekshiradi | Maqsad va chegara berasiz, natijani qabul qilasiz |
+
+Asosiy farqi — agent **o‘z ishining natijasini ko‘radi** va keyingi qadamni shunga qarab tanlaydi. “Yiqilgan testni tuzat” desangiz, testni ishlatadi, xatoni o‘qiydi, faylni topadi, tuzatadi va yana tekshiradi — siz aralashmasangiz ham.
 
 ## Agent sikli
 
-**Vazifasi.** Bitta so‘rovni ko‘p qadamli ishga aylantirish: kontekst yig‘ish → harakat → natijani tekshirish, maqsadga yetguncha.
+**Bu nima.** Agent bir xil uch ishni takrorlaydi: **ma’lumot yig‘adi → biror narsa qiladi → natijani tekshiradi**. Maqsadga yetguncha.
 
-::: sim kod-agenti | Bitta vazifa to‘rt xil ketadi: tekshiruv bilan, tekshiruvsiz, asbob xatosi bilan va siz aralashganda.
+::: sim kod-agenti | Bitta vazifa to‘rt xil ketadi: tekshirish bilan, tekshirishsiz, xato bilan va siz aralashganda.
 :::
 
-Bu 4-tom 5- va 8-boblardagi tool calling sikli — faqat asboblar endi kod bilan ishlaydi. Har qadam:
+Har qadamda:
 
-1. Harness modelga yuboradi: system prompt, `CLAUDE.md`, suhbat tarixi, asbob ta’riflari.
-2. Model javob beradi: matn va/yoki **asbob chaqiruvi** (`tool_use`) — masalan, `Bash` bilan `npm test`.
-3. Harness chaqiruvni **ruxsatlar** bo‘yicha tekshiradi (10-bob): avtomatik bajaradi, sizdan so‘raydi yoki rad etadi.
-4. Natija (`tool_result`) tarixga qo‘shiladi — keyingi qadamda model uni ko‘radi.
-5. Model asbob chaqirmasdan javob bersa (`end_turn`), navbat sizga o‘tadi.
+1. Dastur modelga hammasini yuboradi: loyiha qoidalari (`CLAUDE.md`), butun suhbat, ishlata oladigan asboblari ro‘yxati.
+2. Model javob beradi: matn yoki “shu asbobni ishlat” (masalan, `npm test`).
+3. Dastur **ruxsatni** tekshiradi (10-bob): o‘zi bajaradi, sizdan so‘raydi yoki rad etadi.
+4. Natijasi suhbatga qo‘shiladi, model uni keyingi qadamda ko‘radi.
+5. Model boshqa asbob so‘ramasa — ish tugadi, navbat sizga.
 
-Siz ham siklning bir qismisiz: `Esc` agentni darhol to‘xtatadi (bajarilgan ish saqlanadi), yangi xabar yozsangiz — u navbatga qo‘yiladi va agent joriy asboblardan keyin uni o‘qiydi.
+`Esc` agentni istalgan payt to‘xtatadi, qilingani saqlanadi. U ishlayotganda ham yozaverishingiz mumkin: xabaringizni navbati kelganda o‘qiydi.
 
 ## Asboblar
 
-Asbob nomlari — ruxsat qoidalari, hook matcher’lari va subagent ro‘yxatlarida ishlatiladigan aniq satrlar:
+**Asbob** — agent ishlata oladigan imkoniyat. Nomlari aniq yoziladi, ularni ruxsat qoidalarida ishlatasiz:
 
-| Toifa | Asboblar | Ruxsat so‘raydimi |
+| Turi | Asboblar | Ruxsat so‘raydimi |
 |---|---|---|
-| **Fayllar** | `Read`, `Edit`, `Write`, `NotebookEdit` | `Read` — yo‘q; yozish — ha |
-| **Qidiruv** | `find` va `grep` (Bash ichida, o‘rnatilgan `bfs`/`ugrep`); Windows’da `Glob`, `Grep` | Yo‘q (o‘qish) |
-| **Bajarish** | `Bash`, `PowerShell`, `Monitor` (fon jarayoni chiqishini kuzatish) | Ha |
-| **Veb** | `WebFetch`, `WebSearch` | Ha |
-| **Kod intellekti** | `LSP` — ta’rifga o‘tish, havolalar, tur xatolari (plugin bilan) | Yo‘q |
-| **Boshqaruv** | `Agent` (subagent), `Skill`, `AskUserQuestion`, `EnterPlanMode`/`ExitPlanMode`, `TaskCreate`… | Turlicha |
-| **Tashqi** | MCP serverlari asboblari: `mcp__github__…` (9-bob) | Sozlamaga qarab |
+| **Fayllar** | `Read` — o‘qish, `Edit` — bir qismini o‘zgartirish, `Write` — yangi yozish | O‘qish — yo‘q, qolgani — ha |
+| **Qidiruv** | `find`, `grep` (Windows’da `Glob`, `Grep`) | Yo‘q |
+| **Buyruq** | `Bash`, `PowerShell`, `Monitor` (fondagi dasturni kuzatish) | Ha |
+| **Internet** | `WebFetch`, `WebSearch` | Ha |
+| **Kodni tushunish** | `LSP` — funksiya qayerda yozilgan, tur xatolari (plugin bilan) | Yo‘q |
+| **Boshqarish** | `Agent` — yordamchi agent, `Skill`, `AskUserQuestion`, reja rejimi, vazifalar ro‘yxati | Har xil |
+| **Tashqi** | MCP orqali ulanganlar: `mcp__github__…` (9-bob) | Sozlamaga qarab |
 
 ::: api Edit { file_path, old_string, new_string, replace_all? } ¦ Claude Code asbobi
-Faylda **aniq matn bo‘lagini** almashtiradi. Butun faylni qayta yozmaydi — shuning uchun tez, arzon va diff’i aniq.
+Faylning **bitta bo‘lagini** boshqasiga almashtiradi. Butun faylni qayta yozmaydi, shuning uchun nima o‘zgargani aniq ko‘rinadi.
 
-**Qaytaradi:** muvaffaqiyat yoki xato matni (modelga qaytadi va u qayta urinadi).
+**Qaytaradi:** o‘zgardi yoki xato matni. Xatoni model o‘qib, qayta urinadi.
 
 ```json
 { "file_path": "src/tasks/tasks.service.ts",
@@ -63,136 +65,140 @@ Faylda **aniq matn bo‘lagini** almashtiradi. Butun faylni qayta yozmaydi — s
   "new_string": "return this.repo.find({ where: { deletedAt: IsNull() } })" }
 ```
 
-Qoidalar: fayl avval shu sessiyada **o‘qilgan** bo‘lishi kerak; `old_string` faylda **aynan bir marta** uchrashi kerak (aks holda xato — model atrofidagi qatorlarni qo‘shib aniqlashtiradi) yoki `replace_all: true`; `old_string` va `new_string` bir xil bo‘lmasligi kerak.
+::: izoh
+`"file_path": …` :: Qaysi fayl.
+`"old_string": …` :: Hozir nima yozilgan.
+`"new_string": …` :: O‘rniga nima yozilsin.
+:::
 
-**Qachon:** mavjud faylga nuqtali o‘zgarish. **Qachon emas:** yangi fayl yoki to‘liq qayta yozish — `Write`.
+**Qoidalari:** agent faylni avval **o‘qigan** bo‘lishi kerak; almashtiriladigan bo‘lak faylda **aynan bir marta** uchrashi kerak (ko‘p bo‘lsa, atrofidagi qatorlarni ham qo‘shadi) yoki `replace_all: true`. Yangi fayl uchun `Write`.
 
-**Tipik xato:** fayl agent o‘qigandan keyin diskda o‘zgargan (siz IDE’da tahrirladingiz) — harness buni sezadi va agentga xabar beradi; eski nusxaga tayanib tahrirlash xatoga olib keladi. Agent ishlayotganda bir xil faylni qo‘lda o‘zgartirmang.
+**Tipik xato:** agent ishlayotganda o‘sha faylni o‘zingiz ham o‘zgartirish. Uning nusxasi eskirib qoladi va xato chiqadi.
 :::
 
 ::: api Bash { command, timeout?, run_in_background? } ¦ Claude Code asbobi
-Buyruqni alohida jarayonda bajaradi: build, test, git, paket menejerlari — terminalda qila oladigan hamma narsa.
+Terminal buyrug‘ini bajaradi: test, build, git — terminalda qila oladigan hamma narsa.
 
-**Qaytaradi:** chiqish va chiqish kodi. Muvaffaqiyatli natija ~30 000 belgigacha to‘liq, undan uzuni — faylga saqlanib, 2 000 belgilik boshlanishi; xato natija ~10 000 belgigacha, undan uzuni — boshi va oxiri.
+**Qaytaradi:** buyruq chiqargan matn. Juda uzun bo‘lsa (~30 000 belgidan ko‘p), faylga saqlanadi va agentga faqat boshi ko‘rsatiladi.
 
 ```bash
 npm test -- tasks.service      # standart timeout — 2 daqiqa, maksimal — 10 daqiqa
 npm run dev                    # run_in_background: true — dev server fonda, /tasks bilan ko‘rinadi
 ```
 
-Holat: `cd` faqat 0 kod bilan tugagan va loyiha ichida qolgan buyruqdan keyin saqlanadi; `export` qilingan o‘zgaruvchilar keyingi buyruqqa **o‘tmaydi**. `grep`, `rg`, `find`, `diff`, `test`, `git diff`, `git grep` ning 1-kodi xato hisoblanmaydi (“topilmadi” yoki “farq bor”).
+**Bilib qo‘ying:** `cd` keyingi buyruqda ham saqlanadi (loyiha ichida bo‘lsa), lekin `export` bilan berilgan o‘zgaruvchi **saqlanmaydi**. `grep` hech narsa topmasa, bu xato hisoblanmaydi.
 
-**Qachon:** tekshiruv (test, typecheck, lint), git, build. **Qachon emas:** interaktiv dasturlar (`vim`, parol so‘raydigan buyruqlar) — ular kutib qoladi.
+**Qachon:** tekshirish, git, build. **Kerak emas:** javob kutadigan dasturlar (`vim`, parol so‘raydigan buyruqlar) — ular qotib qoladi.
 
-**Tipik xato:** virtualenv yoki `nvm` ni sessiya ichida faollashtirishga urinish — keyingi buyruq uni “unutadi”. Muhitni Claude Code’ni ishga tushirishdan **oldin** tayyorlang yoki `SessionStart` hook’idan foydalaning (8-bob).
+**Tipik xato:** `nvm` yoki virtualenv’ni suhbat ichida yoqish: keyingi buyruq uni unutadi. Ularni Claude Code’ni ochishdan **oldin** tayyorlang yoki `SessionStart` hook’iga yozing (8-bob).
 :::
 
 ## Agent nimani ko‘radi
 
-`claude` ni papkada ishga tushirganda agent quyidagilarga ega bo‘ladi:
+Loyiha papkasida `claude` ni ochsangiz, agent ko‘radi:
 
-- **Loyiha** — papka va ichki papkalardagi fayllar; tashqaridagisi — ruxsat bilan (`--add-dir`).
-- **Terminal** — siz ishlata oladigan har qanday buyruq.
-- **Git holati** — joriy branch, commit qilinmagan o‘zgarishlar, oxirgi tarix.
-- **`CLAUDE.md`** — loyiha qoidalari (4-bob); repo’da faqat `AGENTS.md` bo‘lsa — uni o‘qiy oladi.
-- **Avtomatik xotira** — agent o‘zi saqlagan xulosalar (`MEMORY.md` ning birinchi 200 qatori yoki 25 KB).
-- **Kengaytmalar** — skill’lar, MCP serverlari, subagentlar, hook’lar.
+- **Loyihadagi fayllar.** Tashqaridagisi ruxsat bilan (`--add-dir`).
+- **Terminal** — siz ishlata oladigan hamma buyruq.
+- **Git** — qaysi branch, nima o‘zgargan, tarix.
+- **`CLAUDE.md`** — loyiha qoidalari (4-bob).
+- **O‘zi yozib qo‘ygan eslatmalar** (`MEMORY.md` ning birinchi 200 qatori yoki 25 KB).
+- **Qo‘shimchalar** — skill, MCP, yordamchi agentlar, hook.
 
-Muhimi — u **ko‘rmaydigan** narsalar: yig‘ilishda qabul qilingan qaror, bitta odamning boshidagi deploy tartibi, integratsiya testlari uchun kerakli o‘zgaruvchi, siz ko‘rgan dizayn maketi. Bularni siz aytasiz (3-bob) yoki yozib qo‘yasiz (4–6-boblar).
+Undan ham muhimi — nimani **ko‘rmasligi**: yig‘ilishda kelishilgan qaror, bitta odamning boshidagi tartib, siz ko‘rgan dizayn. Bularni siz aytasiz (3-bob) yoki yozib qo‘yasiz (4–6-boblar).
 
 ## Kontekst oynasi
 
-**Vazifasi.** Model har qadamda ko‘radigan hamma narsa — bitta “ish stoli”. U to‘lsa, eski tafsilotlar yo‘qoladi.
+**Bu nima.** **Kontekst** — model har qadamda ko‘rib turgan hamma narsa. Ish stoliga o‘xshaydi: joy cheklangan, to‘lsa eskisi olib tashlanadi.
 
-Kontekstga kiradi: system prompt va asbob ta’riflari, `CLAUDE.md` va xotira, skill tavsiflari (to‘liq matni — ishlatilganda), MCP asbob nomlari, suhbat tarixi, o‘qilgan fayllar va **har bir buyruq chiqishi**. Joriy modellarda oyna 1M token, lekin to‘lishidan ancha oldin (ko‘p modellarda ~400K atrofida) Claude Code suhbatni **avtomatik ixchamlaydi** — xulosaga almashtiradi.
+Unga kiradi: qoidalar, butun suhbat, o‘qilgan fayllar va **har buyruq chiqargan matn**. Joy katta (1 million token), lekin to‘lishidan ancha oldin (~400 ming) Claude Code suhbatni qisqa xulosa bilan almashtiradi — **ixchamlaydi**.
 
-| Belgi | Nima bo‘lyapti | Nima qilish kerak |
+| Belgisi | Nima bo‘lyapti | Nima qilish kerak |
 |---|---|---|
-| Agent boshidagi ko‘rsatmani “unutdi” | Ixchamlashda tafsilot yo‘qoldi | Doimiy qoidani `CLAUDE.md` ga; `/compact` ga fokus bering |
-| Javoblar sekinlashdi, qimmatlashdi | Har qadamda butun tarix qayta yuboriladi | Bog‘liq bo‘lmagan vazifalar orasida `/clear` |
-| Agent noto‘g‘ri faylga tayanadi | Eski chiqish kontekstda qolgan | `/clear` + yangi, aniqroq prompt |
-| Ixchamlash takrorlanadi | Bitta ulkan chiqish (log, dump) | Chiqishni faylga yo‘naltiring, qisman o‘qing |
+| Boshida aytganingizni “unutdi” | Xulosada mayda gap yo‘qoldi | Doimiy qoidani `CLAUDE.md` ga yozing |
+| Sekin va qimmat | Har qadamda butun suhbat qayta yuboriladi | Yangi vazifadan oldin `/clear` |
+| Noto‘g‘ri faylga tayanadi | Eski matn suhbatda qolgan | `/clear` va aniqroq topshiriq |
+| Tez-tez ixchamlanyapti | Bitta juda uzun chiqish bor (jurnal) | Uni faylga yozdiring, bir qismini o‘qing |
 
-`/context` buyrug‘i kontekst nimadan iboratligini rangli to‘r ko‘rinishida ko‘rsatadi; `/usage` — sessiya narxi va limitlar.
+`/context` nima qancha joy olganini, `/usage` narxni ko‘rsatadi.
 
-**Narx haqida.** Har bir qadamda **butun suhbat** qayta yuboriladi; prompt kesh (4-tom 12-bob) buni arzonlashtiradi: obunada kesh ~1 soat, API kalit bilan — 5 daqiqa yashaydi. Uzoq tanaffusdan keyin birinchi qadam qimmatroq. Uch xil vazifani bitta sessiyada bajarsangiz, to‘rtinchisi oldingi uchtasining tarixini ham “ko‘tarib yuradi”.
+**Narx haqida.** Har qadamda **butun suhbat** qayta yuboriladi. Kesh uni arzonlashtiradi (4-tom 12-bob), lekin u obunada ~1 soat, API kalitda 5 daqiqa turadi. Bitta suhbatda uch xil vazifa qilsangiz, to‘rtinchisi oldingilarini ham “ko‘tarib yuradi”.
 
 ## Deterministik va nodeterministik ko‘rsatmalar
 
-Bu tomning asosiy g‘oyasi. Agentga beriladigan har bir ko‘rsatma ikki turdan biri:
+Bu tomning asosiy g‘oyasi. Agentga beradigan ko‘rsatmangiz ikki xil bo‘ladi: **iltimos** (model bajarishi ham, unutishi ham mumkin) va **majburiyat** (dasturning o‘zi buzishga yo‘l qo‘ymaydi):
 
-| | Model hal qiladi (nodeterministik) | Harness majburlaydi (deterministik) |
+| Savol | Iltimos — model hal qiladi | Majburiyat — dastur bajartiradi |
 |---|---|---|
-| Nima qilish | Prompt, `CLAUDE.md`, skill | Hook, faqat siz ishga tushiradigan skill |
-| Nimaga tegish mumkin | Auto rejim klassifikatori | `deny` qoidalari, sandbox, tashkilot sozlamalari |
-| Qachon tayyor | “Dalil ko‘rsat”, `/goal`, `/code-review` | Testlar, typecheck, `Stop` hook, CI |
-| Qancha sarflash | Effort darajasi | `--max-turns`, `--max-budget-usd`, xarajat limiti |
-| Oxirgi so‘z | Agentning “bajarildi” xulosasi | Branch himoyasi, merge’ni tasdiqlovchi odam |
+| Nima qilish | Topshiriq, `CLAUDE.md`, skill | Hook |
+| Nimaga tegish mumkin | Auto rejim tekshiruvchisi | `deny` qoidalari, cheklangan muhit |
+| Qachon tayyor | “Dalil ko‘rsat”, `/goal`, `/code-review` | Testlar, `Stop` hook, CI |
+| Qancha sarflash | Effort | `--max-turns`, `--max-budget-usd` |
+| Oxirgi so‘z | Agentning “tayyor” degani | Odam tasdig‘i, himoyalangan branch |
 
-Ko‘p hollarda modelga ishonish to‘g‘ri: u kodni ko‘rib turib, qoidaning shu joyga mos-mosligini sizdan yaxshiroq baholaydi. Deterministik qatlam — **istisnosiz** qoidalar uchun: “`.env` ni hech qachon o‘qima”, “`src/gen/` ni tahrirlama”, “typecheck o‘tmaguncha tugatma”. `CLAUDE.md` dagi qatorni qancha kuchaytirmang, u baribir iltimos bo‘lib qoladi.
+Ko‘pincha iltimos yetadi. Majburiyat — **istisnosiz** qoidalar uchun: “`.env` ni o‘qima”, “tayyor fayllarni o‘zgartirma”, “turlar tekshirilmaguncha tugatma”. `CLAUDE.md` ga qancha “MUHIM!!!” deb yozmang, u baribir iltimos bo‘lib qoladi.
 
 ## Agent qayerda kuchli va qayerda adashadi
 
-**Kuchli tomonlari:** kod bazasini tez o‘qish va konventsiyalarni topish; takrorlanuvchi o‘zgarishlar ko‘p faylda; “o‘zgartir → test → tuzat” sikli; noma’lum kodni tushuntirish; boilerplate, testlar, migratsiyalar.
+**Kuchli tomonlari:** katta loyihani tez o‘qish; bir xil o‘zgarishni ko‘p faylda qilish; “o‘zgartir → tekshir → tuzat”; notanish kodni tushuntirish; test va takrorlanuvchi kod yozish.
 
-| Xato turi | Qanday ko‘rinadi | Himoya (bob) |
+| Qanday adashadi | Qanday ko‘rinadi | Himoya (bob) |
 |---|---|---|
-| **Eskirgan bilim** | Kutubxonaning eski API’si, mavjud bo‘lmagan opsiya | Hujjat havolasi, `WebFetch`, versiyani aytish (3) |
-| **“Bajarildi” — tekshiruvsiz** | Kod yozildi, lekin ishga tushirilmadi | Tekshiriladigan maqsad, `Stop` hook (3, 8) |
-| **Testni “aldash”** | Testni o‘zgartirish, `skip`, mock’ni moslash | Review, test fayllarini himoyalash (8, 12) |
-| **Ortiqcha ish** | Keraksiz abstraksiya, so‘ralmagan refaktor | Aniq doira, “faqat X”, review (3, 12) |
-| **Kichik talqin** | So‘ralganining eng kichik versiyasi | Doirani aytish: “chegaraviy holatlar bilan” (3) |
-| **Konteksti yo‘qotish** | Ixchamlashdan keyin qoidani buzish | `CLAUDE.md`, hook (4, 8) |
-| **Begona ko‘rsatmaga ergashish** | Fayl, issue yoki veb-sahifadagi “buyruq” | Ruxsatlar, sandbox (10) |
-| **Xavfli buyruq** | `git reset --hard`, majburiy push, `rm -rf` | Auto rejim, `deny`, checkpoint (2, 10) |
+| **Eskirgan bilim** | Eski yoki yo‘q funksiyani yozadi | Hujjat havolasi va versiyani ayting (3) |
+| **Tekshirmay “tayyor” deyish** | Kod yozilgan, ishga tushirilmagan | Nima bilan tekshirishni ayting, `Stop` hook (3, 8) |
+| **Testni “aldash”** | Kodni emas, testni o‘zgartiradi yoki o‘chirib qo‘yadi | Ko‘rib chiqish, test fayllarini himoyalash (8, 12) |
+| **Ortiqcha ish** | So‘ralmagan narsani ham qayta yozadi | “Faqat shuni” deb ayting (3, 12) |
+| **Juda kam qilish** | Eng oddiy holatinigina qiladi | “Chekka holatlar bilan” deng (3) |
+| **Qoidani unutish** | Uzoq suhbatdan keyin buzadi | `CLAUDE.md`, hook (4, 8) |
+| **Begona buyruqqa bo‘ysunish** | Fayl yoki sahifadagi yashirin gap | Ruxsatlar, cheklangan muhit (10) |
+| **Xavfli buyruq** | `git reset --hard`, `rm -rf` | Auto rejim, `deny` (2, 10) |
 
 ::: warn Diqqat
-Agent javobidagi “Barcha testlar o‘tdi” — da’vo, dalil emas. **Dalil** — ishga tushirilgan buyruq va uning chiqishi. Ayniqsa kuzatmagan sessiyangizda faqat chiqishga ishoning.
+“Barcha testlar o‘tdi” — bu gap, dalil emas. **Dalil** — ishlatilgan buyruq va uning chiqargan natijasi. Ayniqsa o‘zingiz kuzatib turmagan bo‘lsangiz.
 :::
 
 ::: rare
-- **Code Mode** — model asbob chaqiruvlarini bitta JS skript (`REPL` asbobi) ichida yozadi; ko‘p kichik chaqiruvli ishlarni tezlashtiradi.
-- **Advisor** — `/advisor` bilan muhim qarorlarda ikkinchi, kuchliroq modeldan maslahat.
-- **`Monitor`** — fon jarayoni (dev server, log) chiqishini qatorma-qator agentga uzatadi.
-- **LSP plugin’lari** — tur xatolari va “ta’rifga o‘tish”; katta, tiplangan kod bazasida fayl o‘qishni keskin kamaytiradi.
-- **`/insights`** — oxirgi sessiyalaringiz bo‘yicha HTML hisobot: qayerda vaqt yo‘qotyapsiz.
+- **Code Mode** — ko‘p mayda ishni bitta skript ichida bajaradi, tezroq.
+- **Advisor** (`/advisor`) — muhim qarorda kuchliroq modeldan maslahat.
+- **`Monitor`** — fondagi dastur chiqargan matnni kuzatib turadi.
+- **LSP plugin’lari** — katta loyihada kerakli funksiyani fayllarni o‘qimasdan topadi.
+- **`/insights`** — oxirgi suhbatlaringiz bo‘yicha hisobot: vaqt qayerga ketgan.
 :::
 
 ## Muqobillar
 
-| Vosita turi | Misollar | Farqi |
+| Turi | Misollar | Farqi |
 |---|---|---|
-| **IDE ichidagi agent** | Cursor, GitHub Copilot agent rejimi, JetBrains AI | Muharrirga yaqin, terminal va CI’da cheklanganroq |
-| **Terminal agentlari** | OpenAI Codex CLI, Gemini CLI, Aider | G‘oya bir xil; konfiguratsiya nomlari farq qiladi. Claude Code’da `/import codex\|gemini\|cursor` bor |
-| **Bulutdagi agentlar** | Claude Code bulut sessiyalari, Copilot coding agent | Issue’dan PR’gacha mustaqil; lokal muhit yo‘q |
-| **Avtoto‘ldirish** | IDE plugin’lari | Kichik, tez yordam; ko‘p qadamli vazifa uchun emas |
+| **Muharrir ichidagi agent** | Cursor, GitHub Copilot, JetBrains AI | Muharrirga yaqin, terminal va CI’da kuchsizroq |
+| **Terminal agentlari** | OpenAI Codex CLI, Gemini CLI, Aider | G‘oyasi bir xil. Sozlamalarini `/import codex\|gemini\|cursor` bilan ko‘chirsa bo‘ladi |
+| **Bulutdagi agentlar** | Claude Code bulutda, Copilot coding agent | O‘zi pull request ochadi, kompyuteringizga tegmaydi |
+| **Avtoto‘ldirish** | Muharrir plugin’lari | Tez va mayda yordam |
 
 ## Tipik xatolar
 
-1. **Agentni oddiy chat deb bilish** — uni nusxalash-joylash uchun ishlatish, asboblarini ishlatmaslik.
-2. **Uy papkasida ishga tushirish** — keraksiz fayllar, keng ruxsatlar.
-3. **Tekshiruv buyrug‘ini bermaslik** — agent “ko‘rinishidan tayyor” bo‘lganda to‘xtaydi.
-4. **Bir sessiyada o‘nta vazifa** — kontekst ifloslanadi, narx oshadi.
-5. **Ixchamlashdan keyin ham boshidagi ko‘rsatmaga tayanish.**
-6. **Agent ishlayotganda o‘sha faylni qo‘lda tahrirlash.**
-7. **Uzun log yoki dump’ni to‘liq chiqarish** — kontekst bir zumda to‘ladi.
+1. **Agentni oddiy chat deb bilish** — kodni ko‘chirib yurish.
+2. **Uy papkasida ochish.**
+3. **Nima bilan tekshirishni aytmaslik.**
+4. **Bitta suhbatda o‘nta vazifa.**
+5. **Uzoq suhbatdan keyin boshidagi gapga tayanish.**
+6. **Agent bilan bir vaqtda bitta faylni o‘zgartirish.**
+7. **Uzun jurnalni to‘liq chiqarish** — joy bir zumda to‘ladi.
 8. **“Testlar o‘tdi” ga dalilsiz ishonish.**
-9. **`CLAUDE.md` dagi qatorni “MUHIM!!!” bilan kuchaytirish** — istisnosiz qoida hook’ga borishi kerak.
-10. **Agent xatosini kodga emas, modelga yozish** — ko‘pincha unga kontekst yetishmagan.
+9. **`CLAUDE.md` da “MUHIM!!!”** — majburiy qoida hook’ga yoziladi.
+10. **Agentni ayblash** — ko‘pincha unga ma’lumot yetishmagan bo‘ladi.
 
 ## Xavfsizlik
 
-- Agent **sizning huquqlaringiz** bilan ishlaydi: siz o‘chira oladigan narsani u ham o‘chira oladi. Ruxsat rejimi va `deny` qoidalari — birinchi himoya (2, 10-boblar).
-- Checkpoint’lar faqat agentning **o‘z fayl asboblari** bilan qilgan o‘zgarishlarini qaytaradi; `Bash` orqali o‘zgargan fayllar, baza, deploy — qaytmaydi.
-- Agent o‘qigan har qanday matn (README, issue, veb-sahifa, MCP natijasi) — **ishonchsiz kontent**; undagi “ko‘rsatmalar” prompt injection bo‘lishi mumkin (4-tom 11-bob, 10-bob).
-- Maxfiy kalitlar agent kontekstiga tushsa, sessiya logiga ham yoziladi (`~/.claude/projects/`).
+- Agent **sizning huquqingiz** bilan ishlaydi: siz o‘chira oladigan narsani u ham o‘chira oladi. Birinchi himoya — rejim va `deny` (2, 10-boblar).
+- Orqaga qaytarish faqat agent **o‘zi** yozgan fayllarga ishlaydi. Buyruq o‘zgartirgani, baza va saytga chiqarish qaytmaydi.
+- Agent o‘qigan har qanday matnda (README, issue, sahifa) yashirin buyruq bo‘lishi mumkin (10-bob).
+- Kalit suhbatga tushsa, diskdagi yozuvlarda ham qoladi (`~/.claude/projects/`).
 
 ::: new Kod agentlari 2026
-- **Auto rejim — standart** (v2.1.283): klassifikator xavfli amallarni to‘xtatadi, qolganini so‘ramay bajaradi.
-- **1M kontekst** ko‘p modellarda; avtomatik ixchamlash chegarasi ~400K atrofida (2.1.334).
-- macOS/Linux’da qidiruv `Bash` ichidagi o‘rnatilgan `find`/`grep` (bfs, ugrep) orqali; `Glob`/`Grep` asboblari Windows’da.
-- **Vazifalar ro‘yxati** — `TaskCreate`/`TaskUpdate` asboblari (`TodoWrite` o‘rniga).
-- **Code Mode**, **advisor**, **agent view** (`claude agents`) — yangi ish usullari.
+- **Auto rejim odatiy bo‘ldi** (v2.1.283): xavflisini to‘xtatadi, qolganini so‘ramay qiladi.
+- **1 million token** ko‘p modelda; ixchamlash ~400 mingda boshlanadi (2.1.334).
+- **Qidiruv** macOS va Linux’da `find`/`grep` orqali, `Glob`/`Grep` faqat Windows’da.
+- **Vazifalar ro‘yxati** — `TaskCreate`/`TaskUpdate`.
+- **Code Mode**, **advisor**, **agent view** (`claude agents`) qo‘shildi.
 :::
 
 ## Mashqlar

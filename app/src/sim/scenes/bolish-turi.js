@@ -1,21 +1,21 @@
 // Partitioning va sharding
 export default {
   kind: 'blocks', title: 'Partitioning va sharding: ikkisi bir narsa emas', cam: { h: 430, az: -.32, el: .56, floor: .8, pad: { x: 26, t: 26, b: 16 } },
-  intro: 'Ikkalasi ham “jadvalni bo‘lish”. Farqi — bo‘laklar **bitta serverda** qoladimi yoki **turli serverlarga** tarqaladimi. Oqibati esa butunlay boshqa.',
-  watch: ['Protsessor va disk nechta bo‘ldi?', 'JOIN ishlayveradimi?'],
+  intro: 'Jadval juda kattalashdi. Uni bo‘laklarga bo‘lish mumkin. Savol bitta: bo‘laklar **bitta serverda** qoladimi (partitioning) yoki **turli serverlarga** tarqaladimi (sharding)? Nomi o‘xshash, oqibati butunlay boshqa.',
+  watch: ['Nechta server ishlayapti?', 'Jadvallarni birlashtirib so‘rash hali ham mumkinmi?'],
   variants: [
     { id: 'p', label: 'Partitioning', steps: [
-      { t: 'Bitta katta jadval', d: '`activity_logs` — 400 mln qator. Indeks RAM’ga sig‘maydi, eski yilni `DELETE` qilish soatlab davom etadi.' },
-      { t: 'Oylarga bo‘lindi', d: 'Bir xil jadval, ichida oylik bo‘laklar. Ilova **hech narsani sezmaydi**: o‘sha nom, o‘sha SQL, o‘sha JOIN.' },
-      { t: 'Faqat bitta bo‘lak o‘qiladi', d: '`WHERE at >= \'2026-12-01\'` — baza qolganlariga qaramaydi (partition pruning). Sana aytilmasa — hammasi o‘qiladi.' },
-      { t: 'Eskisini tashlash — bir zumda', d: '`DROP TABLE logs_2026_10` — fayl o‘chadi. `DELETE` dagidek o‘lik qatorlar va VACUUM yo‘q.' },
-    ], end: { t: 'Server baribir bitta', d: 'Jadval katta — hal bo‘ldi. Yozuv juda ko‘p, disk yetmayapti — hal **bo‘lmadi**. 50–100 mln qatordan yoki muddatli saqlashda qiling.' } },
+      { t: 'Bitta katta jadval', d: 'Loglar jadvali: 400 million qator. Qidirish sekinlashdi, eski yilni o‘chirish esa soatlab davom etadi.' },
+      { t: 'Oylarga bo‘lindi', d: '**Partitioning** — jadval ichkarida oylarga bo‘lindi. Dastur uchun hech narsa o‘zgarmadi: nomi ham, so‘rovlar ham o‘sha.' },
+      { t: 'Faqat bitta bo‘lak o‘qiladi', d: 'So‘rovda sana aytilsa, baza faqat o‘sha oyni o‘qiydi, qolganiga qaramaydi. Sana aytilmasa, hammasini o‘qiydi.' },
+      { t: 'Eskisini tashlash — bir zumda', d: 'Eski oyni o‘chirish — bir zumda: butun bo‘lak tashlanadi, qatorma-qator o‘chirilmaydi.' },
+    ], end: { t: 'Server baribir bitta', d: 'Jadval juda katta bo‘lsa, shu yordam beradi. Lekin server baribir bitta: yozuvlar juda ko‘p yoki disk to‘lgan bo‘lsa, hal qilmaydi.' } },
     { id: 's', label: 'Sharding', steps: [
-      { t: 'Bitta server yetmay qoldi', d: 'Yozuvlar soniyasiga 60 000. Eng katta mashina ham ko‘tarmaydi.' },
-      { t: 'Uch server, har birida bir qismi', d: 'Kalit — `tenant_id`. Router har so‘rovda qaysi serverga borishni hisoblaydi. **Kod o‘zgaradi**: kalitsiz so‘rov yo‘q.' },
-      { t: 'Bitta tashkilot — bitta shard', d: 'A, D, G tashkilotlari birinchi serverda. Ularning so‘rovi faqat o‘sha yerga boradi — tez va oddiy.' },
-      { t: 'Hamma bo‘yicha hisobot', d: '“Jami nechta vazifa?” — uchalasidan so‘rab, yig‘ish kerak. Shardlar orasida tranzaksiya va JOIN **yo‘q**.', ask: { q: 'Bitta tashkilot qolgan hammasidan 50 barobar katta. Nima bo‘ladi?', o: ['Sharding o‘zi tenglaydi', 'Uning sharding’i qizib ketadi, qolganlari bo‘sh turadi', 'Hech narsa'], a: 1, w: '“Issiq shard”. Katta mijozni alohida shard’ga chiqarish yoki kalitni maydaroq tanlash kerak bo‘ladi.' } },
-    ], end: { t: 'Eng oxirgi chora', d: 'Qaytish juda qiyin. Avval: indeks, kesh, replika, partitioning, kattaroq server, eski ma’lumotni arxivlash.' } },
+      { t: 'Bitta server yetmay qoldi', d: 'Soniyasiga 60 000 ta yozuv. Eng kuchli server ham ulgurmaydi.' },
+      { t: 'Uch server, har birida bir qismi', d: '**Sharding** — ma’lumot uch serverga bo‘lindi. Har tashkilotning ma’lumoti bitta serverda. Endi har so‘rovda qaysi serverga borishni aniqlash kerak, ya’ni **kod o‘zgaradi**.' },
+      { t: 'Bitta tashkilot — bitta shard', d: 'Bitta tashkilotning so‘rovi faqat o‘z serveriga boradi — tez va oddiy.' },
+      { t: 'Hamma bo‘yicha hisobot', d: '“Hammasi bo‘lib nechta vazifa bor?” Buning uchun uchala serverdan so‘rab, qo‘shish kerak. Turli serverdagi jadvallarni birlashtirib **bo‘lmaydi**.', ask: { q: 'Bitta tashkilot qolganlaridan 50 barobar katta. Nima bo‘ladi?', o: ['Sharding o‘zi tenglaydi', 'Uning serveri to‘lib-toshadi, qolganlari bo‘sh turadi', 'Hech narsa'], a: 1, w: 'Bu “issiq shard” deyiladi. Katta mijozni alohida serverga chiqarish kerak bo‘ladi.' } },
+    ], end: { t: 'Eng oxirgi chora', d: 'Eng oxirgi chora, chunki qaytish juda qiyin. Avval qolganini sinang: indeks, kesh, nusxa (replika), partitioning, kuchliroq server.' } },
   ],
   draw(i, v) {
     i = Math.max(0, i); const o = []

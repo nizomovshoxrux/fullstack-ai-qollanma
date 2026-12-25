@@ -8,43 +8,43 @@ zonename: Avtomatlashtirish
 roadmap: 27-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · .claude/agents · fork · agent view · dynamic workflows
-lead: Subagent — o‘z kontekst oynasida ishlaydigan alohida agent: unga vazifa berasiz, u fayllarni o‘qiydi, qidiradi, buyruq ishlatadi va asosiy suhbatga faqat **qisqa xulosa** qaytaradi. Bu uch narsa beradi — parallel ish, asosiy suhbatni “shovqin”dan himoya qilish va eng muhimi, kodni yozilishini ko‘rmagan **mustaqil reviewer**. Lekin u bepul emas va “aqlliroq” ham emas. Bobda o‘rnatilgan subagentlar, o‘zingiznikini yozish, fork, worktree va parallel ishning boshqa usullari.
+lead: **Yordamchi agent** (subagent) — alohida suhbatda ishlaydigan yana bir agent. Unga ish topshirasiz, u ko‘p narsa o‘qiydi, qidiradi va asosiy suhbatga faqat **qisqa xulosa** qaytaradi. Foydasi uchta: bir nechta ish birga ketadi, asosiy suhbat keraksiz matnga to‘lmaydi va kodni uni yozmagan “yangi ko‘z” tekshiradi. Lekin u tekin emas va aqlliroq ham emas. Bobda qachon kerakligi va o‘zingiznikini yozish tushuntiriladi.
 ---
 
 ## Subagent nima
 
-**Vazifasi.** Yon vazifani alohida kontekstda bajarish va asosiy suhbatga faqat natijani qaytarish.
+**Bu nima.** Yon ishni alohida suhbatda bajarib, natijasini aytib beradigan agent.
 
-::: sim subagent | Parallel qidiruv va mustaqil reviewer.
+::: sim subagent | Bir vaqtda qidirish va mustaqil tekshiruvchi.
 :::
 
-Subagent nimani **oladi**: o‘z system prompt’i (Claude Code’niki emas), asosiy agent yozgan topshiriq, `CLAUDE.md` (Explore va Plan bundan mustasno), git holati, oldindan yuklangan skill’lar. Nimani **olmaydi**: asosiy suhbat tarixi, output style, asosiy suhbatning avtomatik xotirasi. Shuning uchun topshiriq to‘liq bo‘lishi kerak — subagent siz bilan nima kelishganingizni bilmaydi.
+**Nimani biladi:** siz bergan topshiriq, `CLAUDE.md`, git holati. **Nimani bilmaydi:** sizning asosiy suhbatingizni. Shuning uchun topshiriq to‘liq bo‘lishi kerak — nima kelishganingizni u bilmaydi.
 
 **Qachon foydali:**
 
-- **Parallel ish** — mustaqil qismlar bir vaqtda (har biri o‘z worktree’sida).
-- **Shovqinni ajratish** — keng qidiruv, to‘liq test chiqishi, ko‘p fayl o‘qish asosiy kontekstga tushmaydi.
-- **Mustaqil review** — kod qanday yozilganini ko‘rmagan reviewer.
-- **Cheklangan asboblar** — masalan, faqat o‘qiy oladigan reviewer: bu cheklovni harness majburlaydi.
+- **Bir nechta mustaqil ish** bir vaqtda.
+- **Ko‘p o‘qish kerak** — keng qidiruv, uzun test natijasi asosiy suhbatni to‘ldirmasin.
+- **Mustaqil tekshirish** — kod qanday yozilganini ko‘rmagan ko‘z.
+- **Cheklangan imkoniyat** — faqat o‘qiy oladigan tekshiruvchi.
 
-**Narxi:** har subagent o‘z so‘rovlarini yuboradi — tokenlar sizning limitingizdan; toza subagent avval kontekst yig‘adi, shuning uchun ba’zan asosiy suhbatda qilishdan **sekinroq**. Va u odatda o‘sha (yoki kichikroq) model — parallellik yoki yangi ko‘z beradi, **aqlliroq javob emas**.
+**Zarari:** har biri o‘z tokenlarini sarflaydi va avval hammasini o‘zi o‘rganishi kerak, shuning uchun ba’zan **sekinroq**. Bu odatda o‘sha model — **aqlliroq javob bermaydi**.
 
 ## O‘rnatilgan subagentlar
 
-| Nomi | Vazifasi | Asboblar |
+| Nomi | Nima qiladi | Nimaga ruxsati bor |
 |---|---|---|
-| **Explore** | Kod bazasini qidirish va tahlil (`quick`, `medium`, `very thorough`) | O‘qish, Bash, MCP; tahrir yo‘q |
-| **Plan** | Reja rejimidagi tadqiqot | Explore bilan bir xil |
-| **general-purpose** | Qidiruv va harakat talab qiladigan murakkab vazifalar | Hammasi |
-| **claude-code-guide** | Claude Code haqida savollar (Haiku) | — |
-| **web-fetch** | Veb-sahifalarni o‘qish (Haiku) | — |
+| **Explore** | Loyihadan qidiradi va tahlil qiladi | O‘qish; o‘zgartira olmaydi |
+| **Plan** | Reja uchun o‘rganadi | Xuddi shunday |
+| **general-purpose** | Qidirish va bajarish kerak bo‘lgan murakkab ish | Hammasi |
+| **claude-code-guide** | Claude Code haqidagi savollar | — |
+| **web-fetch** | Internet sahifalarini o‘qiydi | — |
 
-Claude o‘zi ham delegatsiya qiladi: keng qidiruv — Explore’ga, yon vazifalar — fork’ga. Siz ko‘pincha so‘rashingiz shart emas.
+Claude ularni ko‘pincha o‘zi ishga soladi, so‘rashingiz shart emas.
 
 ## O‘z subagentingiz
 
 ::: api .claude/agents/<nom>.md ¦ subagent ta’rifi
-Markdown fayl: frontmatter — sozlamalar, tana — subagentning **system prompt**i. Faqat `name` va `description` majburiy; maydon nomlari katta-kichik harfga sezgir, noma’lum maydonlar jimgina o‘tkaziladi.
+Oddiy matn fayli: tepada sozlamalar, pastida yordamchiga **ko‘rsatma**. Faqat `name` va `description` shart. Maydon nomida xato qilsangiz, xabar chiqmaydi, shunchaki ishlamaydi.
 
 ```markdown
 ---
@@ -58,115 +58,123 @@ har talab bajarilganmi, ko‘rsatilgan chegaraviy holatlar testlanganmi. Faqat t
 kamchiliklarni yozing — fayl va qator bilan. Uslubni tashlang.
 ```
 
-| Maydon | Vazifasi |
-|---|---|
-| `tools`, `disallowedTools` | Ruxsat ro‘yxati (yo‘q bo‘lsa — hammasi meros) va taqiq ro‘yxati (avval qo‘llanadi) |
-| `model` | `haiku`, `sonnet`, `opus`, `fable`, to‘liq ID yoki `inherit` |
-| `permissionMode` | `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` |
-| `maxTurns` | Navbatlar chegarasi — natija “qisman” deb belgilanadi |
-| `skills` | To‘liq matni ishga tushganda yuklanadigan skill’lar |
-| `mcpServers`, `hooks` | Shu subagent uchun MCP serverlari va hook’lari |
-| `memory` | `user`, `project` yoki `local` — subagentning o‘z doimiy xotirasi |
-| `isolation: worktree` | Vaqtinchalik git worktree’da ishlaydi |
-| `background`, `effort`, `color`, `omitClaudeMd` | Fon rejimi, effort, rang, `CLAUDE.md` siz boshlash |
-
-**Qachon:** takrorlanadigan ixtisoslashgan ish — review, testlarni ishga tushirib tahlil, hujjat havolalarini tekshirish, xavfsizlik auditi. **Qachon emas:** asosiy suhbat kontekstini talab qiladigan ish — fork yoki asosiy suhbatning o‘zi.
-
-**Tipik xato:** reviewer’ga `Edit` va `Bash` qoldirish — u “tuzatib” yuboradi; yoki tavsifda “qachon” yo‘q — Claude uni ishlatmaydi.
+::: izoh
+`description: …` :: Asosiy agent qachon ishga solishni shundan biladi.
+`tools: Read, Grep, Glob` :: Faqat o‘qiy oladi, tuzatib yubora olmaydi.
+`model: sonnet` :: Arzonroq modelda ishlaydi.
+`Siz yozmagan kodni review qilyapsiz.` :: Shu yerdan boshlab — unga ko‘rsatma.
+`Uslubni tashlang.` :: Busiz mayda-chuydaga o‘ralashib qoladi.
 :::
 
-Joylashuv va ustuvorlik: tashkilot sozlamalari > `--agents` bayrog‘i (JSON, faqat shu sessiya) > `.claude/agents/` (loyiha) > `~/.claude/agents/` (shaxsiy) > plugin’ning `agents/` papkasi. Nom fayl yo‘lidan emas, `name` maydonidan olinadi.
+| Maydon | Nima qiladi |
+|---|---|
+| `tools`, `disallowedTools` | Ruxsat etilgan va taqiqlangan asboblar. Yozilmasa — hammasi |
+| `model` | `haiku`, `sonnet`, `opus`, `fable` yoki asosiysi bilan bir xil (`inherit`) |
+| `permissionMode` | Qaysi rejimda (2-bob) |
+| `maxTurns` | Ko‘pi bilan necha qadam |
+| `skills` | Boshidayoq o‘qiladigan skill’lar |
+| `mcpServers`, `hooks` | Faqat shu yordamchi uchun |
+| `memory` | O‘zining doimiy eslatmasi |
+| `isolation: worktree` | Loyihaning alohida nusxasida ishlaydi |
+| `background`, `effort`, `color`, `omitClaudeMd` | Fonda, qancha o‘ylash, rangi, `CLAUDE.md` siz |
 
-**Chaqirish:**
+**Qachon:** tez-tez takrorlanadigan ish — tekshirish, testlarni tahlil qilish. **Kerak emas:** asosiy suhbatdagi gaplarni bilishi kerak bo‘lgan ishda.
 
-- **Avtomatik** — Claude so‘rovni `description` bilan solishtiradi; “proactively ishlat” iborasi ko‘proq delegatsiyaga undaydi.
-- **So‘z bilan** — “reviewer subagenti bilan rate limiter’ni SPEC.md ga solishtir”.
+**Tipik xato:** tekshiruvchiga `Edit` va `Bash` qoldirish — tekshirish o‘rniga tuzatib yuboradi.
+:::
+
+Fayl qayerda turishiga qarab: tashkilot sozlamasi > `--agents` bayrog‘i > `.claude/agents/` (loyiha) > `~/.claude/agents/` (shaxsiy) > plugin.
+
+**Qanday chaqiriladi:**
+
+- **O‘zi** — Claude izohiga qarab tanlaydi.
+- **So‘z bilan** — “reviewer yordamchisi bilan SPEC.md ga solishtir”.
 - **`@` bilan** — `@agent-reviewer auth o‘zgarishlariga qara`.
-- **Butun sessiya** — `claude --agent reviewer` yoki sozlamalarda `"agent": "reviewer"`.
+- **Butun suhbat shu agent bilan** — `claude --agent reviewer`.
 
 ## Arzonroq va xavfsizroq subagentlar
 
-- Oddiy ish (importlarni yig‘ish, havolalarni tekshirish) — `model: haiku`: bir necha baravar arzon.
-- Qisqa xulosa so‘rang — yigirma natija asosiy kontekstni baribir to‘ldirmasin.
-- Reviewer’ga faqat `tools: Read, Grep, Glob` — tahrirlay olmaydi, bu harness cheklovi, iltimos emas.
-- `/usage` — qaysi subagent turi qancha sarflayotganini ko‘rsatadi.
-- Ichma-ich chaqirish standart bo‘yicha 3 qavatgacha; subagentga `Agent` asbobini bermaslik — o‘z subagentlarini yaratmaydi.
+- Oddiy ishga `model: haiku` — bir necha baravar arzon.
+- Qisqa xulosa so‘rang, uzun natija asosiy suhbatni baribir to‘ldiradi.
+- Tekshiruvchiga faqat o‘qish: `tools: Read, Grep, Glob`. Buni u buza olmaydi.
+- `/usage` qaysi yordamchi qancha sarflaganini ko‘rsatadi.
+- Yordamchi ham yordamchi chaqira oladi (3 qavatgacha). Kerak bo‘lmasa, `Agent` asbobini bermang.
 
 ## Fon, fork va davom ettirish
 
-- **Fon.** Claude ishga tushirgan subagentlar odatda **fonda** ishlaydi — asosiy suhbat davom etadi; ruxsat so‘rovlari asosiy oynada subagent nomi bilan chiqadi. `Ctrl+B` — ishlayotganini fonga o‘tkazish; `/tasks` — ro‘yxat.
-- **Fork.** Toza kontekst o‘rniga **joriy suhbat nusxasini** oladigan subagent: “shu kontekst bilan yon vazifani qil”. `/subtask <vazifa>`; fork rejimi standart yoqilgan.
-- **Davom ettirish.** Har chaqiruv — yangi nusxa; tugagan subagentni nomi yoki ID’si bilan davom ettirish mumkin — u o‘z tarixini saqlaydi.
+- **Fonda.** Yordamchilar odatda fonda ishlaydi, siz davom etaverasiz. Ruxsat kerak bo‘lsa, asosiy oynada so‘raydi. `Ctrl+B` — fonga o‘tkazish, `/tasks` — ro‘yxat.
+- **Fork.** Toza emas, **hozirgi suhbat nusxasi** bilan ishlaydigan yordamchi: `/subtask <vazifa>`.
+- **Davom ettirish.** Tugagan yordamchini nomi bilan yana ishga solsa bo‘ladi, u oldingisini eslaydi.
 
 ## Parallel ishning boshqa usullari
 
 | Usul | Nima | Qachon |
 |---|---|---|
-| **Subagentlar** | Bitta sessiya ichidagi ijrochilar | Yon vazifa, qidiruv, review |
-| **Worktree’lar** (`claude -w nom`) | Har sessiyaga alohida git nusxa | O‘zingiz boshqaradigan parallel sessiyalar bir xil fayllarga tegsa |
-| **`/batch`** | Katta o‘zgarishni 5–30 bo‘lakka bo‘lib, har birini worktree’dagi subagentda | Mexanik migratsiya ko‘p faylda |
-| **Agent view** (`claude agents`) | Fondagi sessiyalarni bir ekranda boshqarish | Mustaqil vazifalarni topshirib, keyin tekshirish |
-| **Dinamik workflow’lar** | Claude yozgan skript ko‘p subagentni ishga tushiradi va natijalarni o‘zaro tekshiradi | Butun kod bazasi auditi, 500 faylli migratsiya |
-| **Agent jamoalari** | Yetakchi va jamoa a’zolari, umumiy vazifalar ro‘yxati | Eksperimental, standart o‘chiq |
+| **Yordamchi agentlar** | Bitta suhbat ichida | Yon ish, qidirish, tekshirish |
+| **Worktree** (`claude -w nom`) | Loyihaning alohida nusxasi, alohida suhbat | Ikki suhbat bir xil fayllarga tegsa |
+| **`/batch`** | Katta ishni 5–30 bo‘lakka bo‘lib, yordamchilarga beradi | Ko‘p faylda bir xil o‘zgarish |
+| **Agent view** (`claude agents`) | Fondagi suhbatlarni bitta ekranda ko‘rish | Bir nechta mustaqil vazifa |
+| **Dinamik workflow** | Claude yozgan skript ko‘p yordamchini boshqaradi | Butun loyihani tekshirish, 500 fayl |
+| **Agent jamoalari** | Yetakchi va a’zolar | Sinovda, odatda o‘chiq |
 
-Worktree — yangi checkout: `.gitignore` dagi fayllar (`.env`) yo‘q, bog‘liqliklar o‘rnatilmagan. Kichik fayllar uchun — `.worktreeinclude` (`.gitignore` sintaksisi), katta papkalar uchun — `worktree.symlinkDirectories` sozlamasi yoki `CLAUDE.md` dagi o‘rnatish buyrug‘i.
+**Worktree** yangi nusxa bo‘lgani uchun unda `.env` yo‘q va paketlar o‘rnatilmagan. Kichik fayllar — `.worktreeinclude`, katta papkalar — `worktree.symlinkDirectories`.
 
 ## Mustaqil review naqshi
 
-Eng foydali ishlatilishlardan biri — **yozuvchi va reviewer**:
+Eng foydali ishlatilishi — biri yozadi, boshqasi tekshiradi:
 
-1. Yozuvchi (asosiy suhbat yoki subagent) SPEC.md bo‘yicha kod yozadi.
-2. Reviewer — **yangi kontekst**, faqat spetsifikatsiya va diff, faqat o‘qish asboblari: “har talab bajarilganmi, chegaraviy holatlar testlanganmi; faqat to‘g‘rilik, uslub emas”.
-3. Topilmalar yozuvchiga qaytadi; takrorlash chegarasi bilan (masalan, 2 aylanish).
+1. Birinchisi SPEC.md bo‘yicha kod yozadi.
+2. Ikkinchisi — **toza suhbatda**, faqat talablar va o‘zgarishlarni ko‘radi, faqat o‘qiydi: “har talab bajarilganmi? Uslubga tegma”.
+3. Topganlari birinchisiga qaytadi, ko‘pi bilan 2 marta.
 
-Reviewer yozilish jarayonidagi mulohazalarni ko‘rmagani uchun ularga “ishonib” ketmaydi. `/code-review` aynan shu naqshni bajaradi; ikki alohida sessiya bilan qo‘lda ham qilish mumkin.
+Yozilish jarayonini ko‘rmagani uchun “men buni ataylab qildim” degan izohga ishonib ketmaydi. `/code-review` aynan shuni qiladi.
 
 ::: warn Diqqat
-Subagentni “yaxshiroq javob uchun” ishlatish — xato tushuncha. Xuddi shu vazifani o‘sha modelga boshqa kontekstda berish natijani yaxshilamaydi; yaxshilaydigani — **mustaqil ko‘z** (review) yoki **parallellik**. Ikkalasi ham qo‘shimcha token turadi.
+“Yaxshiroq javob uchun” yordamchi ishlatmang. O‘sha savolni o‘sha modelga boshqa suhbatda berish natijani yaxshilamaydi. Yaxshilaydigani — **mustaqil ko‘z** yoki **bir vaqtda ishlash**, ikkalasi ham qo‘shimcha token.
 :::
 
 ::: rare
-- **`--agents '{…}'`** — JSON bilan faqat shu sessiya uchun subagent (skriptlar uchun qulay).
-- **`initialPrompt`** — subagent asosiy agent sifatida ishga tushganda avtomatik birinchi xabar.
-- **`autoCompactWindow`** — subagent uchun ixchamlash chegarasi.
-- **Cross-session messaging** — o‘z sessiyalaringiz o‘rtasida xabar uzatish (`SendMessage`).
-- **`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`**, **`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`** — chuqurlik va parallellik chegaralari. Bir vaqtda ishlaydigan subagentlar standart chegarasi — 64 (xotira 4 GB yoki kam bo‘lsa 32); v2.1.349 gacha 20 edi.
+- **`--agents '{…}'`** — faqat shu suhbat uchun yordamchi, JSON bilan.
+- **`initialPrompt`** — birinchi xabari o‘zi yuboriladi.
+- **`autoCompactWindow`** — qachon ixchamlanishi.
+- **Suhbatlar o‘rtasida xabar** (`SendMessage`).
+- **`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`**, **`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`** — chegaralar. Bir vaqtda 64 tagacha (xotira 4 GB yoki kam bo‘lsa 32); v2.1.349 gacha 20 edi.
 :::
 
 ## Muqobillar
 
-| Mexanizm | Qachon subagent o‘rniga |
+| Nima | Qachon yordamchi o‘rniga |
 |---|---|
-| **Skill** | Bilim yoki jarayon kerak, alohida kontekst emas |
-| **Skill + `context: fork`** | Takrorlanadigan topshiriqni alohida kontekstda — skill sifatida chaqirish |
-| **Hook (`type: agent`)** | Hodisada avtomatik tekshiruvchi agent (8-bob) |
-| **Ikkinchi sessiya** | Eng oddiy mustaqil reviewer — natijani o‘zingiz olib o‘tasiz |
+| **Skill** | Bilim kerak, alohida suhbat emas |
+| **Skill + `context: fork`** | Takrorlanadigan ishni alohida suhbatda |
+| **Hook (`type: agent`)** | O‘zi ishga tushadigan tekshiruvchi (8-bob) |
+| **Ikkinchi suhbat** | Eng oddiy tekshiruvchi, natijani o‘zingiz olib o‘tasiz |
 
 ## Tipik xatolar
 
-1. **Topshiriq to‘liq emas** — subagent suhbat tarixini bilmaydi.
-2. **Reviewer’ga tahrir asboblari** — review o‘rniga “tuzatish”.
-3. **Hamma narsani subagentlarga** — kontekst tejaladi, tokenlar esa ko‘payadi.
-4. **Oddiy ish uchun katta model** — `haiku` yetarli joyda.
-5. **Uzun natijalar qaytarish** — asosiy kontekst baribir to‘ladi.
-6. **Bir xil fayllarga parallel sessiyalar worktree’siz** — o‘zgarishlar to‘qnashadi.
-7. **Noaniq `description`** — Claude subagentni ishlatmaydi yoki noto‘g‘ri joyda ishlatadi.
-8. **Reviewer’dan “hamma kamchiliklarni top”** — ortiqcha ish; “faqat to‘g‘rilik”.
-9. **Worktree’da `.env` va bog‘liqliklarni unutish.**
-10. **Subagentni “aqlliroq javob” uchun ishlatish.**
+1. **Topshiriq to‘liq emas** — u suhbatni bilmaydi.
+2. **Tekshiruvchiga o‘zgartirish ruxsati.**
+3. **Hamma narsani yordamchilarga berish** — token ko‘payadi.
+4. **Oddiy ishga katta model.**
+5. **Uzun natija so‘rash.**
+6. **Bir xil fayllarda bir vaqtda, worktree’siz.**
+7. **Izohi noaniq** — ishga solinmaydi.
+8. **“Hamma kamchilikni top.”**
+9. **Worktree’da `.env` va paketlarni unutish.**
+10. **“Aqlliroq javob” uchun ishlatish.**
 
 ## Xavfsizlik
 
-- Subagent ham ruxsat qoidalari ostida: fonda ishlaganda so‘rovlar asosiy oynaga chiqadi — kim so‘rayotganini o‘qing.
-- `permissionMode: bypassPermissions` li subagent — faqat izolyatsiyada; loyiha subagentlarining frontmatter hook’lari ishonch oynasidan keyingina ishlaydi.
-- Subagent o‘qigan begona kontent (veb, issue) ham prompt injection manbai; tadqiqotchi subagentga yozish asboblarini bermang.
-- Plugin subagentlarida `permissionMode`, `hooks`, `mcpServers` e’tiborsiz qoldiriladi — begona plugin ruxsatlarni o‘zi kengaytira olmaydi.
+- Ruxsat so‘ralganda **qaysi yordamchi** so‘rayotganini o‘qing.
+- `bypassPermissions` li yordamchi faqat alohida muhitda.
+- Begona matn o‘qiydigan yordamchiga o‘zgartirish ruxsatini bermang.
+- Plugin’dagi yordamchi o‘ziga ruxsat qo‘sha olmaydi: `permissionMode`, `hooks`, `mcpServers` hisobga olinmaydi.
 
 ::: new Subagentlar 2026
-- **Fon rejimi standart** — Claude ishga tushirgan subagentlar fonda, ruxsatlar asosiy oynada.
-- **Fork rejimi** va **`/subtask`** — suhbat nusxasi bilan subagent.
-- **`isolation: worktree`**, **`memory`**, **`maxTurns`**, **`effort`** — yangi frontmatter maydonlari.
-- **Agent view** (`claude agents`), **dinamik workflow’lar**, **`/batch`** — katta parallel ishlar uchun.
+- **Odatda fonda ishlaydi**, ruxsat asosiy oynada so‘raladi.
+- **Fork** va **`/subtask`** — suhbat nusxasi bilan.
+- Yangi maydonlar: **`isolation: worktree`**, **`memory`**, **`maxTurns`**, **`effort`**.
+- **Agent view**, **dinamik workflow**, **`/batch`** — katta parallel ishlar.
 :::
 
 ## Mashqlar

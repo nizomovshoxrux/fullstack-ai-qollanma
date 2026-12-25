@@ -14,7 +14,7 @@ const px = r => x0 + r * wx, py = w => y0 - Math.min(MX, w) / MX * hy
 const curve = n => { let d = '', on = false; for (let r = 0; r <= .995; r += .005) { const w = W(r, n); if (w > MX) { d += `L${px(r).toFixed(1)} ${py(MX).toFixed(1)}`; break } d += `${on ? 'L' : 'M'}${px(r).toFixed(1)} ${py(w).toFixed(1)}`; on = true } return d }
 const curves = [1, 2, 4, 8].map(n => [n, curve(n)])
 const th = computed(() => (vary.value ? W(rho.value / 100, c.value) : 0))
-const say = computed(() => { const w = th.value, r = rho.value; const a = `So‘rovning o‘zi 10 ms olsa, navbatda yana **~${w < .05 ? 0 : w < 10 ? (w * 10).toFixed(w < 1 ? 1 : 0).replace('.', ',') : Math.round(w * 10)} ms** kutadi.`; return !vary.value ? 'Hamma bir tekis kelsa va ish vaqti bir xil bo‘lsa, 100 % gacha navbat yo‘q. Navbatni **notekislik** yaratadi: odamlar bir vaqtda bosadi, bitta so‘rov 5 ms, boshqasi 200 ms oladi.' : r < 60 ? a + ' Zaxira bor, zarbani yutadi.' : r < 80 ? a + ' Ko‘pchilik tizimlar shu oraliqda ushlanadi — 60–75 %.' : r < 92 ? a + ' Bandlik 10 % oshgani bilan kutish bir necha baravar o‘sdi.' : a + ' Bu nuqtada kichik zarba ham navbatni daqiqalab tiqib qo‘yadi.' })
+const say = computed(() => { const w = th.value, r = rho.value; const a = `So‘rovni bajarishga 10 ms ketsa, navbatda yana **~${w < .05 ? 0 : w < 10 ? (w * 10).toFixed(w < 1 ? 1 : 0).replace('.', ',') : Math.round(w * 10)} ms** kutadi.`; return !vary.value ? 'So‘rovlar bir tekis kelsa va hammasi bir xil vaqt olsa, navbat umuman bo‘lmaydi. Navbatni **notekislik** yaratadi: odamlar bir vaqtda bosadi, bitta so‘rov 5 ms, boshqasi 200 ms oladi.' : r < 60 ? a + ' Bo‘sh joy bor: odam birdan ko‘paysa ham ulguradi.' : r < 80 ? a + ' Ko‘p tizimlar shu oraliqda, 60–75 % da ushlanadi.' : r < 92 ? a + ' Bandlik ozgina oshdi, kutish esa bir necha barobar.' : a + ' Bu yerda ozgina ko‘p so‘rov kelsa ham, navbat daqiqalab to‘lib qoladi.' })
 // 250 000 so‘rovlik tez simulyatsiya (urug‘li tasodif — natija har safar bir xil)
 const meas = computed(() => {
   let a = 42; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
@@ -50,16 +50,16 @@ const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => 
 </script>
 <template>
   <div ref="root">
-    <WidgetFrame title="Bandlik va kutish: nega 90 % — xavfli" intro="Server 90 % band bo‘lsa, “yana 10 % joy bor” degani emas. Bandlikni suring va navbatga qarang." note="Formula: M/M/c navbati (Sakasegava yaqinlashuvi). Little qonuni ham shu yerda: **tizimdagi so‘rovlar = kelish tezligi × o‘tkazilgan vaqt**.">
+    <WidgetFrame title="Server 90 % band bo‘lsa, nega hamma narsa sekinlashadi?" intro="Kassani o‘ylang: kassir vaqtining 90 foizida band bo‘lsa, navbat deyarli doim bor. Serverda ham shunday. **Bandlik** — server vaqtining necha foizida ish bilan band. Uni suring va navbat uzunligiga qarang: 70 dan 90 ga o‘tganda kutish bir necha barobar oshadi." note="Hisob navbatlar nazariyasidan olingan (M/M/c). Foydali qoida — Little qonuni: **ichkaridagi so‘rovlar soni = soniyasiga keladigani × har biri turadigan vaqt**.">
       <template #actions><button type="button" class="btn btn-sm" @click="run ? stop() : start()"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : 'Davom' }}</button></template>
       <div class="wd-c"><label><span>Bandlik: <b>{{ rho }} %</b></span><input v-model.number="rho" type="range" min="10" max="98" /></label>
         <div class="nv-s"><span>Serverlar</span><span class="ar-sg"><button v-for="n in [1, 2, 4, 8]" :key="n" type="button" :class="{ on: c === n }" @click="c = n">{{ n }}</button></span></div>
-        <label class="wd-ch"><input v-model="vary" type="checkbox" /> Notekis yuklama (haqiqiy hayot)</label></div>
+        <label class="wd-ch"><input v-model="vary" type="checkbox" /> So‘rovlar notekis keladi (haqiqiy hayotdagidek)</label></div>
       <div class="nvq">
         <svg viewBox="0 0 420 206" role="img" aria-label="Bandlik oshganda kutish vaqti egri chizig‘i">
           <line v-for="g in [0, 4, 8, 12]" :key="g" :x1="x0" :x2="x0 + wx" :y1="py(g)" :y2="py(g)" class="nv-g" /><text v-for="g in [0, 4, 8, 12]" :key="'t' + g" :x="x0 - 7" :y="py(g) + 4" text-anchor="end" class="nv-t">{{ g }}×</text>
           <text v-for="g in [0, 25, 50, 75, 100]" :key="'x' + g" :x="px(g / 100)" y="186" text-anchor="middle" class="nv-t">{{ g }} %</text><text :x="x0 + wx / 2" y="202" text-anchor="middle" class="nv-t">bandlik</text>
-          <text :x="x0" y="11" class="nv-t">kutish ÷ xizmat vaqti</text>
+          <text :x="x0" y="11" class="nv-t">kutish bajarishdan necha barobar uzun</text>
           <path v-for="k in curves" :key="k[0]" :d="k[1]" class="nv-c" :class="{ on: k[0] === c, off: !vary }" />
           <line :x1="px(rho / 100)" :x2="px(rho / 100)" :y1="py(MX)" :y2="y0" class="nv-l" /><circle :cx="px(rho / 100)" :cy="py(th)" r="6.5" class="nv-p" :class="{ bad: th > 3 }" />
         </svg>
@@ -69,7 +69,7 @@ const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => 
             <circle v-for="d in dots" :key="d.id" :cx="d.x" :cy="d.y" r="7" class="nv-d" />
             <g v-for="i in c" :key="i"><rect :x="292 + ((i - 1) % 4) * 31" :y="c > 4 ? 26 + Math.floor((i - 1) / 4) * 32 : 38" width="26" height="26" rx="7" class="nv-r" :class="{ on: Q.s[i - 1] }" /><rect v-if="Q.s[i - 1]" :x="292 + ((i - 1) % 4) * 31" :y="(c > 4 ? 26 + Math.floor((i - 1) / 4) * 32 : 38) + 26 * Math.min(1, Q.s[i - 1].left / Q.s[i - 1].tot)" width="26" :height="26 * (1 - Math.min(1, Q.s[i - 1].left / Q.s[i - 1].tot))" rx="6" class="nv-f" /></g>
           </svg></template></Blocks3D>
-          <dl class="cd-f"><div><dt>Kutish, formula</dt><dd>{{ th === Infinity ? '∞' : th.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>250 000 so‘rovda o‘lchandi</dt><dd>{{ meas.m.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>Eng omadsiz 5 %</dt><dd>{{ meas.p95.toFixed(1).replace('.', ',') }}×</dd></div></dl>
+          <dl class="cd-f"><div><dt>Kutish, hisob bo‘yicha</dt><dd>{{ th === Infinity ? '∞' : th.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>250 000 so‘rovda sinaldi</dt><dd>{{ meas.m.toFixed(1).replace('.', ',') }}×</dd></div><div><dt>Eng ko‘p kutgan 5 %</dt><dd>{{ meas.p95.toFixed(1).replace('.', ',') }}×</dd></div></dl>
         </div>
       </div>
       <p class="wd-say" v-html="fmt(say)"></p>

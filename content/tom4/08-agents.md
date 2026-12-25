@@ -52,6 +52,7 @@ const { category } = (await client.messages.parse({
 const h = HANDLERS[category] ?? HANDLERS.other                      // { model, system }
 const reply = await client.messages.create({ model: h.model, max_tokens: 1500, system: h.system, messages: [...] })
 ```
+
 ::: izoh
 `zodOutputFormat(Route)` :: Arzon model faqat xatning turini aytadi.
 `HANDLERS[category] ?? HANDLERS.other` :: Shu turga mos model va ko‘rsatma olinadi. Topilmasa — umumiysi.
@@ -87,6 +88,7 @@ async function runAgent(goal: string, opts: { maxSteps: number; maxTokens: numbe
   return finish('max_steps')
 }
 ```
+
 ::: izoh
 `for (let step = 1; step <= opts.maxSteps; step++)` :: Qadamlar soni cheklangan.
 `if (opts.signal.aborted) return finish('cancelled')` :: Odam “To‘xtat” ni bosdi.

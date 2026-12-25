@@ -7,10 +7,10 @@ import Icon from '../../components/Icon.vue'
 import { fmt, reduced } from '../player.js'
 const emit = defineEmits(['finish'])
 const ST = {
-  recreate: ['Recreate', 'hammasini o‘chir, yangisini yoq'],
-  rolling: ['Rolling', '2 tadan almashtirish'],
-  blue: ['Blue-green', 'ikki muhit, bitta tugma'],
-  canary: ['Canary', 'avval 5 % foydalanuvchiga'],
+  recreate: ['Recreate', 'hammasini o‘chirib, yangisini yoqish'],
+  rolling: ['Rolling', 'serverlarni 2 tadan yangilash'],
+  blue: ['Blue-green', 'yangisini yonida qurib, birdan o‘tish'],
+  canary: ['Canary', 'avval 5 % odamga berish'],
 }
 const st = ref('rolling'), bug = ref(false), t = ref(0), run = ref(false)
 const BOOT = 20, SEE = 60 // yangi nusxa tayyor bo‘lishi; xatoni sezib, qaror qilish (soniya)
@@ -57,24 +57,24 @@ function play() { if (run.value) { run.value = false; cancelAnimationFrame(raf);
 watch([st, bug], () => { t.value = 0; if (!run.value) play() }); onMounted(() => { t.value = 0 })
 onBeforeUnmount(() => { run.value = false; cancelAnimationFrame(raf) })
 const say = computed(() => ({
-  recreate: bug.value ? `Eng og‘ir holat: ${dur(res.value.down)} to‘liq to‘xtash, orada hamma xatoli versiyada. Orqaga qaytish ham — yana to‘xtash.` : `Oddiy va arzon, lekin ${dur(res.value.down)} sayt yo‘q. Ichki asbob yoki migratsiya eski kod bilan mutlaqo mos kelmasa — mumkin.`,
-  rolling: bug.value ? 'Sog‘liq tekshiruvi (`readiness`) nusxa “tirik”ligini biladi, xato javobni emas. Shuning uchun deploy davom etaveradi — xato ulushi o‘sib borib, odam yoki alert to‘xtatadi.' : 'Standart tanlov: qo‘shimcha server kerak emas, to‘xtash yo‘q. Sharti: **v1 va v2 bir vaqtda** ishlaydi — baza sxemasi va API ikkalasiga ham mos bo‘lsin.',
-  blue: bug.value ? 'Hamma birdan xatoga tushdi, lekin qaytish — **bir soniya**: trafik eski muhitga qaytariladi. U hali yoniq turibdi.' : 'Yangi muhit oldindan tekshiriladi, almashtirish bir zumda. Narxi — deploy paytida ikki baravar server.',
-  canary: bug.value ? `Xatoni foydalanuvchilarning atigi **5 %** i ko‘rdi va metrika deploy’ni o‘zi to‘xtatdi. Eng xavfsiz, lekin trafikni bo‘lish va avtomatik solishtirish kerak.` : 'Sekin, lekin har bosqichda xato ulushi va p95 eski versiya bilan solishtiriladi. Trafik kam bo‘lsa (5 % — soatiga 3 so‘rov), ma’nosi yo‘q.',
+  recreate: bug.value ? `Eng yomoni: sayt ${dur(res.value.down)} umuman ishlamadi, orada hamma xatoli versiyani ko‘rdi. Eskisiga qaytish uchun ham yana to‘xtatildi.` : `Oddiy va arzon, lekin sayt ${dur(res.value.down)} ishlamaydi. Faqat xodimlar ishlatadigan dastur uchun mumkin.`,
+  rolling: bug.value ? 'Avtomatik tekshiruv server **yoqilganini** biladi, xato javob berayotganini esa yo‘q. Shuning uchun yangilash davom etaverdi va xato ko‘payib bordi, to odam sezib to‘xtatguncha.' : 'Eng ko‘p ishlatiladigani: sayt to‘xtamaydi, qo‘shimcha server kerak emas. Sharti: bir muddat **eski va yangi versiya birga** ishlaydi, shuning uchun baza ikkalasiga ham mos bo‘lsin.',
+  blue: bug.value ? 'Hamma birdan xatoni ko‘rdi, lekin qaytish **bir soniya**: eski serverlar hali yoniq turibdi, odamlar o‘shalarga qaytariladi.' : 'Yangi serverlar oldindan tekshirib olinadi, keyin hamma birdan o‘tkaziladi. Narxi: yangilash paytida ikki barobar ko‘p server.',
+  canary: bug.value ? `Xatoni odamlarning atigi **5 %** i ko‘rdi, tizim xato ko‘payganini sezib, o‘zi to‘xtatdi. Eng xavfsiz usul, lekin sozlash qiyinroq.` : 'Sekin, lekin har bosqichda yangi versiya eskisi bilan solishtiriladi: xato ko‘paymadimi, sekinlashmadimi? Saytga kam odam kirsa, foydasi yo‘q: 5 foizi — soatiga uch kishi.',
 }[st.value]))
 </script>
 <template>
-  <WidgetFrame title="Deploy: yangi versiyani qanday chiqaramiz?" intro="10 nusxa, soniyasiga 200 so‘rov. Strategiyani tanlang, so‘ng **v2 da xato bor** ni yoqing — farq aynan shu yerda ko‘rinadi." note="Xatoli versiya so‘rovlarning 40 % ini yiqitadi, sezish va qaror — 60 soniya deb olingan. Hech bir strategiya buzuvchi migratsiyadan qutqarmaydi: sxemani **kengaytir → ko‘chir → tozala** tartibida o‘zgartiring.">
+  <WidgetFrame title="Yangi versiyani qanday chiqaramiz?" intro="**Deploy** — kodning yangi versiyasini serverlarga chiqarish. 10 ta server ishlab turibdi, soniyasiga 200 so‘rov keladi. To‘rt usuldan birini tanlang, keyin **“yangi versiyada xato bor”** ni belgilang: necha kishi xatoni ko‘rishi usulga bog‘liq." note="Xatoli versiya so‘rovlarning 40 foizini buzadi, xatoni sezish 60 soniya oladi deb olingan. Baza tuzilishini o‘zgartirsangiz, hech bir usul yordam bermaydi: avval yangisini **qo‘shing**, ma’lumotni **ko‘chiring**, eskisini keyin **o‘chiring**.">
     <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : t >= 299 ? 'Qayta' : 'Boshlash' }}</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in ST" :key="k" type="button" :class="{ on: st === k }" @click="st = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
-    <label class="wd-ch"><input v-model="bug" type="checkbox" /> v2 da xato bor (testlar tutmagan)</label>
+    <label class="wd-ch"><input v-model="bug" type="checkbox" /> Yangi versiyada (v2) xato bor, testlar sezmagan</label>
     <div class="dp">
       <Blocks3D :items="items" :h="390" :az="-.34" :el=".66" :floor="1" :pad="{ x: 6, t: 20, b: 18 }" :live="run" label="10 ta server va foydalanuvchilar, 3D"><template #flat><div class="dp-n"><i v-for="(x, i) in f.v" :key="i" :class="['v' + x]">{{ x ? 'v' + x : '…' }}</i></div></template></Blocks3D>
-      <div class="dp-t"><span>v2 ga trafik</span><b>{{ Math.round(f.share * 100) }} %</b><span class="bo-b"><i :style="{ width: f.share * 100 + '%', background: 'var(--teal)' }"></i></span><span>Xato javoblar</span><b :class="{ bad: f.err > .001 }">{{ Math.round(f.err * 100) }} %</b><span class="bo-b"><i :style="{ width: f.err * 100 + '%', background: 'var(--coral)' }"></i></span></div>
+      <div class="dp-t"><span>Yangi versiyani ko‘rayotganlar</span><b>{{ Math.round(f.share * 100) }} %</b><span class="bo-b"><i :style="{ width: f.share * 100 + '%', background: 'var(--teal)' }"></i></span><span>Xato javoblar</span><b :class="{ bad: f.err > .001 }">{{ Math.round(f.err * 100) }} %</b><span class="bo-b"><i :style="{ width: f.err * 100 + '%', background: 'var(--coral)' }"></i></span></div>
       <svg viewBox="0 0 300 62" preserveAspectRatio="none" class="dp-s" role="img" aria-label="Vaqt bo‘yicha xato va trafik"><path :d="path('share')" class="a" /><path :d="path('err')" class="b" /><line :x1="t / 299 * 300" :x2="t / 299 * 300" y1="0" y2="62" class="nv-l" /></svg>
-      <input v-model.number="t" type="range" min="0" max="299" step="1" aria-label="Vaqt" @input="run = false" /><small class="wd-hint">{{ Math.floor(t) }}-soniya · <span class="dp-a">—</span> v2 trafigi · <span class="dp-b">—</span> xato</small>
+      <input v-model.number="t" type="range" min="0" max="299" step="1" aria-label="Vaqt" @input="run = false" /><small class="wd-hint">{{ Math.floor(t) }}-soniya · <span class="dp-a">—</span> yangi versiyaga kelganlar · <span class="dp-b">—</span> xato</small>
     </div>
-    <dl class="cd-f"><div><dt>Xato ko‘rgan so‘rovlar</dt><dd>{{ N(res.bad * RPS) }}</dd></div><div><dt>To‘liq to‘xtash</dt><dd class="t">{{ res.down ? dur(res.down) : 'yo‘q' }}</dd></div><div><dt>Eng ko‘p server</dt><dd>{{ res.srv }}</dd></div><div><dt>Eng yomon lahza</dt><dd>{{ Math.round(res.max * 100) }} %</dd></div></dl>
+    <dl class="cd-f"><div><dt>Xato bilan tugagan so‘rovlar</dt><dd>{{ N(res.bad * RPS) }}</dd></div><div><dt>Sayt umuman ishlamadi</dt><dd class="t">{{ res.down ? dur(res.down) : 'yo‘q' }}</dd></div><div><dt>Bir vaqtda nechta server</dt><dd>{{ res.srv }}</dd></div><div><dt>Eng yomon paytda xato</dt><dd>{{ Math.round(res.max * 100) }} %</dd></div></dl>
     <p class="wd-say" v-html="fmt(say)"></p>
   </WidgetFrame>
 </template>

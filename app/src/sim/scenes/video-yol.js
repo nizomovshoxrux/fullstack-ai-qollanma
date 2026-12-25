@@ -10,19 +10,19 @@ const nodes = {
 }
 const kinds = { u: ['Yuklash', 'blue'], m: ['Ma’lumot', 'teal'], j: ['Vazifa', 'violet'], v: ['Video', 'green'], no: ['Xato', 'coral'] }
 export default {
-  title: 'Video: yuklashdan tomoshabingacha', nodes, kinds, intro: '1 GB fayl API orqali o‘tmasligi kerak, foydalanuvchi esa 10 daqiqa kutmasligi kerak. Ikki muammo — ikki yechim: **to‘g‘ridan-to‘g‘ri** yuklash va **bo‘laklab** ishlash.', watch: ['1 GB fayl qaysi serverdan o‘tdi?', 'Bitta bo‘lak yiqilsa, nima takrorlanadi?'],
+  title: 'Video: yuklashdan tomoshabingacha', nodes, kinds, intro: 'Odam 1 GB video yukladi. Ikki muammo bor: katta fayl serverni band qilmasligi va odam 10 daqiqa kutmasligi kerak. Yechimi: faylni **to‘g‘ridan-to‘g‘ri omborga** yuklash va videoni **bo‘laklab** ishlash.', watch: ['1 GB fayl qaysi serverdan o‘tdi?', 'Bitta bo‘lakda xato chiqsa, nima takrorlanadi?'],
   variants: [
     { id: 'up', label: 'Yuklash', steps: [
-      { t: 'Ruxsatnoma', d: 'API faylni emas, **manzilni** beradi: 15 daqiqalik imzolangan URL. Bazada qator: holati `kutilmoqda`.', m: [{ f: 'b', t: 'a', k: 'm', l: 'video.mp4, 800 MB' }, { f: 'a', t: 'b', k: 'm', l: 'presigned URL' }] },
-      { t: 'To‘g‘ridan-to‘g‘ri omborga', d: '10 MB dan bo‘lib, parallel. Internet uzilsa — faqat oxirgi bo‘lak qaytadan. API bu paytda bo‘sh.', m: [{ f: 'b', t: 'x', k: 'u', l: '80 bo‘lak' }, { f: 'x', t: 'q', k: 'j', l: 'yuklandi' }] },
-      { t: 'Bo‘laklab qayta kodlash', d: '10 daqiqalik video — 60 ta 10 soniyalik bo‘lak. 30 worker parallel: 10 daqiqa o‘rniga **bir daqiqa**.', m: [{ f: 'q', t: 'w', k: 'j', l: '60 vazifa' }, { f: 'w', t: 't', k: 'v', l: '360p, 720p, 1080p' }, { f: 'w', t: 'a', k: 'm', l: 'holat: tayyor' }] },
-    ], end: { t: 'API faqat gapirdi, tashimadi', d: 'Eng og‘ir ish — omborda va worker’larda. Ular arzon va alohida kengayadi.' } },
+      { t: 'Ruxsatnoma', d: 'Server faylni olmaydi, faqat **ruxsatnoma** beradi: 15 daqiqa ishlaydigan maxsus manzil (presigned URL).', m: [{ f: 'b', t: 'a', k: 'm', l: 'video.mp4, 800 MB' }, { f: 'a', t: 'b', k: 'm', l: 'presigned URL' }] },
+      { t: 'To‘g‘ridan-to‘g‘ri omborga', d: 'Brauzer videoni shu manzilga — to‘g‘ridan-to‘g‘ri omborga yuklaydi, 10 MB dan bo‘lib. Internet uzilsa, faqat oxirgi bo‘lak qayta yuklanadi.', m: [{ f: 'b', t: 'x', k: 'u', l: '80 bo‘lak' }, { f: 'x', t: 'q', k: 'j', l: 'yuklandi' }] },
+      { t: 'Bo‘laklab qayta kodlash', d: 'Video har xil sifatga o‘giriladi. 10 daqiqalik video 60 bo‘lakka bo‘linadi, 30 ta dastur bir vaqtda ishlaydi: 10 daqiqa o‘rniga **bir daqiqa**.', m: [{ f: 'q', t: 'w', k: 'j', l: '60 vazifa' }, { f: 'w', t: 't', k: 'v', l: '360p, 720p, 1080p' }, { f: 'w', t: 'a', k: 'm', l: 'holat: tayyor' }] },
+    ], end: { t: 'API faqat gapirdi, tashimadi', d: 'Serveringiz faqat boshqardi, faylni tashimadi. Og‘ir ish ombor va fon dasturlarida, ularni alohida ko‘paytirsa bo‘ladi.' } },
     { id: 'fail', label: 'Bo‘lak yiqildi', bad: true, steps: [
-      { t: '37-bo‘lakda xato', d: 'Worker arzon “spot” serverda edi — bulut uni qaytarib oldi.', mark: { w: 'bad' }, m: [{ f: 'q', t: 'w', k: 'j', l: '37-bo‘lak' }, { f: 'w', t: 'q', k: 'no', l: 'server ketdi' }] },
-      { t: 'Faqat u takrorlanadi', d: 'Boshqa worker oldi. Qolgan 59 tasiga **tegilmadi**. Foydalanuvchi 6 soniya kechikishni sezmadi.', mark: { w: 'ok' }, m: [{ f: 'q', t: 'w', k: 'j', l: '37-bo‘lak' }, { f: 'w', t: 't', k: 'v', l: 'tayyor' }] },
-    ], end: { t: 'Kichik vazifa — arzon xato', d: 'Va arzon server: istalgan payt olib qo‘yilishi mumkin bo‘lgan mashinalar 60–80 % arzon.' } },
+      { t: '37-bo‘lakda xato', d: '37-bo‘lakni ishlayotgan server o‘chib qoldi: u arzon server edi, bulut bundaylarni istalgan payt qaytarib oladi.', mark: { w: 'bad' }, m: [{ f: 'q', t: 'w', k: 'j', l: '37-bo‘lak' }, { f: 'w', t: 'q', k: 'no', l: 'server ketdi' }] },
+      { t: 'Faqat u takrorlanadi', d: 'Faqat shu bo‘lakni boshqa dastur oldi. Qolgan 59 tasi joyida. Foydalanuvchi 6 soniyalik kechikishni sezmadi.', mark: { w: 'ok' }, m: [{ f: 'q', t: 'w', k: 'j', l: '37-bo‘lak' }, { f: 'w', t: 't', k: 'v', l: 'tayyor' }] },
+    ], end: { t: 'Kichik vazifa — arzon xato', d: 'Ish mayda bo‘laklarga bo‘linsa, xato arzonga tushadi va 60–80 % arzon serverlarni ishlatsa bo‘ladi.' } },
     { id: 'see', label: 'Tomosha', steps: [
-      { t: 'Pleyer o‘zi tanlaydi', d: 'Avval ro‘yxat (`.m3u8`), keyin bo‘laklar. Internet sekinlashsa — keyingi bo‘lakni 360p da so‘raydi: tasvir xiralashadi, lekin **to‘xtamaydi**.', m: [{ f: 'c', t: 't', k: 'm', l: 'birinchi marta' }, { f: 't', t: 'c', k: 'v', l: 'bo‘lak' }, { f: 'c', t: 'c', k: 'v', l: '2 mln tomoshabin' }] },
-    ], end: { t: 'Asosiy xarajat — trafik', d: 'Kuniga 120 TB chiqadi. Server emas, **CDN narxi** butun biznesni belgilaydi. Shuning uchun kam ko‘riladigan videolarga 1080p faqat so‘ralganda yasaladi.' } },
+      { t: 'Pleyer o‘zi tanlaydi', d: 'Tomosha. Pleyer videoni bo‘laklab oladi. Internet sekinlashsa, keyingi bo‘lakni pastroq sifatda so‘raydi: tasvir xiralashadi, lekin **to‘xtamaydi**.', m: [{ f: 'c', t: 't', k: 'm', l: 'birinchi marta' }, { f: 't', t: 'c', k: 'v', l: 'bo‘lak' }, { f: 'c', t: 'c', k: 'v', l: '2 mln tomoshabin' }] },
+    ], end: { t: 'Asosiy xarajat — trafik', d: 'Eng katta xarajat — server emas, trafik: kuniga 120 TB. Shuning uchun video CDN’dan beriladi, kam ko‘riladiganining yuqori sifati faqat so‘ralganda tayyorlanadi.' } },
   ],
 }

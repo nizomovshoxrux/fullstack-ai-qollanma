@@ -17,10 +17,10 @@ const RULES = ref([
 ])
 const MODES = {
   default: ['Manual (default)', 'qoida mos kelmasa — so‘raydi'],
-  acceptEdits: ['acceptEdits', 'fayl tahrirlari so‘ralmaydi, buyruqlar — so‘raladi'],
-  plan: ['plan', 'faqat o‘qish: tahrir yo‘q'],
-  auto: ['auto', 'qolganini fonda klassifikator baholaydi'],
-  dontAsk: ['dontAsk', 'so‘raladigan hamma narsa rad (CI uchun)'],
+  acceptEdits: ['acceptEdits', 'faylni so‘ramay o‘zgartiradi, buyruqni so‘raydi'],
+  plan: ['plan', 'faqat o‘qiydi, o‘zgartirmaydi'],
+  auto: ['auto', 'qolganini fonda alohida tekshiruvchi baholaydi'],
+  dontAsk: ['dontAsk', 'so‘raladigan hamma narsa rad etiladi (CI uchun)'],
 }
 const mode = ref('default'), ci = ref(0)
 const call = computed(() => CALLS[ci.value])
@@ -50,7 +50,7 @@ const path = computed(() => {
   if (final === 'RUXSAT' && mode.value === 'plan' && call.value.t === 'Edit') { final = 'RAD'; why = 'reja rejimida tahrir yo‘q' }
   if (!final) {
     if (ro) { final = 'RUXSAT'; why = 'loyihadagi oddiy o‘qish so‘ralmaydi' }
-    else if (mode.value === 'plan') { final = call.value.t === 'Edit' ? 'RAD' : 'KLASSIFIKATOR'; why = call.value.t === 'Edit' ? 'reja rejimida tahrir yo‘q' : 'faqat klassifikator ma’qullagan buyruqlar o‘tadi' }
+    else if (mode.value === 'plan') { final = call.value.t === 'Edit' ? 'RAD' : 'KLASSIFIKATOR'; why = call.value.t === 'Edit' ? 'reja rejimida tahrir yo‘q' : 'faqat tekshiruvchi ruxsat bergan buyruqlar o‘tadi' }
     else if (mode.value === 'acceptEdits' && call.value.t === 'Edit') { final = 'RUXSAT'; why = 'tahrirlar so‘ralmaydi — diff’ni keyin ko‘rasiz' }
     else if (mode.value === 'auto') { final = call.value.t === 'Edit' ? 'RUXSAT' : 'KLASSIFIKATOR'; why = call.value.t === 'Edit' ? 'ishchi papkadagi tahrir' : 'alohida model baholaydi: oddiysi o‘tadi, `curl | sh`, majburiy push kabilar to‘xtatiladi' }
     else if (mode.value === 'dontAsk') { final = 'RAD'; why = 'oldindan ruxsat berilmagan' }
@@ -77,7 +77,7 @@ watch([ci, mode, RULES], () => { send(); emit('finish') }, { deep: true })
 onMounted(send); onBeforeUnmount(() => clearTimeout(tm))
 </script>
 <template>
-  <WidgetFrame title="Ruxsatlar: agent buyrug‘ini kim to‘xtatadi" intro="Buyruqni va rejimni tanlang, qoidalarni yoqib-o‘chiring. Tekshiruv tartibi **qat’iy**: `deny` → `ask` → `allow` → rejim. Birinchi mos kelgani hal qiladi." note="`&&` va `|` bilan birlashtirilgan buyruqda `allow` uchun **har bir** qism ruxsat etilgan bo‘lishi kerak, `deny` uchun esa bitta qismi yetadi. Qoidalar odatdagi buyruqni ushlaydi; haqiqiy chegara — sandbox. `bypassPermissions` bu yerda ataylab yo‘q: u faqat izolyatsiyalangan konteyner uchun.">
+  <WidgetFrame title="Agent buyrug‘ini nima to‘xtatadi?" intro="Agent buyruq ishlatmoqchi. U to‘rtta darvozadan o‘tadi: `deny` — taqiq, `ask` — so‘ralsin, `allow` — mumkin, oxirida rejim. Tartibi **o‘zgarmaydi**, birinchi mos kelgani hal qiladi. Qoidalarni yoqib-o‘chirib ko‘ring." note="`&&` va `|` bilan birlashtirilgan buyruqda `allow` uchun **har bir** qism ruxsat etilgan bo‘lishi kerak, `deny` uchun esa bitta qismi yetadi. Qoidalar odatdagi buyruqni ushlaydi; haqiqiy chegara — sandbox. `bypassPermissions` bu yerda ataylab yo‘q: u faqat izolyatsiyalangan konteyner uchun.">
     <div class="jn-tabs"><button v-for="(c, i) in CALLS" :key="i" type="button" :class="{ on: i === ci }" @click="ci = i">{{ c.s }}</button></div>
     <div class="rx-cmd"><span>{{ call.t }}</span><code>{{ call.a }}</code></div>
     <Blocks3D :items="items" :h="slim ? 460 : 340" :az="slim ? -.14 : -.3" :el="slim ? .7 : .5" :tor="false" :floor=".6" :pad="{ x: 26, t: 34, b: 14 }" label="Buyruq deny, ask, allow va rejim darvozalaridan o‘tadi" />

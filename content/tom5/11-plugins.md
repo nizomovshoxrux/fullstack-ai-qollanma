@@ -8,24 +8,24 @@ zonename: Xavfsizlik va jamoa
 roadmap: 28-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · plugin.json · marketplace.json · claude plugin eval
-lead: 6–9-boblarda TaskFlow uchun skill’lar, reviewer subagent, hook’lar va MCP sozlamasini yozdik — hammasi bitta repo’ning `.claude/` papkasida. Ikkinchi repo’da ham kerak bo‘lsa-chi? Jamoadagi o‘n kishiga bir xil versiyada, yangilanishlari bilan yetkazish kerak bo‘lsa-chi? Buning uchun **plugin** bor: komponentlar to‘plami, nomi va versiyasi bilan, **marketplace** orqali tarqatiladi va bitta buyruq bilan o‘rnatiladi. Bobda plugin tuzilmasi, `plugin.json`, marketplace, o‘rnatish ko‘lamlari, versiyalar, eval bilan sinash va tashkilot siyosati — oxirida TaskFlow’ning `taskflow-dev` plugin’ini yig‘amiz.
+lead: Oldingi boblarda skill, tekshiruvchi agent, hook va MCP sozlamalarini yozdik. Ular bitta loyihaning `.claude/` papkasida turibdi. Boshqa loyihada ham kerak bo‘lsa-chi? O‘n kishilik jamoaga bir xil versiyada yetkazish kerak bo‘lsa-chi? **Plugin** shularning hammasini bitta paketga yig‘adi: nomi va versiyasi bor, bitta buyruq bilan o‘rnatiladi. Bobda uning tuzilishi, tarqatish, yangilash va foydasini sinash tushuntiriladi.
 ---
 
 ## Plugin nima
 
-**Vazifasi.** Claude Code kengaytmalarini (skill, subagent, hook, MCP/LSP server, buyruq, chiqish uslubi) **bitta nomli, versiyali paket** qilib, ko‘p repo va ko‘p odamga tarqatish.
+**Bu nima.** Claude Code uchun qo‘shimchalar paketi: ichida skill, yordamchi agent, hook, MCP sozlamasi bo‘lishi mumkin.
 
-| | `.claude/` (repo ichida) | Plugin |
+| | `.claude/` papkasi | Plugin |
 |---|---|---|
-| Qayerda | Shu repo | Istalgan repo, hamma loyihalarda (`user` ko‘lami) |
-| Nomlar | `/deploy`, `reviewer` | `/taskflow-dev:deploy`, `taskflow-dev:reviewer` (nomlar fazosi) |
-| Versiya | Repo commit’i | `version`, yangilanishlar, marketplace |
-| Sozlash | Qo‘lda `settings.json` | `userConfig` — o‘rnatishda so‘raladi, sirlar xavfsiz omborda |
-| Qachon | Bitta loyihaga xos qoidalar | Bir nechta repo, jamoa, ommaga tarqatish |
+| Qayerda ishlaydi | Faqat shu loyihada | Istalgan loyihada |
+| Nomi | `/deploy` | `/taskflow-dev:deploy` — plugin nomi bilan |
+| Versiyasi | Loyiha bilan birga | O‘zining versiyasi va yangilanishi |
+| Sozlash | Qo‘lda | O‘rnatishda so‘raydi, sirni himoyalangan joyda saqlaydi |
+| Qachon | Bitta loyiha qoidalari | Bir nechta loyiha yoki jamoa |
 
-Qoida: avval `.claude/` da yozing va sinang; ikkinchi joyda kerak bo‘lganda — plugin’ga ko‘chiring.
+**Tartibi:** avval `.claude/` da yozib sinang. Ikkinchi joyda kerak bo‘lganda plugin qiling.
 
-::: sim plugin-ichi | Har fayl va papkani bosing: nima vazifasi bor va qanday xato qilinadi.
+::: sim plugin-ichi | Har fayl va papkani bosing: nima uchun va qanday xato qilinadi?
 :::
 
 ## Tuzilma
@@ -48,13 +48,12 @@ taskflow-dev/
 ├── bin/                     # Bash PATH’iga qo‘shiladi
 └── evals/                   # claude plugin eval holatlari
 ```
-
-Faqat `plugin.json` `.claude-plugin/` ichida; qolgan hammasi plugin **ildizida**. Plugin ildizidagi `CLAUDE.md` kontekstga **yuklanmaydi** — ko‘rsatmalarni skill’ga qo‘ying. `commands/` — eski format; yangi plugin’larda `skills/`.
+Eng muhim qoida: `.claude-plugin/` ichida faqat `plugin.json` turadi, qolgan hammasi **tashqarisida**. Plugin ichiga qo‘yilgan `CLAUDE.md` o‘qilmaydi, ko‘rsatmani skill’ga yozing.
 
 ## plugin.json
 
 ::: api .claude-plugin/plugin.json ¦ plugin manifest
-Plugin metadatasi, standart joydan tashqaridagi komponentlar va o‘rnatishda so‘raladigan sozlamalar. Yagona majburiy maydon — `name`.
+Plugin’ning pasporti: nomi, versiyasi, kim yozgani va o‘rnatishda nima so‘ralishi. Faqat `name` shart.
 
 ```json
 {
@@ -79,32 +78,40 @@ Plugin metadatasi, standart joydan tashqaridagi komponentlar va o‘rnatishda so
 }
 ```
 
-**Qachon:** metadata (versiya, muallif), komponent standart papkadan tashqarida, `userConfig`, inline MCP yoki hook. **Qachon emas:** faqat `skills/` dan iborat oddiy plugin — manifestsiz ham yuklanadi (nom marketplace yozuvidan yoki papkadan olinadi).
-
-**Tipik xato:** yo‘lni `agents/reviewer.md` deb yozish — hamma komponent yo‘li `./` bilan boshlanishi shart; `..` bilan plugin’dan tashqariga chiqish taqiqlangan.
+::: izoh
+`"name": "taskflow-dev"` :: Nomi. Skill’lar shu nom bilan chaqiriladi.
+`"version": "1.2.0"` :: Versiyasi. O‘zgartirmaguningizcha odamlarda shu turadi.
+`"agents": ["./agents/reviewer.md"]` :: Qaysi yordamchi agentlar bor.
+`"Bearer ${user_config.taskflow_token}"` :: Kalit fayldan emas, odam kiritganidan olinadi.
+`"sensitive": true` :: Sir: yashirin kiritiladi va himoyalangan joyda saqlanadi.
 :::
 
-**`name`** — kebab-case; `claude-`, `anthropic-`, `cc-plugin-` bilan boshlanadigan yoki `claude-code` kabi nomlar band (Anthropic’niki bo‘lib ko‘rinmasin). Hamma komponent shu nom ostida: `taskflow-dev:reviewer`.
+Faqat `skills/` dan iborat oddiy plugin bu faylsiz ham ishlaydi.
 
-**`version`** — o‘rnatilgan foydalanuvchilarni shu versiyada ushlab turadi, siz o‘zgartirmaguningizcha. Versiyasiz plugin har commit’da yangilanadi.
+**Tipik xato:** yo‘lni `agents/reviewer.md` deb yozish. Hamma yo‘l `./` bilan boshlanishi shart, `..` bilan tashqariga chiqib bo‘lmaydi.
+:::
 
-**Komponent kalitlari standart papka bilan qanday ishlaydi:**
+**`name`** — kichik harf va chiziqcha. `claude-`, `anthropic-` bilan boshlanadigan nomlar band.
 
-- **Almashtiradi:** `commands`, `agents`, `outputStyles` — kalit berilsa, standart papka skanerlanmaydi (`"agents": ["./agents/", "./extra/x.md"]` — ikkalasi).
-- **Qo‘shadi:** `skills` — `skills/` baribir skanerlanadi.
-- **Birlashtiradi:** `hooks`, `mcpServers`, `lspServers` — avval standart fayl, keyin manifest.
+**`version`** — yozilmasa, har commit’da yangilanaveradi.
 
-**Yo‘l o‘zgaruvchilari:**
+**Papka va sozlama birga yozilsa:**
 
-| O‘zgaruvchi | Qiymati | Nima uchun |
+- `commands`, `agents`, `outputStyles` — sozlamada yozilgani papkaning **o‘rniga** o‘tadi.
+- `skills` — papkaga **qo‘shiladi**.
+- `hooks`, `mcpServers`, `lspServers` — **birlashadi**.
+
+**Yo‘llar.** Plugin har kompyuterda boshqa joyga o‘rnatiladi, shuning uchun yo‘l o‘rniga shular yoziladi:
+
+| Yozilishi | Nima | Nima uchun |
 |---|---|---|
-| `${CLAUDE_PLUGIN_ROOT}` | O‘rnatilgan versiyaning absolyut yo‘li | Plugin ichidagi skript va fayllar; yangilanishda **o‘zgaradi** — holat yozmang |
-| `${CLAUDE_PLUGIN_DATA}` | `~/.claude/plugins/data/<id>/` | `node_modules`, kesh — yangilanishlardan keyin ham saqlanadi |
-| `${CLAUDE_PROJECT_DIR}` | Loyiha ildizi | Loyihadagi fayllar |
+| `${CLAUDE_PLUGIN_ROOT}` | Plugin turgan papka | Ichidagi skriptlar. Yangilanganda **almashadi**, u yerga hech narsa saqlamang |
+| `${CLAUDE_PLUGIN_DATA}` | Plugin’ning doimiy papkasi | Saqlanib qolishi kerak bo‘lgan narsa |
+| `${CLAUDE_PROJECT_DIR}` | Siz ochgan loyiha | Loyiha fayllari |
 
-Hook buyrug‘ida yo‘lni qo‘shtirnoqqa oling: `"\"${CLAUDE_PLUGIN_ROOT}\"/scripts/protect-files.sh"` — bo‘sh joyli yo‘l bitta argument bo‘lib qoladi.
+Hook buyrug‘ida yo‘lni qo‘shtirnoqqa oling: `"\"${CLAUDE_PLUGIN_ROOT}\"/scripts/protect-files.sh"`, aks holda bo‘sh joyli papkada buziladi.
 
-**`userConfig`** — plugin yoqilganda Claude Code foydalanuvchidan so‘raydi; maydonlar: `type` (`string`, `number`, `boolean`, `directory`, `file`), `title`, `description` (uchalasi majburiy), `required`, `default`, `options`, `sensitive`, `min`/`max`. `sensitive: true` — qiymat yashirin kiritiladi va `settings.json` ga emas, OS’ning xavfsiz omboriga yoziladi. Ishlatish: MCP/LSP konfiguratsiyasi va skill matnida `${user_config.KEY}`, hook jarayonida `CLAUDE_PLUGIN_OPTION_<KEY>` muhit o‘zgaruvchisi. Shell orqali ishlaydigan hook `command` ida `${user_config.*}` **rad etiladi** (shell qiymatni qayta tahlil qilib, in’ektsiyaga yo‘l ochardi) — `args` li exec-shakl yoki muhit o‘zgaruvchisidan foydalaning.
+**`userConfig`** — o‘rnatishda odamdan so‘raladigan narsa: turi (`type`), nomi (`title`), izohi (`description`) — uchalasi shart. Keyin `${user_config.KEY}` deb ishlatiladi. Hook’da esa boshqacha: `CLAUDE_PLUGIN_OPTION_<KEY>` orqali. Buyruq matniga to‘g‘ridan-to‘g‘ri qo‘yib bo‘lmaydi, bu xavfli.
 
 ## Mahalliy ishlab chiqish
 
@@ -116,14 +123,14 @@ claude --plugin-dir ./taskflow-dev               # o‘rnatmasdan bitta sessiyag
 claude plugin details taskflow-dev               # har sessiyaga qancha token qo‘shadi
 ```
 
-`claude plugin validate` — yagona ishonchli tekshiruv: `Validation passed`, `… with warnings` (noma’lum maydon, versiya yoki tavsif yo‘q, kebab-case emas) yoki `Validation failed` (tur xatosi, mavjud bo‘lmagan yoki plugin’dan chiqadigan yo‘l, `userConfig` dagi noma’lum kalit). CI’da `--strict` bilan ishlating.
+`claude plugin validate` hammasi to‘g‘ri yozilganini tekshiradi. CI’da `--strict` bilan ishlating: ogohlantirish ham xato hisoblanadi.
 
 ## Marketplace
 
-**Vazifasi.** Plugin’lar katalogi: qaysi plugin’lar bor va ularni **qayerdan** olish kerak.
+**Bu nima.** Plugin’lar ro‘yxati: qaysilari bor va har birini **qayerdan** olish kerak. Oddiy git loyiha.
 
 ::: api .claude-plugin/marketplace.json ¦ marketplace manifest
-Marketplace repo’sining `.claude-plugin/marketplace.json` fayli. Majburiy: `name`, `owner.name`, `plugins` (har yozuvda `name` va `source`).
+Ro‘yxat fayli. Shart maydonlar: `name`, egasi (`owner.name`) va `plugins` — har birida nomi va manbasi (`source`).
 
 ```json
 {
@@ -141,25 +148,30 @@ Marketplace repo’sining `.claude-plugin/marketplace.json` fayli. Majburiy: `na
 }
 ```
 
-**Qachon:** jamoa yoki tashkilot uchun plugin’lar ro‘yxati; bitta repo — bir nechta plugin. **Qachon emas:** bitta plugin’ni bir marta sinash — `--plugin-dir` yetarli.
-
-**Tipik xato:** nisbiy manbani `plugins/x` deb yozish (`./` kerak) yoki marketplace’ni faqat `marketplace.json` URL’i bilan qo‘shib, nisbiy manbalar ishlashini kutish — URL manbasida plugin fayllari yo‘q, `github`/`git-subdir` manba bering.
+::: izoh
+`"source": "./plugins/taskflow-dev"` :: Plugin shu loyihaning o‘zida turibdi.
+`"source": "github", "repo": "taskflow-uz/formatter-plugin"` :: Boshqa GitHub loyihasidan olinadi.
+`"ref": "v2.0.0"` :: Qaysi versiya.
+`"sha": "a1b2c3d4…` :: Aniq commit: keyin kimdir o‘zgartirsa ham shu kod keladi.
 :::
 
-**Plugin manbalari:**
+Bitta plugin’ni shunchaki sinash uchun ro‘yxat kerak emas, `--plugin-dir` yetadi.
 
-| Tur | Maydonlar | Qachon |
+**Tipik xato:** yo‘lni `./` siz yozish. Yoki ro‘yxat faylining faqat internet manzilini berib, ichidagi `./` yo‘llar ishlashini kutish.
+:::
+
+**Plugin qayerdan olinishi:**
+
+| Turi | Nima yoziladi | Qachon |
 |---|---|---|
-| Nisbiy yo‘l | `"./plugins/x"` | Plugin marketplace repo’sining o‘zida |
-| `github` | `repo`, `ref`, `sha` | Alohida GitHub repo |
-| `url` | `url`, `ref`, `sha` | Istalgan git (GitLab, Azure DevOps) |
-| `git-subdir` | `url`, `path` | Boshqa repo’ning bitta papkasi (monorepo) |
-| `npm` | `package`, `version`, `registry` | npm paketi (install skriptlari **ishlamaydi**) |
-| `archive` | `url`, `sha256` | HTTPS zip |
+| Shu yerdagi papka | `"./plugins/x"` | Ro‘yxat bilan bitta loyihada |
+| `github` | `repo`, `ref`, `sha` | Alohida GitHub loyihasi |
+| `url` | `url`, `ref`, `sha` | GitLab va boshqa git |
+| `git-subdir` | `url`, `path` | Katta loyihaning bitta papkasi |
+| `npm` | `package`, `version`, `registry` | npm paketi |
+| `archive` | `url`, `sha256` | Zip fayl |
 
-`sha` (40 belgi) — aniq commit’ga mahkamlash: ko‘rib chiqqan kodingiz o‘rnatiladi, branch keyin o‘zgarsa ham.
-
-**Band nomlar.** `claude-plugins-official`, `claude-code-plugins`, `anthropic-plugins`, `agent-skills` va ularga o‘xshash (`official-claude-plugins`, ASCII bo‘lmagan belgili) nomlar, `claudeai-` bilan boshlanadiganlar — rasmiy marketplace’ni soxtalashtirmaslik uchun.
+`claude-plugins-official` kabi rasmiyga o‘xshash nomlar band: soxtalashtirib bo‘lmasin.
 
 ## O‘rnatish va ko‘lamlar
 
@@ -174,16 +186,16 @@ claude plugin install taskflow-dev@taskflow-plugins --scope project
 claude plugin list · claude plugin disable … · claude plugin uninstall …
 ```
 
-Rasmiy `claude-plugins-official` marketplace’i birinchi interaktiv sessiyada avtomatik qo‘shiladi. O‘rnatishdan oldin tafsilotlar oynasi **nima o‘rnatilishini** (skill, agent, hook, MCP/LSP serverlar) va rasmiy plugin’lar uchun kontekst narxini ko‘rsatadi — uni o‘qing.
+Avval ro‘yxat qo‘shiladi (`marketplace add`), keyin undan plugin o‘rnatiladi (`install`). O‘rnatishdan oldin ichida **nima borligi** ko‘rsatiladi: skill, agent, hook, serverlar. Uni o‘qing.
 
-| Ko‘lam | Qayerga yoziladi (`enabledPlugins`) | Kim uchun |
+| Kimga (`--scope`) | Qayerga yoziladi | Kim uchun |
 |---|---|---|
-| `user` | `~/.claude/settings.json` | Siz, hamma loyihalarda |
-| `project` | `.claude/settings.json` (git) | Repo’dagi hamma |
-| `local` | `.claude/settings.local.json` | Siz, shu repo’da |
-| `managed` | Tashkilot sozlamasi | Hamma; o‘chirib bo‘lmaydi |
+| `user` | `~/.claude/settings.json` | Siz, hamma loyihada |
+| `project` | `.claude/settings.json` (git) | Butun jamoa |
+| `local` | `.claude/settings.local.json` | Siz, shu loyihada |
+| `managed` | Tashkilot sozlamasi | Hamma, o‘chirib bo‘lmaydi |
 
-Ustuvorlik: `local` > `project` > `user`. Jamoa uchun loyiha `settings.json`:
+Jamoa uchun loyihadagi `settings.json`:
 
 ```json
 {
@@ -194,24 +206,28 @@ Ustuvorlik: `local` > `project` > `user`. Jamoa uchun loyiha `settings.json`:
 }
 ```
 
-::: warn Diqqat
-`enabledPlugins` ni commit qilish plugin’ni hamkasblar uchun **yoqadi**, lekin ularning kompyuteriga **yuklamaydi**: har kim bir marta `claude plugin install taskflow-dev@taskflow-plugins --scope project` ishlatishi kerak (yoki ishonch oynasida taklifni qabul qiladi).
+::: izoh
+`"extraKnownMarketplaces"` :: Qaysi ro‘yxatdan olinishi.
+`"enabledPlugins": { "taskflow-dev@taskflow-plugins": true }` :: Shu plugin yoqilsin.
 :::
 
-::: sim plugin | O‘rnatish, hamkasbda, yangilash va shubhali plugin: har birida nima qayerga yoziladi?
+::: warn Diqqat
+Bu sozlama plugin’ni hamkasblarda **yoqadi**, lekin kompyuteriga **yuklab bermaydi**. Har kim bir marta `claude plugin install taskflow-dev@taskflow-plugins --scope project` ni ishlatadi yoki chiqqan taklifga rozi bo‘ladi.
+:::
+
+::: sim plugin | O‘rnatish, hamkasbda, yangilash va shubhali plugin: nima qayerga yoziladi?
 :::
 
 ## Versiyalar va yangilanishlar
 
-- **Avto-yangilanish**: rasmiy marketplace’lar va claude.ai’dan qo‘shilganlar uchun **yoqilgan**, qolgan hamma (jamoa, uchinchi tomon, lokal) uchun **o‘chiq**. `/plugin` → Marketplaces → yoqish/o‘chirish.
-- Yangilanish kelganda: `Plugin updated: <name> · Run /reload-plugins to apply`.
-- Qo‘lda: `claude plugin update taskflow-dev@taskflow-plugins`; marketplace bo‘yicha — `/plugin` → Marketplaces → **Update marketplace**.
-- `dependencies` — boshqa plugin’lar kerak bo‘lsa: `"dependencies": ["formatter"]` (o‘sha marketplace’dan) yoki `"name@marketplace"`; o‘rnatishda birga o‘rnatiladi.
-- Mahkamlash: marketplace manbasida `ref` — commit SHA, plugin yozuvida `sha`.
+- **O‘zi yangilanishi:** rasmiy ro‘yxatlarda yoqilgan, jamoanikida **o‘chiq**. `/plugin` → Marketplaces’dan yoqsa bo‘ladi.
+- Qo‘lda: `claude plugin update taskflow-dev@taskflow-plugins`, keyin suhbatda `/reload-plugins`.
+- `dependencies` — boshqa plugin ham kerak bo‘lsa, birga o‘rnatiladi.
+- Qotirish: ro‘yxatda `sha` yozing.
 
 ## Plugin’ni sinash: `claude plugin eval`
 
-**Vazifasi.** Plugin haqiqatan **yordam beryaptimi** — va yangi versiya yoki yangi model uni buzmadimi — raqam bilan bilish.
+**Nega kerak.** Plugin haqiqatan foyda beryaptimi, yangi versiyasi buzib qo‘ymadimi — raqam bilan bilish. Bir xil vazifa plugin bilan va usiz bajarilib, solishtiriladi:
 
 ```text
 taskflow-dev/evals/
@@ -231,16 +247,21 @@ input_match: '"skill"\s*:\s*"(?:[\w-]+:)?prisma-migrate"'
 ---
 ```
 
-Har holat standart bo‘yicha **3 marta** ishlaydi (agent deterministik emas); run bahosi — o‘tgan grader’lar ulushi (`weight` bilan), holat bahosi — o‘rtacha. Har holat **plugin’siz** ham ishlatiladi: `WITH`, `W/OUT` va `Δ` — plugin qo‘shgan foyda. Skill chaqirilganini tekshiruvchi grader’lar `Δ` ni sun’iy oshirmasligi uchun hisobdan chiqariladi (faqat ko‘rsatkich).
+::: izoh
+`tool: Skill` :: Tekshiramiz: skill ochildimi?
+`input_match:` :: Aynan `prisma-migrate` skill’i ochilganmi.
+:::
 
-| Grader | Nimani tekshiradi | Narx |
+Har vazifa **3 marta** bajariladi, chunki agent har safar biroz boshqacha ishlaydi. Natijada uchta son: plugin bilan (`WITH`), usiz (`W/OUT`) va farqi (`Δ`) — foydasi.
+
+| Tekshiruvchi | Nimani tekshiradi | Narxi |
 |---|---|---|
-| `regex` | Javob, transkript yoki fayl matnida naqsh (`match: not_contains`, `count:N`) | Bepul |
-| `tool_used` | Asbob chaqiruvlari soni (`min`/`max`, `input_match`) | Bepul |
-| `tool_order` | Bir asbob boshqasidan oldin chaqirilganmi | Bepul |
-| `file_exists` | Run davomida fayl yaratildimi | Bepul |
-| `llm` | Hakam model rubrika bo‘yicha (3 ovozdan 2) | Pullik |
-| `baseline` | Namuna transkriptdan yomon emasmi | Pullik |
+| `regex` | Javobda yoki faylda shu matn bormi | Bepul |
+| `tool_used` | Asbob necha marta ishlatildi | Bepul |
+| `tool_order` | Biri ikkinchisidan oldin bo‘ldimi | Bepul |
+| `file_exists` | Fayl yaratildimi | Bepul |
+| `llm` | Boshqa model baholaydi | Pullik |
+| `baseline` | Oldingi namunadan yomon emasmi | Pullik |
 
 ```bash
 claude plugin eval init                   # Claude holatlarni taklif qiladi va yozadi
@@ -248,81 +269,87 @@ claude plugin eval . --trust-plugin --json results.json --threshold 0.8 \
   --model claude-sonnet-5-6 --judge-model claude-haiku-5-5 --no-publish --max-cost-usd 20
 ```
 
-CI’da: exit `0` — hamma holat `--threshold` dan yuqori; `1` — biror holat past yoki yuklanmadi; `2` — xarajat chegarasi. Modelni mahkamlang — aks holda model yangilanishi plugin regressiyasidek ko‘rinadi. 6-bobdagi skill-creator eval’lari bilan farq: u **bitta skill**ni suhbat ichida takrorlaydi, `plugin eval` — butun plugin’ni izolyatsiyalangan sessiyalarda, CI darvozasi sifatida.
+::: izoh
+`--threshold 0.8` :: Kamida 80 foiz o‘tishi kerak, aks holda CI to‘xtaydi.
+`--model claude-sonnet-5-6` :: Modelni qotiring: model yangilansa, plugin buzilgandek ko‘rinmasin.
+`--max-cost-usd 20` :: Shundan ortiq pul sarflamasin.
+:::
+
+Tugash kodi: `0` — hammasi yaxshi, `1` — natija past, `2` — pul chegarasi tugadi.
 
 ## Tashkilot
 
-| Kalit (managed) | Nima qiladi |
+| Tashkilot sozlamasi | Nima qiladi |
 |---|---|
-| `enabledPlugins` | Majburiy plugin’lar — foydalanuvchi o‘chira olmaydi |
-| `extraKnownMarketplaces` | Marketplace’ni hamma uchun oldindan ro‘yxatga olish |
-| `strictKnownMarketplaces` | Faqat ro‘yxatdagi marketplace’lar (`{"source": "github", "repo": "taskflow-uz/*"}`, `hostPattern`) |
+| `enabledPlugins` | Majburiy plugin’lar, o‘chirib bo‘lmaydi |
+| `extraKnownMarketplaces` | Ro‘yxatni hammaga oldindan qo‘shib qo‘yish |
+| `strictKnownMarketplaces` | Faqat shu manbalardan o‘rnatish mumkin |
 | `blockedMarketplaces` | Taqiqlangan manbalar |
-| `disableCommandPluginSources` | `command` turidagi manbalarni o‘chirish |
+| `disableCommandPluginSources` | Buyruq bilan olinadigan manbalarni o‘chirish |
 
-claude.ai’da tashkilot yoqqan plugin’lar Claude Code’ga **sinxronlanadi** (`<name>@synced`) — terminal, desktop va bulut sessiyalarida bir xil to‘plam.
+claude.ai’da tashkilot yoqqan plugin’lar Claude Code’da ham o‘zi paydo bo‘ladi (`<name>@synced`).
 
 ## TaskFlow: `taskflow-dev` plugin’i
 
-6–9-boblardagi `.claude/` ni plugin’ga ko‘chiramiz:
+Oldingi boblarda yozganlarimizni bitta plugin’ga yig‘amiz:
 
-| Komponent | Qayerdan | Plugin’da |
+| Nima | Qaysi bobdan | Plugin’da qayerda |
 |---|---|---|
 | `prisma-migrate`, `api-endpoint` skill’lari | 6-bob | `skills/` |
-| `reviewer` subagenti | 7-bob | `agents/reviewer.md` → `taskflow-dev:reviewer` |
-| Himoya va formatlash hook’lari | 8-bob | `hooks/hooks.json`, `scripts/` — `${CLAUDE_PLUGIN_ROOT}` bilan |
-| `taskflow` MCP serveri | 9-bob | `plugin.json` → `mcpServers`, token — `userConfig` |
-| Eval’lar | shu bob | `evals/` |
+| `reviewer` tekshiruvchisi | 7-bob | `agents/reviewer.md` → `taskflow-dev:reviewer` |
+| Himoya va formatlash hook’lari | 8-bob | `hooks/hooks.json`, `scripts/` |
+| `taskflow` MCP serveri | 9-bob | `plugin.json`, kaliti — `userConfig` |
+| Sinovlar | shu bob | `evals/` |
 
-Repo’ga xos narsalar (`CLAUDE.md`, loyiha `permissions`, `.claude/rules/`) plugin’ga **kirmaydi** — ular loyihaning o‘zida qoladi. Plugin — umumiy “qanday ishlaymiz”, loyiha — “bu repo nimasi bilan alohida”.
+Faqat shu loyihaga oid narsalar (`CLAUDE.md`, ruxsatlar) plugin’ga **kirmaydi**. Plugin — “umuman qanday ishlaymiz”, loyiha — “bu loyihaning alohida qoidalari”.
 
 ::: rare
-- **LSP serverlari** (`.lsp.json`) — agentga “go to definition” va tahrirdan keyingi diagnostikani beradi; rasmiy til plugin’lari bor.
-- **Monitors** (`experimental.monitors`) — fonda ishlaydigan buyruq (deploy holati), hodisalar haqida xabar beradi.
-- **`bin/`** — fayllar Bash `PATH` iga qo‘shiladi; claude.ai va Cowork bunday plugin’ni o‘rnatmaydi.
-- **Output styles, themes, workflows** — javob uslubi, interfeys mavzusi, JS workflow’lar.
-- **Mod’lar** — Claude Code ichida o‘z kodini ishga tushiradigan plugin’lar (panel, ruxsat qarori `tool.check`): eng kuchli va eng xavfli tur.
-- **`channels`** — chat ilovasidan xabarlarni sessiyaga olib keluvchi MCP ko‘prigi.
+- **LSP serverlari** (`.lsp.json`) — agent funksiya qayerda yozilganini tez topadi.
+- **Monitors** (`experimental.monitors`) — fonda biror narsani kuzatib, xabar beradi.
+- **`bin/`** — terminalda ishlatiladigan qo‘shimcha dasturlar.
+- **Output styles, themes, workflows** — javob uslubi, ko‘rinish, tayyor jarayonlar.
+- **Mod’lar** — Claude Code ichida ishlaydigan kod: eng kuchli va eng xavfli tur.
+- **`channels`** — chat dasturidan xabarlarni suhbatga olib kelish.
 :::
 
 ## Muqobillar
 
-| Yo‘l | Qachon plugin o‘rniga |
+| Nima | Qachon plugin o‘rniga |
 |---|---|
-| Repo’dagi `.claude/` | Bitta loyiha, tarqatish kerak emas |
-| `~/.claude/skills/`, `~/.claude/agents/` | Faqat o‘zingiz uchun, hamma loyihalarda |
-| claude.ai’ga skill yuklash | Claude ilovasi va API’da ham ishlatish (Agent Skills standarti) |
-| `AGENTS.md` + skill’lar papkasi | Bir nechta agent vositasi (Codex, Cursor) uchun umumiy |
-| Managed sozlamalar | Faqat siyosat (ruxsatlar, hook’lar) — komponent emas |
+| Loyihadagi `.claude/` | Bitta loyiha |
+| `~/.claude/skills/`, `~/.claude/agents/` | Faqat o‘zingiz uchun |
+| claude.ai’ga skill yuklash | Claude ilovasida ham kerak bo‘lsa |
+| `AGENTS.md` + skill’lar | Jamoada har xil vosita |
+| Tashkilot sozlamasi | Faqat qoidalar kerak bo‘lsa |
 
 ## Tipik xatolar
 
-1. **Komponentlarni `.claude-plugin/` ichiga qo‘yish** — u yerda faqat `plugin.json`.
-2. **Yo‘llar `./` siz yoki `..` bilan.**
-3. **`commands` kalitini berib, `commands/` papkasi ham yuklanadi deb kutish** — kalit almashtiradi.
-4. **`${CLAUDE_PLUGIN_ROOT}` ga holat yozish** — yangilanishda yo‘qoladi; `${CLAUDE_PLUGIN_DATA}`.
-5. **Token’ni `plugin.json` ga yozish** — `userConfig` + `sensitive: true`.
-6. **Versiyani o‘zgartirmasdan chiqarish** — foydalanuvchilar eski versiyada qoladi.
-7. **`enabledPlugins` commit qilinsa hamkasblarda o‘rnatiladi deb o‘ylash.**
-8. **Plugin’ga loyihaga xos qoidalarni tiqish** — u boshqa repo’larda zarar qiladi.
-9. **Eval’siz “yaxshilash”** — skill tavsifini o‘zgartirib, trigger yomonlashganini bilmaslik.
-10. **Notanish marketplace’dan o‘qimay o‘rnatish.**
+1. **Hammasini `.claude-plugin/` ichiga qo‘yish.**
+2. **Yo‘llar `./` siz.**
+3. **`commands` ni sozlamada yozib, papkasi ham o‘qiladi deb kutish.**
+4. **`${CLAUDE_PLUGIN_ROOT}` ga ma’lumot saqlash** — yangilanganda yo‘qoladi.
+5. **Kalitni `plugin.json` ga yozish.**
+6. **Versiyani o‘zgartirmasdan chiqarish** — odamlarda eskisi qoladi.
+7. **Sozlama yozilsa, hamkasblarda o‘zi o‘rnatiladi deb o‘ylash.**
+8. **Bitta loyiha qoidasini plugin’ga qo‘shish.**
+9. **Sinamasdan “yaxshilash”.**
+10. **Notanish manbadan o‘qimasdan o‘rnatish.**
 
 ## Xavfsizlik
 
-- Plugin — siz bilan bir xil huquqda ishlaydigan kod: hook’lar, MCP stdio serverlar, `bin/` fayllari, skill skriptlari. O‘rnatishdan oldin “Will install” ro‘yxatini va fayllarni o‘qing.
-- Anthropic rasmiy marketplace’dagi plugin’larni ko‘rib chiqadi, lekin **har bir MCP serverni audit qilmaydi**; uchinchi tomon marketplace — o‘z javobgarligingizda.
-- Jamoa marketplace’i: `sha` bilan mahkamlash, PR orqali yangilash, `claude plugin validate --strict` va `plugin eval` CI’da.
-- Tashkilot: `strictKnownMarketplaces` + majburiy `enabledPlugins` — hamma bir xil, tekshirilgan to‘plamda.
-- npm manbasi install skriptlarini ishga tushirmaydi — lekin plugin’ning o‘z hook’lari baribir kod.
+- Plugin — sizning huquqingiz bilan ishlaydigan kod: hook, server, skriptlar. O‘rnatishdan oldin fayllarini o‘qing.
+- Anthropic rasmiy ro‘yxatdagilarni ko‘rib chiqadi, lekin **har bir MCP serverni tekshirmaydi**. Boshqa manbalar — o‘z javobgarligingizda.
+- Jamoa ro‘yxatida: `sha` bilan qotirish, yangilash faqat pull request orqali, CI’da tekshiruv.
+- Tashkilotda: `strictKnownMarketplaces` va majburiy plugin’lar.
+- npm’dan olinganda o‘rnatish skriptlari ishlamaydi, lekin plugin’ning hook’lari baribir ishlaydi.
 
 ::: new Plugin’lar 2026
-- **`claude plugin eval`** (v2.1.269+) — holatlar, grader’lar, plugin’siz baseline va `Δ`, CI exit kodlari.
-- **`userConfig.options`**, `/config` qatorlari; `sensitive` qiymatlar xavfsiz omborda.
-- **Yangi manbalar**: `archive` (sha256), `command`, `git-subdir` partial clone.
-- **claude.ai sinxronizatsiyasi** (`@synced`) va `--claudeai` marketplace’lari.
-- **`claude plugin details`** — kontekst narxi; “Not used recently” ro‘yxati.
-- **`engines`** — qaysi Claude Code versiyalari qo‘llab-quvvatlanadi (v2.1.323+).
+- **`claude plugin eval`** (v2.1.269+) — foydasini plugin’siz holat bilan solishtiradi.
+- **`userConfig`** da tanlov variantlari, sirlar himoyalangan joyda.
+- **Yangi manbalar:** `archive`, `command`, `git-subdir`.
+- **claude.ai bilan bog‘lanish** (`@synced`).
+- **`claude plugin details`** — qancha joy olishi.
+- **`engines`** — qaysi Claude Code versiyasida ishlashi (v2.1.323+).
 :::
 
 ## Mashqlar

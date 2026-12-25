@@ -8,10 +8,10 @@ import { fmt, reduced } from '../player.js'
 import { simulate, hall, SEATS, COLS, END } from '../chipta.js'
 const emit = defineEmits(['finish'])
 const M = {
-  naive: ['Tekshir, keyin yoz', 'SELECT → to‘lov → UPDATE', "SELECT status FROM seats WHERE id = $1;      -- 'free'\n-- … karta kiritiladi, bir necha daqiqa o‘tadi …\nUPDATE seats SET status = 'sold' WHERE id = $1;"],
-  late: ['To‘lovda tekshirish', 'atomar, lekin kech', "-- pul yechilgandan keyin:\nUPDATE seats SET status = 'sold'\nWHERE id = $1 AND status = 'free';           -- 0 qator → pulni qaytaramiz"],
-  hold: ['Muddatsiz band', 'tanlashda held', "-- o‘rin tanlanganda:\nUPDATE seats SET status = 'held', held_by = $2\nWHERE id = $1 AND status = 'free';           -- 0 qator → “boshqa joy tanlang”"],
-  ttl: ['Muddatli band', 'held + held_until', "UPDATE seats SET status = 'held', held_by = $2, held_until = now() + $3\nWHERE id = $1 AND (status = 'free'\n   OR (status = 'held' AND held_until < now()));"],
+  naive: ['Himoyasiz', 'avval ko‘r, keyin yoz', "SELECT status FROM seats WHERE id = $1;      -- 'free'\n-- … karta kiritiladi, bir necha daqiqa o‘tadi …\nUPDATE seats SET status = 'sold' WHERE id = $1;"],
+  late: ['To‘lovda tekshirish', 'to‘g‘ri, lekin kech', "-- pul yechilgandan keyin:\nUPDATE seats SET status = 'sold'\nWHERE id = $1 AND status = 'free';           -- 0 qator → pulni qaytaramiz"],
+  hold: ['Muddatsiz band', 'tanlagan zahoti band', "-- o‘rin tanlanganda:\nUPDATE seats SET status = 'held', held_by = $2\nWHERE id = $1 AND status = 'free';           -- 0 qator → “boshqa joy tanlang”"],
+  ttl: ['Muddatli band', 'vaqti tugasa, bo‘shaydi', "UPDATE seats SET status = 'held', held_by = $2, held_until = now() + $3\nWHERE id = $1 AND (status = 'free'\n   OR (status = 'held' AND held_until < now()));"],
 }
 const mode = ref('naive'), n = ref(240), ttl = ref(10), t = ref(0), run = ref(false), pickd = ref(null), seen = ref(new Set())
 const ev = computed(() => simulate(mode.value, n.value, ttl.value * 60))
@@ -25,7 +25,7 @@ const word = x => (x.n > 1 ? `${x.n} marta sotilgan` : x.s === 'sold' ? 'sotilga
 // eng ko‘p voqea bo‘lgan o‘rin — tarixi o‘zi ochiladi
 const hot = computed(() => { const c = {}; for (const e of ev.value) if (e.seat >= 0) c[e.seat] = (c[e.seat] || 0) + ({ dup: 6, refund: 6, expire: 5, quit: mode.value === 'hold' ? 9 : 2, sold: 3 }[e.k] || .02); return +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] })
 const cur = computed(() => pickd.value ?? hot.value)
-const SAY = { pick: ['tanladi: sxemada bo‘sh ko‘rinadi', ''], hold: ['tanladi — o‘rin **unga band qilindi**', 'old'], sold: ['to‘ladi — **sotildi**', 'ok'], dup: ['ham to‘ladi — **yana sotildi!**', 'no'], refund: ['to‘ladi, lekin o‘rin endi boshqaniki — **pul qaytadi**', 'no'], expire: ['ulgurmadi: muddat tugadi, o‘rin bo‘shadi', ''], quit: ['sahifani yopib ketdi', ''] }
+const SAY = { pick: ['tanladi, lekin o‘rin hammaga bo‘sh ko‘rinadi', ''], hold: ['tanladi — o‘rin **unga band qilindi**', 'old'], sold: ['to‘ladi — **sotildi**', 'ok'], dup: ['ham to‘ladi — **yana sotildi!**', 'no'], refund: ['to‘ladi, lekin o‘rin endi boshqaniki — **pul qaytadi**', 'no'], expire: ['ulgurmadi: muddat tugadi, o‘rin bo‘shadi', ''], quit: ['sahifani yopib ketdi', ''] }
 const story = computed(() => {
   const L = []
   for (const e of ev.value) {
@@ -50,14 +50,14 @@ watch(mode, () => { stop(); pickd.value = null; t.value = 0; play() })
 watch([n, ttl], () => { stop(); pickd.value = null; t.value = END; emit('finish') })
 onBeforeUnmount(stop)
 const say = computed(() => ({
-  naive: `Tekshirish bilan yozish orasida bir necha daqiqa bor: shu vaqt ichida hamma o‘sha o‘rinni **bo‘sh** ko‘radi. Natija — ${end.value.sold} o‘ringa **${end.value.dup} ta ortiqcha** chipta. \`UPDATE\` dagi shart yo‘qligi shu xatoni ko‘rinmas qiladi.`,
-  late: `Endi bitta o‘rin ikki kishiga sotilmaydi: shart so‘rovning o‘zida. Lekin **${end.value.refund} kishi** pul to‘lab, joysiz qoldi. Tekshiruv to‘g‘ri, faqat juda kech.`,
-  hold: `Tanlagan zahoti band: talash bir lahzada tugaydi, ortiqcha to‘lov yo‘q. Lekin **${end.value.dead} ta o‘rin** egasi sahifani yopib ketgan — ular konsertgacha bo‘sh turadi.`,
-  ttl: ttl.value < 7 ? `Muddat juda qisqa: **${end.value.refund} kishining** to‘lovi kechikib keldi va puli qaytarildi. Karta kiritish va bank tasdig‘i esa 1–6 daqiqa oladi.` : ttl.value > 13 ? `Kech kelgan to‘lov deyarli yo‘q (${end.value.refund} ta), lekin tashlab ketilgan o‘rin ${ttl.value} daqiqa bekor turadi: navbatdagilar kutadi. 30 daqiqada ${end.value.sold} ta o‘rin sotildi.` : `Tashlab ketilgan o‘rin o‘zi bo‘shaydi: **${end.value.sold} / ${SEATS}** sotildi. ${end.value.refund ? `${end.value.refund} kishining to‘lovi muddatdan keyin keldi — puli qaytadi. Bu holat **albatta** bo‘ladi, uni oldindan yozib qo‘ying.` : 'Kech kelgan to‘lov ham bo‘lmadi.'}`,
+  naive: `Odam to‘layotgan bir necha daqiqada o‘rin boshqalarga ham **bo‘sh** ko‘rinadi. Natijada ${end.value.sold} ta o‘ringa **${end.value.dup} ta ortiqcha** chipta sotildi. \`UPDATE\` da “hali bo‘sh bo‘lsa” degan shart yo‘q, shuning uchun xato bilinmaydi ham.`,
+  late: `Endi bitta o‘rin ikki kishiga sotilmaydi: “hali bo‘sh bo‘lsa” sharti qo‘shildi. Lekin **${end.value.refund} kishi** pul to‘lab, joysiz qoldi: tekshiruv to‘lovdan keyin bo‘lyapti.`,
+  hold: `O‘rin tanlagan zahoti band qilinadi, ortiqcha to‘lov yo‘q. Lekin **${end.value.dead} ta o‘rin** egasi sahifani yopib ketdi va ular konsertgacha bekor turadi.`,
+  ttl: ttl.value < 7 ? `Muddat juda qisqa: **${end.value.refund} kishi** to‘lashga ulgurmadi, puli qaytarildi. Karta kiritish va bank tasdig‘iga 1–6 daqiqa ketadi.` : ttl.value > 13 ? `To‘lashga hamma ulguradi (${end.value.refund} ta kechikdi), lekin tashlab ketilgan o‘rin ${ttl.value} daqiqa bekor turadi. 30 daqiqada ${end.value.sold} ta o‘rin sotildi.` : `Tashlab ketilgan o‘rin o‘zi bo‘shaydi: **${end.value.sold} / ${SEATS}** sotildi. ${end.value.refund ? `${end.value.refund} kishining to‘lovi muddatdan keyin keldi — puli qaytadi. Bu holat **albatta** bo‘ladi, uni oldindan yozib qo‘ying.` : 'Kech kelgan to‘lov ham bo‘lmadi.'}`,
 }[mode.value]))
 </script>
 <template>
-  <WidgetFrame title="Bitta o‘rin, minglab xaridor" intro="Soat 10:00, savdo ochildi. Hamma yaxshi joylarga talashadi: sxemaga qaraydi, tanlaydi va bir necha daqiqa to‘laydi. Shu orada o‘rin kimniki? To‘rt usulni ketma-ket sinang — **xaridorlar har safar bir xil**." note="Modelda 16 % xaridor tashlab ketadi, 10 % ining to‘lovi 10 daqiqadan oshadi. Haqiqiy savdoda bazadan oldin yana **kutish xonasi** turadi: 300 000 kishi tizimga birdan kirmaydi.">
+  <WidgetFrame title="Bitta o‘rindiq, minglab xaridor" intro="Soat 10:00, konsert chiptalari savdosi ochildi. Odam o‘rinni tanlaydi va bir necha daqiqa to‘laydi. **Shu daqiqalarda o‘rin kimniki?** To‘rt usulni ketma-ket sinang, xaridorlar har safar bir xil. Pastdagi kod — bazaga yuboriladigan buyruq." note="Bu yerda xaridorlarning 16 foizi sotib olmay ketadi, 10 foizi 10 daqiqadan ko‘p to‘laydi. Haqiqiy savdoda oldinda yana **kutish xonasi** bo‘ladi: 300 000 kishi birdan kirmasligi uchun navbat bilan qo‘yiladi.">
     <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : t >= END ? 'Qayta' : 'Boshlash' }}</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in M" :key="k" type="button" :class="{ on: mode === k }" @click="mode = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
     <pre class="c4-code cz-q"><code>{{ M[mode][2] }}</code></pre>

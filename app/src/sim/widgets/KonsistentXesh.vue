@@ -32,13 +32,13 @@ const C3 = ['blue', 'teal', 'amber', 'coral', 'violet', 'cyan', 'gray', 'green']
 })
 const spread = computed(() => { const n = cnt.value.map(c => c.n); return [Math.min(...n), Math.max(...n)] })
 const say = computed(() => {
-  if (last.value) { const p = Math.round(last.value.n / K * 100); return mode.value === 'mod' ? `**${last.value.n} ta kalit (${p} %)** joyini o‘zgartirdi. Bo‘luvchi \`N\` o‘zgargani uchun deyarli hammaning qoldig‘i boshqa. Kesh bo‘lsa — birdan bo‘shab qoldi va hamma so‘rov bazaga ketdi.` : `Faqat **${last.value.n} ta kalit (${p} %)** ko‘chdi — ideali ~${last.value.need} ta. Qolganlar o‘z joyida: yangi server halqaning o‘ziga tegishli bo‘lagini oldi, xolos.` }
-  return mode.value === 'mod' ? 'Kalit qaysi serverda? `xesh(kalit) % N`. Oddiy va teng taqsimlaydi. Endi **server qo‘shing**.' : vn.value < 8 ? `Server va kalitlar bitta halqada. Kalit soat mili bo‘yicha **birinchi uchragan** serverniki. Lekin taqsimot notekis: eng kam ${spread.value[0]}, eng ko‘p ${spread.value[1]}. Virtual nuqtalarni ko‘paytiring.` : `Har server halqada **${vn.value} ta** nuqtaga ega — bo‘laklar aralashib, yuk tekislandi: ${spread.value[0]}…${spread.value[1]}.`
+  if (last.value) { const p = Math.round(last.value.n / K * 100); return mode.value === 'mod' ? `**${last.value.n} ta kalit (${p} %)** boshqa serverga ko‘chishi kerak. Serverlar soni o‘zgargani uchun bo‘lishdan qolgan qoldiq ham deyarli hammasida o‘zgardi. Bu kesh bo‘lsa, birdan bo‘shab qoladi va hamma so‘rov bazaga tushadi.` : `Faqat **${last.value.n} ta kalit (${p} %)** ko‘chdi (eng kami ~${last.value.need} ta bo‘lishi mumkin). Qolganlari joyida: yangi server halqadan faqat o‘z bo‘lagini oldi.` }
+  return mode.value === 'mod' ? 'Kalit songa aylantiriladi va serverlar soniga bo‘linadi, **qoldiq** — server raqami: `xesh(kalit) % N`. Oddiy va teng taqsimlaydi. Endi **server qo‘shing**.' : vn.value < 8 ? `Serverlar va kalitlar bitta halqaga joylashgan. Kalitdan soat mili bo‘yicha yursangiz, **birinchi uchragan** server uniki. Lekin hozir notekis: birida ${spread.value[0]} ta, birida ${spread.value[1]} ta. Har serverning halqadagi nuqtalarini ko‘paytiring.` : `Har server halqada **${vn.value} ta** joyda turibdi, shuning uchun yuk tekislandi: har serverda ${spread.value[0]}–${spread.value[1]} ta kalit.`
 })
 </script>
 <template>
-  <WidgetFrame title="Server qo‘shildi — nechta kalit ko‘chadi?" :intro="`${K} ta kalit serverlarga bo‘lingan. Ikki usulni solishtiring: server qo‘shing yoki olib tashlang.`" note="Shu g‘oya Cassandra, DynamoDB, CDN va kesh klasterlarida ishlaydi. Redis Cluster esa 16 384 ta **slot** ishlatadi: slot raqami doimiy, serverlarga slotlar ko‘chiriladi.">
-    <div class="jn-tabs"><button type="button" :class="{ on: mode === 'mod' }" @click="mode = 'mod'">Qoldiq<small>xesh % N</small></button><button type="button" :class="{ on: mode === 'ring' }" @click="mode = 'ring'">Halqa<small>konsistent xesh</small></button></div>
+  <WidgetFrame title="Yangi server qo‘shilsa, ma’lumotning qanchasi ko‘chadi?" :intro="`${K} ta yozuv (kalit) bir nechta serverga bo‘lingan. Har kalit qaysi serverda turishini formula aniqlaydi. Yangi server qo‘shilsa, formula boshqa javob beradi va kalitlar ko‘chishi kerak. Ikki usulni solishtiring: qaysi birida kam ko‘chadi?`" note="Halqa usuli Cassandra, DynamoDB va CDN’larda ishlatiladi. Redis Cluster’da boshqacharoq: kalitlar 16 384 ta doimiy **bo‘lakka** (slot) tushadi, serverlar orasida shu bo‘laklar ko‘chiriladi.">
+    <div class="jn-tabs"><button type="button" :class="{ on: mode === 'mod' }" @click="mode = 'mod'">Oddiy usul<small>qoldiq bo‘yicha</small></button><button type="button" :class="{ on: mode === 'ring' }" @click="mode = 'ring'">Halqa usuli<small>konsistent xesh</small></button></div>
     <div class="hq">
       <Blocks3D :items="items" :h="420" :az="-.4" :el=".78" :floor=".7" :pad="{ x: 8, t: 26, b: 8 }" label="Kalitlar va serverlar, 3D"><template #flat><svg viewBox="0 0 360 360" role="img" aria-label="Kalitlar va serverlar halqasi">
         <circle cx="180" cy="180" r="128" class="hq-o" /><path v-for="(a, i) in arcs" :key="i" :d="a.d" class="hq-a" :style="{ stroke: COL[a.s] }" />
@@ -48,11 +48,11 @@ const say = computed(() => {
       </svg></template></Blocks3D>
       <div class="hq-r">
         <div class="cd-p"><button type="button" class="btn btn-pri btn-sm" :disabled="srv.length >= 8" @click="add">+ Server</button><button type="button" class="btn btn-sm" :disabled="srv.length <= 2" @click="del">− Server</button></div>
-        <div v-if="mode === 'ring'" class="wd-c"><label><span>Virtual nuqtalar: <b>{{ vn }}</b></span><input v-model.number="vn" type="range" min="1" max="60" /></label></div>
+        <div v-if="mode === 'ring'" class="wd-c"><label><span>Har serverning nuqtalari: <b>{{ vn }}</b></span><input v-model.number="vn" type="range" min="1" max="60" /></label></div>
         <ul class="hq-l"><li v-for="x in cnt" :key="x.s"><i :style="{ background: COL[x.s] }"></i>Server {{ x.s + 1 }}<span class="bo-b"><i :style="{ width: x.n / K * 100 * Math.min(2, srv.length / 1.6) + '%', background: COL[x.s] }"></i></span><b>{{ x.n }}</b></li></ul>
         <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
       </div>
     </div>
-    <p v-if="mode === 'ring'" class="wd-hint"><Icon name="bulb" :size="14" /> Ko‘tarilgan sharchalar — ko‘chgan kalitlar.</p>
+    <p v-if="mode === 'ring'" class="wd-hint"><Icon name="bulb" :size="14" /> Ko‘tarilgan sharchalar — boshqa serverga ko‘chgan kalitlar.</p>
   </WidgetFrame>
 </template>

@@ -9,30 +9,30 @@ const emit = defineEmits(['finish'])
 const PR = [
   { t: 'Vazifalarni CSV’ga eksport', s: 'Tavsif: “Eksport qo‘shildi, hamma testlar o‘tdi ✅”', l: [
     ['@', 'src/tasks/export.controller.ts'],
-    ['+', "import { toCsv } from 'csv-easy-export'", 'Notanish paket. Mavjudmi, kim chiqargan, qachondan beri? Model o‘ylab topgan nomni hujumchi ro‘yxatdan o‘tkazib qo‘yishi mumkin (slopsquatting).'],
+    ['+', "import { toCsv } from 'csv-easy-export'", 'Notanish paket. Haqiqatan bormi, kim chiqargan? Model ba’zan yo‘q paket nomini to‘qiydi, hujumchi esa shu nom bilan zararli paket chiqarib qo‘yadi (slopsquatting).'],
     ['+', "import { prisma } from '../db'"],
-    ['+', "@Get('projects/:id/export')", 'Ruxsat tekshiruvi yo‘q: na guard, na `orgId`. Istalgan foydalanuvchi begona loyihani yuklab oladi (BOLA).'],
+    ['+', "@Get('projects/:id/export')", 'Ruxsat tekshirilmaydi. Istalgan odam begona loyihani yuklab oladi (BOLA).'],
     ['+', "async exportTasks(@Param('id') id: string, @Query('status') status: string) {"],
     ['+', '  try {'],
     ['+', '    const rows = await prisma.$queryRawUnsafe('],
-    ['+', "      `SELECT * FROM tasks WHERE project_id = '${id}' AND status = '${status}'`)", 'SQL satr bilan yig‘ilgan: `status=\' OR 1=1 --` hamma vazifani qaytaradi. `$queryRaw` tagged template yoki oddiy `findMany` ishlating.'],
+    ['+', "      `SELECT * FROM tasks WHERE project_id = '${id}' AND status = '${status}'`)", 'SQL’ga odam yozgan matn to‘g‘ridan-to‘g‘ri qo‘shilgan: `status=\' OR 1=1 --` hamma vazifani qaytaradi. `$queryRaw` tagged template yoki oddiy `findMany` ishlating.'],
     ['+', '    const day = new Date().toISOString().slice(0, 10)', 'UTC sana: Toshkentda tungi 00:00–05:00 orasida fayl **kechagi** kun bilan chiqadi.'],
     ['+', '    return { file: `tasks-${day}.csv`, body: toCsv(rows) }'],
     ['+', '  } catch {'],
-    ['+', "    return { file: 'tasks.csv', body: '' }", 'Yutilgan xato: baza yiqilsa, foydalanuvchi bo‘sh fayl oladi va “vazifam yo‘q ekan” deb o‘ylaydi. Logda ham hech narsa yo‘q.'],
+    ['+', "    return { file: 'tasks.csv', body: '' }", 'Xato yashirilgan: baza ishlamasa, odam bo‘sh fayl oladi va “vazifam yo‘q ekan” deb o‘ylaydi. Jurnalda ham hech narsa yo‘q.'],
     ['+', '  }'], ['+', '}'],
     ['@', 'src/tasks/export.spec.ts'],
     ['-', "expect(res.body.split('\\n')).toHaveLength(4)"],
-    ['+', 'expect(res.body).toBeDefined()', 'Test “yumshatilgan”: bo‘sh satr ham o‘tadi. “Hamma testlar o‘tdi” degan jumla shundan. Test diff’ini **birinchi** o‘qing.'],
+    ['+', 'expect(res.body).toBeDefined()', 'Test juda yumshoq: bo‘sh matn ham o‘tadi. “Hamma testlar o‘tdi” degani shundan. Testlardagi o‘zgarishni **birinchi** o‘qing.'],
   ] },
   { t: 'Vazifaga izohlar bloki', s: 'Tavsif: “Izohlar har 5 soniyada yangilanadi”', l: [
     ['@', 'src/components/TaskComments.vue'],
-    ['+', 'const props = defineProps<{ task: any }>()', '`any` — tip tekshiruvi shu komponentda o‘chdi. API maydoni o‘zgarsa, kompilyator jim turadi.'],
+    ['+', 'const props = defineProps<{ task: any }>()', '`any` — TypeScript tekshiruvi shu joyda o‘chdi. API o‘zgarsa, xatoni hech kim aytmaydi.'],
     ['+', 'const comments = ref<Comment[]>([])'],
-    ['+', 'onMounted(() => setInterval(load, 5000))', 'Interval tozalanmaydi: sahifadan chiqilgach ham so‘rov ketaveradi, qayta kirilsa — ikkitasi. `onUnmounted` da `clearInterval`.'],
+    ['+', 'onMounted(() => setInterval(load, 5000))', 'Taymer to‘xtatilmaydi: sahifadan chiqilsa ham so‘rov ketaveradi, qayta kirilsa — ikki baravar. `onUnmounted` da `clearInterval` kerak.'],
     ['+', 'async function load() {'],
     ['+', '  const res = await fetch(`/api/tasks/${props.task.id}/comments`)'],
-    ['+', '  comments.value = await res.json()', '`res.ok` tekshirilmagan: 401 kelsa, `comments` ga xato obyekti tushadi va `v-for` g‘alati narsa chizadi.'],
+    ['+', '  comments.value = await res.json()', 'Javob muvaffaqiyatlimi — tekshirilmagan (`res.ok`). 401 kelsa, izohlar o‘rniga xato obyekti tushadi.'],
     ['+', '}'],
     ['+', '<h3>{{ task.title }}</h3>'],
     ['+', '<div v-html="task.description" />', 'XSS: tavsifga `<img onerror=…>` yozgan odam boshqalarning sessiyasida kod ishlatadi. Matn yoki DOMPurify.'],
@@ -47,7 +47,7 @@ function check() { shown.value = { ...shown.value, [cur.value]: true }; emit('fi
 function again() { flag.value = { ...flag.value, [cur.value]: [] }; shown.value = { ...shown.value, [cur.value]: false } }
 </script>
 <template>
-  <WidgetFrame title="AI yozgan PR: nimani o‘tkazib yubordingiz?" intro="Kod ishlaydi va chiroyli ko‘rinadi. Shubhali qatorlarni bosib belgilang, keyin tekshiring. Nechta muammo borligini aytmaymiz — review’da ham hech kim aytmaydi.">
+  <WidgetFrame title="AI yozgan kodda xatolarni toping" intro="Bu kod ishlaydi va chiroyli ko‘rinadi, lekin ichida xatolar bor. Shubhali qatorlarni bosib belgilang, keyin “Tekshirish”ni bosing. Nechta xato borligini aytmaymiz: haqiqiy ishda ham hech kim aytmaydi.">
     <div class="jn-tabs"><button v-for="(x, i) in PR" :key="i" type="button" :class="{ on: cur === i }" @click="cur = i">{{ x.t }}<small>{{ shown[i] ? 'tekshirildi' : x.l.length + ' qator' }}</small></button></div>
     <p class="wd-hint">{{ P.s }}</p>
     <div class="wrw"><template v-for="(x, i) in P.l" :key="cur + '-' + i">
@@ -56,6 +56,6 @@ function again() { flag.value = { ...flag.value, [cur.value]: [] }; shown.value 
       <p v-if="open && x[2]" class="wrw-w" v-html="fmt(x[2])"></p>
     </template></div>
     <div class="cd-p"><button v-if="!open" type="button" class="btn btn-pri" :disabled="!F.length" @click="check"><Icon name="check" :size="15" /> Tekshirish ({{ F.length }})</button><button v-else type="button" class="btn" @click="again"><Icon name="reset" :size="15" /> Qayta</button></div>
-    <p v-if="open" class="wd-say"><b>{{ hit }}/{{ bugs.length }}</b> muammo topildi{{ extra ? `, ${extra} ta ortiqcha belgi` : '' }}. {{ hit === bugs.length ? 'Zo‘r ko‘z! Endi shu tekshiruvlarning qaysi biri avtomatlashtirilishi mumkinligini o‘ylang: tip, lint, ruxsat testlari.' : 'O‘tkazib yuborilganlarini o‘qing: ular “ishlayapti” degan taassurot ortiga yashiringan.' }}</p>
+    <p v-if="open" class="wd-say"><b>{{ hit }}/{{ bugs.length }}</b> muammo topildi{{ extra ? `, ${extra} ta ortiqcha belgi` : '' }}. {{ hit === bugs.length ? 'Hammasini topdingiz! Endi o‘ylang: bularning qaysi birini avtomatik tekshirsa bo‘ladi? Turlar, lint, ruxsat testlari.' : 'O‘tkazib yuborganlaringizni o‘qing: kod ishlagani uchun ular ko‘zga tashlanmaydi.' }}</p>
   </WidgetFrame>
 </template>

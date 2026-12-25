@@ -8,39 +8,39 @@ zonename: Poydevor
 roadmap: 26-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · plan rejimi · /goal · /code-review
-lead: 4-tom 3-bobda prompt — ilova ichidagi barqaror kod edi. Kod agentiga prompt esa boshqacha: bu hamkasbga topshiriq. Joriy modellar repo’ni o‘zi juda yaxshi o‘qiydi, shuning uchun yaxshi topshiriq uzun bo‘lishi shart emas — u agent **o‘zi topa olmaydigan** narsani beradi: simptom, doira, afzallik va eng muhimi — “tayyor” ekanini qanday tekshirish. Bu bobda shu ko‘nikmani mashq qilamiz: aniq prompt, tekshiriladigan maqsad, o‘rganish → reja → kod tartibi va sessiyani boshqarish.
+lead: Kod agentiga topshiriq berish — tajribali hamkasbga ish topshirishga o‘xshaydi. U loyihani o‘zi o‘qiydi, shuning uchun uzun yozish shart emas. Faqat u **o‘zi topa olmaydigan** narsani ayting: muammo qanday ko‘rinadi, nimaga tegmasin, ikki yo‘ldan qaysi biri va eng muhimi — tayyor ekanini **qanday tekshirsin**. Bobda aniq topshiriq, tekshirsa bo‘ladigan maqsad va katta ishni reja bilan qilish o‘rgatiladi.
 ---
 
 ## Agent nimani bilmaydi
 
-Claude ishni kodni o‘qishdan boshlaydi va papka tuzilmasini, konventsiyalarni, test freymvorkini sizdan tezroq topadi. Shuning uchun “loyihada Vue 3 va Pinia ishlatiladi” deb yozish — vaqtni behuda sarflash. U **topa olmaydigan** narsalar:
+Agent papkalarni, uslubni va testlarni sizdan tezroq topadi. “Loyihada Vue 3 va Pinia bor” deb yozish shart emas. U **topa olmaydiganlari**:
 
-- yig‘ilishda qabul qilingan qaror (“endi xatolar uchun `AppError` ishlatamiz”);
-- bitta odamning boshidagi jarayon (deploy, reliz);
-- integratsiya testlari uchun kerakli o‘zgaruvchi;
-- foydalanuvchi ko‘rgan simptom va siz kutgan natija;
-- ikki to‘g‘ri yechim orasidagi sizning afzalligingiz.
+- yig‘ilishda kelishilgan qaror (“xatolar uchun endi `AppError`”);
+- bitta odamning boshidagi tartib (saytni qanday chiqarish);
+- testlar uchun kerakli sozlama;
+- odam ko‘rgan muammo va siz kutgan natija;
+- ikki to‘g‘ri yo‘ldan sizga ma’quli.
 
-Yozishdan oldin oddiy test: 1) Agent buni kodni o‘qib topa oladimi? 2) U haqiqatan borib qaraydimi? Ikkalasi ham “ha” bo‘lsa — yozmang.
+Yozishdan oldin o‘zingizdan so‘rang: agent buni kodni o‘qib **topa oladimi**? Topa olsa — yozmang.
 
 ## Aniq prompt
 
-**Vazifasi.** Bir martalik topshiriqda agentga yetishmayotgan ma’lumotni berish — tuzatishlar sonini kamaytirish.
+**Nega muhim.** Agent bilmagan narsasini so‘ramaydi, taxmin qiladi. Bir-ikki gap ko‘p tuzatishdan qutqaradi:
 
-| O‘rniga | Yaxshiroq |
+| Shunday emas | Shunday |
 |---|---|
 | “login bug’ni tuzat” | “Sessiya muddati tugagandan keyin login ishlamayapti. `src/auth/` dagi token yangilashni ko‘r, avval xatoni takrorlaydigan test yoz, keyin tuzat.” |
-| “kalendar vidjeti qo‘sh” | “`TaskDueBadge.vue` dagi uslubga qarab oy tanlanadigan kalendar vidjeti qil, yillar orasida o‘tish bilan. Yangi kutubxona qo‘shma.” |
+| “kalendar vidjeti qo‘sh” | “`TaskDueBadge.vue` dagi uslubga qarab oy tanlanadigan kalendar qil, yillar orasida o‘tish bilan. Yangi kutubxona qo‘shma.” |
 | “testlarni yoz” | “`tasks.service.ts` dagi `reassign` uchun testlar: ijrochi yo‘q, arxivlangan vazifa, huquqi yo‘q foydalanuvchi. Mavjud `tasks.service.spec.ts` uslubida.” |
-| “kod sekin” | “`GET /api/tasks?projectId=` 10K vazifada 2 s. `EXPLAIN ANALYZE` bilan sababini top, indeks yoki so‘rovni o‘zgartir, oldin/keyin vaqtni ko‘rsat.” |
+| “kod sekin” | “`GET /api/tasks?projectId=` 10 ming vazifada 2 soniya. `EXPLAIN ANALYZE` bilan sababini top, tuzat, oldin va keyingi vaqtni ko‘rsat.” |
 
-Yaxshi topshiriqning tarkibi: **joy** (fayl, modul, endpoint), **simptom** (nima bo‘lyapti, nima kutilgan), **tayyor mezoni** (qaysi buyruq o‘tishi kerak), **doira** (nimaga tegmaslik, kutubxona qo‘shish mumkinmi), **afzallik** (ikki yo‘l bo‘lsa — qaysi biri). Hammasini har safar yozish shart emas — faqat agent bilmaydiganini.
+Yaxshi topshiriqda besh narsa bo‘ladi: **qayerda** (fayl), **nima bo‘lyapti** va nima kutilgan, **qachon tayyor** (qaysi buyruq o‘tishi kerak), **nimaga tegmasin**, **qaysi yo‘l ma’qul**. Hammasi har safar shart emas, faqat agent bilmaydigani.
 
-::: sim vazifa | Bitta jumlada nechta taxmin yashiringan? Qatorlarni qo‘shib, agent savollarini yoping.
+::: sim vazifa | Bitta gapda nechta savol javobsiz qolgan? Qatorlarni qo‘shib, ularni yoping.
 :::
 
 ::: api @fayl · rasm · quvur (pipe) ¦ kontekst berish usullari
-Ta’riflash o‘rniga narsaning o‘zini bering: `@` bilan fayl (mazmuni xabarga qo‘shiladi), buferdan skrinshot yoki maket (`Ctrl+V`), buyruq chiqishi — quvur orqali.
+So‘z bilan tushuntirish o‘rniga narsaning o‘zini bering: `@` bilan fayl, `Ctrl+V` bilan ekran surati, `|` (quvur) bilan buyruq natijasi.
 
 ```bash
 # sessiya ichida
@@ -51,54 +51,65 @@ cat logs/api-error.log | claude -p "bu xatoning sababi nima, qaysi faylda?"
 gh pr diff 128 | claude -p "shu diff’da xavfsizlik muammolari bormi?"
 ```
 
-**Qachon:** aniq fayl, aniq xato matni, aniq dizayn bor bo‘lsa. **Qachon emas:** butun papkani `@` bilan qo‘shish — agent o‘zi kerakli faylni topadi, siz esa kontekstni to‘ldirasiz.
-
-**Tipik xato:** xato logini o‘z so‘zlaringiz bilan qayta aytish (“qandaydir null xatosi chiqdi”) — asl stack trace’ni bering.
+::: izoh
+`> @src/auth/token.service.ts` :: Suhbat ichida: faylni ko‘rsatib savol berish.
+`> [Image #1] shu maketga qarab` :: Qo‘yilgan rasmga qarab ishlash.
+`cat logs/api-error.log | claude -p` :: Xato jurnalini to‘g‘ridan-to‘g‘ri berish.
+`gh pr diff 128 | claude -p` :: Pull request’dagi o‘zgarishlarni tekshirtirish.
 :::
 
-**Doira haqida.** Model so‘rovni ehtiyotkorlik bilan — eng kichik talqinda bajarishga moyil: u siz qancha kutganingizni ko‘rmaydi. To‘liqroq natija kerak bo‘lsa, ayting: “keng o‘yla: bo‘sh va xato holatlari, saqlash oqimi, klaviatura navigatsiyasi — faqat layout emas”. Teskari holat ham bor: “faqat shu funksiyani tuzat, boshqa narsani refaktor qilma”. Ikkalasi ham doira haqida ma’lumot — faqat siz biladigan narsa.
+**Kerak emas:** butun papkani `@` bilan qo‘shish. Agent keraklisini o‘zi topadi, siz esa joyni to‘ldirasiz.
 
-Izlanish paytida esa noaniq prompt ham normal: “bu faylda nimani yaxshilagan bo‘larding?” — faqat ko‘proq tuzatishga tayyor bo‘ling.
+**Tipik xato:** xatoni o‘z so‘zingiz bilan aytish (“qandaydir null xatosi”). Xatoning **asl matnini** to‘liq bering.
+:::
+
+**Qancha qilsin?** Agent odatda so‘ralganining eng kichigini qiladi. Ko‘prog‘i kerak bo‘lsa, ayting: “bo‘sh va xato holatlarini ham, klaviatura bilan ishlashini ham qil”. Teskarisi ham bor: “faqat shu funksiyani tuzat, boshqasiga tegma”.
+
+Shunchaki o‘ylab ko‘rayotganda noaniq savol ham bo‘laveradi: “bu faylda nimani yaxshilagan bo‘larding?”
 
 ## Tekshiriladigan maqsad
 
-**Vazifasi.** Agentga o‘z ishini o‘zi tekshirish imkonini berish. Usiz u “ko‘rinishidan tayyor” bo‘lganda to‘xtaydi — va test vazifasini **siz** bajarasiz.
+**Nega eng muhimi.** Agentga o‘z ishini tekshirish yo‘lini bersangiz, u xatosini o‘zi topib tuzatadi. Bermasangiz, “ko‘rinishidan tayyor” bo‘lganda to‘xtaydi va xatosini **siz** topasiz.
 
-Tekshiruv — natijasi “o‘tdi/o‘tmadi” bo‘lgan har qanday narsa: test fayli, build’ning chiqish kodi, linter, natijani namuna bilan solishtiradigan skript, maket yonidagi brauzer skrinshoti. Repo’da shunday buyruq bo‘lsa — `CLAUDE.md` dagi eng foydali qator — o‘sha buyruq (4-bob).
+Tekshirish — javobi “o‘tdi” yoki “o‘tmadi” bo‘ladigan har qanday narsa: test, build, lint, ekran surati. Buyrug‘ini `CLAUDE.md` ga yozib qo‘ying — undagi eng foydali qator shu bo‘ladi (4-bob).
 
-| Qat’iylik | Qanday | Kim hal qiladi |
+| Qanchalik qattiq | Qanday | Kim hal qiladi |
 |---|---|---|
-| Promptda | “auth testlarini ishga tushir va o‘tguncha davom et” | Agent |
-| Maqsad | `/goal tests/auth dagi testlar o‘tadi va lint toza` | Alohida model har navbatdan keyin tekshiradi |
-| `Stop` hook | Skript 2-kod bilan chiqsa, agent tugata olmaydi (8-bob) | Harness |
-| Mustaqil review | `/code-review` — suhbatni ko‘rmagan yangi subagent | Boshqa kontekst |
+| Topshiriqda | “auth testlarini ishlat, o‘tguncha davom et” | Agent |
+| Maqsad | `/goal tests/auth dagi testlar o‘tadi va lint toza` | Alohida model har safar tekshiradi |
+| `Stop` hook | Skript “yo‘q” desa, agent tugata olmaydi (8-bob) | Dasturning o‘zi |
+| Boshqa ko‘z | `/code-review` — suhbatni ko‘rmagan agent tekshiradi | Boshqa agent |
 
 ::: api /goal <shart> ¦ Claude Code buyrug‘i
-Sessiyaga **maqsad sharti**ni o‘rnatadi: har navbatdan keyin alohida model suhbatga qarab shart bajarilganini tekshiradi; bajarilmagan bo‘lsa, agent ishni davom ettiradi. `/goal clear` — bekor qilish.
+“Shu shart bajarilmaguncha to‘xtama.” Agent har to‘xtaganda alohida model shart bajarilganini tekshiradi, bo‘lmasa davom ettiradi. `/goal clear` — bekor qilish.
 
 ```text
 /goal tests/tasks dagi hamma testlar o‘tadi, pnpm tsc --noEmit xatosiz
 ```
 
-**Qachon:** uzoq, kuzatilmaydigan ish — agent oraliq xulosa yozib to‘xtab qolmasin. **Qachon emas:** qisqa interaktiv vazifa — promptdagi bitta jumla yetadi.
+**Qachon:** uzoq ish, siz kuzatib turmaganda. Qisqa ishda topshiriqdagi bitta gap yetadi.
 
-**Tipik xato:** tekshirib bo‘lmaydigan shart (“kod chiroyli bo‘lsin”) — tekshiruvchi model ham buni hal qila olmaydi. Shart buyruq natijasi kabi aniq bo‘lsin.
+**Tipik xato:** tekshirib bo‘lmaydigan shart: “kod chiroyli bo‘lsin”. Shart buyruq natijasidek aniq bo‘lsin.
 :::
 
-Qaysi usulni tanlasangiz ham, agentdan **dalil** so‘rang: ishga tushirilgan buyruq va uning chiqishi yoki skrinshot. “Barcha testlar o‘tdi” degan gapning o‘zi kam narsa aytadi; chiqishni o‘qish esa testni o‘zingiz qayta ishga tushirishdan tezroq.
+Qaysi usul bo‘lmasin, **dalil** so‘rang: ishlatilgan buyruq va uning natijasi yoki ekran surati. “Barcha testlar o‘tdi” degan gap dalil emas.
 
 ## O‘rganish → reja → kod → tekshiruv
 
-::: sim vazifa-yoli | To‘liq yo‘l va “darhol kodga”: xato qaysi bosqichda topildi va qanchaga tushdi?
+::: sim vazifa-yoli | Reja bilan va “darhol kodga”: xato qaysi bosqichda topildi va qancha vaqt ketdi?
 :::
 
-1. **O‘rganish.** Reja rejimida (`/plan` yoki `Shift+Tab`) agent kodni o‘qiydi, tahrirlamaydi: “Vazifalarni arxivlash qanday ishlaydi? Qaysi joylar `status` maydoniga tayanadi?”
-2. **Reja.** “`archivedAt` maydoniga o‘tish rejasini tuz: migratsiya, servis, API, frontend, testlar.” Rejani `Ctrl+G` bilan o‘zingiz tahrirlang — bu eng arzon tuzatish nuqtasi.
-3. **Kod.** Rejani tasdiqlang (auto yoki qo‘lda tasdiqlash bilan). Agent rejaga qarab yozadi va har qadamda tekshiradi.
-4. **Tekshiruv.** Test, typecheck, `/verify` (ilovani ishga tushirib ko‘rish), `/code-review` (yangi ko‘z).
-5. **Commit / PR.** “O‘zgarishlarni mazmunli commit’larga bo‘lib, PR och” — `gh` o‘rnatilgan bo‘lsa, agent PR tavsifini ham yozadi.
+1. **O‘rganish.** Reja rejimida (`/plan`) agent o‘qiydi, o‘zgartirmaydi: “Arxivlash qanday ishlaydi? Qaysi joylar `status` ga tayanadi?”
+2. **Reja.** “`archivedAt` ga o‘tish rejasini tuz.” Rejani `Ctrl+G` bilan o‘zingiz tuzating: xatoni shu yerda tuzatish eng arzon.
+3. **Kod.** Rejani tasdiqlaysiz, agent yozadi va har qadamda tekshiradi.
+4. **Tekshirish.** Testlar, `/verify` (ishga tushirib ko‘rish), `/code-review`.
+5. **Saqlash.** “O‘zgarishlarni mazmunli commit’larga bo‘lib, PR och.”
 
-Kichik o‘zgarishda (diff’ni bitta gap bilan tasvirlay olsangiz) rejani o‘tkazib yuboring — u faqat vaqt oladi.
+O‘zgarishni bitta gap bilan aytib bera olsangiz, reja kerak emas.
+
+## Avval intervyu, keyin SPEC.md
+
+Nima qurishni o‘zingiz ham aniq bilmasangiz, agent sizga **savol bersin**:
 
 ## Avval intervyu, keyin SPEC.md
 
@@ -109,86 +120,86 @@ Public API’ga rate limiting qo‘shmoqchiman, lekin hali o‘ylab ko‘rmadim.
 Spetsifikatsiya yoza oladigan darajagacha menga savol ber, keyin uni SPEC.md ga yoz.
 ```
 
-Agent hal qilinmagan joylar bo‘yicha variantli savollar beradi: foydalanuvchi bo‘yichami yoki kalit bo‘yicha, limitdan oshgan so‘rovga nima bo‘ladi, nima doiradan tashqari. `SPEC.md` tayyor bo‘lgach — **yangi sessiya**da undan quring: toza kontekst va yozma “tayyor” ta’rifi. Keyin o‘sha faylni reviewer’ga ham berasiz: “subagent bilan rate limiter diff’ini SPEC.md ga solishtir; har talab bajarilganini va chegaraviy holatlar testlanganini tekshir; faqat to‘g‘rilikka ta’sir qiladigan kamchiliklarni yoz, uslubni tashla”.
+Agent variantlar bilan so‘raydi: chegara odamgami yoki kalitga, oshib ketsa nima bo‘ladi, nima kirmaydi. `SPEC.md` tayyor bo‘lgach, uni **yangi suhbatda** qurdiring: toza boshlanadi va “tayyor” nima ekani yozilgan. Keyin shu fayl bilan tekshirtiring: “diff’ni SPEC.md ga solishtir, har talab bajarilganini ko‘r, uslubga tegma”.
 
 ::: warn Diqqat
-Reviewer promptidagi “uslubni tashla” qismini olib tashlamang. Kamchilik topishni so‘ralgan reviewer **doim** nimadir topadi; har bir topilmani tuzatsangiz — ortiqcha abstraksiya va bo‘lishi mumkin bo‘lmagan holatlar uchun testlar bilan qolasiz.
+“Uslubga tegma” degan qismini tashlab ketmang. Kamchilik topish so‘ralgan agent **doim** nimadir topadi. Hammasini tuzatsangiz, keraksiz murakkab kod bilan qolasiz.
 :::
 
 ## Sessiyani boshqarish
 
-Hech qanday sozlama birinchi daqiqani kuzatish o‘rnini bosmaydi:
+Birinchi daqiqada kuzatib turing:
 
-- **`Esc`** — agent noto‘g‘ri yo‘lga burilgan zahoti. Bajarilgan ish saqlanadi, siz yo‘nalishni to‘g‘rilaysiz.
-- **Navbatdagi xabar** — agentni to‘xtatmay yozing: u joriy asboblardan keyin o‘qiydi.
-- **`/rewind`** — jasoratli yondashuvni sinadingiz, ishlamadi — kod va suhbatni oldingi nuqtaga qaytaring.
-- **`/clear`** — bir narsani ikki marta tuzatdingiz va hali ham noto‘g‘ri bo‘lsa, uchinchi tuzatish o‘rniga yangidan boshlang: suhbatda ikkita muvaffaqiyatsiz urinish qoladi va agent ularni qayta-qayta o‘qiydi. Yangi prompt o‘rgangan narsangizni o‘z ichiga olsin.
-- **`/btw`** — joriy ishga aralashmaydigan tezkor savol.
+- **`Esc`** — noto‘g‘ri tomonga ketsa, darhol to‘xtating va yo‘lini ayting.
+- **Yozaverish** — to‘xtatmasdan ham xabar yozsa bo‘ladi, navbati kelganda o‘qiydi.
+- **`/rewind`** — sinab ko‘rdingiz, bo‘lmadi: orqaga qaytaring.
+- **`/clear`** — ikki marta tuzatib ham bo‘lmasa, yangidan boshlang. Suhbatda qolgan noto‘g‘ri urinishlar agentni chalg‘itadi. Yangi topshiriqqa bilganlaringizni qo‘shing.
+- **`/btw`** — ishga aralashmaydigan savol.
 
 ## Tipik vazifalar uchun naqshlar
 
-| Vazifa | Prompt naqshi |
+| Vazifa | Qanday yoziladi |
 |---|---|
-| **Bug** | Simptom + qayerda + “avval xatoni takrorlaydigan test yoz, keyin tuzat, test o‘tganini ko‘rsat” |
-| **Yangi funksiya** | SPEC.md yoki aniq talablar + mavjud o‘xshash kodga havola + “keng o‘yla” yoki “minimal” |
-| **Refaktor** | Maqsad (nega) + chegaralar (“public API o‘zgarmasin”) + “har qadamdan keyin testlar” |
-| **Testlar** | Qaysi funksiya, qaysi holatlar, mavjud test uslubi; “implementatsiyani o‘zgartirma” |
-| **Kodni tushunish** | “X qanday ishlaydi? Kirish nuqtasidan ma’lumotlar bazasigacha, fayl havolalari bilan” |
-| **Migratsiya** | Eski → yangi naqsh, bitta fayl namunasi, keyin `/batch` yoki skript bilan ommaviy |
-| **Review** | Diff + mezon (SPEC.md) + “faqat to‘g‘rilik, uslub emas” |
-| **Hujjat** | Auditoriya + format + “kodda bo‘lmagan narsani to‘qima, noaniq joyni belgilab qo‘y” |
+| **Xato** | Nima bo‘lyapti + qayerda + “avval xatoni takrorlaydigan test yoz, keyin tuzat, o‘tganini ko‘rsat” |
+| **Yangi imkoniyat** | Talablar yoki SPEC.md + o‘xshash kod qayerda + “chekka holatlar bilan” yoki “eng oddiysi” |
+| **Kodni qayta tartiblash** | Nega kerak + nima o‘zgarmasin + “har qadamdan keyin test” |
+| **Testlar** | Qaysi funksiya, qaysi holatlar, qaysi uslubda; “kodning o‘ziga tegma” |
+| **Kodni tushunish** | “X qanday ishlaydi? Boshidan bazagacha, fayllari bilan” |
+| **Bir xil o‘zgarish ko‘p joyda** | Eskisi → yangisi, bitta fayl namuna, keyin `/batch` |
+| **Tekshirish** | O‘zgarishlar + nimaga solishtirish + “faqat to‘g‘riligini” |
+| **Hujjat** | Kim uchun + ko‘rinishi + “kodda yo‘q narsani to‘qima” |
 
 ## Endi kerak bo‘lmagan odatlar
 
 | Eski maslahat | Nega endi kerak emas |
 |---|---|
-| “MUHIM”, KATTA HARFLAR | Joriy modellar oddiy jumlaga amal qiladi; urg‘u qoidani ortiqcha qo‘llashga olib keladi. Istisnosiz qoida — hook |
-| “think harder”, “be thorough” | Effort darajasi boshqaradi; bular oddiy matn. Bir martalik chuqur o‘ylash — `ultrathink` |
-| “Davom et, dangasalik qilma, tugaguncha aylan” | Modellar kelishilgan ishni o‘zi oxiriga yetkazadi; bunday gaplar ortiqcha ishga olib keladi. Tekshiruv bering |
-| Arxitekturani `CLAUDE.md` da tasvirlash | Agent repo’ni o‘zi o‘qiydi |
-| Kontekstni qattiq tejash, hamma narsani subagentga | 1M oyna va avtomatik ixchamlash; subagent — parallel ish va mustaqil review uchun |
+| “MUHIM”, KATTA HARFLAR | Oddiy gapga ham amal qiladi, baqirsangiz keragidan ortiq bajaradi. Istisnosiz qoida — hook |
+| “Yaxshilab o‘yla” | Buni effort boshqaradi. Bir martaga — `ultrathink` |
+| “Dangasalik qilma, tugat” | O‘zi tugatadi; o‘rniga tekshirish yo‘lini bering |
+| Loyiha tuzilishini `CLAUDE.md` da yozish | O‘zi o‘qiydi |
+| Joyni qattiq tejash | Joy ko‘p va o‘zi ixchamlaydi |
 
 ::: rare
-- **Ikki sessiya: yozuvchi va reviewer** — biri yozadi, ikkinchisi yozilganini ko‘rmagan holda `@fayl` ni ko‘rib chiqadi; topilmalarni birinchisiga o‘zingiz olib o‘tasiz.
-- **`/batch <ko‘rsatma>`** — katta mexanik o‘zgarishni 5–30 bo‘lakka bo‘lib, har birini alohida worktree’da bajaradi.
-- **`claude -p` sikli** — fayllar ro‘yxati bo‘yicha bir xil topshiriq; avval 3 faylda sinang, promptni tuzating, keyin qolganiga.
-- **Brauzer bilan tekshirish** — Claude in Chrome orqali UI’ni ochib, skrinshotni maket bilan solishtirish.
+- **Ikki suhbat:** biri yozadi, ikkinchisi yozilganini ko‘rmasdan tekshiradi.
+- **`/batch <ko‘rsatma>`** — katta bir xil ishni 5–30 bo‘lakka bo‘lib bajaradi.
+- **`claude -p` ni takrorlash** — ko‘p faylga bir xil topshiriq; avval 3 tasida sinang.
+- **Brauzerda tekshirish** — Claude in Chrome sahifani ochib, dizayn bilan solishtiradi.
 :::
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Yo‘l | Qachon |
 |---|---|
-| **Spec-driven**: SPEC.md → yangi sessiya → review | O‘rta va katta funksiyalar, jamoada kelishish kerak bo‘lsa |
-| **TDD bilan agent**: avval test (siz yoki agent), keyin kod | Aniq kirish/chiqishli logika, bug’lar |
-| **Juft ishlash**: qisqa qadamlar, har birini ko‘rib | Notanish kod, xavfli joylar |
-| **“Vibe coding”**: kodni o‘qimay qabul qilish | Faqat tashlab yuboriladigan prototip; production uchun emas |
+| **Avval SPEC.md**, keyin yangi suhbat | O‘rta va katta ish, jamoada kelishish kerak |
+| **Avval test**, keyin kod | Kirish va chiqishi aniq kod, xatolar |
+| **Mayda qadamlar bilan birga** | Notanish kod, xavfli joy |
+| **Kodni o‘qimay qabul qilish** (“vibe coding”) | Faqat tashlab yuboriladigan namuna |
 
 ## Tipik xatolar
 
-1. **Tekshiruvsiz topshiriq** — “tayyor” degan so‘z — yagona dalil.
-2. **Agent o‘zi topadigan narsani tushuntirish** — vaqt va kontekst isrofi.
-3. **Simptom o‘rniga taxminiy sabab** — “X ni tuzat” deysiz, muammo esa Y’da.
-4. **Doirani aytmaslik** — yo juda kichik natija, yo so‘ralmagan refaktor.
-5. **Katta vazifani rejasiz boshlash.**
-6. **Rejani o‘qimay tasdiqlash** — eng arzon tuzatish imkoniyati boy beriladi.
-7. **Uchinchi, to‘rtinchi tuzatish** — `/clear` va yaxshiroq prompt o‘rniga.
-8. **Xato matnini o‘z so‘zlari bilan qayta aytish** — asl log va stack trace o‘rniga.
-9. **Reviewer’dan “hamma kamchiliklarni top” deb so‘rash** — ortiqcha ish.
-10. **Bir sessiyada bir-biriga bog‘liq bo‘lmagan vazifalar.**
+1. **Nima bilan tekshirishni aytmaslik.**
+2. **Agent o‘zi topadigan narsani tushuntirish.**
+3. **Muammo o‘rniga taxminiy sababni aytish** — “X ni tuzat” deysiz, muammo esa Y’da.
+4. **Qancha qilish kerakligini aytmaslik.**
+5. **Katta ishni rejasiz boshlash.**
+6. **Rejani o‘qimasdan tasdiqlash.**
+7. **Uchinchi, to‘rtinchi marta tuzatish** — `/clear` yaxshiroq.
+8. **Xatoni o‘z so‘zi bilan aytish.**
+9. **“Hamma kamchilikni top” deyish.**
+10. **Bitta suhbatda har xil ishlar.**
 
 ## Xavfsizlik
 
-- Promptga maxfiy kalit, parol yoki production ma’lumotini joylamang — u transkriptga yoziladi.
-- Issue matni, mijoz xati yoki veb-sahifani “shu ko‘rsatmaga amal qil” deb bermang: bu ishonchsiz kontent (10-bob). “Shu issue’ni tahlil qil va reja taklif qil” — xavfsizroq.
-- “Hamma ruxsatlarni ber, men uxlayapman” — kuzatilmaydigan ishdan oldin besh savol: tayyor mezoni, tekshiruv, ruxsat chegarasi, to‘xtatuvchi (`--max-turns`, byudjet), natijani kim tasdiqlaydi (13-bob).
+- Topshiriqqa kalit, parol yoki haqiqiy odamlar ma’lumotini yozmang: suhbat diskka yoziladi.
+- Begona xat, issue yoki sahifani “shunga amal qil” deb bermang, ichida yashirin buyruq bo‘lishi mumkin (10-bob). “Tahlil qil va reja taklif qil” — xavfsizroq.
+- Kuzatmasdan qoldirishdan oldin beshta savol: qachon tayyor, nima tekshiradi, nimaga ruxsat bor, nima to‘xtatadi, natijani kim tasdiqlaydi (13-bob).
 
 ::: new Agentga topshiriq 2026
-- **`/goal`** — har navbatdan keyin alohida model tekshiradigan maqsad sharti.
-- **`/verify`** — ilovani build qilib ishga tushirish va natijani ko‘rish (testlar ko‘rmaydigan xatolar uchun).
-- **`/code-review`** — suhbatni ko‘rmagan yangi subagent diff’ni ko‘radi; `--fix` bilan tuzatadi.
-- **Reja rejimidan auto bilan davom etish** va `Ctrl+G` bilan rejani tahrirlash.
-- **Effort va `ultrathink`** — “think harder” iboralari o‘rnida.
+- **`/goal`** — shart bajarilmaguncha to‘xtamaydi.
+- **`/verify`** — dasturni ishga tushirib ko‘radi.
+- **`/code-review`** — suhbatni ko‘rmagan agent tekshiradi; `--fix` bilan tuzatadi ham.
+- **Rejadan auto rejimga o‘tish** va rejani `Ctrl+G` bilan tuzatish.
+- **`ultrathink`** — “yaxshilab o‘yla” o‘rniga.
 :::
 
 ## Mashqlar

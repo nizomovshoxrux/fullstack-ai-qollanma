@@ -8,52 +8,53 @@ zonename: Asoslar
 roadmap: System Design: 31-hafta (hajm hisobi)
 time: 4–5 soat
 versions: Raqamlar 2026-yil uskunalari uchun
-lead: “Tizim tez va ishonchli bo‘lsin” — bu talab emas, tilak. Bu bobda tilakni raqamga aylantirasiz, keyin shu raqamlardan besh daqiqada serverlar soni, disk hajmi va trafikni chiqarasiz. Ko‘pincha hisob “hech qanday murakkablik kerak emas” degan xulosaga olib keladi — va bu eng qimmatli natija.
+lead: “Tizim tez va ishonchli bo‘lsin” — bu talab emas, istak: uni tekshirib bo‘lmaydi. Bobda istakni raqamga aylantirasiz va shu raqamlardan besh daqiqada nechta server, qancha disk va qancha pul kerakligini hisoblaysiz. Ko‘pincha hisob “hech qanday murakkab narsa kerak emas” deb chiqadi, va bu eng foydali natija.
 ---
 
 ## Nofunksional talablar
 
-**Vazifasi.** Tizim qanchalik tez, barqaror va arzon bo‘lishi kerakligini o‘lchanadigan qilib yozish.
+**Bu nima.** Tizim **nima** qilishi emas, **qanday** ishlashi kerakligi: qanchalik tez, qanchalik ishonchli, qancha pulga. O‘lchab bo‘ladigan qilib yoziladi.
 
 | O‘lchov | Savol | Misol: TaskFlow |
 |---|---|---|
-| Yuklama | Cho‘qqida soniyasiga nechta so‘rov? | 60 so‘rov/s |
-| Kechikish | p95 nechta millisoniya? | API 200 ms, sahifa 2,5 s |
+| Yuklama | Eng band paytda soniyasiga nechta so‘rov? | 60 so‘rov/s |
+| Kechikish | 100 ta so‘rovdan 95 tasi qancha vaqtda bitsin (p95)? | API 0,2 s, sahifa 2,5 s |
 | Mavjudlik | Oyiga necha daqiqa ishlamasa bo‘ladi? | 99,9 % — 43 daqiqa |
 | Hajm | 3 yildan keyin nechta gigabayt? | ~260 GB |
 | Yo‘qotish (RPO) | Falokatda necha daqiqalik ma’lumot yo‘qolsa chidaymiz? | 5 daqiqa |
-| Tiklanish (RTO) | Qancha vaqtda tiklaymiz? | 1 soat |
-| Izchillik | Eski ma’lumot ko‘rinsa bo‘ladimi? | Hisobotda — ha, to‘lovda — yo‘q |
+| Tiklanish (RTO) | Qancha vaqtda qayta ishga tushiramiz? | 1 soat |
+| Izchillik | Biroz eski ma’lumot ko‘rinsa bo‘ladimi? | Hisobotda — ha, to‘lovda — yo‘q |
 | Narx | Oyiga qancha? | $300 gacha |
-| Xavfsizlik | Kimning ma’lumoti, qayerda saqlanadi? | Tashkilotlar ajratilgan, shaxsiy ma’lumot bor |
+| Xavfsizlik | Kimning ma’lumoti, qayerda turadi? | Tashkilotlar ajratilgan, shaxsiy ma’lumot bor |
 
-Mijoz bu raqamlarni bilmaydi. Shuning uchun variant taklif qiling: “99,9 % — oyiga 43 daqiqa uzilish, narxi $300. 99,99 % — 4 daqiqa, $1 200. Qaysi biri kerak?” Pul ko‘ringanda talab tez aniqlashadi.
+Mijoz bu raqamlarni aytib bera olmaydi. Shuning uchun variant taklif qiling: “99,9 % — oyiga 43 daqiqa to‘xtash, $300. 99,99 % — 4 daqiqa, $1 200. Qaysi biri kerak?” Narxini ko‘rgach, tanlash oson bo‘ladi.
 
 ## Persentillar: nega o‘rtacha yolg‘on gapiradi
 
-**Vazifasi.** p95 = 180 ms degani — so‘rovlarning 95 % i 180 ms dan tez, har yigirmanchisi sekinroq.
+**Bu nima.** p95 = 180 ms degani: 100 ta so‘rovdan 95 tasi 180 ms dan tez, qolgan 5 tasi sekinroq. O‘rtacha son esa sekinlarni yashirib qo‘yadi.
 
 ::: sim persentil | Sekin so‘rovlar ulushini 0 dan 6 % ga suring: qaysi bayroqcha birinchi sakraydi, qaysisi oxirgi?
 :::
 
-- **O‘rtacha** dumni yashiradi: 99 ta 50 ms va bitta 10 soniya — o‘rtacha 150 ms. “Yaxshi” ko‘rinadi, bitta odam esa ketib qoldi.
-- Bitta sahifa 20 ta API so‘rov qilsa, **p95** ga duch kelish ehtimoli 1 − 0,95²⁰ = **64 %**. Ya’ni ko‘pchilik foydalanuvchi har sahifada kamida bitta sekin so‘rovni ko‘radi. Shuning uchun p99 ham muhim — eng sekin so‘rovlar kechikishi **tail latency** (“dum” kechikishi) deyiladi.
-- **p95’larni o‘rtachalab bo‘lmaydi.** Uch serverning p95 i 100, 100 va 900 ms bo‘lsa, umumiysi 367 emas. Gistogrammalarni qo‘shib, keyin persentil olinadi: Prometheus’da `histogram_quantile` shuni qiladi.
+- **O‘rtacha aldaydi.** 99 ta so‘rov 50 ms, bittasi 10 soniya bo‘lsa, o‘rtacha 150 ms chiqadi. Yaxshi ko‘rinadi, lekin bitta odam kutib charchab ketdi.
+- **Sekin so‘rovga deyarli hamma duch keladi.** Sahifa 20 ta so‘rov yuborsa, kamida bittasi sekin chiqish ehtimoli 1 − 0,95²⁰ = **64 %**. Shuning uchun p99 ga ham qaraladi. Eng sekin so‘rovlar muammosi **tail latency** deyiladi.
+- **p95 larni o‘rtachalab bo‘lmaydi.** Uch serverniki 100, 100 va 900 ms bo‘lsa, umumiysi 367 emas. Avval hamma o‘lchovlar birlashtiriladi, keyin hisoblanadi: Prometheus’da `histogram_quantile`.
 
 ## Yoddan bilish kerak bo‘lgan raqamlar
 
 ::: sim kechikish | Sakkiz zina. Har birini bosing: 1 nanosoniya 1 soniya bo‘lsa, qolganlari qancha bo‘lardi?
 :::
 
-Bu jadvaldan uch xulosa:
+Uch xulosa:
 
-1. **Tarmoqqa chiqish** — xotiradan minglab marta sekin. Siklda 100 ta so‘rov (N+1) — kod “to‘g‘ri”, sahifa esa sekin.
-2. **Masofa** — tuzatib bo‘lmaydigan chegara: yorug‘lik tezligi. Uzoqdagi foydalanuvchiga faqat CDN yoki yaqin region yordam beradi.
-3. **AI javobi** — bazadan yuzlab marta sekin. Uni sinxron zanjirga qo‘yish butun tizimning kechikishini belgilaydi.
+1. **Tarmoqqa chiqish** xotiradan minglab marta sekin. Sikl ichida bazaga 100 marta murojaat qilsangiz (N+1), kod to‘g‘ri, sahifa esa sekin bo‘ladi.
+2. **Masofani** kod bilan qisqartirib bo‘lmaydi. Uzoqdagi odamga faqat yaqinroq joydan berish yordam beradi: CDN yoki yaqin shahardagi server.
+3. **AI javobi** bazadan yuzlab marta sekin. Uni kutib turadigan qilsangiz, butun sahifa AI tezligida ishlaydi.
 
-Quvvat bo‘yicha dag‘al mo‘ljallar (bitta server, oddiy so‘rovlar):
+Bitta server taxminan nimaga ulguradi (oddiy so‘rovlarda):
 
 | Nima | Taxminan |
+|---|---|
 |---|---|
 | Node.js API, bitta yadro, bazaga 1–2 so‘rov | 100–500 so‘rov/s |
 | PostgreSQL, 8 yadro, indeks bo‘yicha o‘qish | 10 000–50 000 so‘rov/s |
@@ -63,36 +64,36 @@ Quvvat bo‘yicha dag‘al mo‘ljallar (bitta server, oddiy so‘rovlar):
 
 ## Hajm hisobi: besh qadam
 
-**Vazifasi.** Aniq son emas, **tartibni** topish: o‘nmi, mingmi, yuz mingmi. Kaptarga o‘q-yoy, filga to‘p kerakligini bilish.
+**Nega kerak.** Aniq sonni emas, **tartibni** bilish uchun: o‘ntami, mingtami yoki yuz mingtami. Shunga qarab oddiy yoki murakkab yechim tanlanadi.
 
 ::: sim hisob | Tayyor misollardan birini tanlang, keyin DAU’ni suring: qaysi nuqtada bitta baza yetmay qoladi?
 :::
 
-Qog‘ozda hisoblash uchun qisqa usullar:
+Qo‘lda hisoblash uchun oson qoidalar:
 
-- Bir kunda 86 400 soniya ≈ **100 000**. Ya’ni kuniga 1 mln so‘rov ≈ 12 so‘rov/s. Kam, to‘g‘rimi?
-- Cho‘qqi odatda o‘rtachadan **3–5 baravar**. Bir vaqt zonasidagi ish ilovasi — 4–6, dunyo bo‘ylab xizmat — 2.
-- Kuniga 1 GB ≈ yiliga 365 GB ≈ uch yilda 1 TB. Indeks, nusxa va backup — yana ×3.
+- Bir kunda 86 400 soniya, ya’ni taxminan **100 000**. Kuniga 1 mln so‘rov — soniyasiga atigi 12 ta.
+- Eng band payt o‘rtachadan odatda **3–5 barobar** ko‘p. Ish vaqtida ishlatiladigan ilovada — 4–6, butun dunyoga xizmatda — 2.
+- Kuniga 1 GB — uch yilda taxminan 1 TB. Indeks va zaxira nusxalar bilan yana 3 barobar.
 - 1 MB/s = 8 Mbit/s.
 - Millionta 1 KB lik qator = 1 GB.
 
 ### Little qonuni
 
-> **Tizimdagi so‘rovlar = kelish tezligi × bitta so‘rov o‘tkazgan vaqt**
+> **Ichkaridagi so‘rovlar soni = soniyasiga keladigani × har biri turadigan vaqt**
 
-Har qanday navbat, pool, restoran uchun to‘g‘ri. Uchta amaliy savolga javob beradi:
+Do‘kondagi odamlar soniga ham to‘g‘ri: daqiqasiga 10 kishi kirib, har biri 5 daqiqa tursa, ichkarida 50 kishi bo‘ladi. Dasturda uch savolga javob beradi:
 
-- 200 so‘rov/s, har biri bazada 10 ms → bir vaqtda 200 × 0,01 = **2 ta** ulanish band. 100 talik pool — ortiqcha.
-- 50 so‘rov/s AI’ga ketadi, javob 4 s → bir vaqtda **200 ta** ochiq so‘rov. Xotira va `inflight` limitini shunga qarab qo‘yasiz.
-- Pool 20 ta, har so‘rov ulanishni 50 ms ushlaydi → shift 20 ÷ 0,05 = **400 so‘rov/s**. Server qancha kuchli bo‘lmasin.
+- 200 so‘rov/s, har biri bazada 10 ms turadi → bir vaqtda atigi 200 × 0,01 = **2 ta** ulanish band. 100 ta ulanish ochib qo‘yish ortiqcha.
+- 50 so‘rov/s AI’ga ketadi, javob 4 soniya → bir vaqtda **200 ta** so‘rov kutib turadi. Xotira shunga yetishi kerak.
+- 20 ta ulanish bor, har so‘rov uni 50 ms band qiladi → ko‘pi bilan 20 ÷ 0,05 = **400 so‘rov/s**. Server qancha kuchli bo‘lsa ham.
 
 ::: warn Tipik xato
-Tranzaksiya ichida tashqi API’ni chaqirish: ulanish 5 ms o‘rniga 2 soniya band bo‘ladi. Little qonuni bo‘yicha pool’ning quvvati 400 baravar tushadi — baza “bo‘sh”, ilova esa ulanish kutib turadi.
+Tranzaksiya ichida tashqi xizmatni chaqirish. Ulanish 5 ms o‘rniga 2 soniya band turadi va ulguradigan so‘rovlar soni 400 barobar kamayadi. Baza bo‘sh, dastur esa bo‘sh ulanish kutib turadi.
 :::
 
 ## Misol: TaskFlow, 1000 tashkilot
 
-Roadmap’ning 31-haftalik mashqi. Faraz: 1000 tashkilot, har birida 20 faol kishi, kishi boshiga kuniga 60 so‘rov, shundan 10 % i yozish, 5 % foydalanuvchi kuniga 5 marta AI’dan so‘raydi.
+Faraz qilamiz: 1000 ta tashkilot, har birida 20 kishi, har kishi kuniga 60 ta so‘rov yuboradi, shundan 10 % i yozish. Odamlarning 5 % i kuniga 5 marta AI’dan so‘raydi.
 
 ```text
 DAU             = 1000 × 20              = 20 000
@@ -106,17 +107,24 @@ AI token        = 5 000 × 10 000 (kirish) = 50 mln token/kun
 AI narxi        = 50 mln × $2 ÷ 1 mln    = $100/kun ≈ $3 000/oy  (Sonnet 5.6, keshsiz)
 ```
 
-**Xulosa.** Server tomoni arzimas: bitta PostgreSQL va ikkita kichik API yetadi. Sharding, Kafka, mikroservis haqida gaplashish vaqt isrofi. Pulning 90 % i **AI’ga** ketadi — demak dizayn kuchini aynan shu yerga sarflaysiz: prompt kesh, arzon model, kontekst hajmi ([12-bob](#t6-bob-12)).
+::: izoh
+`DAU             = 1000 × 20` :: DAU — kunlik foydalanuvchilar soni.
+`cho‘qqi (×4)` :: Eng band payt o‘rtachadan 4 barobar ko‘p deb oldik.
+`disk / kun      = 120 000 × 2 KB` :: Har yozuv taxminan 2 KB.
+`AI token        = 5 000 × 10 000 (kirish)` :: Har savolga 10 000 token matn yuboriladi.
+:::
 
-Hisobning kuchi shunda: u sizni noto‘g‘ri muammo ustida ishlashdan saqlaydi.
+**Xulosa.** Serverlarga juda kam yuk tushadi: bitta PostgreSQL va ikkita kichik API yetadi. Murakkab yechimlar haqida gaplashishning hojati yo‘q. Pulning 90 % i **AI’ga** ketadi, demak e’tiborni shunga qaratish kerak: takrorlanadigan matnni keshlash, arzonroq model, kamroq matn yuborish ([12-bob](#t6-bob-12)).
+
+Hisobning foydasi shu: noto‘g‘ri muammo ustida vaqt sarflamaysiz.
 
 ## Tipik xatolar
 
-- **Aniqlik illyuziyasi.** “13,89 so‘rov/s” emas, “~15”. Taxminlar ±2 baravar xato bo‘lishi mumkin, natija ham shunday.
-- **O‘rtacha yuklamaga qurish.** Tizim cho‘qqida yiqiladi, o‘rtachada emas.
-- **Hozirgi songa qurish.** 1–2 yillik o‘sishni oling, 10 yillikni emas.
-- **Faqat so‘rovlarni sanash.** Fon vazifalari, hisobotlar, qidiruv botlari, webhook’lar ham yuklama. Ba’zida botlar trafikning yarmi.
-- **Taxminni yozmaslik.** Hisob oldida farazlar turadi: “kishi boshiga 60 so‘rov”. Xato chiqsa, qaysi faraz noto‘g‘riligi ko‘rinadi.
+- **Soxta aniqlik.** “13,89 so‘rov/s” emas, “~15”. Farazlar ikki barobar xato bo‘lishi mumkin, natija ham.
+- **O‘rtachaga qarab qurish.** Tizim o‘rtacha paytda emas, eng band paytda to‘xtab qoladi.
+- **Faqat bugungi songa qurish.** 1–2 yillik o‘sishni hisobga oling, 10 yillikni emas.
+- **Faqat odamlarning so‘rovlarini sanash.** Fon ishlari, hisobotlar, qidiruv botlari ham bor. Ba’zan botlar yarmini tashkil qiladi.
+- **Farazlarni yozmaslik.** “Har kishi 60 ta so‘rov” deb yozib qo‘ying: natija xato chiqsa, qaysi faraz noto‘g‘riligi ko‘rinadi.
 
 ## Mashqlar
 

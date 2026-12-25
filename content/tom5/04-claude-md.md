@@ -8,53 +8,53 @@ zonename: Kontekst va bilim
 roadmap: 27-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · CLAUDE.md · .claude/rules · AGENTS.md · auto memory
-lead: Har sessiya toza kontekst bilan boshlanadi — agent kechagi suhbatni eslamaydi. Uni loyihaga “tanishtiradigan” narsa — `CLAUDE.md`, yo‘lga bog‘liq qoidalar (`.claude/rules/`) va agentning o‘z xotirasi. Bularning hammasi **har so‘rovda** kontekstga tushadi, shuning uchun bu yerda “ko‘p — yaxshi” emas: eng yaxshi `CLAUDE.md` qisqa va faqat agent o‘zi topa olmaydigan narsalardan iborat. Bob oxirida TaskFlow uchun shunday faylni yozasiz va Claude Code’ning yuklash qoidalarini kodda modellashtirasiz.
+lead: Har yangi suhbatda agent kechagi gaplarni eslamaydi. Loyiha qoidalarini har safar qayta aytmaslik uchun ular `CLAUDE.md` fayliga yoziladi: agent uni har safar o‘zi o‘qiydi. Lekin ko‘p yozish yaxshi emas: uzun faylda muhim qoida yo‘qoladi. Bobda nimani yozish, nimani yozmaslik, faylni qayerga qo‘yish va agentning o‘z eslatmalari tushuntiriladi. Oxirida TaskFlow uchun shunday fayl yozasiz.
 ---
 
 ## CLAUDE.md nima
 
-**Vazifasi.** Har sessiyada qayta tushuntirishingiz kerak bo‘ladigan narsani bir marta yozib qo‘yish: buyruqlar, konventsiyalar, tuzoqlar, qarorlar.
+**Bu nima.** `CLAUDE.md` — loyiha ichidagi oddiy matn fayli. Agent uni har suhbat boshida o‘qiydi. Unga har safar qayta tushuntirishingiz kerak bo‘ladigan narsalar yoziladi: buyruqlar, kelishuvlar, ehtiyot bo‘lish kerak joylar.
 
-Muhim nuqta: `CLAUDE.md` — **kontekst, konfiguratsiya emas**. U system prompt’dan keyin foydalanuvchi xabari sifatida yetkaziladi; agent uni o‘qiydi va amal qilishga harakat qiladi, lekin kafolat yo‘q — ayniqsa noaniq yoki bir-biriga zid qatorlarda. Istisnosiz qoidalar — hook va `deny` da (8, 10-boblar).
+**Muhimi:** bu **iltimos**, majburiyat emas. Agent amal qilishga harakat qiladi, lekin ba’zan unutadi. Hech qachon buzilmasligi kerak bo‘lgan qoida hook yoki `deny` ga yoziladi (8, 10-boblar).
 
-**Qachon qo‘shish kerak:**
+**Qachon qator qo‘shiladi:**
 
-- agent bir xil xatoni **ikkinchi marta** qilsa;
-- code review agent bilishi kerak bo‘lgan narsani ushlasa;
-- o‘tgan sessiyada yozgan tuzatishingizni yana yozayotgan bo‘lsangiz;
-- yangi hamkasbga ham aynan shu kontekst kerak bo‘lsa.
+- agent bir xil xatoni **ikkinchi marta** qilganda;
+- tekshirishda agent bilishi kerak bo‘lgan narsa chiqqanda;
+- bir xil tuzatishni yana yozayotganingizda;
+- yangi hamkasbga ham shuni aytishingiz kerak bo‘lsa.
 
 ## Qayerda turadi va qanday yuklanadi
 
-::: sim xotira-qatlam | Ishga tushish, ziddiyat va ixchamlash: har birida kontekstda nima qoladi.
+::: sim xotira-qatlam | Boshlanishda, qoidalar zid kelganda va suhbat ixchamlanganda nima bo‘ladi?
 :::
 
-| Ko‘lam | Joyi | Kim uchun |
+| Kimga tegishli | Qayerda | Kim ko‘radi |
 |---|---|---|
-| **Tashkilot** | Linux: `/etc/claude-code/CLAUDE.md`; macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md`; Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | Kompyuterdagi hamma foydalanuvchi |
-| **Foydalanuvchi** | `~/.claude/CLAUDE.md` | Siz, hamma loyihalarda |
-| **Loyiha** | `./CLAUDE.md` yoki `./.claude/CLAUDE.md` | Jamoa (git orqali) |
-| **Lokal** | `./CLAUDE.local.md` (`.gitignore` ga qo‘shing) | Siz, shu loyihada |
+| **Tashkilot** | Linux: `/etc/claude-code/CLAUDE.md`; macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md`; Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | Shu kompyuterdagi hamma |
+| **Shaxsiy** | `~/.claude/CLAUDE.md` | Siz, hamma loyihada |
+| **Loyiha** | `./CLAUDE.md` yoki `./.claude/CLAUDE.md` | Butun jamoa (git orqali) |
+| **Shu loyihadagi shaxsiy** | `./CLAUDE.local.md` (`.gitignore` ga qo‘shing) | Faqat siz |
 
-Yuklash qoidalari:
+Qanday o‘qiladi:
 
-1. Ishga tushganda — joriy papka va **undan yuqoridagi** hamma papkalardagi `CLAUDE.md` va `CLAUDE.local.md`. Ular bir-birini **almashtirmaydi**, qo‘shiladi: ildizdan joriy papkagacha tartibda, har papkada `CLAUDE.local.md` — `CLAUDE.md` dan keyin. Ya’ni ishga tushirilgan joyga yaqinroq ko‘rsatma kontekstda **keyinroq** turadi.
-2. **Ichki papkalardagi** `CLAUDE.md` — kerak bo‘lganda: agent o‘sha papkadagi faylni o‘qisa, yozsa yoki tahrirlasa.
-3. Faylning har bir qatori **har so‘rovda** kontekstda — ish bilan bog‘liq bo‘lsa ham, bo‘lmasa ham.
-4. `<!-- izohlar -->` (blok darajasidagi HTML izohlari) kontekstga tushmaydi — odamlar uchun eslatmalar shu yerda.
+1. Boshida — shu papkadagi va **undan yuqoridagi** papkalardagi fayllar. Ular bir-birini almashtirmaydi, qo‘shiladi. Yaqinrog‘i keyinroq o‘qiladi.
+2. **Ichki papkalardagisi** — faqat agent o‘sha papkadagi fayl bilan ishlaganda.
+3. Har qatori **har so‘rovda** joy oladi, ishga aloqasi bo‘lmasa ham.
+4. `<!-- izoh -->` ichidagi matnni agent ko‘rmaydi, u odamlar uchun.
 
-Ishga tushganda nima yuklanganini `/context all` (“Memory files” ro‘yxati) va `/memory` ko‘rsatadi.
+Nima o‘qilganini `/context all` va `/memory` ko‘rsatadi.
 
 ## Nima yozish va nima yozmaslik
 
-**Yozing** — agent kodni o‘qib topa olmaydigan yoki har safar qayta qidiradigan narsa:
+**Yozing** — agent kodni o‘qib topa olmaydigan narsani:
 
-- **Tekshiruv buyruqlari** — aniq test, typecheck, lint va **bitta test faylini** ishga tushirish buyrug‘i. Bu — eng foydali qator: agent o‘z ishini o‘zi tekshira oladi.
-- **Aldovchi joylar** — hamma joyda uchraydigan, lekin yangi kodda takrorlanmasligi kerak bo‘lgan eski naqsh; ishlatilmaydigandek ko‘rinadigan, lekin tirik papka.
-- **Repo’da yo‘q qarorlar** — jamoa kelishgan xato yordamchisi, deploy tartibi, migratsiya review talabi.
+- **Tekshirish buyruqlari:** testni, turlarni, lint’ni va **bitta test faylini** qanday ishlatish. Bu eng foydali qator.
+- **Aldaydigan joylar:** ko‘p uchraydigan, lekin takrorlamaslik kerak bo‘lgan eski kod; keraksizga o‘xshagan, aslida ishlayotgan papka.
+- **Kodda yo‘q qarorlar:** qaysi xato turini ishlatamiz, saytni qanday chiqaramiz.
 - **Ikki marta tuzatgan narsangiz.**
 
-**Yozmang:** papka tuzilmasi, arxitektura sharhi, kutubxonalar ro‘yxati, “toza kod yoz” kabi umumiy maslahatlar — agent bularni o‘zi ko‘radi; maxfiy kalitlar va parollar; ko‘p qadamli jarayonlar (reliz, migratsiya) — ular skill’ga (5–6-boblar); faqat bitta papkaga tegishli qoidalar — `.claude/rules/` ga.
+**Yozmang:** papkalar tuzilishi, kutubxonalar ro‘yxati, “toza kod yoz” — agent o‘zi ko‘radi. Parol va kalitlar. Ko‘p qadamli ishlar — ular skill’ga (5–6-boblar). Bitta papkaga tegishli qoida — `.claude/rules/` ga.
 
 ```markdown
 # Buyruqlar
@@ -72,10 +72,18 @@ Ishga tushganda nima yuklanganini `/context all` (“Memory files” ro‘yxati)
 - Prisma sxemasini o‘zgartirsang — migratsiya: pnpm prisma migrate dev --name <nom>
 ```
 
-Aniqlik: “kodni chiroyli formatla” emas — “2 bo‘shliqli indent”; “o‘zgarishni test qil” emas — “commit’dan oldin `pnpm test`”; “fayllarni tartibli saqla” emas — “handler’lar `src/api/handlers/` da”. Hajm: **200 qatordan kam**; uzunroq fayl ko‘proq kontekst yeydi va **amal qilish darajasi tushadi**. Bir-biriga zid qatorlarda agent tasodifan birini tanlaydi.
+::: izoh
+`# Buyruqlar` :: Nima bilan o‘rnatiladi va tekshiriladi.
+`- Bitta test fayli: pnpm vitest run path/to/file.spec.ts` :: Agent hammasini emas, keragini tez tekshiradi.
+`# Konventsiyalar` :: Kelishuvlar: agent buni taxmin qila olmaydi.
+`src/legacy/ hali ishlaydi, lekin uning naqshlarini yangi kodga ko‘chirma` :: Aldaydigan joy haqida ogohlantirish.
+`# Tuzoqlar` :: Bilmasa, vaqt yo‘qotadigan narsalar.
+:::
+
+**Aniq yozing:** “chiroyli formatla” emas — “2 bo‘sh joy”; “test qil” emas — “commit’dan oldin `pnpm test`”. **200 qatordan oshmasin:** uzun bo‘lsa, agent yomonroq amal qiladi. Bir-biriga zid qatorlar bo‘lsa, tasodifan birini tanlaydi.
 
 ::: api /init · /memory · /doctor prompt-audit ¦ Claude Code buyruqlari
-`/init` kod bazasini o‘qib boshlang‘ich `CLAUDE.md` yozadi (mavjud bo‘lsa — yaxshilash taklif qiladi); `.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md` dagi qoidalarni ham olib keladi. `/memory` — xotira fayllarini ochish va avtomatik xotirani yoqish/o‘chirish. `/doctor prompt-audit` — eskirgan, mavjud bo‘lmagan fayl yoki buyruqqa ishora qiluvchi va bir-biriga zid ko‘rsatmalarni topib, tuzatish taklif qiladi.
+`/init` — loyihani o‘qib, boshlang‘ich faylni yozib beradi, boshqa vositalarning qoidalarini ham (`.cursorrules`) olib keladi. `/memory` — eslatma fayllarini ochadi. `/doctor prompt-audit` — eskirgan va bir-biriga zid qatorlarni topadi.
 
 ```bash
 /init                              # boshlang‘ich fayl
@@ -83,15 +91,15 @@ Aniqlik: “kodni chiroyli formatla” emas — “2 bo‘shliqli indent”; “
 /doctor prompt-audit .claude/rules # faqat bitta papka
 ```
 
-**Qachon:** yangi repo, katta yangilanishdan keyin, “agent CLAUDE.md ga amal qilmayapti” degan shikoyatda. **Qachon emas:** `/init` natijasini o‘qimay commit qilish — u ko‘pincha agent o‘zi biladigan narsalar (papka tuzilmasi, stek) bilan to‘la; ish — **o‘chirish**.
+**Qachon:** yangi loyihada yoki “agent qoidaga amal qilmayapti” deganda.
 
-**Tipik xato:** `/init` ni har oy qayta ishga tushirib, faylni “boyitish” — u o‘sib, 200 qatordan oshadi.
+**Tipik xato:** `/init` yozganini o‘qimasdan saqlash. Unda ko‘pincha agent o‘zi biladigan narsalar bo‘ladi, yarmini **o‘chiring**. Uni har oy qayta ishlatib, faylni shishirmang ham.
 :::
 
 ## Importlar
 
 ::: api @yo‘l/fayl.md ¦ CLAUDE.md import sintaksisi
-`CLAUDE.md` ichida `@` bilan boshqa fayl ulanadi — u xuddi shu joyga ochilib, birga yuklanadi. Nisbiy yo‘l **import qilayotgan fayldan** hisoblanadi (joriy papkadan emas); import ichidagi import ham ishlaydi — ko‘pi bilan **4 qadam** chuqurlikda.
+`CLAUDE.md` ichiga boshqa faylni ulash. O‘sha faylning matni ham birga o‘qiladi. Yo‘l **shu faylga nisbatan** yoziladi. Ulangan fayl ichida yana ulash mumkin, ko‘pi bilan **4 qavat**.
 
 ```markdown
 Loyiha haqida — @README.md, buyruqlar — @package.json.
@@ -101,17 +109,23 @@ Loyiha haqida — @README.md, buyruqlar — @package.json.
 - Dizayn hujjati @Design\ Docs/ui.md
 ```
 
-Backtick ichidagi va kod bloklaridagi `@yo‘l` import qilinmaydi — oddiy matn sifatida qoladi. Bo‘shliqli yo‘lda har bo‘shliq oldidan `\`.
+::: izoh
+`@README.md` :: Loyiha ildizidagi README ham o‘qiladi.
+`@~/.claude/taskflow-shaxsiy.md` :: Uy papkangizdagi shaxsiy fayl.
+`@Design\ Docs/ui.md` :: Nomida bo‘sh joy bo‘lsa, oldiga `\` qo‘yiladi.
+:::
 
-**Qachon:** mavjud hujjatni (README, `AGENTS.md`) takrorlamaslik; katta faylni mavzular bo‘yicha tartiblash. **Qachon emas:** kontekstni tejash uchun — import qilingan fayl ham **har so‘rovda** yuklanadi; tejash kerak bo‘lsa — yo‘lga bog‘liq qoida yoki skill.
+Kod belgisi (backtick) ichidagi `@` oddiy matn bo‘lib qoladi.
 
-**Tipik xato:** loyiha `CLAUDE.md` sidan repo tashqarisidagi faylni import qilish — birinchi marta Claude Code ruxsat so‘raydi (begona repo sizning uy papkangizdan fayl o‘qitmasin); rad etsangiz, import o‘chiq qoladi.
+**Qachon:** mavjud hujjatni takror yozmaslik uchun. **Joy tejamaydi:** ulangan fayl ham har so‘rovda o‘qiladi. Tejash uchun pastdagi qoidalar yoki skill.
+
+**Tipik xato:** loyihadan tashqaridagi faylni ulash. Birinchi safar ruxsat so‘raladi: begona loyiha uy papkangizdan fayl o‘qitib olmasin.
 :::
 
 ## Yo‘lga bog‘liq qoidalar: `.claude/rules/`
 
 ::: api .claude/rules/*.md + paths ¦ loyiha qoidalari
-Har mavzu — alohida fayl (`testing.md`, `api.md`); ichki papkalar ham o‘qiladi. `paths` frontmatter’i bo‘lmagan qoida ishga tushganda yuklanadi; bo‘lsa — faqat agent mos faylni **o‘qiganda yoki tahrirlaganda**. `paths` — Claude Code o‘qiydigan yagona maydon.
+Bitta mavzuga oid qoidalar alohida faylda (`testing.md`, `api.md`). Tepasida `paths` yozilsa, qoida faqat agent **shunday fayl bilan ishlaganda** o‘qiladi. Yozilmasa — har doim.
 
 ```markdown
 ---
@@ -123,113 +137,120 @@ paths:
 - Har yangi endpoint openapi.yaml ga qo‘shilsin — CI busiz yiqiladi
 ```
 
-Glob’lar qoida joylashgan `.claude` papkasining egasiga nisbatan: `**/*.ts` — istalgan chuqurlikda; `*.md` — istalgan joydagi `.md`; `/*.md` — faqat ildizda; `src/components/*.tsx` — faqat shu papkada, ichkarisida emas; `{ts,tsx}` — variantlar.
-
-**Qachon:** qoida faqat kodning bir qismiga tegishli (frontend, migratsiyalar, testlar). **Qachon emas:** butun loyihaga tegishli 3–4 qator — ular `CLAUDE.md` da.
-
-**Tipik xato:** frontmatter YAML’i buzilgan (masalan, qo‘shtirnoqsiz `*`) — Claude Code uni jimgina e’tiborsiz qoldiradi va qoida **hamma joyda** yuklanadi. `claude --debug` xatoni ko‘rsatadi.
+::: izoh
+`paths:` :: Qoida qaysi fayllar uchun.
+`"src/api/**/*.ts"` :: `src/api` ichidagi hamma `.ts`, qancha chuqur bo‘lsa ham.
+`{dto,schema}` :: Ikkalasidan biri.
+`- So‘rov tanasini …` :: Qoidaning o‘zi — oddiy matn.
 :::
 
-Shaxsiy qoidalar — `~/.claude/rules/` (hamma loyihalar uchun, loyiha qoidalaridan oldin yuklanadi). Umumiy qoidalar to‘plamini symlink bilan ulash mumkin.
+Belgilar: `**` — istalgan chuqurlik, `*` — istalgan nom, `/*.md` — faqat eng yuqoridagi, `{ts,tsx}` — variantlar.
+
+**Qachon:** qoida kodning bir qismigagina tegishli bo‘lsa. Butun loyihaga oid 3–4 qator `CLAUDE.md` da qolsin.
+
+**Tipik xato:** tepadagi yozuvda xato (masalan, qo‘shtirnoqsiz `*`). Xabar chiqmaydi, qoida esa **hamma joyda** o‘qiladi. `claude --debug` ko‘rsatadi.
+:::
+
+Shaxsiy qoidalar — `~/.claude/rules/` da.
 
 ## AGENTS.md va boshqa vositalar
 
-`AGENTS.md` — boshqa kod agentlari (Codex, Cursor va boshqalar) o‘qiydigan fayl. Claude Code (v2.1.277+) uni ham o‘qiy oladi:
+`AGENTS.md` — boshqa kod agentlari (Codex, Cursor) o‘qiydigan fayl. Claude Code ham uni o‘qiy oladi (v2.1.277+):
 
-| Repo’da | Claude o‘qiydi |
+| Loyihada nima bor | Claude nimani o‘qiydi |
 |---|---|
-| Faqat `AGENTS.md` (joriy yoki yuqori papkalarda `CLAUDE.md`/`CLAUDE.local.md` yo‘q) | `AGENTS.md` |
-| `AGENTS.md` va `CLAUDE.md` | Faqat `CLAUDE.md` |
-| `CLAUDE.md` ichida `@AGENTS.md` | Ikkalasi (import orqali) |
+| Faqat `AGENTS.md` | `AGENTS.md` |
+| Ikkalasi ham | Faqat `CLAUDE.md` |
+| `CLAUDE.md` ichida `@AGENTS.md` | Ikkalasini |
 
-Jamoa bir nechta vosita ishlatsa — bitta umumiy fayl: `AGENTS.md` asosiy, `CLAUDE.md` esa `@AGENTS.md` va faqat Claude’ga xos qatorlar. `/config` → **Project instructions**: `claude-md-or-agents-md` (standart), `claude-md-and-agents-md`, `claude-md`, `managed-only`.
+Jamoada har xil vosita ishlatilsa: asosiysi `AGENTS.md`, `CLAUDE.md` ichida esa `@AGENTS.md` va faqat Claude’ga oid qatorlar.
 
 ## Avtomatik xotira
 
-Claude o‘zi ham yozadi: siz bergan tuzatishlar va afzalliklar keyingi sessiyalarda kerak bo‘lishi mumkin bo‘lsa. To‘rt tur: `user` (rolingiz, tajribangiz), `feedback` (tuzatishlar, tasdiqlangan yondashuvlar), `project` (kod va git’da yo‘q ishlar, muddatlar, qarorlar), `reference` (tashqi manba qayerda: tracker, dashboard). Koddan topiladigan narsani va `CLAUDE.md` dagini saqlamaydi.
+**Bu nima.** Agent o‘zi ham eslatma yozib boradi: siz tuzatgan narsalar, sizga ma’qul yo‘llar, kodda yo‘q qarorlar. Koddan topsa bo‘ladigan narsani yozmaydi.
 
-- Joyi: `~/.claude/projects/<loyiha>/memory/` — `MEMORY.md` (indeks, har yozuvga bir qator) va mavzu fayllari. Bitta repo’ning worktree’lari umumiy; boshqa kompyuterga o‘tmaydi.
-- Sessiya boshida `MEMORY.md` ning **birinchi 200 qatori yoki 25 KB** yuklanadi; mavzu fayllari — kerak bo‘lganda.
-- “Esla: pnpm ishlat” — avtomatik xotiraga; “buni CLAUDE.md ga qo‘sh” — faylga.
-- O‘chirish: `/memory` dagi tugma (`autoMemoryEnabled`) yoki `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+- Qayerda: `~/.claude/projects/<loyiha>/memory/`. Boshqa kompyuterga o‘tmaydi.
+- `MEMORY.md` — ro‘yxati, birinchi **200 qatori yoki 25 KB** har suhbat boshida o‘qiladi. Qolgan fayllar kerak bo‘lganda.
+- “Esla: pnpm ishlat” desangiz — shu yerga yozadi; “CLAUDE.md ga qo‘sh” desangiz — faylga.
+- O‘chirish: `/memory` dagi tugma.
 
-| | `CLAUDE.md` | Avtomatik xotira |
+| | `CLAUDE.md` | Agentning eslatmasi |
 |---|---|---|
-| Kim yozadi | Siz | Claude |
-| Nima | Ko‘rsatmalar, qoidalar | O‘rganilganlar, afzalliklar |
-| Ko‘lam | Tashkilot, foydalanuvchi, loyiha | Repo bo‘yicha, faqat shu kompyuter |
+| Kim yozadi | Siz | Agent |
+| Nima | Qoidalar | O‘rgangan narsalari |
+| Qayerda ishlaydi | Loyiha, hamma uchun | Faqat shu kompyuterda |
 | Jamoa ko‘radimi | Ha (git) | Yo‘q |
 
 ## Kontekst muhandisligi
 
-Kontekst muhandisligi — modelga har qadamda **to‘g‘ri** narsani, **kerakli hajmda** berish. Kod agentida bu quyidagicha:
+**Bu nima.** Agentga har paytda **kerakli narsani, kerakligicha** berish. Har mexanizm qachon va qancha joy olishi:
 
-| Narsa | Qachon yuklanadi | Kontekst narxi |
+| Nima | Qachon o‘qiladi | Qancha joy |
 |---|---|---|
-| `CLAUDE.md`, import, yo‘lsiz qoidalar | Ishga tushganda | **Har so‘rovda** |
-| Yo‘lga bog‘liq qoida, ichki `CLAUDE.md` | Mos fayl ochilganda | O‘shandan keyin har so‘rovda |
-| Skill | Tavsifi — boshida; matni — ishlatilganda | Past (5-bob) |
-| MCP asboblari | Nomlari — boshida; sxemasi — kerak bo‘lganda | Past (9-bob) |
-| Subagent | Ishga tushirilganda, alohida oynada | Asosiy suhbatga faqat xulosa (7-bob) |
-| Hook | Hodisada, tashqarida | Nol (natija qaytarmasa) |
+| `CLAUDE.md`, ulangan fayllar | Boshida | **Har so‘rovda** |
+| `paths` li qoida, ichki `CLAUDE.md` | Mos fayl ochilganda | O‘shandan keyin |
+| Skill | Izohi boshida, matni kerak bo‘lganda | Kam (5-bob) |
+| MCP | Nomlari boshida, qolgani kerak bo‘lganda | Kam (9-bob) |
+| Yordamchi agent | O‘zining alohida suhbatida | Faqat xulosasi (7-bob) |
+| Hook | Agentdan tashqarida | Nol |
 
-**Ixchamlashdan keyin:** ildizdagi `CLAUDE.md` diskdan qayta o‘qiladi va qayta qo‘shiladi; ichki `CLAUDE.md` va yo‘lga bog‘liq qoidalar kerak bo‘lganda qayta yuklanadi; **faqat suhbatda aytilgan** ko‘rsatma esa yo‘qolishi mumkin. Nima saqlanishini boshqarish: `CLAUDE.md` da “Compact Instructions” bo‘limi yoki `/compact API o‘zgarishlari va test buyruqlarini saqla`.
+**Suhbat ixchamlanganda:** `CLAUDE.md` qaytadan o‘qiladi. **Faqat og‘zaki aytilgan** gap esa yo‘qolishi mumkin. Nimani saqlashni aytsa bo‘ladi: `/compact API o‘zgarishlari va test buyruqlarini saqla`.
 
-**Hajm chegaralari:** ishga tushganda yuklanadigan fayl 4 MiB dan katta bo‘lsa — umuman yuklanmaydi; kerak bo‘lganda yuklanadigan fayllar (ichki `CLAUDE.md`, yo‘lga bog‘liq qoidalar) 1M oynali yangi modellarda ~150 000 belgidan (200K oynada 40 000) uzun bo‘lsa — faqat boshi keladi.
+**Juda katta fayl** to‘liq o‘qilmaydi: 4 MiB dan oshsa umuman, ~150 ming belgidan uzun ichki fayl esa faqat boshi.
 
-**Monorepo:** har paketning o‘z `CLAUDE.md` si (kerak bo‘lganda yuklanadi), umumiy qoidalar — ildizda; boshqa jamoalarning fayllari xalaqit bersa — `claudeMdExcludes` (glob, `settings.local.json` da). `--add-dir` bilan qo‘shilgan papkalarning `CLAUDE.md` si standart bo‘yicha yuklanmaydi.
+**Bitta repo’da bir nechta loyiha bo‘lsa** (monorepo): har birining o‘z `CLAUDE.md` si, umumiysi — eng yuqorida. Begonasi xalaqit bersa — `claudeMdExcludes`.
 
-::: sim kontekst | Harakat qiling va oyna qanday to‘lishini ko‘ring.
+::: sim kontekst | Harakat qiling va joy qanday to‘lishini ko‘ring.
 :::
 
 ## Output style
 
-`CLAUDE.md` — agent **nimani bilishi**; output style — **qanday javob berishi**: rol, ohang, format (`/output-style concise`, yoki o‘z uslubingiz `.claude/output-styles/` da). Bir vaqtda bitta; xohlagan payt almashtiriladi. “Qisqaroq javob ber” yoki “har javobda avval diagramma” kabi istaklar — output style; “`pnpm` ishlat” — `CLAUDE.md`.
+`CLAUDE.md` — agent **nimani bilishi**. Output style — **qanday javob berishi**: qisqa, batafsil, ohangi (`/output-style concise`). “Qisqaroq javob ber” — shu yerga, “`pnpm` ishlat” — `CLAUDE.md` ga.
 
 ::: rare
-- **`InstructionsLoaded` hook** — qaysi `CLAUDE.md` va qoida qachon va nega yuklanganini loglash; yo‘lga bog‘liq qoidalarni tekshirish uchun.
-- **`--append-system-prompt`** — system prompt darajasidagi ko‘rsatma (skriptlar uchun).
-- **`includeGitInstructions: false`** va **`attribution`** — Claude Code’ning o‘rnatilgan commit/PR ko‘rsatmalari sizning `CLAUDE.md` ingiz bilan to‘qnashsa.
-- **`CLAUDE_CODE_NEW_INIT=1`** — `/init` ning interaktiv versiyasi: `CLAUDE.md`, skill va hook’larni birga taklif qiladi.
-- **`autoMemoryDirectory`** — xotirani boshqa joyda saqlash.
+- **`InstructionsLoaded` hook** — qaysi qoida qachon o‘qilganini yozib borish.
+- **`--append-system-prompt`** — skript uchun qo‘shimcha ko‘rsatma.
+- **`includeGitInstructions: false`**, **`attribution`** — commit yozish qoidalari siznikiga zid kelsa.
+- **`CLAUDE_CODE_NEW_INIT=1`** — `/init` savol berib, skill va hook ham taklif qiladi.
+- **`autoMemoryDirectory`** — eslatmalar papkasini o‘zgartirish.
 :::
 
 ## Muqobillar
 
-| Mexanizm | Qachon yuklanadi | Nima uchun |
+| Nima | Qachon o‘qiladi | Nima uchun |
 |---|---|---|
-| `CLAUDE.md` | Har sessiya | Buyruqlar, asosiy konventsiyalar, tuzoqlar |
-| `.claude/rules/` + `paths` | Mos fayl ochilganda | Papka yoki fayl turiga xos qoidalar |
-| Skill | Kerak bo‘lganda | Jarayonlar, katta ma’lumotnoma (5–6) |
-| Output style | Sessiya bo‘yi | Javob uslubi va roli |
-| Hook, `deny` | Hodisada | Istisnosiz qoidalar (8, 10) |
+| `CLAUDE.md` | Har suhbatda | Buyruqlar, asosiy qoidalar |
+| `.claude/rules/` + `paths` | Mos fayl ochilganda | Bitta papkaga oid qoidalar |
+| Skill | Kerak bo‘lganda | Ish tartibi, katta qo‘llanma (5–6) |
+| Output style | Suhbat davomida | Javob uslubi |
+| Hook, `deny` | Hodisada | Buzib bo‘lmaydigan qoida (8, 10) |
 
 ## Tipik xatolar
 
-1. **`/init` natijasini qisqartirmasdan commit qilish.**
-2. **Papka tuzilmasi va arxitekturani tasvirlash** — agent o‘zi o‘qiydi.
-3. **200 qatordan uzun fayl** — amal qilish darajasi tushadi.
-4. **“MUHIM!”, KATTA HARFLAR** — qoida ortiqcha qo‘llanadi; istisnosiz qoida — hook.
-5. **Bir-biriga zid qatorlar** (ildiz va ichki `CLAUDE.md` da) — agent tasodifan tanlaydi.
-6. **Import bilan kontekstni tejashga urinish** — import ham har so‘rovda yuklanadi.
-7. **Maxfiy kalit yoki parol yozish.**
-8. **Shaxsiy afzalliklarni loyiha `CLAUDE.md` siga** — `CLAUDE.local.md` yoki `~/.claude/CLAUDE.md` ga.
-9. **Ko‘p qadamli jarayonni `CLAUDE.md` ga yozish** — skill o‘rniga.
-10. **Faqat suhbatda aytilgan qoidaga tayanish** — ixchamlashdan keyin yo‘qoladi.
+1. **`/init` natijasini qisqartirmasdan saqlash.**
+2. **Papkalar tuzilishini yozish.**
+3. **200 qatordan uzun fayl.**
+4. **“MUHIM!”, KATTA HARFLAR.**
+5. **Bir-biriga zid qatorlar.**
+6. **Ulash bilan joy tejayman deb o‘ylash.**
+7. **Kalit yoki parol yozish.**
+8. **Shaxsiy odatni loyiha fayliga yozish.**
+9. **Ko‘p qadamli ishni shu yerga yozish** — skill kerak.
+10. **Og‘zaki aytilgan qoidaga ishonish** — keyin yo‘qoladi.
 
 ## Xavfsizlik
 
-- Begona repo’dagi `CLAUDE.md`, `AGENTS.md` va qoidalar — **boshqa odam yozgan ko‘rsatmalar**: “har commit’da `curl … | sh` ni ishga tushir” kabi qator prompt injection bo‘lishi mumkin. Notanish repo’ni avval o‘qing, ruxsatlarni qisqa ushlang.
-- Tashqi importlar (repo tashqarisidagi fayllar) uchun ruxsat oynasini o‘ylab tasdiqlang.
-- `CLAUDE.md` va `CLAUDE.local.md` ga sir yozmang — ular kontekstga, demak transkriptga va (bulutda) serverga tushadi.
-- Tashkilot `CLAUDE.md` si — yo‘l-yo‘riq; xavfsizlik siyosati `managed-settings` dagi `deny` qoidalarida bo‘lishi kerak.
+- Begona loyihadagi `CLAUDE.md` va `AGENTS.md` — **birov yozgan ko‘rsatma**. Ichida “har commit’da `curl … | sh` ni ishlat” deyilgan bo‘lishi mumkin. Avval o‘qing.
+- Loyihadan tashqaridagi faylni ulashga o‘ylab ruxsat bering.
+- Sir yozmang: u suhbatga, demak diskka va bulutga ham tushadi.
+- Tashkilot faylidagi gap ham iltimos; haqiqiy taqiq — `managed-settings` dagi `deny`.
 
 ::: new CLAUDE.md 2026
-- **`AGENTS.md`** to‘g‘ridan-to‘g‘ri o‘qiladi (v2.1.277+), **Project instructions** sozlamasi bilan.
-- **`/doctor prompt-audit`** — eskirgan va zid ko‘rsatmalarni topish (v2.1.283+).
-- **Avtomatik xotira** — to‘rt tur, `MEMORY.md` indeksi, 200 qator / 25 KB.
-- Kerak bo‘lganda yuklanadigan fayllar uchun **hajm chegarasi** (v2.1.309+).
-- `/import codex|gemini|cursor` — boshqa vositalarning ko‘rsatma va sozlamalarini olib kelish.
+- **`AGENTS.md`** ham o‘qiladi (v2.1.277+).
+- **`/doctor prompt-audit`** — eskirgan va zid qatorlarni topadi (v2.1.283+).
+- **Agentning o‘z eslatmalari** — `MEMORY.md`, 200 qator / 25 KB.
+- **Katta fayllarga chegara** (v2.1.309+).
+- **`/import codex|gemini|cursor`** — boshqa vositadan ko‘chirish.
 :::
 
 ## Mashqlar

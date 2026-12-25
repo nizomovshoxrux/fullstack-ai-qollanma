@@ -57,6 +57,7 @@ server {
     …
 }
 ```
+
 ::: izoh
 `server_name _;` :: Hech qaysi domenga to‘g‘ri kelmaganlar shu yerga tushadi.
 `return 444;` :: Javob bermasdan uzadi: IP manzil bo‘yicha kelgan botlarga sayt ko‘rsatilmaydi.

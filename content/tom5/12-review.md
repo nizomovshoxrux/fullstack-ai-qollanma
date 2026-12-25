@@ -8,76 +8,74 @@ zonename: Sifat va avtomatlashtirish
 roadmap: 28-hafta
 time: 4–5 soat
 versions: Claude Code 2.1.358 · /code-review · /security-review · /verify · Code Review (GitHub)
-lead: Agent bir soatda yozgan kodni o‘qish ko‘pincha uni yozishdan qiyinroq — u ishonarli ko‘rinadi, testlari “o‘tadi” va PR tavsifi “hammasi tayyor” deydi. Lekin merge tugmasini **siz** bosasiz va production’da yiqilsa javobgar ham siz. Bu bobda AI kodidagi tipik xatolar, agentga o‘zini tekshirish imkonini berish, testni oldin yozish (TDD) va testlarni qulflash, `/code-review` va boshqa avtomatik review’lar, GitHub’dagi Code Review xizmati va odam review’ining cheklisti.
+lead: Agent bir soatda yozgan kodni o‘qish ko‘pincha uni yozishdan qiyinroq. U chiroyli ko‘rinadi, testlari “o‘tadi”, izohida “hammasi tayyor” deyiladi. Lekin uni qabul qiladigan **siz**, saytda buzilsa javob beradigan ham siz. Bobda AI kodidagi eng ko‘p uchraydigan xatolar, agentga o‘zini tekshirtirish, testni oldin yozish, avtomatik tekshiruvlar va o‘zingiz nimaga qarashingiz kerakligi tushuntiriladi.
 ---
 
 ## Nega AI kodi alohida e’tibor talab qiladi
 
-**Vazifasi.** Agent kodiga “hamkasb kodi” kabi emas, **o‘zingiz yozgan, lekin eslamaydigan kod** kabi qarash.
+**Asosiy fikr.** Agent yozgan kodga begona odam kodi kabi emas, **o‘zingiz yozib, eslamay qolgan kod** kabi qarang: u baribir sizniki bo‘ladi.
 
-Uch sabab:
+Nega ehtiyot bo‘lish kerak:
 
-1. **Hajm.** Agent bir kunda odam bir haftada yozadigan diff’ni beradi; review — tor bo‘g‘iz.
-2. **Ishonarlilik.** Model kodi silliq: nomlar to‘g‘ri, izohlar bor, testlar yashil. Xato — ko‘rinmaydigan joyda: chegaraviy holat, yutilgan istisno, mavjud bo‘lmagan API.
-3. **Idrok bilan haqiqat farqi.** METR’ning 2025-yilgi tasodifiy tajribasida tajribali dasturchilar AI bilan vazifalarni **19% sekinroq** bajarishgan, lekin o‘zlarini ~20% **tezroq** deb hisoblashgan. 2026-yil fevralidagi yangilanishda yangi vositalar bilan tezlashish belgilari bor, lekin mualliflar o‘lchovni “juda zaif dalil” deb atashadi. Xulosa: his-tuyg‘u emas, **tekshiruv** ishonch beradi.
+1. **Ko‘p.** Agent bir kunda odam bir haftada yozadigan kodni beradi, o‘qishga ulgurmaysiz.
+2. **Ishonarli.** Nomlari to‘g‘ri, testlari yashil. Xato ko‘rinmaydigan joyda: chekka holat, yashirilgan xato, aslida yo‘q funksiya.
+3. **His aldaydi.** METR’ning 2025-yilgi tajribasida tajribali dasturchilar AI bilan **19 foiz sekinroq** ishlagan, o‘zlari esa ~20 foiz **tezroq** deb o‘ylagan. 2026-yil fevralidagi yangilanishda tezlashish belgilari bor, lekin mualliflar buni “juda zaif dalil” deydi. Xulosa: hisga emas, **tekshiruvga** ishoning.
 
-“Agent yozdi” — sabab emas. Diff’ni tushunmasangiz, merge qilmang.
+“Agent yozdi” — bahona emas. Tushunmagan kodingizni qabul qilmang.
 
-::: sim tekshiruv-qatlam | Uch xil xato besh elakdan o‘tadi. Har biri qayerda ushlanadi?
+::: sim tekshiruv-qatlam | Uch xil xato besh tekshiruvdan o‘tadi. Har biri qayerda ushlanadi?
 :::
 
 ## AI kodidagi tipik xatolar
 
-| Xato | Qanday ko‘rinadi | Qanday ushlanadi |
+| Xato | Qanday ko‘rinadi | Qanday topiladi |
 |---|---|---|
-| **Mavjud bo‘lmagan paket yoki API** | `import { retry } from 'axios-retry-plus'`; noto‘g‘ri metod nomi | `tsc`, lockfile diff’i, paket reyestri tekshiruvi |
-| **Testni “tuzatish”** | `expect` yumshatilgan, `.skip`, `it.only`, snapshot yangilangan | Test fayllari diff’ini birinchi o‘qish; testlarni qulflash |
-| **Yutilgan xato** | `catch {}`, `catch (e) { return null }`, `?? []` bilan yashirish | Xato yo‘llari bo‘yicha savol: “bu yerda nima bo‘ladi?” |
-| **Chegaraviy holatlar** | `null`, bo‘sh ro‘yxat, vaqt mintaqasi, parallel so‘rov | Spec’dagi chegaraviy holatlarga testlar |
-| **Doiradan chiqish** | So‘ralmagan fayllar, formatlash “shovqini”, qo‘shimcha refaktor | `git diff --stat`, kichik PR |
-| **Ortiqcha murakkablik** | Bitta ishlatish uchun interfeys, fabrika, konfiguratsiya | `/simplify`, “eng oddiy yechim” talabi |
-| **Takror kod** | Mavjud yordamchi funksiya o‘rniga yangisi | Repo’ni bilgan reviewer, `CLAUDE.md` da yordamchilar ro‘yxati |
-| **Eskirgan API** | Eski kutubxona versiyasining sintaksisi | Typecheck, versiyani `CLAUDE.md` da ko‘rsatish |
-| **Xavfsizlik** | Satrlar bilan SQL, avtorizatsiya tekshiruvisiz endpoint, keng CORS | `/security-review`, SAST, odam |
-| **Yolg‘on hisobot** | “Hamma testlar o‘tdi” — lekin ishga tushirilmagan | Dalil talab qilish: buyruq va chiqishi |
+| **Yo‘q paket yoki funksiya** | `import { retry } from 'axios-retry-plus'` — bunday paket yo‘q | `tsc`, paketni npm’dan tekshirish |
+| **Testni “tuzatish”** | Tekshiruv yumshatilgan, `.skip`, `it.only` | Testlardagi o‘zgarishni birinchi o‘qing |
+| **Yashirilgan xato** | `catch {}`, `catch (e) { return null }` | “Bu yerda xato bo‘lsa, nima bo‘ladi?” deb so‘rang |
+| **Chekka holatlar** | Bo‘sh ro‘yxat, `null`, vaqt mintaqasi, bir vaqtda ikki so‘rov | Shularga test yozdiring |
+| **Ortiqcha ish** | So‘ralmagan fayllar o‘zgargan | `git diff --stat`, kichik pull request |
+| **Keraksiz murakkablik** | Bitta joyda ishlatiladigan narsaga uch qavat kod | `/simplify`, “eng oddiy yo‘li bilan” |
+| **Takror kod** | Tayyor funksiya bor edi, yangisini yozgan | `CLAUDE.md` da tayyor funksiyalar ro‘yxati |
+| **Eskirgan usul** | Kutubxonaning eski versiyasidagi yozilishi | Turlarni tekshirish, versiyani aytish |
+| **Xavfsizlik** | Ruxsat tekshirilmagan, SQL matn bilan yig‘ilgan | `/security-review`, odam |
+| **Yolg‘on hisobot** | “Testlar o‘tdi”, aslida ishlatilmagan | Buyruq va natijasini so‘rang |
 
 ::: warn Slopsquatting
-USENIX Security 2025’dagi tadqiqot 16 model yozgan 576 000 kod namunasida **mavjud bo‘lmagan paket nomlari**ni topgan: tijoriy modellarda o‘rtacha kamida 5,2%, ochiq modellarda 21,7%, jami 205 474 ta noyob “o‘ylab topilgan” nom. Hujumchi shu nomlarni npm/PyPI’da ro‘yxatdan o‘tkazib, zararli kod qo‘yishi mumkin. Har yangi bog‘liqlikni tekshiring: mavjudmi, kim chiqargan, qachondan beri, qancha yuklab olinadi.
+Model ba’zan **yo‘q paket nomini to‘qiydi**. USENIX Security 2025’dagi tadqiqotda 576 000 kod namunasi ko‘rilgan: tijoriy modellarda kamida 5,2 foiz, ochiq modellarda 21,7 foiz paket nomi to‘qilgan, jami 205 474 xil nom. Hujumchi shunday nom bilan zararli paket chiqarib qo‘yishi mumkin. Har yangi paketni tekshiring: haqiqatan bormi, kim chiqargan, qachondan beri, qancha yuklanadi.
 :::
 
-::: sim review | Ikkita haqiqiyga o‘xshash PR. Avval o‘zingiz belgilang, keyin tekshiring.
+::: sim review | Haqiqiyga o‘xshash ikkita pull request. Avval xatolarni o‘zingiz belgilang, keyin tekshiring.
 :::
 
 ## Agentga tekshiruv bering
 
-**Vazifasi.** “Tayyor ko‘rinadi”ni “tayyor”dan ajratadigan **o‘tdi/yiqildi** signali — shunda agent siklni o‘zi yopadi va siz test to‘plami bo‘lib qolmaysiz.
+**Nega kerak.** Agentga “o‘tdi” yoki “o‘tmadi” degan aniq javob beradigan narsa bersangiz, u xatosini o‘zi topib tuzatadi. Bu test, build, lint, namuna bilan solishtirish yoki ekran surati bo‘lishi mumkin.
 
-Tekshiruv deyarli har narsa bo‘lishi mumkin: test fayli, build’ning exit kodi, linter, natijani fixture bilan solishtiruvchi skript, maket yonidagi brauzer skrinshoti. Repo’da shunday buyruq bo‘lsa, `CLAUDE.md` dagi eng foydali qator — uni ishga tushirish buyrug‘i.
+Qanchalik qattiq qilish — sizga bog‘liq:
 
-Qat’iylik darajalari:
-
-| Usul | Kim majburlaydi |
+| Usul | Kim nazorat qiladi |
 |---|---|
-| Promptda: “keyin auth testlarini ishga tushir va o‘tguncha davom et” | Model o‘zi |
-| `/goal tests/auth dagi hamma testlar o‘tadi va lint toza` | Alohida model har turn’dan keyin tekshiradi |
-| `Stop` hook: `pnpm tsc --noEmit 1>&2 \|\| exit 2` (8-bob) | Harness — typecheck o‘tmaguncha tugatolmaydi |
-| `/code-review` — kodni yozilishini ko‘rmagan subagent | Mustaqil kontekst |
-| `/verify` — ilovani build qilib, ishga tushirib, natijani ko‘radi | Testlar ko‘rmaydigan xatolar |
+| Topshiriqda: “auth testlarini ishlat, o‘tguncha davom et” | Agentning o‘zi |
+| `/goal tests/auth dagi hamma testlar o‘tadi va lint toza` | Alohida model |
+| `Stop` hook: `pnpm tsc --noEmit 1>&2 \|\| exit 2` (8-bob) | Dastur: o‘tmaguncha tugata olmaydi |
+| `/code-review` | Kod yozilishini ko‘rmagan boshqa agent |
+| `/verify` | Dasturni ishga tushirib ko‘radi |
 
-Qaysi birini tanlasangiz ham — **dalil** so‘rang: ishga tushirilgan buyruq va uning chiqishi yoki skrinshot. “Hamma testlar o‘tdi” degan gap o‘zi deyarli hech narsa demaydi; chiqishni o‘qish qayta ishga tushirishdan tezroq. Siz kuzatmagan sessiya uchun bu — yagona dalil.
+Har doim **dalil** so‘rang: ishlatilgan buyruq va uning natijasi yoki ekran surati.
 
 ## TDD: avval test, keyin kod
 
-**Vazifasi.** Agentga aniq, o‘zgarmas nishon berish: testlar **spetsifikatsiya**, kod — ularni qondirish.
+**Bu nima.** **TDD** — avval test yoziladi, keyin kod. Test — aniq maqsad: “mana shu ishlasin”. Agent unga qarab o‘zi tuzatib boradi.
 
-::: sim tdd-sikl | Nishon qulflangan holat va agent nishonni surib yuborgani.
+::: sim tdd-sikl | Test qulflangan holat va agent testning o‘zini o‘zgartirib yuborgani.
 :::
 
-1. **Qizil.** Spec bo‘yicha testlarni yozing (o‘zingiz yoki agent bilan) — implementatsiyasiz. Ishga tushiring: **yiqilishi** kerak, va to‘g‘ri sabab bilan (`fetchUser is not a function` emas, assertion).
-2. **Commit.** Testlarni alohida commit qiling — keyin o‘zgarganini diff darhol ko‘rsatadi.
-3. **Yashil.** “Testlarni o‘zgartirmasdan, ular o‘tadigan qilib implementatsiya qil” — va buni majburlang: `PreToolUse` hook test fayllarini tahrirlashni bloklaydi (mashq 12.3) yoki shu bosqichga `deny: ["Edit(**/*.test.ts)"]`.
-4. **Refaktor.** Testlar yashil — endi tozalash (`/simplify`), testlar yana o‘tadi.
-5. **Review.** Spec bo‘yicha: har talab bajarilganmi, ro‘yxatdagi chegaraviy holatlarga test bormi.
+1. **Qizil.** Talab bo‘yicha testlarni yozing, kodsiz. Ular **yiqilishi** kerak va to‘g‘ri sababdan (“200 keldi, 429 kutilgan”).
+2. **Saqlang.** Testlarni alohida commit qiling, keyin kimdir o‘zgartirsa, ko‘rinadi.
+3. **Yashil.** “Testlarni o‘zgartirmasdan, ular o‘tadigan kod yoz.” Buni majburiy qiling: hook (12.3-mashq) yoki `deny: ["Edit(**/*.test.ts)"]`.
+4. **Tozalash.** Testlar yashil turganda kodni soddalashtirasiz.
+5. **Tekshirish.** Har talab bajarilganmi, chekka holatlarga test bormi.
 
 ```text
 tests/rate-limit.test.ts dagi testlar SPEC.md ning 1–4-bandlariga mos.
@@ -85,16 +83,16 @@ Testlarni o‘zgartirma. src/middleware/rate-limit.ts ni ular o‘tadigan qilib 
 Har o‘zgarishdan keyin `pnpm test tests/rate-limit.test.ts` ni ishga tushir; oxirida chiqishni ko‘rsat.
 ```
 
-Nega ishlaydi: agent nishonga qarab takrorlay oladi (test chiqishini o‘qiydi, tuzatadi), lekin nishonni **siljita olmaydi**. Testsiz “tuzat” topshirig‘ida esa eng oson yo‘l — testni o‘zgartirish.
+**Nega testlar qulflanadi.** Agentga eng oson yo‘l — kodni emas, testni o‘zgartirish. Bu yo‘l yopiq bo‘lsa, kodni tuzatadi.
 
 ::: tip Maslahat
-Test sifatini ham tekshiring: agent yozgan testlar ko‘pincha implementatsiyani takrorlaydi (mock’lar o‘zi qaytargan qiymatni tekshiradi). **Mutatsion test** (Stryker) — kodga kichik o‘zgarish kiritib, testlar uni ushlashini tekshiradi (mashq 12.5). Tirik qolgan mutant — testlanmagan xatti-harakat.
+Testlarning o‘zini ham tekshiring: agent ko‘pincha hech narsani tekshirmaydigan test yozadi. **Mutatsion test** (Stryker) kodni ataylab biroz buzadi va testlar buni sezadimi, ko‘radi (12.5-mashq). Sezmasa — o‘sha joy tekshirilmagan.
 :::
 
 ## /code-review va qo‘shni buyruqlar
 
 ::: api /code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all] [maqsad] ¦ bundled skill
-Joriy branch’ning o‘zgarishlarini (upstream’dan oldingi commit’lar + commit qilinmaganlar) **to‘g‘rilik xatolari** uchun ko‘rib chiqadi. Terminalda fonda, **alohida kontekstli** subagent sifatida ishlaydi — kodni yozgan mulohazani ko‘rmagan, shuning uchun unga “ishonib qolmaydi”. `CLAUDE.md` ga amal qiladi.
+Hozirgi o‘zgarishlaringizda **xato qidiradi**. Buni kod yozilishini ko‘rmagan alohida agent qiladi, shuning uchun “men ataylab shunday qildim” degan gapga ishonmaydi.
 
 ```text
 /code-review                     # joriy branch
@@ -104,21 +102,28 @@ Joriy branch’ning o‘zgarishlarini (upstream’dan oldingi commit’lar + com
 /code-review ultra               # bulutda ko‘p agentli chuqur review
 ```
 
-**Effort:** `low` — eng ishonchli topilmalar, kam soxta signal; `medium`…`max` — qamrov kengayadi. **Qaytaradi:** topilmalar ro‘yxati (fayl, qator, qisqa tavsif, toifa) — suhbatga yoki `--comment` bilan PR’ga.
+::: izoh
+`/code-review high --fix` :: Chuqurroq qidiradi va topganini tuzatadi.
+`/code-review 1234 --comment` :: 1234-pull request’ga izoh qilib yozadi.
+`/code-review main...feature/rl` :: Ikki branch farqini ko‘radi.
+`/code-review ultra` :: Bulutda bir nechta agent bilan.
+:::
 
-**Qachon:** har PR’dan oldin, ayniqsa agent yozgan diff uchun. **Qachon emas:** uslub va formatlash — bu linter ishi.
+`low` — faqat ishonchli topilmalar, yuqorisi ko‘proq topadi, lekin yanglishishi ham ko‘payadi.
 
-**Tipik xato:** `--fix` dan keyin `/rewind` bilan qaytaraman deb o‘ylash — fondagi review tahrirlari checkpoint’dan tashqarida; git bilan qaytaring.
+**Qachon:** har pull request’dan oldin. Uslub va formatlash uchun emas, buni linter qiladi.
+
+**Tipik xato:** `--fix` dan keyin `/rewind` bilan qaytaraman deb o‘ylash. Bu o‘zgarishlar unga kirmaydi, git bilan qaytaring.
 :::
 
 | Buyruq | Nima qiladi |
 |---|---|
-| `/security-review` | Branch diff’ini xavfsizlik uchun: in’ektsiya, avtorizatsiya, ma’lumot sizishi |
-| `/simplify` | To‘rt parallel agent: mavjud yordamchilarni qayta ishlatish, soddalashtirish, samaradorlik, abstraksiya darajasi — **tuzatishlarni qo‘llaydi**, xato qidirmaydi |
-| `/verify` | Ilovani build qilib ishga tushiradi va natijani kuzatadi |
+| `/security-review` | Xavfsizlik bo‘yicha qaraydi |
+| `/simplify` | Kodni soddalashtiradi, takrorini yo‘qotadi; xato qidirmaydi |
+| `/verify` | Dasturni ishga tushirib ko‘radi |
 | `/diff` | Nima o‘zgarganini ko‘rsatadi |
 
-**Spec bo‘yicha review.** Umumiy “xato qidir” o‘rniga rejangizga qarshi tekshirish:
+**Talab bo‘yicha tekshirish.** “Xato qidir” deyish o‘rniga aniq narsaga solishtirtiring:
 
 ```text
 subagent bilan rate limiter diff’ini SPEC.md ga qarshi review qil: har talab bajarilganmi,
@@ -126,97 +131,90 @@ ro‘yxatdagi chegaraviy holatlarga test bormi; faqat to‘g‘rilikka ta’sir 
 ```
 
 ::: warn Diqqat
-“Uslubni tashla”ni olib tashlamang. Muammo qidirishga buyurilgan reviewer **doim** nimadir topadi. Har topilmani tuzatsangiz — ortiqcha abstraksiya qatlamlari va bo‘lishi mumkin bo‘lmagan holatlar uchun testlar bilan yakunlanasiz. Topilmalarni **saralang**: to‘g‘rilik va xavfsizlik — tuzatiladi, didga oid — ixtiyoriy.
+“Uslubni tashla” qismini qoldiring. Xato qidirishga aytilgan agent **doim** nimadir topadi. Hammasini tuzatsangiz, keraksiz murakkab kod bilan qolasiz. To‘g‘rilik va xavfsizlikni tuzating, qolgani — ixtiyoriy.
 :::
 
 ## Code Review: GitHub’da har PR
 
-**Vazifasi.** Repo’dagi har PR’ni avtomatik, bir xil sifatda ko‘rib chiqish — odam review’idan **oldin**.
+**Bu nima.** Har pull request’ni o‘zi ko‘rib chiqadigan tayyor xizmat (Team va Enterprise). Odam ko‘rishidan **oldin** ishlaydi. To‘rt qadam: xatolarni qidiradi → yanglishganlarini olib tashlaydi → muhimiga qarab tartiblaydi → tegishli qatorlarga izoh yozadi.
 
-Team va Enterprise tariflari uchun boshqariladigan xizmat: tashkilot egasi Claude GitHub App’ni o‘rnatadi va repo’larni tanlaydi. Review Anthropic infratuzilmasida to‘rt bosqichda ishlaydi:
+U pull request’ni tasdiqlamaydi ham, to‘xtatmaydi ham, faqat o‘qiydi. Uch daraja: **Quick**, **Standard**, **Deep**. Qo‘lda chaqirish: `@claude review` izohi. Nimaga qarashini `REVIEW.md` da yozasiz. U **asosiy branch’dan** o‘qiladi, shuning uchun pull request muallifi qoidani o‘zgartira olmaydi.
 
-1. **Find** — bir nechta agent diff va atrofdagi kodni parallel ko‘radi;
-2. **Verify** — tekshiruv bosqichi nomzod topilmalarni kodga solishtirib, soxta signallarni olib tashlaydi;
-3. **Rank** — takrorlar birlashtiriladi, jiddiylik bo‘yicha saralanadi;
-4. **Post** — tegishli qatorlarga inline izohlar, umumiy xulosa va **Claude Code Review** check run.
-
-Review o‘zi PR’ni tasdiqlamaydi va bloklamaydi; repo’ga faqat o‘qish huquqi bilan kiradi, kodni ishga tushirmaydi. Darajalar: **Quick**, **Standard** (standart), **Deep**. Qo‘lda: yozish huquqi bor odam PR’ga `@claude review` yozadi. Nimani belgilashni `REVIEW.md` va `CLAUDE.md` sozlaydi; `REVIEW.md` **asosiy branch’dan** o‘qiladi, PR’ning o‘zidan emas — PR muallifi review qoidalarini o‘zgartira olmaydi.
-
-| Variant | Nima boshlaydi | Qayerda |
+| Variant | Kim boshlaydi | Qayerda ishlaydi |
 |---|---|---|
-| Code Review | PR hodisasi yoki `@claude review` | Anthropic infratuzilmasi |
-| `/code-review` | Siz, sessiyada | Sizning sessiyangiz, har tarifda |
-| `/code-review ultra` | Siz | Bulut sandbox |
-| GitHub Actions / GitLab CI (13-bob) | Pipeline hodisalari | O‘z runner’laringiz |
-| O‘z reviewer’ingiz (7-bob) | Siz yoki agent | Claude Code qayerda bo‘lsa |
+| Code Review | Pull request ochilganda yoki `@claude review` | Anthropic serverida |
+| `/code-review` | Siz | Kompyuteringizda |
+| `/code-review ultra` | Siz | Bulutda |
+| GitHub Actions / GitLab CI (13-bob) | Pull request ochilganda | O‘z CI’ngizda |
+| O‘zingiz yozgan tekshiruvchi (7-bob) | Siz yoki agent | Kompyuteringizda |
 
 ::: note Eslatma
-Topilmasiz review “kod xatosiz va xavfsiz” degani emas. Avtomatik review — qatlamlardan biri; u odam review’ini **qisqartiradi**, almashtirmaydi.
+Hech narsa topilmadi — “kod xatosiz” degani emas. Avtomatik tekshiruv odam ishini **qisqartiradi**, almashtirmaydi.
 :::
 
 ## Odam review’i: cheklist
 
-**Vazifasi.** Cheklangan vaqtni eng xavfli joylarga sarflash.
+Vaqtingiz kam, shuning uchun eng xavfli joylarga qarang:
 
-1. **Hajm.** `git diff --stat`. ~400 qatordan katta va bog‘liq bo‘lmagan o‘zgarishlar — bo‘lishni so‘rang.
-2. **Testlar birinchi.** Nima tekshirilyapti? Test fayllari **o‘zgarganmi** — nega? `skip`, `only`, yumshatilgan assertion, yangilangan snapshot?
-3. **Bog‘liqliklar.** `package.json`/lockfile’da yangi paket — mavjudmi, nomi mashhur paketga o‘xshashmi (typosquat), yaqinda yaratilganmi?
-4. **Xato yo‘llari.** Har `catch`, `?? default`, `|| null` — xato **yashirilyaptimi**?
-5. **Chegaralar.** Kiruvchi ma’lumot validatsiyasi, avtorizatsiya, SQL parametrlari, sirlar.
-6. **Doira.** So‘ralmagan fayllar, “yo‘l-yo‘lakay” refaktor, o‘chirilgan kod.
-7. **Ishga tushirib ko‘ring.** Kamida asosiy yo‘lni — yoki `/verify` natijasini.
-8. **Tushuntira olasizmi?** Har funksiya nega shunday ekanini ayta olmasangiz — so‘rang yoki qayta yozdiring.
+1. **Hajmi.** `git diff --stat`. 400 qatordan katta bo‘lsa, bo‘lib berishni so‘rang.
+2. **Avval testlar.** O‘zgarganmi, nega? `skip`, `only`, yumshatilgan tekshiruv yo‘qmi?
+3. **Yangi paketlar.** Haqiqatan bormi, nomi mashhuriga shunchaki o‘xshash emasmi?
+4. **Xato yo‘llari.** Har `catch`, `?? default` — xato **yashirilmayaptimi**?
+5. **Xavfsizlik.** Kelgan ma’lumot tekshirilganmi, ruxsat bormi, SQL xavfsizmi?
+6. **So‘ralmagan narsa.** Ortiqcha fayllar, o‘chirilgan kod.
+7. **Ishlatib ko‘ring.** Kamida asosiy yo‘lini.
+8. **Tushuntirib bera olasizmi?** Bera olmasangiz, so‘rang yoki qayta yozdiring.
 
-**PR gigiyenasi.** Kichik, mantiqiy commit’lar; PR tavsifida — nima, nega, **qanday tekshirildi** (buyruq va chiqish), xavf va orqaga qaytarish rejasi, AI ishtiroki (mashq 12.4). Branch protection: agent ochgan PR’ni kamida bitta odam tasdiqlaydi, agent o‘z PR’ini merge qilmaydi (auto rejim klassifikatori buni standart bo‘yicha bloklaydi).
+**Pull request qanday bo‘lsin.** Kichik; tavsifida nima, nega va **qanday tekshirilgani** (buyruq va natijasi), xavfi, qanday qaytarish, AI qatnashgani (12.4-mashq). Agent ochganini kamida bitta odam tasdiqlasin.
 
-**Nimani o‘lchash.** Yozilgan qatorlar emas: qaytarilgan (revert) PR’lar, review aylanishlari soni, CI yiqilishlari, production’ga o‘tib ketgan xatolar. Agent ishini baholashning yagona halol yo‘li — **natija sifati**.
+**Nimani o‘lchash.** Yozilgan qatorlarni emas: qaytarib olingan o‘zgarishlar, CI yiqilishlari, saytga o‘tib ketgan xatolar sonini.
 
 ::: rare
-- **`/code-review --max-findings all`** — standart chegarasiz hamma topilmalar.
-- **`skillOverrides: { "code-review": "user-invocable-only" }`** — agent review’ni o‘zi boshlamasin.
-- **`claude ultrareview`** — CI’dan bulutli chuqur review; natijani stdout’ga chiqaradi.
-- **Claude Approvals** — Code Review natijasi tasdiqlash siyosatida hisoblanadigan repo’lar.
-- **Security guidance plugin** — sessiya davomida agent o‘z o‘zgarishlarini xavfsizlik uchun ko‘rib chiqadi.
-- **O‘z `code-review` skill’ingiz** — bir xil nomli loyiha skill’i o‘rnatilganini almashtiradi.
+- **`/code-review --max-findings all`** — hamma topilmalar.
+- **`skillOverrides: { "code-review": "user-invocable-only" }`** — agent buni o‘zi boshlamasin.
+- **`claude ultrareview`** — CI’dan bulutdagi chuqur tekshiruv.
+- **Claude Approvals** — natija tasdiqlash qoidasida hisobga olinadi.
+- **Security guidance plugin** — agent ish davomida xavfsizlikka qarab boradi.
+- **O‘zingizning `code-review` skill’ingiz** tayyorining o‘rniga ishlaydi.
 :::
 
 ## Muqobillar
 
-| Vosita | Nimani beradi |
+| Vosita | Nima beradi |
 |---|---|
-| **Typecheck, linter** (`tsc`, ESLint) | Deterministik, arzon — birinchi qatlam |
-| **SAST** (Semgrep, CodeQL) | Ma’lum xavfsizlik naqshlari, qoidalar bilan |
+| **Turlar va lint** (`tsc`, ESLint) | Arzon va aniq — birinchi tekshiruv |
+| **SAST** (Semgrep, CodeQL) | Ma’lum xavfsizlik xatolari |
 | **Mutatsion test** (Stryker) | Testlar haqiqatan nimani ushlashi |
-| **Property-based test** (fast-check) | Model o‘ylamagan kirishlar |
-| **Juft review** | Kontekst va domen bilimi — almashtirib bo‘lmaydi |
-| **Ikkinchi sessiya** | Bepul mustaqil reviewer: biri yozadi, ikkinchisi `@fayl` ni o‘qib review qiladi |
+| **Property-based test** (fast-check) | Hech kim o‘ylamagan qiymatlar bilan sinash |
+| **Hamkasb** | Loyihani biladi, o‘rnini hech narsa bosmaydi |
+| **Ikkinchi suhbat** | Biri yozadi, ikkinchisi tekshiradi |
 
 ## Tipik xatolar
 
-1. **Yashil CI’ga ishonib, diff’ni o‘qimaslik.**
-2. **Test fayllari o‘zgarganini ko‘rmaslik** — agent testni “tuzatgan”.
-3. **“Hamma testlar o‘tdi” gapini dalil deb qabul qilish.**
-4. **Reviewer’ning har topilmasini tuzatish** — kod shishib ketadi.
-5. **Bitta ulkan PR** — review qilib bo‘lmaydi, odam “LGTM” yozadi.
-6. **Yangi paketni tekshirmasdan qabul qilish** — slopsquatting.
-7. **Kodni yozgan sessiyaning o‘zidan review so‘rash** — u o‘z mulohazasiga ishonadi; yangi kontekst kerak.
-8. **TDD’da testlarni qulflamaslik.**
-9. **Avtomatik review topilmasiz — “xavfsiz” deb merge qilish.**
-10. **Tushunmagan kodni merge qilish** — keyin uni hech kim tuzata olmaydi.
+1. **CI yashil deb, o‘qimaslik.**
+2. **Testlar o‘zgarganini sezmaslik.**
+3. **“Testlar o‘tdi” degan gapga ishonish.**
+4. **Har topilmani tuzatish.**
+5. **Bitta ulkan pull request.**
+6. **Yangi paketni tekshirmaslik.**
+7. **Kodni yozgan suhbatning o‘zidan tekshirtirish.**
+8. **Testlarni qulflamaslik.**
+9. **Topilma yo‘q — demak xavfsiz, deb o‘ylash.**
+10. **Tushunmagan kodni qabul qilish.**
 
 ## Xavfsizlik
 
-- Agent kodi xavfsizlik review’idan **o‘tadi**, istisnosiz: autentifikatsiya, avtorizatsiya, kirish validatsiyasi, sirlar, bog‘liqliklar.
-- `REVIEW.md`/`CLAUDE.md` dagi review qoidalarini PR muallifi o‘zgartira olmasin (asosiy branch’dan o‘qiladi — Code Review’da shunday).
-- Agent PR’i uchun ham branch protection, majburiy CI va odam tasdig‘i.
-- Lockfile va bog‘liqlik o‘zgarishlari — alohida e’tibor; `npm view <paket> time` va yuklab olishlar soni.
+- Agent kodi xavfsizlik tekshiruvidan **doim** o‘tadi: kirish, ruxsat, kelgan ma’lumot, sirlar, paketlar.
+- Tekshirish qoidalarini pull request muallifi o‘zgartira olmasin.
+- Agent ochgan pull request’ga ham majburiy CI va odam tasdig‘i.
+- Paketlar o‘zgarsa, alohida qarang: `npm view <paket> time` va yuklanishlar soni.
 
 ::: new Review 2026
-- **`/code-review`** — bundled skill: effort darajalari, `--fix`, `--comment` (GitHub va GitLab), `--max-findings`; `/review` — taxallus.
-- **`/code-review ultra`** (ultrareview) — bulutda ko‘p agentli chuqur review.
-- **`/simplify`** endi faqat tozalash; xato qidirish — `/code-review`.
-- **Code Review** (GitHub, Team/Enterprise) — Find → Verify → Rank → Post, Quick/Standard/Deep, `REVIEW.md`.
-- **`/verify`** va **`/goal`** — ishga tushirib tekshirish va qo‘shimcha model bilan maqsad nazorati.
+- **`/code-review`** — darajalar, `--fix`, `--comment`, `--max-findings`; `/review` — qisqa nomi.
+- **`/code-review ultra`** — bulutda chuqur tekshiruv.
+- **`/simplify`** endi faqat soddalashtiradi.
+- **Code Review** (Team/Enterprise) — har pull request’da o‘zi ishlaydi, `REVIEW.md`.
+- **`/verify`** va **`/goal`** — ishga tushirib ko‘rish va maqsadni nazorat qilish.
 :::
 
 ## Mashqlar

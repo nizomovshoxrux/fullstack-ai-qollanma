@@ -167,6 +167,7 @@ function readJson(msg: Anthropic.Message) {
   catch { return { ok: false, reason: 'invalid' } as const }
 }
 ```
+
 ::: izoh
 `if (msg.stop_reason === 'refusal')` :: Rad etilgan — JSON’ga qaramaymiz ham.
 `if (msg.stop_reason === 'max_tokens')` :: Uzilgan — o‘qimaymiz.
@@ -195,6 +196,7 @@ async function extractWithRetry(text: string) {
   }
 }
 ```
+
 ::: izoh
 `for (let attempt = 1; attempt <= 2; attempt++)` :: Ko‘pi bilan ikki marta.
 `return format.parse(raw)` :: Zod’dan o‘tdi — tayyor.
@@ -242,6 +244,7 @@ async draft(@CurrentUser() user: User, @Body() dto: DraftFromTextDto) {
   }
 }
 ```
+
 ::: izoh
 `await this.projects.members(dto.projectId, user)` :: Loyiha a’zolari. Odamning shu loyihaga ruxsati ham shu yerda tekshiriladi.
 `{ today: todayIn(user.tz), members: … }` :: Modelga bugungi sana va ismlar beriladi.

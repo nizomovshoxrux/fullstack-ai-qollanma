@@ -8,14 +8,14 @@ zonename: Kirish
 roadmap: System Design: 1–32-haftalar bilan parallel
 time: 1–2 soat
 versions: Sxemalar 2026-dekabr holatiga
-lead: Oldingi tomlar “qanday yozaman” degan savolga javob berdi. Bu tom “nima quraman va nega aynan shunday” haqida: nechta server, qaysi baza, kesh kerakmi, bittasi yiqilsa nima bo‘ladi. Chizmani chizib qo‘yish bilan tugamaydi — dizayningizni simulyatorda yuklama ostida ishlatib, qayerda sinishini o‘zingiz ko‘rasiz.
+lead: Oldingi tomlarda kod yozishni o‘rgandik. Bu tomda boshqa savollar: tizimga nechta server kerak, qaysi baza to‘g‘ri keladi, kesh kerakmi, bittasi o‘chib qolsa nima bo‘ladi? Bularga javob topish **tizimni loyihalash** (system design) deyiladi. Chizma chizish bilan tugamaydi: dizayningizni simulyatorda ishlatib, qayerda to‘xtab qolishini o‘zingiz ko‘rasiz.
 ---
 
 ## System design nima
 
-**Vazifasi.** Talabdan tizimgacha bo‘lgan yo‘l: qaysi qismlar bo‘ladi, ular qanday gaplashadi va biri ishlamay qolsa nima bo‘ladi.
+**Bu nima.** Kod yozishdan oldin tizim qanday qismlardan iborat bo‘lishini, ular qanday gaplashishini va biri ishlamay qolsa nima bo‘lishini o‘ylab chiqish.
 
-Kod yozishdan farqi — bitta to‘g‘ri javob yo‘q. Har qaror **savdo**: tezlik uchun izchillikni, arzonlik uchun mavjudlikni, soddalik uchun masshtabni berasiz. Yaxshi dizayner “eng zo‘r texnologiya”ni emas, **shu vaziyatga yetadigan eng oddiysini** tanlaydi va qachon qayta ko‘rish kerakligini oldindan aytadi.
+Kod yozishdan farqi: bitta to‘g‘ri javob yo‘q. Har qarorda nimadir olasiz va nimadir berasiz. Tezroq ishlasin desangiz, ma’lumot biroz eski bo‘lishi mumkin, arzonroq bo‘lsin desangiz, zaxira kamroq bo‘ladi. Yaxshi qaror — eng mashhur texnologiya emas, **shu vaziyatga yetadigan eng oddiysi**.
 
 | Savol | Yomon javob | Yaxshi javob |
 |---|---|---|
@@ -25,28 +25,28 @@ Kod yozishdan farqi — bitta to‘g‘ri javob yo‘q. Har qaror **savdo**: tez
 
 ## To‘qqiz qadam
 
-Har dizayn mashqi shu tuzilmada bajariladi. Suhbatda ham, ishdagi hujjatda ham tartib bir xil.
+Har loyihani shu tartibda o‘ylab chiqing. Ishda ham, ishga kirish suhbatida ham tartib bir xil.
 
 ::: sim dizayn-usuli | To‘qqiz bekat bo‘ylab yuring: har birida bitta misol — “izoh yozilsa, xabar borsin”.
 :::
 
 ### Kichik misol: vazifaga izoh yozilsa, xabar borsin
 
-1. **Funksional.** Izoh yozilganda vazifa ishtirokchilariga saytda va emailda xabar boradi. Foydalanuvchi emailni o‘chira oladi.
-2. **Nofunksional.** 20 000 kunlik foydalanuvchi, kuniga ~15 000 izoh — cho‘qqida soniyasiga 1 tadan kam. Izoh saqlash p95 < 200 ms. Email 1 daqiqagacha kechiksa bo‘ladi. Xabar yo‘qolmasin.
-3. **Komponentlar.** API, PostgreSQL, outbox jadvali, worker, tashqi email xizmati, saytga — SSE.
-4. **Oqim.** `POST /comments` → bitta tranzaksiyada izoh va hodisa yoziladi → `201`. Keyin fonda: worker hodisani oladi → ishtirokchilarni topadi → SSE va email.
-5. **Nosozlik.** Email xizmati ishlamasa — navbatda kutadi, backoff bilan qayta uriniladi, 24 soatdan keyin DLQ. Worker ikki marta yuborishi mumkin — `(hodisa, odam)` bo‘yicha unique.
-6. **Chegara.** Ishtirokchi ro‘yxati tenant ichidan olinadi. Izoh matni emailda escape qilinadi.
-7. **Trade-off.** Sinxron yuborsak, kod oddiyroq bo‘lardi, lekin email xizmati 5 soniya javob bermasa, izoh ham saqlanmaydi.
-8. **Diagramma.** Uch quti va ikki strelka — shuning o‘zi yetadi.
-9. **ADR.** “Outbox + BullMQ. Muqobil: to‘g‘ridan-to‘g‘ri chaqiruv. Kuniga 1 mln hodisadan oshsa, qayta ko‘ramiz.”
+1. **Tizim nima qiladi.** Izoh yozilsa, ishtirokchilarga saytda va emailda xabar boradi. Email’ni o‘chirib qo‘ysa bo‘ladi.
+2. **Qanchalik katta va tez.** Kuniga 20 000 odam, 15 000 izoh — eng band paytda ham soniyasiga bittadan kam. Izoh 0,2 soniyada saqlansin. Email 1 daqiqa kechiksa mayli, lekin yo‘qolmasin.
+3. **Qanday qismlar.** API, PostgreSQL, yuboriladigan xabarlar jadvali (outbox), fon dasturi (worker), email xizmati, saytga jonli xabar (SSE).
+4. **Ma’lumot yo‘li.** `POST /comments` → izoh va “xabar yuborish kerak” degan yozuv birga saqlanadi → foydalanuvchiga `201`. Keyin fonda: fon dasturi yozuvni oladi, ishtirokchilarni topadi, xabar yuboradi.
+5. **Nima buzilishi mumkin.** Email xizmati o‘chsa, xabar kutib turadi va qayta uriniladi, 24 soatda ham bo‘lmasa, alohida ro‘yxatga (DLQ) tushadi. Bitta xat ikki marta ketmasligi uchun `(hodisa, odam)` juftligi takrorlanmas qilinadi.
+6. **Kim nimani ko‘radi.** Xabar faqat shu tashkilot odamlariga boradi. Izoh matni emailga qo‘yishdan oldin zararsizlantiriladi.
+7. **Nimani berdik.** Email’ni darhol yuborish osonroq edi. Lekin email xizmati 5 soniya javob bermasa, izoh ham saqlanmasdi.
+8. **Chizma.** Uchta quti va ikkita strelka yetadi.
+9. **Qarorni yozib qo‘yish.** “Outbox + BullMQ. Yana bir yo‘l: darhol yuborish. Kuniga 1 mln xabardan oshsa, qayta ko‘ramiz.” Bu qisqa hujjat **ADR** deyiladi.
 
-Butun dizayn bir betga sig‘di. Ko‘pchilik funksiyalar uchun shu hajm to‘g‘ri.
+Hammasi bir betga sig‘di. Ko‘p ishga shu yetadi.
 
 ## Simulyator va dizayn yozuvi
 
-Bu tomdagi mashqlarning bir qismida dizaynni **YAML** ko‘rinishida yozasiz, tekshiruvchi esa unga yuklama beradi, nusxalarni “o‘ldiradi”, zonani uzadi va kechikish, xato, narxni o‘lchaydi. Yozayotganingizda muharrir ostida **jonli sxema** chiziladi: qaysi qism qizarganini, narxni va zaxirasiz nuqtalarni darhol ko‘rasiz, sinovlarni esa tugma bilan o‘ynatasiz. Xuddi shu model — [Arxitektura simulyatorida](#lab-arxitektura).
+Ba’zi mashqlarda tizimni **YAML** ko‘rinishida yozasiz: qanday qismlar bor va so‘rov qaysi yo‘ldan o‘tadi. Tekshiruvchi unga so‘rov yuboradi, serverlarni o‘chiradi va tezlik, xato, narxni o‘lchaydi. Yozayotganingizda pastda jonli rasm chiziladi: qaysi qism to‘lib qolgani darhol ko‘rinadi. Xuddi shu narsani tugmalar bilan [arxitektura simulyatorida](#lab-arxitektura) sinasa bo‘ladi.
 
 ```yaml
 components:
@@ -60,40 +60,49 @@ routes:                      # so‘rov qaysi qismlardan o‘tadi
   write: { path: [lb, api, db], share: 0.1, write: true }
 ```
 
-::: api components: <nom>: { type, … } ¦ dizayn qismlari
-| `type` | Nima | Asosiy maydonlar | Oyiga |
-|---|---|---|---|
-| `lb` | Load balancer | `managed: true` — provayder o‘zi takrorlaydi | $20 |
-| `service` | API | `replicas`, `size`, `zones`, `autoscale: { min, max, target, delay }`, `pool` | $15 dan |
-| `cache` | Redis | `replicas`, `size`, `hit` (0…1) | $15 dan |
-| `db` | PostgreSQL | `size`, `replicas` (o‘qish nusxalari), `standby`, `pooler`, `shards` | $30 dan |
-| `queue` | Navbat | — | $15 |
-| `worker` | Fon ishchisi | `replicas`, `size`, `ms` (bitta ish) | $15 dan |
-| `cdn` | CDN | `hit` | $25 |
-| `external` | Tashqi API, AI | `latency`, `timeout`, `breaker`, `fallback`, `limit` | `price` |
-| `storage` | S3 | — | $10 |
+::: izoh
+`lb:    { type: lb` :: So‘rovlarni serverlar orasida taqsimlovchi.
+`api:   { type: service, replicas: 3, size: s }` :: Dastur serveri: 3 ta, kichik o‘lchamli.
+`cache: { type: cache, hit: 0.8 }` :: Tayyor javoblar ombori: 10 so‘rovdan 8 tasiga javob shu yerda.
+`db:    { type: db, size: m, standby: true }` :: Baza, zaxira nusxasi bilan.
+`path: [lb, api, cache, db], share: 0.9` :: So‘rovlarning 90 % i shu yo‘ldan o‘tadi: o‘qish.
+`write: true` :: Bu yo‘l — yozish, kesh unga yordam bermaydi.
+:::
 
-`size`: `xs` 0,5 · `s` 1 · `m` 2 · `l` 4 · `xl` 8 yadro. Narx hajmga qarab o‘sadi: `s` API — $15, `m` — $30, `l` — $60; baza: `s` $30, `m` $75, `l` $180, `xl` $420.
+::: api components: <nom>: { type, … } ¦ dizayn qismlari
+| `type` | Nima | Nimani sozlash mumkin | Oyiga |
+|---|---|---|---|
+| `lb` | So‘rovlarni taqsimlovchi | `managed: true` — provayder o‘zi zaxiralaydi | $20 |
+| `service` | Dastur serveri (API) | `replicas` — nechta, `size` — kattaligi, `zones` — nechta data-markazda, `autoscale: { min, max, target, delay }` — o‘zi ko‘payishi, `pool` — bazaga ulanishlar | $15 dan |
+| `cache` | Tayyor javoblar (Redis) | `replicas`, `size`, `hit` — qancha qismiga javob beradi (0…1) | $15 dan |
+| `db` | Baza (PostgreSQL) | `size`, `replicas` — o‘qish uchun nusxalar, `standby` — zaxira, `pooler` — ulanishlarni birlashtiruvchi, `shards` — necha serverga bo‘lingan | $30 dan |
+| `queue` | Navbat | — | $15 |
+| `worker` | Fon dasturi | `replicas`, `size`, `ms` — bitta ishga ketadigan vaqt | $15 dan |
+| `cdn` | Fayllarni yaqin joydan berish | `hit` | $25 |
+| `external` | Tashqi xizmat, AI | `latency` — javob vaqti, `timeout` — kutish chegarasi, `breaker`, `fallback` — himoyalar, `limit` | `price` |
+| `storage` | Fayl ombori (S3) | — | $10 |
+
+`size` — nechta protsessor yadrosi: `xs` 0,5 · `s` 1 · `m` 2 · `l` 4 · `xl` 8. Kattasi qimmatroq: API `s` — $15, `m` — $30, `l` — $60; baza `s` — $30, `m` — $75, `l` — $180, `xl` — $420.
 :::
 
 ::: api routes: <nom>: { path, share, write } ¦ yo‘llar
-- `path` — tartib bilan: birinchi qism so‘rovni qabul qiladi.
-- `share` — shu yo‘lga tushadigan ulush, yig‘indisi 1.
-- `write: true` — yozish: CDN va kesh yordam bermaydi, o‘qish replikasiga bormaydi.
-- `ms: { api: 300 }` — shu yo‘l uchun ish vaqti boshqacha bo‘lsa.
+- `path` — so‘rov qaysi qismlardan qaysi tartibda o‘tadi.
+- `share` — so‘rovlarning qancha qismi shu yo‘ldan ketadi. Hammasini qo‘shsa, 1 chiqadi.
+- `write: true` — bu yozish: CDN va kesh yordam bermaydi, o‘qish nusxasiga ham bormaydi.
+- `ms: { api: 300 }` — shu yo‘ldagi ish boshqacha vaqt olsa.
 
-Navbatdan (`queue`) keyingi qismlar **fonda** ishlaydi: foydalanuvchi ularni kutmaydi.
+Navbatdan (`queue`) keyingi qismlar **fonda** ishlaydi, foydalanuvchi ularni kutmaydi.
 :::
 
-Standart taxminlar: API bitta so‘rovga 8 ms protsessor sarflaydi, baza o‘qishga 2 ms, yozishga 5 ms. Ya’ni bitta `s` API ~125, bitta `s` baza ~500 o‘qishga yetadi — nazariy chegarada. Amalda 70 % dan oshirmaysiz: sababini [2-bobda](#t6-bob-2) ko‘rasiz.
+Hisobda shunday olingan: API bitta so‘rovga 8 ms sarflaydi, baza o‘qishga 2 ms, yozishga 5 ms. Demak bitta kichik API soniyasiga ~125 so‘rovga, bitta kichik baza ~500 o‘qishga ulguradi. Amalda 70 % dan oshirmaslik kerak, sababi [2-bobda](#t6-bob-2).
 
 ::: note Model haqida
-Simulyator — soddalashtirilgan hisob, haqiqiy tizimning nusxasi emas. U sizga **sabab va oqibatni** ko‘rsatadi. Aniq raqamni faqat o‘z tizimingizdagi yuklama testi (k6, autocannon) beradi.
+Simulyator — soddalashtirilgan hisob, haqiqiy tizim nusxasi emas. U **sabab va oqibatni** ko‘rsatadi. Aniq raqamni faqat o‘z tizimingizni sinab olasiz (k6, autocannon).
 :::
 
 ## 32 hafta: qaysi mavzu qayerda
 
-System design alohida bosqich emas: boshqa tomlar bilan yonma-yon, har juma bitta mashq (~95 daqiqa). Har dizaynni [14-bobdagi](#t6-bob-14) shablon bo‘yicha bir betga yozib, loyihangiz repo’sida saqlang.
+Bu mavzular alohida emas, boshqa tomlar bilan yonma-yon o‘rganiladi: har juma bitta mashq (~95 daqiqa). Har loyihani [14-bobdagi](#t6-bob-14) namuna bo‘yicha bir betga yozib, o‘z loyihangizda saqlang.
 
 | Hafta | Mavzu | Qayerda |
 |---|---|---|

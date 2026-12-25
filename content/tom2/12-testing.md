@@ -96,6 +96,7 @@ describe('TasksService', () => {
   })
 })
 ```
+
 ::: izoh
 `repo = new MemoryTasksRepository()` :: Baza o‘rniga xotirada saqlaydigan soxta nusxa. Har testda yangisi.
 `{ provide: TASKS_REPO, useValue: repo }` :: Servis bazani so‘rasa, shu soxtasi beriladi.

@@ -8,48 +8,50 @@ zonename: Avtomatlashtirish
 roadmap: 28-hafta
 time: 5–6 soat
 versions: Claude Code 2.1.358 · 30+ hodisa · command / http / mcp_tool / prompt / agent
-lead: “`.env` ni hech qachon tahrirlama” deb `CLAUDE.md` ga yozsangiz, agent deyarli har doim amal qiladi. “Deyarli” yetmaydigan joyda **hook** kerak: Claude Code siklning muayyan nuqtasida — asbob chaqiruvidan oldin, keyin, agent tugatmoqchi bo‘lganda, sessiya boshlanganda — **sizning skriptingizni** ishga tushiradi va natijasiga qarab amalni bloklaydi, davom ettiradi yoki agentga xabar beradi. Hook — model qarori emas, harness qoidasi. Bobda hodisalar, kirish va chiqish formati, chiqish kodlari va TaskFlow uchun to‘rtta amaliy hook.
+lead: `CLAUDE.md` ga “`.env` ga tegma” deb yozsangiz, agent deyarli har doim amal qiladi. “Deyarli” yetmaydigan joyda **hook** kerak. Bu — sizning kichik skriptingiz: agent biror ish qilishidan oldin, keyin yoki tugatmoqchi bo‘lganda uni dasturning o‘zi ishga tushiradi. Skript ishni to‘xtatishi, davom ettirishi yoki agentga gap aytishi mumkin. Bobda hook qanday yoziladi va TaskFlow uchun to‘rtta foydali hook bor.
 ---
 
 ## Hook nima
 
-**Vazifasi.** Har safar va istisnosiz bajarilishi kerak bo‘lgan amalni agentning “xotirasi”ga emas, harness’ga topshirish.
+**Bu nima.** Biror hodisa bo‘lganda **har doim** ishlaydigan skript. Uni model emas, Claude Code dasturi ishga tushiradi, shuning uchun unutilmaydi.
 
-::: sim hooklar | Ruxsat, bloklash va Stop hook.
+::: sim hooklar | Ruxsat berish, to‘xtatish va “test o‘tmaguncha tugatma”.
 :::
 
-| Hook | Skill (taqqoslash uchun) |
-|---|---|
-| Hodisada **har doim** ishlaydi | Model tavsifga qarab tanlaydi yoki siz chaqirasiz |
-| Skript, HTTP, MCP asbobi, prompt yoki agent | Model o‘qiydigan va talqin qiladigan ko‘rsatma |
-| Kontekst narxi — nol (natija qaytarmasa) | Tavsif doim, matn — ishlatilganda |
-| Formatlash, bloklash, loglash, xabarnoma | Mulohaza talab qiladigan jarayonlar |
+Skill bilan farqi:
 
-**Qoida:** hook — **nol istisnoli** qoida uchun. “Named export’larni afzal ko‘r” kabi istisnolari bor qoidalar `CLAUDE.md` da qoladi. Qirqta hook — ko‘pchiligi aslida afzallik bo‘lgan belgi; har biri ba’zan noto‘g‘ri ishlaydi va qo‘llab-quvvatlashni talab qiladi.
+| Hook | Skill |
+|---|---|
+| Hodisa bo‘lganda **har doim** ishlaydi | Agent kerak deb topsa ochadi |
+| Skript — bajariladi | Matn — agent o‘qib, tushunib bajaradi |
+| Joy olmaydi | Izohi joy oladi |
+| Formatlash, to‘xtatish, xabar berish | O‘ylab qilinadigan ish |
+
+**Qoida:** hook faqat **istisnosi yo‘q** narsaga. “Shunday yozgan ma’qul” kabi qoidalar `CLAUDE.md` da qolsin. Hook ko‘payib ketsa, ishga xalaqit bera boshlaydi.
 
 ## Asosiy hodisalar
 
-| Hodisa | Qachon | Bloklay oladimi |
+| Hodisa | Qachon ishlaydi | To‘xtata oladimi |
 |---|---|---|
-| `SessionStart` | Sessiya boshlanganda yoki davom etganda (`startup`, `resume`, `clear`, `compact`, `fork`) | Yo‘q; stdout kontekstga qo‘shiladi |
-| `UserPromptSubmit` | Xabaringiz agentga yetishidan oldin | Ha; stdout yoki `additionalContext` qo‘shiladi |
-| `PreToolUse` | Asbob chaqiruvidan **oldin** | **Ha** — chaqiruv bajarilmaydi |
-| `PermissionRequest` | Ruxsat so‘rovi chiqmoqchi bo‘lganda | `decision.behavior` orqali (allow/deny) |
-| `PostToolUse` | Asbob **muvaffaqiyatli** bajarilgandan keyin | Yo‘q (asbob bajarilgan); xabar agentga boradi |
-| `PostToolUseFailure` | Asbob xato bilan tugaganda | Yo‘q |
-| `Stop` | Agent javobini tugatmoqchi bo‘lganda | **Ha** — ishni davom ettirishga majburlaydi |
-| `SubagentStart`, `SubagentStop` | Subagent boshlanganda / tugaganda | `SubagentStop` — ha |
-| `PreCompact`, `PostCompact` | Ixchamlashdan oldin / keyin | `PreCompact` — ha |
-| `Notification` | Claude Code xabarnoma yuborganda (sizni kutyapti) | Yo‘q |
-| `InstructionsLoaded`, `FileChanged`, `CwdChanged`, `ConfigChange` | Ko‘rsatma yuklanganda, fayl o‘zgarganda, papka almashganda, sozlama o‘zgarganda | Turlicha |
-| `SessionEnd` | Sessiya tugaganda | Yo‘q |
+| `SessionStart` | Suhbat boshlanganda yoki davom etganda | Yo‘q; yozgani agentga boradi |
+| `UserPromptSubmit` | Xabaringiz agentga yetishidan oldin | Ha |
+| `PreToolUse` | Agent biror ish qilishidan **oldin** | **Ha** |
+| `PermissionRequest` | Ruxsat so‘ralmoqchi bo‘lganda | O‘zi javob bera oladi |
+| `PostToolUse` | Ish **bajarilgandan keyin** | Yo‘q, bo‘lib bo‘lgan; gapi agentga boradi |
+| `PostToolUseFailure` | Ish xato bilan tugaganda | Yo‘q |
+| `Stop` | Agent tugatmoqchi bo‘lganda | **Ha**, davom ettiradi |
+| `SubagentStart`, `SubagentStop` | Yordamchi agent boshlanganda / tugaganda | `SubagentStop` — ha |
+| `PreCompact`, `PostCompact` | Suhbat ixchamlanishidan oldin / keyin | `PreCompact` — ha |
+| `Notification` | Agent sizni kutayotganda | Yo‘q |
+| `InstructionsLoaded`, `FileChanged`, `CwdChanged`, `ConfigChange` | Qoida o‘qilganda, fayl, papka yoki sozlama o‘zgarganda | Har xil |
+| `SessionEnd` | Suhbat tugaganda | Yo‘q |
 
-Jami 30 dan ortiq hodisa bor (`PreSkillShellCommand`, `WorktreeCreate`, `Elicitation`, `TaskCompleted` va boshqalar) — to‘liq ro‘yxat hujjatda.
+Jami 30 dan ortiq, to‘liq ro‘yxati hujjatda. Eng ko‘p ishlatiladiganlari: `PreToolUse`, `PostToolUse`, `Stop`.
 
 ## Konfiguratsiya
 
 ::: api "hooks": { Hodisa: [{ matcher, hooks: [{ type, command }] }] } ¦ settings.json
-Hook’lar sozlamalar faylida: `~/.claude/settings.json` (shaxsiy), `.claude/settings.json` (jamoa, commit qilinadi), `.claude/settings.local.json`, tashkilot sozlamalari, plugin’ning `hooks/hooks.json`, skill va subagent frontmatter’i. Hamma darajadagilar **birlashadi** — mos keladigan hammasi ishlaydi (parallel).
+Hook’lar sozlama fayliga yoziladi: `~/.claude/settings.json` — shaxsiy, `.claude/settings.json` — jamoaga. Hammasi **qo‘shiladi**: mos kelganlarining hammasi ishlaydi.
 
 ```json
 {
@@ -68,18 +70,26 @@ Hook’lar sozlamalar faylida: `~/.claude/settings.json` (shaxsiy), `.claude/set
 }
 ```
 
-**Matcher:** `"*"`, `""` yoki yo‘q — hammasi; faqat harf, raqam, `_`, `-`, bo‘shliq, `,`, `|` bo‘lsa — **aniq nomlar** ro‘yxati (`Edit|Write`); boshqa belgi bo‘lsa — **regex** (`^Notebook`, `mcp__github__.*`). `mcp__github` (yulduzsiz) hech narsaga mos kelmaydi. `if` — ruxsat qoidasi sintaksisidagi qo‘shimcha filtr.
+::: izoh
+`"PreToolUse"` :: Qaysi hodisada.
+`"matcher": "Edit|Write"` :: Faqat fayl o‘zgartirilayotganda.
+`"command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-files.sh"` :: Qaysi skript ishga tushsin.
+`"if": "Bash(git push *)"` :: Qo‘shimcha shart: faqat `git push` da.
+`"timeout": 30` :: 30 soniyadan ortiq kutilmaydi.
+:::
 
-**Turlari:** `command` (shell yoki `args` bilan exec), `http` (POST), `mcp_tool` (MCP server asbobi), `prompt` (bitta model chaqiruvi qaror qiladi), `agent` (asboblari bor tekshiruvchi agent, eksperimental). Standart timeout: buyruq/HTTP — 600 s, `prompt` — 30 s, `agent` — 60 s.
+**`matcher`** — qaysi asbobga tegishli. Bo‘sh yoki `"*"` — hammasiga, `Edit|Write` — shu ikkisiga, `mcp__github__.*` — GitHub’ning hammasiga. `mcp__github` (davomisiz) hech narsaga mos kelmaydi.
 
-**Qachon:** formatlash, himoya, tekshiruv, xabarnoma, audit. **Qachon emas:** mulohaza talab qiladigan qaror — skill yoki agentning o‘zi.
+**Skriptdan boshqa turlari ham bor:** `http` — manzilga so‘rov, `mcp_tool`, `prompt` — kichik model hal qiladi, `agent` — tekshiruvchi agent.
 
-**Tipik xato:** skriptga ijro huquqini bermaslik (`chmod +x`), yoki `~/.zshrc` dagi `echo` JSON chiqishini buzishi — Claude Code stdout’ni faqat butunlay bitta JSON obyekt bo‘lsa JSON deb o‘qiydi.
+**Qachon:** formatlash, himoya, tekshirish, xabar. **Kerak emas:** o‘ylab hal qilinadigan narsaga.
+
+**Tipik xato:** skriptga ishga tushish huquqini bermaslik (`chmod +x`).
 :::
 
 ## Kirish: stdin’dagi JSON
 
-Har hodisada skript stdin’dan JSON oladi. Umumiy maydonlar: `session_id`, `transcript_path`, `cwd`, `permission_mode`, `hook_event_name`. Hodisaga xoslari:
+Skript ishga tushganda unga nima bo‘layotgani JSON ko‘rinishida beriladi:
 
 ```json
 {
@@ -93,17 +103,26 @@ Har hodisada skript stdin’dan JSON oladi. Umumiy maydonlar: `session_id`, `tra
 }
 ```
 
-`UserPromptSubmit` — `prompt`; `PostToolUse` — `tool_input` va `tool_response`; `Stop` — `stop_hook_active`; `SessionStart` — `source`. Muhit o‘zgaruvchilari: `CLAUDE_PROJECT_DIR`, plugin’da `CLAUDE_PLUGIN_ROOT`.
+::: izoh
+`"hook_event_name": "PreToolUse"` :: Qaysi hodisa.
+`"tool_name": "Edit"` :: Agent nima qilmoqchi.
+`"file_path": "/home/ali/taskflow/.env"` :: Qaysi faylga. Skript shunga qarab qaror qiladi.
+`"cwd": "/home/ali/taskflow"` :: Qaysi papkada.
+:::
+
+Boshqa hodisalarda boshqa maydonlar keladi: xabaringiz matni (`prompt`), ish natijasi (`tool_response`).
 
 ## Chiqish: kod va JSON
 
-| Chiqish | Natija |
-|---|---|
-| **0** | Muvaffaqiyat, e’tiroz yo‘q. `PreToolUse` da — **ruxsat emas**: oddiy ruxsat oqimi davom etadi. `SessionStart`, `UserPromptSubmit` da stdout kontekstga qo‘shiladi |
-| **2** | Bloklovchi xato: stderr — sabab. `PreToolUse` — chaqiruv bekor, stderr agentga; `Stop` — agent davom etadi; `PostToolUse` — stderr agentga (asbob allaqachon bajarilgan) |
-| Boshqa | Bloklamaydigan xato — amal davom etadi (agar `onFailure: "block"` bo‘lmasa) |
+Skript qarorini **tugash kodi** bilan bildiradi:
 
-Ko‘proq nazorat — 0 bilan chiqib, stdout’ga JSON:
+| Kod | Ma’nosi |
+|---|---|
+| **0** | “E’tirozim yo‘q.” Bu ruxsat berish degani **emas**: odatdagi ruxsat so‘rash davom etadi |
+| **2** | “To‘xtat.” Sababini `stderr` ga yozasiz, u **agentga** boradi. `Stop` da — agent tugata olmaydi, davom etadi |
+| Boshqa | Skriptning o‘zida xato, ish to‘xtamaydi (`onFailure: "block"` bo‘lmasa) |
+
+Aniqroq javob kerak bo‘lsa, `0` bilan tugab, JSON yoziladi:
 
 ```json
 {
@@ -115,18 +134,23 @@ Ko‘proq nazorat — 0 bilan chiqib, stdout’ga JSON:
 }
 ```
 
-`permissionDecision`: `allow` (so‘rovni o‘tkazib yuborish; `deny`/`ask` qoidalari baribir ishlaydi), `deny`, `ask` (foydalanuvchidan so‘rash), `defer` (faqat `-p` rejimida). Bir nechta hook javob bersa — **eng qat’iysi**: `deny` > `defer` > `ask` > `allow`; `additionalContext` hammasidan yig‘iladi. Boshqa maydonlar: `continue: false` + `stopReason` (agentni butunlay to‘xtatish), `systemMessage` (foydalanuvchiga ogohlantirish), `decision: "block"` + `reason` (`PostToolUse`, `Stop` va boshqalarda).
+::: izoh
+`"permissionDecision": "deny"` :: Rad etish. Boshqa javoblari: `allow` — ruxsat, `ask` — odamdan so‘ra.
+`"permissionDecisionReason": …` :: Sababi, agent shuni o‘qiydi.
+:::
+
+Bir nechta hook har xil javob bersa, **eng qattig‘i** g‘olib: `deny` > `defer` > `ask` > `allow`. `allow` desa ham, sozlamadagi `deny` qoidalari baribir ishlaydi. `continue: false` — agentni butunlay to‘xtatadi, `systemMessage` — sizga ogohlantirish.
 
 ## TaskFlow hook’lari
 
-**1. Tahrirdan keyin formatlash** (`PostToolUse`):
+**1. O‘zgarishdan keyin formatlash.** Agent faylni yozishi bilan Prettier ishlaydi:
 
 ```json
 { "matcher": "Edit|Write",
   "hooks": [{ "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\"" }] }
 ```
 
-**2. Himoyalangan fayllar** (`PreToolUse`, `.claude/hooks/protect-files.sh`):
+**2. Himoyalangan fayllar.** `.env`, baza o‘zgarishlari va boshqalarga tegmasin:
 
 ```bash
 #!/bin/bash
@@ -142,17 +166,26 @@ done
 exit 0
 ```
 
-Bu faqat `Edit`/`Write` ni to‘xtatadi; `sed -i` kabi buyruqlar uchun — `Edit(...)` `deny` qoidalari va sandbox (10-bob).
+::: izoh
+`FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')` :: Kelgan JSON’dan fayl yo‘lini oladi.
+`for p in ".env" "package-lock.json"` :: Himoyalangan joylar ro‘yxati.
+`if [[ "$FILE" == *"$p"* ]]` :: Fayl yo‘lida shu so‘z bormi?
+`>&2` :: Sababi agentga ko‘rinadigan joyga yoziladi.
+`exit 2` :: To‘xtatadi.
+`exit 0` :: Boshqa fayllarga e’tiroz yo‘q.
+:::
 
-**3. Typecheck’siz tugatmaslik** (`Stop`):
+Bu faqat fayl asboblarini to‘xtatadi. Terminal buyrug‘i (`sed -i`) bilan o‘zgartirishga qarshi `deny` va cheklangan muhit kerak (10-bob).
+
+**3. Turlar tekshirilmaguncha tugatmasin** (`Stop`):
 
 ```json
 { "hooks": [{ "type": "command", "command": "pnpm tsc --noEmit 1>&2 || exit 2" }] }
 ```
 
-Agent tugatmoqchi bo‘lganda typecheck ishga tushadi; xato bo‘lsa — kompilyator chiqishi agentga qaytadi va u davom etadi. Cheksiz siklga qarshi: Claude Code ketma-ket 8 marta bloklangandan keyin to‘xtatishga ruxsat beradi; murakkabroq skriptda `stop_hook_active` maydoni `true` bo‘lsa — darhol 0 bilan chiqing.
+Agent tugatmoqchi bo‘lganda tekshiruv ishlaydi. Xato bo‘lsa, matni agentga boradi va u tuzatishda davom etadi. Cheksiz aylanib qolmasin: 8 marta ketma-ket to‘xtatilsa, dasturning o‘zi tugatishga ruxsat beradi. Murakkabroq skriptda `stop_hook_active` `true` bo‘lsa, darhol `0` qaytaring.
 
-**4. Ixchamlashdan keyin eslatma** (`SessionStart`, matcher `compact`):
+**4. Ixchamlashdan keyin eslatma.** Uzoq suhbat qisqartirilganda muhim gaplar qaytadan aytiladi:
 
 ```json
 { "matcher": "compact",
@@ -161,55 +194,55 @@ Agent tugatmoqchi bo‘lganda typecheck ishga tushadi; xato bo‘lsa — kompily
 
 ## Prompt va agent hook’lari
 
-`type: "prompt"` — kichik model hodisa ma’lumotini ko‘rib qaror qiladi (`{"ok": false, "reason": "…"}`); `type: "agent"` — asboblari bor tekshiruvchi (masalan, `Stop` da “testlar haqiqatan o‘tdimi — ishga tushirib ko‘r”). Ular **deterministik emas** — boshqa model baribir hal qiladi. Haqiqiy majburlash uchun `command`, `http` yoki `mcp_tool` va kerak bo‘lsa `onFailure: "block"` (hook ishlamay qolsa ham amal bloklansin — masalan, sirlarni skanerlovchi hook).
+`type: "prompt"` — skript o‘rniga kichik model qaror qiladi. `type: "agent"` — o‘zi tekshirib ko‘radigan agent (“testlar haqiqatan o‘tdimi?”). Ular ham **adashishi mumkin**. Qat’iy qoida kerak bo‘lsa — skript, skript ishlamay qolsa ham to‘xtatilsin desangiz — `onFailure: "block"`.
 
 ::: rare
-- **`async: true`** — hook fonda, agentni kutdirmaydi (loglar, xabarnomalar).
-- **`updatedInput`** — `PreToolUse`/`PermissionRequest` da asbob kirishini o‘zgartirish (bitta asbobga bitta “qayta yozuvchi”).
-- **`CLAUDE_ENV_FILE`** + `SessionStart` — muhit o‘zgaruvchilarini sessiya bo‘yi saqlash.
-- **`FileChanged`** — fayl qanday o‘zgarishidan qat’i nazar (shu jumladan `Bash` orqali) formatlash.
-- **`allowManagedHooksOnly`**, **`disableAllHooks`** — tashkilot darajasida boshqarish.
-- **`/hooks`** menyusi — qaysi hook’lar faolligini ko‘rish.
+- **`async: true`** — hook fonda ishlaydi, agent kutmaydi.
+- **`updatedInput`** — agent bermoqchi bo‘lgan qiymatni o‘zgartirish.
+- **`CLAUDE_ENV_FILE`** + `SessionStart` — sozlamalarni butun suhbatga saqlash.
+- **`FileChanged`** — fayl qanday yo‘l bilan o‘zgarsa ham ishlaydi.
+- **`allowManagedHooksOnly`**, **`disableAllHooks`** — tashkilot bo‘yicha boshqarish.
+- **`/hooks`** — qaysi hook’lar yoqilganini ko‘rish.
 :::
 
 ## Muqobillar
 
-| Vosita | Qachon hook o‘rniga |
+| Nima | Qachon hook o‘rniga |
 |---|---|
-| **`deny` qoidasi** | Faqat “ruxsat yo‘q” kerak — skriptsiz, soddaroq (10-bob) |
-| **Sandbox** | OS darajasida fayl va tarmoq chegarasi |
-| **git hook / pre-commit** | Agentdan qat’i nazar, har commit’da (odamlar uchun ham) |
-| **CI** | Merge oldidan yakuniy darvoza |
-| **Skill** | Mulohaza kerak bo‘lgan jarayon |
+| **`deny` qoidasi** | Faqat “mumkin emas” kerak bo‘lsa — skriptsiz (10-bob) |
+| **Cheklangan muhit** (sandbox) | Fayl va internetni butunlay cheklash |
+| **git hook** | Har commit’da, odamlar uchun ham |
+| **CI** | Qo‘shishdan oldingi oxirgi tekshiruv |
+| **Skill** | O‘ylab qilinadigan ish |
 
-Odatda ular **birga** ishlaydi: hook agentni darhol tuzatishga yo‘naltiradi, CI esa baribir yakuniy kafolat.
+Odatda ular **birga** ishlatiladi: hook agentga darhol tuzattiradi, CI esa oxirgi kafolat.
 
 ## Tipik xatolar
 
-1. **Afzalliklarni hook’ga aylantirish** — istisnolar paydo bo‘lganda hook xalaqit beradi.
-2. **`PreToolUse` da 0 = ruxsat deb o‘ylash** — 0 faqat “e’tiroz yo‘q”.
-3. **Sababni stdout’ga yozish** — 2-kod bilan agent faqat **stderr** ni ko‘radi.
-4. **JSON’ni noto‘g‘ri darajaga qo‘yish** — `additionalContext` `hookSpecificOutput` ichida bo‘lishi kerak.
-5. **Shell profilidagi `echo` JSON’ni buzadi.**
-6. **`Stop` hook’da cheksiz sikl** — `stop_hook_active` tekshiruvisiz.
-7. **Sekin hook har tahrirda** — butun loyiha testi `PostToolUse` da; tezini qo‘ying, to‘lig‘i — `Stop` yoki CI.
-8. **Faqat `Edit` ni bloklash** — `Bash` orqali o‘zgartirish ochiq qoladi.
-9. **`prompt`/`agent` hook’ni qat’iy qoida deb bilish.**
-10. **Skriptga `chmod +x` bermaslik** yoki nisbiy yo‘l (`$CLAUDE_PROJECT_DIR` o‘rniga).
+1. **“Shunday ma’qul” degan narsani hook qilish.**
+2. **`0` ni ruxsat deb o‘ylash** — u faqat “e’tirozim yo‘q”.
+3. **Sababni `stderr` ga emas, `stdout` ga yozish** — agent ko‘rmaydi.
+4. **JSON’ni noto‘g‘ri joyga yozish** — `hookSpecificOutput` ichida bo‘lsin.
+5. **Terminal sozlamasidagi `echo` JSON’ni buzadi.**
+6. **`Stop` da cheksiz aylanish.**
+7. **Sekin tekshiruv har o‘zgarishda** — uni `Stop` ga yoki CI’ga qo‘ying.
+8. **Faqat `Edit` ni to‘xtatish** — buyruq bilan o‘zgartirsa bo‘ladi.
+9. **`prompt` va `agent` hook’ni qat’iy deb bilish.**
+10. **`chmod +x` ni unutish.**
 
 ## Xavfsizlik
 
-- Loyiha hook’lari — sizning kompyuteringizda ishlaydigan **kod**: begona repo’dagi `.claude/settings.json` hook’lari ishonch oynasidan keyin ishlaydi — ularni o‘qing.
-- Hook stdin’dagi ma’lumot (fayl yo‘li, buyruq) agentdan keladi — uni shell’da qo‘shtirnoqsiz ishlatmang (`"$f"`), aks holda in’ektsiya.
-- `if` filtri “eng yaxshi harakat” — qat’iy ruxsat/taqiq ruxsat tizimida bo‘lsin.
-- `http` hook’lar uchun `allowedHttpHookUrls`; sirlarni sarlavhalarga faqat `allowedEnvVars` orqali.
-- Tashkilot siyosati: `allowManagedHooksOnly` — faqat markaziy hook’lar.
+- Loyihadagi hook — kompyuteringizda ishlaydigan **kod**. Begona loyihada ishonch bildirishdan oldin o‘qing.
+- Skriptga kelgan qiymatni doim qo‘shtirnoqda ishlating: `"$f"`. Aks holda ichidagi buyruq ishlab ketishi mumkin.
+- `if` sharti adashishi mumkin, qat’iy taqiq `deny` da bo‘lsin.
+- `http` hook’da ruxsat etilgan manzillar — `allowedHttpHookUrls`, sirlar — faqat `allowedEnvVars` orqali.
+- Tashkilotda `allowManagedHooksOnly` — faqat markaziy hook’lar.
 
 ::: new Hook’lar 2026
 - **Yangi turlar:** `http`, `mcp_tool`, `prompt`, `agent`; **`onFailure: "block"`** (v2.1.295+).
-- **`defer`** qarori (`-p` rejimida), **`PermissionDenied`** va **`retry`**.
-- **Yangi hodisalar:** `PostToolBatch`, `InstructionsLoaded`, `FileChanged`, `PreModelSwitch`, `PreSkillShellCommand`, `WorktreeCreate` va boshqalar.
-- **`if`** maydoni — ruxsat qoidasi sintaksisida filtr; **`args`** — shell’siz exec.
+- **`defer`** javobi (`-p` da), **`PermissionDenied`**.
+- **Yangi hodisalar:** `InstructionsLoaded`, `FileChanged`, `PostToolBatch`, `WorktreeCreate` va boshqalar.
+- **`if`** — qo‘shimcha shart, **`args`** — terminalsiz ishga tushirish.
 :::
 
 ## Mashqlar

@@ -8,78 +8,80 @@ zonename: Asoslar
 roadmap: System Design: 1–2, 8, 16-haftalar
 time: 6–8 soat
 versions: Nginx 1.30 · Kubernetes HPA v2 · HTTP/3
-lead: Yuklama 10 baravar oshsa nima qilasiz? Katta server olasizmi, ko‘p kichik server qo‘yasizmi yoki oldini kesh bilan yopasizmi? Bu bobda uchalasini simulyatorda sinab ko‘rasiz va eng muhimini his qilasiz — server 90 % band bo‘lganda nima bo‘lishini.
+lead: Saytingizga odam 10 barobar ko‘paydi. Kattaroq server olasizmi, ko‘p kichik server qo‘yasizmi yoki so‘rovlarning bir qismini umuman serverga yetkazmaysizmi? Bobda uchalasini sinab ko‘rasiz va eng muhimini his qilasiz: server 90 % band bo‘lganda nega hamma narsa sekinlashadi.
 ---
 
 ## Ikki yo‘l: kattalashtirish va ko‘paytirish
 
-| | Vertikal (scale up) | Gorizontal (scale out) |
-|---|---|---|
-| Nima | Bitta serverga ko‘proq yadro va RAM | Bir xil nusxalar sonini oshirish |
-| Kod o‘zgaradimi | Yo‘q | Ha: servis **holatsiz** bo‘lishi kerak |
-| Chegara | Eng katta server (yuzlab yadro) | Amalda yo‘q |
-| Bittasi yiqilsa | Hammasi to‘xtaydi | Qolganlari ishlaydi |
-| Qayerda birinchi | **Baza** | **API, worker** |
+**Masshtablash** — tizimni ko‘proq odamga xizmat qila oladigan qilish. Ikki yo‘li bor: bitta serverni kuchaytirish yoki serverlarni ko‘paytirish.
 
-Vertikal yo‘lni kamsitmang: bulutda 5 daqiqalik ish, kod o‘zgarmaydi. Baza uchun u deyarli har doim birinchi qadam. API uchun esa ikkinchi nusxa yuklamadan emas, **ishonchlilikdan** kerak: bitta nusxa — har deploy’da uzilish.
+| | Kattalashtirish (vertikal) | Ko‘paytirish (gorizontal) |
+|---|---|---|
+| Nima qilinadi | Kuchliroq server olinadi | Bir xil serverlar qo‘shiladi |
+| Kod o‘zgaradimi | Yo‘q | Ha: server o‘zida hech narsa saqlamasligi kerak (**holatsiz**) |
+| Chegarasi | Eng katta server | Amalda yo‘q |
+| Bittasi o‘chsa | Hammasi to‘xtaydi | Qolganlari ishlaydi |
+| Avval nimaga | **Bazaga** | **API va fon dasturlariga** |
+
+Kattalashtirish — besh daqiqalik ish, kodga tegilmaydi. Baza uchun deyarli har doim birinchi qadam shu. API uchun esa ikkinchi server yuk uchun emas, **ishonchlilik** uchun kerak: bitta bo‘lsa, har yangilashda sayt to‘xtaydi.
 
 ::: sim masshtab-yoli | Bitta serverdan boshlang va tizim har og‘riqdan keyin qanday o‘sishini ko‘ring.
 :::
 
-Qadamlarni sakrab o‘tmang. 50 so‘rov/s da sharding qilgan jamoa mahsulot o‘rniga infratuzilma yozadi.
+Qadamlarni sakramang. Soniyasiga 50 ta so‘rovda bazani bir nechta serverga bo‘lgan jamoa mahsulot o‘rniga tizim boqish bilan ovora bo‘ladi.
 
 ## Holatsiz servis
 
-**Vazifasi.** Istalgan so‘rovga istalgan nusxa javob bera olsin — shunda nusxani qo‘shish, o‘chirish va almashtirish bemalol.
+**Bu nima.** O‘zida hech narsa eslab qolmaydigan server. Kim kirgani, fayllar — hammasi umumiy joyda. Shunda istalgan so‘rovga istalgan server javob bera oladi va serverlarni bemalol qo‘shib, olib turish mumkin.
 
 ::: sim holatsiz | Sessiya xotirada va Redis’da: ikkinchi so‘rov boshqa nusxaga tushganda nima bo‘ladi.
 :::
 
-| Holat | Qayerda bo‘lmasin | Qayerda bo‘lsin |
+| Nima | Serverda turmasin | Qayerda tursin |
 |---|---|---|
-| Sessiya | Server xotirasi (`express-session` standarti) | Redis yoki imzolangan token |
-| Yuklangan fayl | `./uploads` | S3 / MinIO ([3-tom, 13-bob](#t3-bob-13)) |
-| Kesh | Faqat nusxa xotirasi | Redis; xotiradagi — qisqa TTL bilan |
-| Rejalashtirilgan vazifa | `setInterval` har nusxada | BullMQ scheduler — bitta marta |
-| WebSocket ulanishi | — (u baribir holat) | Nusxalar o‘zaro Redis pub/sub bilan ([3-bob](#t6-bob-3)) |
+| Kim kirgani (sessiya) | Server xotirasi | Redis yoki imzolangan token |
+| Yuklangan fayl | `./uploads` papkasi | S3 / MinIO ([3-tom, 13-bob](#t3-bob-13)) |
+| Tayyor javoblar (kesh) | Faqat server xotirasi | Redis; xotirada — juda qisqa muddatga |
+| Jadval bo‘yicha ish | Har serverdagi `setInterval` | Navbat rejalashtiruvchisi, bir marta |
+| Doimiy ulanish (WebSocket) | — (baribir serverda) | Serverlar bir-biriga Redis orqali xabar beradi ([3-bob](#t6-bob-3)) |
 
-Tekshirish oson: istalgan nusxani `kill -9` qiling. Foydalanuvchi buni sezmasa — servis holatsiz.
+Tekshirish: istalgan serverni to‘satdan o‘chiring (`kill -9`). Foydalanuvchi sezmasa — to‘g‘ri qilingan.
 
 ## Load balancer
 
-**Vazifasi.** So‘rovlarni tirik nusxalarga taqsimlash va kasalini ro‘yxatdan chiqarish.
+**Bu nima.** Oldinda turib, so‘rovlarni serverlar orasida taqsimlaydigan dastur. Ishlamay qolgan serverni o‘zi ro‘yxatdan chiqaradi.
 
-- **L4** — TCP darajasida, tez, HTTP’ni bilmaydi. **L7** — URL va sarlavhaga qarab yo‘naltiradi, TLS’ni ochadi: Nginx, ALB, Envoy.
-- **Algoritm.** Round robin — standart, nusxalar va so‘rovlar bir xil bo‘lsa yaxshi. *Least connections* — so‘rovlar har xil uzunlikda bo‘lsa. *Ikkitadan yaxshisi* (P2C) — tasodifiy ikkitasidan bo‘shrog‘i: hammani bilish shart emas, natija deyarli ideal. Farqini [simulyatsiyada](#lab-load-balancer) ko‘ring.
-- **Sog‘liq tekshiruvi.** `/ready` har 5 soniyada; 2–3 marta ketma-ket yiqilsa — chiqariladi. `liveness` va `readiness` farqi — [3-tom, 12-bob](#t3-bob-12).
-- **Sticky session** — foydalanuvchini bitta nusxaga bog‘lash. Holatni ko‘chirmaslik uchun yamoq: nusxa yiqilsa, sessiya ham ketadi va yuk notekis bo‘ladi. Faqat WebSocket kabi zarurat bo‘lsa.
+- **Ikki turi.** **L4** — faqat ulanishni uzatadi, tez, ichiga qaramaydi. **L7** — manzil va sarlavhaga qarab yo‘naltiradi: Nginx, ALB, Envoy.
+- **Qanday taqsimlaydi.** *Round robin* — navbat bilan, odatda shu yetadi. *Least connections* — eng kam bandiga, so‘rovlar har xil vaqt olsa yaxshi. *P2C* — tasodifiy ikkitasidan bo‘shrog‘iga, oddiy va deyarli ideal. Farqini [simulyatsiyada](#lab-load-balancer) ko‘ring.
+- **Ishlayaptimi, deb tekshiradi.** Har 5 soniyada serverning `/ready` manzilini so‘raydi, 2–3 marta javob bo‘lmasa, unga so‘rov yubormaydi ([3-tom, 12-bob](#t3-bob-12)).
+- **Sticky session** — odamni doim bitta serverga yuborish. Bu vaqtincha yechim: server o‘chsa, hamma chiqib ketadi. Faqat WebSocket kabi zarur joyda ishlating.
 
-Load balancer’ning o‘zi yagona nuqta emasmi? Bulutda u bir nechta zonada takrorlangan xizmat. O‘z serveringizda — ikkita Nginx va suzuvchi IP (keepalived).
+Load balancer’ning o‘zi o‘chsa-chi? Bulutda u bir nechta data-markazda zaxiralangan. O‘z serveringizda ikkita Nginx qo‘yiladi, biri o‘chsa, manzil ikkinchisiga o‘tadi (keepalived).
 
 ## Bandlik va kutish
 
-Bu bobning eng muhim g‘oyasi. Server 80 % band bo‘lsa, “yana 20 % bor” deb o‘ylaysiz. Lekin so‘rovlar bir tekis kelmaydi — va navbat shu notekislikdan tug‘iladi.
+Bobning eng muhim g‘oyasi. Server 80 % band bo‘lsa, “yana 20 % joy bor” deb o‘ylaysiz. Lekin so‘rovlar bir tekis kelmaydi: goh hech kim yo‘q, goh birdan o‘ntasi keladi. Navbat shundan paydo bo‘ladi.
 
 ::: sim navbat | Bandlikni 70 dan 90 ga suring va navbatga qarang. Keyin “Notekis yuklama”ni o‘chiring — navbat yo‘qoladi.
 :::
 
-Bitta ishchi uchun qoida: kutish ÷ xizmat vaqti = ρ ÷ (1 − ρ).
+Bitta server uchun hisob: kutish vaqti bajarish vaqtidan ρ ÷ (1 − ρ) barobar uzun, bu yerda ρ — bandlik.
 
-| Bandlik ρ | Kutish | 10 ms lik ish aslida |
+| Bandlik | Kutish bajarishdan | 10 ms lik ish aslida |
 |---|---|---|
-| 50 % | 1× | 20 ms |
-| 70 % | 2,3× | 33 ms |
-| 80 % | 4× | 50 ms |
-| 90 % | 9× | 100 ms |
-| 95 % | 19× | 200 ms |
-| 99 % | 99× | 1 soniya |
+| 50 % | 1 barobar | 20 ms |
+| 70 % | 2,3 barobar | 33 ms |
+| 80 % | 4 barobar | 50 ms |
+| 90 % | 9 barobar | 100 ms |
+| 95 % | 19 barobar | 200 ms |
+| 99 % | 99 barobar | 1 soniya |
 
-Amaliy xulosalar:
+Xulosalar:
 
-- Cho‘qqida **60–70 %** ni nishonga oling. Qolgani — isrof emas, zarbani yutadigan joy.
-- Bitta nusxa yo‘qolganda ham 80 % dan oshmasin: **N + 1** qoidasi. 3 nusxa × 78 % — bittasi yiqilsa, 117 %.
-- Umumiy navbat alohida navbatlardan yaxshi: 4 kassaga bitta navbat 4 ta alohida navbatdan tezroq. Shuning uchun nusxalar ko‘p bo‘lsa, yuqoriroq bandlikda ham barqaror.
-- Alertni 100 % ga emas, 75 % ga qo‘ying.
+- Eng band paytda **60–70 %** dan oshirmang. Qolgani isrof emas, odam birdan ko‘payganda ishlatiladigan zaxira.
+- Bitta server o‘chsa ham, qolganlari 80 % dan oshmasin. Bu **N + 1** qoidasi: kerakligidan bitta ko‘p. 3 ta server 78 % band bo‘lsa, bittasi o‘chganda qolganiga 117 % tushadi.
+- Bitta umumiy navbat yaxshiroq: 4 kassaga bitta navbat 4 ta alohida navbatdan tezroq yuradi.
+- Ogohlantirishni 100 % ga emas, 75 % ga qo‘ying.
 
 ## Simulyator: o‘n voqea
 
@@ -87,58 +89,63 @@ Amaliy xulosalar:
 :::
 
 ::: tip Maslahat
-Yechim topgach, uni **arzonlashtirib** ko‘ring: har topshiriq ostida eng kam narx yozilgan. Ishlaydigan dizaynni topish oson, keragidan ortig‘ini olib tashlash — asl mahorat.
+Yechim topgach, uni **arzonlashtirib** ko‘ring: har topshiriq ostida eng kam narx yozilgan. Ishlaydigan tizimni qurish oson, ortig‘ini olib tashlash qiyinroq.
 :::
 
 ## Avtomasshtablash
 
-**Vazifasi.** Nusxalar sonini yuklamaga qarab o‘zgartirish: kunduzi 10 ta, tunda 2 ta.
+**Bu nima.** Serverlar soni odam ko‘payganda o‘zi oshishi, kamayganda o‘zi kamayishi: kunduzi 10 ta, tunda 2 ta.
 
-Kubernetes’dagi HPA formulasi — boshqa tizimlarda ham shunga o‘xshash:
+Nechta kerakligi shunday hisoblanadi (Kubernetes’da ham):
 
 ```text
 kerakli nusxa = ⌈ hozirgi nusxa × (hozirgi metrika ÷ nishon) ⌉
 4 nusxa, protsessor 90 %, nishon 60 %  →  ⌈4 × 1,5⌉ = 6
 ```
 
-Uch narsa uni real hayotda qiyinlashtiradi:
+::: izoh
+`hozirgi metrika ÷ nishon` :: Hozir qancha band va qancha bo‘lishini xohlaymiz.
+`⌈4 × 1,5⌉ = 6` :: 90 ÷ 60 = 1,5. To‘rtta o‘rniga oltita kerak.
+:::
 
-1. **Kechikish.** Metrika yig‘ilishi 15–60 s + konteyner ko‘tarilishi 10–60 s + ilova isishi. Bir daqiqada 5 baravar o‘sgan yuklamaga avtomasshtab **ulgurmaydi**.
-2. **Tebranish.** Qo‘shdi → bandlik tushdi → olib tashladi → oshdi… Shuning uchun kamaytirish sekin (masalan, oxirgi 5 daqiqaning eng katta qiymati bo‘yicha), oshirish tez.
-3. **Keyingi tor joy.** API 5 ta edi, 50 ta bo‘ldi — har biri bazaga 10 ta ulanish ochdi. Baza yiqildi. Avtomasshtab muammoni **ko‘chirdi**.
+Uch muammo bor:
 
-| Yuklama turi | Yechim |
+1. **Kechikadi.** O‘lchash va yangi serverni yoqish 30–120 soniya oladi. Odam bir daqiqada 5 barobar ko‘paysa, **ulgurmaydi**.
+2. **Tebranadi.** Qo‘shdi → bandlik tushdi → olib tashladi → yana oshdi. Shuning uchun tez ko‘paytiriladi, sekin kamaytiriladi.
+3. **Muammoni ko‘chiradi.** API 5 tadan 50 taga ko‘paydi, har biri bazaga 10 ta ulandi — endi baza to‘xtadi.
+
+| Odam qanday ko‘payadi | Nima yordam beradi |
 |---|---|
-| Kunlik to‘lqin | Avtomasshtab yoki jadval bo‘yicha |
-| Oldindan ma’lum zarba (reklama, bayram) | Bir soat oldin qo‘lda ko‘paytirish |
-| Kutilmagan zarba | CDN, kesh, navbat, ortig‘ini rad etish (`429`/`503`) |
-| Fon ishlari | Navbat uzunligi yoki kechikishi bo‘yicha (KEDA) |
+| Kunduzi ko‘p, tunda kam | O‘zi ko‘payishi yoki jadval bo‘yicha |
+| Oldindan ma’lum (reklama, bayram) | Bir soat oldin qo‘lda ko‘paytirish |
+| Kutilmaganda | CDN, kesh, navbat, ortig‘ini rad etish (`429`/`503`) |
+| Fon ishlari ko‘paysa | Navbat uzunligiga qarab (KEDA) |
 
-Metrika tanlash: protsessor — hisoblashga boy servis uchun. Ko‘p kutadigan servis (AI, tashqi API) 5 % protsessor bilan ham to‘lib qolishi mumkin — u yerda **ochiq so‘rovlar soni** yoki navbat kechikishi.
+**Nimaga qarab ko‘paytirish.** Ko‘p hisoblaydigan serverda — protsessor bandligiga. Ko‘p **kutadigan** serverda (AI, tashqi xizmat) protsessor 5 % bo‘lsa ham joy tugashi mumkin, u yerda bir vaqtda kutayotgan so‘rovlar soniga qarang.
 
 ## CDN: so‘rovni umuman yetkazmaslik
 
-**Vazifasi.** Javobni foydalanuvchiga yaqin nuqtadan berish. Tezlik — masofa kamaydi, yuklama — so‘rov serveringizga kelmadi.
+**Bu nima.** Fayl va sahifalarning nusxasini dunyo bo‘ylab turli shaharlarda ushlab turadigan tarmoq. Odam eng yaqin joydan oladi: tezroq, serveringizga esa so‘rov umuman kelmaydi.
 
-Uch xil mazmun, uch xil yondashuv:
+Uch xil narsa, uch xil sozlama:
 
-| Mazmun | Sarlavha | Izoh |
+| Nima | Sarlavha | Ma’nosi |
 |---|---|---|
-| `app.3f9a1c.js` — nomida xesh | `public, max-age=31536000, immutable` | Bir yil. Yangi versiya — yangi nom |
-| Umumiy sahifa, narxlar | `public, s-maxage=60, stale-while-revalidate=300` | CDN 60 s, keyin eskisini berib, fonda yangilaydi |
-| Shaxsiy ma’lumot | `private, no-store` | CDN’da **hech qachon** |
+| `app.3f9a1c.js` — nomida mazmunidan olingan kod bor | `public, max-age=31536000, immutable` | Bir yil saqla. Fayl o‘zgarsa, nomi ham o‘zgaradi |
+| Hammaga bir xil sahifa, narxlar | `public, s-maxage=60, stale-while-revalidate=300` | CDN’da 60 soniya, keyin eskisini berib, fonda yangila |
+| Shaxsiy ma’lumot | `private, no-store` | CDN’da **hech qachon** saqlama |
 
-Uchinchi qatordagi xato eng qimmati: `/api/me` ga adashib `public` qo‘yilsa, birinchi foydalanuvchining javobi hammaga ko‘rinadi.
+Uchinchi qatordagi xato eng xavflisi: `/api/me` ga adashib `public` yozilsa, birinchi odamning ma’lumoti hammaga ko‘rinadi.
 
-CDN dinamik so‘rovga ham foyda beradi: TLS yaqin nuqtada ochiladi, serverga esa oldindan ochiq ulanish boradi. Toshkentdan Frankfurtdagi API’ga yangi ulanish ~250 ms emas, ~100 ms.
+CDN saqlab bo‘lmaydigan so‘rovga ham foyda beradi: xavfsiz ulanish yaqin joyda ochiladi. Toshkentdan Frankfurtga yangi ulanish ~250 ms emas, ~100 ms bo‘ladi.
 
 ## Tipik xatolar
 
-- **Avval o‘lchamaslik.** API sekin — nusxa ko‘paytirildi. Aslida bazada indeks yo‘q edi: 10 nusxa bazani yanada tezroq to‘ldirdi.
-- **N ta nusxa “to‘la” ishlayapti.** 3 nusxa × 80 % — zaxira nol.
-- **Hamma narsani birdan masshtablash.** Tor joy bitta bo‘ladi. Uni ochsangiz, keyingisi ko‘rinadi.
-- **Umumiy kalit.** Hamma so‘rov bitta qatorni yangilaydi (`views = views + 1`) — nusxa qancha ko‘p bo‘lsa, qulf uchun kurash shuncha kuchli.
-- **Sovuq start.** Deploy’dan keyin birinchi so‘rovlar sekin: ulanish havzasi bo‘sh, kesh sovuq. `readiness` ilova isigandan keyin yashil bo‘lsin.
+- **O‘lchamasdan ko‘paytirish.** API sekin edi, server qo‘shildi. Aslida bazada indeks yo‘q ekan: 10 ta server bazani yanada tezroq to‘ldirdi.
+- **Hamma server to‘la ishlaydi.** 3 ta server 80 % band — zaxira yo‘q.
+- **Hammasini birdan ko‘paytirish.** Odatda bitta qism to‘lib qoladi. Uni hal qilsangiz, keyingisi ko‘rinadi.
+- **Hamma bitta qatorni o‘zgartiradi.** Ko‘rishlar sanog‘i (`views = views + 1`): server ko‘paygan sari bitta qator uchun navbat uzayadi.
+- **Yangi yoqilgan server sekin.** Kesh bo‘sh, ulanishlar ochilmagan. `readiness` tayyor bo‘lgandan keyingina “ha” desin.
 
 ## Mashqlar
 

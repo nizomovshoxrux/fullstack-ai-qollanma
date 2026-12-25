@@ -25,9 +25,9 @@ const down = computed(() => (1 - tot.value) * MON), bud = computed(() => (1 - sl
 const worst = computed(() => L.filter(c => c.on && !c.soft).map(c => ({ c, d: (1 - eff(c)) * MON })).sort((a, b) => b.d - a.d)[0])
 const say = computed(() => {
   const n = L.filter(c => c.on && !c.soft).length, w = worst.value
-  if (!n) return 'Hech narsa majburiy emas — bunday tizim bo‘lmaydi.'
-  if (tot.value * 100 >= slo.value) return `Hisob bo‘yicha **${pc(tot.value)}** — maqsad (${String(slo.value).replace('.', ',')} %) bajariladi. Lekin formula faqat **mustaqil** nosozliklarni ko‘radi: noto‘g‘ri deploy yoki migratsiya hamma nusxani birdan yiqitadi.`
-  return `Har qism yolg‘iz o‘zi yomon emas, lekin ${n} tasi ketma-ket — **${pc(tot.value)}**. Eng ko‘p vaqtni **${w.c.n}** olyapti: oyiga ${dur(w.d)}. Uni ikkilantiring yoki — yaxshirog‘i — **majburiy bo‘lmagan** qiling.`
+  if (!n) return 'Hamma qism “shart emas” — bunday tizim bo‘lmaydi.'
+  if (tot.value * 100 >= slo.value) return `Tizim vaqtning **${pc(tot.value)}** ida ishlaydi, maqsad (${String(slo.value).replace('.', ',')} %) bajarildi. Lekin hisob nusxalar alohida-alohida o‘chadi deb oladi. Xato kod chiqarilsa, hamma nusxa **birdan** ishdan chiqadi.`
+  return `Har qism alohida yomon emas, lekin ${n} tasi ketma-ket bo‘lgani uchun birgalikda **${pc(tot.value)}**. Eng ko‘p to‘xtatayotgani — **${w.c.n}**: oyiga ${dur(w.d)}. Uni ikkita qiling yoki, yaxshirog‘i, **u bo‘lmasa ham ishlaydigan** qiling.`
 })
 const SL = [99, 99.5, 99.9, 99.95, 99.99]
 // 3D zanjir: majburiy qismlar bitta yo‘lda, “shart emas”lari chetga chiqadi. Telefonda zanjir tepadan pastga tushadi, nomlari o‘ngda
@@ -40,18 +40,18 @@ const items = computed(() => { const o = [], hard = L.map((c, i) => ({ c, i })).
   hard.slice(1).forEach((q, k) => { const a = hard[k].i, b = q.i; o.push({ id: 'l' + b, s: 'link', p: at(X(a) + .76, .18, 0), b: at(X(b) - .76, .18, 0), z: .05, c: 'blue', g: .4, sh: false, fl: { n: 2, s: .5, c: 'cyan' } }) }); return o })
 </script>
 <template>
-  <WidgetFrame title="Mavjudlik: “to‘qqizlar” qanday ko‘paytiriladi" intro="So‘rov hamma majburiy qismdan o‘tadi — bittasi yiqilsa, hammasi yiqiladi. Qismni ikkilantiring yoki uni “bo‘lmasa ham bo‘ladi”ga aylantiring." note="SLO — ichki maqsad, SLA — mijoz bilan shartnoma (odatda bo‘shroq). Xato budjeti tugasa, yangi funksiya emas, ishonchlilik ustida ishlanadi.">
+  <WidgetFrame title="Tizim yiliga necha soat ishlamay qoladi?" intro="**Mavjudlik** — tizim vaqtning necha foizida ishlab turishi. So‘rov bir nechta qismdan ketma-ket o‘tadi, bittasi o‘chsa, hammasi to‘xtaydi. Ikki yechim: qismni ikkita qilish yoki u bo‘lmasa ham ishlaydigan qilish (“shart emas”). Ikkalasini sinab ko‘ring." note="**SLO** — jamoaning o‘z maqsadi, **SLA** — mijozga va’da qilingani (shartnomada). Maqsad: 99,9 % bo‘lsa, oyiga 43 daqiqa to‘xtashga ruxsat bor — bu **xato budjeti**. U tugasa, yangi imkoniyat qo‘shish to‘xtatilib, ishonchlilik ustida ishlanadi.">
     <ul class="mv"><li v-for="c in L" :key="c.n" :class="{ off: !c.on, soft: c.soft }">
       <span class="mv-n"><Icon :name="c.i" :size="16" /><b>{{ c.n }}</b><em>{{ pc(eff(c)) }}</em></span>
       <input v-model.number="c.a" type="range" min="98" max="99.99" step="0.01" :aria-label="c.n + ' mavjudligi'" :disabled="!c.on" />
       <span class="mv-b"><span class="ar-sg"><button v-for="k in [1, 2, 3]" :key="k" type="button" :class="{ on: c.x === k }" :disabled="!c.on" :aria-label="c.n + ': ' + k + ' nusxa'" @click="c.x = k">×{{ k }}</button></span><label v-if="!c.fix" class="wd-ch"><input v-model="c.soft" type="checkbox" /> shart emas</label></span>
     </li></ul>
     <Blocks3D :items="items" :h="slim ? 440 : 340" :az="slim ? -.08 : -.24" :el="slim ? .92 : .56" :tor="false" :floor=".7" :pad="slim ? { x: 12, t: 14, b: 12 } : { x: 16, t: 14, b: 34 }" label="So‘rov o‘tadigan qismlar zanjiri" />
-    <dl class="cd-f"><div><dt>Umumiy mavjudlik</dt><dd>{{ pc(tot) }}</dd></div><div><dt>Oyiga ishlamaydi</dt><dd class="t">{{ dur(down) }}</dd></div><div><dt>Yiliga</dt><dd class="t">{{ dur(down * 12.17) }}</dd></div></dl>
+    <dl class="cd-f"><div><dt>Vaqtning necha foizida ishlaydi</dt><dd>{{ pc(tot) }}</dd></div><div><dt>Oyiga ishlamaydi</dt><dd class="t">{{ dur(down) }}</dd></div><div><dt>Yiliga</dt><dd class="t">{{ dur(down * 12.17) }}</dd></div></dl>
     <p class="wd-say" v-html="fmt(say)"></p>
-    <div class="mv-e"><div class="nv-s"><span>Maqsad (SLO)</span><span class="ar-sg"><button v-for="s in SL" :key="s" type="button" :class="{ on: slo === s }" @click="slo = s">{{ String(s).replace('.', ',') }}</button></span></div>
-      <div class="wd-c"><label><span>Shu oyda ishlamagan: <b>{{ min }} daqiqa</b></span><input v-model.number="min" type="range" min="0" max="120" /></label></div>
+    <div class="mv-e"><div class="nv-s"><span>Maqsad, % (SLO)</span><span class="ar-sg"><button v-for="s in SL" :key="s" type="button" :class="{ on: slo === s }" @click="slo = s">{{ String(s).replace('.', ',') }}</button></span></div>
+      <div class="wd-c"><label><span>Shu oyda to‘xtab turdi: <b>{{ min }} daqiqa</b></span><input v-model.number="min" type="range" min="0" max="120" /></label></div>
       <div class="mv-bar" :class="{ bad: left < 0 }"><i :style="{ width: Math.min(100, min / bud * 100) + '%' }"></i></div>
-      <p class="wd-hint" v-html="fmt(left >= 0 ? `Xato budjeti: oyiga **${dur(bud)}**, sarflandi ${Math.round(min / bud * 100)} %. Qolgan ${dur(left)} — tajriba va deploy uchun ruxsat.` : `Budjet **${dur(-left)}** ga oshib ketdi: yangi funksiyalar to‘xtaydi, avval ishonchlilik.`)"></p></div>
+      <p class="wd-hint" v-html="fmt(left >= 0 ? `Oyiga **${dur(bud)}** to‘xtashga ruxsat bor, ${Math.round(min / bud * 100)} % ishlatildi. Qolgan ${dur(left)} — yangi narsalarni xavfsiz sinash uchun zaxira.` : `Ruxsat etilgandan **${dur(-left)}** ko‘p to‘xtadi: yangi imkoniyatlar kutib turadi, avval ishonchlilik.`)"></p></div>
   </WidgetFrame>
 </template>
