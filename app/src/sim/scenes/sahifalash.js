@@ -2,21 +2,21 @@
 const COL = { a: 'teal', b: 'violet' }
 export default {
   kind: 'blocks', start: 2, title: 'Offset va cursor: ikkinchi sahifa', cam: { h: 430, az: -.34, el: .66, floor: .7, pad: { x: 30, t: 26, b: 12 } },
-  intro: 'Ro‘yxat eng yangisidan boshlanadi, sahifada **4 tadan**. Birinchi sahifani o‘qib bo‘lguningizcha kimdir yangi vazifa qo‘shadi.',
-  watch: ['Ikkinchi sahifada takror bormi?', 'Baza nechta qatorni o‘qidi?'],
+  intro: 'Million vazifani birdan yuborib bo‘lmaydi, ular sahifalab beriladi. Ikki usuli bor:\n**Offset:** “birinchi 4 tasini o‘tkazib yubor, keyingi 4 tasini ber”.\n**Cursor:** “mana shu vazifadan keyingi 4 tasini ber”.\nRo‘yxat yangisidan boshlanadi. Birinchi sahifani o‘qib turganingizda kimdir yangi vazifa qo‘shadi.',
+  watch: ['Ikkinchi sahifada takror vazifa bormi?', 'Baza nechta qatorni o‘qidi?'],
   variants: [
     { id: 'off', label: 'OFFSET', bad: true, steps: [
-      { t: 'Birinchi sahifa', d: '`LIMIT 4 OFFSET 0` — T12, T11, T10, T9.' },
-      { t: 'Yangi vazifa qo‘shildi', d: 'T13 tepaga tushdi va **hamma qator bir joyga surildi**.' },
-      { t: 'Ikkinchi sahifa: takror', d: '`LIMIT 4 OFFSET 4`: baza boshidan 4 tasini **sanab o‘tkazib yuboradi**. Endi 5-o‘rinda yana T9 turibdi — foydalanuvchi uni ikki marta ko‘rdi.', ask: { q: 'Yozuv qo‘shilish o‘rniga **o‘chirilsa**-chi?', o: ['Hech narsa', 'Bitta qator umuman ko‘rinmay qoladi', 'Xato chiqadi'], a: 1, w: 'Qatorlar tepaga suriladi va chegaradagi bittasi ikki sahifa orasidan “tushib ketadi”.' } },
-      { t: '10 000-sahifa', d: '`OFFSET 40000`: baza 40 000 qatorni o‘qib, **tashlab yuboradi**, keyin 4 tasini beradi. Sahifa chuqurlashgani sari sekinlashadi.' },
-    ], end: { t: 'Qachon baribir yaxshi', d: 'Admin jadval, kichik ro‘yxat, “5-sahifaga o‘t” kerak bo‘lganda. Bir necha ming qatorgacha farqi sezilmaydi.' } },
+      { t: 'Birinchi sahifa', d: 'Birinchi sahifa: `LIMIT 4 OFFSET 0` — to‘rtta eng yangi vazifa: T12, T11, T10, T9.' },
+      { t: 'Yangi vazifa qo‘shildi', d: 'T13 qo‘shildi va tepaga tushdi. Qolgan **hamma qator bir joy pastga surildi**.' },
+      { t: 'Ikkinchi sahifa: takror', d: 'Ikkinchi sahifa: `OFFSET 4`. Baza tepadan 4 tasini sanab o‘tkazib yubordi, 5-o‘rinda esa yana T9 turibdi. Foydalanuvchi uni ikki marta ko‘rdi.', ask: { q: 'Yozuv qo‘shilish o‘rniga **o‘chirilsa**-chi?', o: ['Hech narsa', 'Bitta qator umuman ko‘rinmay qoladi', 'Xato chiqadi'], a: 1, w: 'Qatorlar tepaga suriladi va chegaradagi bittasi ikkala sahifada ham ko‘rinmay qoladi.' } },
+      { t: '10 000-sahifa', d: '10 000-sahifada baza 40 000 ta qatorni o‘qib, **tashlab yuboradi**, keyin 4 tasini beradi. Uzoqlashgan sari sekinlashadi.' },
+    ], end: { t: 'Qachon baribir yaxshi', d: 'Shunga qaramay kerak bo‘ladi: kichik ro‘yxat, admin jadvali, “5-sahifaga o‘t” tugmasi. Bir necha ming qatorgacha farqi bilinmaydi.' } },
     { id: 'cur', label: 'Cursor', steps: [
-      { t: 'Birinchi sahifa va xatcho‘p', d: 'O‘sha to‘rttasi. Javobda `nextCursor` ham bor: “oxirgisi **T9** edi” — sanasi va ID’si.' },
-      { t: 'Yangi vazifa qo‘shildi', d: 'T13 tepada. Xatcho‘p esa T9 da turibdi: u **o‘ringa** emas, **qatorga** bog‘langan.' },
-      { t: 'Ikkinchi sahifa: aniq davomi', d: '`WHERE (created_at, id) < (…, T9)` — T8, T7, T6, T5. Takror ham, tushib qolgani ham yo‘q.' },
-      { t: 'Istalgan chuqurlikda tez', d: 'Indeks bo‘yicha to‘g‘ri T9 ga boradi va 4 tasini o‘qiydi. Millioninchi qatorda ham **o‘sha tezlik**.' },
-    ], end: { t: 'Lenta va API uchun — cursor', d: 'Kamchiligi: sahifa raqami yo‘q. Saralash kaliti **takrorlanmas** bo‘lsin: `created_at` yolg‘iz yetmaydi, `id` ni ham qo‘shing.' } },
+      { t: 'Birinchi sahifa va xatcho‘p', d: 'Birinchi sahifa o‘sha. Lekin javobda xatcho‘p ham bor (`nextCursor`): “oxirgisi **T9** edi”.' },
+      { t: 'Yangi vazifa qo‘shildi', d: 'T13 tepaga qo‘shildi. Xatcho‘p esa T9 da turibdi: u o‘rin raqamiga emas, **vazifaning o‘ziga** bog‘langan.' },
+      { t: 'Ikkinchi sahifa: aniq davomi', d: 'Keyingi sahifa “T9 dan keyingilari” deb so‘raladi: T8, T7, T6, T5. Takror ham, tushib qolgani ham yo‘q.' },
+      { t: 'Istalgan chuqurlikda tez', d: 'Baza **indeks** — tartiblangan ro‘yxat — bo‘yicha to‘g‘ri T9 ga boradi va 4 tasini o‘qiydi. Millioninchi qatorda ham shu tezlik.' },
+    ], end: { t: 'Lenta va API uchun — cursor', d: 'Kamchiligi: sahifa raqami yo‘q, faqat “keyingisi”. Saralash bir xil qiymatda adashmasin: `created_at` yoniga `id` ni ham qo‘shing.' } },
   ],
   draw(i, v) {
     i = Math.max(0, i); const o = [], neu = i >= 1, X = n => -5.6 + n * 1.12, rows = [...(neu ? [13] : []), 12, 11, 10, 9, 8, 7, 6, 5, 4], cur = v === 'cur'

@@ -8,22 +8,22 @@ zonename: Framework
 roadmap: 6-hafta
 time: 10–12 soat
 versions: NestJS 12 · TypeScript 6 · Node.js 20.19+ / 22.12+
-lead: Express sizga erkinlik beradi, NestJS esa tuzilma: har domen — modul, HTTP qatlami — controller, biznes mantiq — provider (servis), ularning bog‘lanishi — dependency injection. Bu tuzilma loyiha kattalashganda, jamoa ko‘payganda va testlar ko‘payganda o‘zini oqlaydi. Bob NestJS’ning asosiy qurilish bloklarini to‘liq ko‘rsatadi va 4-bobdagi Express `/api/tasks` ni Nest’ga ko‘chiradi; keyingi bob so‘rov hayot siklini — guard, pipe, interceptor va filter’larni ko‘radi.
+lead: Express’da kodni qanday joylashni o‘zingiz hal qilasiz. NestJS tayyor tartib beradi: har mavzu — modul, so‘rovni qabul qiladigan qism — controller, ishni bajaradigan qism — servis, ularni bir-biriga ulashni esa NestJS o‘zi qiladi. Loyiha va jamoa kattalashganda bu tartib katta foyda beradi. Bobda shu qismlar tushuntiriladi va 4-bobdagi API NestJS’da qayta yoziladi.
 ---
 
 ## NestJS nima beradi
 
-**Vazifasi.** NestJS — Node.js uchun server tomon framework: TypeScript’da yoziladi, ostida Express (yoki Fastify) ishlaydi, ustiga **arxitektura** qo‘shadi. Angular’dan ilhomlangan: dekoratorlar, modullar, DI konteyneri.
+**Nima bu.** NestJS — server yozish uchun freymvork: TypeScript’da, ichida Express ishlaydi, ustiga **tartib** qo‘shilgan.
 
-| Muammo (katta Express ilovada) | NestJS’dagi javob |
+| Katta Express loyihasidagi qiyinchilik | NestJS’da qanday hal bo‘ladi |
 |---|---|
-| Har jamoa papkalarni o‘zicha tuzadi | Modul → controller → servis → repository; CLI generatorlari |
-| Bog‘liqliklar `import` va global obyektlar orqali — testda almashtirish qiyin | **DI konteyneri**: konstruktorda e’lon qilinadi, testda almashtiriladi |
-| Validatsiya, auth, log, xato formati — har route’da qo‘lda | **Pipe, guard, interceptor, filter** — bir marta yoziladi, deklarativ ulanadi |
-| OpenAPI hujjati alohida yoziladi | DTO va dekoratorlardan avtomatik (7-bob) |
-| WebSocket, navbat, mikroservis, cron — har biri alohida kutubxona uslubida | Bir xil modul/DI modeli bilan rasmiy paketlar |
+| Har kim papkalarni o‘zicha tuzadi | Bir xil tuzilma: modul → controller → servis; fayllarni buyruq yaratadi |
+| Testda haqiqiy bazani almashtirish qiyin | Kerakli obyektlarni NestJS beradi (**DI**), testda soxtasini bersa bo‘ladi |
+| Tekshirish, kirish, jurnal har manzilda qayta yoziladi | Bir marta yozib, belgi bilan ulaysiz (6-bob) |
+| API hujjati alohida yoziladi | Koddan o‘zi yasaladi (7-bob) |
+| Chat, navbat, rejali ishlar — har xil kutubxona | Hammasi bir xil usulda, rasmiy paketlar bilan |
 
-**Qachon tanlanadi:** o‘rta va katta API’lar, bir necha kishilik jamoa, uzoq yashaydigan loyiha, modulli monolit (11-bob) — roadmapdagi capstone aynan shunday. **Qachon ortiqcha:** bitta webhook yoki 3 ta endpoint’li servis — Express yoki Hono yetadi.
+**Qachon mos:** o‘rta va katta API, bir necha kishi ishlaydigan, uzoq yashaydigan loyiha. **Qachon ortiqcha:** 3–4 ta manzilli kichik xizmat, Express yetadi.
 
 ## Loyiha yaratish va tuzilma
 
@@ -63,24 +63,33 @@ async function bootstrap() {
 bootstrap()
 ```
 
-::: note ESM va CommonJS
-NestJS 12’dan boshlab core paketlar ES modul sifatida chiqadi. Yangi loyihada ESM tanlansa: nisbiy import’larda `.js` kengaytmasi (`'./app.module.js'`), `__dirname` o‘rniga `import.meta.dirname`, testlar — Vitest. Eski CommonJS loyihalar Node 20.19+/22.12+ dagi `require(esm)` hisobiga o‘zgarishsiz ishlaydi. `nest upgrade` paketlarni 12 ga ko‘taradi, lekin loyihani ESM’ga o‘tkazmaydi.
+::: izoh
+`NestFactory.create(AppModule)` :: Asosiy moduldan boshlab hamma narsani yig‘adi.
+`app.setGlobalPrefix('api')` :: Hamma manzil oldiga `/api` qo‘shiladi.
+`app.enableShutdownHooks()` :: “To‘xta” signali kelganda ulanishlarni to‘g‘ri yopishga imkon beradi (1-bob).
+`await app.listen(process.env.PORT ?? 3000)` :: Portni ochadi: so‘rovlar kela boshlaydi.
+:::
+
+::: note `import` da `.js` yozilishi
+NestJS 12 yangi modul usulida (ESM) chiqadi. Shuning uchun yangi loyihada `'./app.module.js'` deb kengaytma bilan yoziladi, fayl `.ts` bo‘lsa ham. Eski loyihalar o‘zgarishsiz ishlayveradi. `nest upgrade` paketlarni yangilaydi, lekin loyihani ESM’ga o‘tkazmaydi.
 :::
 
 ## Modullar
 
-::: sim nest-modul | `exports` bor, unutilgan va global modul — uch holat.
+**Nima bu.** Modul — bir mavzuga oid hamma narsa: vazifalar moduli, foydalanuvchilar moduli. NestJS loyihasi shunday modullardan yig‘iladi. Modul ichidagi narsa tashqaridan ko‘rinmaydi, faqat ruxsat berilgani ko‘rinadi.
+
+::: sim nest-modul | Servisni boshqa modulda ishlatish: to‘g‘ri, unutilgan va hammaga ochiq holat.
 :::
 
 ::: api @Module({ imports, controllers, providers, exports }) ¦ @nestjs/common
-Klassni modul sifatida belgilaydi va Nest’ga uning tarkibini aytadi.
+Klass ustiga yozilib, NestJS’ga “bu modul va ichida mana bular bor” deydi.
 
-| Maydon | Nima |
+| Maydon | Nima yoziladi |
 |---|---|
-| `imports` | Shu modulga kerak bo‘lgan boshqa modullar (ularning `exports` i ko‘rinadi) |
-| `controllers` | Shu moduldagi HTTP controller’lar |
-| `providers` | Shu modul yaratadigan va ichida ishlatadigan provider’lar (servis, repository, factory) |
-| `exports` | `providers` dan qaysilari boshqa modullarga ochiq |
+| `imports` | Kerak bo‘lgan boshqa modullar |
+| `controllers` | So‘rovlarni qabul qiladigan klasslar |
+| `providers` | Ichkarida ishlaydigan klasslar: servis, baza bilan ishlaydigan qism |
+| `exports` | Ulardan qaysilarini boshqa modullar ishlatishi mumkin |
 
 ```ts
 @Module({
@@ -92,11 +101,11 @@ Klassni modul sifatida belgilaydi va Nest’ga uning tarkibini aytadi.
 export class TasksModule {}
 ```
 
-**Qachon:** har domen uchun bitta modul (feature module). **Tipik xato:** provider’ni ikki modulning `providers` iga qo‘shish — ikki xil nusxa yaratiladi (holat bo‘linadi). To‘g‘risi: bitta modulda e’lon qilib `exports`, boshqasida `imports`.
+**Qachon:** har mavzu uchun bitta. **Tipik xato:** bitta servisni ikki modulning `providers` iga yozish: ikkita nusxa paydo bo‘ladi va biridagi ma’lumot ikkinchisida ko‘rinmaydi. Bittasida `exports`, ikkinchisida `imports` qiling.
 :::
 
 ::: api @Global() ¦ @nestjs/common
-Modulning eksportlarini `imports` siz hamma joyda ko‘rinadigan qiladi.
+Modulni hamma joyda ko‘rinadigan qiladi: har modulda `imports` ga yozish shart emas.
 
 ```ts
 @Global()
@@ -104,15 +113,17 @@ Modulning eksportlarini `imports` siz hamma joyda ko‘rinadigan qiladi.
 export class AppConfigModule {}
 ```
 
-**Qachon:** haqiqatan hamma joyda kerak bo‘lgan infratuzilma — konfiguratsiya, logger, baza ulanishi. **Qachon emas:** domen modullari — global qilish bog‘liqliklarni yashiradi va modul chegaralarini buzadi.
+**Qachon:** haqiqatan hamma joyda kerak narsalar: sozlamalar, jurnal, baza. **Qachon emas:** vazifalar yoki foydalanuvchilar moduli: kim kimga bog‘liqligi ko‘rinmay qoladi.
 :::
 
 ## Controller’lar
 
-::: api @Controller(prefix) va @Get / @Post / @Patch / @Delete(path) ¦ @nestjs/common
-Klassni HTTP controller qiladi; metod dekoratorlari yo‘l va metodni belgilaydi. Metod qaytargan qiymat avtomatik JSON javobga aylanadi (`async` bo‘lsa — Promise kutiladi).
+**Nima bu.** Controller — so‘rovni qabul qiladigan klass: qaysi manzilga qaysi metod javob berishini belgilaydi. Ishning o‘zini servisga topshiradi.
 
-**Standart status:** `@Post` — 201, qolganlari — 200; `@HttpCode(204)` bilan o‘zgartiriladi.
+::: api @Controller(prefix) va @Get / @Post / @Patch / @Delete(path) ¦ @nestjs/common
+`@` bilan boshlanadigan yozuv **dekorator** deyiladi: klass yoki metodga belgi qo‘yadi. `@Controller('tasks')` — manzil `/tasks` bilan boshlanadi, `@Get(':id')` — `GET /tasks/t42` shu metodga keladi. Metod qaytargan qiymat o‘zi JSON bo‘lib ketadi.
+
+**Odatdagi javob kodi:** `@Post` — 201, qolganlari — 200. `@HttpCode(204)` bilan o‘zgartiriladi.
 
 ```ts
 @Controller('tasks')                       // global prefiks bilan: /api/tasks
@@ -134,13 +145,13 @@ export class TasksController {
 }
 ```
 
-**Qachon:** HTTP qatlami — yo‘l, status, kiritmani olish, javobni qaytarish. **Qachon emas:** biznes qoidalar (“bajarilgan vazifani o‘chirib bo‘lmaydi”) — ular servisda; controller yupqa bo‘lsin.
+**Qachon:** so‘rovdan ma’lumot olish va javob qaytarish. **Qachon emas:** qoidalar (“bajarilgan vazifani o‘chirib bo‘lmaydi”) — ular servisda turadi.
 
-**Tipik xato:** controller’da baza bilan to‘g‘ridan-to‘g‘ri ishlash yoki `if` lar bilan to‘la mantiq — test qilish va qayta ishlatish qiyinlashadi.
+**Tipik xato:** controller’da baza bilan ishlash va ko‘p `if` yozish: uni tekshirish va qayta ishlatish qiyin bo‘ladi.
 :::
 
 ::: api @Param() / @Query() / @Body() / @Headers() ¦ @nestjs/common
-Handler parametrlariga so‘rov qismlarini uzatadi. Kalit berilsa — bitta qiymat (`@Param('id')`), berilmasa — butun obyekt. Pipe (validatsiya, tur o‘zgartirish) shu yerga ulanadi.
+So‘rovning kerakli qismini metod parametriga beradi: `@Param` — manzildan, `@Query` — `?` dan keyin, `@Body` — yuborilgan ma’lumot. Yoniga tekshiruvchi ham qo‘yiladi (**pipe**, 6-bob).
 
 ```ts
 @Get(':id')
@@ -153,11 +164,11 @@ list(@Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number) {}
 create(@Body({ schema: CreateTaskSchema }) dto: CreateTask) {}  // Zod sxema bilan (NestJS 12, 6–7-boblar)
 ```
 
-**Tipik xato:** `@Query('limit') limit: number` deb yozib, son keladi deb o‘ylash — TypeScript tipi runtime’da hech narsa qilmaydi, qiymat satr. Pipe kerak (`ParseIntPipe` yoki sxema).
+**Tipik xato:** `@Query('limit') limit: number` deb yozib, son keladi deb o‘ylash. TypeScript tipi dastur ishlaganda hech narsa qilmaydi, qiymat matnligicha qoladi. `ParseIntPipe` qo‘shing.
 :::
 
 ::: api @HttpCode(code) / @Header(name, value) / @Redirect(url) ¦ @nestjs/common
-Handler darajasida status kod, statik header va yo‘naltirish.
+Javob kodini, headerni va yo‘naltirishni belgilaydi.
 
 ```ts
 @Post(':id/archive')
@@ -166,22 +177,24 @@ Handler darajasida status kod, statik header va yo‘naltirish.
 archive(@Param('id') id: string) { return this.tasks.archive(id) }
 ```
 
-Dinamik header (masalan, `ETag`, `Location`) uchun interceptor yoki `@Res({ passthrough: true })` ishlatiladi.
+Har safar o‘zgaradigan header (masalan, `ETag`) uchun interceptor yoki `@Res({ passthrough: true })` ishlatiladi.
 :::
 
-::: warn @Res() dan ehtiyot bo‘ling
-`@Res() res: Response` olinsa, Nest javob boshqaruvini **sizga topshiradi**: qaytargan qiymat e’tiborsiz qoladi, interceptor’lar va serializatsiya ishlamaydi, `res.json()` ni o‘zingiz chaqirishingiz shart. Faqat header yoki cookie qo‘yish kerak bo‘lsa — `@Res({ passthrough: true })`: javobni hali ham Nest beradi.
+::: warn `@Res()` dan ehtiyot bo‘ling
+`@Res() res` ni olsangiz, NestJS javob berishni **sizga topshiradi**: metod qaytargan qiymat e’tiborga olinmaydi va `res.json()` ni o‘zingiz chaqirishingiz kerak. Faqat cookie yoki header qo‘ymoqchi bo‘lsangiz: `@Res({ passthrough: true })`.
 :::
 
 ## Provider’lar va dependency injection
 
-**Provider** — Nest DI konteyneri yaratadigan va uzatadigan har qanday qiymat: servis, repository, factory natijasi, konfiguratsiya obyekti. Eng ko‘p uchraydigani — `@Injectable()` klass.
+**Provider** — NestJS o‘zi yaratib, kerakli joyga beradigan obyekt. Ko‘pincha bu `@Injectable()` yozilgan klass: servis.
 
-::: sim nest-di | Konteyner obyektlarni qaysi tartibda yaratadi? Eksport unutilsa va ikki servis bir-birini so‘rasa-chi?
+**Dependency injection (DI)** — kerakli narsani o‘zingiz `new` bilan yaratmaysiz, konstruktorda so‘raysiz, NestJS beradi. Foydasi: testda haqiqiy baza o‘rniga soxtasini berish oson.
+
+::: sim nest-di | Obyektlar qaysi tartibda yaratiladi? Biri topilmasa, ikkisi bir-birini kutsa-chi?
 :::
 
 ::: api @Injectable() va konstruktor orqali injeksiya ¦ @nestjs/common
-Klassni provider qiladi. Konstruktor parametrlari **tipi** bo‘yicha (TypeScript metadata) yoki `@Inject(token)` bo‘yicha qidiriladi va Nest ularni o‘zi uzatadi.
+“Bu klassni NestJS yaratsin” degan belgi. Konstruktorda yozilgan har narsani NestJS **tipiga qarab** topib beradi. Tipi klass bo‘lmasa, nomini aytasiz: `@Inject(TASKS_REPO)`.
 
 ```ts
 @Injectable()
@@ -200,24 +213,24 @@ export class TasksService {
 }
 ```
 
-**Standart holatda singleton:** butun ilovada bitta nusxa — holatni (masalan, joriy foydalanuvchini) servis maydonida saqlamang, u so‘rovlar orasida aralashadi.
+**Butun dasturda bitta nusxa** bo‘ladi va hammaga xizmat qiladi. Shuning uchun hozirgi foydalanuvchini servis ichida saqlamang: boshqa odamniki bilan aralashadi.
 
-**Tipik xato:** `import type` bilan klassni import qilish — tip runtime’da yo‘qoladi va Nest bog‘liqlikni topa olmaydi (`can't resolve dependencies`). Injeksiya qilinadigan klasslarni oddiy `import` bilan oling.
+**Tipik xato:** klassni `import type` bilan olish: dastur ishlaganda u yo‘qoladi va `can't resolve dependencies` chiqadi. Oddiy `import` yozing.
 :::
 
 ### Maxsus provider’lar
 
-Interfeys TypeScript’da runtime’da mavjud emas, shuning uchun “repository interfeysi → implementatsiya” bog‘lanishi **token** orqali qilinadi.
+TypeScript `interface` dastur ishlaganda mavjud emas, NestJS uni topa olmaydi. Shuning uchun unga **nom** (token) beriladi va “shu nom so‘ralsa, mana buni ber” deyiladi.
 
 ::: api { provide, useClass | useValue | useFactory | useExisting } ¦ @nestjs/common
-Provider’ni qanday yaratishni aniq aytadi.
+`provide` — nomi, qolgani — nimani berish.
 
-| Shakl | Nima qiladi | Misol |
+| Ko‘rinishi | Nima beradi | Misol |
 |---|---|---|
-| `useClass` | Token uchun klass nusxasi | Interfeys → `MemoryTasksRepository`, 3-tomda → `PrismaTasksRepository` |
-| `useValue` | Tayyor qiymat | Konstanta, testdagi mock, tashqi SDK nusxasi |
-| `useFactory` + `inject` | Funksiya natijasi; boshqa provider’larni oladi, `async` bo‘lishi mumkin | Baza ulanishi, sozlamaga bog‘liq klient |
-| `useExisting` | Mavjud provider’ga taxallus | Bitta servisni ikki token bilan |
+| `useClass` | Shu klassdan yaratilgan obyekt | Hozir xotiradagi nusxa, 3-tomda — haqiqiy baza |
+| `useValue` | Tayyor qiymat | O‘zgarmas sozlama, testdagi soxta obyekt |
+| `useFactory` + `inject` | Funksiya qaytargan narsa | Sozlamaga qarab yaratiladigan ulanish |
+| `useExisting` | Bor obyektga ikkinchi nom | Kam kerak |
 
 ```ts
 export const TASKS_REPO = Symbol('TASKS_REPO')
@@ -234,23 +247,23 @@ providers: [
 ]
 ```
 
-**Qachon:** interfeys orqali bog‘lash (dependency inversion — 11-bob), tashqi kutubxonalarni DI’ga kiritish, testda almashtirish. **Tipik xato:** token sifatida satr ishlatib, ikki joyda har xil yozish (`'TASKS_REPO'` va `'TaskRepo'`) — `Symbol` yoki eksport qilingan konstanta xavfsizroq.
+**Qachon:** bazani keyin almashtirish, tashqi kutubxonani ulash, testda almashtirish. **Tipik xato:** nomni matn qilib, ikki joyda har xil yozish: `'TASKS_REPO'` va `'TaskRepo'`. Bitta `Symbol` ni eksport qiling.
 :::
 
-### Provider scope’lari
+### Nechta nusxa yaratiladi
 
-| Scope | Nusxa | Qachon |
+| Turi | Nusxa | Qachon |
 |---|---|---|
-| `DEFAULT` (singleton) | Ilovaga bitta | **Deyarli har doim** |
-| `REQUEST` | Har so‘rovga yangi | So‘rovga bog‘liq holat kerak bo‘lsa — lekin u butun bog‘liqlik zanjirini ham request-scoped qiladi va unumdorlikni pasaytiradi |
-| `TRANSIENT` | Har injeksiya joyiga yangi | Kam; masalan, har servisga alohida kontekstli logger |
+| `DEFAULT` | Butun dasturga bitta | **Deyarli doim** |
+| `REQUEST` | Har so‘rovga yangi | Kam: unga bog‘liq hamma narsa ham qayta yaratiladi, sekinlashadi |
+| `TRANSIENT` | Har so‘ragan joyga yangi | Juda kam |
 
-So‘rov konteksti (foydalanuvchi, tenant, request id) uchun request scope o‘rniga ko‘pincha **`AsyncLocalStorage`** ishlatiladi (`nestjs-cls` paketi, 9-bob) — singleton’lar saqlanib qoladi.
+Hozirgi foydalanuvchini hamma joyda bilish uchun `REQUEST` o‘rniga `AsyncLocalStorage` ishlatiladi (`nestjs-cls` paketi, 9-bob).
 
 ## Konfiguratsiya: `@nestjs/config`
 
 ::: api ConfigModule.forRoot({ isGlobal, validate }) / ConfigService ¦ @nestjs/config
-`.env` va muhit o‘zgaruvchilarini o‘qiydi, **ishga tushishda tekshiradi** va `ConfigService` orqali tarqatadi. Nest 12 da `validate` Standard Schema sxemalarini (Zod, Valibot) qabul qiladi.
+`.env` dagi sozlamalarni o‘qiydi, dastur **boshlanishidayoq tekshiradi** va `ConfigService` orqali beradi. Biror narsa yetishmasa yoki xato bo‘lsa, dastur ishga tushmaydi.
 
 ```ts
 // config/env.schema.ts
@@ -272,12 +285,20 @@ const port = this.config.get('PORT', { infer: true })        // number
 const secret = this.config.getOrThrow('JWT_SECRET')
 ```
 
-**Qachon:** har loyihada — 1-bobdagi “konfiguratsiyani bir marta o‘qib, tekshirib, tiplash” qoidasining Nest shakli. **Tipik xato:** `validate` siz ishlash — noto‘g‘ri `PORT` yoki yo‘q sir production’da birinchi so‘rovda bilinadi, deploy paytida emas.
+::: izoh
+`z.coerce.number().int()…default(3000)` :: `PORT` matn bo‘lib keladi, songa aylantiriladi. Berilmasa — 3000.
+`JWT_SECRET: z.string().min(32)` :: Majburiy va kamida 32 belgi.
+`.transform(s => s.split(',')…` :: `a.uz,b.uz` ni ro‘yxatga aylantiradi.
+`this.config.get('PORT', { infer: true })` :: Qiymatni tayyor son qilib beradi.
+`this.config.getOrThrow('JWT_SECRET')` :: Yo‘q bo‘lsa, xato tashlaydi.
+:::
+
+**Qachon:** har loyihada. **Tipik xato:** `validate` yozmaslik: noto‘g‘ri sozlama serverga qo‘yayotganda emas, birinchi foydalanuvchi kelganda bilinadi.
 :::
 
 ## Dinamik modullar
 
-Ba’zi modullar sozlama bilan ulanadi: `ConfigModule.forRoot({...})`, `JwtModule.registerAsync({...})`, `ThrottlerModule.forRoot([...])`. Bu **dinamik modul** — `forRoot`/`register` statik metodi sozlangan modulni qaytaradi.
+Ba’zi modul sozlama bilan ulanadi: xat yuborish moduliga “kimdan” manzili kerak. Bunday modul `forRoot({...})` metodi orqali sozlamani qabul qiladi.
 
 ```ts
 @Module({})
@@ -293,17 +314,19 @@ export class MailModule {
 // AppModule: imports: [MailModule.forRoot({ from: 'no-reply@taskflow.uz', transport: 'log' })]
 ```
 
-Konvensiya: `forRoot` — ilova bo‘yicha bir marta (ildizda), `forFeature` — har modul o‘z qismini qo‘shadi, `…Async` — sozlama boshqa provider’dan (odatda `ConfigService`) olinadi. Ko‘p qolipli kodni `ConfigurableModuleBuilder` yaratib beradi.
+Nomlari kelishilgan: `forRoot` — butun dasturda bir marta, `forFeature` — har modul o‘z qismini qo‘shadi, `…Async` — sozlama boshqa joydan (odatda `ConfigService`) olinadi.
 
 ## Lifecycle hook’lar
 
-| Hook (interfeys) | Qachon chaqiriladi | Nima uchun |
+Dastur boshlanganda va to‘xtayotganda bajariladigan metodlar. Servisga shu nomli metod yozsangiz, NestJS o‘zi chaqiradi:
+
+| Metod | Qachon | Nima uchun |
 |---|---|---|
-| `onModuleInit` | Modulning bog‘liqliklari tayyor bo‘lgach | Kesh isitish, tekshiruvlar |
-| `onApplicationBootstrap` | Hamma modullar tayyor, server tinglashidan oldin | Fon vazifalarini boshlash |
+| `onModuleInit` | Kerakli obyektlar tayyor bo‘lgach | Boshlang‘ich ma’lumotni yuklash |
+| `onApplicationBootstrap` | Hammasi tayyor, so‘rovlar hali yo‘q | Orqa fondagi ishni boshlash |
 | `onModuleDestroy` | To‘xtash signali kelgach | Taymerlarni to‘xtatish |
-| `beforeApplicationShutdown(signal)` | Ulanishlar yopilishidan oldin | Navbatdagi ishlarni tugatish |
-| `onApplicationShutdown(signal)` | Oxirida | Baza, Redis ulanishlarini yopish |
+| `beforeApplicationShutdown(signal)` | Ulanishlar yopilishidan oldin | Boshlangan ishlarni tugatish |
+| `onApplicationShutdown(signal)` | Eng oxirida | Bazadan uzilish |
 
 ```ts
 @Injectable()
@@ -314,7 +337,7 @@ export class OutboxWorker implements OnApplicationBootstrap, OnModuleDestroy {
 }
 ```
 
-To‘xtash hook’lari faqat `app.enableShutdownHooks()` chaqirilgan bo‘lsa signal bilan ishlaydi. NestJS 12 da hook’lar **komponent ierarxiyasi darajasi** bo‘yicha chaqiriladi — bir-biriga bog‘liq hook’lar tartibiga tayangan kod va testlarni yangilashda tekshiring.
+To‘xtashga oid metodlar faqat `app.enableShutdownHooks()` yozilgan bo‘lsa ishlaydi. NestJS 12 da ularning chaqirilish tartibi o‘zgargan, yangilaganda tekshiring.
 
 ::: rare
 - **`forwardRef(() => X)`** — ikki modul/provider bir-biriga bog‘liq bo‘lsa; odatda dizayn xatosi belgisi, hodisa yoki uchinchi modul bilan hal qilinadi. [Hujjat](https://docs.nestjs.com/fundamentals/circular-dependency)
@@ -330,53 +353,53 @@ To‘xtash hook’lari faqat `app.enableShutdownHooks()` chaqirilgan bo‘lsa si
 
 | 4-bobdagi Express | NestJS |
 |---|---|
-| `createApp({ repo, logger })` — qo‘lda DI | Modul `providers` + konstruktor injeksiyasi |
+| `createApp({ repo, logger })` — qo‘lda berish | Modul `providers` va konstruktor |
 | `express.Router()` + `app.use('/api/tasks', r)` | `@Controller('tasks')` + `setGlobalPrefix('api')` |
 | `r.get('/:id', handler)` | `@Get(':id') get(@Param('id') id)` |
-| `validate({ body: CreateTask })` middleware | Pipe: `@Body({ schema })` yoki `ValidationPipe` + DTO (6–7-boblar) |
-| `requireAuth` middleware | Guard (6-bob) |
-| `requestId`, timing middleware | Middleware yoki interceptor (6-bob) |
-| Xato middleware’i | Exception filter (6-bob) |
+| `validate({ body: CreateTask })` | Pipe: `@Body({ schema })` yoki `ValidationPipe` (6–7-boblar) |
+| `requireAuth` | Guard (6-bob) |
+| So‘rov raqami, vaqt o‘lchash | Middleware yoki interceptor (6-bob) |
+| Xato funksiyasi | Exception filter (6-bob) |
 | `throw new HttpError(404, …)` | `throw new NotFoundException(…)` |
 
 ## Muqobillar
 
-| Yondashuv | Kuchli tomoni | Qachon |
+| Yo‘l | Yaxshi tomoni | Qachon |
 |---|---|---|
-| **NestJS** | To‘liq arxitektura, DI, keng rasmiy ekotizim | Katta API, jamoa, capstone |
-| **Express/Fastify + o‘z tuzilmangiz** | Kam abstraksiya, to‘liq nazorat | Kichik servislar, tajribali jamoa |
-| **AdonisJS** | “Batteries included” (ORM, auth, validatsiya) — Laravel uslubi | Monolit veb-ilova, tez boshlash |
-| **Hono / Elysia** | Yengil, Web standartlari, edge/Bun | Kichik va tez API’lar |
-| **Encore.ts** | Infratuzilma koddan e’lon qilinadi | Cloud-native, ko‘p servisli loyihalar |
+| **NestJS** | Tartib tayyor, rasmiy paketlar ko‘p | Katta API, jamoa |
+| **Express yoki Fastify + o‘z tartibingiz** | Hammasi o‘zingizda | Kichik xizmat, tajribali jamoa |
+| **AdonisJS** | Baza, kirish, tekshirish ichida (Laravel’ga o‘xshash) | Tez boshlanadigan sayt |
+| **Hono / Elysia** | Yengil | Kichik va tez API |
+| **Encore.ts** | Baza va navbatni ham koddan yaratadi | Bulutdagi ko‘p xizmatli loyiha |
 
 ## Tipik xatolar
 
-1. **“Nest can't resolve dependencies of X (?)”** — provider `providers` da yo‘q, boshqa modulda `exports`/`imports` qilinmagan, `import type` ishlatilgan yoki aylana bog‘liqlik.
-2. **Bitta provider ikki modulning `providers` ida** — ikki nusxa, bo‘lingan holat.
-3. **Singleton servisda so‘rov holati** (`this.currentUser = …`) — foydalanuvchilar ma’lumoti aralashadi.
-4. **Hamma narsani `@Global()`** qilish — modul chegaralari yo‘qoladi.
-5. **Semiz controller** — biznes qoidalar, baza so‘rovlari, `if` zanjirlari handler ichida.
-6. **`@Res()` bilan qaytarish** — interceptor va serializatsiya ishlamaydi, javob osilishi mumkin.
-7. **TypeScript tipi runtime’da tekshiradi deb o‘ylash** (`@Query('limit') limit: number`).
-8. **`enableShutdownHooks()` siz** shutdown hook’lariga tayanish.
-9. **Konfiguratsiyani tekshirmaslik** — xato deploy’da emas, birinchi so‘rovda chiqadi.
+1. **“Nest can't resolve dependencies of X (?)”** — servis `providers` da yo‘q, `exports`/`imports` unutilgan, `import type` yozilgan yoki ikkisi bir-birini kutyapti.
+2. **Bitta servis ikki modulning `providers` ida** — ikki nusxa.
+3. **Servisda foydalanuvchini saqlash** (`this.currentUser = …`) — odamlar ma’lumoti aralashadi.
+4. **Hamma modul `@Global()`** — chegaralar yo‘qoladi.
+5. **Controller’da ko‘p kod** — qoidalar servisda bo‘lsin.
+6. **`@Res()`** — javobni o‘zingiz yubormasangiz, so‘rov osiladi.
+7. **Tipni tekshiruv deb o‘ylash** (`@Query('limit') limit: number`).
+8. **`enableShutdownHooks()` unutilgan** — to‘xtash metodlari ishlamaydi.
+9. **Sozlamalar tekshirilmagan** — xato keyin, foydalanuvchida chiqadi.
 
 ## Xavfsizlik
 
-- **DTO va validatsiya — majburiy.** Nest hech narsani o‘zi tekshirmaydi: `@Body() dto: CreateTaskDto` faqat tip; pipe ulanmasa, mijoz istalgan obyektni yuboradi (6–7-boblar).
-- **Global prefiks va versiyalash** — eski yoki ichki endpoint’lar unutilmasin (OWASP API9).
-- **Sirlar** — faqat `ConfigService` orqali, tekshirilgan; loglarga chiqarmang.
-- **Request-scoped holat** to‘g‘ri ajratilsin; singleton’da foydalanuvchi ma’lumoti saqlanmasin — bu ma’lumot sizishiga olib keladi.
-- **Rasmiy paketlar** (`@nestjs/*`) versiyalarini bir xil major’da ushlang; aralash versiyalar g‘alati DI xatolariga olib keladi.
-- **NestJS 12.1** cookie, CSRF himoyasi va xavfsizlik header’lari uchun o‘rnatilgan yordamchilar qo‘shdi — 8, 10-boblarda ko‘ramiz.
+- **Kelgan ma’lumotni tekshirishni ulash shart.** `@Body() dto: CreateTaskDto` — faqat tip, NestJS o‘zi hech narsani tekshirmaydi (6–7-boblar).
+- **Eski manzillar** unutilib qolmasin.
+- **Maxfiy qiymatlar** faqat `ConfigService` orqali, jurnalga chiqmasin.
+- **Foydalanuvchi ma’lumoti** servisda saqlanmasin.
+- **`@nestjs/*` paketlari** bir xil katta versiyada bo‘lsin.
+- **NestJS 12.1** da cookie, CSRF himoyasi va himoya headerlari uchun tayyor yordamchilar bor (8 va 10-boblar).
 
 ::: new NestJS 12 (2026)
-- **Core paketlar ESM** — CommonJS ilovalar `require(esm)` orqali ishlaydi; Node 20.19+ yoki 22.12+ talab qilinadi.
-- **`nest new`** — ESM/CJS tanlovi; ESM loyihalarda Vitest va oxlint standart, monorepo’da Rspack.
-- **Standard Schema validatsiya** — `@Body({ schema })`, `@Query`, `@Param` va `@nestjs/config` Zod/Valibot/ArkType sxemalarini qabul qiladi (`StandardSchemaValidationPipe`); `class-validator` ham qoladi.
-- **`@nestjs/observe`** — opt-in kuzatuv SDK; **`nest upgrade`** va **`nest deploy`** buyruqlari.
-- **Lifecycle hook’lar ierarxiya darajasi bo‘yicha** chaqiriladi; `ConsoleLogger` tuzilmali parametrlarni qo‘llaydi.
-- **12.1** — o‘rnatilgan cookie, CSRF va xavfsizlik header’lari yordamchilari.
+- **Yangi modul usuli (ESM).** Eski loyihalar ishlayveradi, Node 20.19 yoki 22.12 dan yangisi kerak.
+- **`nest new`** qaysi usulda boshlashni so‘raydi; yangisida testlar Vitest’da.
+- **Zod sxemasi bilan tekshirish** ichida: `@Body({ schema })`. Eski `class-validator` ham ishlaydi.
+- **`@nestjs/observe`** — dastur ishini kuzatish; yangi buyruqlar: `nest upgrade`, `nest deploy`.
+- **To‘xtash va boshlanish metodlari** boshqa tartibda chaqiriladi.
+- **12.1** — cookie, CSRF va himoya headerlari yordamchilari.
 :::
 
 ## Mashqlar

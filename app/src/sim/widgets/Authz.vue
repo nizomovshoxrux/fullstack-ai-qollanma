@@ -11,7 +11,7 @@ const T = { t_1: { org: 'A', who: 'malika' }, t_2: { org: 'A', who: 'aziz' } }
 const ACT = [['GET', 'read', 't_1'], ['PATCH', 'update', 't_1'], ['PATCH', 'update', 't_2'], ['DELETE', 'delete', 't_1']]
 const CAN = { viewer: ['read'], member: ['read', 'update'], admin: ['read', 'update', 'delete'], owner: ['read', 'update', 'delete'] }
 const on = reactive({ authn: true, tenant: true, role: true, object: true })
-const CH = [['authn', 'Kirganmi?', 'token tekshiruvi', 'API2: autentifikatsiya buzilgan'], ['tenant', 'Shu tashkilotdanmi?', 'WHERE org_id = …', 'API1: BOLA — begona obyekt'], ['role', 'Roli ruxsat beradimi?', 'permissions', 'API5: BFLA — begona amal'], ['object', 'Vazifa unikimi?', 'assignee / creator', 'API1: BOLA — o‘z tashkiloti ichida']]
+const CH = [['authn', 'Kirganmi?', 'token tekshiruvi', 'API2: autentifikatsiya buzilgan'], ['tenant', 'Shu tashkilotdanmi?', 'WHERE org_id = …', 'API1: BOLA — begona tashkilotning vazifasi ochilib qoldi'], ['role', 'Roli ruxsat beradimi?', 'permissions', 'API5: BFLA — roli yetmaydigan ishni qildi'], ['object', 'Vazifa unikimi?', 'assignee / creator', 'API1: BOLA — hamkasbining vazifasini o‘zgartirdi']]
 function run(u, a, k, c) { // qadamlar: [tekshiruv, natija: ok | no | skip]
   const t = T[a[2]], st = []; let code = 200
   const chk = (id, pass, bad) => { if (code !== 200) return; if (!c[id]) { st.push([id, 'gap', pass]); return } st.push([id, pass ? 'ok' : 'no', pass]); if (!pass) code = bad }
@@ -25,8 +25,8 @@ const leaks = computed(() => grid.value.flat().filter(x => x.leak).length)
 const sel = ref([1, 2]), cell = computed(() => grid.value[sel.value[0]][sel.value[1]]), su = computed(() => WHO[sel.value[0]]), sa = computed(() => ACT[sel.value[1]])
 const say = computed(() => {
   const c = cell.value, who = `**${su.value.n}**${su.value.role ? ` (${su.value.role}, ${su.value.org} tashkilot)` : ''} — \`${sa.value[0]} /tasks/${sa.value[2]}\``
-  if (c.leak) { const m = CH.find(x => x[0] === c.miss[0]); return `${who}: **200** qaytdi, aslida ${c.want} bo‘lishi kerak edi. Yo‘l qo‘ygan tekshiruv: “${m[1]}” (${m[3]}).` }
-  const t = { 200: 'ruxsat bor.', 401: '401 — kim ekanini bilmaymiz.', 404: '404 — begona tashkilot vazifasi borligini ham **oshkor qilmaymiz**.', 403: '403 — vazifani ko‘radi, lekin bu amal unga taqiqlangan.' }
+  if (c.leak) { const m = CH.find(x => x[0] === c.miss[0]); return `${who}: server **bajardi** (200), aslida ${c.want} qaytarishi kerak edi. Sababi: “${m[1]}” tekshiruvi o‘chiq (${m[3]}).` }
+  const t = { 200: 'ruxsat bor.', 401: '401 — kim ekanini bilmaymiz.', 404: '404 — boshqa tashkilotning vazifasi. “Mumkin emas” desak, bunday vazifa borligini aytib qo‘yamiz, shuning uchun “topilmadi” deymiz.', 403: '403 — vazifani ko‘ra oladi, lekin bu ishni qilishga ruxsati yo‘q.' }
   return `${who}: ${t[c.code]}`
 })
 // 3D: baland qulfli blok — yopiq eshik, past yashil — ruxsat, qizil va xato belgisi — ochilib qolgan eshik
@@ -38,7 +38,7 @@ const pick = id => { if (id[0] === 'c') sel.value = id.slice(1).split('-').map(N
 watch(on, () => emit('finish'))
 </script>
 <template>
-  <WidgetFrame title="Avtorizatsiya: to‘rtta qatlam, bitta teshik" intro="Har blok — bitta eshik: bandasi (qator) va amali (ustun) bilan. Tekshiruvlardan birini o‘chiring: qizillari — ochilib qolgan eshiklar. Blokni yoki katakni bosing — zanjirni ko‘rasiz." note="`t_1` Malikaga biriktirilgan, `t_2` ni Aziz yaratgan. Ikkalasi ham A tashkilotda.">
+  <WidgetFrame title="Ruxsat: to‘rtta tekshiruv" intro="Qatorda — kim, ustunda — nima qilmoqchi. Baland blok — yopiq, past yashil — ruxsat bor. Yuqoridagi to‘rt tekshiruvdan birini **o‘chiring**: qizil bloklar — ochilib qolgan joylar. Blokni bossangiz, qaysi tekshiruvda to‘xtagani ko‘rinadi." note="`t_1` vazifasi Malikaga berilgan, `t_2` ni Aziz yaratgan. Ikkalasi ham A tashkilotniki. Bekzod esa B tashkilotdan.">
     <div class="waz-c"><label v-for="(c, i) in CH" :key="c[0]" class="wd-ch" :class="{ off: !on[c[0]] }"><input v-model="on[c[0]]" type="checkbox" /><span><b>{{ i + 1 }}. {{ c[1] }}</b><small>{{ c[2] }}</small></span></label></div>
     <div class="waz-s" :class="{ bad: leaks }"><Icon :name="leaks ? 'flame' : 'shield'" :size="16" /> {{ leaks ? `${leaks} ta eshik ochiq` : 'Hamma eshik joyida' }}</div>
     <Blocks3D :items="items" :h="440" :az="-.18" :el=".98" :floor=".5" :pad="{ x: 34, t: 20, b: 40 }" label="Kim nima qila oladi, 3D" @pick="pick" />

@@ -8,31 +8,37 @@ zonename: Muhandislik
 roadmap: 14-hafta
 time: 10–12 soat
 versions: NestJS 12 · @nestjs/event-emitter · cockatiel 4 · OpenTelemetry JS 3 · OpenFeature
-lead: TaskFlow endi bir nechta modul, o‘nlab endpoint va tashqi integratsiyalarga ega. Keyingi savol — u bir yildan keyin ham o‘zgartirish oson bo‘lib qoladimi va hamkor servis yiqilganda o‘zi ham yiqilmaydimi? Bu bob kodni qatlamlarga va modullarga ajratishni, biznes qoidalarni framework’dan mustaqil saqlashni, modullar orasidagi hodisalarni ishonchli yetkazishni (outbox) va tashqi bog‘liqliklarga qarshi himoya naqshlarini — timeout, retry, circuit breaker, bulkhead — ko‘rsatadi. Har muhim qaror ADR bilan yoziladi.
+lead: TaskFlow katta bo‘lib qoldi. Endi ikkita savol bor: bir yildan keyin ham uni o‘zgartirish oson bo‘ladimi va to‘lov xizmati ishdan chiqsa, saytimiz ham to‘xtaydimi? Bobda kodni bo‘limlarga ajratish, qoidalarni alohida saqlash, modullar orasida xabarni yo‘qotmasdan yetkazish va tashqi xizmatlardagi nosozlikdan himoya tushuntiriladi. Oxirida — muhim qarorlarni yozib qo‘yish.
 ---
 
 ## Monolit, modulli monolit yoki mikroservislar?
 
-| | Oddiy monolit | **Modulli monolit** | Mikroservislar |
+Bular — katta dasturni bo‘lishning uch yo‘li:
+
+- **Monolit** — hammasi bitta dastur.
+- **Modulli monolit** — bitta dastur, lekin ichida aniq bo‘limlar bor va ular bir-birining ichiga qaramaydi.
+- **Mikroservislar** — har bo‘lim alohida dastur, ular tarmoq orqali gaplashadi.
+
+| | Monolit | **Modulli monolit** | Mikroservislar |
 |---|---|---|---|
-| Deploy | Bitta | Bitta | Har servis alohida |
-| Chegaralar | Kelishuv (ko‘pincha buziladi) | Kodda majburlangan (public API, CI tekshiruvi) | Tarmoq orqali |
-| Tranzaksiyalar | Oddiy | Oddiy (bitta baza) | Taqsimlangan — saga, outbox |
-| Operatsion murakkablik | Past | Past | Yuqori: service discovery, tracing, versiyalar, ko‘p pipeline |
-| Jamoa | 1–10 kishi | 1–30 kishi | Ko‘p mustaqil jamoalar |
-| Kelajak | “Katta loy to‘pi” xavfi | Kerak bo‘lsa modulni servisga ajratish oson | — |
+| Ishga tushirish | Bitta | Bitta | Har biri alohida |
+| Bo‘limlar orasidagi chegara | Og‘zaki kelishuv | Dastur tekshiradi | Tarmoq |
+| Bir nechta jadvalni birga o‘zgartirish | Oson | Oson | Qiyin |
+| Yuritish | Oson | Oson | Qiyin: o‘nlab server, kuzatuv, versiyalar |
+| Jamoa | 10 kishigacha | 30 kishigacha | Ko‘p mustaqil jamoa |
+| Xavfi | Hammasi chigallashib ketadi | — | Kichik jamoa eplay olmaydi |
 
-**TaskFlow qarori — modulli monolit.** Mikroservislar tashkiliy muammoni (ko‘p jamoa mustaqil deploy qilishi kerak) hal qiladi; texnik muammolarni esa ko‘pincha qo‘shadi. Ajratish sabablari aniq bo‘lsa (boshqa masshtablash profili, boshqa til, alohida jamoa, qat’iy izolyatsiya) — tayyor modul chegarasi bo‘ylab ajratiladi.
+**TaskFlow — modulli monolit.** Mikroservislar ko‘p jamoa bir-birini kutmasdan ishlashi uchun kerak; kichik jamoaga faqat qiyinchilik qo‘shadi. Keyin ajratish kerak bo‘lsa, tayyor bo‘limni olib chiqish oson.
 
-::: sim modul-monolit | Vazifa biriktirilganda xabar qaysi yo‘ldan boradi va chegara buzilsa nima bo‘ladi.
+::: sim modul-monolit | Vazifa biriktirilganda xabar qanday boradi va chegara buzilsa nima bo‘ladi.
 :::
 
 ### Modul chegaralari
 
-- Har modul **o‘z jadvallariga** ega; boshqa modul jadvaliga SQL yozilmaydi (hatto bitta bazada ham).
-- Boshqa modullarga faqat **public API** (eksport qilingan servis/fasad yoki hodisalar) ochiq; `index.ts` dan tashqari import taqiqlanadi.
-- Chegaralar **CI’da tekshiriladi** — `dependency-cruiser`, `eslint-plugin-boundaries` yoki Nx module boundaries: “`work/**` faqat `identity/public` va `organizations/public` ni import qila oladi”.
-- Aylana bog‘liqliklar (A → B → A) — dizayn signali: umumiy qismni uchinchi modulga chiqaring yoki bog‘lanishni hodisaga aylantiring.
+- Har modulning **o‘z jadvallari** bor. Boshqasi ularga so‘rov yozmaydi, baza bitta bo‘lsa ham.
+- Tashqariga faqat **ochiq qism** (`public/index.ts`) ko‘rinadi: kerakli funksiyalar va hodisalar. Qolgan fayllarni import qilib bo‘lmaydi.
+- Buni **dastur tekshiradi** (`dependency-cruiser`, `eslint-plugin-boundaries`): qoida buzilsa, pull request o‘tmaydi.
+- A modul B’ga, B esa yana A’ga bog‘lansa, bo‘linish noto‘g‘ri: umumiy qismni uchinchi modulga chiqaring yoki hodisadan foydalaning.
 
 ```text
 src/modules/
@@ -44,19 +50,21 @@ src/modules/
 
 ## Qatlamlar: biznes qoidalar framework’dan alohida
 
-::: sim arxitektura-uslub | Bir xil TaskFlow uch uslubda. Har birida “baza almashdi” qadamini solishtiring.
+**Biznes qoida** — dasturning o‘z ishiga oid qoida: “bajarilgan vazifani faqat admin qayta ochadi”. U NestJS’ga ham, bazaga ham aloqador emas, shuning uchun alohida joyda turgani yaxshi.
+
+::: sim arxitektura-uslub | Bir xil dastur uch uslubda. “Baza almashdi” qadamini solishtiring.
 :::
 
-| Qatlam | Nima | TaskFlow’da | Nimaga bog‘liq |
+| Qatlam | Vazifasi | TaskFlow’da | Nimani biladi |
 |---|---|---|---|
-| **Domen** | Biznes qoidalar: entity, value object, invariantlar, hodisalar | `Task.complete()`, status mashinasi, `TaskCompleted` | Hech narsaga (sof TS) |
-| **Ilova** (use case) | Bitta foydalanuvchi amali: ruxsat, tranzaksiya, orkestratsiya | `CompleteTaskHandler`, `InviteMemberHandler` | Domen + portlar (interfeyslar) |
-| **Infratuzilma** | Port’larning amalga oshirilishi | `PrismaTasksRepository`, `SmtpMailer`, `TelegramClient` | Ilova/domen portlari, kutubxonalar |
-| **Interfeys** (kiruvchi adapterlar) | HTTP controller, webhook, CLI, navbat iste’molchisi | `TasksController`, `TelegramWebhookController` | Ilova qatlami |
+| **Domen** | Qoidalar: vazifa qanday holatlarga o‘ta oladi | `Task.moveTo()` | Hech narsani, oddiy TypeScript |
+| **Ilova** (use case) | Foydalanuvchining bitta amalini boshidan oxirigacha bajaradi | `CompleteTaskHandler` | Domenni va talablarni (interfeyslarni) |
+| **Infratuzilma** | Tashqi narsalar bilan ishlaydi: baza, email | `PrismaTasksRepository`, `SmtpMailer` | Kutubxonalarni |
+| **Interfeys** | Tashqaridan kelgan so‘rovni qabul qiladi | `TasksController` | Ilova qatlamini |
 
-**Nega:** biznes qoidasi (“bajarilgan vazifani faqat admin qayta ochadi”) controller, Prisma so‘rovi va frontend’da sochilib ketmaydi; uni Nest’siz, bazasiz unit test qilish mumkin (12-bob); Express’dan Fastify’ga yoki Prisma’dan boshqa ORM’ga o‘tish domenni o‘zgartirmaydi.
+**Nega kerak.** Qoida bitta joyda turadi va uni bazasiz, NestJS’siz test qilsa bo‘ladi (12-bob). Baza yoki framework almashsa, qoidalar o‘zgarmaydi.
 
-**Pragmatizm:** har modulga to‘liq DDD shart emas. Oddiy CRUD (sozlamalar, ma’lumotnomalar) — controller + servis + repository yetadi. Qoidalarga boy joylar (vazifalar ish oqimi, billing) — domen qatlami bilan.
+**Hamma joyda shart emas.** Oddiy ro‘yxat va sozlamalar uchun controller, servis va repository yetadi. Bu usulni qoidalar ko‘p joyda ishlating: vazifalar holati, to‘lov.
 
 ### Domen modeli
 
@@ -88,21 +96,31 @@ export class Task {
 }
 ```
 
-- **Invariant** — har doim to‘g‘ri bo‘lishi shart bo‘lgan qoida; uni faqat entity metodlari orqali o‘zgartirish mumkin (to‘g‘ridan-to‘g‘ri `task.status = 'done'` yo‘q).
-- **Value object** — identifikatorsiz, o‘zgarmas qiymat: `Email`, `Money`, `DueDate`; yaratishda tekshiriladi.
-- **Domen xatolari** HTTP’ni bilmaydi — exception filter ularni 409/422 ga aylantiradi (6-bob).
-- **Domen hodisalari** — “nima bo‘ldi” (`task.completed`); boshqa modullar unga obuna bo‘ladi.
+::: izoh
+`const TRANSITIONS: Record<TaskStatus, TaskStatus[]>` :: Qaysi holatdan qaysisiga o‘tsa bo‘ladi. `todo` dan to‘g‘ridan-to‘g‘ri `done` ga o‘tib bo‘lmaydi.
+`private constructor(private props: TaskProps)` :: Vazifani tashqaridan `new` bilan yasab bo‘lmaydi, faqat `Task.create()` orqali — u qoidalarni tekshiradi.
+`moveTo(to: TaskStatus, actor: Actor, now: Date)` :: Holatni o‘zgartirishning yagona yo‘li. `task.status = 'done'` deb yozib bo‘lmaydi.
+`throw new DomainError('no_assignee',…` :: Hech kimga berilmagan vazifani yakunlab bo‘lmaydi.
+`this.events.push({ type: 'task.completed',…` :: “Vazifa bajarildi” deb yozib qo‘yadi, boshqa modullar shundan xabar topadi.
+:::
+
+Bu yerdagi atamalar:
+
+- **Invariant** — har doim to‘g‘ri bo‘lishi shart bo‘lgan qoida. Yuqoridagi `moveTo` uni qo‘riqlaydi.
+- **Value object** — o‘zgarmaydigan va yaratilganda tekshiriladigan qiymat: `Email`, `Money`.
+- **Domen xatosi** — “mumkin emas” degan xato. U HTTP haqida bilmaydi; 409 yoki 422 ga keyin filter aylantiradi (6-bob).
+- **Domen hodisasi** — “nima bo‘ldi” degan yozuv: `task.completed`.
 
 ## Modullar orasidagi aloqa
 
-| Usul | Qachon | Kamchilik |
+| Usul | Qachon | Kamchiligi |
 |---|---|---|
-| **Sinxron chaqiruv** (public fasad) | Javob darhol kerak: “bu foydalanuvchi tashkilot a’zosimi?” | Bog‘liqlik; chaqirilgan modul sekin bo‘lsa — hamma sekin |
-| **Jarayon ichidagi hodisa** (EventEmitter) | Yon ta’sir: bildirishnoma, statistika | Jarayon yiqilsa — hodisa yo‘qoladi |
-| **Outbox + navbat** | Muhim yon ta’sir: to‘lov, e-pochta, boshqa servis | Murakkabroq, at-least-once (takror) |
+| **To‘g‘ridan-to‘g‘ri chaqirish** | Javob hozir kerak: “bu odam a’zomi?” | U sekinlashsa, siz ham sekinlashasiz |
+| **Dastur ichidagi hodisa** (EventEmitter) | Yo‘qolsa ham zarari kam: bildirishnoma | Server o‘chsa, hodisa yo‘qoladi |
+| **Outbox va navbat** | Yo‘qolishi mumkin emas: to‘lov, muhim xat | Murakkabroq, xabar ikki marta kelishi mumkin |
 
 ::: api EventEmitterModule / EventEmitter2 / @OnEvent() ¦ @nestjs/event-emitter
-Jarayon ichidagi hodisalar: modul hodisa chiqaradi, boshqasi tinglaydi — ular bir-birini import qilmaydi.
+Bir modul “shunday bo‘ldi” deb e’lon qiladi, boshqasi eshitib, o‘z ishini qiladi. Ular bir-birini import qilmaydi.
 
 ```ts
 // app.module.ts
@@ -121,41 +139,49 @@ export class TaskNotifications {
 }
 ```
 
-**Qachon:** yon ta’sirlar yo‘qolsa katta zarar bo‘lmaydigan joyda (bildirishnoma, kesh tozalash). **Qachon emas:** hodisa yo‘qolishi mumkin bo‘lmagan joyda — jarayon `emit` dan oldin yiqilsa, hodisa yo‘q. Unda — outbox.
+::: izoh
+`this.events.emitAsync('task.completed',…` :: Vazifalar moduli e’lon qiladi: vazifa bajarildi.
+`@OnEvent('task.completed', {…` :: Xabarlar moduli shu nomni kutib turadi. Nomlar aynan bir xil bo‘lishi shart.
+`await this.telegram.notifyWatchers(e.taskId)` :: Telegram ishlamasa ham, vazifa baribir bajarilgan bo‘lib qoladi.
+:::
+
+**Qachon:** bildirishnoma, xotirani tozalash. **Ishlatmang:** hodisa yo‘qolishi mumkin bo‘lmagan joyda, server aynan shu paytda o‘chib qolsa, u izsiz ketadi. Unda outbox kerak.
 :::
 
 ### Transactional outbox
 
-::: sim outbox | Jarayon ikki yozuv orasida yiqilsa: oddiy usul va outbox bilan.
+::: sim outbox | Server ikki yozuv orasida o‘chib qolsa: oddiy usulda va outbox bilan.
 :::
 
-**Muammo:** “bazaga yozish” va “navbatga hodisa yuborish” — ikki xil tizim; ularni bitta tranzaksiyada bajarib bo‘lmaydi. Jarayon orada yiqilsa, yoki o‘zgarish bor-u hodisa yo‘q, yoki teskarisi. **Yechim:** hodisa o‘zgarish bilan **bitta tranzaksiyada** `outbox` jadvaliga yoziladi; fon jarayoni (relay) yuborilmaganlarini navbatga uzatadi va belgilaydi. Natija — **kamida bir marta** yetkazish; iste’molchi takrorni `event.id` bo‘yicha o‘tkazib yuboradi (idempotentlik). Navbatlar (BullMQ) bilan to‘liq amalga oshirish — 3-tomda.
+**Muammo.** Vazifani bazaga yozdingiz, endi “bajarildi” xabarini navbatga yuborasiz. Bular ikki alohida tizim. Server aynan orasida o‘chsa, vazifa bor, xabar yo‘q bo‘lib qoladi.
+
+**Yechim.** Xabarni ham bazaga, `outbox` jadvaliga yozing — vazifa bilan **bitta tranzaksiyada**, ya’ni yo ikkalasi yoziladi, yo hech biri. Alohida jarayon shu jadvaldan yuborilmaganlarini olib, navbatga uzatadi. Xabar ba’zan ikki marta kelishi mumkin, shuning uchun qabul qiluvchi `event.id` ga qarab takrorini tashlab yuboradi. To‘liq kodi 3-tomda.
 
 ## Ishonchlilik naqshlari
 
-Tashqi bog‘liqlik (to‘lov tizimi, SMS provayder, Telegram API, boshqa servis) **albatta** sekinlashadi va yiqiladi. Savol — shunda sizning API’ingiz nima qiladi?
+To‘lov tizimi, SMS, Telegram — hammasi bir kun **albatta** sekinlashadi yoki ishlamay qoladi. Savol: shunda sizning saytingiz nima qiladi?
 
-| Naqsh | Nima qiladi | Qoidasi |
+| Usul | Nima qiladi | Qoidasi |
 |---|---|---|
-| **Timeout** | Kutishni cheklaydi | Har tashqi chaqiruvda; umumiy so‘rov “byudjeti”dan kichik |
-| **Retry + backoff + jitter** | Vaqtinchalik xatoni qayta urinadi | Faqat idempotent amallar va vaqtinchalik xatolar (5xx, timeout, 429); eksponensial kechikish + tasodif; urinishlar soni kichik |
-| **Circuit breaker** | Yiqilgan servisga urilishni to‘xtatadi | N ta ketma-ket xatodan keyin “ochiladi”, vaqt o‘tib bitta sinov |
-| **Bulkhead** | Parallel chaqiruvlar sonini cheklaydi | Bitta sekin bog‘liqlik butun pool’ni egallamasin |
-| **Fallback / degradatsiya** | Zaxira javob | Kurs — keshdagi oxirgi qiymat; tavsiyalar — bo‘sh ro‘yxat |
-| **Idempotentlik** | Takror so‘rov — bir xil natija | `Idempotency-Key` (3-bob), hodisa ID bo‘yicha dedup |
+| **Timeout** | Kutishni cheklaydi: “3 soniyada javob bo‘lmasa, bas” | Har tashqi so‘rovda bo‘lsin |
+| **Retry** | Xato bo‘lsa, qayta urinadi | Faqat vaqtinchalik xatoda va takrorlansa zarari yo‘q ishda; har safar uzoqroq va tasodifiy vaqt kutadi |
+| **Circuit breaker** | Ishlamayotgan xizmatga urilishni to‘xtatadi | Ketma-ket N ta xatodan keyin uziladi, keyin bitta sinov |
+| **Bulkhead** | Bir vaqtdagi so‘rovlar sonini cheklaydi | Bitta sekin hamkor hamma joyni band qilmasin |
+| **Fallback** | Zaxira javob beradi | Valyuta kursi — oxirgi saqlangani |
+| **Idempotentlik** | Takror so‘rov natijani o‘zgartirmaydi | Maxsus kalit bilan (3-bob) |
 
-::: sim saqlagich | Hamkor yiqildi: saqlagichsiz va saqlagich bilan API’ga nima bo‘ladi.
+::: sim saqlagich | Hamkor ishdan chiqdi: saqlagichsiz va saqlagich bilan nima bo‘ladi.
 :::
 
-::: sim retry | Strategiyani almashtiring: xizmat tiklangach nima bo‘ladi.
+::: sim retry | Qayta urinish usulini almashtiring: xizmat tiklangach nima bo‘ladi?
 :::
 
-::: warn Retry bo‘roni
-1000 ta mijoz × 3 urinish × 3 qatlam (frontend → API → hamkor) = 27 000 so‘rov yiqilgan servisga. Qoidalar: **faqat bitta qatlamda** retry qiling (odatda tashqi chaqiruvga eng yaqin), **jitter** qo‘shing (hammasi bir vaqtda qaytmasin), `Retry-After` ga rioya qiling va circuit breaker bilan birga ishlating.
+::: warn Qayta urinishlar bo‘roni
+Sayt 3 marta, API 3 marta, uning ichidagi kod yana 3 marta urinsa, bitta so‘rov 27 taga aylanadi. 1000 ta mijozda — 27 000 so‘rov, u ham ishdan chiqqan xizmatga. Qoidalar: qayta urinish **faqat bitta joyda** bo‘lsin, kutish vaqti **tasodifiy** bo‘lsin, `Retry-After` ga amal qiling.
 :::
 
 ::: api retry / circuitBreaker / timeout / bulkhead / wrap ¦ cockatiel
-TypeScript uchun ishonchlilik siyosatlari kutubxonasi (.NET Polly uslubida).
+Yuqoridagi himoyalarni tayyor holda beradigan kutubxona. Ularni bir-biriga o‘rab, bitta qoida yasaysiz.
 
 ```ts
 import { retry, circuitBreaker, timeout, bulkhead, wrap, handleWhen, ExponentialBackoff, ConsecutiveBreaker, TimeoutStrategy } from 'cockatiel'
@@ -171,17 +197,26 @@ const policy = wrap(
 const rates = await policy.execute(({ signal }) => partner.getRates({ signal }))
 ```
 
-**Qachon:** har tashqi HTTP/RPC chaqiruvi uchun bitta joyda (adapter ichida) — servislar siyosatni bilmaydi. **Tipik xato:** retry’ni timeout’siz qo‘llash (har urinish 30 s kutadi) yoki POST’ni idempotentlik kalitisiz qayta yuborish (ikki marta to‘lov).
+::: izoh
+`handleWhen(err => err instanceof TransientError)` :: Faqat vaqtinchalik xatolar hisobga olinadi.
+`bulkhead(10, 50)` :: Bir vaqtda 10 ta so‘rov, yana 50 tasi navbatda kutadi, qolgani rad etiladi.
+`circuitBreaker(transient, {…` :: 5 ta ketma-ket xatodan keyin 30 soniyaga uziladi.
+`retry(transient, { maxAttempts: 2,…` :: Yana ikki marta urinadi, kutish 0,2 soniyadan boshlab ortib boradi.
+`timeout(3_000, TimeoutStrategy.Aggressive)` :: Har urinishga 3 soniya.
+`policy.execute(({ signal }) => …` :: So‘rov shu himoyalar ichida bajariladi. `signal` vaqt tugasa, uni bekor qiladi.
+:::
+
+**Qachon:** har tashqi xizmat uchun, bitta joyda (o‘sha xizmat bilan gaplashadigan klass ichida). **Tipik xato:** timeout’siz qayta urinish yoki to‘lovni takrorlanmas kalitsiz qayta yuborish — odamdan ikki marta pul yechiladi.
 :::
 
 ### Timeout byudjeti
 
-Mijoz API’ni 10 s kutadi. API ichida: baza (≤ 1 s), hamkor kursi (3 s × 2 urinish + kechikish), e-pochta navbatga (≤ 200 ms). Har ichki timeout **tashqi**sidan kichik bo‘lishi kerak, aks holda mijoz allaqachon voz kechgan ishni server davom ettiradi. `AbortSignal` ni zanjir bo‘ylab uzating (2-bob): mijoz uzilsa — ichki so‘rovlar ham bekor.
+Foydalanuvchi 10 soniya kutadi. Shu vaqtga hammasi sig‘ishi kerak: baza (1 soniyagacha), hamkor (3 soniya × 2 urinish), xatni navbatga qo‘yish. Ichki kutishlar yig‘indisi tashqisidan **kichik** bo‘lsin, aks holda odam ketib bo‘lgan, server esa ishlab yotadi. `AbortSignal` ni hamma ichki so‘rovga uzating (2-bob).
 
 ## Fon ishlari
 
 ::: api ScheduleModule / @Cron() / @Interval() ¦ @nestjs/schedule
-Jarayon ichidagi rejalashtirilgan vazifalar.
+Belgilangan vaqtda o‘zi ishga tushadigan vazifa: har kecha soat 3 da eski sessiyalarni o‘chirish.
 
 ```ts
 @Injectable()
@@ -191,21 +226,27 @@ export class CleanupJobs {
 }
 ```
 
-**Diqqat:** ilova 3 nusxada ishlasa, cron ham **3 marta** ishlaydi. Yechim: taqsimlangan qulf (Redis), alohida worker jarayoni yoki navbatdagi takrorlanuvchi vazifalar (BullMQ repeatable jobs, 3-tom). Uzoq ishlar (eksport, hisobot) HTTP so‘rov ichida emas — navbatda.
+**Diqqat:** dastur 3 ta serverda ishlasa, bu vazifa ham **3 marta** bajariladi. Yechim: Redis’dagi qulf, alohida bitta server yoki navbat (3-tom). Uzoq ishlarni (eksport, hisobot) so‘rov ichida emas, navbatda bajaring.
 :::
 
 ## Konfiguratsiya va feature flag’lar
 
-**12-factor** tamoyillari backend uchun hamon dolzarb: konfiguratsiya muhitda (5-bobdagi Zod bilan tekshirilgan `ConfigModule`), jarayonlar holatsiz (sessiya — Redis/bazada), loglar stdout’ga, backing servislar (baza, Redis) — URL orqali almashtiriladigan resurs, dev/prod imkon qadar o‘xshash.
+**Sozlamalar** kodda emas, muhit o‘zgaruvchilarida tursin (5-bob). Server o‘zida hech narsa saqlamasin: sessiya Redis yoki bazada, jurnal ekranga chiqsin. Shunda serverni istalgan payt almashtirsa yoki ko‘paytirsa bo‘ladi. Bu qoidalar to‘plami **12-factor** deyiladi.
 
-**Feature flag** — kodni deploy qilish va funksiyani yoqishni ajratadi: yangi Kanban taxtasi avval ichki jamoaga, keyin 10% foydalanuvchiga, keyin hammaga. **OpenFeature** — vendor’dan mustaqil standart API (`client.getBooleanValue('new-board', false, { targetingKey: user.id, orgId })`), provayder esa — Unleash, Flagsmith, GrowthBook yoki oddiy konfiguratsiya. Eski flag’lar o‘chirilmasa — texnik qarz: har flag’ga egasi va muddati.
+**Feature flag** — kod ichidagi kalit: “yangi taxta yoqilganmi?”. Kod serverga chiqadi, lekin o‘chiq turadi; keyin uni avval o‘z jamoangizga, keyin 10% odamga, keyin hammaga yoqasiz. **OpenFeature** — buning umumiy usuli, orqasida Unleash, Flagsmith yoki GrowthBook turishi mumkin. Keraksiz bo‘lgan kalitlarni o‘chirib boring.
 
 ## Kuzatiluvchanlik (observability)
 
-Uch signal: **loglar** (nima bo‘ldi — 7-bob), **metrikalar** (qancha: so‘rovlar soni, xatolar, kechikish — RED: Rate, Errors, Duration), **trace’lar** (so‘rov qaysi qismlardan o‘tdi va qayerda vaqt ketdi). Ularni bog‘laydigan narsa — `traceId` har log yozuvida.
+Server ishlayotganini va nega sekinlashganini tashqaridan ko‘rib turish. Uch xil ma’lumot kerak:
+
+- **Loglar** — nima bo‘ldi (7-bob).
+- **Metrikalar** — qancha: so‘rovlar, xatolar soni, javob vaqti.
+- **Trace** — bitta so‘rov qayerlardan o‘tgani va vaqt qayerda ketgani.
+
+Uchalasini `traceId` bog‘laydi: bitta so‘rovning hamma yozuvida bir xil raqam.
 
 ::: api startNodeSdk() ¦ @opentelemetry/sdk-node
-OpenTelemetry — vendor’dan mustaqil standart; avtomatik instrumentatsiya HTTP, Express/Nest, `pg`, Redis, `fetch` chaqiruvlaridan span’lar yaratadi va OTLP orqali istalgan backend’ga (Grafana Tempo, Jaeger, Honeycomb, Datadog) yuboradi.
+**OpenTelemetry** — shu ma’lumotlarni yig‘ishning umumiy standarti. Kodni o‘zgartirmasdan HTTP, baza va Redis chaqiruvlarini o‘lchaydi va istalgan tizimga (Grafana, Jaeger, Datadog) yuboradi.
 
 ```js
 // instrumentation.mjs — ilovadan OLDIN yuklanadi
@@ -221,12 +262,19 @@ process.on('SIGTERM', () => sdk.shutdown())          // oxirgi span’lar yubori
 // node --import ./instrumentation.mjs dist/main.js
 ```
 
-**NestJS 12** o‘zining `@nestjs/observe` SDK’sini taqdim etdi (controller va provider darajasidagi trace’lar, `instrument` opsiyasi orqali) — u Nest ichini yaxshi ko‘rsatadi, lekin boshqa servislar bilan bog‘lash uchun OpenTelemetry standart yo‘l bo‘lib qoladi. To‘liq sozlash (Prometheus, Grafana, alertlar, SLO) — 3-tomda.
+::: izoh
+`resourceAttributes: { 'service.name': 'taskflow-api' }` :: Ma’lumot qaysi dasturdan kelayotgani.
+`instrumentations: getNodeAutoInstrumentations()` :: Mashhur kutubxonalarni o‘zi kuzata boshlaydi.
+`process.on('SIGTERM', () => sdk.shutdown())` :: Server o‘chayotganda oxirgi ma’lumotlar ham yuborilib ulguradi.
+`--import ./instrumentation.mjs` :: Bu fayl dasturdan **oldin** yuklanishi shart, aks holda hech narsa o‘lchanmaydi.
+:::
+
+**NestJS 12** da o‘zining `@nestjs/observe` paketi ham bor: controller va servislarni batafsil ko‘rsatadi. Boshqa xizmatlar bilan bog‘lash uchun OpenTelemetry qoladi. To‘liq sozlash 3-tomda.
 :::
 
 ## Arxitektura qarorlarini yozish: ADR
 
-**ADR** (Architecture Decision Record) — bitta muhim qaror haqida qisqa hujjat: nima hal qilindi, nega, qanday muqobillar ko‘rildi va oqibatlari. Repoda `docs/adr/0007-modulli-monolit.md` sifatida saqlanadi, PR orqali ko‘rib chiqiladi, keyin **o‘zgartirilmaydi** — yangi qaror eski qarorni “bekor qilingan” deb belgilaydi.
+**ADR** (Architecture Decision Record) — bitta muhim qaror haqida qisqa yozuv: nima qaror qilindi, nega, yana qanday yo‘llar bor edi va oqibati nima. Olti oydan keyin “nega shunday qilganmiz?” degan savolga javob shu yerda bo‘ladi. Fayl repo’da turadi va keyin **o‘zgartirilmaydi**: qaror almashsa, yangisi yoziladi.
 
 ```markdown
 # 0007. Modulli monolit
@@ -261,39 +309,39 @@ Bitta NestJS ilova, to‘rtta modul (identity, organizations, work, notification
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Yo‘l | Qachon |
 |---|---|
-| Qatlamli (controller → service → repository) | Ko‘pchilik CRUD API’lar uchun yetarli |
-| Hexagonal / Clean | Qoidalarga boy domen, uzoq yashaydigan tizim |
-| Vertical slice (har funksiya — o‘z papkasi) | Ko‘p mustaqil use case, kam umumiy mantiq |
-| Mikroservislar | Ko‘p mustaqil jamoa, har xil masshtab talablari |
-| Serverless funksiyalar | Notekis yuklama, hodisaga asoslangan kichik ishlar |
+| Qatlamli (controller → service → repository) | Ko‘p API’lar uchun yetarli |
+| Hexagonal / Clean | Qoidalar ko‘p, uzoq yashaydigan dastur |
+| Vertical slice (har imkoniyat o‘z papkasida) | Ko‘p mustaqil amal, umumiy qismi kam |
+| Mikroservislar | Ko‘p mustaqil jamoa |
+| Serverless | Yuk notekis, kichik alohida ishlar |
 
 ## Tipik xatolar
 
-1. **Erta mikroservislar** — “taqsimlangan monolit”: hamma servis birga deploy qilinadi, lekin tarmoq xatolari qo‘shiladi.
-2. **Modullar bir-birining jadvaliga yozadi** — chegara faqat qog‘ozda.
-3. **Biznes qoida controller’da yoki SQL’da** — test qilish va qayta ishlatish qiyin.
-4. **Anemik model + “xudo servis”** — `TasksService` 2000 qator, hamma narsani qiladi.
-5. **Hodisani commit’dan oldin yoki tranzaksiyadan tashqarida yuborish** — yo‘q o‘zgarish haqida xabar yoki yo‘qolgan hodisa.
-6. **Timeout’siz tashqi chaqiruvlar**; retry har qatlamda; idempotent bo‘lmagan amalni retry qilish.
-7. **Cron bir nechta nusxada** takrorlanadi.
-8. **Qarorlar yozilmagan** — olti oydan keyin “nega shunday qilganmiz?” javobsiz.
+1. **Mikroservisni juda erta boshlash** — hammasi baribir birga chiqariladi, ustiga tarmoq xatolari qo‘shiladi.
+2. **Modul boshqasining jadvaliga yozadi.**
+3. **Qoida controller yoki SQL ichida** — test qilish qiyin.
+4. **Bitta servis hammasini qiladi** — `TasksService` 2000 qator.
+5. **Hodisani saqlashdan oldin yuborish** — bo‘lmagan ish haqida xabar ketadi.
+6. **Timeout’siz tashqi so‘rov**, hamma qatlamda qayta urinish.
+7. **Vaqtli vazifa bir necha serverda** takrorlanadi.
+8. **Qarorlar yozilmagan.**
 
 ## Xavfsizlik va arxitektura
 
-- **Ishonch chegaralari** aniq: tashqi dunyo → controller (validatsiya, auth); modul → modul (public API, tenant konteksti uzatiladi); ilova → tashqi API (API10, 10-bob).
-- **Tenant konteksti** fon ishlari va hodisa ishlovchilarida ham aniq uzatiladi (9-bob) — hodisa payload’ida `orgId`.
-- **Audit** — domen hodisalari audit log uchun tabiiy manba.
-- **Sirlar** faqat infratuzilma adapterlarida; domen va ilova qatlami ularni ko‘rmaydi.
-- **Circuit breaker va bulkhead** — DoS’ga qarshi ham: bitta sekin hamkor butun API’ni to‘xtatib qo‘ymaydi.
+- **Qayerda kimga ishonish** aniq bo‘lsin: tashqaridan kelgan narsa controller’da tekshiriladi, boshqa API’dan kelgani ham (10-bob).
+- **Tashkilot (`orgId`)** hodisa va fon vazifalariga ham uzatiladi (9-bob).
+- **Kim nima qilgani** (audit) domen hodisalaridan yoziladi.
+- **Maxfiy kalitlar** faqat infratuzilma qatlamida.
+- **Circuit breaker va bulkhead** xavfsizlikka ham xizmat qiladi: bitta sekin hamkor butun saytni to‘xtata olmaydi.
 
 ::: new 2025–2026
-- **NestJS 12** — `@nestjs/observe` (Nest’ga xos trace’lar), `nest deploy` buyrug‘i (Mau platformasi), ESM.
-- **OpenTelemetry JS 3.0** (2026-noyabr) — Node 22.15+, trace paketlari bitta `@opentelemetry/sdk-trace` da; `startNodeSdk()` bilan qisqaroq sozlash.
-- **cockatiel 4** (2026-may) — Node 22+, faqat ESM; siyosatlar API’si o‘zgarmadi.
-- **Durable execution** (Temporal, Restate, Inngest) — uzoq ish oqimlari uchun saga’larni qo‘lda yozish o‘rniga ommalashmoqda.
-- **AI agentlar uchun backend** — MCP serverlari va tool API’lari; ular uchun ham timeout, rate limit, minimal ruxsat — 4-tomda.
+- **NestJS 12** — `@nestjs/observe`, `nest deploy` buyrug‘i, ESM.
+- **OpenTelemetry JS 3.0** (2026-noyabr) — Node 22.15+, sozlash `startNodeSdk()` bilan qisqardi.
+- **cockatiel 4** (2026-may) — Node 22+, faqat ESM; ishlatilishi o‘zgarmadi.
+- **Temporal, Restate, Inngest** — uzoq davom etadigan jarayonlarni qo‘lda yozish o‘rniga shular ishlatilmoqda.
+- **AI agentlar uchun backend** — ularga ham kutish chegarasi, rate limit va eng kam ruxsat kerak (4-tom).
 :::
 
 ## Mashqlar

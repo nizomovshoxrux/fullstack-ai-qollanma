@@ -38,14 +38,14 @@ const mb = x => (x >= 1000 ? (x / 1000).toFixed(1).replace('.', ',') + ' GB' : M
 const MAX = LIMIT * 1.25
 const line = computed(() => hist.value.map((p, i) => `${i ? 'L' : 'M'}${(p[0] * 300).toFixed(1)} ${(78 - Math.min(1, p[1] / MAX) * 74).toFixed(1)}`).join(''))
 const say = computed(() => {
-  if (s.dead) return v.m === 'read' ? `Fayl **to‘liq** xotiraga o‘qildi. Konteyner chegarasi ${LIMIT} MB — jarayon o‘ldirildi (OOM), **hamma** foydalanuvchi uzildi. Birinchi bayt ham ketmagan edi.` : 'Disk tez, mijoz sekin: farq xotirada yig‘ildi. `res.write()` “bufer to‘ldi” deb `false` qaytargan edi — kod quloq solmadi.'
-  if (s.done) return v.m === 'pipe' ? `Tugadi: ${mb(v.size)} uzatildi, xotira esa **${mb(s.peak)}** dan oshmadi. Fayl 10 baravar katta bo‘lsa ham shu raqam o‘zgarmaydi.` : `Bu safar sig‘di (${mb(s.peak)}). Foydalanuvchilar yoki fayl kattalashsa — yiqiladi. Kod “ishlayapti” degani xavfsiz degani emas.`
-  if (on.value) return v.m === 'pipe' ? 'Bufer to‘ldi — o‘quvchi **to‘xtab turibdi**. Mijoz bir bo‘lakni olgach, `drain` hodisasi o‘qishni davom ettiradi. Shu — backpressure.' : 'Xotira o‘syapti…'
-  return 'Uch usul bir xil ko‘rinadi, natijasi esa butunlay boshqa. “Boshlash” ni bosing, keyin usulni almashtiring.'
+  if (s.dead) return v.m === 'read' ? `Fayl **to‘liq** xotiraga o‘qildi. Serverga ${LIMIT} MB xotira ajratilgan, u tugadi va dastur o‘ldirildi. **Hamma** foydalanuvchi uzildi, birinchi bayt ham ketmagan edi.` : 'Disk tez o‘qiydi, foydalanuvchining interneti sekin. Orada qolgan ma’lumot xotirada to‘plandi. \\`res.write()\\` “to‘xtab tur” deb \\`false\\` qaytargan edi, kod e’tibor bermadi.'
+  if (s.done) return v.m === 'pipe' ? `Tugadi: ${mb(v.size)} yuborildi, xotiradan esa atigi **${mb(s.peak)}** ishlatildi. Fayl 10 baravar katta bo‘lsa ham shuncha ketadi.` : `Bu safar xotira yetdi (${mb(s.peak)}). Foydalanuvchi ko‘paysa yoki fayl kattalashsa, server yiqiladi.`
+  if (on.value) return v.m === 'pipe' ? 'Vaqtinchalik joy (**bufer**) to‘ldi va o‘qish **to‘xtab turibdi**. Foydalanuvchi bir bo‘lakni olgach, o‘qish davom etadi. Bu **backpressure** deyiladi: tez tomon sekinini kutadi.' : 'Xotira o‘syapti…'
+  return 'Uch usul ham faylni yuboradi, natijasi esa butunlay boshqa. “Boshlash” ni bosing, keyin usulni almashtiring.'
 })
 </script>
 <template>
-  <WidgetFrame title="Katta faylni uzatish: xotira nima bo‘ladi" intro="Disk soniyasiga ~900 MB o‘qiydi, mijozning interneti esa ancha sekin. Orada qolgan ma’lumot qayerda turadi?" note="Soddalashtirilgan model. `highWaterMark` — standart 64 KiB; o‘qish va yozish buferlari birga ~128 KiB.">
+  <WidgetFrame title="Katta faylni uzatish: xotira nima bo‘ladi" intro="**Stream** — ma’lumotni birdan emas, bo‘lak-bo‘lak uzatish. Disk soniyasiga ~900 MB o‘qiydi, foydalanuvchining interneti esa ancha sekin. Savol: orada qolgan ma’lumot qayerda turadi?" note="Soddalashtirilgan model. Bitta bo‘lak hajmi (`highWaterMark`) odatda 64 KiB, o‘qish va yozish birga ~128 KiB xotira oladi.">
     <div class="jn-tabs"><button v-for="(m, k) in M" :key="k" type="button" :class="{ on: v.m === k }" @click="v.m = k">{{ m[0] }}</button></div>
     <pre class="wst-c">{{ M[v.m][1] }}</pre>
     <div class="wd-c"><label><span>Fayl: <b>{{ mb(v.size) }}</b></span><input v-model.number="v.size" type="range" min="100" max="4000" step="100" /></label><label><span>Mijoz tezligi: <b>{{ v.net }} MB/s</b></span><input v-model.number="v.net" type="range" min="5" max="200" step="5" /></label><label><span>Bir vaqtda: <b>{{ v.users }} kishi</b></span><input v-model.number="v.users" type="range" min="1" max="20" /></label></div>

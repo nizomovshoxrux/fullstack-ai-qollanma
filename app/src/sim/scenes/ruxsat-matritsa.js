@@ -3,15 +3,15 @@ import { isNarrow } from '../ekran.js'
 const A = ['anonim', 'viewer', 'member', 'admin', 'boshqa tenant'], E = [['GET /tasks/:id', [401, 200, 200, 200, 404]], ['PATCH /tasks/:id', [401, 403, 200, 200, 404]], ['DELETE /tasks/:id', [401, 403, 403, 204, 404]], ['POST /members', [401, 403, 403, 201, 404]], ['GET /billing', [401, 403, 403, 403, 404]]]
 export default {
   kind: 'blocks', title: 'Ruxsatlar matritsasi: 25 ta test bitta jadvaldan', cam: { h: 470, az: -.18, el: .98, floor: .7, pad: { x: 34, t: 24, b: 14 }, tor: { h: 540, az: -.05, el: 1.12, pad: { x: 16, t: 34, b: 12 } } },
-  intro: 'Baland yashil ustun — ruxsat bor, past ustun — rad etilgan. Bu jadval **ma’lumot** sifatida yoziladi, testlar esa undan o‘zi yaratiladi.',
-  watch: ['Boshqa tashkilot odami nega 403 emas, 404 oladi?', 'Yangi endpoint qo‘shilsa nima bo‘ladi?'],
+  intro: 'Qatorda — manzil, ustunda — kim so‘rayapti. Baland yashil ustun — ruxsat bor, past ustun — rad etilgan. Bu jadval kodda **ma’lumot** bo‘lib turadi, testlar undan o‘zi yaraladi.',
+  watch: ['Boshqa tashkilot odami nega 403 emas, 404 oladi?', 'Yangi manzil qo‘shilib, jadvalga yozilmasa nima bo‘ladi?'],
   steps: [
-    { t: 'Kirmagan odam: 401', d: 'Birinchi ustun — hammasi bir xil. Bittasi boshqacha chiqsa, o‘sha endpoint **ochiq qolgan**.' },
-    { t: 'Rollar: 403 va 2xx', d: '`viewer` faqat o‘qiydi, `member` o‘zgartiradi, o‘chirish va taklif — `admin`. Billing esa hatto adminga ham yopiq: faqat owner.' },
-    { t: 'Boshqa tashkilot: 404', d: 'Hamma qatorda. `403` “bor, lekin mumkin emas” degan bo‘lardi — ID’lar borligini oshkor qiladi.', ask: { q: 'Qo‘lda yozilgan bir-ikkita test bilan farqi nimada?', o: ['Tezroq ishlaydi', 'Hech kim o‘ylab ko‘rmagan katak ham tekshiriladi', 'Kod qisqaroq'], a: 1, w: 'Teshik odatda “bunisini kim ham sinaydi” degan katakda bo‘ladi: masalan, `viewer` va `DELETE`.' } },
-    { t: 'Yangi endpoint, unutilgan qator', d: '`GET /export` qo‘shildi, matritsada yo‘q. Alohida test marshrutlar ro‘yxatini jadval bilan solishtiradi va **CI yiqiladi** — ruxsat haqida o‘ylashga majbur qiladi.' },
+    { t: 'Kirmagan odam: 401', d: 'Birinchi ustun — kirmagan odam, hammasida 401. Bittasi boshqacha chiqsa, o‘sha manzil **ochiq qolgan**.' },
+    { t: 'Rollar: 403 va 2xx', d: '`viewer` faqat o‘qiydi, `member` o‘zgartiradi, `admin` o‘chiradi va odam taklif qiladi. To‘lov esa faqat `owner` ga.' },
+    { t: 'Boshqa tashkilot: 404', d: 'Boshqa tashkilot odamiga hamma qatorda 404. 403 desak, “bunday vazifa bor” deb aytib qo‘ygan bo‘lardik.', ask: { q: 'Qo‘lda yozilgan bir-ikkita test bilan farqi nimada?', o: ['Tezroq ishlaydi', 'Hech kim o‘ylab ko‘rmagan katak ham tekshiriladi', 'Kod qisqaroq'], a: 1, w: 'Teshik odatda “buni kim ham sinaydi” degan joyda bo‘ladi: masalan, `viewer` va `DELETE`.' } },
+    { t: 'Yangi endpoint, unutilgan qator', d: 'Yangi `GET /export` qo‘shildi, jadvalda esa yo‘q. Alohida test hamma manzilni jadval bilan solishtiradi va **yiqiladi**. Dasturchi ruxsat haqida o‘ylashga majbur bo‘ladi.' },
   ],
-  end: { t: 'Jadval — hujjat ham', d: 'Yangi odam “kim nima qila oladi” degan savolga javobni shu yerdan topadi. Va u hech qachon eskirmaydi: testlar o‘tyapti.' },
+  end: { t: 'Jadval — hujjat ham', d: 'Bu jadval hujjat ham: yangi odam “kim nima qila oladi” degan savolga shu yerdan javob topadi. U eskirmaydi, chunki testlar unga tayanadi.' },
   draw(i) {
     const o = [], tor = isNarrow(), dz = tor ? 2.05 : 1.12, H = tor ? .62 : .8, Z = r => (r - 2) * dz - .1, top = h => ({ stay: true, la: .5, ly: h / 2 }) // raqam — katakning ustki yuzida
     // tor ekranda qator nomi — katakchalar ustidagi sarlavha

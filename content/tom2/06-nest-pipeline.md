@@ -8,35 +8,35 @@ zonename: Framework
 roadmap: 7-hafta
 time: 10–12 soat
 versions: NestJS 12 · RxJS 7 · Zod 4 · class-validator 0.15
-lead: 5-bobda ilova tuzilmasini qurdik; bu bob so‘rov shu tuzilmadan qanday o‘tishini ko‘rsatadi. Express’da hammasi middleware edi; Nest esa vazifalarni ajratadi — kirishni tekshirish guard’da, kiritmani o‘girish va validatsiya pipe’da, javobni o‘rash va vaqt o‘lchash interceptor’da, xatoni HTTP javobga aylantirish filter’da. Har birining aniq joyi va tartibi bor; ularni to‘g‘ri tanlash — Nest’da toza va xavfsiz API yozishning asosi.
+lead: So‘rov sizning kodingizga yetguncha NestJS’da bir necha bekatdan o‘tadi va har birining bitta vazifasi bor: guard — ruxsatni, pipe — ma’lumotni tekshiradi, interceptor — ishdan oldin va keyin ishlaydi, filter — xatoni javobga aylantiradi. Bobda har biri nima qilishi, qaysi tartibda ishlashi va qaysi ishni qaysi biriga berish kerakligi tushuntiriladi.
 ---
 
 ## So‘rov qayerdan o‘tadi
 
-::: sim nest-pipeline | So‘rovni kuzating; keyin tokensiz, yomon ma’lumotli va mavjud bo‘lmagan vazifali so‘rovni sinang.
+::: sim nest-pipeline | Avval to‘g‘ri so‘rovni kuzating, keyin tokensiz, noto‘g‘ri ma’lumotli va yo‘q vazifali so‘rovni sinang.
 :::
 
-| Qurilma | Savol | Nimani ko‘radi | Natija | Tipik ishlatish |
-|---|---|---|---|---|
-| **Middleware** | So‘rovga umumiy ishlov kerakmi? | `req`, `res`, `next` (qaysi handler’ligini bilmaydi) | `next()` yoki javob | Log, CORS, request id, `helmet`, cookie parser |
-| **Guard** | Bu so‘rov **o‘tishi mumkinmi**? | `ExecutionContext` — handler, klass, metadata | `true` / `false` (403) / xato | Autentifikatsiya, rollar, egalik, feature flag |
-| **Interceptor** | Handler atrofida nima qilinadi? | Kontekst + natija oqimi (Observable) | O‘zgargan natija yoki xato | Vaqt o‘lchash, javobni o‘rash, kesh, timeout, serializatsiya |
-| **Pipe** | Kiritma **to‘g‘rimi** va kerakli turdami? | Bitta parametr qiymati + metadata | O‘girilgan qiymat yoki 400 | Validatsiya, `ParseIntPipe`, standart qiymat |
-| **Exception filter** | Xato qanday **HTTP javobga** aylanadi? | Xato + `ArgumentsHost` | Javob | RFC 9457 problem, log, xato kodlari |
+| Bekat | Qaysi savolga javob beradi | O‘tkazmasa | Nima uchun ishlatiladi |
+|---|---|---|---|
+| **Middleware** | Hamma so‘rovga umumiy ish bormi? | Javobni o‘zi qaytaradi | Jurnal, himoya headerlari, so‘rov raqami |
+| **Guard** | Bu odam buni qila oladimi? | 401 yoki 403 | Kirganini va rolini tekshirish |
+| **Interceptor** | Ishdan oldin va keyin nima qilish kerak? | — | Vaqt o‘lchash, javobni o‘rash, saqlash, uzoq kutmaslik |
+| **Pipe** | Kelgan ma’lumot to‘g‘rimi? | 400 | Tekshirish, matnni songa aylantirish |
+| **Exception filter** | Xato qanday javob bo‘lib ketadi? | — | Xatolarni bir xil ko‘rinishga keltirish |
 
-**Tartib (yodlab oling):** middleware → guard’lar → interceptor’lar (oldin) → pipe’lar → handler → interceptor’lar (keyin) → filter (xato bo‘lsa). Har tur ichida: **global → controller → metod**; pipe’lar oxirida parametr darajasida. Filter’lar teskari: **eng yaqini** (metod) birinchi tekshiriladi va faqat **bittasi** xatoni ushlaydi.
+**Tartibi:** middleware → guard → interceptor (oldin) → pipe → kodingiz → interceptor (keyin) → filter (xato bo‘lsa). Bir turdagi bir nechtasi bo‘lsa: avval hammaga umumiysi, keyin controller’niki, keyin metodniki. Filter’da aksincha: **eng yaqini** ushlaydi va faqat bittasi ishlaydi.
 
 ## ExecutionContext va ArgumentsHost
 
 ::: api ExecutionContext ¦ @nestjs/common
-Guard va interceptor’ga beriladigan kontekst: qaysi transport (HTTP, WebSocket, RPC), qaysi klass va metod ishlayapti. `ArgumentsHost` ning kengaytmasi (filter’lar `ArgumentsHost` oladi).
+Guard va interceptor’ga beriladigan obyekt: hozir qaysi so‘rov va **qaysi metod** ishlayotganini aytadi.
 
-| Metod | Qaytaradi |
+| Metod | Nima beradi |
 |---|---|
-| `switchToHttp().getRequest()` / `.getResponse()` | Express (yoki Fastify) `req` / `res` |
-| `getHandler()` | Chaqiriladigan metod (funksiya) — metodga yozilgan metadata shu yerda |
-| `getClass()` | Controller klassi — klassga yozilgan metadata shu yerda |
-| `getType()` | `'http'`, `'ws'`, `'rpc'` |
+| `switchToHttp().getRequest()` / `.getResponse()` | `req` va `res` |
+| `getHandler()` | Chaqiriladigan metod, unga qo‘yilgan belgilar |
+| `getClass()` | Controller klassi, unga qo‘yilgan belgilar |
+| `getType()` | Oddiy so‘rovmi (`'http'`) yoki chat (`'ws'`) |
 
 ```ts
 canActivate(ctx: ExecutionContext) {
@@ -46,13 +46,13 @@ canActivate(ctx: ExecutionContext) {
 }
 ```
 
-**Nega muhim:** middleware qaysi handler ishlashini bilmaydi; guard va interceptor esa biladi — shuning uchun `@Roles('admin')` kabi metadata’ga qarab qaror qila oladi.
+**Nega muhim:** middleware qaysi metod ishlashini bilmaydi, guard esa biladi. Shuning uchun u `@Roles('admin')` belgisiga qarab qaror qiladi.
 :::
 
 ## Middleware
 
 ::: api NestMiddleware va configure(consumer) ¦ @nestjs/common
-Express middleware’ining Nest’dagi shakli: klass (`use(req, res, next)`, DI bilan) yoki oddiy funksiya. Modulda `configure()` orqali yo‘llarga bog‘lanadi.
+Express’dagi middleware’ning o‘zi, lekin klass ko‘rinishida. Qaysi manzillarda ishlashini modulning `configure()` metodida yozasiz.
 
 ```ts
 @Injectable()
@@ -75,15 +75,15 @@ export class AppModule implements NestModule {
 // global, DI’siz: app.use(helmet())
 ```
 
-**Qachon:** handler’ni bilish shart bo‘lmagan umumiy ishlar — request id, log, `helmet`, `cookie-parser`, body hajmi. **Qachon emas:** ruxsat tekshiruvi (guard), javobni o‘zgartirish (interceptor), validatsiya (pipe).
+**Qachon:** qaysi metod ishlashi muhim bo‘lmagan umumiy ishlar: so‘rov raqami, jurnal, `helmet`. **Qachon emas:** ruxsat — guard, ma’lumot — pipe, javobni o‘zgartirish — interceptor.
 
-**Tipik xato:** Nest 11+ da eski `forRoutes('*')` yozuvi — Express 5 da nomsiz wildcard yo‘q, `'*splat'` yoki `'{*splat}'` (ildizni ham qamrash uchun) yoziladi.
+**Tipik xato:** eski `forRoutes('*')`. NestJS 11 dan boshlab `'*splat'` yoziladi.
 :::
 
 ## Guard’lar
 
 ::: api CanActivate va @UseGuards() ¦ @nestjs/common
-`canActivate(ctx)` — `true` bo‘lsa so‘rov davom etadi, `false` bo‘lsa Nest `ForbiddenException` (403) tashlaydi. Boshqa status kerak bo‘lsa (401) — xatoni o‘zingiz tashlaysiz. `async` bo‘lishi mumkin.
+**Guard** — so‘rovni o‘tkazish yoki to‘xtatishni hal qiladi. `true` qaytsa — o‘tadi, `false` — NestJS 403 qaytaradi. 401 kerak bo‘lsa, xatoni o‘zingiz tashlaysiz.
 
 ```ts
 @Injectable()
@@ -104,17 +104,25 @@ export class JwtAuthGuard implements CanActivate {
 @Controller('admin/users') export class AdminUsersController {}
 ```
 
-**Qachon:** “bu so‘rov handler’gacha yetishi mumkinmi?” — autentifikatsiya, rol, obuna rejasi, feature flag. **Qachon emas:** obyekt darajasidagi egalik tekshiruvi ko‘pincha servisda qilinadi (resursni bazadan o‘qish kerak bo‘ladi) — 9-bob.
-
-**Tipik xato:** 401 va 403 ni aralashtirish: token yo‘q yoki yaroqsiz — `401 Unauthorized`; foydalanuvchi ma’lum, lekin huquqi yo‘q — `403 Forbidden`.
+::: izoh Kirishni tekshiradigan guard
+`this.reflector.getAllAndOverride<boolean>(IS_PUBLIC,…` :: Metodda `@Public()` belgisi bo‘lsa, tekshirmasdan o‘tkazadi.
+`req.get('Authorization')?.match(…` :: `Bearer eyJ…` dan tokenning o‘zini ajratib oladi.
+`if (!token) throw new UnauthorizedException()` :: Token yo‘q — 401.
+`req.user = await this.tokens.verifyAccess(token)` :: Token to‘g‘ri bo‘lsa, kim ekani keyingi bekatlar uchun saqlanadi.
+`@UseGuards(JwtAuthGuard, RolesGuard)` :: Avval kirgani, keyin roli tekshiriladi.
 :::
 
-### Metadata: `@Roles()`, `@Public()` va Reflector
+**Qachon:** kirgani, roli, tarifi. **Qachon emas:** “bu vazifa aynan shu odamnikimi” degan tekshiruv: buning uchun vazifani bazadan olish kerak, u servisda qilinadi (9-bob).
 
-Guard qaysi handler uchun nima talab qilinishini **metadata**’dan o‘qiydi. Metadata dekorator orqali yoziladi, `Reflector` orqali o‘qiladi.
+**Tipik xato:** 401 va 403 ni aralashtirish. Token yo‘q — 401. Kimligi ma’lum, lekin huquqi yo‘q — 403.
+:::
+
+### Belgilar: `@Roles()`, `@Public()` va Reflector
+
+Guard qaysi metodga nima kerakligini metod ustidagi **belgidan** (metadata) biladi. Belgini dekorator qo‘yadi, `Reflector` o‘qiydi.
 
 ::: api Reflector.createDecorator() / SetMetadata() / getAllAndOverride() ¦ @nestjs/core
-`Reflector.createDecorator<T>()` — tiplangan dekorator va kalitni birga yaratadi. `SetMetadata(key, value)` — eski, satr kalitli usul. O‘qish: `get` (bitta nishon), `getAllAndOverride` (birinchi topilgani — metod klassdan ustun), `getAllAndMerge` (massiv/obyektlarni birlashtiradi).
+`Reflector.createDecorator<T>()` — yangi belgi yaratadi. `SetMetadata` — eski usuli. `getAllAndOverride` — belgini avval metoddan, u yerda bo‘lmasa, klassdan o‘qiydi.
 
 ```ts
 export const Roles = Reflector.createDecorator<Role[]>()
@@ -140,17 +148,17 @@ export class RolesGuard implements CanActivate {
 }
 ```
 
-**Qachon:** deklarativ talablar: rollar, `@Public()`, `@RequirePlan('pro')`, `@Throttle(...)`. **Tipik xato:** `getAllAndOverride` da nishonlar tartibini almashtirish (`[getClass(), getHandler()]`) — klass qiymati metodnikidan ustun bo‘lib qoladi.
+**Qachon:** rollar, `@Public()`, tarif. **Tipik xato:** tartibni almashtirish: `[getClass(), getHandler()]` — unda klassdagi belgi metoddagisidan ustun bo‘lib qoladi.
 :::
 
-::: tip “Hammasi yopiq, keraklisi ochiq”
-Guard’ni har controller’ga qo‘lda qo‘shish o‘rniga **global** ro‘yxatdan o‘tkazing va ochiq yo‘llarni `@Public()` bilan belgilang. Yangi endpoint qo‘shilganda himoya unutilmaydi — xavfsiz standart (secure by default). Global guard `APP_GUARD` provider’i orqali ulanadi, shunda u DI’dan foydalana oladi (pastda).
+::: tip Hammasini yoping, keraklisini oching
+Guard’ni har controller’ga qo‘lda qo‘yib chiqmang, birortasi esdan chiqadi. Uni **hammaga umumiy** qiling (`APP_GUARD`), ochiq manzillarga `@Public()` qo‘ying. Shunda yangi manzil doim himoyalangan bo‘ladi.
 :::
 
 ## Pipe’lar va validatsiya
 
 ::: api PipeTransform ¦ @nestjs/common
-`transform(value, metadata)` — bitta parametr qiymatini oladi, o‘girilganini qaytaradi yoki xato tashlaydi. `metadata: ArgumentMetadata` — `type` (`'body' | 'query' | 'param' | 'custom'`), `metatype` (TS tipi klassi), `data` (dekoratorga berilgan kalit, masalan `'id'`).
+**Pipe** — metod parametriga kelgan qiymatni tekshiradi va kerak bo‘lsa aylantiradi. To‘g‘ri bo‘lsa — qaytaradi, noto‘g‘ri bo‘lsa — xato tashlaydi.
 
 ```ts
 @Injectable()
@@ -164,21 +172,21 @@ export class ParseTaskIdPipe implements PipeTransform<string, string> {
 @Get(':id') get(@Param('id', ParseTaskIdPipe) id: string) {}
 ```
 
-**Qachon:** “handler qiymatni faqat to‘g‘ri va kerakli turda olsin”. Pipe biznes qoidani tekshirmaydi (masalan, “loyiha arxivlangan”) — bu servisda.
+**Qachon:** metod faqat to‘g‘ri qiymat olishi uchun. “Loyiha arxivlangan” kabi qoidalar esa servisda tekshiriladi.
 :::
 
 ::: api Ichki pipe’lar: ParseIntPipe, ParseUUIDPipe, ParseEnumPipe, DefaultValuePipe… ¦ @nestjs/common
-Tayyor o‘giruvchilar; xato bo‘lsa 400 (`errorHttpStatusCode` bilan o‘zgaradi).
+Tayyor pipe’lar. Xato bo‘lsa, 400 qaytadi.
 
 | Pipe | Nima qiladi |
 |---|---|
-| `ParseIntPipe`, `ParseFloatPipe`, `ParseBoolPipe` | Satrni songa/mantiqiyga o‘giradi |
-| `ParseUUIDPipe({ version: '7' })` | UUID formatini tekshiradi |
-| `ParseEnumPipe(Status)` | Qiymat ruxsat etilganlar ichidami |
+| `ParseIntPipe`, `ParseFloatPipe`, `ParseBoolPipe` | Matnni songa yoki `true`/`false` ga aylantiradi |
+| `ParseUUIDPipe({ version: '7' })` | UUID ekanini tekshiradi |
+| `ParseEnumPipe(Status)` | Ruxsat berilgan qiymatlardan birimi |
 | `ParseArrayPipe({ items: Number, separator: ',' })` | `?ids=1,2,3` → `[1, 2, 3]` |
-| `ParseDatePipe` | Satrni `Date` ga (Nest 11+) |
-| `DefaultValuePipe(20)` | `undefined` bo‘lsa standart qiymat — boshqa pipe’dan **oldin** yoziladi |
-| `ParseFilePipe` | Yuklangan fayl hajmi va turini tekshiradi |
+| `ParseDatePipe` | Matnni sanaga aylantiradi |
+| `DefaultValuePipe(20)` | Yuborilmagan bo‘lsa, shu qiymat. Boshqa pipe’dan **oldin** yoziladi |
+| `ParseFilePipe` | Yuklangan faylning hajmi va turi |
 
 ```ts
 @Get()
@@ -189,17 +197,17 @@ list(
 ```
 :::
 
-Butun body yoki query’ni tekshirish uchun **validatsiya pipe’i** kerak. NestJS 12 da ikki yo‘l bor.
+Butun ma’lumotni (`body`, `query`) tekshirish uchun **validatsiya pipe’i** kerak. NestJS 12 da ikki usul bor.
 
 ::: api StandardSchemaValidationPipe va @Body({ schema }) ¦ @nestjs/common
-NestJS 12 dagi yangi usul: parametrga Standard Schema sxemasi (Zod 4, Valibot, ArkType) biriktiriladi, pipe uni tekshiradi va sxema **natijasini** (tozalangan, o‘girilgan, standart qiymatli) handler’ga beradi. Pipe faqat sxemasi bor parametrlarni tekshiradi, shuning uchun uni global ulash xavfsiz.
+Yangi usul: Zod sxemasini parametrning o‘ziga yozasiz. Pipe tekshiradi va metodga **tozalangan** qiymatni beradi: bo‘shliqlar olingan, sonlar aylantirilgan, yuborilmaganiga odatiy qiymat qo‘yilgan.
 
-| Variant | Standart | Ma’nosi |
+| Sozlama | Odatda | Nima qiladi |
 |---|---|---|
-| `transform` | `true` | Sxema chiqishini uzatish; `false` — asl kiritmani |
-| `errorHttpStatusCode` | `400` | Xato status kodi |
-| `exceptionFactory` | — | `issues` dan o‘z xatongizni yasash (masalan, 422 + problem) |
-| `validateCustomDecorators` | `false` | `createParamDecorator` parametrlarini ham tekshirish |
+| `transform` | `true` | Tozalangan qiymatni berish; `false` — kelganini |
+| `errorHttpStatusCode` | `400` | Xato bo‘lsa qaytadigan kod |
+| `exceptionFactory` | — | Xato javobini o‘zingizcha yasash |
+| `validateCustomDecorators` | `false` | O‘z dekoratorlaringiz qiymatini ham tekshirish |
 
 ```ts
 // main.ts
@@ -220,15 +228,15 @@ create(@Body({ schema: CreateTaskSchema }) dto: CreateTask) {}
 list(@Query({ schema: ListQuerySchema }) q: ListQuery) {}
 ```
 
-Xato javobi (standart): `400`, `{ "statusCode": 400, "error": "Bad Request", "message": ["title: Too small: expected string to have >=1 characters"] }` — har xabar oldida maydon yo‘li.
+Xato bo‘lsa, 400 qaytadi va har maydonning nimasi noto‘g‘ri ekani yoziladi.
 
-**Noma’lum maydonlar** sxemaga bog‘liq: `z.object` — tashlab yuboradi, `z.strictObject` — rad etadi, `z.looseObject` — qoldiradi.
+**Sxemada yo‘q maydon kelsa:** `z.object` — indamay olib tashlaydi, `z.strictObject` — xato beradi, `z.looseObject` — qoldiradi.
 
-**Qachon:** yangi loyihalar, frontend bilan sxemani bo‘lishish (1-tomdagi Zod), bitta manbadan tip + validatsiya + OpenAPI (7-bob).
+**Qachon:** yangi loyihada: bitta sxemadan tekshiruv ham, tip ham, hujjat ham chiqadi va uni sayt bilan bo‘lishasiz.
 :::
 
 ::: api ValidationPipe + class-validator DTO ¦ @nestjs/common
-Klassik usul: DTO klassi `class-validator` dekoratorlari bilan, `ValidationPipe` uni `class-transformer` orqali nusxaga aylantirib tekshiradi. Mavjud loyihalarning ko‘pchiligi va hujjatlardagi misollar shu usulda.
+Eski usul: qoidalar klass maydonlari ustiga dekorator qilib yoziladi. **DTO** — so‘rovda qanday maydonlar kelishini tasvirlaydigan klass. Ko‘p tayyor loyiha shu usulda, shuning uchun o‘qib tushunish kerak.
 
 ```ts
 export class CreateTaskDto {
@@ -243,28 +251,28 @@ app.useGlobalPipes(new ValidationPipe({
 }))
 ```
 
-**Muhim sozlamalar:** `whitelist` va `forbidNonWhitelisted` — mass assignment himoyasi; `transform` — `@Param('id') id: number` haqiqiy songa aylanadi; `disableErrorMessages` — production’da batafsil xabarlarni yashirish; `exceptionFactory` — o‘z xato formatingiz.
+`whitelist` va `forbidNonWhitelisted` — foydalanuvchi ortiqcha maydon qo‘sha olmasin. `transform` — `id: number` haqiqatan songa aylansin. `disableErrorMessages` — tafsilotni yashirish.
 
-**Tipik xato:** `@IsOptional()` `null` ni ham o‘tkazib yuboradi — maydon “yo‘q yoki qiymatli” bo‘lishi kerak bo‘lsa, `null` ni alohida taqiqlang.
+**Tipik xato:** `@IsOptional()` `null` ni ham o‘tkazib yuboradi.
 :::
 
-| | Standard Schema (Zod) | class-validator DTO |
+| | Zod sxemasi | class-validator |
 |---|---|---|
-| Tip | Sxemadan chiqariladi (`z.infer`) | Klass — tip va validatsiya bitta joyda |
-| Frontend bilan bo‘lishish | Oson (bitta paket) | Qiyin (dekoratorlar, reflect-metadata) |
-| Murakkab qoidalar | `refine`, `superRefine`, `transform` | Maxsus validator klasslari |
-| OpenAPI | `z.toJSONSchema()` / zod-openapi (7-bob) | `@nestjs/swagger` plagini |
-| Qachon | Yangi loyiha, TaskFlow | Mavjud kod, jamoa tajribasi |
+| Tip | Sxemadan o‘zi chiqadi | Klassning o‘zi tip |
+| Sayt bilan bo‘lishish | Oson | Qiyin |
+| Murakkab qoida | `refine`, `transform` | Alohida klass yozish |
+| API hujjati | `z.toJSONSchema()` (7-bob) | `@nestjs/swagger` |
+| Qachon | Yangi loyiha, TaskFlow | Tayyor loyihada |
 
-Bu qo‘llanmada TaskFlow uchun **Zod + StandardSchemaValidationPipe** ishlatiladi; `class-validator` ni o‘qib tushunish uchun bilish shart.
+Bu qo‘llanmada **Zod** ishlatiladi.
 
 ## Interceptor’lar
 
-::: sim interceptor | Odatdagi yo‘l, keshdan javob va timeout: qaysi qatlam ishladi, qaysi biri uxladi.
+::: sim interceptor | Odatdagi yo‘l, saqlangan javob va uzoq kutish: qaysi qavat ishladi, qaysi biri ishlamadi.
 :::
 
 ::: api NestInterceptor: intercept(context, next) ¦ @nestjs/common
-`next.handle()` handler’ni ishga tushiradi va natijani **Observable** sifatida qaytaradi. Undan oldingi kod — so‘rovgacha, RxJS operatorlari — javobdan keyin. `next.handle()` chaqirilmasa, handler umuman ishlamaydi (kesh).
+**Interceptor** — kodingizni o‘rab oladi. `next.handle()` dan oldingi qism ishdan oldin, `.pipe(...)` ichidagisi ishdan keyin bajariladi. `next.handle()` chaqirilmasa, kodingiz umuman ishlamaydi. Natija **Observable** (RxJS) ko‘rinishida keladi: qiymat tayyor bo‘lganda ustida amal bajarish mumkin.
 
 ```ts
 @Injectable()
@@ -293,23 +301,31 @@ export class TimeoutInterceptor implements NestInterceptor {
 }
 ```
 
-| RxJS operatori | Interceptor’da |
-|---|---|
-| `map(fn)` | Natijani o‘zgartirish (`{ data }` konverti, maydonlarni olib tashlash) |
-| `tap(fn)` | Yon ta’sir: log, metrika — natija o‘zgarmaydi |
-| `catchError(fn)` | Xatoni boshqasiga aylantirish yoki zaxira qiymat |
-| `timeout(ms)` | Juda uzoq ishlovni to‘xtatish |
-| `of(value)` | `next.handle()` o‘rniga tayyor qiymat (keshdan) |
+::: izoh
+`const t0 = performance.now()` :: Ishdan oldin vaqtni belgilaydi.
+`return next.handle().pipe(` :: Kodingizni ishga tushiradi va natija bilan nima qilishni yozadi.
+`tap({` :: Natijani o‘zgartirmaydi, faqat ketgan vaqtni jurnalga yozadi. Xato bo‘lsa ham yozadi.
+`timeout(5_000)` :: 5 soniyadan ortiq kutmaydi.
+`new RequestTimeoutException()` :: Vaqt tugasa, 408 qaytadi.
+:::
 
-**Qachon:** handler’ga tegmasdan uning **atrofida** ishlash — vaqt, javob shakli, kesh, timeout, serializatsiya (`ClassSerializerInterceptor`). **Qachon emas:** ruxsat (guard), kiritma validatsiyasi (pipe), xato formatlash (filter) — interceptor ham qila oladi, lekin mas’uliyatlar aralashadi.
+| Amal (RxJS) | Nima qiladi |
+|---|---|
+| `map(fn)` | Javobni o‘zgartiradi, masalan `{ data }` ichiga oladi |
+| `tap(fn)` | Javobga tegmaydi, faqat yozib qo‘yadi |
+| `catchError(fn)` | Xatoni boshqasiga almashtiradi |
+| `timeout(ms)` | Uzoq kutmaydi |
+| `of(value)` | Kodni ishlatmasdan tayyor qiymat beradi |
+
+**Qachon:** vaqt o‘lchash, javob ko‘rinishi, saqlash, uzoq kutmaslik. **Qachon emas:** ruxsat — guard, ma’lumot — pipe, xato ko‘rinishi — filter.
 :::
 
 ## Exception filter’lar
 
-Nest’da xato tashlansa (istalgan qatlamda), u **exception filter**ga yetadi. Standart filter `HttpException` ni uning status va javobiga aylantiradi, boshqa har qanday xatoni — `500 Internal Server Error` ga (ichki xabarni oshkor qilmasdan).
+Qayerda xato tashlansa ham, u **exception filter** ga boradi. Odatdagi filter NestJS xatolarini o‘z kodiga (404, 403) aylantiradi, boshqa har qanday xatoni 500 qiladi va ichki matnini yashiradi.
 
 ::: api HttpException va ichki xatolar ¦ @nestjs/common
-`new HttpException(response, status, options?)` — `response` satr yoki obyekt, `options.cause` — asl xato (log uchun), `options.description`.
+Javob kodi oldindan belgilangan tayyor xatolar. Kerakli joyda tashlaysiz, javobni NestJS yasaydi.
 
 | Klass | Status |
 |---|---|
@@ -329,11 +345,11 @@ if (!task) throw new NotFoundException(`Vazifa ${id} topilmadi`)
 // standart javob: { "statusCode": 404, "message": "Vazifa t_1 topilmadi", "error": "Not Found" }
 ```
 
-**Qachon:** servis va controller’da kutilgan xatolar uchun. **Tipik xato:** `throw new Error('Not found')` — u 500 bo‘lib chiqadi; HTTP ma’noli xatolar uchun Nest klasslari yoki o‘z domen xatolaringiz + filter.
+**Qachon:** kutilgan xatolar uchun. **Tipik xato:** `throw new Error('Not found')`: u 500 bo‘lib chiqadi. `NotFoundException` yozing.
 :::
 
 ::: api ExceptionFilter va @Catch() ¦ @nestjs/common
-`@Catch(Tur1, Tur2)` — qaysi xatolarni ushlash (bo‘sh — hammasini). `catch(exception, host)` javobni o‘zi yuboradi.
+O‘z filter’ingiz: hamma xato bir xil ko‘rinishda chiqadi. `@Catch()` — hammasini ushlaydi, `@Catch(BirXato)` — faqat shunisini.
 
 ```ts
 @Catch()
@@ -359,15 +375,22 @@ export class ProblemFilter implements ExceptionFilter {
 }
 ```
 
-**Domen xatolarini xaritalash:** servis `TaskNotFoundError`, `VersionConflictError` kabi o‘z xatolarini tashlaydi (HTTP’ni bilmaydi), filter ularni 404/409 ga aylantiradi — servis CLI yoki worker’da ham qayta ishlatiladi (11-bob). Baza xatolari ham shu yerda: noyoblik buzilishi (`P2002` — Prisma, 3-tom) → `409`.
+::: izoh
+`exception instanceof HttpException ? exception.getStatus() : 500` :: NestJS xatosi bo‘lsa — o‘z kodi, noma’lum xato — 500.
+`if (status >= 500) this.logger.error(` :: Bizning xatomiz bo‘lsa, to‘liq tafsiloti jurnalga.
+`detail: status >= 500 ? 'Kutilmagan xato'` :: Foydalanuvchiga umumiy gap.
+`requestId: req.id` :: Shu raqam bo‘yicha jurnaldan topasiz.
+:::
 
-**Tipik xato:** filter’da `exception.message` ni 500 javobga qo‘yish — SQL, fayl yo‘li yoki ichki manzillar sizadi (OWASP API8).
+**Servis HTTP’ni bilmasin.** U `TaskNotFoundError`, `VersionConflictError` kabi o‘z xatolarini tashlaydi, filter ularni 404 va 409 ga aylantiradi. Shunda servisni saytsiz, orqa fondagi ishda ham ishlatasiz (11-bob). Bazadagi “bunday qiymat bor” xatosi ham shu yerda 409 bo‘ladi.
+
+**Tipik xato:** 500 javobga `exception.message` ni qo‘yish: ichida SQL yoki fayl yo‘li bo‘lishi mumkin.
 :::
 
 ## Maxsus dekoratorlar
 
 ::: api createParamDecorator() / applyDecorators() ¦ @nestjs/common
-`createParamDecorator((data, ctx) => qiymat)` — o‘z parametr dekoratoringiz (`@CurrentUser()`). `applyDecorators(...)` — bir nechta dekoratorni bittaga birlashtirish.
+`createParamDecorator` — o‘z belgingiz: `@CurrentUser()` hozirgi foydalanuvchini beradi. `applyDecorators` — bir necha belgini bittaga yig‘ish: `@Auth('admin')`.
 
 ```ts
 export const CurrentUser = createParamDecorator((field: keyof User | undefined, ctx: ExecutionContext) => {
@@ -384,17 +407,17 @@ export function Auth(...roles: Role[]) {
 audit(@CurrentUser('id') userId: string) {}
 ```
 
-**Qachon:** `req.user` ni har handler’da `@Req()` orqali olish o‘rniga; takrorlanuvchi dekorator to‘plamlari uchun. Maxsus dekorator parametrini validatsiya qilish uchun pipe’da `validateCustomDecorators: true` kerak.
+**Qachon:** `req.user` ni har metodda qo‘lda olmaslik va bir xil belgilar to‘plamini takrorlamaslik uchun.
 :::
 
-## Bog‘lash darajalari va global ro‘yxat
+## Qayerga ulash mumkin
 
-| Daraja | Qanday | DI bormi |
+| Qayerga | Qanday yoziladi | NestJS kerakli obyektlarni beradimi |
 |---|---|---|
-| Metod | `@UseGuards(X)` / `@UsePipes` / `@UseInterceptors` / `@UseFilters` metod ustida | Klass berilsa — ha |
-| Controller | Xuddi shu dekoratorlar klass ustida | Ha |
-| Global (`main.ts`) | `app.useGlobalGuards(new X())` va h.k. | **Yo‘q** — `new` bilan o‘zingiz yaratasiz |
-| Global (modul) | `{ provide: APP_GUARD, useClass: X }` (`APP_PIPE`, `APP_INTERCEPTOR`, `APP_FILTER`) | **Ha** — tavsiya etiladi |
+| Bitta metodga | `@UseGuards(X)`, `@UsePipes`, `@UseInterceptors`, `@UseFilters` | Ha |
+| Butun controller’ga | O‘sha dekoratorlar klass ustida | Ha |
+| Hammaga, `main.ts` da | `app.useGlobalGuards(new X())` | **Yo‘q**, o‘zingiz yaratasiz |
+| Hammaga, modulda | `{ provide: APP_GUARD, useClass: X }` (`APP_PIPE`, `APP_INTERCEPTOR`, `APP_FILTER`) | **Ha** — shuni ishlating |
 
 ```ts
 @Module({
@@ -408,7 +431,7 @@ audit(@CurrentUser('id') userId: string) {}
 export class AppModule {}
 ```
 
-Dekoratorga klass bering (`@UseGuards(RolesGuard)`), nusxa emas (`new RolesGuard()`) — shunda Nest uni DI bilan yaratadi va qayta ishlatadi.
+Dekoratorga klassning o‘zini bering: `@UseGuards(RolesGuard)`. `new RolesGuard()` yozsangiz, NestJS unga kerakli obyektlarni bera olmaydi.
 
 ::: rare
 - **`ClassSerializerInterceptor`** + `@Exclude()` / `@Expose()` — entity’dan maxfiy maydonlarni (parol xeshi) avtomatik olib tashlash; Zod bilan esa javob sxemasi orqali (7-bob). [Hujjat](https://docs.nestjs.com/techniques/serialization)
@@ -422,40 +445,40 @@ Dekoratorga klass bering (`@UseGuards(RolesGuard)`), nusxa emas (`new RolesGuard
 
 ## Muqobillar
 
-| Yondashuv | Qanday | Farq |
+| Yo‘l | Qanday | Farqi |
 |---|---|---|
-| **Express middleware** (4-bob) | Hammasi bitta mexanizm | Oddiy, lekin auth/validatsiya/xato tartibi qo‘lda; handler metadata’sini bilmaydi |
-| **Fastify hook’lari** | `onRequest`, `preValidation`, `preHandler`, `onSend`, `onError` | Hayot sikli bosqichlari bor, JSON Schema validatsiyasi ichida |
-| **tRPC / oRPC middleware** | Protsedura atrofida zanjir, kontekst kengayadi | To‘liq tiplangan, RPC uslubi |
-| **Hono middleware** | `async (c, next)` piyoz modeli | Yengil, Web standartlari |
+| **Express middleware** (4-bob) | Hammasi bitta turdagi funksiya | Oddiy, lekin tartibni o‘zingiz kuzatasiz |
+| **Fastify** | `onRequest`, `preValidation`, `preHandler`, `onSend` | Bosqichlar bor, tekshiruv ichida |
+| **tRPC / oRPC** | Funksiya atrofida zanjir | Tiplari to‘liq |
+| **Hono** | `async (c, next)` | Yengil |
 
 ## Tipik xatolar
 
-1. **Hammasini middleware’da qilish** — handler metadata’si (`@Roles`, `@Public`) ko‘rinmaydi, Nest’ning xato boshqaruvi to‘liq ishlamaydi.
-2. **Validatsiya pipe’i ulanmagan** — DTO faqat tip; mijoz istalgan maydonni yuboradi.
-3. **`z.object` bilan mass assignment’ni “to‘xtatdim” deb o‘ylash** — u noma’lum maydonlarni jim tashlaydi (xavfsiz), lekin xatoni ko‘rsatmaydi; qat’iy kontrakt kerak bo‘lsa `z.strictObject`.
-4. **`app.useGlobalGuards(new X())`** bilan DI kerak bo‘lgan guard — bog‘liqliklar `undefined`. `APP_GUARD` ishlating.
-5. **401 o‘rniga 403** (yoki aksincha).
-6. **Interceptor’da `next.handle()` ni unutish** — handler ishlamaydi, so‘rov osiladi yoki bo‘sh javob.
-7. **Filter’da ichki xabarni 500 javobga qo‘yish** — ma’lumot sizishi.
-8. **`DefaultValuePipe` ni `ParseIntPipe` dan keyin yozish** — `undefined` avval `ParseIntPipe` da xato beradi.
-9. **`getAllAndOverride([getClass(), getHandler()])`** — metod darajasidagi qiymat e’tiborsiz qoladi.
+1. **Hammasini middleware’da qilish** — u `@Roles`, `@Public` belgilarini ko‘rmaydi.
+2. **Validatsiya ulanmagan** — DTO faqat tip, foydalanuvchi istalgan narsani yuboradi.
+3. **`z.object` ortiqcha maydonni indamay tashlaydi** — xato chiqishi kerak bo‘lsa, `z.strictObject`.
+4. **`app.useGlobalGuards(new X())`** — guard’ga kerakli obyektlar berilmaydi, `APP_GUARD` yozing.
+5. **401 o‘rniga 403** yoki aksincha.
+6. **`next.handle()` unutilgan** — kodingiz ishlamaydi.
+7. **500 javobda ichki matn.**
+8. **`DefaultValuePipe` `ParseIntPipe` dan keyin** — bo‘sh qiymat oldin xato beradi.
+9. **`getAllAndOverride` da tartib teskari** — metoddagi belgi ishlamaydi.
 
 ## Xavfsizlik
 
-- **Secure by default:** autentifikatsiya guard’i global (`APP_GUARD`), ochiq yo‘llar faqat `@Public()` bilan — yangi endpoint himoyasiz qolmaydi (OWASP API5).
-- **Har kiritma sxema orqali:** body, query, params va header’lar; `strictObject` yoki `forbidNonWhitelisted` — mass assignment’ga qarshi (API3).
-- **Xato javoblari** — 5xx da umumiy matn, tafsilot faqat logda (`requestId` bilan bog‘lanadi) (API8).
-- **Timeout interceptor** va body hajmi chegarasi — resurs iste’moli (API4).
-- **Javob sxemasi / serializatsiya** — `passwordHash`, ichki maydonlar javobga tushmasin (API3: ortiqcha ma’lumot oshkor qilish).
-- **Guard tartibi:** avval autentifikatsiya, keyin rol; aks holda rol guard’i `req.user` ni topmaydi.
+- **Hammasi yopiq bo‘lsin:** kirish guard’i umumiy, ochiq manzillar faqat `@Public()` bilan.
+- **Har ma’lumot sxemadan o‘tsin,** ortiqcha maydon qabul qilinmasin.
+- **500 da umumiy gap,** tafsilot jurnalda.
+- **Vaqt va hajm cheklansin.**
+- **Javobda ham ortiqcha maydon bo‘lmasin:** `passwordHash` ketib qolmasin.
+- **Tartib:** avval kim ekani, keyin roli.
 
 ::: new NestJS 11–12
-- **Express 5 standart** (Nest 11) — yo‘l sintaksisi: `*splat`, `{*splat}`, `:id?` o‘rniga `{:id}`; middleware `forRoutes` ham shunga bo‘ysunadi.
-- **`ParseDatePipe`** (Nest 11) va `ParseFilePipe` takomillashuvlari.
-- **`StandardSchemaValidationPipe`** va `@Body({ schema })` / `@Query({ schema })` / `@Param({ schema })` (Nest 12) — Zod, Valibot, ArkType bitta pipe orqali.
-- **`ConsoleLogger`** tuzilmali parametrlar va JSON log (Nest 11–12) — interceptor’dagi log’lar to‘g‘ridan-to‘g‘ri log tizimiga tushadi.
-- **Nest 12.1** — o‘rnatilgan cookie, CSRF va xavfsizlik header’lari yordamchilari (8, 10-boblar).
+- **Ichida Express 5** (NestJS 11): manzillar `*splat`, `{:id}` ko‘rinishida.
+- **`ParseDatePipe`** (NestJS 11).
+- **`@Body({ schema })`** va `StandardSchemaValidationPipe` (NestJS 12): Zod to‘g‘ridan-to‘g‘ri.
+- **`ConsoleLogger`** JSON ko‘rinishida yoza oladi.
+- **12.1** — cookie, CSRF va himoya headerlari yordamchilari.
 :::
 
 ## Mashqlar

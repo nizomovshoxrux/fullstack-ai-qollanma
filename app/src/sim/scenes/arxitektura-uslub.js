@@ -2,25 +2,25 @@
 const R = Math.PI / 180, box = (id, x, y, z, w, h, d, c, l, e = {}) => ({ id, p: [x, y, z], z: [w, h, d], c, l, lc: 'sm', la: .5, k: 2.4, ...e })
 export default {
   kind: 'blocks', title: 'Uch arxitektura uslubi', cam: { h: 440, az: -.5, el: .62, floor: .6, pad: { x: 26, t: 26, b: 14 } },
-  intro: 'Uslub bitta savolga javob beradi: **o‘zgarish kelganda qancha joy tegiladi?** Uchalasida ham bir xil TaskFlow — faqat qismlar boshqacha joylashgan.',
-  watch: ['Baza almashsa, qaysi qismlar tegiladi?', 'Yangi xususiyat qo‘shilsa-chi?'],
+  intro: '**Arxitektura** — kod qismlarga qanday bo‘lingani va qaysi biri qaysinisini bilishi. Yaxshi yoki yomonligini bitta savol ko‘rsatadi: **biror narsa o‘zgarsa, nechta joyni tuzatasiz?** Uchalasida ham bir xil TaskFlow.',
+  watch: ['Baza almashsa, qaysi qismlar o‘zgaradi?', 'Yangi imkoniyat qo‘shilsa-chi?'],
   variants: [
     { id: 'l', label: 'Qatlamli', steps: [
-      { t: 'Controller → Service → Repository', d: 'Eng tanish shakl. So‘rov yuqoridan pastga tushadi, har qatlam faqat pastdagisini chaqiradi.' },
-      { t: 'Qayerda yaxshi', d: 'Oddiy CRUD: yaratish, o‘qish, o‘zgartirish. Yangi odam bir soatda tushunadi. Kichik loyiha uchun **shu yetadi**.' },
-      { t: 'Baza almashdi', d: 'Service ichida Prisma tiplari, so‘rovlar, xato kodlari tarqalib ketgan. Repository bilan birga **service ham** qayta yoziladi.' },
-    ], end: { t: 'Bog‘liqlik pastga qaragan', d: 'Biznes qoida (service) bazaga (repository) bog‘liq. Aynan shuni hexagonal teskari qiladi.' } },
+      { t: 'Controller → Service → Repository', d: '**Qatlamli.** Controller so‘rovni oladi, service qoidalarni bajaradi, repository bazaga boradi. Har qatlam faqat pastdagisini chaqiradi.' },
+      { t: 'Qayerda yaxshi', d: 'Oddiy ishlarda (yaratish, o‘qish, o‘zgartirish) juda qulay, yangi odam tez tushunadi. Kichik loyihaga **shu yetadi**.' },
+      { t: 'Baza almashdi', d: 'Baza almashdi. Service ichiga ham bazaga oid narsalar tarqalib ketgan ekan, repository bilan birga **uni ham** qayta yozish kerak.' },
+    ], end: { t: 'Bog‘liqlik pastga qaragan', d: 'Muammo: qoidalar (service) bazaga bog‘lanib qolgan. Keyingi uslub buni teskari qiladi.' } },
     { id: 'h', label: 'Hexagonal', steps: [
-      { t: 'O‘rtada — qoidalar', d: 'Domen: vazifa, holatlar, “arxivdagi loyihaga qo‘shib bo‘lmaydi”. Framework ham, SQL ham yo‘q — toza kod.' },
-      { t: 'Atrofida — portlar', d: 'Domen **interfeys** e’lon qiladi: “menga `TasksRepository` kerak”. Kim bajarishini bilmaydi.' },
-      { t: 'Tashqarida — adapterlar', d: 'HTTP, navbat — kiruvchi; PostgreSQL, Claude API — chiquvchi. Har biri o‘z portiga ulanadi.' },
-      { t: 'Baza almashdi', d: 'Bitta adapter almashadi. Domen ham, uning testlari ham **tegilmadi**: testda baza o‘rniga xotiradagi adapter turibdi.', ask: { q: 'Bu uslub qachon ortiqcha?', o: ['Doim kerak', 'Qoidasi yo‘q CRUD’da: ko‘p fayl, foydasi kam', 'Faqat katta jamoada'], a: 1, w: '“Forma → jadval” xizmatida domen bo‘sh qoladi. Qoida ko‘p joyda esa — to‘lov, ruxsat, hisob-kitob — juda foydali.' } },
-    ], end: { t: 'Bog‘liqlik ichkariga qaragan', d: 'Tashqi dunyo domenga moslashadi, aksincha emas. Boshqa nomlari: clean architecture, ports and adapters.' } },
+      { t: 'O‘rtada — qoidalar', d: '**Hexagonal.** O‘rtada faqat qoidalar: vazifa, holatlar, “yopilgan loyihaga qo‘shib bo‘lmaydi”. Bu yerda NestJS ham, SQL ham yo‘q.' },
+      { t: 'Atrofida — portlar', d: 'Qoidalar qismi faqat talabini aytadi: “menga vazifalarni saqlaydigan narsa kerak”. Bu talab **port** (interfeys) deyiladi. Kim saqlashi unga farqsiz.' },
+      { t: 'Tashqarida — adapterlar', d: 'Tashqarida **adapterlar**: biri HTTP’dan so‘rov oladi, biri PostgreSQL’ga yozadi, biri Claude API bilan gaplashadi.' },
+      { t: 'Baza almashdi', d: 'Baza almashdi — faqat bitta adapter o‘zgardi. Qoidalar ham, ularning testlari ham **tegilmadi**.', ask: { q: 'Bu uslub qachon ortiqcha?', o: ['Doim kerak', 'Qoidasi yo‘q CRUD’da: ko‘p fayl, foydasi kam', 'Faqat katta jamoada'], a: 1, w: '“Formadan olib, jadvalga yozadigan” dasturda qoida deyarli yo‘q, bu uslub ortiqcha fayl qo‘shadi. To‘lov va hisob-kitobda esa juda foydali.' } },
+    ], end: { t: 'Bog‘liqlik ichkariga qaragan', d: 'Tashqi narsalar qoidalarga moslashadi, aksincha emas. Boshqa nomlari: clean architecture, ports and adapters.' } },
     { id: 'm', label: 'Modulli monolit', steps: [
-      { t: 'Avval mavzu bo‘yicha bo‘linadi', d: 'Tasks, Billing, Auth — har biri o‘z ichida qatlamli yoki hexagonal. Hammasi **bitta** jarayon, bitta deploy.' },
-      { t: 'Orada — yupqa ko‘prik', d: 'Modullar faqat ommaviy funksiya yoki hodisa orqali gaplashadi. Boshqasining jadvaliga SQL yo‘q.' },
-      { t: 'Billing o‘zgardi', d: 'Faqat bitta ustun tegildi. Kerak bo‘lsa, uni **butunligicha** alohida servisga ko‘chirish mumkin.' },
-    ], end: { t: 'Ko‘p jamoalar uchun to‘g‘ri boshlanish', d: 'Mikroservisning foydasi (chegara) bor, narxi (tarmoq, tarqoq tranzaksiya, 12 ta deploy) yo‘q.' } },
+      { t: 'Avval mavzu bo‘yicha bo‘linadi', d: '**Modulli monolit.** Avval mavzu bo‘yicha bo‘linadi: vazifalar, to‘lov, kirish. Hammasi **bitta** dastur va birga ishga tushiriladi.' },
+      { t: 'Orada — yupqa ko‘prik', d: 'Modullar faqat ochiq funksiya yoki hodisa orqali gaplashadi. Boshqasining jadvaliga so‘rov yozilmaydi.' },
+      { t: 'Billing o‘zgardi', d: 'To‘lov o‘zgardi — faqat o‘sha modul tegildi. Kerak bo‘lsa, uni **butunligicha** alohida serverga ko‘chirsa bo‘ladi.' },
+    ], end: { t: 'Ko‘p jamoalar uchun to‘g‘ri boshlanish', d: 'Mikroservislarning foydasi (aniq chegara) bor, qiyinligi (tarmoq, o‘nlab server) yo‘q.' } },
   ],
   draw(i, v) {
     i = Math.max(0, i); const o = []

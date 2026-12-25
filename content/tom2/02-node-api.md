@@ -8,28 +8,28 @@ zonename: Poydevor
 roadmap: 4-hafta
 time: 8–10 soat
 versions: Node.js 26 LTS · node:fs/promises · node:stream/promises · Undici 8
-lead: Framework qanchalik qulay bo‘lmasin, uning ostida Node’ning standart modullari ishlaydi: so‘rov tanasi — stream, javob — stream, fayl yuklash — stream, webhook imzosi — `crypto`, ichki hodisalar — `EventEmitter`. Bu bob backend’da muntazam ishlatiladigan modullarni to‘liq ko‘rsatadi va xotirani tejash, path traversal va imzo tekshiruvi kabi amaliy masalalarni hal qiladi.
+lead: Node.js bilan birga keladigan tayyor modullar: fayllar, yo‘llar, katta ma’lumotni bo‘lib uzatish, hodisalar, HTTP va shifrlash. Express va NestJS ham shularning ustiga qurilgan. Bobda har funksiya nima qilishi, xotirani tejash va foydalanuvchi begona faylni ochib yubormasligi ko‘rsatiladi.
 ---
 
 ## Qaysi modul nimaga kerak
 
-| Modul | Backend’dagi vazifasi | Qanchalik tez-tez |
+| Modul | Nima qiladi | Qanchalik tez-tez |
 |---|---|---|
-| `node:fs/promises` | Fayl o‘qish/yozish, papkalar, yuklangan fayllar | Har loyihada |
-| `node:path` | Yo‘llarni xavfsiz birlashtirish | Har loyihada |
-| `node:stream`, `node:stream/promises` | Katta ma’lumotni bo‘laklab uzatish, eksport, yuklash | Har loyihada (ko‘pincha framework ichida) |
-| `node:events` | Hodisalar, ichki pub/sub, stream’lar asosi | Tez-tez |
-| `node:crypto` | UUID, tasodifiy token, xesh, HMAC imzo | Har loyihada |
-| `node:http` | Server asosi — frameworklar shu ustida | Bilish kerak, kam yoziladi |
-| Global `fetch` | Tashqi API’larga so‘rov (Undici) | Har loyihada |
-| `node:buffer` | Ikkilik ma’lumot, base64, kodlashlar | Tez-tez |
+| `node:fs/promises` | Fayl va papkalar bilan ishlash | Har loyihada |
+| `node:path` | Fayl yo‘lini to‘g‘ri yig‘ish | Har loyihada |
+| `node:stream`, `node:stream/promises` | Katta ma’lumotni bo‘lak-bo‘lak uzatish | Har loyihada, ko‘pincha freymvork ichida |
+| `node:events` | “Shunday bo‘ldi” deb xabar berish va uni tinglash | Tez-tez |
+| `node:crypto` | Tasodifiy token, xesh, imzo | Har loyihada |
+| `node:http` | Serverning o‘zi. Freymvorklar shuning ustida | Bilish kerak, kam yoziladi |
+| `fetch` | Boshqa serverga so‘rov yuborish | Har loyihada |
+| `node:buffer` | Matn bo‘lmagan ma’lumot: rasm, shifrlangan baytlar | Tez-tez |
 
 ## Fayl tizimi: `node:fs/promises`
 
-Fayl API’sining uch shakli bor: callback (`fs.readFile(p, cb)`), sinxron (`fs.readFileSync`) va Promise (`fs/promises`). Server kodida **Promise** shakli ishlatiladi; sinxron shakl faqat ilova ishga tushayotganda (konfiguratsiya o‘qish) yoki CLI skriptlarda.
+Fayl bilan ishlashning uch turi bor: `readFile(p, cb)` — eski, `readFileSync` — kutdiradigan, `fs/promises` — `await` bilan. Serverda **uchinchisini** ishlating. `Sync` faqat dastur endi boshlanayotganda mumkin: hali hech kim kutmayapti.
 
 ::: api readFile(path, encoding) ¦ node:fs/promises
-Faylni to‘liq o‘qiydi. `encoding` berilsa satr, berilmasa `Buffer` qaytaradi.
+Faylni to‘liq o‘qiydi. `'utf8'` yozilsa — matn, yozilmasa — baytlar (`Buffer`) qaytadi.
 
 **Qaytaradi:** `Promise<string | Buffer>`.
 
@@ -39,13 +39,13 @@ const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url
 const logo = await readFile('assets/logo.png')        // Buffer
 ```
 
-**Qachon:** kichik fayllar: konfiguratsiya, shablon, JSON fixture. **Qachon emas:** katta yoki hajmi oldindan noma’lum fayllar (yuklangan video, log arxivi) — butun fayl xotiraga tushadi; stream ishlating.
+**Qachon:** kichik fayllar: sozlama, shablon. **Qachon emas:** katta yoki hajmi noma’lum fayl: hammasi xotiraga tushadi. Bo‘lak-bo‘lak o‘qing (stream).
 
-**Tipik xato:** xatoni tekshirmaslik. Fayl yo‘q bo‘lsa `err.code === 'ENOENT'`, ruxsat yo‘q bo‘lsa `'EACCES'` — operatsion xato, 404 yoki 500 ga aylantirish kerak.
+**Tipik xato:** fayl yo‘qligini hisobga olmaslik. `err.code === 'ENOENT'` — fayl yo‘q, `'EACCES'` — ruxsat yo‘q. Birinchisi uchun 404 qaytaring.
 :::
 
 ::: api writeFile(path, data, options) ¦ node:fs/promises
-Faylga yozadi; fayl bo‘lsa — ustidan yozadi (standart `flag: 'w'`). `flag: 'wx'` — fayl mavjud bo‘lsa xato beradi, `flag: 'a'` — oxiriga qo‘shadi.
+Faylga yozadi. Fayl bor bo‘lsa, **ustidan yozadi**. `flag: 'a'` — oxiriga qo‘shadi, `flag: 'wx'` — fayl bor bo‘lsa, xato beradi.
 
 **Qaytaradi:** `Promise<void>`.
 
@@ -56,24 +56,24 @@ await writeFile(`${file}.tmp`, JSON.stringify(data))
 await rename(`${file}.tmp`, file)
 ```
 
-**Qachon:** kichik natijalar, eksport, kesh. **Qachon emas:** bir nechta jarayon bitta faylga yozadigan holat (lock yo‘q) — baza yoki navbat.
+**Qachon:** kichik natijani saqlash. **Qachon emas:** bir necha dastur bitta faylga yozsa — bir-birinikini o‘chirib yuboradi, baza kerak.
 
-**Tipik xato:** muhim faylni to‘g‘ridan-to‘g‘ri ustidan yozish — jarayon o‘rtada yiqilsa, yarim fayl qoladi. Vaqtinchalik fayl + `rename` atomik.
+**Tipik xato:** muhim faylning o‘zini yozish: dastur o‘rtada to‘xtasa, yarim fayl qoladi. Avval vaqtinchalik faylga yozib, keyin nomini almashtiring (`rename`) — bu bir lahzada bajariladi.
 :::
 
 ::: api mkdir(path, { recursive: true }) / rm(path, { recursive, force }) ¦ node:fs/promises
-`mkdir` papka yaratadi; `recursive: true` bilan oraliq papkalarni ham yaratadi va papka mavjud bo‘lsa xato bermaydi. `rm` fayl yoki papkani o‘chiradi; `force: true` — yo‘q bo‘lsa ham xato bermaydi.
+`mkdir` papka yaratadi; `recursive: true` — oradagi papkalarni ham yaratadi va bor bo‘lsa xato bermaydi. `rm` fayl yoki papkani o‘chiradi; `force: true` — yo‘q bo‘lsa ham xato bermaydi.
 
 ```js
 await mkdir(join(uploadsDir, orgId), { recursive: true })
 await rm(tmpDir, { recursive: true, force: true })
 ```
 
-**Qachon:** yuklash papkalari, vaqtinchalik fayllar, test tozalash. **Tipik xato:** `rm` ga foydalanuvchi kiritmasidan yig‘ilgan yo‘lni berish — butun papkani o‘chirib yuborish mumkin; avval yo‘lni tekshiring (pastdagi `safeResolve`).
+**Qachon:** yuklangan fayllar uchun papka, vaqtinchalik fayllarni tozalash. **Tipik xato:** `rm` ga foydalanuvchi bergan nomni qo‘shish: butun papka o‘chib ketishi mumkin. Avval yo‘lni tekshiring (pastdagi `safeResolve`).
 :::
 
 ::: api readdir(path, { withFileTypes: true }) / stat(path) ¦ node:fs/promises
-`readdir` papka ichidagi nomlarni, `withFileTypes` bilan `Dirent` obyektlarini (`isFile()`, `isDirectory()`) qaytaradi. `stat` hajm, vaqtlar va turini beradi.
+`readdir` — papkada nimalar bor. `withFileTypes` — har biri fayl yoki papka ekanini ham aytadi. `stat` — hajmi va oxirgi o‘zgargan vaqti.
 
 ```js
 const entries = await readdir(dir, { withFileTypes: true })
@@ -81,11 +81,11 @@ const files = entries.filter(e => e.isFile()).map(e => e.name)
 const { size, mtime } = await stat(join(dir, files[0]))
 ```
 
-**Qachon:** fayl ro‘yxati, hajmni tekshirish, `Last-Modified` header. **Tipik xato:** `exists` tekshirib, keyin ochish (race condition): orada fayl o‘chirilishi mumkin. To‘g‘ridan-to‘g‘ri ochib, `ENOENT` ni ushlang.
+**Qachon:** fayllar ro‘yxati, hajmini tekshirish. **Tipik xato:** avval “fayl bormi” deb tekshirib, keyin ochish: orada u o‘chirilishi mumkin. Darhol oching va `ENOENT` ni ushlang.
 :::
 
 ::: api createReadStream / createWriteStream ¦ node:fs
-Faylni bo‘laklab o‘qiydigan va yozadigan stream’lar. Katta fayllar uchun asosiy usul (pastdagi stream bo‘limi).
+Faylni birdan emas, bo‘lak-bo‘lak o‘qiydi va yozadi. Katta fayllar uchun.
 
 ```js
 import { createReadStream } from 'node:fs'
@@ -97,7 +97,7 @@ await pipeline(createReadStream('export.csv'), res)    // 2 GB fayl ham bir nech
 ## Yo‘llar: `node:path` va path traversal
 
 ::: api path.join(...parts) / path.resolve(...parts) ¦ node:path
-`join` qismlarni joriy OS ajratgichi bilan birlashtiradi va `..`, `.` larni normallashtiradi. `resolve` o‘ngdan chapga qarab **absolyut** yo‘l quradi (oxirida `process.cwd()` qo‘shiladi).
+Yo‘l bo‘laklarini to‘g‘ri birlashtiradi: Windows va Linux’dagi `\` va `/` farqini, `..` ni o‘zi hal qiladi. `resolve` esa to‘liq yo‘lni beradi (`/` dan boshlab).
 
 ```js
 join('uploads', 'org1', '../org2/a.pdf')    // 'uploads/org2/a.pdf'
@@ -105,11 +105,11 @@ resolve('/srv/app', 'uploads', 'a.pdf')     // '/srv/app/uploads/a.pdf'
 resolve('/srv/app', '/etc/passwd')          // '/etc/passwd'  ← absolyut qism hammasini almashtiradi
 ```
 
-**Qachon:** har qanday yo‘l yig‘ishda — satr bilan `+ '/' +` qilmang. **Tipik xato:** foydalanuvchi bergan nomni `join` qilib, natijani tekshirmaslik — `../../etc/passwd` bilan papkadan chiqib ketish (**path traversal**).
+**Qachon:** har qanday yo‘l yig‘ishda, qo‘lda `+ '/' +` yozmang. **Tipik xato:** foydalanuvchi bergan nomni tekshirmasdan qo‘shish. U `../../etc/passwd` deb yozsa, papkangizdan chiqib, serverning maxfiy faylini ochadi. Bu hujum **path traversal** deyiladi.
 :::
 
 ::: api path.basename / extname / dirname ¦ node:path
-Yo‘lning oxirgi qismi, kengaytmasi va papkasi.
+Yo‘lning bo‘laklari: fayl nomi, kengaytmasi va papkasi.
 
 ```js
 basename('/u/org1/report.final.pdf')        // 'report.final.pdf'
@@ -117,10 +117,10 @@ extname('report.final.pdf')                 // '.pdf'
 dirname('/u/org1/report.pdf')               // '/u/org1'
 ```
 
-**Qachon:** yuklangan fayl nomini tozalash, kengaytma bo‘yicha qaror. **Tipik xato:** fayl turini faqat kengaytma bo‘yicha aniqlash — `virus.exe` ni `photo.png` deb nomlash mumkin; tarkibni ham tekshiring (magic bytes) va fayl nomini o‘zingiz yarating (UUID).
+**Qachon:** yuklangan faylning nomi yoki turini bilish. **Tipik xato:** turini faqat kengaytmadan aniqlash: `virus.exe` ni `photo.png` deb nomlash oson. Ichidagi birinchi baytlarni ham tekshiring va faylga nomni o‘zingiz bering (UUID).
 :::
 
-Path traversal’dan himoyaning ishonchli usuli — yo‘lni **resolve qilib, asosiy papka ichida qolganini tekshirish**:
+Path traversal’dan ishonchli himoya: yo‘lni to‘liq hisoblab, u **papkangiz ichida qolganini tekshirish**:
 
 ```js
 import { resolve, sep } from 'node:path'
@@ -136,14 +136,14 @@ safeResolve('org1/hisobot.pdf')
 safeResolve('../../etc/passwd')      // Error
 -->
 
-`startsWith(BASE)` yetarli emas: `/srv/app/uploads-old/secret` ham `/srv/app/uploads` bilan boshlanadi — shuning uchun oxiriga ajratgich (`sep`) qo‘shiladi.
+Oxiridagi `sep` (`/`) shart. Usiz `/srv/app/uploads-old/secret` ham `/srv/app/uploads` bilan boshlangani uchun o‘tib ketadi.
 
-## Buffer: ikkilik ma’lumot
+## Buffer: matn bo‘lmagan ma’lumot
 
-`Buffer` — baytlar massivi (`Uint8Array` ning vorisi). Fayl, tarmoq va kriptografiya API’lari ko‘pincha `Buffer` qaytaradi.
+**Nima bu.** Rasm, shifrlangan ma’lumot yoki arxiv — matn emas, baytlar (0–255 sonlar). `Buffer` — shunday baytlar ro‘yxati. Fayl, tarmoq va shifrlash funksiyalari ko‘pincha shuni qaytaradi.
 
 ::: api Buffer.from(value, encoding) / buf.toString(encoding) ¦ node:buffer
-Satr, massiv yoki `ArrayBuffer` dan buffer yaratadi; `toString` teskari aylantiradi. Kodlashlar: `utf8` (standart), `base64`, `base64url`, `hex`, `latin1`.
+Matnni baytlarga va qaytadan matnga aylantiradi. `base64` va `hex` — baytlarni oddiy harflar bilan yozish usuli; `base64url` — manzilga qo‘yish mumkin bo‘lgani.
 
 ```js
 Buffer.from('Salom, dunyo').toString('base64')        // 'U2Fsb20sIGR1bnlv'
@@ -151,13 +151,13 @@ Buffer.from('U2Fsb20sIGR1bnlv', 'base64').toString()  // 'Salom, dunyo'
 Buffer.from(JSON.stringify({ id: 't42' })).toString('base64url')   // URL-xavfsiz, = belgisiz
 ```
 
-**Qachon:** base64 kodlash (JWT qismlari, cursor, ma’lumotni URL’da tashish), ikkilik protokollar. **Qachon emas:** brauzer bilan umumiy kodda — u yerda `TextEncoder`, `btoa`/`atob` yoki `Uint8Array.fromBase64` (ES2026).
+**Qachon:** baytlarni matn ichida (JSON, manzil, token) uzatish kerak bo‘lsa. **Qachon emas:** brauzer bilan umumiy kodda: brauzerda `Buffer` yo‘q.
 
-**Tipik xato:** `Buffer.byteLength` va `string.length` ni chalkashtirish: `'o‘'` — 2 belgi, lekin UTF-8’da 4 bayt. `Content-Length` header’i baytlarda hisoblanadi.
+**Tipik xato:** belgi va bayt sonini aralashtirish: `'o‘'` — 2 belgi, lekin 4 bayt. `Content-Length` baytda o‘lchanadi.
 :::
 
 ::: api Buffer.concat(list) / buf.subarray(start, end) ¦ node:buffer
-`concat` bir nechta buffer’ni bittaga yig‘adi; `subarray` nusxa olmasdan qismini ko‘rsatadi (bir xil xotira).
+`concat` — bir necha bo‘lakni bittaga birlashtiradi. `subarray` — bir qismini ko‘rsatadi, nusxa olmaydi.
 
 ```js
 const chunks = []
@@ -165,20 +165,20 @@ for await (const chunk of req) chunks.push(chunk)     // so‘rov tanasini qo‘
 const body = Buffer.concat(chunks).toString('utf8')
 ```
 
-**Tipik xato:** chegarasiz yig‘ish — hujumchi 2 GB tana yuborsa, xotira tugaydi. Yig‘ayotganda umumiy hajmni hisoblab, chegaradan oshsa `413` qaytaring (frameworklar buni `limit` bilan qiladi).
+**Tipik xato:** hajmni cheklamaslik. Kimdir 2 GB yuborsa, xotira tugaydi. Yig‘ayotganda hajmni sanang va oshsa `413` qaytaring. Freymvorkda buni `limit` sozlamasi qiladi.
 :::
 
 ## Stream’lar
 
-Stream — ma’lumotni bo‘laklab (chunk) qayta ishlash. Node’da HTTP so‘rov tanasi, javob, fayllar, siqish, kriptografiya — hammasi stream. To‘rt turi bor: **Readable** (o‘qiladi), **Writable** (yoziladi), **Duplex** (ikkalasi, masalan TCP soket) va **Transform** (o‘zgartirib o‘tkazadi, masalan gzip).
+**Nima bu.** Stream — ma’lumotni bo‘lak-bo‘lak uzatish: suvni chelakda emas, quvurda olib borgandek. Node.js’da so‘rov, javob, fayl, siqish — hammasi stream. To‘rt turi bor: **Readable** — o‘qiladi, **Writable** — yoziladi, **Duplex** — ikkalasi, **Transform** — o‘tayotganini o‘zgartiradi (masalan, siqadi).
 
-::: sim stream | 2 GB fayl, 512 MB xotira, sekin mijoz. Uch usulni birma-bir ishga tushiring.
+::: sim stream | 2 GB fayl, 512 MB xotira, sekin internet. Uch usulni birma-bir ishga tushiring.
 :::
 
-**Backpressure.** Yozuvchi (masalan, sekin mijoz) o‘quvchidan sekin bo‘lsa, ma’lumot xotirada to‘planib qoladi. `writable.write()` `false` qaytarsa — “bufer to‘ldi, kutib tur” degani; o‘quvchi `'drain'` hodisasigacha to‘xtashi kerak. `pipeline()` buni avtomatik qiladi — shuning uchun stream’larni qo‘lda ulamang.
+**Backpressure** — tez tomon sekinini kutishi. Diskdan tez o‘qib, sekin internetga yuborsangiz, orada ma’lumot to‘planib, xotirani to‘ldiradi. `write()` `false` qaytarsa, “to‘xtab tur” degani, `'drain'` hodisasi — “davom et”. `pipeline()` buni o‘zi qiladi.
 
 ::: api pipeline(source, ...transforms, destination) ¦ node:stream/promises
-Stream’larni ulaydi, backpressure’ni boshqaradi va **istalgan bosqichda xato bo‘lsa hammasini yopadi**. Hammasi tugaganda resolve bo‘ladi.
+Bir necha stream’ni quvurdek ulaydi: birinchisidan o‘qib, oxirgisiga yozadi. Tezlikni o‘zi moslaydi va birortasida **xato bo‘lsa, hammasini yopadi**.
 
 **Qaytaradi:** `Promise<void>`.
 
@@ -196,13 +196,13 @@ app.get('/api/exports/:id', async (req, res) => {
 })
 ```
 
-**Qachon:** har qanday stream ulanishida. **Qachon emas:** butun ma’lumot baribir xotirada kerak bo‘lsa (kichik JSON) — oddiy `readFile`.
+**Qachon:** stream’larni ulaganda doim. **Qachon emas:** ma’lumot kichik bo‘lib, baribir to‘liq kerak bo‘lsa: `readFile` yetadi.
 
-**Tipik xato:** `a.pipe(b)` — xatoda manba yopilmaydi, fayl deskriptorlari oqadi va xato hech qayerga tushmaydi. `pipeline` ishlating.
+**Tipik xato:** `a.pipe(b)`: xato bo‘lsa, birinchi fayl ochiq qoladi va xato ko‘rinmaydi.
 :::
 
 ::: api Readable.from(iterable) / for await (const chunk of readable) ¦ node:stream
-`Readable.from` massiv, generator yoki async generator’dan stream yaratadi. Har qanday Readable’ni `for await` bilan o‘qish mumkin — eng sodda iste’mol usuli.
+Oddiy ro‘yxat yoki `yield` ishlatadigan funksiyadan stream yasaydi. `for await` — stream’dan bo‘lakma-bo‘lak o‘qish.
 
 ```js
 import { Readable } from 'node:stream'
@@ -214,11 +214,11 @@ async function* rowsAsCsv(cursor) {
 await pipeline(Readable.from(rowsAsCsv(repo.streamAll())), res)   // millionlab qator, oz xotira
 ```
 
-**Qachon:** generator’dan eksport, bazadan kursor bilan o‘qib uzatish, testlarda soxta stream. **Tipik xato:** `for await` ichida xatoni ushlamaslik — stream ochiq qoladi; `try/finally` yoki `pipeline`.
+**Qachon:** bazadagi millionlab qatorni fayl qilib berish: qatorlar birma-bir o‘tadi, xotira to‘lmaydi. **Tipik xato:** `for await` ichidagi xatoni ushlamaslik: stream ochiq qoladi.
 :::
 
 ::: api new Transform({ transform(chunk, enc, cb) }) ¦ node:stream
-O‘tayotgan ma’lumotni o‘zgartiradigan stream. `objectMode: true` bilan chunk sifatida obyektlar o‘tadi.
+O‘tayotgan ma’lumotni o‘zgartiradigan stream: katta harfga o‘tkazish, siqish, shifrlash.
 
 ```js
 import { Transform } from 'node:stream'
@@ -227,7 +227,7 @@ const upper = new Transform({
 })
 ```
 
-**Qachon:** satr bo‘yicha qayta ishlash, format o‘zgartirish, hisoblash (masalan, yuklanayotgan faylning SHA-256 xeshi). **Qachon emas:** oddiy holatlarda async generator ko‘pincha tushunarliroq: `pipeline(src, async function* (s) { for await (const c of s) yield f(c) }, dst)`.
+**Qachon:** o‘zgartirish yoki hisoblash (faylning xeshi). Oddiy holatda generator yozish osonroq: `pipeline(src, async function* (s) { for await (const c of s) yield f(c) }, dst)`.
 :::
 
 ::: rare
@@ -240,10 +240,10 @@ const upper = new Transform({
 
 ## Hodisalar: `EventEmitter`
 
-`EventEmitter` — Node’dagi kuzatuvchi (observer) naqshi: obyekt hodisa chiqaradi, tinglovchilar unga obuna bo‘ladi. Stream’lar, HTTP server, soketlar — hammasi `EventEmitter`.
+**Nima bu.** Bir joyda “vazifa bajarildi” deb e’lon qilasiz, boshqa joylar buni tinglab, o‘z ishini qiladi: biri xabar yuboradi, biri jurnalga yozadi. E’lon qilgan kod kim tinglayotganini bilmaydi. Stream va server ham ichida shundan foydalanadi.
 
 ::: api emitter.on(event, listener) / emitter.emit(event, ...args) ¦ node:events
-`on` tinglovchi qo‘shadi; `emit` barcha tinglovchilarni **sinxron**, qo‘shilgan tartibda chaqiradi.
+`on` — “shunday bo‘lsa, mana buni bajar”. `emit` — “shunday bo‘ldi”: hamma tinglovchini ketma-ket chaqiradi va tugashini **kutadi** (async bo‘lmasa).
 
 **Qaytaradi:** `on` — emitter (zanjir uchun); `emit` — tinglovchi bor bo‘lsa `true`.
 
@@ -255,13 +255,13 @@ events.on('task.completed', task => audit.log('complete', task.id))
 events.emit('task.completed', task)      // ikkala tinglovchi shu yerda, ketma-ket bajariladi
 ```
 
-**Qachon:** modul ichidagi bog‘liqlikni kamaytirish (servis “nima bo‘lganini” e’lon qiladi, kim nima qilishini bilmaydi). NestJS’da — `@nestjs/event-emitter` (11-bob). **Qachon emas:** jarayonlar yoki servislar orasida — `EventEmitter` faqat bitta jarayon xotirasida; ishonchli yetkazish uchun navbat (3-tom).
+**Qachon:** kod bo‘laklarini bir-biriga bog‘lamaslik uchun. NestJS’da — `@nestjs/event-emitter` (11-bob). **Qachon emas:** ikki alohida server orasida: u faqat bitta dastur ichida ishlaydi. Boshqa server uchun navbat kerak (3-tom).
 
-**Tipik xato:** tinglovchi `async` va xato tashlaydi — `emit` buni kutmaydi va xato ushlanmagan rad etishga aylanadi. Tinglovchi ichida `try/catch` yoki `captureRejections: true`.
+**Tipik xato:** tinglovchi `async` bo‘lib, xato bersa, hech kim ushlamaydi va dastur yiqilishi mumkin. Ichida `try/catch` yozing.
 :::
 
 ::: api emitter.once(event, listener) / emitter.off(event, listener) ¦ node:events
-`once` — faqat birinchi hodisada chaqiriladi va o‘zini olib tashlaydi; `off` (`removeListener`) — tinglovchini olib tashlaydi (aynan o‘sha funksiya havolasi kerak).
+`once` — faqat birinchi marta ishlaydi. `off` — tinglashni to‘xtatadi, unga aynan o‘sha funksiyani berish kerak.
 
 ```js
 const onData = chunk => total += chunk.length
@@ -269,11 +269,11 @@ stream.on('data', onData)
 stream.once('end', () => stream.off('data', onData))
 ```
 
-**Tipik xato:** har so‘rovda uzoq yashaydigan emitter’ga tinglovchi qo‘shib, olib tashlamaslik — xotira oqishi. Node 10 tadan ortiq tinglovchida `MaxListenersExceededWarning` beradi — bu ko‘pincha aynan shu xatoning belgisi.
+**Tipik xato:** har so‘rovda tinglovchi qo‘shib, olib tashlamaslik: ular ko‘payib, xotira to‘ladi. Node.js 10 tadan oshganda `MaxListenersExceededWarning` deb ogohlantiradi.
 :::
 
 ::: api once(emitter, event, { signal }) ¦ node:events
-Hodisani **Promise** sifatida kutadi: hodisa argumentlari massivi bilan resolve bo‘ladi; emitter `'error'` chiqarsa reject bo‘ladi.
+Hodisani `await` bilan kutish.
 
 ```js
 import { once } from 'node:events'
@@ -282,22 +282,22 @@ await once(server, 'listening')
 const { port } = server.address()          // testlarda tasodifiy port
 ```
 
-**Qachon:** “hodisa bo‘lishini kutish” — server ishga tushdi, stream tugadi, worker javob berdi. **Tipik xato:** timeout’siz kutish — hodisa hech qachon kelmasa, kod abadiy osiladi; `signal: AbortSignal.timeout(ms)` bering.
+**Qachon:** server ishga tushishini, stream tugashini kutish. **Tipik xato:** vaqt chegarasisiz kutish: hodisa bo‘lmasa, kod abadiy turadi. `signal: AbortSignal.timeout(ms)` bering.
 :::
 
-::: warn Diqqat
-`'error'` hodisasi maxsus: tinglovchisi bo‘lmagan emitter `emit('error', err)` qilsa, Node **xatoni tashlaydi** va bu ushlanmasa jarayon yiqiladi. Har bir stream, soket va o‘zingiz yaratgan emitter uchun `'error'` tinglovchisi bo‘lishi (yoki `pipeline` ishlatilishi) kerak.
+::: warn `'error'` hodisasini albatta tinglang
+Boshqa hodisani hech kim tinglamasa, hech narsa bo‘lmaydi. `'error'` ni esa hech kim tinglamasa, **dastur yiqiladi**. Har stream va o‘zingiz yaratgan emitter uchun uni ushlang yoki `pipeline` ishlating.
 :::
 
 ## HTTP: `node:http` va frameworklar ostida nima bor
 
-Express ham, NestJS ham oxir-oqibat `http.createServer` ni chaqiradi. Uni bir marta qo‘lda yozish frameworklar nima qilishini tushunishga yordam beradi.
+Express ham, NestJS ham ichida `http.createServer` ni chaqiradi. Uni bir marta qo‘lda yozib ko‘rsangiz, freymvork siz uchun nima qilayotganini tushunasiz.
 
-::: sim http-yoli | Muvaffaqiyatli yo‘l, keyin 401, 400, 500, 502 va 504 — har biri qayerda tug‘iladi.
+::: sim http-yoli | Muvaffaqiyatli so‘rov, keyin xatolar: 401, 400, 500, 502 va 504 qayerda paydo bo‘ladi.
 :::
 
 ::: api http.createServer((req, res) => {}) ¦ node:http
-Har kelgan so‘rov uchun callback’ni chaqiradi: `req` — `IncomingMessage` (Readable: metod, URL, header’lar, tana), `res` — `ServerResponse` (Writable).
+Server yaratadi: har so‘rov kelganda funksiyangiz chaqiriladi. `req` — kelgan so‘rov (metodi, manzili, headerlari), `res` — siz to‘ldiradigan javob.
 
 **Qaytaradi:** `http.Server` (`listen`, `close`, `'connection'` hodisalari).
 
@@ -316,16 +316,23 @@ const server = createServer(async (req, res) => {
 server.listen(3000)
 ```
 
-**Qachon:** juda kichik servislar (health, webhook qabul qiluvchi), framework ichini o‘rganish. **Qachon emas:** haqiqiy API — routing, tana o‘qish, xatolar, xavfsizlik header’larini qayta yozib chiqish kerak bo‘ladi; Express yoki NestJS.
-
-**Tipik xato:** tanani o‘qishni unutish yoki `res.end()` ni chaqirmaslik — mijoz javob kutib qoladi.
+::: izoh
+`new URL(req.url, 'http://localhost')` :: Manzilni bo‘laklarga ajratadi: yo‘l, `?` dan keyingi qismi.
+`if (req.method === 'GET' && url.pathname === '/health')` :: Qaysi so‘rov ekanini o‘zingiz tekshirasiz. Express’da buni `app.get('/health', …)` qiladi.
+`res.writeHead(200,…` :: Javob kodi va turi.
+`res.end(JSON.stringify(…` :: Javobni yuboradi va yakunlaydi. Chaqirilmasa, brauzer kutib qolaveradi.
 :::
 
-**Server timeout’lari.** Sekin mijozlar (Slowloris hujumi) ulanishlarni band qilib qo‘ymasligi uchun Node’da cheklovlar bor: `server.headersTimeout` (header’lar uchun, standart 60 s), `server.requestTimeout` (butun so‘rov, standart 300 s), `server.keepAliveTimeout` (bo‘sh keep-alive ulanish, standart 5 s). Load balancer orqasida `keepAliveTimeout` LB’nikidan **uzunroq** bo‘lishi kerak, aks holda vaqti-vaqti bilan `502` xatolari chiqadi.
+**Qachon:** juda kichik server yoki o‘rganish uchun. **Qachon emas:** haqiqiy API: manzillar, ma’lumot o‘qish, xatolarni o‘zingiz yozib chiqasiz. Express yoki NestJS oling.
+
+**Tipik xato:** `res.end()` ni unutish: brauzer javob kutib qoladi.
+:::
+
+**Kutish chegaralari.** Kimdir so‘rovni ataylab juda sekin yuborib, ulanishni band qilib turishi mumkin (**Slowloris** hujumi). Shuning uchun serverda chegaralar bor: `headersTimeout` — headerlar uchun (60 soniya), `requestTimeout` — butun so‘rov (300 soniya), `keepAliveTimeout` — bo‘sh ulanish (5 soniya). Oldingizda load balancer bo‘lsa, `keepAliveTimeout` unikidan **uzunroq** bo‘lsin, aks holda ba’zan 502 chiqadi.
 
 ### Tashqi API’larga so‘rov: global `fetch`
 
-Node 18+ da brauzerdagi `fetch` global (ichida Undici). Backend’da u bilan ishlashning uchta qoidasi:
+Brauzerdagi `fetch` ning o‘zi. Serverda uch qoidaga amal qiling:
 
 ```js
 const res = await fetch('https://partner.uz/api/rates', {
@@ -336,12 +343,14 @@ if (!res.ok) throw new Error(`Partner API: ${res.status}`)   // 2) status tekshi
 const rates = RatesSchema.parse(await res.json())          // 3) tashqi javobni validatsiya
 ```
 
-Tashqi API javobi ham foydalanuvchi kiritmasi kabi ishonchsiz: sxema bilan tekshirmasdan bazaga yozmang (OWASP API10 — Unsafe Consumption of APIs, 10-bob).
+Boshqa serverning javobiga ham ishonmang: sxema bilan tekshirmasdan bazaga yozmang (10-bob).
 
 ## Kriptografiya: `node:crypto`
 
+**Nima uchun.** Topib bo‘lmaydigan tasodifiy qiymat yaratish, ma’lumot o‘zgartirilmaganini tekshirish va imzo qo‘yish.
+
 ::: api crypto.randomUUID() / crypto.randomBytes(n) ¦ node:crypto
-Kriptografik xavfsiz tasodifiy qiymatlar: `randomUUID` — v4 UUID satri, `randomBytes(n)` — `n` baytli buffer.
+Oldindan bilib bo‘lmaydigan tasodifiy qiymat. `randomUUID` — takrorlanmas `id`, `randomBytes(32)` — maxfiy token uchun baytlar.
 
 ```js
 import { randomUUID, randomBytes } from 'node:crypto'
@@ -349,13 +358,13 @@ const id = randomUUID()                                  // 'f47ac10b-58cc-4372-
 const resetToken = randomBytes(32).toString('base64url') // parol tiklash havolasi uchun
 ```
 
-**Qachon:** identifikatorlar, sessiya va tiklash token’lari, API kalitlar, fayl nomlari. **Qachon emas:** `Math.random()` — **hech qachon** xavfsizlik uchun emas (bashorat qilinadi).
+**Qachon:** `id`, sessiya va parol tiklash tokenlari, fayl nomlari. **Qachon emas:** `Math.random()` ni bunday joyda **hech qachon** ishlatmang, uni oldindan hisoblab topsa bo‘ladi.
 
-**Tipik xato:** tiklash token’ini bazada ochiq saqlash — baza sizsa, hamma akkauntni egallash mumkin. Bazada token’ning **xeshini** saqlang (8-bob).
+**Tipik xato:** parol tiklash tokenini bazada ochiq saqlash: baza o‘g‘irlansa, hamma hisob egallanadi. Tokenning **xeshini** saqlang (8-bob).
 :::
 
 ::: api createHash('sha256') / createHmac('sha256', key) ¦ node:crypto
-`createHash` — ma’lumotning “barmoq izi” (bir tomonlama). `createHmac` — maxfiy kalit bilan imzo: ma’lumot o‘zgarmaganini va kalit egasidan kelganini tasdiqlaydi.
+**Xesh** — ma’lumotning “barmoq izi”: bir xil ma’lumot doim bir xil natija beradi, natijadan esa asliga qaytib bo‘lmaydi. **HMAC** — maxfiy kalit bilan qo‘yilgan imzo: ma’lumot o‘zgarmagani va kaliti bor tomondan kelganini isbotlaydi.
 
 **Qaytaradi:** `Hash`/`Hmac` obyekti; `.update(data).digest('hex' | 'base64url')`.
 
@@ -365,11 +374,11 @@ const etag = createHash('sha256').update(JSON.stringify(task)).digest('base64url
 const sig = createHmac('sha256', webhookSecret).update(rawBody).digest('hex')
 ```
 
-**Qachon:** ETag, fayl yaxlitligi, token xeshini saqlash (SHA-256 — uzun tasodifiy token uchun yetarli), webhook imzolari. **Qachon emas:** **parollar** uchun — SHA-256 juda tez, millionlab urinishni bir soniyada sinash mumkin; parollar uchun Argon2id yoki scrypt (8-bob).
+**Qachon:** fayl o‘zgarmaganini tekshirish, uzun tasodifiy tokenning xeshini saqlash, boshqa xizmatdan kelgan xabar imzosi. **Qachon emas: parollar uchun** — SHA-256 juda tez, hujumchi soniyada millionlab parolni sinaydi. Parolga Argon2id yoki scrypt kerak (8-bob).
 :::
 
 ::: api timingSafeEqual(a, b) ¦ node:crypto
-Ikki buffer’ni **doimiy vaqtda** solishtiradi — qayerda farq qilishidan qat’i nazar bir xil vaqt ketadi. Uzunliklar teng bo‘lishi shart (aks holda xato).
+Ikki maxfiy qiymatni solishtiradi va **doim bir xil vaqt** sarflaydi. Uzunliklari teng bo‘lishi shart.
 
 ```js
 import { createHmac, timingSafeEqual } from 'node:crypto'
@@ -387,63 +396,63 @@ verifyWebhook(body, imzo, sir)
 verifyWebhook('{"event":"refund"}', imzo, sir)   // tana o‘zgargan — false
 -->
 
-**Qachon:** imzo, token, API kalitni solishtirishda. **Qachon emas:** oddiy satrlar uchun shart emas.
+**Qachon:** imzo, token, API kalitini tekshirishda.
 
-**Tipik xato:** `signature === expected` — birinchi farqli belgida to‘xtaydi; javob vaqtini o‘lchab, imzoni belgima-belgi topish mumkin (timing attack). Va imzoni **xom tana** (`rawBody`) bo‘yicha hisoblang — JSON parse qilib qayta `stringify` qilingan matn boshqacha bo‘lishi mumkin.
+**Tipik xato:** `signature === expected`: oddiy solishtirish birinchi farqli belgida to‘xtaydi. Hujumchi javob vaqtini o‘lchab, imzoni belgima-belgi topa oladi. Yana biri — imzoni JSON’dan qayta yig‘ilgan matn bo‘yicha hisoblash: u bir belgiga farq qilsa ham imzo mos kelmaydi, **kelgan matnning o‘zini** (`rawBody`) oling.
 :::
 
-::: note Web Crypto
-`crypto.subtle` (Web Crypto API) Node’da ham, brauzerda ham bir xil ishlaydi: `importKey`, `sign`, `verify`, `digest` — hammasi Promise qaytaradi. Kod ikkala muhitda ishlashi kerak bo‘lsa (edge funksiyalar, umumiy kutubxona) — `crypto.subtle`; faqat Node bo‘lsa — `node:crypto` qisqaroq.
+::: note Brauzerda ham ishlaydigani
+`crypto.subtle` Node.js’da ham, brauzerda ham bir xil ishlaydi. Kod ikkalasida kerak bo‘lsa, shuni oling; faqat serverda bo‘lsa, `node:crypto` qisqaroq.
 :::
 
 ## `node:util` dan foydali yordamchilar
 
-| Funksiya | Vazifasi |
+| Funksiya | Nima qiladi |
 |---|---|
-| `util.promisify(fn)` | Eski callback API’ni Promise’ga aylantirish (ko‘p core API’larda tayyor `/promises` versiyasi bor) |
-| `util.parseArgs({ options })` | CLI argumentlarini qo‘shimcha paketsiz o‘qish |
-| `util.inspect(obj, { depth })` | Chuqur obyektni o‘qiladigan qilib chiqarish (`console.log` shuni ishlatadi) |
+| `util.promisify(fn)` | Eski, callback kutadigan funksiyani `await` bilan ishlatadigan qiladi |
+| `util.parseArgs({ options })` | Terminal buyrug‘idagi sozlamalarni o‘qiydi: `--port 3000` |
+| `util.inspect(obj, { depth })` | Ichma-ich obyektni o‘qiladigan qilib chiqaradi |
 | `util.styleText('red', s)` | Terminalda rangli matn |
-| `util.types.isPromise(x)` va boshqalar | Tur tekshiruvlari |
+| `util.types.isPromise(x)` | Qiymat turini tekshiradi |
 
 ## Muqobillar
 
-| Vazifa | Node standart | Paket | Qachon paket |
+| Ish | Node.js’ning o‘zida | Paket | Qachon paket kerak |
 |---|---|---|---|
-| `.env` o‘qish | `--env-file`, `loadEnvFile` | `dotenv` | Eski Node versiyasi |
-| HTTP klient | `fetch` (Undici) | `axios`, `ky`, `got` | Interceptor’lar, retry o‘rnatilgan kerak bo‘lsa |
-| Fayl qidirish | `fs.glob` | `fast-glob` | Murakkab shablonlar |
-| CLI argumentlar | `util.parseArgs` | `commander`, `yargs` | Ko‘p buyruqli CLI |
-| Test runner | `node:test` | Vitest, Jest | Ekotizim, mock, watch (12-bob) |
-| Hodisalar | `EventEmitter` | `mitt`, `eventemitter3` | Brauzer bilan umumiy kod |
+| `.env` o‘qish | `--env-file`, `loadEnvFile` | `dotenv` | Eski Node.js’da |
+| So‘rov yuborish | `fetch` | `axios`, `ky`, `got` | Qayta urinish tayyor bo‘lishi kerak bo‘lsa |
+| Fayl qidirish | `fs.glob` | `fast-glob` | Murakkab qidiruvda |
+| Buyruq sozlamalari | `util.parseArgs` | `commander`, `yargs` | Ko‘p buyruqli dasturda |
+| Testlar | `node:test` | Vitest, Jest | Ko‘pincha (12-bob) |
+| Hodisalar | `EventEmitter` | `mitt` | Brauzerda ham ishlashi kerak bo‘lsa |
 
 ## Tipik xatolar
 
-1. **Katta faylni `readFile` bilan o‘qib javobga yozish** — xotira tugaydi. `pipeline(createReadStream(...), res)`.
-2. **`.pipe()` bilan ulash** — xato ushlanmaydi, deskriptorlar oqadi.
-3. **Path traversal** — foydalanuvchi bergan nomni `join` qilib, chegarani tekshirmaslik.
-4. **`exists` + `open`** — race condition; to‘g‘ridan-to‘g‘ri ochib `ENOENT` ni ushlash.
-5. **`'error'` tinglovchisiz emitter/stream** — jarayon yiqiladi.
-6. **Har so‘rovda global emitter’ga tinglovchi qo‘shish** — xotira oqishi.
-7. **Imzoni `===` bilan solishtirish** va JSON’dan qayta yig‘ilgan tana bo‘yicha hisoblash.
-8. **`Math.random()` bilan token** yaratish.
-9. **Tashqi `fetch` da timeout va status tekshiruvi yo‘q.**
+1. **Katta faylni `readFile` bilan yuborish** — xotira tugaydi. `pipeline(createReadStream(...), res)`.
+2. **`.pipe()`** — xato ko‘rinmaydi, fayllar ochiq qoladi.
+3. **Foydalanuvchi bergan fayl nomini tekshirmaslik** — begona fayl ochiladi.
+4. **“Bormi?” deb tekshirib, keyin ochish** — orada o‘chib ketishi mumkin.
+5. **`'error'` ni tinglamaslik** — dastur yiqiladi.
+6. **Har so‘rovda tinglovchi qo‘shish** — xotira to‘ladi.
+7. **Imzoni `===` bilan solishtirish.**
+8. **`Math.random()` bilan token yaratish.**
+9. **`fetch` da vaqt chegarasi va javob kodini tekshirish yo‘qligi.**
 
 ## Xavfsizlik
 
-- **Path traversal** (OWASP: A01 Broken Access Control). Foydalanuvchi bergan yo‘lni `resolve` qilib, chegarani tekshiring; yaxshisi — fayllarni ID bo‘yicha saqlang, nomini o‘zingiz yarating.
-- **Fayl yuklash.** Hajm chegarasi (stream’da sanab), ruxsat etilgan turlar (tarkib bo‘yicha), saqlash joyi veb-ildizdan tashqarida, yuklangan fayl hech qachon bajarilmaydi; antivirus tekshiruvi kerak bo‘lsa — navbat orqali.
-- **Resurs iste’moli** (API4). Tana hajmi, yuklash hajmi, bir vaqtdagi stream’lar soni — hammasi cheklangan bo‘lsin; server timeout’lari standartdan qisqaroq bo‘lishi mumkin.
-- **Kriptografiya.** `randomBytes`/`randomUUID`; imzolar uchun HMAC va `timingSafeEqual`; parollar uchun SHA emas, Argon2id.
-- **SSRF** (API7). Foydalanuvchi bergan URL’ga server `fetch` qilsa — ichki tarmoqqa (`169.254.169.254`, `localhost`) yo‘l ochiladi. Ruxsat etilgan domenlar ro‘yxati (10-bob).
-- **`child_process`** — `exec(`convert ${name}`)` buyruq injeksiyasi; `execFile('convert', [name])`.
+- **Begona faylni ochish** (path traversal). Yo‘lni to‘liq hisoblab, papka ichida qolganini tekshiring. Yaxshisi — faylni `id` bilan saqlab, nomini o‘zingiz bering.
+- **Fayl yuklash.** Hajmini cheklang, turini ichidan tekshiring, sayt ochib beradigan papkadan tashqarida saqlang.
+- **Resurslarni tugatish.** So‘rov va fayl hajmi, bir vaqtdagi yuklashlar soni cheklangan bo‘lsin.
+- **Tasodifiy qiymat va imzo.** `randomBytes`, `randomUUID`; imzo uchun HMAC va `timingSafeEqual`; parol uchun Argon2id.
+- **SSRF.** Foydalanuvchi bergan manzilga serveringiz so‘rov yuborsa, u ichki tarmoqqa kirishi mumkin. Faqat ruxsat berilgan domenlar (10-bob).
+- **Buyruq qo‘shib yuborish.** `exec` ga foydalanuvchi matnini qo‘shmang, `execFile('convert', [name])` yozing.
 
 ::: new Node.js 2025–2026
-- **Undici 8** (Node 26) — global `fetch` ostidagi HTTP klient yangilandi.
-- **Stream’larning standart `highWaterMark`i 64 KiB** (Node 22 dan) — katta fayllar tezroq uzatiladi.
-- **Node 26 da eski `_stream_*` modullari olib tashlandi** (`_stream_readable` va boshqalar) — eski paketlar sinishi mumkin; `node:stream` ishlating.
-- **`http.Server.prototype.writeHeader()` olib tashlandi** — `writeHead()`.
-- **`localStorage` Node’da** — fayl sozlanmagan bo‘lsa `undefined` qaytaradi (Node 26).
+- **`fetch` ning ichki qismi yangilandi** (Undici 8, Node 26).
+- **Stream bo‘lagi 64 KiB** (Node 22 dan) — katta fayllar tezroq uzatiladi.
+- **Eski `_stream_*` modullari olib tashlandi** (Node 26) — eski paketlar ishlamasligi mumkin.
+- **`writeHeader()` olib tashlandi** — `writeHead()` yozing.
+- **`localStorage` Node.js’da ham bor**, fayli ko‘rsatilmagan bo‘lsa `undefined` (Node 26).
 :::
 
 ## Mashqlar

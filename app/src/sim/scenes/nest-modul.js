@@ -8,20 +8,20 @@ const nodes = {
 }
 const kinds = { i: ['imports', 'blue'], e: ['exports', 'green'], g: ['Global', 'gray'], no: ['Topilmadi', 'coral'] }
 export default {
-  title: 'Nest modullari: kim kimni ko‘radi', nodes, kinds, intro: 'Modul — xona, provider — undagi asbob. Asbob faqat **o‘z xonasida** ko‘rinadi. Boshqa xonaga chiqarish uchun ikki tomon ham harakat qiladi: biri `exports`, ikkinchisi `imports`.', watch: ['Ikki shartdan biri yetishmasa nima bo‘ladi?', '`imports` nimani olib kiradi: servisnimi yoki modulni?'],
+  title: 'Nest modullari: kim kimni ko‘radi', nodes, kinds, intro: '**Modul** — bir mavzuga oid kodlar to‘plami: foydalanuvchilar, vazifalar, kirish. Uni xona deb tasavvur qiling, ichidagi servis — asbob. Asbob faqat **o‘z xonasida** ko‘rinadi.\nBoshqa xonada ishlatish uchun ikki ish kerak: biri tashqariga chiqaradi (`exports`), ikkinchisi olib kiradi (`imports`).', watch: ['Ikkisidan biri unutilsa nima bo‘ladi?', '`imports` ga nima yoziladi: servismi yoki modul?'],
   variants: [
     { id: 'ok', label: 'exports + imports', steps: [
-      { t: 'UsersModule eksport qiladi', d: '`providers: [UsersService, UsersRepository]`, `exports: [UsersService]`. Repository **ichkarida** qoldi — bu ataylab.', m: [{ f: 'u', t: 'u', k: 'e', l: 'exports: UsersService', set: { u: { exports: 'UsersService' } } }] },
-      { t: 'AuthModule import qiladi', d: 'Servisni emas, **modulni**: `imports: [UsersModule]`. Endi `AuthService` konstruktorida `UsersService` ni so‘rasa bo‘ladi.', m: [{ f: 'u', t: 'h', k: 'i', l: 'UsersService', set: { h: { inject: 'UsersService' } } }] },
-      { t: 'TasksModule ham', d: 'Ikkalasi ham **bitta** nusxani oladi: modul bir marta yaratiladi (singleton).', m: [{ f: 'u', t: 't', k: 'i', l: 'UsersService', set: { t: { inject: 'UsersService' } } }] },
-    ], end: { t: 'exports — modulning ommaviy yuzi', d: 'Qancha kam eksport qilinsa, ichini shuncha erkin o‘zgartirasiz.' } },
+      { t: 'UsersModule eksport qiladi', d: 'Foydalanuvchilar moduli `UsersService` ni tashqariga berdi: `exports: [UsersService]`. Baza bilan ishlaydigan qismi esa **ichkarida** qoldi, boshqalar uni ko‘rmaydi.', m: [{ f: 'u', t: 'u', k: 'e', l: 'exports: UsersService', set: { u: { exports: 'UsersService' } } }] },
+      { t: 'AuthModule import qiladi', d: 'Kirish moduli uni oldi: `imports: [UsersModule]`. Servisni emas, **modulni** yozasiz. Endi `AuthService` konstruktorida `UsersService` ni so‘rash mumkin.', m: [{ f: 'u', t: 'h', k: 'i', l: 'UsersService', set: { h: { inject: 'UsersService' } } }] },
+      { t: 'TasksModule ham', d: 'Vazifalar moduli ham shunday oldi. Ikkalasida ham **bitta va o‘sha** nusxa ishlaydi.', m: [{ f: 'u', t: 't', k: 'i', l: 'UsersService', set: { t: { inject: 'UsersService' } } }] },
+    ], end: { t: 'exports — modulning ommaviy yuzi', d: 'Tashqariga qancha kam narsa bersangiz, ichkarini shuncha erkin o‘zgartirasiz.' } },
     { id: 'no', label: 'exports unutilgan', bad: true, steps: [
-      { t: 'Import bor, eksport yo‘q', d: '`AuthModule` `UsersModule` ni import qildi, lekin undan hech narsa chiqmagan.', mark: { u: 'bad' }, m: [{ f: 'h', t: 'u', k: 'i', l: 'UsersService?' }, { f: 'u', t: 'h', k: 'no', l: 'yo‘q' }] },
-      { t: 'Ilova ishga tushmadi', d: '`Nest can\'t resolve dependencies of the AuthService (?)`. So‘roq belgisi — **o‘rni**: birinchi parametr topilmadi.', mark: { h: 'bad' }, m: [{ f: 'h', t: 'a', k: 'no', l: 'can’t resolve' }] },
-      { t: 'Noto‘g‘ri “tuzatish”', d: '`UsersService` ni `AuthModule` ning `providers` iga ham yozish. Ishladi — lekin endi **ikkita nusxa** bor: kesh va holat ajralib ketdi.', m: [{ f: 'h', t: 'h', k: 'no', l: '2-nusxa', set: { h: { providers: 'UsersService #2' } } }], ask: { q: 'To‘g‘ri tuzatish?', o: ['`UsersModule` ga `exports: [UsersService]`', '`AuthModule` ni global qilish', '`new UsersService()`'], a: 0, w: 'Bitta qator. Nusxa ham bitta qoladi.' } },
-    ], end: { t: 'Xatoni o‘qish', d: 'Xabarda uchta narsa bor: qaysi klass, nechanchi parametr, qaysi modul konteksti. Shu uchtasi yetadi.' } },
+      { t: 'Import bor, eksport yo‘q', d: 'Kirish moduli foydalanuvchilar modulini oldi, lekin u hech narsa tashqariga bermagan.', mark: { u: 'bad' }, m: [{ f: 'h', t: 'u', k: 'i', l: 'UsersService?' }, { f: 'u', t: 'h', k: 'no', l: 'yo‘q' }] },
+      { t: 'Ilova ishga tushmadi', d: 'Dastur ishga tushmadi: `Nest can\'t resolve dependencies of the AuthService (?)`. `?` — qaysi parametr topilmagani: birinchisi.', mark: { h: 'bad' }, m: [{ f: 'h', t: 'a', k: 'no', l: 'can’t resolve' }] },
+      { t: 'Noto‘g‘ri “tuzatish”', d: 'Ko‘pchilik `UsersService` ni kirish moduliga ham yozib qo‘yadi. Xato yo‘qoladi, lekin endi **ikkita nusxa** bor va ular bir-birining ma’lumotini ko‘rmaydi.', m: [{ f: 'h', t: 'h', k: 'no', l: '2-nusxa', set: { h: { providers: 'UsersService #2' } } }], ask: { q: 'To‘g‘ri tuzatish?', o: ['`UsersModule` ga `exports: [UsersService]`', '`AuthModule` ni global qilish', '`new UsersService()`'], a: 0, w: 'Atigi bitta qator va nusxa ham bitta qoladi.' } },
+    ], end: { t: 'Xatoni o‘qish', d: 'Xabardan uch narsani o‘qing: qaysi klass, nechanchi parametr, qaysi modulda.' } },
     { id: 'g', label: '@Global', steps: [
-      { t: 'Hammaga kerakli modul', d: '`ConfigModule.forRoot({ isGlobal: true })` — bir marta `AppModule` da, keyin hamma joyda import qilmasdan.', m: [{ f: 'a', t: 'c', k: 'i', l: 'forRoot' }, { f: 'c', t: 'u', k: 'g', l: 'ConfigService' }, { f: 'c', t: 't', k: 'g', l: 'ConfigService' }, { f: 'c', t: 'h', via: ['u'], k: 'g', l: 'ConfigService' }] },
-    ], end: { t: 'Ikki-uchtadan oshmasin', d: 'Config, logger, baza ulanishi. Biznes modullarini global qilsangiz, kim kimga bog‘liqligi ko‘rinmay qoladi.' } },
+      { t: 'Hammaga kerakli modul', d: 'Sozlamalar deyarli hamma joyda kerak. Uni bir marta global qilib ulaysiz (`isGlobal: true`), keyin har modulda `imports` ga yozish shart emas.', m: [{ f: 'a', t: 'c', k: 'i', l: 'forRoot' }, { f: 'c', t: 'u', k: 'g', l: 'ConfigService' }, { f: 'c', t: 't', k: 'g', l: 'ConfigService' }, { f: 'c', t: 'h', via: ['u'], k: 'g', l: 'ConfigService' }] },
+    ], end: { t: 'Ikki-uchtadan oshmasin', d: 'Faqat sozlama, jurnal va baza uchun shunday qiling. Qolganini ham global qilsangiz, kim kimga bog‘liqligi ko‘rinmay qoladi.' } },
   ],
 }

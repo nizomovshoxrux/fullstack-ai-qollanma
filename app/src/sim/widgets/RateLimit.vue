@@ -14,9 +14,9 @@ const events = ref([])            // { t, f, s, b }  true — o‘tdi
 let tokens = LIM, lastTok = 0, acc = 0, lastReal = 0, raf = 0, queue = []
 const tok = ref(LIM)
 const ALG = [
-  { k: 'f', t: 'Fixed window', d: 'Har 10 soniyalik “oyna”da 10 ta. Oddiy, lekin oyna chegarasida **2 baravar** o‘tib ketadi.' },
-  { k: 's', t: 'Sliding window', d: 'Oxirgi 10 soniyadagilarni sanaydi. Adolatli, lekin har so‘rov vaqtini saqlash kerak.' },
-  { k: 'b', t: 'Token bucket', d: 'Chelakda 10 token, soniyada 1 ta qo‘shiladi. Qisqa portlashga ruxsat, o‘rtachani ushlaydi.' },
+  { k: 'f', t: 'Fixed window', d: 'Vaqt 10 soniyalik bo‘laklarga bo‘linadi, har bo‘lakda 10 ta so‘rovga ruxsat. Oddiy. Kamchiligi: bo‘lak oxirida 10 ta, keyingisining boshida yana 10 ta — bir soniyada **20 ta** o‘tib ketadi.' },
+  { k: 's', t: 'Sliding window', d: 'Har so‘rovda “oxirgi 10 soniyada nechta bo‘ldi?” deb qaraydi. Aldab bo‘lmaydi, lekin har so‘rovning vaqtini eslab turish kerak.' },
+  { k: 'b', t: 'Token bucket', d: 'Chelakda 10 ta “chipta” bor, har so‘rov bittasini oladi, soniyada bittasi qaytib qo‘shiladi. Birdan 10 ta yuborsa bo‘ladi, keyin sekinlashadi.' },
 ]
 function hit(t) {
   const ev = events.value
@@ -65,7 +65,7 @@ onBeforeUnmount(() => { stop(); io && io.disconnect() })
 </script>
 <template>
   <div ref="root">
-    <WidgetFrame title="Rate limit: uch algoritm, bitta trafik" :intro="`Limit: ${LIM} so‘rov / ${WIN} soniya. Tugmalar bilan trafik yuboring va qaysi algoritm nimani o‘tkazib yuborishini solishtiring. **Oyna chegarasi** tugmasini albatta sinang.`" note="Redis’da: fixed window — `INCR` + `EXPIRE`, sliding window — sorted set, token bucket — Lua skript (o‘qish va yozish atomar bo‘lishi uchun).">
+    <WidgetFrame title="So‘rovlar sonini cheklash: uch usul" :intro="`Rate limit — bir odam ma’lum vaqtda nechta so‘rov yubora olishini cheklash. Bu yerda chegara: **${WIN} soniyada ${LIM} ta**. Tugmalar bilan so‘rov yuboring va bir xil oqimda uch usul nimani o‘tkazib yuborishini solishtiring. **Oyna chegarasi** tugmasini albatta bosing.`" note="Serverlar bir nechta bo‘lsa, hisob Redis’da yuritiladi: birinchi usul — `INCR` + `EXPIRE`, ikkinchisi — sorted set, uchinchisi — Lua skript (ikki so‘rov bir vaqtda kelganda adashmasligi uchun).">
       <template #actions><button type="button" class="btn btn-sm" @click="running ? stop() : start()"><Icon :name="running ? 'pause' : 'play'" :size="14" /> {{ running ? 'Pauza' : 'Vaqtni yurgizish' }}</button><button type="button" class="btn btn-sm" @click="reset"><Icon name="reset" :size="14" /></button></template>
       <div class="rl-b">
         <button type="button" class="btn btn-soft btn-sm" @click="burst(1)">1 ta so‘rov</button>

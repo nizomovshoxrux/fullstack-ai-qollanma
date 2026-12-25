@@ -8,32 +8,34 @@ zonename: Xavfsizlik
 roadmap: 12-hafta
 time: 12–14 soat
 versions: NIST SP 800-63B-4 · RFC 8725 · RFC 9700 · Argon2id · jose 6 · @nestjs/jwt · SimpleWebAuthn 14
-lead: Autentifikatsiya — “bu so‘rovni kim yubordi?” savoliga ishonchli javob. Xatosi qimmat: OWASP API Top 10 da u 2-o‘rinda (API2:2023 Broken Authentication). Bu bobda TaskFlow uchun to‘liq tizim quriladi — parolni to‘g‘ri saqlash, foydalanuvchi borligini oshkor qilmaydigan login, qisqa umrli access token va rotatsiya qilinadigan refresh token, xavfsiz cookie’lar, CSRF himoyasi, parolni tiklash, ikki bosqichli kirish (TOTP), passkey’lar va “Google bilan kirish”.
+lead: Autentifikatsiya — “bu so‘rovni kim yubordi?” degan savolga ishonchli javob. Bobda TaskFlow uchun to‘liq kirish tizimi quriladi: parolni xavfsiz saqlash, kirgandan keyin odamni tanib turish, cookie va begona saytlardan himoya, parolni tiklash, telefondagi 6 xonali kod, parolsiz kirish (passkey) va “Google bilan kirish”.
 ---
 
 ## Atamalar
 
-| Atama | Savol | TaskFlow’da |
+| Atama | Qaysi savolga javob | Misol |
 |---|---|---|
-| **Identifikatsiya** | Kim ekanini aytyapti? | E-pochta kiritildi |
-| **Autentifikatsiya** (authN) | Haqiqatan o‘shami? | Parol, TOTP kodi yoki passkey tekshirildi |
-| **Avtorizatsiya** (authZ) | Bunga ruxsati bormi? | 9-bob: rol, tashkilot, egalik |
-| **Sessiya** | Har so‘rovda qayta isbotlamaslik | Cookie’dagi sessiya ID yoki token |
-| **Omil** (factor) | Nima bilan isbotlaydi? | Bilim (parol), egalik (telefon, kalit), xususiyat (barmoq izi) |
+| **Identifikatsiya** | Kimman deyapti? | Email yozdi |
+| **Autentifikatsiya** (authN) | Haqiqatan o‘shami? | Parol to‘g‘ri |
+| **Avtorizatsiya** (authZ) | Buni qila oladimi? | Bu loyihaga ruxsati bor (9-bob) |
+| **Sessiya** | Har safar qayta so‘ramaslik uchun | Kirgani cookie yoki tokenda yozilgan |
+| **Omil** | Nima bilan isbotlaydi? | Bilgani (parol), qo‘lidagisi (telefon), o‘zi (barmoq izi) |
 
 ## Parollarni saqlash
 
-Parol **hech qachon** ochiq yoki shifrlangan holda saqlanmaydi — faqat **sekin, tuzli xesh** sifatida. Shifrlangan bo‘lsa kalit bilan ochiladi; oddiy SHA-256 esa juda tez — bitta GPU sekundiga milliardlab variantni sinaydi. Parol xesh funksiyalari ataylab sekin va xotira talab qiladi.
+Parolni **hech qachon** borligicha saqlamang: baza o‘g‘irlansa, hamma parol ketadi. O‘rniga uning **xeshi** saqlanadi — paroldan hisoblanadigan, lekin qaytarib bo‘lmaydigan qiymat. Kirishda yozilgan parol ham xeshlanib, ikkisi solishtiriladi.
 
-| Algoritm | OWASP minimal sozlamasi | Izoh |
+Oddiy xesh (SHA-256) bunga yaramaydi: u juda tez, hujumchi soniyada milliardlab parolni sinab ko‘radi. Parol uchun ataylab **sekin** va ko‘p xotira oladigan usullar bor:
+
+| Usul | Eng kam sozlama (OWASP) | Izoh |
 |---|---|---|
-| **Argon2id** | `m=19 MiB, t=2, p=1` (yoki `m=46 MiB, t=1, p=1`) | Birinchi tanlov; xotiraga qattiq — GPU hujumiga chidamli |
+| **Argon2id** | `m=19 MiB, t=2, p=1` (yoki `m=46 MiB, t=1, p=1`) | Birinchi tanlov |
 | **scrypt** | `N=2^17, r=8, p=1` | Argon2 bo‘lmasa |
-| **bcrypt** | cost ≥ 10 | Eski tizimlar; parolning faqat birinchi **72 bayti** hisobga olinadi |
-| **PBKDF2-HMAC-SHA256** | 600 000 iteratsiya | FIPS talab qilinsa; WebCrypto’da mavjud |
+| **bcrypt** | cost ≥ 10 | Eski tizimlarda; parolning faqat birinchi **72 bayti** hisobga olinadi |
+| **PBKDF2-HMAC-SHA256** | 600 000 marta | Maxsus talab bo‘lsa |
 
 ::: api argon2.hash() / verify() / needsRehash() ¦ argon2 (npm)
-Argon2id xeshini **PHC formatida** qaytaradi — algoritm, sozlamalar, tuz va xesh bitta satrda; tekshirishda sozlamalar shu satrdan o‘qiladi.
+`hash` — paroldan xesh yasaydi. Har safar tasodifiy qo‘shimcha (**tuz**) qo‘shgani uchun bir xil parolning xeshi ham har xil bo‘ladi. `verify` — yozilgan parol shu xeshga mosmi.
 
 ```ts
 import argon2 from 'argon2'
@@ -48,79 +50,89 @@ if (ok && argon2.needsRehash(user.passwordHash, OPTS)) {
 }
 ```
 
-**Qachon:** har parol saqlanadigan joyda. **`needsRehash`** — sozlamalarni oshirganingizda eski xeshlar foydalanuvchi keyingi kirganda yangilanadi. **Tipik xato:** `argon2.hash` ni sinxron variant bilan yoki juda katta xotira bilan chaqirish — event loop yoki server xotirasi to‘ladi; login endpoint’i rate limit ostida bo‘lsin (10-bob).
+::: izoh
+`const OPTS = {…` :: Qancha xotira va vaqt sarflash: `memoryCost` — 19 MB, `timeCost` — 2 marta.
+`password.normalize('NFC')` :: Bir xil ko‘rinadigan, lekin har xil yozilgan harflarni bitta ko‘rinishga keltiradi.
+`await argon2.verify(user.passwordHash,…` :: Kirishda: parol mosmi, `true` yoki `false`.
+`argon2.needsRehash(user.passwordHash, OPTS)` :: Sozlama kuchaytirilgan bo‘lsa, eski xesh foydalanuvchi kirganda yangilab qo‘yiladi.
+:::
+
+**Qachon:** parol saqlanadigan har joyda. **Tipik xato:** xotirani juda katta qilish: bir vaqtda ko‘p odam kirsa, server to‘xtab qoladi. Kirish urinishlarini ham cheklang (10-bob).
 :::
 
 ::: note Node.js’ning o‘zida ham bor
-Node 24.7+ da `crypto.argon2()` va `argon2Sync()` qo‘shildi (hozircha *release candidate*). U xom kalit (`Buffer`) qaytaradi — PHC satrini, tuzni va tekshirishni o‘zingiz yozasiz. Production’da hozircha `argon2` (yoki `@node-rs/argon2`) paketi qulayroq.
+Node 24.7 dan `crypto.argon2()` qo‘shilgan, hali sinov holatida. U faqat xeshni beradi, tuz va tekshirishni o‘zingiz yozasiz. Hozircha `argon2` paketi qulayroq.
 :::
 
-### Parol siyosati: NIST SP 800-63B-4 (2025)
+### Parolga qanday talab qo‘yish kerak (NIST, 2025)
 
-| Qoida | NIST talabi |
+Eski odatlar (“har 90 kunda almashtiring”, “katta harf va belgi bo‘lsin”) endi **tavsiya etilmaydi**: odamlar `Parol2026!` deb yozib qo‘yadi. Muhimi — uzunligi va o‘g‘irlanganlar ro‘yxatida yo‘qligi.
+
+| Nima | Talab |
 |---|---|
-| Minimal uzunlik | Yagona omil bo‘lsa **15**, MFA bilan **8** belgi |
-| Maksimal uzunlik | Kamida **64** belgiga ruxsat; kesib tashlamaslik |
-| Tarkib qoidalari (“katta harf, raqam, belgi”) | **Taqiqlanadi** |
-| Davriy almashtirish (“har 90 kunda”) | **Taqiqlanadi** — faqat buzilganlik belgisi bo‘lsa |
-| Qora ro‘yxat | **Majburiy**: sizib chiqqan, lug‘at, servis nomi (`taskflow2026`) |
-| Paste va parol menejerlari | Ruxsat berilishi kerak |
-| Maslahat (hint), maxfiy savollar | **Taqiqlanadi** |
-| Unicode | Har code point — bitta belgi; NFC normalizatsiya tavsiya |
+| Eng kami | Faqat parol bilan kirilsa **15** belgi, ikkinchi tasdiq bo‘lsa — 8 |
+| Eng ko‘pi | Kamida **64** belgiga ruxsat bering, kesib tashlamang |
+| “Katta harf, raqam, belgi” | **Talab qilmang** |
+| Vaqti-vaqti bilan almashtirish | **Talab qilmang**, faqat o‘g‘irlangan bo‘lsa |
+| O‘g‘irlangan va oddiy parollar | **Tekshirib, rad eting**: `taskflow2026` |
+| Nusxalab qo‘yish, parol menejeri | Ruxsat bering |
+| Maslahat, maxfiy savollar | **Ishlatmang** |
 
-Sizib chiqqan parollarni tekshirish uchun **Have I Been Pwned** ning k-anonimlik API’si: parolning SHA-1 xeshining faqat birinchi 5 belgisi yuboriladi (`GET https://api.pwnedpasswords.com/range/5BAA6`), javobdagi qolgan qismlar mahalliy solishtiriladi — parol hech qayerga ketmaydi.
+O‘g‘irlangan parollarni **Have I Been Pwned** xizmatidan tekshirsa bo‘ladi. Parolning o‘zi yuborilmaydi: uning xeshidan faqat birinchi 5 belgi ketadi, qolgani o‘zingizda solishtiriladi.
 
 ## Login: foydalanuvchini oshkor qilmasdan
 
-Login javobi hujumchiga “bu e-pochta ro‘yxatdan o‘tganmi?” degan savolga javob bermasligi kerak (**user enumeration**). Bu uch joyda sizadi:
+Kirish sahifasi hujumchiga “bu email ro‘yxatdan o‘tganmi?” degan savolga javob berib qo‘ymasin. Bu uch joydan bilinib qoladi:
 
-1. **Xabar:** “Foydalanuvchi topilmadi” va “Parol xato” — ikki xil matn. To‘g‘risi: bitta xabar — “E-pochta yoki parol noto‘g‘ri”.
-2. **Vaqt:** foydalanuvchi yo‘q bo‘lsa javob darhol, bor bo‘lsa — argon2 tufayli 50 ms keyin. To‘g‘risi: yo‘q foydalanuvchi uchun ham **soxta xesh** bilan `verify` chaqiriladi.
-3. **Boshqa oqimlar:** ro‘yxatdan o‘tish (“bu e-pochta band”), parolni tiklash (“bunday foydalanuvchi yo‘q”). Tiklashda doim: “Agar bu manzil ro‘yxatdan o‘tgan bo‘lsa, xat yuborildi”.
+1. **Xabardan:** “Bunday foydalanuvchi yo‘q” va “Parol xato” — ikki xil javob. Bittasini yozing: “Email yoki parol noto‘g‘ri”.
+2. **Vaqtdan:** foydalanuvchi yo‘q bo‘lsa, javob darhol keladi, bor bo‘lsa — parol tekshirilgani uchun kechroq. Shuning uchun yo‘q foydalanuvchida ham soxta xesh tekshiriladi.
+3. **Boshqa sahifalardan:** parolni tiklashda doim bir xil yozing: “Agar bu manzil ro‘yxatda bo‘lsa, xat yuborildi”.
 
-Bundan tashqari: login’ga **rate limit** (IP va e-pochta bo‘yicha, 10-bob), muvaffaqiyatsiz urinishlar **audit log**’i, credential stuffing’ga qarshi MFA va sizib chiqqan parollar tekshiruvi. Hisobni to‘liq bloklash (lockout) ehtiyotkorlik bilan — hujumchi uni boshqalarni bloklash uchun ishlatishi mumkin; progressiv kechikish xavfsizroq.
+Yana: urinishlarni cheklang, muvaffaqiyatsiz urinishlarni yozib boring. Hisobni butunlay bloklamang: hujumchi shu yo‘l bilan boshqalarni kira olmaydigan qilib qo‘yadi. Har urinishdan keyin kutishni uzaytirish yaxshiroq.
 
 ## Sessiya yoki token?
 
-Login muvaffaqiyatli bo‘lgach, server keyingi so‘rovlarda foydalanuvchini qanday taniydi?
+Odam kirdi. Keyingi so‘rovda server uni qanday taniydi? Ikki yo‘l bor:
 
-| | Server sessiyasi (cookie’da ID) | Token (JWT) |
+- **Sessiya:** server “bu raqam — Aziz” deb o‘zida yozib qo‘yadi, brauzerga faqat raqam beradi. Kinoteatrdagi kiyim raqami kabi.
+- **Token:** server “bu — Aziz, 9:15 gacha” deb imzo qo‘ygan qog‘oz beradi. Keyin faqat imzoni tekshiradi, hech qayerga qaramaydi.
+
+| | Sessiya | Token (JWT) |
 |---|---|---|
-| Holat qayerda | Serverda (Redis/baza): `sid → { userId, … }` | Token ichida (imzolangan claims) |
-| Har so‘rovda | Ombordan o‘qish | Faqat imzoni tekshirish |
-| Bekor qilish | Darhol: yozuvni o‘chirish | Qiyin: muddat tugashini kutish yoki qora ro‘yxat |
-| Bir nechta servis | Hammasi bitta omborga qaraydi | Har servis o‘zi tekshiradi (ochiq kalit, JWKS) |
-| Mijoz | Brauzer (cookie avtomatik) | Brauzer, mobil, servis-servis |
-| CSRF | Himoya kerak (SameSite, Fetch Metadata) | `Authorization` header’da bo‘lsa — yo‘q |
-| Qachon | Bitta veb-ilova, monolit, “hammasini chiqarish” muhim | Mobil + veb, bir nechta servis, uchinchi tomon API |
+| Ma’lumot qayerda | Serverda (Redis yoki baza) | Tokenning ichida |
+| Har so‘rovda | Bazadan o‘qiladi | Faqat imzo tekshiriladi |
+| Bekor qilish | Darhol | Qiyin: muddati tugashini kutish kerak |
+| Bir necha server | Hammasi bitta joyga qaraydi | Har biri o‘zi tekshiradi |
+| Begona saytdan so‘rov (CSRF) | Himoya kerak | Headerda yuborilsa, xavf yo‘q |
+| Qachon | Bitta sayt | Sayt va mobil ilova, bir necha xizmat |
 
-**TaskFlow qarori:** qisqa umrli **access JWT** (15 daqiqa, `Authorization` header’da, SPA xotirasida) + **refresh token** (tasodifiy satr, bazada xeshi, HttpOnly cookie’da, rotatsiya bilan). Bu ikkala dunyoning yaxshi tomonlarini oladi: API so‘rovlari bazaga murojaat qilmaydi, sessiyani esa refresh token orqali darhol bekor qilish mumkin.
+**TaskFlow’da ikkalasi birga:** 15 daqiqalik **access token** (har so‘rovga) va 30 kunlik **refresh token** (yangisini olish uchun, bazada xeshi saqlanadi). So‘rovlar tez, kirishni esa istalgan paytda bekor qilsa bo‘ladi.
 
 ## JWT
 
-::: sim jwt | Har qismni bosing: header, payload, imzo va ichidagi claim’lar.
+::: sim jwt | Har qismni bosing: sarlavha, ma’lumot, imzo va ichidagi maydonlar.
 :::
 
-| Claim | Ma’nosi | Majburiymi |
+| Maydon (claim) | Nima | Shartmi |
 |---|---|---|
-| `sub` | Kim haqida (foydalanuvchi ID) | Ha |
-| `exp` / `iat` / `nbf` | Tugash / berilgan / kuchga kirish vaqti (Unix soniya) | `exp` — ha |
-| `iss` | Kim berdi (`taskflow`) | Tavsiya |
-| `aud` | Kim uchun (`taskflow-api`) — boshqa servisga mo‘ljallangan token qabul qilinmaydi | Tavsiya |
-| `jti` | Token ID — bekor qilish ro‘yxati uchun | Ixtiyoriy |
-| Maxsus | `org`, `role`, `ver` (token versiyasi) | Minimal |
+| `sub` | Kim: foydalanuvchi `id` si | Ha |
+| `exp` / `iat` / `nbf` | Tugaydi / berilgan / kuchga kiradi | `exp` — ha |
+| `iss` | Kim bergan (`taskflow`) | Tavsiya |
+| `aud` | Qaysi xizmat uchun (`taskflow-api`) | Tavsiya |
+| `jti` | Tokenning o‘z raqami, bekor qilish uchun | Ixtiyoriy |
+| O‘zingizniki | `org`, `role`, `ver` | Iloji boricha kam |
 
-::: warn RFC 8725: JWT tuzoqlari
-- **`alg: none`** — imzosiz token; tekshiruvchi `alg` ni **o‘zi belgilashi** kerak (ruxsat ro‘yxati), header’ga ishonmasligi.
-- **Algoritm almashtirish** — RS256 ochiq kaliti HS256 sirlari sifatida ishlatiladi; har kalit faqat bitta algoritm bilan.
-- **Zaif sir** — HS256 uchun kamida 32 bayt tasodifiy; `secret123` oflayn sindiriladi.
-- **`exp` yo‘q yoki uzun** — o‘g‘irlangan token abadiy ishlaydi.
-- **Payload’da sir** — u shifrlanmagan; parol, shaxsiy ma’lumot qo‘yilmaydi.
-- **`kid` orqali injeksiya** — kalit ID’sini fayl yo‘li yoki SQL’ga qo‘ymang; faqat ma’lum kalitlar ro‘yxatidan tanlang.
+::: warn JWT bilan ko‘p uchraydigan xatolar (RFC 8725)
+- **`alg: none`** — imzosiz token. Qaysi usulga ruxsat borligini kodda yozing, token ichidagiga ishonmang.
+- **Usulni almashtirish** — ochiq kalitni maxfiy kalit o‘rnida ishlatish hiylasi. Har kalit faqat bitta usul uchun bo‘lsin.
+- **Oddiy maxfiy so‘z** — `secret123` tez topiladi. Kamida 32 bayt tasodifiy qiymat.
+- **Muddati yo‘q yoki uzoq** — o‘g‘irlangan token yillab ishlaydi.
+- **Ichida maxfiy ma’lumot** — u shifrlanmagan, hamma o‘qiydi.
+- **`kid` ga ishonish** — uni fayl nomi yoki bazaga so‘rov sifatida ishlatmang.
 :::
 
 ::: api SignJWT / jwtVerify ¦ jose
-Zamonaviy, bog‘liqliksiz JWT kutubxonasi (Node, brauzer, Deno, Bun, edge — hammasida Web Crypto ustida).
+JWT yasaydigan va tekshiradigan kutubxona. Node.js’da ham, brauzerda ham ishlaydi.
 
 ```ts
 import { SignJWT, jwtVerify } from 'jose'
@@ -140,11 +152,20 @@ const { payload } = await jwtVerify(token, secret, {
 })
 ```
 
-**Bir nechta servis bo‘lsa:** asimmetrik algoritm (`EdDSA` yoki `ES256`): auth servis yopiq kalit bilan imzolaydi, boshqalar ochiq kalitni JWKS’dan oladi (`createRemoteJWKSet(new URL('https://auth.taskflow.uz/.well-known/jwks.json'))`). Kalit almashtirish — `kid` bilan: yangi kalit qo‘shiladi, eski token’lar muddati tugaguncha eski kalit ham ro‘yxatda qoladi.
+::: izoh
+`new SignJWT({ org: user.orgId,…` :: Token ichiga qo‘yiladigan ma’lumot.
+`.setProtectedHeader({ alg: 'HS256', kid: '2026-11' })` :: Qaysi usul va qaysi kalit.
+`.setSubject(user.id)` :: Kim uchun berilyapti (`sub`).
+`.setExpirationTime('15m')` :: 15 daqiqadan keyin ishlamaydi.
+`algorithms: ['HS256']` :: Tekshirishda faqat shu usulga ruxsat — eng muhim qator.
+`clockTolerance: 5` :: Serverlar soati 5 soniyagacha farq qilsa, xato deb hisoblamaydi.
+:::
+
+**Bir necha xizmat bo‘lsa:** kirish xizmati **yopiq** kalit bilan imzolaydi, qolganlari **ochiq** kalit bilan tekshiradi (`EdDSA` yoki `ES256`) va uni tayyor manzildan oladi. Kalitni almashtirishda eskisini tokenlar tugaguncha saqlab turing.
 :::
 
 ::: api JwtModule / JwtService ¦ @nestjs/jwt
-Nest uchun o‘ram (ostida `jsonwebtoken`): `signAsync(payload, options?)`, `verifyAsync(token, options?)`.
+NestJS’da token yasash va tekshirish: `signAsync` va `verifyAsync`. Kalit va muddat modulda bir marta yoziladi.
 
 ```ts
 JwtModule.registerAsync({
@@ -164,38 +185,40 @@ const payload = await this.jwt.verifyAsync<AccessPayload>(token)     // xato →
 
 ## Access va refresh token’lar
 
-::: sim jwt-refresh | “O‘g‘irlangan refresh” ssenariysida kim chiqarib yuborilishini kuzating.
+::: sim jwt-refresh | Avval oddiy kun, keyin o‘g‘irlangan token: server buni qanday payqaydi?
 :::
 
 | | Access token | Refresh token |
 |---|---|---|
-| Format | JWT | Tasodifiy 32 bayt (base64url) — JWT shart emas |
-| Umri | 5–15 daqiqa | 7–30 kun (sirpanuvchi yoki mutlaq) |
-| Qayerda (SPA) | JavaScript xotirasida (o‘zgaruvchi) | `HttpOnly; Secure; SameSite=Strict` cookie, `Path=/api/auth` |
-| Serverda | Saqlanmaydi | Bazada **xeshi**: `userId, familyId, expiresAt, usedAt, revokedAt, userAgent` |
-| Bekor qilish | `ver` claim (foydalanuvchi `tokenVersion` i oshiriladi) yoki kutish | Darhol: yozuv bekor |
+| Ko‘rinishi | JWT | Tasodifiy 32 bayt |
+| Muddati | 5–15 daqiqa | 7–30 kun |
+| Brauzerda qayerda | JavaScript o‘zgaruvchisida | `HttpOnly; Secure; SameSite=Strict` cookie’da |
+| Serverda | Saqlanmaydi | **Xeshi** saqlanadi, ishlatilganmi va qachongacha |
+| Bekor qilish | Muddati tugashini kutish yoki `ver` raqamini oshirish | Darhol |
 
-**Rotatsiya:** har `/auth/refresh` da eski refresh “ishlatilgan” deb belgilanadi va yangisi beriladi. **Qayta ishlatishni aniqlash:** allaqachon ishlatilgan token kelsa — kimdir uni o‘g‘irlagan; butun oila (shu login’dan tarqalgan barcha token’lar) bekor qilinadi. **Chiqish:** joriy oila bekor + cookie tozalanadi; “hamma qurilmalardan chiqish” — foydalanuvchining barcha oilalari + `tokenVersion++`.
+- **Almashtirish (rotatsiya).** Har yangilashda eski refresh token “ishlatilgan” bo‘ladi va yangisi beriladi.
+- **O‘g‘irlikni payqash.** Ishlatilgan token yana kelsa, u ikki kishida bor degani. Shu kirishdan chiqqan hamma token bekor qilinadi.
+- **Chiqish.** Shu qurilmaning tokeni bekor qilinadi. “Hamma qurilmadan chiqish” — hammasi.
 
-::: tip localStorage’da token saqlamang
-XSS bo‘lsa (1-tom, 10-bob), `localStorage` dagi token bir qator kod bilan o‘g‘irlanadi va hujumchining serverida yillab ishlatiladi. Access token xotirada (sahifa yangilansa — refresh orqali qayta olinadi), refresh esa JavaScript o‘qiy olmaydigan `HttpOnly` cookie’da. XSS baribir xavfli, lekin zarar sessiya davomiyligi bilan cheklanadi.
+::: tip Tokenni `localStorage` da saqlamang
+Sahifaga begona skript tushsa, uni bir qator kod bilan o‘g‘irlaydi va o‘z kompyuterida ishlatadi. Access token o‘zgaruvchida tursin (sahifa yangilansa, qayta olinadi), refresh token — JavaScript o‘qiy olmaydigan cookie’da.
 :::
 
 ## Cookie’lar va CSRF
 
 ::: api res.cookie(name, value, options) ¦ express / NestJS
-Cookie atributlari — xavfsizlikning asosiy qismi.
+Brauzerga cookie saqlatadi. Himoya uning belgilariga (atributlariga) bog‘liq.
 
-| Atribut | Ma’nosi | TaskFlow refresh cookie’si |
+| Atribut | Nima qiladi | Refresh token uchun |
 |---|---|---|
 | `HttpOnly` | JavaScript o‘qiy olmaydi | ✓ |
-| `Secure` | Faqat HTTPS | ✓ |
-| `SameSite=Strict / Lax / None` | Boshqa saytdan kelgan so‘rovlarda yuborilsinmi | `Strict` (refresh faqat o‘z ilovamizdan) |
-| `Path` | Qaysi yo‘llarga yuboriladi | `/api/auth` — boshqa endpoint’larga ketmaydi |
-| `Max-Age` / `Expires` | Umri | 30 kun |
-| `Domain` | Subdomenlarga ham | Qo‘ymang — faqat joriy host |
-| `__Host-` prefiksi | Brauzer talab qiladi: `Secure`, `Path=/`, `Domain` yo‘q | Sessiya cookie’lari uchun ideal |
-| `__Secure-` prefiksi | Brauzer talab qiladi: `Secure` | `Path` cheklangan cookie uchun |
+| `Secure` | Faqat `https` da ketadi | ✓ |
+| `SameSite=Strict / Lax / None` | Boshqa saytdan kelgan so‘rovga qo‘shilsinmi | `Strict` |
+| `Path` | Qaysi manzillarga qo‘shiladi | `/api/auth` — boshqasiga ketmaydi |
+| `Max-Age` / `Expires` | Qancha yashaydi | 30 kun |
+| `Domain` | Subdomenlarga ham | Yozmang |
+| `__Host-` bilan boshlangan nom | Brauzer qat’iy shartlarni talab qiladi, subdomen almashtira olmaydi | Sessiya uchun eng yaxshi |
+| `__Secure-` bilan boshlangan nom | Faqat `Secure` talab qiladi | `Path` cheklangan bo‘lsa |
 
 ```ts
 res.cookie('__Secure-refresh', refreshToken, {
@@ -204,22 +227,22 @@ res.cookie('__Secure-refresh', refreshToken, {
 res.clearCookie('__Secure-refresh', { httpOnly: true, secure: true, sameSite: 'strict', path: '/api/auth' })   // atributlar mos bo‘lsin
 ```
 
-**Tipik xato:** `clearCookie` da `path` boshqacha — brauzer boshqa cookie deb hisoblaydi va eskisi qoladi.
+**Tipik xato:** `clearCookie` da `path` boshqacha yozilgan: brauzer uni boshqa cookie deb biladi va eskisi qoladi.
 :::
 
-**CSRF** (Cross-Site Request Forgery) — boshqa sayt foydalanuvchi brauzeridan sizning API’ga so‘rov yuboradi, brauzer esa cookie’ni avtomatik qo‘shadi. Cookie orqali autentifikatsiya bo‘lsa, himoya kerak:
+**CSRF** — begona sayt foydalanuvchi brauzeridan sizning API’ngizga so‘rov yuborishi. Brauzer cookie’ni o‘zi qo‘shadi va so‘rov haqiqiydek ko‘rinadi. Cookie bilan kirilsa, himoya kerak:
 
-1. **`SameSite=Lax/Strict`** — boshqa saytdan kelgan POST’larda cookie yuborilmaydi (asosiy himoya).
-2. **Fetch Metadata** — zamonaviy brauzerlar har so‘rovga `Sec-Fetch-Site: same-origin | same-site | cross-site | none` qo‘shadi; server cross-site holat o‘zgartiruvchi so‘rovlarni rad etadi.
-3. **CSRF token** (double-submit, synchronizer) — eski brauzerlar yoki maxsus talablar uchun (`csrf-csrf` paketi).
+1. **`SameSite=Lax` yoki `Strict`** — begona saytdan kelgan so‘rovga cookie qo‘shilmaydi. Asosiy himoya.
+2. **Fetch Metadata** — brauzer har so‘rovda qaysi saytdan ekanini yozadi (`Sec-Fetch-Site`), server begonasini rad etadi.
+3. **CSRF token** — sahifaga berilgan maxfiy qiymat; eski brauzerlar uchun.
 
 ::: api app.enableCsrfProtection({ trustedOrigins, exclude }) ¦ NestJS 12.1+
-Nest’ning o‘rnatilgan CSRF himoyasi — token’siz, **Fetch Metadata** asosida (Go 1.25 `CrossOriginProtection` algoritmi):
+Shu himoyani bitta qator bilan yoqadi. Qoidalari:
 
-1. `GET`, `HEAD`, `OPTIONS` — doim o‘tadi.
-2. `Sec-Fetch-Site` bor: `same-origin` yoki `none` — o‘tadi, qolgani (shu jumladan `same-site`) — 403.
-3. `Sec-Fetch-Site` ham, `Origin` ham yo‘q — brauzer emas (curl, server), o‘tadi.
-4. Aks holda `Origin` host’i `Host` header’iga teng bo‘lishi kerak; `trustedOrigins` dagilar — ruxsat.
+1. O‘qiydigan so‘rovlar (`GET`) doim o‘tadi.
+2. Brauzer “o‘z saytidan” desa — o‘tadi, boshqa saytdan bo‘lsa — 403.
+3. Brauzer bo‘lmasa (boshqa server, `curl`) — o‘tadi.
+4. Qolgan hollarda `Origin` tekshiriladi, `trustedOrigins` dagilarga ruxsat.
 
 ```ts
 app.useSecurityHeaders()                 // HSTS va boshqa header’lar (10-bob)
@@ -229,7 +252,7 @@ app.enableCsrfProtection({
 })
 ```
 
-**Qachon:** cookie orqali autentifikatsiya qilinadigan har ilova. `Authorization: Bearer` header’i bilan ishlaydigan API’da CSRF xavfi yo‘q (brauzer header’ni o‘zi qo‘shmaydi), lekin `/auth/refresh` cookie’dan foydalanadi — u himoyalanishi kerak.
+**Qachon:** cookie bilan kiriladigan har saytda. Token headerda yuborilsa, CSRF xavfi yo‘q, lekin `/auth/refresh` cookie’dan foydalanadi — uni ham himoyalash kerak.
 :::
 
 ## NestJS’da autentifikatsiya moduli
@@ -272,27 +295,35 @@ export class AuthController {
 }
 ```
 
-`JwtAuthGuard` — 6-bobdagi guard: `@Public()` bo‘lmasa `Authorization: Bearer` ni `verifyAsync` qiladi, `ver` ni foydalanuvchining joriy `tokenVersion` i bilan solishtiradi (keshlangan) va `req.user` ni qo‘yadi. **Passport** (`@nestjs/passport`, `passport-jwt`) ham mashhur yo‘l — strategiya klasslari bilan; kichik loyihada yuqoridagi o‘z guard’i soddaroq va shaffofroq.
+::: izoh
+`{ provide: APP_GUARD, useClass: JwtAuthGuard }` :: Hamma manzil yopiq: token bo‘lmasa, kirib bo‘lmaydi.
+`@Public() @Post('login')` :: Kirish manzili esa ochiq, aks holda hech kim kira olmaydi.
+`@Res({ passthrough: true }) res` :: Cookie qo‘yish uchun kerak, javobni baribir NestJS yuboradi.
+`setRefreshCookie(res, refreshToken)` :: Uzoq muddatli token cookie’ga, qisqasi javobga.
+`await this.auth.logout(req.cookies['__Secure-refresh'])` :: Chiqishda token bazada bekor qilinadi, keyin cookie o‘chiriladi.
+:::
+
+`JwtAuthGuard` — 6-bobdagi guard: tokenni tekshiradi, `ver` raqami eskirmaganini ko‘radi va `req.user` ni to‘ldiradi. **Passport** ham mashhur kutubxona, lekin oddiy loyihada o‘z guard’ingiz tushunarliroq.
 
 ## Parolni tiklash va e-pochta tasdiqlash
 
-Ikkalasi bir xil naqsh: **bir martalik, qisqa umrli, tasodifiy token**.
+Ikkalasi bir xil ishlaydi: emailga **bir martalik, qisqa muddatli havola** yuboriladi.
 
-1. `POST /auth/password/forgot { email }` → doim `202` va bir xil matn (enumeration yo‘q).
-2. Foydalanuvchi bo‘lsa: 32 bayt tasodifiy token, bazada **SHA-256 xeshi** + `expiresAt` (15–60 daqiqa) + `usedAt`; xatda havola: `https://app.taskflow.uz/reset?token=…`.
-3. `POST /auth/password/reset { token, newPassword }` → xesh bo‘yicha topiladi, muddati va ishlatilmaganligi tekshiriladi, yangi parol siyosatdan o‘tadi, saqlanadi, token `usedAt`.
-4. **Barcha sessiyalar bekor** (`tokenVersion++`, refresh oilalari yopiladi) va foydalanuvchiga “parolingiz o‘zgartirildi” xati.
+1. Foydalanuvchi emailini yozadi. Javob doim bir xil: “xat yuborildi” (email yo‘q bo‘lsa ham).
+2. Email bor bo‘lsa, tasodifiy token yaratiladi. Bazada uning **xeshi** va muddati (15–60 daqiqa) saqlanadi, xatda havola ketadi.
+3. Havoladan kirib, yangi parol yozadi. Token muddati va ishlatilmagani tekshiriladi, keyin “ishlatilgan” bo‘ladi.
+4. **Hamma qurilmadagi kirishlar bekor qilinadi** va “parolingiz o‘zgardi” degan xat yuboriladi.
 
-Havoladagi token **Referer** orqali sizmasligi uchun sahifada `Referrer-Policy: no-referrer`; token URL’dan o‘qilgach, `history.replaceState` bilan olib tashlanadi.
+Havoladagi token boshqa saytga oqib ketmasligi uchun shu sahifada `Referrer-Policy: no-referrer` yozing va o‘qib olgach, manzildan olib tashlang.
 
 ## Ikki bosqichli kirish: TOTP va passkey’lar
 
-**TOTP** (RFC 6238) — autentifikator ilovalaridagi 6 xonali kod: umumiy sir + joriy vaqt (30 s qadam) → HMAC-SHA1 → 6 raqam. Server sirni (shifrlangan holda) saqlaydi, kodni ±1 qadam oynasida tekshiradi va **bir kod ikki marta qabul qilinmasligi** uchun oxirgi ishlatilgan qadamni yozadi. Ro‘yxatdan o‘tkazishda QR (`otpauth://totp/TaskFlow:ali@taskflow.uz?secret=…&issuer=TaskFlow`) va 10 ta **tiklash kodi** (bazada xeshlangan) beriladi.
+**TOTP** — telefondagi dastur (Google Authenticator) ko‘rsatadigan 6 xonali kod. Telefon va serverda bitta maxfiy qiymat bor, ikkalasi undan va hozirgi vaqtdan bir xil kod hisoblaydi. Kod har 30 soniyada almashadi. Bir kod ikki marta qabul qilinmasin. Telefon yo‘qolsa, kirish uchun 10 ta **tiklash kodi** beriladi.
 
-**Passkey** (WebAuthn) — parolsiz, **fishingga chidamli** kirish: qurilmada kalit jufti yaratiladi, ochiq kalit serverda; kirishda server tasodifiy challenge beradi, qurilma (barmoq izi/PIN bilan) imzolaydi. Kalit domen bilan bog‘langan — soxta saytga ishlamaydi. 2025–2026 yillarda Apple, Google, Microsoft ekotizimlarida keng tarqalgan standart.
+**Passkey** (WebAuthn) — parolsiz kirish: maxfiy kalit telefonda, ochig‘i serverda. Kirishda telefon barmoq izi so‘rab, imzo qo‘yadi. Kalit sayt nomiga bog‘langani uchun soxta saytda ishlamaydi.
 
 ::: api generateRegistrationOptions / verifyRegistrationResponse / generateAuthenticationOptions / verifyAuthenticationResponse ¦ @simplewebauthn/server
-WebAuthn’ning server tomoni: challenge yaratish va javobni tekshirish.
+Passkey’ning server qismi: tasodifiy son yaratish va qurilma qaytargan imzoni tekshirish. Birinchi ikkisi — ro‘yxatdan o‘tishda, qolgani — kirishda.
 
 ```ts
 // 1. Ro‘yxatdan o‘tkazish
@@ -317,7 +348,7 @@ const { verified: ok, authenticationInfo } = await verifyAuthenticationResponse(
 })
 ```
 
-**Brauzer tomoni** — `@simplewebauthn/browser` (`startRegistration`, `startAuthentication`). **Qachon:** yangi loyihada parolga qo‘shimcha yoki o‘rnini bosuvchi asosiy usul; admin hisoblar uchun majburiy MFA sifatida.
+**Brauzer qismi** — `@simplewebauthn/browser`. **Qachon:** yangi saytda parolga qo‘shimcha yoki uning o‘rniga; admin hisoblarida ikkinchi tasdiq sifatida majburiy qiling.
 :::
 
 ::: sim passkey | Ro‘yxatdan o‘tish, kirish va soxta sayt.
@@ -325,15 +356,15 @@ const { verified: ok, authenticationInfo } = await verifyAuthenticationResponse(
 
 ## “Google bilan kirish”: OAuth 2 va OpenID Connect
 
-**OAuth 2** — ruxsat berish protokoli, **OIDC** — uning ustidagi autentifikatsiya qatlami (`id_token` — foydalanuvchi haqida JWT). Veb va mobil ilovalar uchun yagona tavsiya etilgan oqim — **Authorization Code + PKCE** (RFC 9700, OAuth 2.0 xavfsizlik BCP, 2025):
+**Nima bu.** Parolni o‘zingiz saqlamaysiz: odam Google’da kiradi, Google sizga “bu ali@gmail.com” deb tasdiqlaydi. **OAuth 2** — ruxsat berish qoidalari, **OpenID Connect** (OIDC) — uning ustida “bu kim” degan ma’lumot. Ishlash tartibi (Authorization Code + PKCE):
 
-1. Ilova tasodifiy `code_verifier` yaratadi, `code_challenge = BASE64URL(SHA256(verifier))`, `state` va `nonce`.
-2. Foydalanuvchi provayderga yo‘naltiriladi (`/authorize?response_type=code&client_id=…&redirect_uri=…&scope=openid email&code_challenge=…&code_challenge_method=S256&state=…`).
-3. Provayder `redirect_uri` ga `code` va `state` bilan qaytaradi; ilova `state` ni tekshiradi.
-4. Server `code` + `code_verifier` ni token endpoint’ga yuboradi, `id_token` oladi, imzo, `iss`, `aud`, `nonce`, `exp` ni tekshiradi.
-5. `sub` (provayderdagi ID) bo‘yicha foydalanuvchi topiladi yoki yaratiladi; e-pochta bo‘yicha avtomatik bog‘lash — faqat `email_verified: true` bo‘lsa.
+1. Saytingiz ikkita tasodifiy qiymat yaratadi: biri maxfiy qoladi, ikkinchisi — uning xeshi. Bu javobni boshqa odam ishlata olmasligi uchun.
+2. Odam Google sahifasiga o‘tadi va u yerda kiradi. Parolini siz ko‘rmaysiz.
+3. Google uni saytingizga **bir martalik kod** bilan qaytaradi.
+4. Serveringiz kodni va maxfiy qiymatni Google’ga yuborib, foydalanuvchi ma’lumotini oladi va imzosini tekshiradi.
+5. Google bergan `sub` raqami bo‘yicha foydalanuvchini topasiz yoki yaratasiz. Email bo‘yicha faqat `email_verified: true` bo‘lsa ulang.
 
-Bu qadamlarni qo‘lda emas, **`openid-client`** (v6: `discovery`, `buildAuthorizationUrl`, `authorizationCodeGrant`) kabi sertifikatlangan kutubxona bilan qiling.
+Buni qo‘lda yozmang, `openid-client` kutubxonasini oling.
 
 ::: rare
 - **Telegram Login Widget** — O‘zbekistonda keng ishlatiladi: ma’lumotlar `data_check_string` (kalitlar alifbo tartibida, `\n` bilan) va `HMAC-SHA256(data_check_string, SHA256(bot_token))` bilan tekshiriladi, `auth_date` yangiligi ham. [Hujjat](https://core.telegram.org/widgets/login#checking-authorization)
@@ -346,45 +377,45 @@ Bu qadamlarni qo‘lda emas, **`openid-client`** (v6: `discovery`, `buildAuthori
 
 ## Muqobillar: o‘zingiz yozasizmi yoki tayyor yechim?
 
-| Variant | Misollar | Qachon |
+| Yo‘l | Misol | Qachon |
 |---|---|---|
-| **O‘zingiz** (shu bob) | argon2 + jose + o‘z jadvallaringiz | O‘rganish, to‘liq nazorat, oddiy talablar |
-| **Kutubxona-framework** | Better Auth, Passport | Tayyor oqimlar (OAuth, 2FA, passkey) o‘z bazangizda |
-| **O‘z serveringizdagi IdP** | Keycloak, Zitadel, Authentik | Ko‘p ilova uchun yagona kirish (SSO), korporativ talablar |
-| **Bulutli xizmat** | Auth0, Clerk, WorkOS, Supabase Auth | Tez boshlash, SSO/SAML, tayyor UI; narx va vendor lock-in |
+| **O‘zingiz** (shu bob) | argon2, jose, o‘z jadvallaringiz | O‘rganish, oddiy talablar |
+| **Kutubxona** | Better Auth, Passport | Google, 2FA, passkey tayyor kerak bo‘lsa |
+| **Alohida kirish serveri** | Keycloak, Zitadel, Authentik | Ko‘p saytga bitta kirish |
+| **Bulut xizmati** | Auth0, Clerk, WorkOS, Supabase Auth | Tez boshlash; pullik va unga bog‘lanib qolasiz |
 
-**Qoida:** kriptografik primitivlarni (xesh, imzo, TOTP) **hech qachon o‘zingiz yozmang** — kutubxonadan foydalaning; bu bobdagi mashqlar tushunish uchun.
+**Qoida:** xesh, imzo va kod hisoblashni **hech qachon o‘zingiz yozmang**, kutubxona oling. Bu bobdagi mashqlar tushunish uchun.
 
 ## Tipik xatolar
 
-1. **SHA-256/MD5 bilan parol xeshlash** yoki tuzsiz xesh.
-2. **Har xil xato xabarlari** va vaqt farqi — foydalanuvchi borligi oshkor.
-3. **JWT’ni `alg` ruxsat ro‘yxatisiz tekshirish**; `jwt.decode` ni `verify` o‘rniga ishlatish.
-4. **Uzoq umrli access token** (7 kun) va bekor qilish mexanizmi yo‘q.
-5. **Token’ni `localStorage` da saqlash.**
-6. **Refresh token’ni bazada ochiq saqlash** va rotatsiyasiz qayta ishlatish.
-7. **Cookie’da `Secure`/`HttpOnly`/`SameSite` yo‘q**; `clearCookie` atributlari mos emas.
-8. **Parol tiklangach eski sessiyalar ishlayveradi.**
-9. **Login’da rate limit yo‘q** — credential stuffing.
-10. **Kriptografiyani qo‘lda yozish** (`===` bilan imzo solishtirish — timing hujumi).
+1. **Parolni SHA-256 yoki MD5 bilan xeshlash.**
+2. **Har xil xato matni** — qaysi email borligi bilinadi.
+3. **JWT’ni usul ro‘yxatisiz tekshirish** yoki `verify` o‘rniga `decode`: u imzoni tekshirmaydi.
+4. **7 kunlik access token** — bekor qilib bo‘lmaydi.
+5. **Token `localStorage` da.**
+6. **Refresh token bazada ochiq** yoki almashtirilmaydi.
+7. **Cookie’da `Secure`, `HttpOnly`, `SameSite` yo‘q.**
+8. **Parol tiklangach, eski kirishlar ishlayveradi.**
+9. **Kirish urinishlari cheklanmagan.**
+10. **Shifrlashni qo‘lda yozish.**
 
 ## Xavfsizlik: OWASP API2 tekshiruv ro‘yxati
 
-- [ ] Parollar Argon2id bilan, `needsRehash` bilan yangilanadi; NIST siyosati, sizib chiqqan parollar tekshiruvi.
-- [ ] Login, ro‘yxat, tiklash — bir xil javoblar, soxta xesh bilan vaqt tenglashtirilgan; rate limit.
-- [ ] JWT: `algorithms` ro‘yxati, `iss`, `aud`, `exp` ≤ 15 daqiqa, kuchli sir yoki asimmetrik kalit, `kid` bilan almashtirish.
-- [ ] Refresh: tasodifiy, xeshlangan, rotatsiya, qayta ishlatishni aniqlash, `HttpOnly; Secure; SameSite=Strict`.
-- [ ] CSRF: `enableCsrfProtection()` yoki Fetch Metadata tekshiruvi; CORS faqat ruxsatli origin’lar (4-bob).
-- [ ] Parol o‘zgarsa/tiklansa — barcha sessiyalar bekor, xabar yuboriladi.
-- [ ] MFA (TOTP/passkey) — kamida admin’lar uchun majburiy.
-- [ ] Autentifikatsiya hodisalari audit logida (parol va token’larsiz).
+- [ ] Parollar Argon2id bilan; o‘g‘irlanganlar ro‘yxatiga tekshiriladi.
+- [ ] Kirish, ro‘yxat, tiklash — bir xil javob; urinishlar cheklangan.
+- [ ] JWT: `algorithms`, `iss`, `aud` tekshiriladi, muddati 15 daqiqagacha, maxfiy kalit kuchli.
+- [ ] Refresh token: tasodifiy, xeshlangan, har safar almashadi, takrori payqaladi, `HttpOnly` cookie’da.
+- [ ] CSRF himoyasi yoqilgan; CORS faqat ruxsat berilgan saytlarga.
+- [ ] Parol o‘zgarsa, hamma kirishlar bekor bo‘ladi va xat yuboriladi.
+- [ ] Admin’lar uchun ikkinchi tasdiq majburiy.
+- [ ] Kirishga oid voqealar jurnalda (parol va tokensiz).
 
 ::: new 2025–2026
-- **NIST SP 800-63B-4** (2025) — yagona omilli parol kamida 15 belgi, tarkib qoidalari va davriy almashtirish taqiqlangan, sizib chiqqan parollar tekshiruvi majburiy.
-- **RFC 9700** (2025) — OAuth 2.0 xavfsizlik BCP: implicit oqim yo‘q, PKCE hamma mijozlarga, refresh token rotatsiyasi yoki bog‘lash.
-- **Node 24.7+** — `crypto.argon2()` o‘rnatilgan (release candidate).
-- **NestJS 12.1** — `app.enableCsrfProtection()` (Fetch Metadata) va `app.useSecurityHeaders()`.
-- **Passkey’lar** — asosiy platformalarda sinxronlanadigan, ko‘plab servislar parolsiz kirishni standart qildi.
+- **NIST SP 800-63B-4** (2025) — parol kamida 15 belgi; “katta harf va belgi” hamda muntazam almashtirish talabi bekor.
+- **RFC 9700** (2025) — OAuth’da PKCE hamma uchun, eski implicit usuli yo‘q.
+- **Node 24.7** — `crypto.argon2()` ichida (sinovda).
+- **NestJS 12.1** — `enableCsrfProtection()` va `useSecurityHeaders()`.
+- **Passkey** ko‘p xizmatlarda odatiy kirish usuliga aylandi.
 :::
 
 ## Mashqlar

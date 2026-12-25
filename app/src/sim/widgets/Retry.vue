@@ -8,9 +8,9 @@ import { fmt } from '../player.js'
 const emit = defineEmits(['finish'])
 const ST = {
   now: ['Darhol qayta', 'har 200 ms da yana urinish'],
-  fixed: ['Belgilangan 1 s', 'har soniyada bir marta'],
-  exp: ['Exponential', '1, 2, 4, 8… s (≤ 30)'],
-  jit: ['Exponential + jitter', 'tasodifiy: 0 … 2ⁿ s'],
+  fixed: ['Har 1 soniyada', 'doim bir xil kutadi'],
+  exp: ['Kutish ortib boradi', '1, 2, 4, 8… s (≤ 30)'],
+  jit: ['Ortib boradi + tasodif', 'tasodifiy: 0 … 2ⁿ s'],
 }
 const st = ref('now'), breaker = ref(false)
 const CLIENTS = 100, CAP = 130, T = 60, DT = .1, FAIL = [10, 20]
@@ -55,11 +55,11 @@ function run() { cancelAnimationFrame(raf); play.value = 0; last = performance.n
 watch([st, breaker], run)
 onMounted(() => setTimeout(run, 300))
 onBeforeUnmount(() => cancelAnimationFrame(raf))
-const say = computed(() => breaker.value ? 'Breaker ochiq turganda so‘rovlar **umuman ketmaydi** — xizmatga nafas olish imkoni beriladi, mijoz esa darhol “keyinroq urinib ko‘ring” oladi.'
-  : st.value === 'now' ? `Mijozlar serverni **“o‘ldirib” turishadi**: u tiklandi, lekin soniyada ${Math.round(sim.value.peak)} so‘rov ostida ortiqcha yuklanib, deyarli foydali ish qilolmaydi — 40 soniyada ham o‘ziga kelmadi.`
-  : st.value === 'exp' ? 'Yiqilish paytida hamma ulanishlar **birga** uzildi, shuning uchun qayta urinishlar ham birga keladi — to‘lqin-to‘lqin. Yaxshi, lekin bir necha soniya yo‘qotildi.'
-  : st.value === 'jit' ? 'Tasodifiy kechikish to‘lqinni **yoyib yubordi**: tiklangan zahoti hamma joyida. AWS ham, Google ham aynan shuni tavsiya qiladi.'
-  : 'Hamma bir vaqtda xato oldi → hamma har soniyaning **o‘sha lahzasida** qayta uradi. Server har safar to‘lqin ostida qoladi va o‘ziga kelolmaydi.')
+const say = computed(() => breaker.value ? 'Saqlagich uzilgan paytda so‘rovlar **umuman ketmaydi**. Xizmat o‘ziga kelishga ulguradi, mijoz esa kutib o‘tirmay, darhol “keyinroq urinib ko‘ring” javobini oladi.'
+  : st.value === 'now' ? `Xizmat tiklandi, lekin mijozlar uni **qaytadan yiqityapti**: soniyada ${Math.round(sim.value.peak)} ta so‘rov keladi, u esa uddalay olmaydi. 40 soniyada ham o‘ziga kelmadi.`
+  : st.value === 'exp' ? 'Kutish vaqti har safar ikki baravar uzayadi, bu yaxshi. Lekin hamma **bir vaqtda** xato olgan edi, shuning uchun qayta urinishlar ham birga keladi — to‘lqin bo‘lib.'
+  : st.value === 'jit' ? 'Har mijoz **tasodifiy** vaqt kutadi, shuning uchun so‘rovlar birdan emas, tarqalib keladi. Xizmat tiklangan zahoti hammasi joyida. Eng yaxshi tanlov shu.'
+  : 'Hamma bir vaqtda xato oldi va endi har soniyaning **aynan bir paytida** birga qayta uradi. Xizmat har safar shu to‘lqin ostida qoladi.')
 // 3D ustunlar: har biri — bir soniya, balandligi — shu soniyadagi so‘rovlar
 const BN = computed(() => Array.from({ length: T }, (_, s) => { const a = sim.value.sm.slice(s / DT, (s + 1) / DT); return a.reduce((p, q) => p + q, 0) / a.length })), HY = v => Math.max(.04, Math.min(3.4, v / 520 * 3.4)), XT = t => (t / T - .5) * 10.2
 const items = computed(() => { const o = BN.value.map((v, s) => ({ id: 's' + s, p: [XT(s + .5), 0, 0], z: [.14, s < play.value ? HY(v) : .03, .9], c: s >= play.value ? 'body' : v > CAP * 1.5 ? 'coral' : v > CAP ? 'amber' : 'green', k: 7 }))
@@ -67,13 +67,13 @@ const items = computed(() => { const o = BN.value.map((v, s) => ({ id: 's' + s, 
   ;[20, 40].forEach(s => o.push({ id: 'x' + s, p: [XT(s), 0, .75], z: .01, o: 0, sh: false, l: s + ' s', lc: 'bare sm', la: 0 })); return o })
 </script>
 <template>
-  <WidgetFrame title="Qayta urinish: yiqilgan serverni kim o‘ldiradi?" :intro="`${CLIENTS} ta mijoz har soniyada so‘rov yuboradi. 10-soniyada to‘lov xizmati yiqiladi, 20-soniyada tiklanadi. Strategiyani tanlang va **tiklangandan keyin** nima bo‘lishini kuzating.`" note="Qoida: faqat vaqtinchalik xatolarda (`503`, timeout, tarmoq), faqat idempotent so‘rovlarda, chegara bilan (odatda 3–5 urinish). `Retry-After` kelsa — unga bo‘ysuning.">
+  <WidgetFrame title="Xato bo‘lsa, qayta urinish: qanday kutish kerak?" :intro="`So‘rov xato bersa, dastur odatda qayta urinadi. ${CLIENTS} ta mijoz soniyada bir marta so‘rov yuboradi. 10-soniyada to‘lov xizmati ishdan chiqadi, 20-soniyada tiklanadi. Qayta urinish usulini tanlang va **tiklangandan keyin** nima bo‘lishini kuzating.`" note="Qoida: faqat vaqtinchalik xatoda qayta urining (`503`, javob kelmadi), faqat takrorlansa zarari yo‘q so‘rovlarda va 3–5 martadan ko‘p emas. Server `Retry-After` yuborsa, o‘sha vaqtni kuting.">
     <template #actions><button type="button" class="btn btn-sm" @click="run"><Icon name="reset" :size="14" /> Qayta o‘ynatish</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in ST" :key="k" type="button" :class="{ on: k === st }" @click="st = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
-    <label class="wd-ch"><input v-model="breaker" type="checkbox" /> Circuit breaker: 3 xatodan keyin 5–8 soniya umuman yubormaslik</label>
+    <label class="wd-ch"><input v-model="breaker" type="checkbox" /> Saqlagich (circuit breaker): 3 ta xatodan keyin 5–8 soniya umuman so‘rov yubormaslik</label>
     <Blocks3D :items="items" :h="380" :az="-.3" :el=".42" :floor=".5" :pad="{ x: 18, t: 28, b: 26 }" :label="`${ST[st][0]}: soniyada so‘rovlar`" />
     <div class="lbx-m rt-m">
-      <div :class="{ bad: sim.peak > CAP * 1.5 }"><span>Tiklangach eng yuqori yuk</span><b>{{ Math.round(sim.peak) }}/s</b></div>
+      <div :class="{ bad: sim.peak > CAP * 1.5 }"><span>Tiklangach soniyada eng ko‘p so‘rov</span><b>{{ Math.round(sim.peak) }}/s</b></div>
       <div :class="{ bad: sim.rec == null || sim.rec > 3 }"><span>To‘liq tiklanish</span><b>{{ sim.rec == null ? '40 s dan ko‘p' : sim.rec < .2 ? 'darhol' : sim.rec.toFixed(1) + ' s' }}</b></div>
       <div><span>Muvaffaqiyatsiz so‘rovlar</span><b>{{ sim.bad }}</b></div>
     </div>

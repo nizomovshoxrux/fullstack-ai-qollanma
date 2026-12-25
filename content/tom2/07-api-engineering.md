@@ -8,37 +8,37 @@ zonename: Muhandislik
 roadmap: 7–8-haftalar
 time: 10–12 soat
 versions: OpenAPI 3.1 / 3.2 · @nestjs/swagger 12 · Zod 4 · pino 10 · @nestjs/terminus 12
-lead: Ishlaydigan endpoint hali yaxshi API emas. Mijozlar unga yillab tayanadi, shuning uchun kontrakt aniq bo‘lishi (sxema va hujjat), u buzilmasligi (versiyalash va CI tekshiruvi), muammo bo‘lganda nima bo‘lganini ko‘rish mumkinligi (tuzilmali log, request id, health check) kerak. Bu bob TaskFlow API’ni “ishlaydi”dan “boshqalar ishonch bilan ishlatadi” darajasiga olib chiqadi.
+lead: API ishlayapti — bu hali kam. Uni boshqalar yillab ishlatadi, shuning uchun nima yuborilishi va qaytishi aniq yozilgan, o‘zgarganda hech kim buzilmaydigan va xato bo‘lganda sababi topiladigan bo‘lishi kerak. Bobda sxemalar, avtomatik hujjat, versiyalar, jurnal, server tirikligini tekshirish va fayl yuklash tushuntiriladi.
 ---
 
 ## Kontrakt — bitta manbadan
 
-API kontrakti — mijoz va server o‘rtasidagi kelishuv: qaysi yo‘llar, qanday kiritma, qanday javob, qanday xatolar. Eng katta xavf — kontraktning bir necha joyda (validatsiya kodi, TS tiplari, hujjat, frontend) **alohida** yashashi: ular vaqt o‘tib bir-biridan uzoqlashadi.
+**Nima bu.** API kontrakti — server bilan uni ishlatadiganlar orasidagi kelishuv: qanday manzillar bor, nima yuboriladi, nima qaytadi. Eng katta xavf — uni to‘rt joyda (tekshiruv, tiplar, hujjat, sayt) alohida yozish: bir-ikki oyda ular har xil bo‘lib qoladi.
 
-::: sim api-kontrakt | Bitta manba va to‘rt nusxa: uch oydan keyin nima farq qiladi.
+::: sim api-kontrakt | Bitta manbadan va to‘rt joyda alohida: uch oydan keyin nima farq qiladi.
 :::
 
-| Yondashuv | Qanday | Qachon |
+| Yo‘l | Qanday | Qachon |
 |---|---|---|
-| **Code-first** (sxema kodda) | Zod sxema / DTO → OpenAPI avtomatik | Bitta jamoa backend va frontendni yozadi — TaskFlow |
-| **Contract-first** (avval OpenAPI) | `openapi.yaml` (yoki TypeSpec) → server stub va mijoz kodi | Ko‘p jamoa, tashqi hamkorlar, API — mahsulot |
-| **Aralash** | Kod — manba, lekin OpenAPI repoda saqlanadi va PR’da diff qilinadi | Ko‘p jamoalar uchun amaliy o‘rta yo‘l |
+| **Avval kod** | Zod sxemasidan hujjat o‘zi yasaladi | Server va saytni bitta jamoa yozadi — TaskFlow |
+| **Avval hujjat** | `openapi.yaml` yoziladi, undan kod yasaladi | Ko‘p jamoa yoki tashqi hamkorlar |
+| **Aralash** | Kod asosiy, hujjat repo’da saqlanib, har o‘zgarishda solishtiriladi | Ko‘p jamoalar uchun qulay |
 
-Qaysini tanlamang, **OpenAPI fayli CI’da yaratiladi, repoda turadi va har PR’da oldingisi bilan solishtiriladi** — kontrakt o‘zgarishi ko‘rinadigan qaror bo‘ladi.
+Qaysi birini tanlasangiz ham, **hujjat fayli repo’da tursin va har pull request’da oldingisi bilan solishtirilsin**: o‘zgarish hammaga ko‘rinadi.
 
 ## DTO’lar va sxemalar
 
-Bitta resurs uchun odatda bir nechta sxema bo‘ladi — ularni aralashtirish xavfsizlik va qulaylik muammosiga olib keladi.
+Bitta vazifa uchun bir nechta sxema kerak: yaratishda, o‘zgartirishda va javobda maydonlar har xil. **DTO** — so‘rov yoki javobda qanday maydonlar borligining tavsifi.
 
-| Sxema | Kim yuboradi | Nima bor | Nima yo‘q |
+| Sxema | Kim yuboradi | Nima bor | Nima bo‘lmaydi |
 |---|---|---|---|
-| `CreateTask` | Mijoz | `title`, `priority`, `dueDate`, `assigneeId` | `id`, `status`, `createdBy`, `version` — server qo‘yadi |
-| `UpdateTask` | Mijoz | `CreateTask` ning qisman nusxasi + `status` | `id`, `createdBy` |
-| `TaskResponse` | Server | Mijozga ko‘rsatiladigan maydonlar | Ichki maydonlar (`deletedAt`, `internalNotes`) |
-| `ListTasksQuery` | Mijoz | `limit`, `cursor`, `status`, `sort` | — |
+| `CreateTask` | Foydalanuvchi | `title`, `priority`, `dueDate`, `assigneeId` | `id`, `status`, `createdBy` — ularni server qo‘yadi |
+| `UpdateTask` | Foydalanuvchi | O‘sha maydonlar, hammasi ixtiyoriy, va `status` | `id`, `createdBy` |
+| `TaskResponse` | Server | Ko‘rsatsa bo‘ladigan maydonlar | Ichki maydonlar: `internalNotes` |
+| `ListTasksQuery` | Foydalanuvchi | `limit`, `cursor`, `status`, `sort` | — |
 
 ::: api Sxema kompozitsiyasi: .pick() / .omit() / .partial() / .extend() ¦ zod
-Mavjud obyekt sxemasidan yangisini yasash — maydonlar bir joyda e’lon qilinadi.
+Bitta sxemadan boshqalarini yasash: `.pick()` — faqat shu maydonlar, `.omit()` — shulardan tashqari, `.partial()` — hammasi ixtiyoriy, `.extend()` — yana qo‘shish. Maydonlar bir joyda yoziladi.
 
 ```ts
 export const TaskFields = z.object({
@@ -62,13 +62,13 @@ export const TaskResponseSchema = TaskFields.extend({
 export type CreateTask = z.infer<typeof CreateTaskSchema>
 ```
 
-**Tuzoq:** `.default()` li maydonni `.partial()` qilsangiz ham Zod 4 standart qiymatni qo‘yadi: `PATCH { "status": "done" }` → `{ priority: 2, status: 'done' }` bo‘lib, mavjud `priority` ustidan yoziladi. Shuning uchun standart qiymatlar faqat Create sxemasida.
+**Tuzoq:** odatiy qiymati bor maydonni `.partial()` qilsangiz ham, Zod o‘sha qiymatni qo‘yadi. Faqat holatni o‘zgartirmoqchi bo‘lib `{ "status": "done" }` yuborsangiz, muhimlik ham 2 ga aylanib qoladi. Shuning uchun `.default()` ni faqat yaratish sxemasida yozing.
 
-**class-validator dunyosida** xuddi shu ish `PartialType`, `PickType`, `OmitType`, `IntersectionType` (`@nestjs/swagger` yoki `@nestjs/mapped-types`) bilan qilinadi: `export class UpdateTaskDto extends PartialType(CreateTaskDto) {}`.
+**class-validator’da** xuddi shu ishni `PartialType`, `PickType`, `OmitType` qiladi: `export class UpdateTaskDto extends PartialType(CreateTaskDto) {}`.
 :::
 
 ::: api io: 'input' va io: 'output' ¦ zod
-Bitta sxemaning **kirish** va **chiqish** ko‘rinishi farq qiladi: `priority: … .default(2)` kirishda ixtiyoriy, chiqishda doim bor; `z.coerce.number()` kirishda satrni ham qabul qiladi. OpenAPI’da request body — `input`, javob — `output` ko‘rinishi bilan tasvirlanadi.
+Sxemaning kirishi va chiqishi farq qiladi. Kirishda `priority` yuborilmasa ham bo‘ladi, chiqishda esa u doim bor (odatiy qiymat qo‘yilgan). Hujjatda so‘rov uchun `input`, javob uchun `output` ko‘rinishi olinadi.
 
 ```ts
 z.toJSONSchema(CreateTaskSchema, { io: 'input' }).required    // ['title']
@@ -78,10 +78,10 @@ z.toJSONSchema(CreateTaskSchema, { io: 'output' }).required   // ['title', 'prio
 
 ### Javob sxemasi: ortiqcha ma’lumotni chiqarmaslik
 
-OWASP API3 (Broken Object Property Level Authorization) ning yarmi — **ortiqcha ma’lumot oshkor qilish**: entity butunligicha `return` qilinadi, ichidagi `passwordHash`, `resetToken`, boshqa foydalanuvchining e-pochtasi javobga tushadi. Himoya: har endpoint uchun **javob sxemasi**, va u faqat ro‘yxatdagi maydonlarni o‘tkazadi.
+Bazadagi foydalanuvchini borligicha qaytarsangiz, `passwordHash` yoki birovning emaili ham ketib qoladi. Himoya: javob uchun ham **sxema** yozing, u faqat ro‘yxatdagi maydonlarni o‘tkazadi.
 
 ::: api Javob sxemasi interceptor’i ¦ o‘z kodingiz / nestjs-zod
-Handler natijasini javob sxemasidan o‘tkazadi; sxemada yo‘q maydonlar tashlanadi, turlar (sana → ISO satr) bir xil bo‘ladi.
+Metod qaytargan natijani javob sxemasidan o‘tkazadi: ortiqcha maydonlar olib tashlanadi, sanalar bir xil ko‘rinishga keladi.
 
 ```ts
 export const ResponseSchema = Reflector.createDecorator<z.ZodType>()
@@ -99,21 +99,21 @@ export class ResponseSchemaInterceptor implements NestInterceptor {
 @Get(':id') get(@Param('id') id: string) { return this.tasks.get(id) }
 ```
 
-**Qachon:** har javob qaytaradigan endpoint’da, ayniqsa foydalanuvchi, to‘lov, tashkilot ma’lumotlarida. **Muqobil:** `ClassSerializerInterceptor` + `@Exclude()` (class-transformer). Sxema `parse` xato bersa — bu **server xatosi** (500): kod kontraktni buzgan, mijoz emas.
+**Qachon:** ma’lumot qaytaradigan har manzilda, ayniqsa foydalanuvchi va to‘lovda. **Boshqa yo‘l:** `ClassSerializerInterceptor` va `@Exclude()`. Sxema xato bersa — bu **serverning** xatosi (500): kod va’dasini buzgan.
 :::
 
 ## OpenAPI hujjati
 
-OpenAPI — HTTP API’ni mashina o‘qiydigan formatda tasvirlash standarti. Undan hujjat sahifasi, mijoz SDK’lari, mock server, kontrakt testlari va buzuvchi o‘zgarish tekshiruvi yasaladi.
+**Nima bu.** OpenAPI — API tavsifining umumiy ko‘rinishi. Undan hujjat sahifasi, sayt uchun tiplar, soxta server va “bu o‘zgarish hech kimni buzmaydimi?” degan tekshiruv yasaladi.
 
-| Versiya | Asosiy farq |
+| Versiya | Farqi |
 |---|---|
-| **3.0** | Eng keng qo‘llab-quvvatlanadi; o‘z sxema dialekti (`nullable: true`) |
-| **3.1** (2021) | Sxemalar to‘liq JSON Schema 2020-12 (`type: ['string', 'null']`), webhooks |
-| **3.2** (2025-09) | Ierarxik teglar, oqimli javoblar (SSE, JSON Lines) uchun `itemSchema`, `QUERY` metodi; vositalar asta-sekin qo‘shilmoqda |
+| **3.0** | Eng ko‘p asbob tushunadi |
+| **3.1** (2021) | Sxemalar to‘liq JSON Schema ko‘rinishida |
+| **3.2** (2025-yil sentyabr) | Bo‘lib-bo‘lib keladigan javoblar, `QUERY` metodi; asboblar asta qo‘shyapti |
 
 ::: api DocumentBuilder va SwaggerModule ¦ @nestjs/swagger
-Controller’lar, dekoratorlar va DTO’lardan OpenAPI hujjatini yig‘adi va UI’ni ulaydi.
+Controller va sxemalardan hujjatni yig‘adi va uni sahifa qilib ko‘rsatadi: `/docs`.
 
 ```ts
 const config = new DocumentBuilder()
@@ -126,22 +126,22 @@ const document = SwaggerModule.createDocument(app, config, { standardSchemaConve
 SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: 'openapi.json' })            // /docs va /openapi.json
 ```
 
-**CLI plagini** (`nest-cli.json` → `"plugins": ["@nestjs/swagger"]`) DTO klasslari va metod qaytarish tiplaridan `@ApiProperty` va javob sxemalarini avtomatik qo‘shadi, `introspectComments` bilan JSDoc izohlarini tavsifga aylantiradi.
+**Plagin** (`nest-cli.json` da `"plugins": ["@nestjs/swagger"]`) klasslardan maydonlar tavsifini o‘zi oladi, hammasiga `@ApiProperty` yozib chiqmaysiz.
 
-**Qachon:** har ommaviy yoki jamoalararo API. **Xavfsizlik:** production’da `/docs` ni ochiq qoldirish — qaror; ichki API bo‘lsa autentifikatsiya ortiga yoki faqat staging’da (OWASP API9 — inventarizatsiya).
+**Qachon:** boshqa jamoa yoki sayt ishlatadigan har API’da. **Xavfsizlik:** haqiqiy serverda `/docs` hammaga ochiq bo‘lishini xohlaysizmi, oldindan hal qiling.
 :::
 
 ::: api OpenAPI dekoratorlari ¦ @nestjs/swagger
-Plagin chiqara olmagan ma’lumotni qo‘shadi: guruh, tavsif, xato javoblari, xavfsizlik.
+Plagin o‘zi bila olmaydigan ma’lumotni qo‘shadi.
 
-| Dekorator | Nima |
+| Dekorator | Nima qo‘shadi |
 |---|---|
-| `@ApiTags('tasks')` | Hujjatdagi guruh |
-| `@ApiOperation({ summary, description, deprecated })` | Operatsiya tavsifi |
-| `@ApiOkResponse` / `@ApiCreatedResponse({ type })` | Muvaffaqiyatli javob sxemasi |
-| `@ApiNotFoundResponse()`, `@ApiConflictResponse()` … | Xato javoblari |
-| `@ApiBearerAuth()` | Bearer token talab qilinadi |
-| `@ApiProperty({ example, description })` | DTO maydoni (plagin bo‘lmasa qo‘lda) |
+| `@ApiTags('tasks')` | Hujjatdagi guruh nomi |
+| `@ApiOperation({ summary, description, deprecated })` | Bu manzil nima qiladi |
+| `@ApiOkResponse` / `@ApiCreatedResponse({ type })` | Yaxshi javob ko‘rinishi |
+| `@ApiNotFoundResponse()`, `@ApiConflictResponse()` … | Qanday xatolar bo‘lishi mumkin |
+| `@ApiBearerAuth()` | Token kerak |
+| `@ApiProperty({ example, description })` | Maydon izohi va misoli |
 | `@ApiQuery`, `@ApiParam`, `@ApiHeader` | Qo‘shimcha parametrlar |
 
 ```ts
@@ -159,7 +159,7 @@ export class TasksController {
 :::
 
 ::: api standardSchemaConverter + zod-openapi ¦ @nestjs/swagger 12
-`@Body({ schema })` dagi Standard Schema sxemalarini OpenAPI’ga o‘tkazadi. Konverter o‘zingiz tanlagan kutubxonadan olinadi (Zod uchun — `zod-openapi` ning `createSchema`); `schemaType` — `'input'` yoki `'output'`.
+`@Body({ schema })` ga yozilgan Zod sxemalarini hujjatga aylantiradi. Aylantiruvchi funksiyani Zod uchun `zod-openapi` paketidan olasiz.
 
 ```ts
 import { createSchema } from 'zod-openapi'
@@ -171,37 +171,37 @@ const standardSchemaConverter: StandardSchemaConverter = (schema, { schemaType }
 }
 ```
 
-Sxemaga hujjat ma’lumoti `.meta()` bilan qo‘shiladi: `z.string().meta({ description: 'Sarlavha', example: 'Hisobot' })`, qayta ishlatiladigan komponent — `.meta({ id: 'Task' })`.
+Sxemaga izoh `.meta()` bilan qo‘shiladi: `z.string().meta({ description: 'Sarlavha', example: 'Hisobot' })`.
 :::
 
 ### Hujjatdan foydalanish
 
-| Vosita | Nima qiladi |
+| Asbob | Nima qiladi |
 |---|---|
-| **Scalar** (`@scalar/nestjs-api-reference`) | Zamonaviy hujjat sahifasi va so‘rov yuborish: `app.use('/reference', apiReference({ url: '/openapi.json' }))` |
-| **Swagger UI** | `SwaggerModule.setup` bilan keladigan klassik sahifa |
-| **openapi-typescript** + `openapi-fetch` | Frontend uchun tiplar: `npx openapi-typescript openapi.json -o src/api/schema.d.ts` — 1-tomdagi Vue ilova API’ni tiplangan chaqiradi |
-| **oasdiff** | Ikki versiyani solishtiradi: `oasdiff breaking main.json pr.json --fail-on ERR` — CI’da buzuvchi o‘zgarishni to‘xtatadi |
-| **Spectral** | OpenAPI linter: nomlash, xato javoblari, xavfsizlik qoidalari |
-| **Prism** | OpenAPI’dan mock server — frontend backend tayyor bo‘lmasdan ishlaydi |
+| **Scalar** (`@scalar/nestjs-api-reference`) | Zamonaviy hujjat sahifasi, shu yerdan so‘rov yuborsa ham bo‘ladi |
+| **Swagger UI** | `SwaggerModule.setup` bilan keladigan odatiy sahifa |
+| **openapi-typescript** + `openapi-fetch` | Sayt uchun tiplar: `npx openapi-typescript openapi.json -o src/api/schema.d.ts` |
+| **oasdiff** | Ikki versiyani solishtirib, buzadigan o‘zgarishni topadi: `oasdiff breaking main.json pr.json --fail-on ERR` |
+| **Spectral** | Hujjat qoidalarga mosligini tekshiradi |
+| **Prism** | Hujjatdan soxta server yasaydi: sayt server tayyor bo‘lguncha ishlay oladi |
 
 ## Versiyalash va eskirish
 
-**Qoida:** versiyani faqat **buzuvchi** o‘zgarish uchun oshiring. Ko‘p o‘zgarishlar buzmaydi:
+**Qoida:** yangi versiya faqat ishlatayotganlarni **buzadigan** o‘zgarish uchun kerak.
 
-| Buzmaydi (additive) | Buzadi |
+| Buzmaydi | Buzadi |
 |---|---|
-| Javobga yangi maydon | Javobdan maydonni olib tashlash yoki nomini o‘zgartirish |
-| Yangi ixtiyoriy kiritma maydoni | Yangi **majburiy** kiritma maydoni |
-| Yangi endpoint | Maydon turini o‘zgartirish (`priority: 1` → `"high"`) |
-| Yangi enum qiymati — *agar mijozlar noma’lumini to‘g‘ri boshqarsa* | Status kodini, xato formatini, auth sxemasini o‘zgartirish |
-| Cheklovni yumshatish (`max 100` → `200`) | Cheklovni qattiqlashtirish (`max 200` → `100`) |
+| Javobga yangi maydon qo‘shish | Maydonni o‘chirish yoki nomini almashtirish |
+| So‘rovga yangi ixtiyoriy maydon | Yangi **majburiy** maydon |
+| Yangi manzil | Maydon turini almashtirish (`1` → `"high"`) |
+| Yangi holat qiymati — *ilova noma’lumiga tayyor bo‘lsa* | Javob kodi, xato ko‘rinishi yoki kirish usulini almashtirish |
+| Chegarani kengaytirish (100 → 200) | Chegarani toraytirish (200 → 100) |
 
 ::: sim api-ozgarish | Sakkizta o‘zgarish: ikki oy oldin o‘rnatilgan ilova ishlayveradimi? Avval javob bering, keyin ekranni ko‘ring.
 :::
 
 ::: api app.enableVersioning() va @Version() ¦ @nestjs/common
-Nest’da versiyalash turi: `URI` (`/v1/tasks`), `HEADER` (`X-API-Version: 2`), `MEDIA_TYPE` (`Accept: application/json;v=2`) yoki `CUSTOM`.
+Bir vaqtda bir necha versiyani ishlatish. Versiya manzilda (`/v1/tasks`), headerda (`X-API-Version: 2`) yoki `Accept` da bo‘lishi mumkin.
 
 ```ts
 app.setGlobalPrefix('api')
@@ -218,17 +218,17 @@ export class TasksController {
 }
 ```
 
-**Qachon qaysi tur:** URI — eng oddiy, kesh va log’larda ko‘rinadi (ko‘pchilik shuni tanlaydi); header — URL toza, lekin brauzerda sinash qiyinroq. **Tipik xato:** butun API’ni har kichik o‘zgarishda `v2`, `v3` qilish — mijozlar ko‘chib ulgurmaydi, server bir nechta nusxani saqlaydi.
+**Qaysi birini tanlash:** manzilda — eng oddiy va jurnalda ko‘rinadi, ko‘pchilik shuni tanlaydi. **Tipik xato:** har mayda o‘zgarishda `v2`, `v3` chiqarish: odamlar ulgurmaydi, server esa hammasini saqlaydi.
 :::
 
-::: sim versiya-hayoti | v2 chiqishidan `410 Gone` gacha bekatma-bekat yuring.
+::: sim versiya-hayoti | Yangi versiya chiqqanidan eskisi o‘chirilguncha qadam-baqadam.
 :::
 
-Eskirish jarayoni: 1) yangi versiya chiqadi; 2) eski versiya javoblariga `Deprecation` (RFC 9745) va `Link: <…>; rel="successor-version"` qo‘shiladi, hujjatda `deprecated: true`; 3) muddat (`Sunset`, RFC 8594) e’lon qilinadi, loglardan kim hali eski versiyani chaqirayotgani kuzatiladi; 4) muddatdan keyin — `410 Gone` va hujjat havolasi.
+**Eskisini o‘chirish tartibi:** 1) yangi versiya chiqadi; 2) eski javoblarga `Deprecation` va yangisining havolasi qo‘shiladi; 3) o‘chirish sanasi (`Sunset`) e’lon qilinadi, kim hali ishlatayotgani jurnaldan kuzatiladi; 4) muddat kelgach — `410 Gone`.
 
 ## Loglar: tuzilmali, bog‘langan, xavfsiz
 
-Production’da log — muammoni tushunishning birinchi manbai. Yaxshi log **tuzilmali** (JSON: mashina filtrlaydi va guruhlaydi), **bog‘langan** (har yozuvda `requestId`, `userId`, `orgId`), **xavfsiz** (sir va shaxsiy ma’lumotsiz) va **o‘lchovli** (darajalar to‘g‘ri).
+**Log** (jurnal) — dastur nima qilganini yozib boradigan qatorlar. Serverda muammo bo‘lsa, sababini shundan qidirasiz. Yaxshi jurnal JSON ko‘rinishida (qidirish oson), har qatorda so‘rov raqami va foydalanuvchi bor, parol va token esa yo‘q.
 
 ```json
 {"level":"info","time":"2026-12-01T09:14:03.120Z","msg":"request completed","reqId":"0b6c…","userId":"u_42","orgId":"o_7","method":"PATCH","url":"/api/v1/tasks/t_9","statusCode":412,"responseTime":18}
@@ -236,14 +236,14 @@ Production’da log — muammoni tushunishning birinchi manbai. Yaxshi log **tuz
 
 | Daraja | Qachon | Misol |
 |---|---|---|
-| `fatal` | Jarayon ishlay olmaydi | Konfiguratsiya xato, port band |
-| `error` | Kutilmagan xato, kimdir tekshirishi kerak | 500, tashqi servis ishlamayapti |
-| `warn` | G‘alati, lekin boshqarildi | Qayta urinish, eskirgan API chaqirildi, sekin so‘rov |
-| `info` | Muhim biznes/hayot sikli hodisalari | So‘rov tugadi, server ishga tushdi, eksport tayyor |
-| `debug` / `trace` | Tafsilot — odatda production’da o‘chiq | SQL, oraliq qiymatlar |
+| `fatal` | Dastur ishlay olmaydi | Sozlama xato, port band |
+| `error` | Kutilmagan xato, kimdir qarashi kerak | 500, baza javob bermayapti |
+| `warn` | G‘alati, lekin hal bo‘ldi | Qayta urinildi, sekin so‘rov |
+| `info` | Muhim voqealar | So‘rov tugadi, server ishga tushdi |
+| `debug` / `trace` | Mayda tafsilot, haqiqiy serverda o‘chiq | Bazaga ketgan so‘rov matni |
 
 ::: api LoggerModule.forRoot({ pinoHttp }) ¦ nestjs-pino
-Pino — Node.js’ning eng tez JSON loggeri; `nestjs-pino` uni Nest’ga ulaydi: har HTTP so‘rov uchun avtomatik yozuv (`request completed`), `reqId` va servislardagi barcha log’larga so‘rov kontekstini qo‘shadi (AsyncLocalStorage orqali).
+Pino — tez jurnal kutubxonasi. `nestjs-pino` uni NestJS’ga ulaydi: har so‘rov uchun qator yozadi va hamma yozuvga so‘rov raqamini qo‘shadi.
 
 ```ts
 LoggerModule.forRoot({
@@ -265,24 +265,32 @@ private readonly logger = new Logger(TasksService.name)        // @nestjs/common
 this.logger.log({ taskId, from: old.status, to: 'done' }, 'Vazifa holati o‘zgardi')
 ```
 
-**Qachon:** har production API. Oddiyroq variant — Nest’ning o‘zi: `new ConsoleLogger({ json: true })` (Nest 11+). **Tipik xato:** `pino-pretty` ni production’da yoqish — sekin va JSON yo‘qoladi; log’ni faylga yozish — konteynerda stdout’ga yoziladi, yig‘ish infratuzilmaning ishi (3-tom).
+::: izoh
+`genReqId: (req, res) =>` :: Har so‘rovga raqam beradi. Oldingi server bergan bo‘lsa, o‘shani oladi va javobda ham qaytaradi.
+`customProps: req => (` :: Har qatorga kim ekanini qo‘shadi.
+`redact: { paths: [` :: Shu maydonlar o‘rniga `[REDACTED]` yoziladi: token va parol jurnalga tushmaydi.
+`target: 'pino-pretty'` :: Faqat o‘z kompyuteringizda: chiroyli va rangli.
+`this.logger.log({ taskId,…` :: Avval ma’lumot, keyin xabar matni.
 :::
 
-::: warn Logga nima tushmasligi kerak
-Parollar, token’lar, `Authorization` va `Cookie` header’lari, karta raqamlari, pasport ma’lumotlari, to‘liq so‘rov tanasi. Shaxsiy ma’lumotlar (e-pochta, telefon) — faqat kerak bo‘lsa va qonun talablariga mos (O‘zbekistonning “Shaxsga doir ma’lumotlar to‘g‘risida”gi qonuni, GDPR). Redaksiya — **ro‘yxat bo‘yicha va avtomatik**, qo‘lda “unutmaslik”ka tayanmang.
+**Qachon:** haqiqiy ishlaydigan har API’da. Oddiyrog‘i: `new ConsoleLogger({ json: true })`. **Tipik xato:** `pino-pretty` ni serverda yoqish: sekin va JSON yo‘qoladi. Jurnalni faylga emas, ekranga (stdout) yozing, uni yig‘ish alohida xizmatning ishi (3-tom).
+:::
+
+::: warn Jurnalga nima tushmasligi kerak
+Parol, token, `Authorization` va `Cookie` headerlari, karta va pasport raqami, so‘rovning to‘liq matni. Email va telefon — faqat kerak bo‘lsa va qonunga mos holda. Yashirish ro‘yxat bo‘yicha **o‘zi** ishlasin, “esdan chiqarmaymiz”ga ishonmang.
 :::
 
 ## Health check’lar
 
-Orkestrator (Docker, Kubernetes, load balancer) ilovaning holatini so‘raydi. Ikki xil savol bor:
+**Nima bu.** Docker, Kubernetes yoki load balancer vaqti-vaqti bilan serverdan “ishlayapsanmi?” deb so‘raydi. Savol ikki xil:
 
-| Endpoint | Savol | Nima tekshiriladi | Yiqilsa |
+| Manzil | Savol | Nimani tekshiradi | Javob yomon bo‘lsa |
 |---|---|---|---|
-| **Liveness** `/health/live` | Jarayon tirikmi? | Faqat jarayonning o‘zi (deyarli doim 200) | Konteyner qayta ishga tushiriladi |
-| **Readiness** `/health/ready` | Trafik qabul qila oladimi? | Baza, Redis, majburiy bog‘liqliklar | Trafik yuborilmaydi (qayta ishga tushirilmaydi) |
+| **Liveness** `/health/live` | Dastur tirikmi? | Faqat o‘zini | Qayta ishga tushiriladi |
+| **Readiness** `/health/ready` | So‘rov qabul qila olasanmi? | Baza, Redis | So‘rov yuborilmay turadi, lekin o‘chirilmaydi |
 
 ::: api HealthCheckService va @HealthCheck() ¦ @nestjs/terminus
-Bir nechta tekshiruvni parallel bajaradi va standart javob qaytaradi: `{ status: 'ok' | 'error', info, error, details }`; biror tekshiruv yiqilsa — `503`.
+Bir necha tekshiruvni birga bajaradi. Hammasi joyida bo‘lsa — `200`, birortasi yiqilsa — `503`.
 
 ```ts
 @Public()
@@ -303,13 +311,13 @@ export class HealthController {
 }
 ```
 
-**Tipik xato:** liveness’da bazani tekshirish — baza bir daqiqa ishlamasa, barcha konteynerlar qayta ishga tushadi va muammo kattalashadi. Tashqi (uchinchi tomon) servislarni readiness’ga qo‘shish ham xuddi shunday xavfli.
+**Tipik xato:** “tirikmisan?” tekshiruvida bazani ham tekshirish. Baza bir daqiqa ishlamasa, hamma server birdan qayta ishga tushadi va ahvol yomonlashadi. Begona xizmatlarni ham tekshiruvga qo‘shmang.
 :::
 
 ## Fayl yuklash
 
 ::: api FileInterceptor + @UploadedFile(ParseFilePipe) ¦ @nestjs/platform-express
-`multipart/form-data` dan faylni oladi (ostida multer) va tekshiradi.
+Formadan yuborilgan faylni oladi va hajmi, turini tekshiradi.
 
 ```ts
 @Post(':id/attachments')
@@ -325,7 +333,7 @@ upload(
 ) { return this.attachments.save(id, file) }
 ```
 
-**Xavfsizlik:** hajm chegarasi multer darajasida (xotiraga to‘liq o‘qilmasdan to‘xtaydi); tur — fayl boshidagi baytlar (magic number) bo‘yicha, mijoz yuborgan `Content-Type` ga emas (Nest 11+ `FileTypeValidator` shunday qiladi); fayl nomini saqlashda ishlatmang (path traversal — 2-bob); katta fayllar xotiraga emas, oqim bilan obyekt omboriga (3-tom, S3 presigned URL).
+**Xavfsizlik:** hajm chegarasi fayl to‘liq o‘qilmasdan turib to‘xtatsin. Turi kengaytmasidan emas, ichidagi birinchi baytlardan aniqlansin. Foydalanuvchi bergan nom bilan saqlamang (2-bob). Katta fayllarni server orqali emas, to‘g‘ridan-to‘g‘ri fayl omboriga yuklating (3-tom, 13-bob).
 :::
 
 ::: rare
@@ -339,39 +347,39 @@ upload(
 
 ## Muqobillar
 
-| Yondashuv | Kontrakt | Qachon |
+| Yo‘l | Kelishuv nimada yoziladi | Qachon |
 |---|---|---|
-| **REST + OpenAPI** (shu bob) | OpenAPI hujjat | Ommaviy va jamoalararo API, keng vositalar |
-| **GraphQL** (`@nestjs/graphql`) | SDL sxema | Ko‘p turli mijozlar, ma’lumot grafini erkin so‘rash |
-| **tRPC / oRPC** | TypeScript tiplari (oRPC — OpenAPI ham) | Monorepo, bitta jamoa, faqat TS mijozlar |
-| **gRPC** | Protobuf | Servislar orasida, yuqori unumdorlik, oqimlar |
+| **REST + OpenAPI** (shu bob) | OpenAPI hujjati | Hamma uchun ochiq API |
+| **GraphQL** | GraphQL sxemasi | So‘rovchilar har xil ma’lumot xohlasa |
+| **tRPC / oRPC** | TypeScript tiplari | Bitta jamoa, hammasi TypeScript |
+| **gRPC** | Protobuf | Serverlar o‘zaro gaplashganda |
 
 ## Tipik xatolar
 
-1. **Entity’ni to‘g‘ridan-to‘g‘ri qaytarish** — ichki maydonlar sizadi (API3).
-2. **Bitta DTO hammasi uchun** — mijoz `id`, `status`, `createdBy` ni yuborib qo‘ya oladi.
-3. **Hujjat qo‘lda yoziladi** — bir oyda koddan ajraladi.
-4. **OpenAPI CI’da tekshirilmaydi** — buzuvchi o‘zgarish mijozlardan bilinadi.
-5. **Har o‘zgarishda yangi versiya** yoki aksincha — buzuvchi o‘zgarish versiyasiz.
-6. **`console.log` bilan log** — darajasiz, kontekstsiz, tuzilmasiz.
-7. **Token va parollarni loglash**; to‘liq body’ni loglash.
-8. **Liveness’da bazani tekshirish.**
-9. **Fayl turini kengaytma yoki `Content-Type` bo‘yicha tekshirish.**
+1. **Bazadagi obyektni borligicha qaytarish** — ichki maydonlar ketadi.
+2. **Hamma ish uchun bitta sxema** — foydalanuvchi `id`, `status`, `createdBy` ni o‘zi yozadi.
+3. **Hujjatni qo‘lda yozish** — bir oyda eskiradi.
+4. **Hujjat o‘zgarishi tekshirilmaydi** — buzilganini foydalanuvchilar aytadi.
+5. **Har mayda o‘zgarishda yangi versiya** yoki buzadigan o‘zgarish versiyasiz.
+6. **`console.log`** — darajasi ham, so‘rov raqami ham yo‘q.
+7. **Token va parolni jurnalga yozish.**
+8. **“Tirikmisan?” da bazani tekshirish.**
+9. **Fayl turini kengaytmasidan aniqlash.**
 
 ## Xavfsizlik
 
-- **API3:** kiritma — `strict` sxema (mass assignment), chiqish — javob sxemasi (ortiqcha ma’lumot).
-- **API9 (inventarizatsiya):** OpenAPI — barcha endpoint’lar ro‘yxati; eski versiyalar va “unutilgan” debug yo‘llar hujjatda ko‘rinadi va muddat bilan o‘chiriladi.
-- **API4:** body, fayl, `limit` uchun yuqori chegara; sxemada `max`.
-- **Loglar:** redaksiya ro‘yxati, `requestId` bilan xato javobini logga bog‘lash; log’ga kirish huquqi ham cheklangan.
-- **Hujjat sahifasi** production’da ochiq bo‘lsa, unda maxfiy ichki endpoint yoki misol token’lar bo‘lmasin.
+- **Kirish va chiqish sxemasi:** ortiqcha maydon qabul qilinmasin va qaytmasin (API3).
+- **Hamma manzil hujjatda ko‘rinsin:** eski va sinov manzillari unutilib, himoyasiz qolmasin (API9).
+- **Chegaralar:** so‘rov, fayl va `limit` uchun eng katta qiymat (API4).
+- **Jurnal:** maxfiy maydonlar yashirilsin, uni kim o‘qiy olishi ham cheklansin.
+- **Hujjat sahifasi** ochiq bo‘lsa, unda ichki manzil va haqiqiy token bo‘lmasin.
 
 ::: new 2025–2026
-- **OpenAPI 3.2** (2025-09) — ierarxik teglar, oqimli javoblar uchun `itemSchema`, `QUERY` metodi; vositalar qo‘shilmoqda, ko‘p loyihalar hozircha 3.1 da.
-- **@nestjs/swagger 12** — ESM, `standardSchemaConverter` (Zod/Valibot sxemalari hujjatga), 3.0/3.1 uchun `nullable` yozilishi o‘zgardi — saqlangan OpenAPI snapshot’larni qayta tekshiring.
-- **RFC 9745** (2025) — `Deprecation` header’i standart bo‘ldi.
-- **Zod 4** — o‘rnatilgan `z.toJSONSchema()` (`draft-2020-12`, `openapi-3.0` nishonlari, `io: input/output`), `.meta()` bilan hujjat ma’lumotlari.
-- **Nest 11+** — `ConsoleLogger({ json: true })`, `FileTypeValidator` magic number bo‘yicha.
+- **OpenAPI 3.2** (2025-yil sentyabr) chiqdi, ko‘p loyihalar hozircha 3.1 da.
+- **@nestjs/swagger 12** — Zod sxemalarini hujjatga aylantiradi (`standardSchemaConverter`).
+- **`Deprecation` headeri** standart bo‘ldi (RFC 9745, 2025).
+- **Zod 4** — `z.toJSONSchema()` va `.meta()` ichida.
+- **NestJS 11 dan** — `ConsoleLogger({ json: true })`, fayl turini ichidan tekshirish.
 :::
 
 ## Mashqlar

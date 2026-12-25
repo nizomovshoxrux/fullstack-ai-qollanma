@@ -8,27 +8,29 @@ zonename: Kirish
 roadmap: 4–8 va 12–14-haftalar
 time: 30 daqiqa
 versions: Node.js 26 LTS · Express 5 · NestJS 12 · TypeScript 6
-lead: 1-tomda siz API’dan ma’lumot oladigan tomonda turdingiz. Bu tomda stolning narigi tomoniga o‘tasiz: o‘sha `/api/tasks` ni o‘zingiz yozasiz — Node.js qanday ishlashidan boshlab, HTTP va REST dizayni, Express, NestJS, autentifikatsiya, ruxsatlar, xavfsizlik, arxitektura va testlashgacha. Tom 1 dagi qoidalar o‘zgarmaydi: ishda kerak bo‘ladigan har bir API to‘liq tushuntiriladi, kam ishlatiladigani faqat havola bilan qoladi.
+lead: 1-tomda siz API’dan ma’lumot **oladigan** tomonda edingiz. Bu tomda o‘sha API’ni **o‘zingiz yozasiz**: Node.js qanday ishlashi, manzillar va javoblarni loyihalash, Express va NestJS, saytga kirish, ruxsatlar, xavfsizlik va testlar. Ishda kerak bo‘ladigan har funksiya to‘liq tushuntiriladi, kam ishlatiladigani uchun havola beriladi.
 ---
 
 ## Bu tom nimani beradi
 
-Roadmapning **2-bosqichi (4–8-haftalar)** — Node.js va NestJS’da tuzilmali REST API — va **4-bosqichi (12–14-haftalar)** — autentifikatsiya, avtorizatsiya, xavfsizlik va backend arxitekturasi — shu tomda. Ma’lumotlar bazasi (PostgreSQL, SQL, indekslar, tranzaksiyalar, Prisma) ataylab **3-tomga** qoldirilgan: bu tomda ma’lumotlar xotiradagi repository’da saqlanadi va arxitektura shunday quriladiki, 3-tomda bazani almashtirish bitta modulni o‘zgartirish bilan bo‘ladi.
+**Backend** — foydalanuvchi ko‘rmaydigan tomon: serverda ishlaydigan dastur. U so‘rovni qabul qiladi, kim yuborganini va ruxsatini tekshiradi, bazadan ma’lumot oladi va javob qaytaradi.
 
-Tom oxirida quyidagilarni qila olishingiz kerak:
+Bu tom reja bo‘yicha 4–8 va 12–14-haftalarga to‘g‘ri keladi. Ma’lumotlar bazasi ataylab **3-tomga** qoldirilgan: bu yerda ma’lumot xotirada saqlanadi, keyin bitta faylni almashtirib haqiqiy bazaga o‘tasiz.
 
-- Node.js’ning event loop’i va libuv qanday ishlashini, qaysi kod serverni “muzlatishini” tushuntirish.
-- HTTP so‘rovining hayot siklini, status kodlarni, keshlash va shartli so‘rov header’larini to‘g‘ri ishlatish.
-- REST resurslarini loyihalash: pagination, filtrlash, saralash, versiyalash, idempotency, xato formati.
-- Express’da va NestJS’da validatsiya, xatolarni boshqarish, logging va OpenAPI hujjati bilan API yozish.
-- Parol xeshlash, access/refresh token rotatsiyasi, RBAC va tashkilot (tenant) bo‘yicha ruxsatlarni joriy qilish.
-- OWASP API Security Top 10 bo‘yicha o‘z API’ingizni tekshirish.
-- Controller–service–repository qatlamlari, modulli monolit va ishonchlilik naqshlari (timeout, retry, idempotency, health check) bilan ishlash.
-- Unit va e2e testlar yozish.
+Tom oxirida quyidagilarni qila olasiz:
+
+- Qaysi kod serverni to‘xtatib qo‘yishini bilish va undan qochish.
+- So‘rovga to‘g‘ri javob kodi qaytarish: 200, 201, 404, 422 va boshqalar.
+- API manzillarini loyihalash: sahifalash, filtr, saralash, xatolar ko‘rinishi.
+- Express va NestJS’da ma’lumotni tekshiradigan, xatolarni to‘g‘ri qaytaradigan, hujjati bor API yozish.
+- Parolni xavfsiz saqlash, kirish va chiqish, rol va tashkilot bo‘yicha ruxsatlar.
+- API’ni eng ko‘p uchraydigan o‘nta hujumga tekshirish.
+- Kodni qatlamlarga bo‘lish va xizmat uzilib qolganda ham ishlaydigan qilish.
+- Testlar yozish.
 
 ## Loyiha: TaskFlow API
 
-1-tomdagi frontend `tasks`, `projects`, `users` bilan ishlagan va `/api/tasks` dan ma’lumot olgan edi — `409` (versiya eskirgan), `422` (validatsiya), `401` kabi javoblarni ko‘rgandi. Bu tomda xuddi shu API’ni server tomonda quramiz. Har bobdagi misollar shu domendan olingan:
+1-tomdagi sayt vazifalarni `/api/tasks` dan olgan edi va `409` (boshqa odam o‘zgartirgan), `422` (ma’lumot noto‘g‘ri), `401` (kirilmagan) javoblarini ko‘rgandi. Endi shu API’ni server tomonda quramiz. Hamma misol shu ma’lumotlar bilan:
 
 | Resurs | Maydonlar | Qaysi bobda chuqurlashadi |
 |---|---|---|
@@ -38,16 +40,16 @@ Tom oxirida quyidagilarni qila olishingiz kerak:
 | `tasks` | `id`, `projectId`, `title`, `status`, `priority`, `assigneeId`, `dueDate`, `version` | 3–7 — CRUD, pagination, validatsiya, optimistic locking |
 | `comments` | `id`, `taskId`, `authorId`, `body` | 10 — XSS va mass assignment |
 
-Capstone (26–32-haftalar) uchun backend poydevori shu tomda tayyor bo‘ladi: 27-haftadagi “NestJS backend foundation, authentication, RBAC” bosqichi 5–9-boblarga tayanadi.
+O‘quv rejasidagi yakuniy loyihaning (26–32-haftalar) server qismi 5–9-boblarga tayanadi.
 
-## Har mavzu bitta shablon bo‘yicha
+## Har mavzu bitta tartibda
 
-1-tomdagi shablon saqlangan: **vazifasi**, **qachon va qayerda**, **qanday ishlaydi** (jonli simulyatsiya bilan), **API kartalari**, **kamroq kerak bo‘ladi**, **muqobillar**, **tipik xatolar**, **xavfsizlik**, **yangi**, **mashqlar** va **manbalar**. API kartasi — bitta funksiya, metod yoki dekorator to‘liq: vazifasi, parametrlari, nima qaytaradi, misol va natijasi, qachon ishlatiladi va qachon emas, tipik xato.
+**Nima bu** va nega kerak, **qachon ishlatiladi**, **qanday ishlaydi** (simulyatsiya bilan), **kartalar**, **tipik xatolar**, **xavfsizlik**, **mashqlar**. Karta — bitta funksiya haqida hammasi: nima qiladi, nima qaytaradi, misol, qachon kerak va qayerda xato qilinadi. Masalan:
 
 ::: api res.status(code).json(body) ¦ Express
-Javob status kodini o‘rnatadi va obyektni JSON sifatida yuboradi: `Content-Type: application/json` header’ini qo‘yadi, obyektni `JSON.stringify` qiladi va javobni yakunlaydi.
+Foydalanuvchiga javob yuboradi: javob kodi (`201`) va ma’lumot (JSON). Obyektni matnga aylantirish va “bu JSON” degan headerni qo‘yish ishini o‘zi bajaradi.
 
-**Qaytaradi:** `res` — shuning uchun `status()` zanjir qilinadi; `json()` dan keyin javob yuborilgan bo‘ladi.
+**Qaytaradi:** `res` ning o‘zini, shuning uchun `status()` dan keyin nuqta qo‘yib davom ettiriladi. `json()` dan keyin javob ketib bo‘lgan bo‘ladi.
 
 ```js
 app.post('/api/tasks', (req, res) => {
@@ -56,56 +58,53 @@ app.post('/api/tasks', (req, res) => {
 })
 ```
 
-**Qachon:** deyarli har JSON endpoint’da. **Qachon emas:** fayl yoki stream yuborishda — `res.sendFile()` yoki `pipeline()`.
+**Qachon:** JSON qaytaradigan deyarli har manzilda. **Qachon emas:** fayl yuborishda — `res.sendFile()`.
 
-**Tipik xato:** bitta so‘rovga ikki marta javob berish (`return` unutilgan) — `ERR_HTTP_HEADERS_SENT` xatosi.
+**Tipik xato:** bitta so‘rovga ikki marta javob berish, odatda `return` unutilgani uchun: `ERR_HTTP_HEADERS_SENT`.
 :::
 
 ## Mashqlar bu tomda qanday ishlaydi
 
-1-tomdagi kabi mashqlarning hammasi shu yerning o‘zida, brauzerda tekshiriladi. Backend kodi odatda Node.js’da ishlaydi, shuning uchun sandbox’ga bir nechta narsa qo‘shilgan:
+Mashqlar shu sahifaning o‘zida tekshiriladi. Server kodi odatda brauzerda ishlamaydi, shuning uchun bir nechta narsaning o‘quv nusxasi qo‘shilgan:
 
-- **`express` — o‘quv versiyasi.** `express()`, `Router()`, `express.json()`, middleware zanjiri, xato middleware’i va Express 5’dagi kabi `async` handler xatolarini ushlash ishlaydi. Tarmoq yo‘q: so‘rov **`request(app).get('/api/tasks')`** bilan yuboriladi — bu `supertest` kutubxonasining soddalashtirilgan nusxasi. Javobda `status`, `body`, `headers` va `text` bor.
-- **Node shim’lari:** `process.env`, `process.exitCode`, `EventEmitter` (`import { EventEmitter } from 'node:events'`), `Buffer`’siz sodda `TextEncoder`, `setImmediate`. Fayl tizimi, haqiqiy tarmoq va thread pool yo‘q — ular kerak bo‘lgan mashqlar savol yoki “natijani toping” turida.
-- **`@nestjs/*` — NestJS’ning o‘quv modeli.** Dekoratorlar, modullar va DI, guard, pipe, interceptor, filter, `Test.createTestingModule`, OpenAPI va JWT ishlaydi, DI xatolari ham asl matnda chiqadi. So‘rov `call(app, 'GET /tasks', { headers })` bilan yuboriladi, TypeScript esa haqiqiy kompilyatorda tekshiriladi.
-- **“Natijani toping” mashqlarida** Node.js’ga xos tartib (masalan, `process.nextTick` va `setImmediate`) brauzerda aniq takrorlanmaydi. Bunday mashqlarda kutilgan natija Node.js 26’da tekshirib yozilgan va sizning javobingiz o‘sha bilan solishtiriladi.
+- **Express** — manzillar, middleware va xatolarni ushlash ishlaydi. Haqiqiy tarmoq yo‘q: so‘rov `request(app).get('/api/tasks')` bilan yuboriladi (haqiqiy loyihada buni `supertest` kutubxonasi qiladi). Javobda `status`, `body`, `headers` bor.
+- **Node.js’ning ayrim qismlari** — `process.env`, `EventEmitter`, `setImmediate`. Fayl tizimi va haqiqiy tarmoq yo‘q, ular kerak bo‘lgan mashqlar savol ko‘rinishida.
+- **NestJS** — modullar, guard, pipe, interceptor va testlar ishlaydi, xato matnlari ham asl nusxadagidek. So‘rov `call(app, 'GET /tasks', { headers })` bilan yuboriladi.
+- **“Natijani toping” mashqlari** — javobingiz haqiqiy Node.js 26 bergan natija bilan solishtiriladi.
 
-Matndagi Express misollarida **▶ Sinab ko‘rish** tugmasi bor: kod ishga tushadi va yozilgan manzilga so‘rov yuboriladi. Kattaroq narsani [Konsol](#konsol) da yozing: Express va NestJS namunalari tayyor.
+Matndagi Express misollarida **▶ Sinab ko‘rish** tugmasi bor. Kattaroq narsani [Konsol](#konsol) da yozing: Express va NestJS namunalari tayyor.
 
-::: tip Maslahat
-Haqiqiy loyihani kompyuteringizda ham yuritib boring: Node.js 26 LTS, `pnpm`, HTTP so‘rovlar uchun [Bruno](https://www.usebruno.com/) yoki VS Code’dagi REST Client. Sandbox — g‘oyani tez sinash uchun, loyiha — qo‘l bilan mustahkamlash uchun.
+::: tip O‘z kompyuteringizda ham yozing
+Brauzerdagi mashq g‘oyani tez sinash uchun. Haqiqiy loyihani ham birga yuritib boring: Node.js 26, `pnpm` va so‘rov yuborish uchun [Bruno](https://www.usebruno.com/) yoki VS Code’dagi REST Client.
 :::
 
 ## Ish muhiti
 
-| Vosita | Versiya | Nima uchun |
+| Nima | Versiya | Nima uchun |
 |---|---|---|
-| Node.js | 26 LTS (yoki 24 LTS) | Runtime; 26-versiyada Temporal va barqaror TypeScript type stripping |
-| Paket menejer | pnpm 12 | 1-tomdagi kabi: tez, qat’iy, supply chain sozlamalari bilan |
-| TypeScript | 6.0 (Nest 12 shuni o‘rnatadi) | Tiplar; Node’da `.ts` faylni bevosita ishga tushirish ham mumkin |
-| NestJS CLI | 12 | `nest new`, generatorlar, `nest upgrade` |
-| HTTP klient | Bruno, REST Client yoki `curl` | So‘rovlarni qo‘lda tekshirish |
-| Docker | — | 3-tomda; bu tomda shart emas |
+| Node.js | 26 LTS (yoki 24 LTS) | Server kodini ishga tushiradi |
+| Paket menejer | pnpm 12 | Kutubxonalarni o‘rnatadi |
+| TypeScript | 6.0 (Nest 12 shuni o‘rnatadi) | Kod xatolarini oldindan ko‘rsatadi |
+| NestJS CLI | 12 | Yangi loyiha va fayllar yaratadi: `nest new` |
+| So‘rov yuboradigan dastur | Bruno, REST Client yoki `curl` | API’ni qo‘lda tekshirish |
+| Docker | — | 3-tomda kerak bo‘ladi |
 
-Node.js versiyalarini boshqarish uchun [fnm](https://github.com/Schniz/fnm) yoki [nvm](https://github.com/nvm-sh/nvm) qulay: loyiha ildizidagi `.node-version` (yoki `.nvmrc`) faylida versiya yoziladi va jamoaning hammasi bir xil runtime’da ishlaydi.
+Kompyuterda bir necha Node.js versiyasini saqlash uchun [fnm](https://github.com/Schniz/fnm) yoki [nvm](https://github.com/nvm-sh/nvm) qulay. Loyihadagi `.node-version` faylida kerakli versiya yoziladi va jamoada hamma bir xilida ishlaydi.
 
 ## Bob va hafta xaritasi
 
-| Bob | Roadmap haftasi | Capstone’dagi o‘rni |
+| Bob | Hafta | Yakuniy loyihada nima uchun |
 |---|---|---|
-| 1–2 · Node.js runtime va API’lari | 4-hafta | stream bilan fayl yuklash, graceful shutdown |
-| 3 · HTTP va REST | 5-hafta | API kontrakti, pagination, xato formati |
-| 4 · Express | 5-hafta | middleware tafakkuri, NestJS ostidagi qatlam |
-| 5–6 · NestJS | 6–7-haftalar | modullar, DI, guard, pipe, interceptor |
-| 7 · API muhandisligi | 7–8-haftalar | DTO, validatsiya, OpenAPI, logging |
-| 8–9 · Auth va ruxsatlar | 12–13-haftalar | login, refresh token, RBAC, tashkilotlar |
-| 10 · Xavfsizlik | 13-hafta | OWASP API Top 10 tekshiruvi |
-| 11 · Arxitektura | 14-hafta | modulli monolit, ADR, ishonchlilik |
-| 12 · Testlash | 8- va 31-haftalar | unit, e2e, supertest |
+| 1–2 · Node.js | 4-hafta | Fayl yuklash, serverni toza to‘xtatish |
+| 3 · HTTP va REST | 5-hafta | Manzillar, sahifalash, xatolar |
+| 4 · Express | 5-hafta | So‘rov qanday bosqichlardan o‘tishini tushunish |
+| 5–6 · NestJS | 6–7-haftalar | Loyihaning asosi |
+| 7 · API muhandisligi | 7–8-haftalar | Ma’lumotni tekshirish, hujjat, jurnal |
+| 8–9 · Kirish va ruxsatlar | 12–13-haftalar | Login, rollar, tashkilotlar |
+| 10 · Xavfsizlik | 13-hafta | Hujumlarga tekshirish |
+| 11 · Arxitektura | 14-hafta | Kodni bo‘lish, ishonchlilik |
+| 12 · Testlash | 8- va 31-haftalar | Testlar |
 
-::: note Eslatma
-Bu tom yozilish jarayonida: tayyor boblar sidebar’da ochiq, qolganlari “yozilmoqda” belgisi bilan ko‘rinadi. Har bob tayyor bo‘lishi bilan shu yerga qo‘shiladi.
-:::
 
 ::: src
 - [Node.js: Releases](https://nodejs.org/en/about/previous-releases)

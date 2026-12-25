@@ -8,29 +8,29 @@ zonename: Muhandislik
 roadmap: 8- va 31-haftalar
 time: 10–12 soat
 versions: Vitest 5 · @nestjs/testing 12 · supertest 7 · Testcontainers · MSW 3 · fast-check 5 · k6 2
-lead: Test — o‘zgartirishga ishonch beradigan xavfsizlik to‘ri. Backend’da u yana uch narsani kafolatlaydi — kontrakt buzilmaydi (frontend va mobil ilova sinmaydi), ruxsatlar har endpoint’da ishlaydi (BOLA testlari) va tashqi servis yiqilganda tizim kutilgandek o‘zini tutadi. Bu bob test turlarini, Nest’ning test modulini, haqiqiy baza bilan integratsiya testlarini, tashqi HTTP’ni soxtalashtirishni, avtorizatsiya matritsasini va test sifatini o‘lchashni ko‘rsatadi.
+lead: Test — kod to‘g‘ri ishlayotganini o‘zi tekshiradigan kod. U bo‘lmasa, har o‘zgarishdan keyin hammasini qo‘lda sinash kerak. Serverda test yana uch narsani qo‘riqlaydi: javob ko‘rinishi buzilmasin, begona odam ma’lumotga kira olmasin, tashqi xizmat ishlamaganda dastur yiqilmasin. Bobda test turlari, NestJS’da test yozish, haqiqiy baza bilan tekshirish va ruxsatlar jadvali tushuntiriladi.
 ---
 
 ## Qaysi test nimani tekshiradi
 
-::: sim test-toplam | Unit, integratsiya va e2e nisbatini suring: qaysi xato qayerda ushlanadi, to‘plam necha daqiqa ishlaydi.
+::: sim test-toplam | Test turlari nisbatini o‘zgartiring: qaysi xato qayerda ushlanadi va hammasi necha daqiqa ketadi.
 :::
 
-| Tur | Nima | Tezlik | TaskFlow’da misol |
+| Tur | Nimani tekshiradi | Tezligi | TaskFlow’da misol |
 |---|---|---|---|
-| **Unit** | Bitta funksiya/klass, bog‘liqliklar soxta | ms | `transition()`, `canEditTask()`, `TasksService` soxta repo bilan |
-| **Integratsiya** | Kod + haqiqiy infratuzilma (baza, Redis) | 10–100 ms | `PrismaTasksRepository` optimistic locking bilan |
-| **E2E / API** | Butun Nest ilova HTTP orqali | 10–200 ms | `PATCH /api/v1/tasks/:id` → 412, 422, 200 |
-| **Kontrakt** | Javoblar OpenAPI/sxemaga mosmi | tez | Har e2e javobi `TaskResponseSchema` dan o‘tadi |
-| **Xavfsizlik** | Ruxsatlar, injeksiya, rate limit | tez | Avtorizatsiya matritsasi |
-| **Xossa** (property-based) | Tasodifiy kiritmalarda invariantlar | o‘rta | Pagination hech qachon element yo‘qotmaydi |
-| **Yuklama** | Kechikish va throughput chegarada | daqiqalar | k6: p95 < 300 ms, 200 so‘rov/s |
+| **Unit** | Bitta funksiya yoki klass, atrofi soxta | Millisekund | Holatni o‘zgartirish qoidasi |
+| **Integratsiya** | Kod va haqiqiy baza birga | 10–100 ms | Vazifani saqlash va qayta o‘qish |
+| **E2E / API** | Butun dastur, haqiqiy HTTP so‘rov bilan | 10–200 ms | `PATCH /api/v1/tasks/:id` → 412, 422, 200 |
+| **Kontrakt** | Javob hujjatdagidekmi | Tez | Har javob sxemadan o‘tadi |
+| **Xavfsizlik** | Kim nimaga kira oladi | Tez | Ruxsatlar jadvali |
+| **Xossa** | Yuzlab tasodifiy qiymatda qoida buzilmaydimi | O‘rta | Sahifalashda element yo‘qolmaydi |
+| **Yuklama** | Ko‘p odam birdan kirsa | Daqiqalar | k6: soniyasiga 200 so‘rov |
 
-**Qoida:** biznes qoidalar — unit (tez, ko‘p); ma’lumotlar bazasi bilan ishlash — integratsiya (soxta bazada SQL xatolari, migratsiyalar, tranzaksiyalar tekshirilmaydi); HTTP kontrakti va ruxsatlar — e2e. Hammasini e2e bilan tekshirish — sekin va xato joyini topish qiyin; hammasini mock bilan — tez, lekin haqiqiy xatolarni o‘tkazib yuboradi.
+**Qoida.** Dastur qoidalari — unit testda (tez, ko‘p). Bazaga so‘rovlar — integratsiyada: soxta bazada SQL xatosi ko‘rinmaydi. Javob ko‘rinishi va ruxsatlar — e2e’da. Hammasini e2e bilan tekshirsangiz sekin bo‘ladi, hammasini soxtalashtirsangiz haqiqiy xato o‘tib ketadi.
 
 ## Vitest backend’da
 
-NestJS 12 da yangi loyihalar Vitest bilan yaratiladi (1-tomdagi bilan bir xil vosita). Backend uchun farqlar:
+**Vitest** — testlarni ishga tushiradigan dastur, 1-tomdagining o‘zi. NestJS 12 yangi loyihalarga uni o‘zi qo‘yadi. Serverda sozlamasi biroz boshqacha:
 
 ```ts
 // vitest.config.ts
@@ -49,21 +49,31 @@ export default defineConfig({
 })
 ```
 
+::: izoh
+`plugins: [swc.vite()]` :: NestJS dekoratorlardan tip ma’lumotini oladi, uni SWC saqlab qoladi. Busiz bog‘liqliklar topilmaydi.
+`environment: 'node'` :: Testlar brauzerda emas, Node.js’da ishlaydi.
+`globalSetup: ['test/global-setup.ts']` :: Hamma testdan oldin bir marta: masalan, bazani ishga tushirish.
+`pool: 'forks'` :: Har ishchi alohida jarayon, ular bir-biriga xalaqit bermaydi.
+`coverage: { provider: 'v8',…` :: Kodning kamida 80 foiz qatori testlarda ishlagan bo‘lsin.
+:::
+
 ### Test dublyorlari
+
+Testda haqiqiy narsa (baza, email) o‘rniga qo‘yiladigan soxta nusxa. Turlari:
 
 | Turi | Nima | Qachon |
 |---|---|---|
-| **Fake** | Ishlaydigan soddalashtirilgan implementatsiya (xotiradagi repository) | Port’lar uchun eng yaxshi tanlov — testlar xulqni tekshiradi |
-| **Stub** | Tayyor javob qaytaradi | “Hamkor 503 qaytarsa nima bo‘ladi?” |
-| **Spy** | Haqiqiyni o‘raydi, chaqiruvlarni yozadi | “E-pochta yuborildimi?” |
-| **Mock** | Kutilgan chaqiruvlar oldindan belgilanadi | Kam: testlar implementatsiyaga bog‘lanib qoladi |
+| **Fake** | Haqiqatan ishlaydigan sodda nusxa: ma’lumotni xotirada saqlaydi | Eng yaxshi tanlov |
+| **Stub** | Doim tayyor javob qaytaradi | “Hamkor 503 qaytarsa nima bo‘ladi?” |
+| **Spy** | Haqiqiysini kuzatadi, chaqiruvlarni yozib boradi | “Xat yuborildimi?” |
+| **Mock** | Qanday chaqirilishi oldindan belgilanadi | Kam: kod ozgina o‘zgarsa, test buziladi |
 
-`vi.mock('../tasks.repository')` (modulni almashtirish) o‘rniga **DI orqali soxta implementatsiya** bering — 5-bobdagi provider token’lari aynan shu uchun.
+Soxta nusxani `vi.mock(...)` bilan emas, NestJS’ning o‘zi orqali bering: 5-bobdagi provider’lar aynan shu uchun almashtiriladigan qilingan.
 
 ## Nest test moduli
 
 ::: api Test.createTestingModule() / overrideProvider() / useMocker() / compile() ¦ @nestjs/testing
-Haqiqiy Nest DI konteynerini test uchun quradi — modul yoki uning bir qismi, istalgan provider almashtiriladi.
+Faqat test uchun kichik NestJS dasturini yig‘adi. Istalgan qismini soxtasiga almashtirsa bo‘ladi.
 
 ```ts
 describe('TasksService', () => {
@@ -86,23 +96,33 @@ describe('TasksService', () => {
   })
 })
 ```
+::: izoh
+`repo = new MemoryTasksRepository()` :: Baza o‘rniga xotirada saqlaydigan soxta nusxa. Har testda yangisi.
+`{ provide: TASKS_REPO, useValue: repo }` :: Servis bazani so‘rasa, shu soxtasi beriladi.
+`{ provide: CLOCK, useValue: fixedClock(…` :: Soat ham soxta: test doim bir xil vaqtda ishlaydi.
+`.useMocker(token => …` :: Qolgan bog‘liqliklarga bo‘sh nusxa qo‘yadi.
+`aTask().withStatus('done').build()` :: Bajarilgan vazifa yasaydi.
+`.rejects.toBeInstanceOf(ForbiddenException)` :: Kutilayotgan natija: ruxsat yo‘q degan xato chiqsin.
+:::
 
-| Metod | Nima |
+| Metod | Nima qiladi |
 |---|---|
-| `.overrideProvider(X).useValue/useClass/useFactory` | Modul ichidagi provider’ni almashtirish |
-| `.overrideGuard(G)`, `.overrideInterceptor`, `.overridePipe`, `.overrideFilter` | Global yoki dekoratordagilarni almashtirish |
-| `.overrideModule(M).useModule(N)` | Butun modulni almashtirish |
-| `.useMocker(factory)` | Topilmagan bog‘liqliklar uchun avtomatik soxta |
-| `moduleRef.get(X)` / `resolve(X)` | Singleton / request-scoped nusxani olish |
-| `moduleRef.createNestApplication()` | E2E uchun to‘liq ilova |
+| `.overrideProvider(X).useValue/useClass/useFactory` | Modul ichidagi bitta qismni almashtiradi |
+| `.overrideGuard(G)`, `.overrideInterceptor`, `.overridePipe`, `.overrideFilter` | Guard, interceptor va boshqalarni almashtiradi |
+| `.overrideModule(M).useModule(N)` | Butun modulni almashtiradi |
+| `.useMocker(factory)` | Topilmagan bog‘liqliklarga soxta nusxa qo‘yadi |
+| `moduleRef.get(X)` / `resolve(X)` | Tayyor obyektni oladi (`resolve` — har so‘rovga alohida yaratiladiganini) |
+| `moduleRef.createNestApplication()` | E2E uchun to‘liq dastur |
 
-**Tipik xato:** auth guard’ni hamma testlarda `overrideGuard(...).useValue({ canActivate: () => true })` bilan o‘chirib qo‘yish — keyin ruxsatlar hech qayerda tekshirilmaydi. Buning o‘rniga test token’lari bilan haqiqiy guard ishlasin.
+**Tipik xato:** hamma testda guard’ni o‘chirib qo‘yish. Keyin ruxsatlar hech qayerda tekshirilmay qoladi. O‘rniga test uchun token yasab, haqiqiy guard ishlayversin.
 :::
 
 ## E2E testlar
 
+**E2E** (end-to-end) — dasturni foydalanuvchi kabi tashqaridan tekshirish: haqiqiy so‘rov yuboriladi va javobi ko‘riladi.
+
 ::: api request(app.getHttpServer()) ¦ supertest
-Nest ilovasini portsiz HTTP orqali chaqiradi (4-bobdagi `request(app)` ning o‘zi).
+Dasturga test ichidan HTTP so‘rov yuboradi, port ochish shart emas (4-bobdagi `request(app)` kabi).
 
 ```ts
 // test/tasks.e2e-spec.ts
@@ -125,12 +145,19 @@ it('PATCH eski versiya bilan — 412 problem', async () => {
 })
 ```
 
-**Eng muhim qoida:** `main.ts` dagi sozlamalar (`setGlobalPrefix`, `enableVersioning`, global pipe/filter, `useSecurityHeaders`) **bitta funksiyaga** (`configureApp(app)`) chiqariladi va testda ham chaqiriladi — aks holda testlar production’dan boshqa ilovani tekshiradi (validatsiya yo‘q, xato formati boshqa).
+::: izoh
+`imports: [AppModule]` :: Butun dastur yig‘iladi, faqat email yuboruvchi soxta.
+`configureApp(app)` :: `main.ts` dagi sozlamalarning **aynan o‘zi** qo‘llanadi.
+`.set('If-Match', '"v0"')` :: Ataylab eski versiya raqami yuboriladi.
+`.expect(412)` :: Server “bu eski nusxa” deb rad etishi kerak.
+:::
+
+**Eng muhim qoida:** `main.ts` dagi sozlamalarni **bitta funksiyaga** (`configureApp(app)`) chiqaring va testda ham shuni chaqiring. Aks holda test haqiqiy dasturni emas, tekshiruvsiz boshqa nusxasini sinaydi.
 :::
 
 ## Haqiqiy baza bilan integratsiya
 
-Repository testlarini soxta bazada yozish — SQL xatolari, indekslar, `UNIQUE` cheklovlari, tranzaksiya izolyatsiyasi tekshirilmaydi degani. **Testcontainers** testlar uchun Docker’da haqiqiy Postgres ko‘taradi:
+Bazaga so‘rovlarni soxta baza bilan tekshirsangiz, SQL xatosi, takror qiymat va tranzaksiyalar tekshirilmay qoladi. **Testcontainers** testlar uchun Docker’da haqiqiy PostgreSQL ochadi va oxirida o‘chiradi:
 
 ```ts
 // test/global-setup.ts
@@ -143,17 +170,17 @@ export default async function setup() {
 }
 ```
 
-Testlar orasida izolyatsiya: har test tranzaksiyada va oxirida `ROLLBACK`, yoki jadvallarni `TRUNCATE`, yoki har Vitest ishchisi uchun alohida sxema. To‘liq tafsilot — 3-tomda (Prisma bilan).
+Testlar bir-biriga xalaqit bermasligi uchun har biri tranzaksiya ichida ishlaydi va oxirida bekor qilinadi (`ROLLBACK`), yoki har ishchiga alohida baza beriladi. Batafsil 3-tomda.
 
-::: sim test-baza | Parallel testlar bitta bazani bo‘lishsa nima bo‘ladi — va uni tuzatishning ikki yo‘li.
+::: sim test-baza | Bir vaqtda ishlagan testlar bitta bazaga yozsa nima bo‘ladi — va tuzatishning ikki yo‘li.
 :::
 
 ## Tashqi HTTP’ni soxtalashtirish
 
-Testlar **hech qachon** haqiqiy tashqi API’ga bormaydi (sekin, beqaror, pulli, ma’lumot sizishi). Ikki yo‘l: adapter’ni DI orqali almashtirish (unit) yoki tarmoq darajasida ushlash (integratsiya/e2e).
+Test **hech qachon** haqiqiy tashqi xizmatga murojaat qilmasin: sekin, pulli va u ishlamasa, testingiz ham yiqiladi. Yo o‘sha xizmat bilan gaplashadigan klassni soxtasiga almashtiring, yo so‘rovni yo‘lda ushlang.
 
 ::: api setupServer() / http / HttpResponse ¦ msw/node (MSW 3)
-Mock Service Worker — `fetch`/Undici so‘rovlarini tarmoq darajasida ushlaydi; kod o‘zgarmaydi.
+Koddan chiqqan `fetch` so‘rovini tarmoqqa chiqmasdan ushlab, tayyor javob qaytaradi. Kodning o‘zi o‘zgarmaydi.
 
 ```ts
 import { setupServer } from 'msw/node'
@@ -172,21 +199,31 @@ it('hamkor 503 — keshdagi kursni qaytaradi', async () => {
 })
 ```
 
-**Muqobil:** Undici’ning `MockAgent` (`setGlobalDispatcher`) — qo‘shimcha paketsiz.
+::: izoh
+`http.get('https://api.partner.uz/rates',…` :: Shu manzilga so‘rov bo‘lsa, tayyor kurs qaytadi.
+`server.listen({ onUnhandledFrame: 'error' })` :: Kutilmagan manzilga so‘rov ketsa, test yiqiladi.
+`afterEach(() => server.resetHandlers())` :: Bitta testda o‘zgartirilgani keyingisiga o‘tmaydi.
+`new HttpResponse(null, { status: 503 })` :: Shu testda hamkor “ishlamayapti”.
+`toEqual({ value: 12600, stale: true })` :: Dastur saqlangan eski kursni berishi kerak, yiqilmasligi kerak.
+:::
+
+**Boshqa yo‘l:** Undici’ning `MockAgent` i, qo‘shimcha paket kerak emas.
 :::
 
 ## Vaqt, tasodif va test ma’lumotlari
 
-- **Vaqt** — `Clock` porti (5-bob mashqi) yoki `vi.useFakeTimers()` + `vi.setSystemTime()`; token muddati, rate limit oynasi, eskirgan sessiyalar shunday tekshiriladi.
-- **Tasodif** — UUID va token generatorlari ham DI orqali; xossa testlari esa **seed** bilan takrorlanadigan bo‘ladi.
-- **Test ma’lumotlari** — builder/factory: `aTask().withStatus('done').assignedTo(ali).build()`. Faqat test uchun muhim maydonlar ko‘rsatiladi, qolganlari — mantiqiy standartlar. Testlar umumiy o‘zgaruvchan fixture’larni bo‘lishmaydi.
-- **Barqaror snapshot’lar** — o‘zgaruvchan maydonlar (`id`, `createdAt`, `requestId`) placeholder bilan almashtiriladi.
+Test har doim bir xil natija berishi kerak. Buning uchun o‘zgaruvchan narsalarni qo‘lga oling:
+
+- **Vaqt** — soxta soat (5-bob) yoki `vi.useFakeTimers()`. Token muddati shunday tekshiriladi: 15 daqiqa kutib o‘tirmaysiz.
+- **Tasodifiy qiymat** — `id` va token yasaydigan narsa ham almashtiriladi. Tasodifiy testlarda **seed** (boshlang‘ich son) yozib qo‘yiladi, shunda xatoni takrorlasa bo‘ladi.
+- **Ma’lumotlar** — `aTask().withStatus('done').build()` kabi yordamchi: faqat shu test uchun muhim maydon yoziladi, qolgani o‘zi to‘ldiriladi.
+- **Umumiy ma’lumotni bo‘lishmang** — bitta test o‘zgartirsa, boshqasi yiqiladi.
 
 ## Avtorizatsiya matritsasi
 
-9-bobdagi BOLA/BFLA xatolarini qo‘lda yozilgan bir-ikkita test ushlamaydi — kimdir yangi endpoint qo‘shadi va testni unutadi. Yechim: **matritsa ma’lumot sifatida**, testlar undan yaratiladi.
+Bir-ikkita qo‘lda yozilgan test ruxsat xatosini ushlamaydi: kimdir yangi manzil qo‘shadi va testini unutadi. Yechim — “kim nima qila oladi” **jadvali**, testlar undan o‘zi yaraladi.
 
-::: sim ruxsat-matritsa | Har ustun va qatorni aylanib chiqing, oxirida unutilgan endpoint nima qilishini ko‘ring.
+::: sim ruxsat-matritsa | Qator va ustunlarni ko‘ring, oxirida unutilgan manzil nima qilishini kuzating.
 :::
 
 ```ts
@@ -206,12 +243,20 @@ describe.each(MATRIX)('$method $path', ({ method, path, expect: want }) => {
 it('har endpoint matritsada', () => expect(listRoutes(app).filter(r => !inMatrix(r))).toEqual([]))
 ```
 
+::: izoh
+`const MATRIX = [` :: Har qator: manzil va har kim uchun kutilgan javob kodi.
+`describe.each(MATRIX)` :: Har qatorga alohida testlar guruhi yaratadi.
+`it.each(Object.entries(want))` :: Har odam uchun bitta test: “viewer → 403”.
+`as(actor)[method](fill(path))` :: Shu odam nomidan so‘rov yuboradi.
+`listRoutes(app).filter(r => !inMatrix(r))` :: Jadvalda yo‘q manzillarni topadi. Bittasi bo‘lsa ham test yiqiladi.
+:::
+
 ## Kontrakt va xossa testlari
 
-**Kontrakt:** e2e javoblari javob sxemasidan (`TaskResponseSchema.parse(res.body)`) yoki OpenAPI’dan o‘tkaziladi — hujjat va haqiqat ajralmaydi. Ko‘p jamoali tizimlarda — consumer-driven kontraktlar (Pact): iste’molchi kutganini yozadi, provayder CI’da tekshiradi.
+**Kontrakt testi** — e2e’da kelgan javobni hujjatdagi sxemadan ham o‘tkazish: `TaskResponseSchema.parse(res.body)`. Shunda hujjat bilan haqiqat ajralib ketmaydi. Ko‘p jamoa bo‘lsa, **Pact** ishlatiladi: so‘rovchi nima kutishini yozadi, server shuni tekshiradi.
 
 ::: api fc.assert / fc.property / arbitraries ¦ fast-check
-Xossaga asoslangan test: “har qanday kiritma uchun bu xossa to‘g‘ri” — kutubxona yuzlab tasodifiy kiritma yaratadi, xato topsa — uni eng kichik misolgacha **qisqartiradi** (shrinking).
+Bitta misol emas, **qoida** tekshiriladi: “qanday ro‘yxat bo‘lsa ham, sahifalashda element yo‘qolmaydi”. Kutubxona yuzlab tasodifiy qiymat yaratadi. Xato topsa, uni eng kichik misolgacha qisqartirib ko‘rsatadi.
 
 ```ts
 import * as fc from 'fast-check'
@@ -228,18 +273,26 @@ it('cursor pagination hech narsani yo‘qotmaydi va takrorlamaydi', async () => 
 })
 ```
 
-**Qachon:** parser’lar, pagination, ruxsat qoidalari, serializatsiya, pul hisob-kitoblari — chegaraviy holatlar ko‘p joylar.
+::: izoh
+`fc.uniqueArray(fc.integer({ min: 1, max: 10_000 }),…` :: 200 tagacha takrorlanmas sondan iborat tasodifiy ro‘yxat.
+`fc.integer({ min: 1, max: 50 })` :: Sahifa hajmi ham tasodifiy.
+`expect(all.map(x => x.id)).toEqual(` :: Hamma sahifani yig‘sak, asl ro‘yxat chiqishi kerak.
+:::
 
-**Tipik xato:** `await` ni unutish. fast-check 5 da `fc.assert` doim Promise qaytaradi: `await` siz xossa buzilsa ham test yashil ko‘rinadi, xato esa pastda “Unhandled Rejection” bo‘lib chiqadi.
+**Qachon:** chegaraviy holatlar ko‘p joyda: sahifalash, matnni o‘qish, pul hisobi, ruxsat qoidalari.
+
+**Tipik xato:** `await` ni unutish. fast-check 5 da `fc.assert` doim Promise qaytaradi: `await` siz qoida buzilsa ham test yashil ko‘rinadi.
 :::
 
 ## Test sifatini o‘lchash
 
-- **Qamrov (coverage)** — qaysi qatorlar ishladi; past qamrov — signal, yuqori qamrov — kafolat emas (tekshiruvsiz test ham qatorni “qamraydi”).
-- **Mutatsion test** (Stryker) — kodga ataylab xato kiritadi (`>` → `>=`, `&&` → `||`) va testlar uni ushlaydimi tekshiradi; “tirik qolgan mutant” — tekshirilmagan xulq. Har PR’da emas, muhim modullar uchun davriy.
-- **Beqaror (flaky) testlar** — vaqt, tartib, umumiy holat, tarmoq, parallellik sabab bo‘ladi. Qoida: beqaror test darhol karantinga va tuzatishga; “qayta ishga tushirish” — yechim emas.
+- **Qamrov (coverage)** — kodning necha foizi testlarda ishladi. Kam bo‘lsa — yomon belgi, ko‘p bo‘lsa — kafolat emas: hech narsani tekshirmaydigan test ham qatorni “ishlatadi”.
+- **Mutatsion test** (Stryker) — kodga ataylab xato kiritadi (`>` → `>=`) va testlar buni sezadimi, qaraydi. Sezmasa, o‘sha joy tekshirilmagan ekan.
+- **Beqaror (flaky) testlar** — goh o‘tadi, goh yiqiladi. Sababi — vaqt, umumiy ma’lumot yoki tarmoq. Darhol tuzating; qayta ishga tushirish yechim emas.
 
 ## Yuklama testi
+
+Ko‘p odam birdan kirsa, server qanday ishlashini tekshiradi. **k6** — shunday “odamlar”ni yaratadigan dastur:
 
 ```js
 // load/tasks.js — k6
@@ -257,7 +310,14 @@ export default function () {
 }
 ```
 
-Yuklama testi production’ga o‘xshash muhitda (staging), haqiqatga yaqin ma’lumot hajmi bilan; natija — qayerda tiqilinch (baza indekslari, N+1, pool hajmi). 3-tomda kuzatuv vositalari bilan birga.
+::: izoh
+`stages: [{ duration: '1m', target: 50 },…` :: Bir daqiqada 50 ta, keyin 200 ta “odam”gacha ko‘payadi, oxirida kamayadi.
+`http_req_duration: ['p(95)<300']` :: Talab: 100 so‘rovdan 95 tasi 300 millisekunddan tez javob olsin.
+`http_req_failed: ['rate<0.01']` :: Xatolar 1 foizdan kam bo‘lsin.
+`sleep(1)` :: Haqiqiy odam kabi bir soniya kutadi.
+:::
+
+Buni haqiqiy serverda emas, unga o‘xshash sinov serverida ishlating. Natija qayer sekinlashtirayotganini ko‘rsatadi: ko‘pincha bu bazadagi so‘rovlar (3-tom).
 
 ::: rare
 - **`node:test`** — Node’ning o‘rnatilgan test runner’i: `node --test`, `mock.fn()`, `mock.timers`, snapshot; bog‘liqliksiz kichik paketlar uchun. [Hujjat](https://nodejs.org/api/test.html)
@@ -270,44 +330,44 @@ Yuklama testi production’ga o‘xshash muhitda (staging), haqiqatga yaqin ma�
 
 ## Muqobillar
 
-| Vosita | Qachon |
+| Asbob | Qachon |
 |---|---|
-| **Vitest** | Nest 12 standarti, tez, ESM, 1-tom bilan bir xil |
-| **Jest** | Mavjud Nest (≤ 11) loyihalarining ko‘pchiligi; ESM bilan qiyinroq |
-| **node:test** | Bog‘liqliksiz kutubxonalar, oddiy skriptlar |
-| **Playwright API testing** | Frontend e2e bilan bitta vositada API ham |
-| **Bruno / Postman to‘plamlari** | Qo‘lda tekshiruv, hujjat; avtomatik testlarni almashtirmaydi |
+| **Vitest** | Yangi loyihalar, NestJS 12 |
+| **Jest** | Eski NestJS loyihalarining ko‘pchiligi |
+| **node:test** | Kichik skript va kutubxonalar, o‘rnatish shart emas |
+| **Playwright** | Sayt va API’ni bitta asbob bilan tekshirish |
+| **Bruno, Postman** | Qo‘lda sinab ko‘rish; avtomatik testning o‘rnini bosmaydi |
 
 ## Tipik xatolar
 
-1. **E2E’da `main.ts` sozlamalari yo‘q** — testlar boshqa ilovani tekshiradi.
-2. **Guard’larni testlarda o‘chirish** — ruxsat xatolari CI’dan o‘tib ketadi.
-3. **Hamma narsani mock qilish** — testlar implementatsiyani takrorlaydi, refaktoring testlarni sindiradi.
-4. **Repository’ni soxta bazada test qilish** — SQL xatolari production’da chiqadi.
-5. **Haqiqiy tashqi API’ga so‘rov** testlardan.
-6. **Umumiy o‘zgaruvchan fixture** — testlar tartibga bog‘liq, parallelda yiqiladi.
-7. **`Date.now()` va `Math.random()` to‘g‘ridan-to‘g‘ri** — beqaror testlar.
-8. **Faqat “happy path”** — 400/401/403/404/409/412/422 holatlari tekshirilmaydi.
-9. **Qamrov foiziga sig‘inish** — tekshiruvsiz testlar.
+1. **E2E’da `main.ts` sozlamalari yo‘q** — boshqa dastur tekshiriladi.
+2. **Guard testlarda o‘chirilgan** — ruxsat xatosi o‘tib ketadi.
+3. **Hammasi soxtalashtirilgan** — kod ozgina o‘zgarsa, testlar buziladi, haqiqiy xatoni esa sezmaydi.
+4. **Bazaga so‘rovlar soxta bazada tekshirilgan.**
+5. **Test haqiqiy tashqi xizmatga murojaat qiladi.**
+6. **Testlar umumiy ma’lumotni o‘zgartiradi.**
+7. **`Date.now()` va `Math.random()` to‘g‘ridan-to‘g‘ri** — beqaror test.
+8. **Faqat hammasi yaxshi bo‘lgan holat tekshirilgan** — 400, 401, 403, 404, 409 yo‘q.
+9. **Faqat foiz ortidan quvish.**
 
 ## Xavfsizlik testlari
 
-- [ ] Avtorizatsiya matritsasi har endpoint uchun (anonim, rollar, boshqa tenant) va “matritsada yo‘q endpoint” tekshiruvi.
-- [ ] Mass assignment: har PATCH/POST’da taqiqlangan maydonlar bilan so‘rov → 400/403.
-- [ ] Injeksiya: qidiruv va saralash parametrlarida SQL/operator payload’lari → 400, 500 emas.
-- [ ] Rate limit: login’ga N+1 so‘rov → 429 va `Retry-After`.
-- [ ] Xato javoblarida stack trace va ichki xabar yo‘qligi.
-- [ ] Token: muddati o‘tgan, boshqa `aud`, `alg: none`, o‘zgartirilgan imzo → 401.
-- [ ] CI’da SAST, bog‘liqliklar va sirlar skaneri (10-bob).
+- [ ] Ruxsatlar jadvali har manzil uchun bor; jadvalda yo‘q manzil testni yiqitadi.
+- [ ] Taqiqlangan maydon yuborilsa → 400 yoki 403.
+- [ ] Qidiruvga SQL yozilsa → 400, 500 emas.
+- [ ] Kirishga ko‘p marta urinilsa → 429 va `Retry-After`.
+- [ ] Xato javobida kod qatorlari va ichki matn yo‘q.
+- [ ] Token: muddati o‘tgan, boshqa xizmatniki, imzosiz yoki o‘zgartirilgan → 401.
+- [ ] Har pull request’da kod, paketlar va maxfiy qiymatlar tekshiriladi (10-bob).
 
 ::: new 2025–2026
-- **Vitest 5** (2026-09) — tezlik, `vi.when`, `clearMocks` standart holatda yoqilgan, Temporal’ni soxtalashtirish; 4.0 (2025-10) da Browser Mode barqaror bo‘lgan edi.
-- **MSW 3** (2026-09) — faqat ESM, Node 22+, `onUnhandledRequest` → `onUnhandledFrame`.
-- **NestJS 12** — yangi loyihalar Vitest bilan (ESM rejimida), hujjatlardagi misollar `vi.fn()` bilan.
-- **fast-check 5** (2026-dekabr) — faqat ESM, Node 22.12+; default import olib tashlandi (`import * as fc`), `fc.assert` endi har doim `await` qilinadi.
-- **k6 2.0** (2026-may) — `expect()` tekshiruvlari, CI uchun JSON xulosa, OpenTelemetry chiqishi; `externally-controlled` executor va `k6 pause/scale` buyruqlari olib tashlandi. TypeScript skriptlar 1.0 dan beri to‘g‘ridan-to‘g‘ri ishlaydi.
-- **Node test runner** — snapshot testlari va `mock.timers` barqarorlashdi.
-- **AI yordamchilar** testlar yozishni tezlashtirdi — lekin ular ko‘pincha implementatsiyani takrorlaydi; testning **nimani** tekshirishini inson belgilaydi (4-tom).
+- **Vitest 5** (2026-09) — tezroq, `vi.when` qo‘shildi, `clearMocks` odatiy holatda yoqilgan.
+- **MSW 3** (2026-09) — faqat ESM, Node 22+; `onUnhandledRequest` → `onUnhandledFrame`.
+- **NestJS 12** — yangi loyihalar Vitest bilan.
+- **fast-check 5** (2026-dekabr) — faqat ESM, Node 22.12+; `import * as fc`, `fc.assert` doim `await` bilan.
+- **k6 2.0** (2026-may) — `expect()` tekshiruvlari, natijani JSON’da berish; `k6 pause/scale` olib tashlandi.
+- **Node’ning o‘z testlari** — snapshot va soxta vaqt barqarorlashdi.
+- **AI yordamchilar** testni tez yozadi, lekin ko‘pincha kodni takrorlaydi. Nimani tekshirishni odam belgilasin (4-tom).
 :::
 
 ## Mashqlar

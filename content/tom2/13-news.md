@@ -8,40 +8,42 @@ zonename: Ma’lumotnoma
 roadmap: har oy qayta ko‘rib chiqish
 time: 2 soat
 versions: holat — 2026-yil 1-dekabr
-lead: Backend ekotizimi ham tez o‘zgaradi: so‘nggi 15 oyda Node.js reliz jadvalini butunlay qayta qurdi, NestJS ES modullarga va Standard Schema’ga o‘tdi, Prisma Rust dvigatelidan voz kechdi, npm ta’minot zanjiri hujumlariga qarshi qoidalarni qattiqlashtirdi, OWASP esa veb xavflari ro‘yxatini yangiladi. Bu bob o‘zgarishlarni bir joyga yig‘adi, ularning TaskFlow’ga ta’sirini ko‘rsatadi va yangiliklarni qanday kuzatishni o‘rgatadi.
+lead: Server dasturlashda ham har yili ko‘p narsa o‘zgaradi: yangi versiyalar chiqadi, eskilari tuzatishsiz qoladi, yangi xavflar paydo bo‘ladi. Bobda so‘nggi 15 oydagi muhim o‘zgarishlar bir joyga yig‘ilgan: nima o‘zgardi, TaskFlow’ga qanday ta’sir qiladi va yangiliklarni o‘zingiz qanday kuzatasiz.
 ---
 
 ## 15 oylik xronologiya
 
-::: sim yangilik-backend | O‘n besh bekat: har birida nima o‘zgargani va nima qilish kerakligi.
+::: sim yangilik-backend | O‘n besh voqea: har birida nima o‘zgargani va nima qilish kerakligi.
 :::
 
 ## Joriy versiyalar
 
-| Texnologiya | Holat (2026-12-25) | Eslatma | Bob |
+Jadvaldagi so‘zlar: **LTS** — uzoq muddat tuzatib boriladigan versiya, serverda shuni ishlating. **Maintenance** — faqat xavfsizlik tuzatishlari chiqadi. **EOL** — endi hech narsa tuzatilmaydi, yangilash shart.
+
+| Texnologiya | Holati (2026-12-25) | Izoh | Bob |
 |---|---|---|---|
-| Node.js | **26** — Active LTS; 24 — Maintenance LTS (2028-04 gacha); 22 — Maintenance (2027-04-30 da EOL) | 20 — EOL (2026-04-30); 27 — Alpha | 1–2 |
-| NestJS | **12.7** | ESM core, Node 20.19+/22.12+, TypeScript 6 | 5–6 |
-| Express | **5.x** (5.3) | 4.x — Maintenance, EOL “2026-10-01 dan oldin emas” | 4 |
-| helmet | **9** (2026-12) | Node 22+ kerak; `helmet()` standart chaqiruvi o‘zgarmadi | 4, 10 |
-| Fastify / Hono | 5.x / 4.x | Muqobil HTTP qatlamlari | 4–5 |
-| TypeScript | 7.1 (Go kompilyatori); Nest loyihalarida — 6.0 | Dekorator metadata’si va tooling 6.0 da | 1-tom 3-bob |
+| Node.js | **26** — LTS; 24 — Maintenance (2028-04 gacha); 22 — Maintenance (2027-04-30 gacha) | 20 — EOL; 27 — hali sinovda | 1–2 |
+| NestJS | **12.7** | `import` asosida, Node 20.19+/22.12+, TypeScript 6 | 5–6 |
+| Express | **5.x** (5.3) | 4.x — Maintenance, 2026-10-01 dan keyin istalgan payt to‘xtaydi | 4 |
+| helmet | **9** (2026-12) | Node 22+ kerak; `helmet()` ishlatilishi o‘zgarmadi | 4, 10 |
+| Fastify / Hono | 5.x / 4.x | Express o‘rniga ishlatsa bo‘ladi | 4–5 |
+| TypeScript | 7.1; NestJS loyihalarida — 6.0 | NestJS dekoratorlari hozircha 6.0 da | 1-tom 3-bob |
 | Zod | 4.6 | `z.compile()` (4.5 dan), `z.toJSONSchema()` | 6–7 |
 | @nestjs/swagger | 12 | `standardSchemaConverter` | 7 |
-| OpenAPI | 3.2 (3.1 — eng keng qo‘llab-quvvatlangan) | Ierarxik teglar, oqimli javoblar | 7 |
+| OpenAPI | 3.2 (3.1 ni ko‘proq asbob tushunadi) | Bo‘lib-bo‘lib keladigan javoblar | 7 |
 | jose / @nestjs/jwt | 6.x / 12 | — | 8 |
-| Vitest / MSW | 5.1 / 3.0 | Nest 12 ESM loyihalarida standart | 12 |
-| OpenTelemetry JS | 3.x | `@nestjs/observe` — Nest’ga xos muqobil | 11 |
-| Prisma | 8.0 (2026-12-22); qo‘llanma 7.10 ustida | 8 — boshqa so‘rov API’si, hozircha PostgreSQL uchun tayyor | 3-tom |
+| Vitest / MSW | 5.1 / 3.0 | NestJS 12 ning yangi loyihalarida odatiy | 12 |
+| OpenTelemetry JS | 3.x | `@nestjs/observe` — faqat NestJS uchun | 11 |
+| Prisma | 8.0 (2026-12-22); qo‘llanma 7.10 ustida | 8 da so‘rov yozish boshqacha, hozircha faqat PostgreSQL | 3-tom |
 | PostgreSQL | 19 (18 ham) | `ON CONFLICT DO SELECT`, `uuidv7()` | 3-tom |
-| npm / pnpm | 12 / 12 | Install skriptlari standart holatda o‘chiq | 10 |
+| npm / pnpm | 12 / 12 | Paketlarning o‘rnatish skriptlari o‘zi ishlamaydi | 10 |
 
 ## Runtime
 
 ::: new Node.js 26 va yangi reliz jadvali
-**Node 26** (2026-may, LTS — 2026-oktabr): `Temporal` standart holatda yoqilgan, V8 14.6, Undici 8; eski `_stream_*` modullari va `--experimental-transform-types` olib tashlandi; TypeScript type stripping barqaror (`node app.ts` — faqat tiplarni o‘chiradi, enum/namespace’siz).
+**Node 26** (2026-may, LTS — 2026-oktabr): sana va vaqt uchun `Temporal` ichida bor; TypeScript faylini to‘g‘ridan-to‘g‘ri ochadi (`node app.ts`), lekin tiplarni tekshirmaydi, faqat olib tashlaydi.
 
-**Yangi jadval** (Node 27 dan): yiliga **bitta** major reliz (aprel), **har biri LTS** bo‘ladi (oktabr), toq/juft farqi yo‘qoladi. Toq versiyalar o‘rnini oktabr–mart **Alpha** kanali egallaydi (kutubxona mualliflari va CI uchun, production uchun emas). Versiya raqami — yil: 27.0.0 — 2027-yil. Har versiyaning umumiy umri — 36 oy (6 oy Current + 30 oy LTS). Node 26 — eski jadvaldagi oxirgi versiya.
+**Yangi jadval** (Node 27 dan): yilda **bitta** katta versiya, aprelda chiqadi va oktabrda **LTS** bo‘ladi. Oldin faqat juft raqamlilar LTS bo‘lardi, endi hammasi. Versiya raqami yilga mos: 27 — 2027-yil. Har biri 36 oy yashaydi. Oktabrdan martgacha chiqadigan **Alpha** — sinov uchun, serverga qo‘ymang.
 :::
 
 | Versiya | Chiqqan | LTS | EOL | Holat (2026-12) |
@@ -53,80 +55,80 @@ lead: Backend ekotizimi ham tez o‘zgaradi: so‘nggi 15 oyda Node.js reliz jad
 | **26** | 2026-05 | 2026-10 | 2029-04-30 | **Active LTS** — yangi loyihalar uchun |
 | 27 | Alpha: 2026-10; reliz: 2027-04 | 2027-10 | 2030-04 | Alpha |
 
-**Bun va Deno:** 2025-yil dekabrida **Anthropic Bun’ni sotib oldi** — Bun ochiq kodli (MIT) bo‘lib qoladi va Claude Code kabi vositalar asosida ishlaydi. Bun (o‘rnatilgan SQL/Redis klientlari, tez test runner) va Deno 2 (Node/npm mosligi) skriptlar, CLI va kichik servislar uchun jiddiy muqobil; NestJS va keng ekotizimga tayangan production API’lar uchun TaskFlow’da Node LTS qoladi.
+**Bun va Deno** — Node o‘rniga ishlatsa bo‘ladigan dasturlar. Bun’ni 2025-yil dekabrda **Anthropic sotib oldi**, u ochiq kodli bo‘lib qoldi. Ikkalasi ham kichik skript va xizmatlar uchun yaxshi. TaskFlow’da NestJS va ko‘p kutubxona bor, shuning uchun Node LTS qoladi.
 
 ## Framework’lar
 
 ::: new NestJS 12 (2026-avgust) va 12.x yangilanishlari
-- **ESM core**, CommonJS ilovalar `require(esm)` orqali ishlaydi; Node 20.19+ yoki 22.12+.
-- **Standard Schema** — `@Body({ schema })`, `@Query`, `@Param`, `StandardSchemaValidationPipe`, javob serializatsiyasi uchun interceptor, `@nestjs/config` validatsiyasi (6–7-boblar).
-- **`@nestjs/observe`** — Nest hayot sikliga ulangan trace’lar (11-bob).
-- **CLI** — `nest upgrade`, `nest deploy`; ESM loyihalarda Vitest va oxlint, monorepo’da Rspack.
-- **Diagnostika** — takroriy va bir-birini yashiradigan route’larni topish; `HttpExceptionOptions.errorCode`; `ConsoleLogger` tuzilmali parametrlari.
-- **Breaking:** NATS klienti almashtirildi, GraphQL’da `subscriptions-transport-ws` olib tashlandi (`graphql-ws`), GraphiQL standart IDE.
-- **12.1** — `app.enableCsrfProtection()` (Fetch Metadata) va `app.useSecurityHeaders()` (Helmet 8 standartlari) — 8, 10-boblar.
+- **`import` asosidagi yadro.** Eski (CommonJS) dasturlar ham ishlayveradi; Node 20.19+ yoki 22.12+ kerak.
+- **Standard Schema** — Zod sxemasini to‘g‘ridan-to‘g‘ri beriladi: `@Body({ schema })`, `@Query`, `@Param`, javob va sozlamalarda ham (6–7-boblar).
+- **`@nestjs/observe`** — so‘rov qayerda qancha vaqt sarflaganini ko‘rsatadi (11-bob).
+- **Buyruqlar** — `nest upgrade` yangilashga yordam beradi, `nest deploy` serverga chiqaradi.
+- **Xatolarni topish** — bir xil yoki bir-birini to‘sib qo‘ygan manzillar haqida ogohlantiradi.
+- **Eskisini buzadigani** — NATS klienti almashdi, GraphQL’da `subscriptions-transport-ws` o‘rniga `graphql-ws`.
+- **12.1** — `app.enableCsrfProtection()` va `app.useSecurityHeaders()` (8, 10-boblar).
 :::
 
-| Yangilik | Nima o‘zgardi | Ta’siri |
+| Yangilik | Nima o‘zgardi | Siz nima qilasiz |
 |---|---|---|
-| **Express 5** | 5.1 dan `latest`; 5.2–5.3 tuzatishlar; 4.x — Maintenance | Express 4 loyihalar 2026-oktabrdan keyin istalgan payt xavfsizlik tuzatishlarisiz qolishi mumkin — ko‘chish rejasi kerak (4-bob, codemod bor) |
-| **@nestjs/swagger 12** | ESM, `standardSchemaConverter`, OpenAPI 3.0/3.1 da `nullable` yozilishi o‘zgardi | OpenAPI snapshot’larini qayta tekshiring (7-bob) |
-| **Prisma 7** (2025-11) | Rust query engine olib tashlandi, TS’da yozilgan client, `prisma.config.ts`, driver adapterlari | Tezroq, kichikroq; migratsiya — 3-tomda |
-| **Prisma 8** (2026-12-22) | Qayta yozilgan ORM: yangi so‘rov API’si, migratsiya grafi. `npm i prisma` endi 8 ni o‘rnatadi | Mavjud loyihada `prisma@7` ni qotirib qo‘ying, o‘tishni rejalang (3-tom, 6-bob) |
-| **TypeScript 7.0 → 7.1** (2026-07, 2026-12) | Go’da yozilgan kompilyator, 8–12× tezroq; 7.1 da yangi dasturiy API | Nest 12 hozircha 6.0 da — `tsc` 7 faqat tez tip tekshiruvi uchun |
+| **Express 5** | Endi asosiy versiya shu; 4.x faqat xavfsizlik uchun | Express 4 da bo‘lsangiz, o‘tishni rejalang; yordamchi dastur bor (4-bob) |
+| **@nestjs/swagger 12** | Zod sxemalarini tushunadi, `nullable` boshqacha yoziladi | Hujjat fayli o‘zgarganini tekshiring (7-bob) |
+| **Prisma 7** (2025-11) | Rust qismi olib tashlandi, `prisma.config.ts` paydo bo‘ldi | O‘tish yo‘li 3-tomda |
+| **Prisma 8** (2026-12-22) | Qaytadan yozilgan, so‘rovlar boshqacha. `npm i prisma` endi 8 ni o‘rnatadi | Mavjud loyihada `prisma@7` ni yozib qo‘ying (3-tom, 6-bob) |
+| **TypeScript 7.0 → 7.1** (2026-07, 2026-12) | Kompilyator Go’da qayta yozilgan, 8–12 marta tez | NestJS 12 hozircha 6.0 da; 7 ni faqat tez tekshirish uchun ishlating |
 
 ## Standartlar va kontraktlar
 
-| Standart | Sana | Mazmuni | Bob |
+| Standart | Sana | Nima haqida | Bob |
 |---|---|---|---|
-| **OpenAPI 3.2** | 2025-09 | Ierarxik teglar, `itemSchema` (SSE, JSON Lines), `QUERY` metodi | 7 |
-| **Standard Schema** | 2025 | Zod, Valibot, ArkType uchun umumiy interfeys — NestJS 12, tRPC, Hono, form kutubxonalari qo‘llaydi | 6 |
-| **RFC 9745** (Deprecation header) | 2025-03 | `Deprecation: @<unix>` — standart | 7 |
-| **RFC 9700** (OAuth 2.0 Security BCP) | 2025-01 | PKCE hamma uchun, implicit yo‘q | 8 |
-| **NIST SP 800-63B-4** | 2025-08 | Parol: 15 belgi (yagona omil), tarkib qoidalari va davriy almashtirish taqiqlangan | 8 |
-| **OWASP Top 10:2025** (veb) | 2025-11 | Yangi: A03 Software Supply Chain Failures, A10 Mishandling of Exceptional Conditions | 10 |
+| **OpenAPI 3.2** | 2025-09 | Bo‘lib-bo‘lib keladigan javoblar, `QUERY` metodi | 7 |
+| **Standard Schema** | 2025 | Zod, Valibot, ArkType uchun umumiy ko‘rinish: NestJS istalgan birini qabul qiladi | 6 |
+| **RFC 9745** (Deprecation header) | 2025-03 | “Bu versiya eskirgan” degan standart header | 7 |
+| **RFC 9700** (OAuth 2.0 Security BCP) | 2025-01 | “Google bilan kirish” qoidalari: PKCE hammaga shart | 8 |
+| **NIST SP 800-63B-4** | 2025-08 | Parol 15 belgi, muntazam almashtirish talab qilinmaydi | 8 |
+| **OWASP Top 10:2025** (veb) | 2025-11 | Ikki yangi xavf: A03 va A10 | 10 |
 
-**OWASP Top 10:2025** — veb ilovalar uchun umumiy ro‘yxat (API Top 10 dan alohida): A01 Broken Access Control, A02 Security Misconfiguration, **A03 Software Supply Chain Failures**, A04 Cryptographic Failures, A05 Injection, A06 Insecure Design, A07 Authentication Failures, A08 Software or Data Integrity Failures, A09 Security Logging & Alerting Failures, **A10 Mishandling of Exceptional Conditions**. Backend uchun ikki yangi band ayniqsa muhim: bog‘liqliklar zanjiri (10-bob) va xatolarni to‘g‘ri boshqarish — fail closed, ichki tafsilotlarni oshkor qilmaslik, timeout’lar (6, 11-boblar).
+**OWASP Top 10:2025** — saytlar uchun umumiy xavflar ro‘yxati (API uchun alohidasi bor): A01 ruxsatlar buzilgan, A02 sozlama xatosi, **A03 siz ishlatadigan paketlar buzilgan**, A04 shifrlash xatosi, A05 injeksiya, A06 loyiha noto‘g‘ri o‘ylangan, A07 kirish zaif, A08 ma’lumot yoki kod butunligi tekshirilmagan, A09 jurnal va ogohlantirish yo‘q, **A10 xato holatlar noto‘g‘ri hal qilingan**. Yangi ikkitasidan saboq: paketlarni ehtiyot bo‘lib yangilang (10-bob) va xato bo‘lganda ruxsat bermang, rad eting (6, 11-boblar).
 
 ## Xavfsizlik voqealari
 
-| Sana | Voqea | Saboq backend uchun |
+| Sana | Nima bo‘ldi | Saboq |
 |---|---|---|
-| 2025-09 | `chalk`, `debug` va boshqa mashhur paketlarning zararlangan versiyalari; **Shai-Hulud** — o‘zini tarqatuvchi npm qurti | Install skriptlari va CI’dagi token’lar — asosiy nishon; `minimumReleaseAge`, lockfile |
-| 2025-11 | **Shai-Hulud 2.0** — yuzlab paketlar, CI sirlarini o‘g‘irlash | CI’da eng kam huquqli token’lar, sirlarni almashtirish rejasi |
-| 2025-12 | **React2Shell** (CVE-2025-55182) — React Server Components’da autentifikatsiyasiz RCE | SSR — server kodi: Next/Nuxt serverlari ham backend xavfsizligi qoidalariga bo‘ysunadi |
-| 2025-12 | npm klassik token’lari bekor qilindi | Trusted publishing (OIDC), qisqa umrli granular token’lar |
-| 2026-04 | Node.js 20 EOL | EOL runtime’da yangi zaifliklar tuzatilmaydi |
-| 2026-07 | npm 12: bog‘liqliklarning install skriptlari standart holatda o‘chiq | `allow-scripts` ro‘yxati bilan faqat kerakli paketlarga ruxsat |
+| 2025-09 | `chalk`, `debug` kabi mashhur paketlarga zararli kod qo‘yildi; **Shai-Hulud** — npm’da o‘zi tarqaladigan qurt | Asosiy nishon — o‘rnatish skriptlari va CI’dagi tokenlar. Yangi versiyani darhol o‘rnatmang (`minimumReleaseAge`) |
+| 2025-11 | **Shai-Hulud 2.0** — yuzlab paket, CI’dagi maxfiy kalitlar o‘g‘irlandi | CI tokenlariga eng kam huquq bering, almashtirish rejasi bo‘lsin |
+| 2025-12 | **React2Shell** (CVE-2025-55182) — parolsiz serverda buyruq ishga tushirish mumkin edi | Next va Nuxt ham server: ularga ham xavfsizlik qoidalari tegishli |
+| 2025-12 | npm’ning eski, muddatsiz tokenlari bekor qilindi | Nashr qilish qisqa muddatli token bilan |
+| 2026-04 | Node.js 20 tuzatishsiz qoldi | EOL versiyada topilgan teshiklar yopilmaydi |
+| 2026-07 | npm 12: paketlarning o‘rnatish skriptlari o‘zi ishlamaydi | Faqat kerakli paketga `allow-scripts` bilan ruxsat bering |
 
 ## Testlash va kuzatuv
 
-| Yangilik | Nima |
+| Yangilik | Nima o‘zgardi |
 |---|---|
-| **Vitest 4** (2025-10) → **Vitest 5** (2026-09) | Barqaror Browser Mode; 5 da tezlik, `vi.when`, `clearMocks` standart, Temporal’ni soxtalashtirish |
+| **Vitest 4** (2025-10) → **Vitest 5** (2026-09) | Brauzerda test qilish barqaror; 5 da tezroq, `vi.when` qo‘shildi |
 | **MSW 3** (2026-09) | Faqat ESM, Node 22+, `onUnhandledFrame` |
-| **fast-check 5** (2026-12) | Default import yo‘q, `fc.assert` har doim `await` bilan |
-| **k6 2.0** (2026-05) | `expect()`, JSON xulosa, OpenTelemetry chiqishi; skriptlarning asosiy API’si o‘zgarmadi |
-| **OpenTelemetry JS 3.0** (2026-11) | Node 22.15+, trace paketlari birlashtirildi, `startNodeSdk()` |
-| **`@nestjs/observe`** | Nest’ga xos trace’lar; OpenTelemetry bilan birga ishlatish masalasi hali muhokamada |
+| **fast-check 5** (2026-12) | `import * as fc`, `fc.assert` doim `await` bilan |
+| **k6 2.0** (2026-05) | `expect()`, natija JSON’da; skriptlar deyarli o‘zgarmadi |
+| **OpenTelemetry JS 3.0** (2026-11) | Node 22.15+, sozlash qisqardi: `startNodeSdk()` |
+| **`@nestjs/observe`** | NestJS uchun tayyor kuzatuv |
 
 ## Backend va AI
 
-**MCP** (Model Context Protocol) — AI agentlar tashqi vositalar va ma’lumotlarga ulanadigan ochiq protokol — 2025–2026 yillarda backend’ning yangi “mijoz turi”ga aylandi: ko‘p jamoalar o‘z API’lari ustidan MCP serverlar quradi. Bu bobdagi barcha qoidalar ularga ham tegishli: autentifikatsiya, minimal ruxsat (scope), rate limit, audit, kiritma validatsiyasi va prompt injection’ga qarshi ehtiyotkorlik. Batafsil — 4-tomda.
+**MCP** (Model Context Protocol) — AI yordamchilar tashqi dasturlarga ulanadigan ochiq qoida. Ko‘p jamoa o‘z API’si ustiga MCP server quryapti, ya’ni API’ni endi odam emas, AI ham chaqiradi. Bu tomdagi hamma qoida unga ham tegishli: kimligini tekshirish, eng kam ruxsat, so‘rovlarni cheklash, yozib borish. Batafsil 4-tomda.
 
 ## Yangiliklarni qanday kuzatish
 
-| Manba | Nima uchun | Qanchalik tez-tez |
+| Qayerdan | Nima bilasiz | Qanchada bir |
 |---|---|---|
-| **nodejs.org/blog** va `nodejs-sec` pochta ro‘yxati | Node xavfsizlik relizlari (odatda oldindan e’lon qilinadi) | Har e’londa |
-| GitHub → Watch → **Releases** va **Security advisories**: `nestjs/nest`, `expressjs/express`, `fastify/fastify`, `prisma/prisma` | Relizlar va zaifliklar birinchi qo‘ldan | Avtomatik |
-| **endoflife.date** (`/nodejs`, `/nestjs`, `/express`) | Qo‘llab-quvvatlash muddatlari bir joyda | Chorakda |
-| Dependabot / Renovate + `pnpm audit` | Loyihadagi eskirgan va zaif paketlar | Haftalik |
-| OWASP (API Security, Cheat Sheets), Socket/Snyk bloglari | Yangi hujum turlari, ta’minot zanjiri voqealari | Oylik / hodisada |
-| Node Weekly, InfoQ (Node.js, Architecture) | Umumiy obzor | Haftalik |
+| **nodejs.org/blog** va `nodejs-sec` xatlari | Node’ning xavfsizlik versiyalari, odatda oldindan aytiladi | E’lon chiqqanda |
+| GitHub → Watch → **Releases** va **Security advisories**: `nestjs/nest`, `expressjs/express`, `prisma/prisma` | Yangi versiya va topilgan teshiklar | O‘zi xabar beradi |
+| **endoflife.date** (`/nodejs`, `/nestjs`, `/express`) | Qaysi versiya qachon tuzatishsiz qoladi | Uch oyda |
+| Dependabot yoki Renovate, `pnpm audit` | Loyihangizdagi eski va zaif paketlar | Haftada |
+| OWASP, Socket va Snyk bloglari | Yangi hujum turlari | Oyda |
+| Node Weekly, InfoQ | Umumiy ko‘rinish | Haftada |
 
 ::: rule Backend yangilash strategiyasi
-1) **Runtime:** production’da faqat LTS; yangi major LTS chiqqach 3–6 oy ichida ko‘chish, eski LTS EOL’idan kamida 6 oy oldin. 2) **Framework major** (Nest 11 → 12): migratsiya qo‘llanmasi, `nest upgrade`, alohida branch, e2e + kontrakt testlari, staging. 3) **Xavfsizlik relizlari** — critical 24–72 soat ichida (Node security release’lari oldindan e’lon qilinadi — tayyorlaning). 4) **Bog‘liqliklar** — patch avtomatik, minor oylik, kutish muddati (`minimumReleaseAge`) bilan. 5) **Har major yangilash — ADR** (11-bob): nima, nega, qanday tekshirildi.
+1) **Node:** serverda faqat LTS. Yangi LTS chiqqach, 3–6 oyda o‘ting, eskisi tugashidan kamida 6 oy oldin. 2) **Framework’ning katta versiyasi** (Nest 11 → 12): qo‘llanmasini o‘qing, `nest upgrade`, alohida branch, hamma testlar, sinov serveri. 3) **Xavfsizlik tuzatishlari** — jiddiysi 1–3 kunda. 4) **Paketlar** — mayda tuzatishlar avtomatik, kichik versiyalar oyda bir marta, chiqqan kuniyoq emas. 5) **Har katta yangilanishni yozib qo‘ying** (ADR, 11-bob): nima, nega, qanday tekshirildi.
 :::
 
 ## Mashqlar

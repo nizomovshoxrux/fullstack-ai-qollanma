@@ -8,12 +8,20 @@ zonename: Xavfsizlik
 roadmap: 13-hafta
 time: 10–12 soat
 versions: OWASP API Top 10 (2023) · CASL 7 · nestjs-cls 7 · OpenFGA
-lead: Autentifikatsiya “kim?” degan savolga javob berdi; avtorizatsiya “bunga ruxsati bormi?” deb so‘raydi. OWASP API Top 10 ning uchta bandi — 1-o‘rindagi BOLA, 3-o‘rindagi BOPLA va 5-o‘rindagi BFLA — aynan avtorizatsiya xatolari. Bu bobda TaskFlow’ga tashkilotlar, rollar, obyekt va maydon darajasidagi ruxsatlar qo‘shiladi, tenant ajratish esa tasodifga emas, arxitekturaga tayanadigan qilib quriladi.
+lead: Oldingi bobda “bu kim?” degan savolga javob berdik. Endi savol boshqa: **“unga bu ishni qilishga ruxsat bormi?”** API’lardagi eng ko‘p uchraydigan xavfsizlik xatosi aynan shu yerda: odam o‘z hisobi bilan kiradi va birovning ma’lumotini ochadi. Bobda rollar, “faqat o‘ziniki” qoidasi, maydonlarga ruxsat va tashkilotlarni bir-biridan ajratish tushuntiriladi.
 ---
 
 ## Uch daraja
 
-**BOLA (API1)** — eng keng tarqalgan va eng qimmat zaiflik. Klassik ko‘rinish:
+Ruxsat uch joyda tekshiriladi. Har birida alohida xato turi bor (OWASP ro‘yxatidagi nomi bilan):
+
+| Daraja | Savol | Tekshirilmasa |
+|---|---|---|
+| **Amal** | Bu odam vazifa o‘chira oladimi? | Oddiy a’zo admin ishini qiladi — **BFLA** (API5) |
+| **Obyekt** | *Aynan shu* vazifani o‘chira oladimi? | Birovning vazifasini ochadi — **BOLA** (API1) |
+| **Maydon** | Vazifaning *shu maydonini* o‘zgartira oladimi? | O‘ziga `role: admin` yozib qo‘yadi — **BOPLA** (API3) |
+
+Eng ko‘p uchraydigani — BOLA:
 
 ```ts
 @Get(':id')
@@ -22,32 +30,35 @@ get(@Param('id') id: string) {
 }
 ```
 
-Hujumchi o‘z hisobida kiradi va ID’larni almashtirib chiqadi (`t_1`, `t_2`, …). UUID ishlatish **himoya emas** — ID’lar loglarda, URL’larda, eksportlarda sizadi; tekshiruv har doim server tomonda.
+Bu kod odam kirganini biladi, lekin vazifa **kimniki** ekanini so‘ramaydi. Hujumchi o‘z hisobi bilan kirib, manzildagi raqamni almashtiradi (`t_1`, `t_2`, …) va hammasini o‘qiydi. Raqam o‘rniga uzun tasodifiy `id` (UUID) ishlatish **himoya emas**: u havola va jurnallardan bilinib qoladi. Har safar server tekshirsin.
 
 ## TaskFlow ruxsat modeli
 
-| Daraja | Kim | Nima qila oladi |
-|---|---|---|
-| Tashkilot **owner** | Yaratuvchi | Hammasi + billing, tashkilotni o‘chirish, owner’ni almashtirish |
-| Tashkilot **admin** | Tayinlangan | A’zolarni taklif/chiqarish, barcha loyihalar, vazifalarni o‘chirish |
-| Tashkilot **member** | A’zo | O‘zi a’zo loyihalarni ko‘rish, vazifa yaratish, o‘ziga biriktirilgan yoki o‘zi yaratgan vazifani tahrirlash |
-| **viewer** | Mehmon | Faqat o‘qish |
-| Har qanday rol | — | Faqat **o‘z tashkiloti** ichida; arxivlangan loyihada faqat owner o‘zgartiradi |
+**Rol** — ruxsatlar to‘plamining nomi. Har a’zoga tashkilot ichida bitta rol beriladi:
 
-::: sim ruxsat-modeli | Bir xil savolga uch model qanday javob beradi.
+| Rol | Kim | Nima qila oladi |
+|---|---|---|
+| **owner** | Tashkilotni ochgan odam | Hammasi, shu jumladan to‘lov va tashkilotni o‘chirish |
+| **admin** | Tayinlangan | Odam qo‘shish va chiqarish, hamma loyihalar, vazifani o‘chirish |
+| **member** | Oddiy a’zo | O‘z loyihalarini ko‘rish, vazifa yaratish, o‘ziga berilgan yoki o‘zi yaratganini tahrirlash |
+| **viewer** | Mehmon | Faqat ko‘rish |
+
+Ikkita umumiy qoida: hamma faqat **o‘z tashkiloti** ichida ishlaydi; yopilgan (arxivdagi) loyihani faqat owner o‘zgartiradi.
+
+::: sim ruxsat-modeli | Bitta savol, uch xil usul: rolga, shartga va bog‘lanishga qarab.
 :::
 
-| Model | Qanday | Kuchli tomoni | Zaif tomoni | Qachon |
+| Usul | Nimaga qaraydi | Yaxshi tomoni | Kamchiligi | Qachon |
 |---|---|---|---|---|
-| **RBAC** | Rol → ruxsatlar ro‘yxati | Sodda, audit oson | “O‘z vazifasi” kabi shartlarni ifodalay olmaydi | Funksiya darajasi |
-| **ABAC** | Foydalanuvchi, resurs, muhit atributlari bo‘yicha qoida | Har qanday shart | Qoidalar tarqoq bo‘lsa — tushunish qiyin | Obyekt va maydon darajasi |
-| **ReBAC** | Munosabatlar grafi (Google Zanzibar) | Ierarxiya, ulashish (“papka a’zosi — ichidagi fayllarni ko‘radi”) | Alohida servis, model o‘rganish | Google Docs uslubidagi ulashish, ko‘p darajali ierarxiya |
+| **RBAC** | Rolga | Sodda, bitta jadval | “Faqat o‘zining vazifasi” deb ayta olmaydi | Amal darajasida |
+| **ABAC** | Odam va obyekt haqidagi shartlarga | Har qanday qoida yozsa bo‘ladi | Qoidalar sochilsa, tushunish qiyin | Obyekt va maydon darajasida |
+| **ReBAC** | Bog‘lanishlarga (a’zo, papka ichida) | Ulashish va ichma-ich papkalar | Alohida xizmat kerak | Google Docs kabi tizimlarda |
 
-TaskFlow — **RBAC + ABAC**: tashkilot ichida rol, ustiga obyekt shartlari. Agar keyinchalik “vazifani tashqi odam bilan ulashish” kerak bo‘lsa — ReBAC’ga o‘tish (OpenFGA) asoslanadi.
+TaskFlow **RBAC va ABAC**ni birga ishlatadi: avval rol, keyin shart. Keyinchalik vazifani tashqi odam bilan ulashish kerak bo‘lsa, ReBAC’ga o‘tiladi.
 
 ## Funksiya darajasi: rollar va ruxsatlar
 
-Rollarni kodga to‘g‘ridan-to‘g‘ri yozish (`if (user.role === 'admin')`) tez boshlanadi, lekin har yangi rol butun kodni o‘zgartiradi. Yaxshiroq: kod **ruxsatlar**ni so‘raydi (`tasks:delete`), rollar esa ruxsatlar to‘plami.
+Kodda `if (user.role === 'admin')` deb yozish oson, lekin yangi rol qo‘shilsa, hamma shunday joyni topib o‘zgartirish kerak bo‘ladi. Yaxshisi: kod **ruxsatni** so‘raydi (“`tasks:delete` bormi?”), rol esa shunday ruxsatlar ro‘yxati bo‘ladi.
 
 ```ts
 export const ROLES = {
@@ -73,11 +84,20 @@ export class PermissionsGuard implements CanActivate {
 @Post('orgs/:orgId/invitations') invite() {}
 ```
 
-**Muhim:** foydalanuvchining roli **tashkilotga bog‘liq** (Ali bir tashkilotda admin, boshqasida member). Rol `memberships(userId, orgId, role)` jadvalida; token’da faqat joriy tashkilot va rol, yoki har so‘rovda (keshlangan) o‘qiladi. Rol o‘zgarsa — keyingi so‘rovdan kuchga kirishi uchun kesh qisqa yoki token versiyasi oshiriladi (8-bob).
+::: izoh
+`inherits: ['viewer']` :: Bu rol oldingisining hamma ruxsatini oladi, ustiga o‘zinikini qo‘shadi.
+`'tasks:*'` :: Yulduzcha — vazifalar bilan bog‘liq hamma amal.
+`Reflector.createDecorator<Permission[]>()` :: Manzil ustiga “qanday ruxsat kerak” deb yozib qo‘yadigan belgi yaratadi.
+`this.reflector.getAllAndOverride(…` :: Guard shu belgini o‘qiydi: metodda yozilgani klassdagidan ustun.
+`need.every(p => can(user, p))` :: Kerakli ruxsatlarning **hammasi** bormi? Bittasi yo‘q bo‘lsa — 403.
+`@RequirePermissions(['members:invite'])` :: Shu manzilga faqat odam taklif qila oladiganlar kiradi.
+:::
+
+**Muhim:** rol odamga emas, **odam va tashkilotga birga** tegishli: Ali bir tashkilotda admin, boshqasida oddiy a’zo bo‘lishi mumkin. Shuning uchun u `memberships(userId, orgId, role)` jadvalida turadi. Rol o‘zgarsa, tez kuchga kirsin: xotirada uzoq saqlamang yoki token raqamini oshiring (8-bob).
 
 ## Obyekt darajasi: BOLA’ga qarshi
 
-Qoidasi oddiy: **resursni ID bo‘yicha emas, “ID + kontekst” bo‘yicha oling.**
+Qoida bitta: bazadan faqat `id` bo‘yicha emas, **`id` va tashkilot bo‘yicha** oling.
 
 ```ts
 // ✗ avval olish, keyin tekshirish — unutish oson, vaqt orqali sizadi
@@ -89,13 +109,15 @@ const task = await this.repo.findOne({ id, orgId: user.orgId })
 if (!task) throw new NotFoundException()
 ```
 
+Birinchi usulda tekshiruv alohida qatorda, uni yozish esdan chiqishi oson. Ikkinchisida so‘rovning o‘zi cheklangan: birovning vazifasi shunchaki **topilmaydi**.
+
 ::: note 404 yoki 403?
-Foydalanuvchi **ko‘ra olmaydigan** obyekt uchun — `404` (mavjudligini ham oshkor qilmaymiz: “bunday ID bor, lekin sizniki emas” ham ma’lumot). Obyektni **ko‘ra oladi, lekin amal taqiqlangan** bo‘lsa — `403` (masalan, member vazifani ko‘radi, lekin o‘chira olmaydi). Bir xil qaror butun API’da izchil bo‘lsin.
+Odam bu obyektni **umuman ko‘rmasligi** kerak bo‘lsa — `404` (“topilmadi”): “bor, lekin sizniki emas” deyish ham ma’lumot berib qo‘yadi. Obyektni **ko‘radi, lekin bu ishni qila olmaydi** — `403`: masalan, a’zo vazifani ko‘radi, o‘chira olmaydi. Butun API’da bir xil bo‘lsin.
 :::
 
 ### Shartli qoidalar: ABAC
 
-Obyekt darajasidagi qoidalar ko‘pincha atributlarga bog‘liq: kim yaratdi, kimga biriktirilgan, loyiha arxivdami. Ularni **bitta joyda** — siyosat (policy) funksiyasi yoki kutubxonada saqlang, controller va servislarga sochmang.
+Ko‘p qoida shartga bog‘liq: kim yaratgan, kimga berilgan, loyiha yopilganmi. Ularni **bitta funksiyada** yig‘ing. Shunda qoida o‘zgarsa, bitta joy o‘zgaradi va uni testlash oson:
 
 ```ts
 export function canEditTask(user: AuthUser, task: Task, project: Project): Decision {
@@ -108,10 +130,16 @@ export function canEditTask(user: AuthUser, task: Task, project: Project): Decis
 }
 ```
 
-Qaror **sababi** bilan qaytsa, uni audit logga yozish va “nega ruxsat yo‘q?” savoliga javob berish oson bo‘ladi.
+::: izoh
+`if (task.orgId !== user.orgId) return deny('tenant')` :: Boshqa tashkilotniki — darhol rad.
+`if (project.archived) return…` :: Yopilgan loyihada faqat owner o‘zgartira oladi.
+`if (task.assigneeId === user.id)…` :: Vazifa shu odamga berilgan bo‘lsa — mumkin.
+`return deny('default')` :: Hech bir qoida to‘g‘ri kelmasa — **rad**. Teskarisi bo‘lsa, unutilgan holat ochiq eshikka aylanadi.
+= Funksiya faqat “ha/yo‘q” emas, sababini ham qaytaradi. “Nega menga ruxsat yo‘q?” degan savolga jurnaldan javob topasiz.
+:::
 
 ::: api AbilityBuilder / createMongoAbility / ForbiddenError ¦ @casl/ability
-CASL — izomorf (backend va frontendda bir xil) ruxsat kutubxonasi: qoidalar `can(action, subject, fields?, conditions?)` va `cannot(...)` bilan yoziladi, **keyin yozilgan qoida ustun**.
+**CASL** — ruxsat qoidalarini yozadigan kutubxona. `can(...)` — mumkin, `cannot(...)` — mumkin emas; **keyin yozilgani ustun**. Bir xil qoidani serverda ham, saytda ham ishlatsa bo‘ladi.
 
 ```ts
 import { AbilityBuilder, createMongoAbility, ForbiddenError, subject } from '@casl/ability'
@@ -133,18 +161,27 @@ ability.can('update', subject('Task', task), 'priority')           // maydon dar
 ForbiddenError.from(ability).throwUnlessCan('delete', subject('Task', task))
 ```
 
-**Kuchli tomonlari:** shartlar MongoDB so‘rov sintaksisida (`$in`, `$ne`), `@casl/prisma` ning `accessibleBy(ability).Task` qoidalardan Prisma `where` filtrini yasaydi (ro‘yxatlar uchun — 3-tom), qoidalarni JSON qilib frontendga yuborish mumkin (Vue’da tugmalarni yashirish uchun — lekin tekshiruv baribir serverda). **Qachon:** ABAC qoidalari ko‘p va ular ham backendda, ham frontendda kerak bo‘lsa.
+::: izoh
+`can('read', 'Task', { orgId: user.orgId })` :: O‘z tashkilotidagi vazifalarni o‘qiy oladi.
+`can('update', 'Task', ['title', 'description', 'status'], {…` :: Faqat shu uch maydonni va faqat o‘ziga berilgan vazifada o‘zgartiradi.
+`can('manage', 'Task', { orgId: user.orgId })` :: `manage` — hamma amal: admin va owner uchun.
+`cannot('delete', 'Task', { status: 'done' })` :: Bajarilganini hech kim, admin ham o‘chirmaydi — oxirida yozilgani uchun ustun.
+`ability.can('update', subject('Task', task), 'priority')` :: Savol: shu vazifaning muhimligini o‘zgartira oladimi?
+`throwUnlessCan(…` :: Mumkin bo‘lmasa, xato tashlaydi.
 :::
 
-::: sim authz | Tekshiruvlardan birini o‘chiring va qaysi eshiklar ochilib qolganini ko‘ring.
+**Yana nima beradi:** qoidalardan bazaga filtr yasaydi (`@casl/prisma`, 3-tom), saytga yuborilsa, keraksiz tugmalarni yashiradi. Lekin tekshiruv baribir serverda qoladi. **Qachon:** shartli qoidalar ko‘p va ular saytda ham kerak bo‘lsa.
+:::
+
+::: sim authz | Tekshiruvlardan birini o‘chiring: qaysi eshiklar ochilib qoladi?
 :::
 
 ## Xususiyat darajasi: BOPLA
 
-API3 ikki yo‘nalishda:
+Obyekt o‘ziniki bo‘lsa ham, hamma maydonini o‘zgartirish yoki ko‘rish mumkin degani emas. Xato ikki tomonda bo‘ladi:
 
-- **Yozish (mass assignment):** `PATCH /api/users/me { "role": "admin" }` yoki `PATCH /api/tasks/t_1 { "orgId": "o_2" }`. Himoya: sxemada faqat ruxsatli maydonlar (`strictObject`, 7-bob) **va** rolga qarab qo‘shimcha cheklov (member `assigneeId` ni o‘zgartira olmaydi).
-- **O‘qish (ortiqcha oshkor qilish):** javobda boshqa a’zolarning e-pochtasi, `internalNotes`, `costEstimate`. Himoya: javob sxemasi va rolga qarab maydon filtri.
+- **Yozishda:** odam ortiqcha maydon yuboradi — `{ "role": "admin" }` yoki `{ "orgId": "o_2" }`, server esa borligicha saqlaydi. Himoya: sxemada faqat ruxsat berilgan maydonlar (7-bob) **va** rolga qarab cheklov.
+- **O‘qishda:** javobda ko‘rinmasligi kerak bo‘lgan narsa ketadi — boshqalarning emaili, `internalNotes`. Himoya: javob sxemasi.
 
 ```ts
 const WRITABLE: Record<Role, readonly (keyof Task)[]> = {
@@ -157,25 +194,31 @@ const forbidden = Object.keys(dto).filter(k => !WRITABLE[user.role].includes(k a
 if (forbidden.length) throw new ForbiddenException({ message: 'Bu maydonlarni o‘zgartirib bo‘lmaydi', fields: forbidden })
 ```
 
-Jim tashlab yuborish (strip) o‘rniga **rad etish** — mijoz o‘zgarish saqlanmaganini biladi va xatolar tezroq topiladi.
+::: izoh
+`const WRITABLE: Record<Role,…` :: Har rol qaysi maydonlarni o‘zgartira olishi ro‘yxati.
+`Object.keys(dto).filter(…` :: Yuborilgan maydonlar ichidan ruxsat berilmaganlarini topadi.
+`if (forbidden.length) throw…` :: Bittasi bo‘lsa ham so‘rov rad etiladi va qaysi maydon ekani aytiladi.
+:::
+
+Ortiqcha maydonni **indamay tashlab yubormang**, rad eting: aks holda odam o‘zgarish saqlandi deb o‘ylaydi.
 
 ## Multi-tenancy: tashkilotlarni ajratish
 
-TaskFlow’da har ma’lumot qatori qaysidir tashkilotga (tenant) tegishli. Eng og‘ir xato — bir mijozning ma’lumoti boshqasiga ko‘rinishi. Uch arxitektura:
+**Tenant** — tizimingizdan foydalanadigan alohida mijoz, TaskFlow’da bu tashkilot. **Multi-tenancy** — bitta dastur ko‘p tashkilotga xizmat qilishi. Eng og‘ir xato — birining ma’lumoti boshqasiga ko‘rinib qolishi. Ajratishning uch yo‘li bor:
 
-| Yondashuv | Qanday | Ajratish | Narx | Qachon |
+| Yo‘l | Qanday | Ajratish | Narxi | Qachon |
 |---|---|---|---|---|
-| **Umumiy jadvallar + `org_id`** | Har jadvalda ustun, har so‘rovda filtr | Mantiqiy | Arzon | SaaS’larning ko‘pchiligi — TaskFlow |
-| **Tenant uchun alohida sxema** | `org_7.tasks` | Kuchliroq | O‘rtacha, migratsiyalar ko‘payadi | O‘nlab–yuzlab mijoz |
-| **Tenant uchun alohida baza** | Har mijozga o‘z bazasi | Eng kuchli | Qimmat | Bank, davlat, talab qat’iy bo‘lsa |
+| **Bitta jadval + `org_id`** | Har qatorda qaysi tashkilotniki ekani yozilgan | Har so‘rovdagi filtr bilan | Arzon | Ko‘pchilik, TaskFlow ham |
+| **Har mijozga alohida sxema** | `org_7.tasks` | Kuchliroq | O‘rtacha | O‘nlab–yuzlab mijoz |
+| **Har mijozga alohida baza** | Butunlay ajratilgan | Eng kuchli | Qimmat | Bank, davlat |
 
-`org_id` yondashuvida filtrni **qo‘lda yozishga tayanmang** — bitta unutilgan `WHERE` yetarli. Filtr qatlamda bo‘lsin:
+Birinchi yo‘lda har so‘rovga `org_id` filtri kerak. Uni **qo‘lda yozishga ishonmang**: bitta joyda esdan chiqsa, hamma tashkilotning ma’lumoti ko‘rinadi. Filtrni bitta umumiy qatlam o‘zi qo‘shsin:
 
 ::: sim tenant | Unutilgan filtr, ilova qatlamidagi himoya va bazaning o‘zidagi qoida (RLS).
 :::
 
 ::: api ClsModule / ClsService ¦ nestjs-cls
-`AsyncLocalStorage` ustidagi so‘rov konteksti: guard’da bir marta yoziladi, istalgan singleton servis yoki repository’da o‘qiladi — parametr sifatida uzatish ham, request scope ham kerak emas.
+Bitta so‘rov davomida yashaydigan “cho‘ntak”. Guard unga “bu Ali, tashkiloti o_7” deb yozadi, bazaga murojaat qiladigan klass o‘sha yerdan o‘qiydi. Tashkilotni har funksiyaga parametr qilib uzatish shart emas.
 
 ```ts
 // app.module.ts
@@ -198,17 +241,24 @@ export class TasksRepository {
 }
 ```
 
-**Qachon:** har multi-tenant ilovada. **Tipik xato:** fon vazifalarida (navbat, cron) kontekst yo‘q — ular tenant’ni aniq parametr sifatida oladi va `cls.run()` ichida ishlaydi; kontekstsiz holatda “filtrsiz” davom etish eng xavfli natija.
+::: izoh
+`ClsModule.forRoot({ global: true,…` :: Har so‘rov uchun alohida cho‘ntak ochadi.
+`this.cls.set('auth', {…` :: Token tekshirilgach, kim ekani yozib qo‘yiladi.
+`if (!id) throw new Error(…` :: Kim ekani noma’lum bo‘lsa — **to‘xtaydi**. Filtrsiz davom etsa, hammaniki ketardi.
+`{ ...filter, orgId: this.orgId }` :: Har so‘rovga tashkilot filtri o‘zi qo‘shiladi. Oxirida turgani uchun uni almashtirib bo‘lmaydi.
 :::
 
-**Ikkinchi qator — baza darajasi:** PostgreSQL **Row-Level Security** (`CREATE POLICY tenant_isolation ON tasks USING (org_id = current_setting('app.org_id')::uuid)`) — ilova kodida xato bo‘lsa ham baza begona qatorlarni qaytarmaydi. 3-tomda Prisma bilan quriladi.
+**Qachon:** ko‘p tashkilotli har ilovada. **Tipik xato:** orqa fonda ishlaydigan vazifalarda (navbat, jadval bo‘yicha) so‘rov yo‘q, cho‘ntak ham bo‘sh. Ularga tashkilotni aniq parametr qilib bering va `cls.run()` ichida ishlating.
+:::
+
+**Ikkinchi himoya — bazaning o‘zida.** PostgreSQL’da **Row-Level Security** (RLS) degan qoida bor: “bu ulanish faqat o_7 qatorlarini ko‘radi”. Kodda xato bo‘lsa ham, baza begona qatorni bermaydi. 3-tomda quriladi.
 
 ## ReBAC va tashqi avtorizatsiya servislari
 
-Ruxsatlar munosabatlardan kelib chiqsa (“loyiha a’zosi — loyihadagi vazifalarni ko‘radi”, “papkani ulashsam, ichidagilar ham ulashiladi”), Google Zanzibar uslubidagi tizimlar qulay: munosabatlar **tuple**lar sifatida saqlanadi (`task:t9#project@project:p1`), model esa ruxsatlar qanday kelib chiqishini aytadi.
+Ruxsat bog‘lanishlardan kelib chiqsa (“papkani ulashsam, ichidagilar ham ulashiladi”), rol va shartlar yetmaydi. Bunda bog‘lanishlarning o‘zi saqlanadi: “t9 vazifasi p1 loyihasida”, “Ali p1 a’zosi”. Alohida model esa ulardan ruxsat qanday chiqishini aytadi.
 
 ::: api OpenFGA modeli va check() ¦ @openfga/sdk
-CNCF loyihasi; model DSL’da yoziladi, ilova munosabatlarni yozadi va `check` qiladi.
+Shunday bog‘lanishlarni saqlaydigan va “mumkinmi?” degan savolga javob beradigan ochiq xizmat. Avval model yoziladi:
 
 ```text
 model
@@ -237,10 +287,20 @@ const { allowed } = await fga.check({ user: 'user:ali', relation: 'editor', obje
 const { objects } = await fga.listObjects({ user: 'user:ali', relation: 'viewer', type: 'task' })   // ro‘yxatlar uchun
 ```
 
-**Qachon:** murakkab ulashish va ierarxiyalar, bir nechta servis bitta ruxsat manbasidan foydalanadi. **Narxi:** alohida servis, munosabatlarni ilova bazasi bilan sinxron saqlash (consistency), ro‘yxatlarni filtrlash qiyinroq.
+::: izoh
+`fga.write({ writes: [{…` :: Bog‘lanish yoziladi: t9 vazifasi p1 loyihasiga tegishli.
+`fga.check({ user: 'user:ali', relation: 'editor',…` :: Savol: Ali t9 ni tahrirlay oladimi? Javob — `allowed`.
+`fga.listObjects({…` :: Ali ko‘ra oladigan hamma vazifalar ro‘yxati.
+:::
+
+Modeldagi `admin or member from org` — “tashkilot a’zosi bo‘lsa, loyiha a’zosi ham hisoblanadi” degani.
+
+**Qachon:** murakkab ulashish yoki bir necha xizmat bitta ruxsat manbasiga qarasa. **Narxi:** yana bitta xizmat va undagi bog‘lanishlarni o‘z bazangiz bilan bir xil ushlab turish.
 :::
 
 ## NestJS’da hammasini ulash
+
+Bitta so‘rov to‘rt tekshiruvdan ketma-ket o‘tadi. Kodda ularni raqamlar bilan belgilaganmiz:
 
 ```ts
 @Controller('tasks')
@@ -265,7 +325,7 @@ async update(user: AuthUser, id: string, dto: UpdateTask) {
 }
 ```
 
-Har qatlam o‘z ishini qiladi; bittasi unutilsa, keyingisi zararni cheklaydi (defense in depth).
+Har biri o‘z savoliga javob beradi: rol yetadimi → vazifa shu tashkilotdami → aynan shu vazifaga mumkinmi → shu maydonlarga mumkinmi. Bittasi esdan chiqsa, qolganlari zararni kamaytiradi.
 
 ::: rare
 - **Cerbos** — siyosatlar YAML’da, alohida PDP servisi, ABAC uchun. [cerbos.dev](https://www.cerbos.dev/)
@@ -278,41 +338,41 @@ Har qatlam o‘z ishini qiladi; bittasi unutilsa, keyingisi zararni cheklaydi (d
 
 ## Muqobillar
 
-| Yondashuv | Qachon |
+| Yo‘l | Qachon |
 |---|---|
-| Qo‘lda: siyosat funksiyalari + guard (shu bob) | Kichik/o‘rta API, qoidalar soni o‘nlab |
-| CASL | ABAC qoidalari ko‘p, frontend bilan bo‘lishish |
-| Postgres RLS | Tenant ajratishning ikkinchi qatori, analitik so‘rovlar |
-| OpenFGA / SpiceDB | ReBAC, ulashish, ko‘p servis |
-| Cerbos / Cedar / OPA | Siyosatlar koddan alohida, xavfsizlik jamoasi boshqaradi |
+| O‘z funksiyangiz va guard (shu bob) | Kichik va o‘rta API, qoidalar o‘nlab |
+| CASL | Shartli qoidalar ko‘p, saytda ham kerak |
+| Bazadagi RLS | Tashkilotlarni ajratishning ikkinchi himoyasi |
+| OpenFGA, SpiceDB | Ulashish va ichma-ich papkalar |
+| Cerbos, Cedar, OPA | Qoidalar koddan alohida, ularni xavfsizlik jamoasi yuritadi |
 
 ## Tipik xatolar
 
-1. **ID bo‘yicha olib, tenant’ni tekshirmaslik** (BOLA) — yoki faqat GET’da tekshirib, PATCH/DELETE’da unutish.
-2. **Faqat frontendda yashirish** — tugma ko‘rinmasa ham endpoint ochiq (BFLA).
+1. **`id` bo‘yicha olib, kimniki ekanini tekshirmaslik** — yoki o‘qishda tekshirib, o‘zgartirish va o‘chirishda unutish.
+2. **Faqat tugmani yashirish** — tugma ko‘rinmasa ham, so‘rovni qo‘lda yuborsa bo‘ladi.
 3. **`if (user.role === 'admin')` kod bo‘ylab sochilgan** — yangi rol qo‘shish xavfli.
-4. **Rolni token’dan abadiy ishonish** — roldan chiqarilgan admin token muddati tugaguncha admin.
-5. **Mass assignment:** `orgId`, `role`, `createdBy` ni body’dan qabul qilish.
-6. **Ro‘yxat endpoint’larida filtr yo‘q** — bitta obyekt himoyalangan, `GET /tasks?assigneeId=…` esa hammasini qaytaradi.
-7. **Kontekstsiz fon vazifasi** filtrsiz ishlaydi.
-8. **Standart “ruxsat”** — hech bir qoida mos kelmasa ruxsat berish; to‘g‘risi — standart **rad**.
-9. **403 va 404 aralash** — begona obyekt mavjudligi oshkor bo‘ladi.
+4. **Tokendagi rolga uzoq ishonish** — adminlikdan olingan odam token tugaguncha admin bo‘lib yuradi.
+5. **`orgId`, `role`, `createdBy` ni so‘rovdan olish** — ularni server qo‘yishi kerak.
+6. **Ro‘yxatda filtr yo‘q** — bitta vazifa himoyalangan, `GET /tasks` esa hammasini beradi.
+7. **Orqa fondagi vazifa** tashkilot filtrisiz ishlaydi.
+8. **Qoida topilmasa ruxsat berish** — aksincha, **rad** qilish kerak.
+9. **403 va 404 ni aralashtirish** — begona obyekt borligi bilinib qoladi.
 
 ## Xavfsizlik: tekshiruv ro‘yxati
 
-- [ ] Har endpoint uchun: funksiya ruxsati (guard), obyekt ruxsati (servis/siyosat), maydon ruxsati (sxema + rol).
-- [ ] Tenant filtri repository/ORM qatlamida, kontekst yo‘q bo‘lsa — xato (fail closed); RLS ikkinchi qator.
-- [ ] Standart rad; qaror sababi audit logda.
-- [ ] Rol o‘zgarishi tez kuchga kiradi (qisqa kesh, token versiyasi).
-- [ ] Testlarda “boshqa tenant” va “past rol” holatlari har endpoint uchun (12-bob — avtomatlashtirilgan BOLA testlari).
-- [ ] Admin endpoint’lari alohida prefiks va qo‘shimcha himoya (MFA, IP ro‘yxati).
+- [ ] Har manzilda uchalasi bor: amalga ruxsat, obyektga ruxsat, maydonga ruxsat.
+- [ ] Tashkilot filtri umumiy qatlamda; tashkilot noma’lum bo‘lsa — xato; bazada RLS.
+- [ ] Qoida topilmasa — rad; qaror sababi jurnalda.
+- [ ] Rol o‘zgarsa, tez kuchga kiradi.
+- [ ] Testlarda “boshqa tashkilot” va “past rol” holatlari har manzil uchun bor (12-bob).
+- [ ] Admin manzillari alohida va qo‘shimcha himoyalangan (ikkinchi tasdiq).
 
 ::: new 2025–2026
-- **OWASP API Top 10 (2023)** hozirgi nashr: API1 BOLA, API3 BOPLA, API5 BFLA — avtorizatsiya uchta o‘rinni egallaydi.
-- **OpenFGA** — 2025-11 da CNCF inkubatsiya loyihasi bo‘ldi; `listObjects` va `BatchCheck` bilan ro‘yxatlarni filtrlash yaxshilandi.
-- **CASL 7** (2026-may) — `PureAbility` endi `Ability` deb ataladi; eski `Ability` xatti-harakati uchun — `createMongoAbility`. Shu bobdagi namuna 7 da ham o‘zgarishsiz ishlaydi.
-- **nestjs-cls 7** (2026-sentabr) — Node 22+, Nest 10–12; ESM va CommonJS birga. Faqat paket ildizidan import qiling: ichki `dist/…` yo‘llari endi ochilmaydi.
-- **AI agentlar** API’ni foydalanuvchi nomidan chaqirmoqda — ularga **minimal** ruxsat (scope) va alohida audit; 4-tomda.
+- **OWASP API Top 10 (2023)** — hozirgi ro‘yxat; uchta o‘rni ruxsat xatolariga tegishli: BOLA, BOPLA, BFLA.
+- **OpenFGA** — 2025-yil noyabrda CNCF’da keyingi bosqichga o‘tdi; ro‘yxatlarni filtrlash yaxshilandi.
+- **CASL 7** (2026-may) — `PureAbility` endi `Ability` deb ataladi; eskisi kabi ishlashi uchun `createMongoAbility`. Shu bobdagi kod o‘zgarishsiz ishlaydi.
+- **nestjs-cls 7** (2026-sentabr) — Node 22+, Nest 10–12. Faqat paketning o‘zidan import qiling, ichki `dist/…` yo‘llari yopildi.
+- **AI agentlar** ham API’ni odam nomidan chaqiradi: ularga eng kam ruxsat bering va alohida yozib boring (4-tom).
 :::
 
 ## Mashqlar

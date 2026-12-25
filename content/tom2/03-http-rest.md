@@ -8,12 +8,12 @@ zonename: Poydevor
 roadmap: 5-hafta
 time: 8–10 soat
 versions: RFC 9110 (HTTP Semantics) · RFC 9457 (Problem Details) · OpenAPI 3.2
-lead: API — frontend, mobil ilova va boshqa servislar bilan tuzilgan shartnoma. Uni bir marta noto‘g‘ri loyihalasangiz, keyin o‘zgartirish hamma mijozni sindiradi. Bu bob HTTP’ni backend nuqtai nazaridan to‘liq ko‘rsatadi — metodlar semantikasi, status kodlar, header’lar, keshlash va shartli so‘rovlar — keyin REST resurslarini loyihalash: URL’lar, pagination, filtrlash, saralash, versiyalash, idempotency va xatolar formati. Hammasi TaskFlow API misolida.
+lead: API — server bilan uni ishlatadiganlar (sayt, telefon ilovasi) orasidagi kelishuv: qaysi manzilga nima yuborilsa, nima qaytadi. Uni keyin o‘zgartirsangiz, hamma ilova buziladi. Bobda so‘rov va javob qismlari, qaysi kodni qachon qaytarish, manzillarni nomlash, sahifalash, takroriy so‘rovdan himoya va xatolar ko‘rinishi TaskFlow misolida tushuntiriladi.
 ---
 
 ## HTTP: so‘rov va javob
 
-**Vazifasi.** HTTP — mijoz va server o‘rtasidagi so‘rov–javob protokoli. Har so‘rovda **metod**, **manzil** (yo‘l + query), **header’lar** va ixtiyoriy **tana** bor; har javobda **status kod**, header’lar va tana.
+**Nima bu.** HTTP — brauzer va server gaplashadigan til. So‘rovda **metod** (nima qilish), **manzil** (nima ustida), **headerlar** (qo‘shimcha ma’lumot) va ba’zan **tana** (yuborilayotgan ma’lumot) bo‘ladi. Javobda — **kod** (qanday tugadi), headerlar va tana.
 
 ```http
 POST /api/projects/p1/tasks HTTP/1.1
@@ -34,77 +34,79 @@ ETag: "v1"
 {"id":"t42","projectId":"p1","title":"Hisobotni tayyorlash","status":"todo","priority":2,"version":1}
 ```
 
-1-tomning 1-bobida so‘rov brauzer tomonidan ko‘rilgan edi (DNS, TLS, kesh, CORS). Bu bobda o‘sha so‘rovni **server qanday qabul qilishi va nima qaytarishi** kerakligi.
+Yuqoridagi so‘rov: “p1 loyihasida yangi vazifa yarat”. Javob: “yaratildi, manzili `/api/tasks/t42`”. 1-tomda bu so‘rovni brauzer tomonidan ko‘rgan edingiz, endi server tomonidan.
 
 ## Metodlar semantikasi
 
-Metodning ma’nosi — shartnomaning bir qismi. Proxy, kesh, brauzer va mijoz kutubxonalari shu ma’noga tayanadi (masalan, `GET` ni avtomatik qayta yuboradi).
+**Nega muhim.** Metod nima qilinishini bildiradi va brauzer, proxy, kesh shunga ishonadi. Masalan, `GET` xato bersa, brauzer uni o‘zi qayta yuborishi mumkin.
 
-| Metod | Ma’nosi | Safe | Idempotent | Tana | TaskFlow misoli |
-|---|---|---|---|---|---|
-| `GET` | Resursni o‘qish | ha | ha | yo‘q | `GET /api/tasks/t42` |
-| `HEAD` | `GET` kabi, faqat header’lar | ha | ha | yo‘q | Fayl hajmini bilish |
-| `POST` | Yangi resurs yaratish yoki amal bajarish | yo‘q | **yo‘q** | ha | `POST /api/projects/p1/tasks` |
-| `PUT` | Resursni **to‘liq** almashtirish (yoki ma’lum ID bilan yaratish) | yo‘q | ha | ha | `PUT /api/tasks/t42/settings` |
-| `PATCH` | Resursni **qisman** o‘zgartirish | yo‘q | odatda yo‘q | ha | `PATCH /api/tasks/t42` `{ "status": "done" }` |
-| `DELETE` | Resursni o‘chirish | yo‘q | ha | odatda yo‘q | `DELETE /api/tasks/t42` |
-| `OPTIONS` | Ruxsat etilgan metodlar; CORS preflight | ha | ha | yo‘q | Brauzer o‘zi yuboradi |
+| Metod | Nima qiladi | Hech narsa o‘zgartirmaydimi (safe) | Takrorlasa bo‘ladimi (idempotent) | Misol |
+|---|---|---|---|---|
+| `GET` | O‘qiydi | ha | ha | `GET /api/tasks/t42` |
+| `HEAD` | `GET` kabi, lekin faqat headerlar | ha | ha | Fayl hajmini bilish |
+| `POST` | Yangisini yaratadi yoki ish bajaradi | yo‘q | **yo‘q** | `POST /api/projects/p1/tasks` |
+| `PUT` | **To‘liq** almashtiradi | yo‘q | ha | `PUT /api/tasks/t42/settings` |
+| `PATCH` | **Bir qismini** o‘zgartiradi | yo‘q | odatda yo‘q | `PATCH /api/tasks/t42` `{ "status": "done" }` |
+| `DELETE` | O‘chiradi | yo‘q | ha | `DELETE /api/tasks/t42` |
+| `OPTIONS` | Nima mumkinligini so‘raydi (CORS uchun) | ha | ha | Brauzer o‘zi yuboradi |
 
-- **Safe** — server holatini o‘zgartirmaydi. `GET` handler’ida yozuv qilish (masalan, `GET /api/tasks/t42/delete`) — xato: crawler, prefetch yoki kesh uni chaqirib yuboradi.
-- **Idempotent** — bir xil so‘rovni N marta yuborish natijasi 1 martanikidek. `DELETE` ikkinchi marta `404` qaytarishi mumkin, lekin server holati bir xil. Tarmoq uzilganda mijoz idempotent so‘rovni xavfsiz qayta yuboradi; `POST` ni esa yo‘q — shuning uchun unga **Idempotency-Key** kerak (pastda).
+- **Safe** — serverda hech narsa o‘zgarmaydi. `GET` bilan o‘chirish yoki yozish — xato: qidiruv robotlari va brauzer havolalarni oldindan ochib qo‘yadi.
+- **Idempotent** — bir marta yuborilgani bilan besh marta yuborilgani bir xil natija beradi. Internet uzilsa, bunday so‘rovni bemalol qayta yuborish mumkin. `POST` ni esa yo‘q: ikkinchisi yana bitta vazifa yaratadi. Yechimi pastda — **Idempotency-Key**.
 
-::: tip Maslahat
-`PATCH` uchun eng sodda va keng tarqalgan format — **JSON Merge Patch** (RFC 7396): yuborilgan maydonlar o‘zgaradi, `null` — maydonni tozalaydi, yuborilmagani — tegilmaydi. Massiv ichidagi elementni o‘zgartirish kabi murakkab holatlar uchun JSON Patch (RFC 6902) bor, lekin u kam kerak bo‘ladi.
+::: tip `PATCH` da nimalar yuboriladi
+Faqat o‘zgarayotgan maydonlar. Yuborilmagani o‘zgarmaydi, `null` — maydonni bo‘shatadi. Bu **JSON Merge Patch** deyiladi (RFC 7396). Massiv ichidagi bitta elementni o‘zgartirish uchun JSON Patch (RFC 6902) bor, lekin kam ishlatiladi.
 :::
 
 ## Status kodlar
 
-Status kod — mijoz uchun eng muhim signal: kod bo‘yicha retry qilinadi, xato ko‘rsatiladi, login sahifasiga yo‘naltiriladi. Ishda kerak bo‘ladiganlari:
+**Nima bu.** Javobdagi uch xonali son: so‘rov qanday tugaganini bildiradi. Sayt unga qarab qaror qiladi: xato ko‘rsatadi, kirish sahifasiga yuboradi yoki qayta urinadi. 2 bilan boshlansa — yaxshi, 4 — so‘rov yuborgan xato qildi, 5 — server xato qildi.
 
-| Kod | Ma’nosi | Qachon qaytariladi |
+| Kod | Ma’nosi | Qachon |
 |---|---|---|
-| **200 OK** | Muvaffaqiyat, tanada natija | `GET`, `PATCH`, `PUT` |
-| **201 Created** | Yaratildi; `Location` header’ida manzil | `POST` bilan yaratish |
-| **202 Accepted** | Qabul qilindi, fonda bajariladi | Eksport, og‘ir hisobot; tanada status manzili |
-| **204 No Content** | Muvaffaqiyat, tana yo‘q | `DELETE`, tanasiz `PUT` |
-| **304 Not Modified** | Kesh hali yaroqli (shartli `GET`) | `If-None-Match` mos kelganda |
-| **400 Bad Request** | So‘rov buzilgan: JSON parse bo‘lmadi, noto‘g‘ri query | Sintaksis darajasidagi xato |
-| **401 Unauthorized** | **Autentifikatsiya** yo‘q yoki yaroqsiz | Token yo‘q, muddati o‘tgan |
-| **403 Forbidden** | Kimligi ma’lum, lekin **ruxsat yo‘q** | Boshqa tashkilot loyihasi, rol yetmaydi |
-| **404 Not Found** | Resurs yo‘q (yoki borligini oshkor qilmaslik kerak) | Noma’lum ID |
-| **409 Conflict** | Holat ziddiyati | Band email, versiya ziddiyati (`If-Match` siz) |
-| **412 Precondition Failed** | Shart bajarilmadi | `If-Match` dagi ETag eskirgan |
-| **413 Content Too Large** | Tana juda katta | Fayl yoki JSON chegaradan oshdi |
-| **415 Unsupported Media Type** | `Content-Type` qo‘llab-quvvatlanmaydi | JSON kutilgan, boshqa keldi |
-| **422 Unprocessable Content** | Sintaksis to‘g‘ri, ma’no xato (validatsiya) | `title` bo‘sh, `dueDate` o‘tmishda |
-| **428 Precondition Required** | Shartli so‘rov majburiy | `PATCH` `If-Match` siz keldi |
-| **429 Too Many Requests** | Rate limit; `Retry-After` bilan | Login urinishlari, API kvota |
-| **500 Internal Server Error** | Kutilmagan xato (bug) | Ushlanmagan xato |
-| **502 / 503 / 504** | Gateway xatosi / servis vaqtincha ishlamayapti / gateway timeout | Hamkor API, deploy, yuklama |
+| **200 OK** | Bajarildi, natija javobda | O‘qish, o‘zgartirish |
+| **201 Created** | Yaratildi, manzili `Location` da | `POST` bilan yaratish |
+| **202 Accepted** | Qabul qilindi, keyin bajariladi | Uzoq hisobot tayyorlash |
+| **204 No Content** | Bajarildi, qaytaradigan narsa yo‘q | O‘chirish |
+| **304 Not Modified** | O‘zgarmagan, o‘zingizdagini ishlating | Saqlangan nusxa hali yangi |
+| **400 Bad Request** | So‘rovni tushunib bo‘lmadi | JSON buzilgan |
+| **401 Unauthorized** | **Kimligingiz noma’lum**, kiring | Token yo‘q yoki eskirgan |
+| **403 Forbidden** | Kimligingiz ma’lum, lekin **ruxsatingiz yo‘q** | Rol yetmaydi |
+| **404 Not Found** | Bunday narsa yo‘q | Noma’lum `id` |
+| **409 Conflict** | Hozirgi holatga to‘g‘ri kelmaydi | Bu email band |
+| **412 Precondition Failed** | Siz o‘qiganingizdan beri o‘zgargan | Eski versiyani saqlamoqchisiz |
+| **413 Content Too Large** | Juda katta | Fayl chegaradan oshdi |
+| **415 Unsupported Media Type** | Bu turdagi ma’lumot qabul qilinmaydi | JSON kutilgan edi |
+| **422 Unprocessable Content** | Tushunarli, lekin qiymati noto‘g‘ri | `title` bo‘sh, sana o‘tib ketgan |
+| **428 Precondition Required** | Versiyani ko‘rsatish shart | `If-Match` siz o‘zgartirish |
+| **429 Too Many Requests** | Juda ko‘p so‘rov, biroz kuting | Parolni ketma-ket urinish |
+| **500 Internal Server Error** | Serverda kutilmagan xato | Koddagi bug |
+| **502 / 503 / 504** | Dastur o‘chiq / vaqtincha ishlamayapti / juda uzoq javob bermadi | Yangi versiya chiqarilayotganda, yuk ko‘pligida |
 
-::: warn Diqqat
-**401 va 403 ni chalkashtirmang.** 401 — “siz kimsiz, bilmayman” (login kerak), 403 — “bilaman, lekin mumkin emas”. Frontend 401 da login sahifasiga yuboradi, 403 da yuborsa — foydalanuvchi aylanib qoladi. **Boshqa tashkilot resursi** uchun ko‘pincha **404** qaytariladi: 403 resurs mavjudligini oshkor qiladi (ID’larni sanab chiqish — enumeration).
+::: warn 401 va 403 ni aralashtirmang
+401 — “kimsiz, bilmayman”: sayt kirish sahifasini ko‘rsatadi. 403 — “bilaman, lekin mumkin emas”: qayta kirish yordam bermaydi. **Boshqa tashkilotning** ma’lumoti so‘ralsa, ko‘pincha **404** qaytariladi: 403 desangiz, bunday `id` borligini aytib qo‘ygan bo‘lasiz.
 :::
 
 ## Header’lar: backend uchun muhimlari
 
-| Header | Yo‘nalish | Vazifasi |
+**Header** — so‘rov yoki javobga qo‘shiladigan qisqa ma’lumot: turi, tili, kim yuborgani.
+
+| Header | Qayerda | Nima bildiradi |
 |---|---|---|
-| `Content-Type` | ikkalasi | Tana formati: `application/json`, `multipart/form-data` |
-| `Accept` | so‘rov | Mijoz qaysi formatni xohlaydi |
-| `Authorization` | so‘rov | `Bearer <token>` (8-bob) |
-| `Location` | javob | Yaratilgan resurs manzili (`201`) yoki yo‘naltirish |
-| `Cache-Control` | javob | Keshlash siyosati: `no-store`, `private, max-age=60` |
-| `ETag` / `If-None-Match` | javob / so‘rov | Versiya belgisi va shartli o‘qish → `304` |
-| `If-Match` | so‘rov | Shartli yozish (optimistic locking) → `412` |
-| `Retry-After` | javob | `429`/`503` da qachon qayta urinish |
-| `Idempotency-Key` | so‘rov | `POST` ni takrorlanishdan himoya |
-| `X-Request-Id` / `traceparent` | ikkalasi | So‘rovni loglarda kuzatish (7, 11-boblar) |
-| `Deprecation` / `Sunset` | javob | Endpoint eskirgani va qachon o‘chirilishi (RFC 9745, RFC 8594) |
+| `Content-Type` | ikkalasida | Yuborilgan ma’lumot turi: `application/json` |
+| `Accept` | so‘rovda | Javob qaysi ko‘rinishda kerak |
+| `Authorization` | so‘rovda | Kim ekani: `Bearer <token>` (8-bob) |
+| `Location` | javobda | Yaratilgan narsaning manzili |
+| `Cache-Control` | javobda | Javobni saqlab qo‘yish mumkinmi va qancha |
+| `ETag` / `If-None-Match` | javob / so‘rov | Versiya belgisi: “o‘zgarmagan bo‘lsa, qayta yuborma” |
+| `If-Match` | so‘rovda | “Faqat shu versiya bo‘lsa, o‘zgartir” |
+| `Retry-After` | javobda | Necha soniyadan keyin qayta urinish mumkin |
+| `Idempotency-Key` | so‘rovda | Takroriy so‘rovni tanish uchun belgi |
+| `X-Request-Id` / `traceparent` | ikkalasida | Bitta so‘rovni jurnaldan topish uchun raqam |
+| `Deprecation` / `Sunset` | javobda | Bu manzil eskirgan va qachon o‘chiriladi |
 
 ### Keshlash va shartli so‘rovlar
 
-**ETag** — resurs versiyasining belgisi (xesh yoki versiya raqami). Mijoz uni eslab qoladi va keyingi `GET` da `If-None-Match` bilan yuboradi; o‘zgarmagan bo‘lsa, server **304** qaytaradi — tana yuborilmaydi.
+**ETag** — ma’lumot versiyasining belgisi. Brauzer uni eslab qoladi va keyingi safar “menda v1 bor” deb yuboradi (`If-None-Match`). Hech narsa o‘zgarmagan bo‘lsa, server **304** deydi va ma’lumotni qayta yubormaydi: trafik va vaqt tejaladi.
 
 ```js
 app.get('/api/tasks/:id', async (req, res) => {
@@ -116,7 +118,13 @@ app.get('/api/tasks/:id', async (req, res) => {
 })
 ```
 
-Xuddi shu ETag **yozishda** ziddiyatni ushlaydi — 1-tomdagi `409` misolining standart shakli:
+::: izoh
+`` const etag = `"v${task.version}"` `` :: Versiya raqamidan belgi yasaladi: `"v3"`.
+`.set('Cache-Control', 'private, no-cache')` :: Brauzer saqlasin, lekin har safar “o‘zgarmadimi?” deb so‘rasin.
+`if (req.get('If-None-Match') === etag) return res.status(304).end()` :: Brauzerdagi nusxa yangi — bo‘sh javob ketadi.
+:::
+
+O‘sha belgi **o‘zgartirishda** ham foydali: ikki odam bir vaqtda tahrirlasa, biri ikkinchisining ishini o‘chirib yubormaydi.
 
 ```js
 app.patch('/api/tasks/:id', async (req, res) => {
@@ -129,23 +137,36 @@ app.patch('/api/tasks/:id', async (req, res) => {
 })
 ```
 
-`Cache-Control` qiymatlari: **`no-store`** — umuman saqlanmasin (shaxsiy ma’lumot, token); **`no-cache`** — saqlansin, lekin har safar tekshirilsin (ETag bilan); **`private`** — faqat brauzer keshida, CDN’da emas; **`public, max-age=300`** — hamma joyda 5 daqiqa (ochiq katalog). Autentifikatsiyali API javoblari hech qachon `public` bo‘lmasin.
+::: izoh
+`if (!ifMatch) return res.status(428)` :: Qaysi versiyani tahrirlaganini aytmagan so‘rov qabul qilinmaydi.
+``if (ifMatch !== `"v${task.version}"`) return res.status(412)`` :: Siz ochganingizdan beri boshqa odam o‘zgartirgan. Saqlanmaydi, sayt yangisini ko‘rsatadi.
+`tasks.update(task.id, req.body, task.version)` :: Versiya mos — saqlanadi va raqami bittaga oshadi.
+:::
+
+**`Cache-Control` qiymatlari:**
+
+- `no-store` — umuman saqlanmasin: shaxsiy ma’lumot, token.
+- `no-cache` — saqlansin, lekin har safar tekshirilsin.
+- `private` — faqat foydalanuvchining brauzerida.
+- `public, max-age=300` — hamma joyda 5 daqiqa: hammaga bir xil ro‘yxat.
+
+Kirgan odamga beriladigan javob hech qachon `public` bo‘lmasin.
 
 ## REST resurslarini loyihalash
 
-REST — qat’iy standart emas, balki uslub: hamma narsa **resurs** (ot), resurslar ustida **standart metodlar**, holat URL’da emas, tanada va header’larda.
+**Nima bu.** REST — API manzillarini tartibli nomlash uslubi. Manzil **nima** ekanini aytadi (vazifa, loyiha), metod **nima qilishni** (o‘qish, yaratish, o‘chirish). Shunda API’ni ko‘rgan odam qolganini taxmin qila oladi.
 
 | Qoida | Yaxshi | Yomon |
 |---|---|---|
-| Resurs — ko‘plikdagi ot | `/api/tasks`, `/api/tasks/t42` | `/api/getTasks`, `/api/task/42/get` |
-| Ierarxiya — faqat haqiqiy egalik bo‘lsa, 2 darajadan chuqur emas | `/api/projects/p1/tasks` | `/api/orgs/o1/projects/p1/tasks/t42/comments/c9` |
-| Harakat — metod bilan | `PATCH /api/tasks/t42 { "status": "done" }` | `POST /api/tasks/t42/markDone` |
-| Haqiqiy “amal” resursga to‘g‘ri kelmasa — alohida resurs | `POST /api/tasks/t42/assignments`, `POST /api/exports` | — |
-| Kichik harflar, chiziqcha | `/api/time-entries` | `/api/TimeEntries`, `/api/time_entries` |
-| Filtr — query’da | `/api/tasks?status=todo&assigneeId=u1` | `/api/tasks/todo/u1` |
-| Bir xil shakl | Har ro‘yxat bir xil “konvert” | Har endpoint o‘zicha |
+| Manzilda ot, ko‘plikda | `/api/tasks`, `/api/tasks/t42` | `/api/getTasks`, `/api/task/42/get` |
+| Ichma-ich — ko‘pi bilan ikki qavat | `/api/projects/p1/tasks` | `/api/orgs/o1/projects/p1/tasks/t42/comments/c9` |
+| Harakat metodda | `PATCH /api/tasks/t42 { "status": "done" }` | `POST /api/tasks/t42/markDone` |
+| O‘zgartirishga o‘xshamaydigan ish — alohida narsa sifatida | `POST /api/exports` | — |
+| Kichik harf va chiziqcha | `/api/time-entries` | `/api/TimeEntries` |
+| Filtr `?` dan keyin | `/api/tasks?status=todo&assigneeId=u1` | `/api/tasks/todo/u1` |
+| Hamma ro‘yxat bir xil ko‘rinishda | Pastdagi misol | Har manzil o‘zicha |
 
-**Ro‘yxat javobi “konverti”.** Massivni to‘g‘ridan-to‘g‘ri qaytarish keyin meta-ma’lumot (jami son, keyingi sahifa) qo‘shishga imkon bermaydi. Boshidan obyekt qaytaring:
+**Ro‘yxatni obyekt ichida qaytaring.** Oddiy massiv qaytarsangiz, keyin “yana bormi?” degan ma’lumotni qo‘shib bo‘lmaydi:
 
 ```json
 {
@@ -156,61 +177,63 @@ REST — qat’iy standart emas, balki uslub: hamma narsa **resurs** (ot), resur
 
 ## Pagination, filtrlash, saralash
 
-::: sim sahifalash | Orada yangi yozuv qo‘shilganda ikkinchi sahifa nima ko‘rsatishini solishtiring.
+**Pagination** — uzun ro‘yxatni bo‘lib berish.
+
+::: sim sahifalash | O‘qib turganingizda yangi yozuv qo‘shilsa, ikkinchi sahifa nima ko‘rsatadi?
 :::
 
-**Har ro‘yxat endpoint’ida pagination majburiy** — limitsiz `GET /api/tasks` bir kun 100 000 qator qaytaradi va bazani, tarmoqni, mijozni to‘xtatadi (OWASP API4: Unrestricted Resource Consumption). Qoidalar:
+**Har ro‘yxatda chegara shart.** Bo‘lmasa, `GET /api/tasks` bir kun 100 000 qator qaytaradi va server ham, baza ham to‘xtab qoladi.
 
-- `limit` uchun standart (20) va **maksimum** (100) bo‘lsin; oshsa — kesib qo‘ying yoki `400`.
-- **Offset** (`?page=3&limit=20` yoki `?offset=40`) — kichik, kam o‘zgaradigan ro‘yxatlar va admin jadvallar uchun; jami son va sahifa raqami kerak bo‘lganda.
-- **Cursor** (`?after=<cursor>&limit=20`) — katta va tez o‘zgaradigan ro‘yxatlar, lentalar, mobil “ko‘proq yuklash” uchun. Cursor — oxirgi elementning saralash kaliti (masalan, `createdAt` + `id`), base64url bilan kodlangan va mijoz uchun **noaniq** (ichini ochishga tayanmasin).
-- Saralash **barqaror** bo‘lsin: teng qiymatlar uchun ikkinchi kalit (`id`) qo‘shing, aks holda sahifalar orasida elementlar takrorlanadi yoki yo‘qoladi.
+- `limit` ning odatiy qiymati (20) va **eng kattasi** (100) bo‘lsin.
+- **Offset** (`?page=3&limit=20`) — sahifa raqami kerak bo‘lgan kichik ro‘yxat va admin jadvallar uchun.
+- **Cursor** (`?after=<belgi>&limit=20`) — katta va tez o‘zgaradigan ro‘yxat, “yana yuklash” tugmasi uchun. Belgi — oxirgi elementning vaqti va `id` si, kodlangan holda.
+- Saralashda ikkinchi mezon ham bo‘lsin (`id`). Vaqti bir xil ikki vazifaning tartibi har safar almashib qolmasin.
 
-**Filtrlash va saralash konvensiyasi:**
+**Filtr va saralash yozilishi:**
 
 ```text
 GET /api/tasks?status=todo,in_progress&assigneeId=u1&dueBefore=2026-12-31&q=hisobot&sort=-priority,createdAt&limit=20
 ```
 
-- Bir maydonga bir nechta qiymat — vergul bilan (`status=todo,in_progress`).
-- `sort` — maydonlar ro‘yxati, `-` — kamayish tartibi.
-- **Faqat ruxsat etilgan maydonlar** bo‘yicha saralash va filtrlash (allowlist). `sort=passwordHash` yoki ixtiyoriy maydon nomini SQL’ga qo‘yish — injeksiya va ma’lumot sizishi.
+- Bir maydonga bir necha qiymat — vergul bilan: `status=todo,in_progress`.
+- `sort` da `-` — kamayish tartibida: `-priority`.
+- **Faqat siz ruxsat bergan maydonlar.** Istalgan nomni qabul qilsangiz, `sort=passwordHash` yoki bazaga zararli buyruq kelishi mumkin.
 
 ## Versiyalash
 
-API o‘zgaradi; mavjud mijozlarni sindirmaslik kerak.
+API o‘zgaradi, uni ishlatayotgan eski ilovalar esa buzilmasligi kerak.
 
-| Usul | Misol | Afzallik | Kamchilik |
+| Usul | Misol | Yaxshi tomoni | Yomon tomoni |
 |---|---|---|---|
-| URL’da | `/api/v1/tasks` | Ko‘rinadi, oson marshrutlanadi, keshga mos | Resurs “ikki manzilli” bo‘ladi |
-| Header’da | `Accept: application/vnd.taskflow.v2+json` yoki `Api-Version: 2026-12-01` | URL toza, sana bo‘yicha versiyalash mumkin | Ko‘rinmaydi, test qilish qiyinroq |
-| Versiyasiz, faqat qo‘shish | Yangi maydonlar qo‘shiladi, hech narsa o‘chirilmaydi | Eng oddiy | Uzoq muddatda “axlat” yig‘iladi |
+| Manzilda | `/api/v1/tasks` | Ko‘rinib turadi, oson | Bitta narsaning ikki manzili bo‘ladi |
+| Headerda | `Api-Version: 2026-12-01` | Manzil o‘zgarmaydi | Ko‘rinmaydi, sinash qiyinroq |
+| Versiyasiz, faqat qo‘shib borish | Yangi maydon qo‘shiladi, eskisi o‘chirilmaydi | Eng oddiy | Yillar davomida keraksizlari yig‘iladi |
 
-Amaliy tavsiya: **o‘zgarishlarning ko‘pi buzmaydigan bo‘lsin** — yangi ixtiyoriy maydon, yangi endpoint, yangi enum qiymati (mijoz noma’lum qiymatga tayyor bo‘lsa). Buzadigan o‘zgarish kerak bo‘lsa — URL versiyasi (`/api/v2`), eskisiga `Deprecation` va `Sunset` header’lari, migratsiya muddati. NestJS’da bu `app.enableVersioning()` (7-bob).
+**Tavsiya:** ko‘p o‘zgarish hech kimni buzmaydigan bo‘lsin: yangi ixtiyoriy maydon, yangi manzil. Buzadigani kerak bo‘lsa — `/api/v2` oching, eskisiga `Deprecation` va `Sunset` headerlarini qo‘ying va o‘tish uchun vaqt bering.
 
-**Buzadigan o‘zgarishlar:** maydonni o‘chirish yoki nomini o‘zgartirish, turini o‘zgartirish (`"priority": "high"` → `2`), majburiy yangi maydon so‘rash, status kodni o‘zgartirish, standart saralashni o‘zgartirish.
+**Nima buzadi:** maydonni o‘chirish yoki nomini almashtirish, turini o‘zgartirish (`"high"` → `2`), yangi majburiy maydon, boshqa javob kodi, odatiy saralashni almashtirish.
 
 ## Idempotency: `POST` ni xavfsiz qayta yuborish
 
-Mijoz “Saqlash” ni bosdi, so‘rov serverga yetdi va vazifa yaratildi, lekin javob yo‘lda yo‘qoldi (Wi-Fi uzildi). Mijoz qayta yuboradi — endi **ikkita** vazifa. To‘lovda bu ikki marta pul yechish degani.
+**Muammo.** “Saqlash” bosildi, server vazifani yaratdi, lekin internet uzilib, javob yetib kelmadi. Ilova qayta yuboradi va **ikkita** vazifa paydo bo‘ladi. To‘lovda bu pulning ikki marta yechilishi.
 
-::: sim idempotentlik | Javob yo‘qolganda: kalitsiz va `Idempotency-Key` bilan.
+::: sim idempotentlik | Javob yo‘qolganda: belgisiz va `Idempotency-Key` bilan.
 :::
 
-**Yechim — `Idempotency-Key` header’i:** mijoz har mantiqiy amal uchun bitta UUID yaratadi va qayta urinishlarda **o‘sha** kalitni yuboradi. Server kalit bo‘yicha birinchi javobni saqlaydi va takroriy so‘rovga saqlangan javobni qaytaradi.
+**Yechim.** Ilova har amal uchun takrorlanmas belgi (UUID) yaratadi va qayta yuborganda ham **o‘shani** `Idempotency-Key` headerida beradi. Server belgini va birinchi javobni saqlab qo‘yadi:
 
-| Holat | Server javobi |
+| Holat | Server nima qiladi |
 |---|---|
-| Kalit yangi | Amalni bajaradi, javobni kalit bilan saqlaydi (masalan, 24 soat) |
-| Kalit bor, so‘rov tanasi bir xil | Saqlangan javobni qaytaradi — amal qayta bajarilmaydi |
-| Kalit bor, tana **boshqa** | `422` — kalit boshqa amal uchun ishlatilgan |
-| Kalit bor, birinchi so‘rov hali bajarilmoqda | `409` — parallel takror |
+| Belgi yangi | Bajaradi, javobni 24 soatga saqlaydi |
+| Belgi bor, ma’lumot o‘sha | Bajarmaydi, saqlangan javobni qaytaradi |
+| Belgi bor, ma’lumot **boshqa** | `422`: bu belgi boshqa amalniki |
+| Belgi bor, birinchisi hali tugamagan | `409`: ozroq kuting |
 
-Kalit foydalanuvchi bilan bog‘lanadi (bir foydalanuvchining kaliti boshqasinikiga to‘qnashmasin). Saqlash joyi — Redis yoki baza jadvali (3-tom); bu tomda xotiradagi `Map`. Header IETF’da standartlashtirilmoqda (draft) va Stripe, PayPal kabi API’larda yillardan beri ishlatiladi.
+Belgi foydalanuvchiga bog‘lab saqlanadi, aks holda ikki odamniki to‘qnashadi. Haqiqiy loyihada Redis yoki bazada (3-tom), bu tomda oddiy `Map` da turadi. Stripe va PayPal shunday ishlaydi.
 
 ## Xatolar formati: Problem Details (RFC 9457)
 
-Har endpoint xatoni o‘zicha qaytarsa (`{ error: '…' }`, `{ message: '…' }`, `{ errors: […] }`), mijoz har biri uchun alohida kod yozadi. **RFC 9457** standart format beradi — `Content-Type: application/problem+json`:
+Har manzil xatoni o‘zicha qaytarsa (`{ error }`, `{ message }`, `{ errors }`), sayt har biri uchun alohida kod yozadi. **RFC 9457** — xatoning umumiy ko‘rinishi:
 
 ```json
 {
@@ -227,13 +250,13 @@ Har endpoint xatoni o‘zicha qaytarsa (`{ error: '…' }`, `{ message: '…' }`
 }
 ```
 
-- `type` — xato turini aniqlovchi URI (hujjatga olib boradi); `title` — tur uchun qisqa, o‘zgarmas matn; `status` — HTTP kod; `detail` — shu holat uchun tushuntirish; `instance` — qaysi so‘rov.
-- Qo‘shimcha maydonlar ruxsat etiladi (`errors`, `requestId`).
-- **500 xatolarida** ichki tafsilot (stack, SQL, fayl yo‘li) hech qachon chiqmasin — faqat umumiy `title` va `requestId` (loglarda qidirish uchun).
+- `type` — xato turi (hujjat manzili), `title` — turining qisqa nomi, `status` — kod, `detail` — aynan shu holatda nima bo‘lgani, `instance` — qaysi manzilda.
+- O‘zingiz ham maydon qo‘shishingiz mumkin: `errors` — qaysi maydon xato, `requestId` — jurnaldan topish uchun raqam.
+- **500 xatoda** ichki tafsilot (SQL, fayl yo‘li) chiqmasin: faqat umumiy gap va `requestId`.
 
 ## OpenAPI: shartnomani yozib qo‘yish
 
-**OpenAPI** — API’ni mashina o‘qiydigan formatda (YAML/JSON) tasvirlash standarti: endpoint’lar, parametrlar, sxemalar, xatolar, autentifikatsiya. Undan hujjat (Swagger UI, Scalar, Redoc), mijoz SDK’lari, mock serverlar va kontrakt testlari yaratiladi. 2025-sentyabrda **3.2** chiqdi (oqimli javoblar, `QUERY` metodi, teglar ierarxiyasi); ko‘p vositalar hali 3.1 bilan ishlaydi.
+**Nima bu.** OpenAPI — API’ning mashina o‘qiy oladigan tavsifi: qanday manzillar bor, nima yuboriladi, nima qaytadi. Undan hujjat sahifasi, sayt uchun TypeScript tiplari va soxta server o‘zi yasaladi. Oxirgi versiyasi — 3.2 (2025-yil sentyabr), ko‘p asboblar hali 3.1 bilan ishlaydi.
 
 ```yaml
 paths:
@@ -247,17 +270,17 @@ paths:
         '404': { description: Topilmadi, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
 ```
 
-Qo‘lda YAML yozish shart emas: NestJS’da dekoratorlar va DTO’lardan avtomatik yaratiladi (`@nestjs/swagger`, 7-bob), Express’da Zod sxemalaridan (`zod-openapi` va o‘xshash vositalar). Frontend esa shu fayldan tiplarni yaratadi (`openapi-typescript`) — 1-tomdagi typed API client shunday bog‘lanadi.
+Buni qo‘lda yozmaysiz: NestJS’da koddan o‘zi yasaladi (`@nestjs/swagger`, 7-bob), Express’da Zod sxemalaridan. Sayt esa undan tiplarni oladi (`openapi-typescript`).
 
 ## REST, GraphQL va boshqalar
 
-| Usul | Kuchli tomoni | Qachon |
+| Usul | Yaxshi tomoni | Qachon |
 |---|---|---|
-| **REST + OpenAPI** | Oddiy, HTTP keshi, keng vositalar, har tilda mijoz | Standart tanlov; ommaviy API |
-| **GraphQL** | Mijoz kerakli maydonlarni o‘zi tanlaydi, bitta so‘rovda bog‘liq ma’lumot | Ko‘p turli mijozlar (web, mobil) va murakkab grafik; jamoa kesh, N+1, ruxsatlar murakkabligini ko‘tara olsa |
-| **tRPC / oRPC** | TypeScript tiplari server va mijoz o‘rtasida avtomatik | Bitta jamoa, monorepo, faqat TS mijozlar |
-| **gRPC** | Tez ikkilik protokol, oqimlar, qat’iy sxema | Servislar orasidagi ichki aloqa |
-| **WebSocket / SSE** | Server tomondan push | Real-time bildirishnomalar, chat, AI javob oqimi (4-tom) |
+| **REST + OpenAPI** | Oddiy, hamma tilda ishlaydi, javobni saqlash oson | Odatiy tanlov |
+| **GraphQL** | Kerakli maydonlarni so‘rov yuborgan o‘zi tanlaydi | Sayt va mobil ilovaga har xil ma’lumot kerak bo‘lsa, murakkabligiga tayyor bo‘lsangiz |
+| **tRPC / oRPC** | Server tiplari saytga o‘zi o‘tadi | Bitta jamoa, hammasi TypeScript’da |
+| **gRPC** | Juda tez, qat’iy sxema | Serverlar o‘zaro gaplashishi uchun |
+| **WebSocket / SSE** | Server o‘zi xabar yuboradi | Chat, bildirishnoma, AI javobi (4-tom) |
 
 ::: rare
 - **HTTP `QUERY` metodi** — tanali, xavfsiz va idempotent qidiruv so‘rovi; IETF loyihasi, OpenAPI 3.2 qo‘llab-quvvatlaydi. [Draft](https://datatracker.ietf.org/doc/draft-ietf-httpbis-safe-method-w-body/)
@@ -269,30 +292,30 @@ Qo‘lda YAML yozish shart emas: NestJS’da dekoratorlar va DTO’lardan avtoma
 
 ## Tipik xatolar
 
-1. **Har narsaga `200`** va tanada `{ success: false }` — mijozlar, proxy’lar va monitoring xatoni ko‘rmaydi.
-2. **`GET` bilan holat o‘zgartirish** — crawler yoki prefetch ma’lumotni o‘chiradi.
-3. **Limitsiz ro‘yxatlar** — bir kun servis va baza yiqiladi.
-4. **Saralashda ikkinchi kalit yo‘q** — sahifalar orasida takror/yo‘qolgan elementlar.
-5. **Ixtiyoriy maydon bo‘yicha `sort`/`filter`** — injeksiya va maxfiy maydonlar bo‘yicha qidirish.
-6. **401/403 chalkashligi**, boshqa tashkilot resursiga 403 (mavjudlikni oshkor qiladi).
-7. **Xato formati har joyda boshqacha**, 500 da stack trace.
-8. **`POST` takrorlanishidan himoya yo‘q** — dublikat buyurtmalar, ikki marta to‘lov.
-9. **Maydon nomini “jimgina” o‘zgartirish** — buzadigan o‘zgarish versiyasiz.
-10. **Shaxsiy javoblarda `Cache-Control: public`** — CDN bir foydalanuvchi ma’lumotini boshqasiga beradi.
+1. **Doim `200`**, ichida `{ success: false }` — sayt ham, kuzatuv ham xatoni ko‘rmaydi.
+2. **`GET` bilan o‘zgartirish** — qidiruv roboti ma’lumotni o‘chirib yuboradi.
+3. **Chegarasiz ro‘yxat** — bir kun server to‘xtaydi.
+4. **Saralashda `id` yo‘q** — elementlar takrorlanadi yoki yo‘qoladi.
+5. **Istalgan maydon bo‘yicha saralash** — maxfiy maydonlar oshkor bo‘ladi.
+6. **401 va 403 aralash.** Birovning ma’lumotiga 403 — borligini aytib qo‘yadi.
+7. **Xato har joyda har xil**, 500 da ichki tafsilot.
+8. **Takroriy `POST` dan himoya yo‘q** — ikki marta to‘lov.
+9. **Maydon nomini indamay o‘zgartirish** — ilovalar buziladi.
+10. **Shaxsiy javobda `public`** — bir odamning ma’lumoti boshqasiga beriladi.
 
 ## Xavfsizlik
 
-- **API1 — BOLA** (Broken Object Level Authorization): `GET /api/tasks/t42` dagi ID’ni almashtirib boshqaning ma’lumotini olish. Har resurs so‘rovida **egalik/tashkilot** tekshiriladi (9-bob). Ketma-ket ID’lar (1, 2, 3…) sanashni osonlashtiradi — UUID yoki ULID afzal (lekin bu tekshiruv o‘rnini bosmaydi).
-- **API3 — BOPLA:** javobda keraksiz maydonlar (`passwordHash`, `internalNotes`) qaytarish yoki so‘rovda yozilmasligi kerak bo‘lgan maydonlarni (`role`, `orgId`) qabul qilish (mass assignment). Javob va kirish uchun alohida DTO’lar (7-bob).
-- **API4 — resurs iste’moli:** limit, tana hajmi, timeout, rate limit.
-- **API9 — inventarizatsiya:** eski `/api/v1` va unutilgan test endpoint’lari himoyasiz qoladi. OpenAPI hujjati — hamma endpoint’lar ro‘yxati.
-- **Xato javoblari** ichki tafsilotni oshkor qilmasin; “email topilmadi” va “parol xato” ni ajratib aytmang (8-bob).
-- **CORS** — server tomonda aniq origin’lar ro‘yxati; `*` va `credentials` birga emas (1-tom, 1-bob; 4-bobda Express’da).
+- **Birovning ma’lumotini ochish (BOLA, API1).** `GET /api/tasks/t42` da `id` ni almashtirib ko‘rish oson. Har so‘rovda bu vazifa so‘ragan odamga tegishlimi, tekshiring (9-bob). `1, 2, 3` o‘rniga UUID yaxshiroq, lekin u tekshiruv o‘rnini bosmaydi.
+- **Ortiqcha maydonlar (BOPLA, API3).** Javobda `passwordHash` ketmasin, so‘rovda kelgan `role` yoki `orgId` qabul qilinmasin. Kirish va chiqish uchun alohida sxema yozing (7-bob).
+- **Resurslarni tugatish (API4).** Ro‘yxat chegarasi, so‘rov hajmi, kutish vaqti, so‘rovlar soni cheklangan bo‘lsin.
+- **Unutilgan manzillar (API9).** Eski `/api/v1` va sinov manzillari himoyasiz qoladi. OpenAPI hujjati hammasini ko‘rsatib turadi.
+- **Xato matnlari.** “Email topilmadi” va “parol xato” ni ajratmang: hujumchi qaysi email borligini bilib oladi (8-bob).
+- **CORS** — aniq saytlar ro‘yxati, `*` va `credentials` birga emas.
 
 ::: new 2025–2026
-- **OpenAPI 3.2** (2025-sentyabr): `QUERY` metodi, oqimli (SSE/JSON Lines) javoblarni tasvirlash, teglar ierarxiyasi; vositalar asta-sekin qo‘shmoqda.
-- **RFC 9745 — `Deprecation` header** (2025-mart): endpoint eskirganini standart bildirish; `Sunset` (RFC 8594) bilan birga.
-- **`Idempotency-Key`** va **`RateLimit`** header’lari IETF’da standartlashtirish jarayonida.
+- **OpenAPI 3.2** (2025-yil sentyabr): bo‘lib-bo‘lib keladigan javoblar va yangi `QUERY` metodini ham tasvirlaydi.
+- **`Deprecation` headeri** (RFC 9745, 2025-yil mart): manzil eskirganini standart usulda aytish.
+- **`Idempotency-Key`** va **`RateLimit`** headerlari standart bo‘lish yo‘lida.
 :::
 
 ## Mashqlar

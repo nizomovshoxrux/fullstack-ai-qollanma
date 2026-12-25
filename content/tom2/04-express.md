@@ -8,23 +8,23 @@ zonename: Framework
 roadmap: 5-hafta
 time: 8–10 soat
 versions: Express 5.x · helmet 9 · Zod 4 · supertest
-lead: Express — Node.js’dagi eng ko‘p ishlatiladigan framework va NestJS’ning standart HTTP qatlami. U juda kichik: routing, middleware zanjiri va `req`/`res` yordamchilari. Qolgan hamma narsa — validatsiya, xatolar formati, xavfsizlik header’lari, logging — siz tanlagan middleware’lar bilan yig‘iladi. Bu bob Express 5’ni to‘liq ko‘rsatadi va TaskFlow’ning `/api/tasks` qismini validatsiya, xatolarni boshqarish va testlar bilan quradi. NestJS’ga (5-bob) o‘tganda aynan shu tushunchalar boshqa shaklda qaytadi.
+lead: Express — Node.js’da API yozish uchun eng ko‘p ishlatiladigan kichik freymvork. U uchta narsa beradi: qaysi manzilga qaysi funksiya javob berishi, so‘rovni bosqichma-bosqich qayta ishlash va qulay `req`, `res` obyektlari. Bobda Express 5 bilan vazifalar API’sini yozamiz: ma’lumotni tekshirish, xatolar, himoya va test bilan. NestJS ham ichida shuni ishlatadi.
 ---
 
 ## Express nima va qachon tanlanadi
 
-**Vazifasi.** Express `node:http` ustiga uchta narsa qo‘shadi: **routing** (metod + yo‘l → handler), **middleware zanjiri** (so‘rovni bosqichma-bosqich qayta ishlash) va **qulay `req`/`res`** (`req.params`, `res.json()`, cookie, redirect). U qaysi papka tuzilmasi, qaysi validator yoki ORM ishlatishingizni hal qilmaydi — bu uning kuchi ham, zaifligi ham.
+**Nima bu.** Oldingi bobda serverni `node:http` bilan qo‘lda yozdik: har manzilni `if` bilan tekshirish kerak edi. Express shu ishlarni osonlashtiradi. Papkalar qanday bo‘lishi va ma’lumotni qanday tekshirishni esa o‘zingiz tanlaysiz — erkinlik ham, mas’uliyat ham sizda.
 
-| Holat | Express | Muqobil |
+| Holat | Express mosmi | Boshqa tanlov |
 |---|---|---|
-| Kichik servis, webhook, BFF, prototip | Juda mos | — |
-| O‘rta/katta API, bir necha jamoa | Mumkin, lekin tuzilmani o‘zingiz o‘ylab chiqasiz | **NestJS** (5–7-boblar) — modullar, DI, qat’iy naqshlar |
-| Yuqori unumdorlik va o‘rnatilgan sxemalar | Sekinroq | **Fastify** |
-| Edge runtime, Bun/Deno, Web standartlari | Node’ga bog‘langan | **Hono** |
-
-NestJS standart holatda Express ustida ishlaydi — shu bobdagi middleware, `req`, `res`, xatolar haqidagi bilimlar u yerda ham kerak.
+| Kichik xizmat, tez sinab ko‘rish | Juda mos | — |
+| Katta API, bir necha jamoa | Bo‘ladi, lekin tartibni o‘zingiz o‘ylaysiz | **NestJS** (5–7-boblar) |
+| So‘rov juda ko‘p, tezlik muhim | Sekinroq | **Fastify** |
+| Bun, Deno yoki bulut chekkasida ishlash | Node.js’ga bog‘langan | **Hono** |
 
 ## Minimal ilova va tuzilma
+
+Oddiy, lekin haqiqiy loyihaga yaraydigan boshlanish:
 
 ```js
 // src/app.js — ilovani yig‘adi, lekin portni ochmaydi (testlar uchun)
@@ -52,7 +52,17 @@ const app = createApp({ repo: createRepo(), logger })
 const server = app.listen(config.port, () => logger.info(`:${config.port} da tinglayapti`))
 ```
 
-**`app` va `server` ni ajratish** — testlarda `request(createApp(...))` portsiz ishlaydi va har test o‘z bog‘liqliklarini (soxta repo) beradi. Bog‘liqliklarni funksiya argumenti sifatida berish — DI’ning oddiy shakli; NestJS buni avtomatlashtiradi.
+::: izoh
+`export function createApp({ repo, logger })` :: Dasturni yig‘adi, lekin ishga tushirmaydi. Baza va jurnal tashqaridan beriladi — testda ularning soxtasini berasiz.
+`app.disable('x-powered-by')` :: “Express ishlatilgan” degan headerni olib tashlaydi.
+`app.set('trust proxy', 1)` :: Oldimizda bitta proxy bor. Shunda `req.ip` foydalanuvchining haqiqiy manzilini beradi.
+`app.use(helmet())` :: Himoya headerlarini qo‘shadi.
+`app.use(express.json({ limit: '100kb' }))` :: JSON’ni o‘qib, `req.body` ga qo‘yadi. 100 KB dan kattasini rad etadi.
+`app.use('/api/tasks', tasksRouter({ repo }))` :: `/api/tasks` bilan boshlanadigan hamma so‘rov shu faylga boradi.
+`app.use(errorHandler(logger))` :: Xatolar shu yerga keladi. Doim **oxirida** turadi.
+:::
+
+**Nega ikki fayl.** `app.js` dasturni yig‘adi, `server.js` portni ochadi. Testda faqat birinchisi ishlatiladi: portsiz, soxta baza bilan. Kerakli narsani funksiyaga tashqaridan berish **dependency injection** (DI) deyiladi, NestJS buni o‘zi bajaradi.
 
 ```text
 src/
@@ -62,12 +72,14 @@ src/
   projects/    ...
 ```
 
-Papkalar **domen bo‘yicha** (feature-based) — 1-tomdagi frontend arxitekturasi bilan bir xil g‘oya.
+Papkalar **mavzu bo‘yicha**: vazifalarga oid hamma narsa `tasks/` da.
 
 ## Routing
 
+**Routing** — qaysi metod va manzil kelsa, qaysi funksiya javob berishini belgilash.
+
 ::: api app.get / post / put / patch / delete(path, ...handlers) ¦ Express
-Berilgan metod va yo‘lga mos so‘rov uchun handler’larni ro‘yxatga oladi. Bir nechta handler berilsa — ketma-ket, `next()` orqali.
+“Shu metod va shu manzilga so‘rov kelsa, mana bu funksiyani bajar”. Bir necha funksiya bersangiz, navbat bilan ishlaydi: avval tekshiruvlar, oxirida asosiysi.
 
 **Qaytaradi:** `app` (zanjir uchun).
 
@@ -80,11 +92,11 @@ app.get('/api/tasks/:id', async (req, res) => {
 app.post('/api/tasks', requireAuth, validate({ body: CreateTask }), createTaskHandler)
 ```
 
-**Qachon:** har endpoint. **Tipik xato:** route tartibi — `/api/tasks/:id` `/api/tasks/stats` dan **oldin** ro‘yxatga olinsa, `stats` ID sifatida ushlanadi. Aniq yo‘llarni parametrli yo‘llardan oldin yozing.
+**Qachon:** har manzil uchun. **Tipik xato:** tartib. `/api/tasks/:id` `/api/tasks/stats` dan **oldin** yozilsa, `stats` ham `id` deb tushuniladi. Aniq manzillarni oldin yozing.
 :::
 
 ::: api express.Router() ¦ Express
-Mustaqil “mini-ilova”: o‘z route’lari va middleware’lari bor, `app.use(prefix, router)` bilan ulanadi. Domen bo‘yicha bo‘lish uchun asosiy vosita.
+Bir mavzudagi manzillarni alohida faylga yig‘adi. Keyin uni bitta qator bilan ulaysiz: `app.use('/api/tasks', …)`.
 
 **Qaytaradi:** `Router` (`get`, `post`, `use`, `route` metodlari bilan).
 
@@ -99,26 +111,26 @@ export function tasksRouter({ repo }) {
 app.use('/api/tasks', tasksRouter({ repo }))     // ichida yo‘llar '/' va '/:id'
 ```
 
-**Tipik xato:** ichki router’da ota yo‘l parametriga murojaat (`/api/projects/:pid/tasks` → `req.params.pid` `undefined`). `express.Router({ mergeParams: true })` kerak.
+**Tipik xato:** tashqi manzildagi parametr ichkarida ko‘rinmaydi: `/api/projects/:pid/tasks` da `req.params.pid` — `undefined`. `express.Router({ mergeParams: true })` yozing.
 :::
 
 ### Yo‘l sintaksisi (Express 5)
 
-Express 5 `path-to-regexp` 8 dan foydalanadi — sintaksis soddalashgan va qat’iylashgan:
+Express 5 da manzil yozilishi soddalashgan:
 
 | Shablon | Mos keladi | Izoh |
 |---|---|---|
-| `/api/tasks/:id` | `/api/tasks/t42` → `req.params.id = 't42'` | Nomlangan parametr |
-| `/files/*path` | `/files/a/b.pdf` → `req.params.path = ['a', 'b.pdf']` | Wildcard **nomlanishi shart** va massiv qaytaradi |
-| `/api/tasks{/:id}` | `/api/tasks` va `/api/tasks/t42` | Ixtiyoriy qism — `{ }` ichida |
-| `/api/:a-:b` | `/api/x-y` | Bir segmentda ikki parametr |
+| `/api/tasks/:id` | `/api/tasks/t42` → `req.params.id = 't42'` | `:` bilan boshlangani — o‘zgaruvchan qism |
+| `/files/*path` | `/files/a/b.pdf` → `req.params.path = ['a', 'b.pdf']` | “Qolgan hammasi”. Nom berish **shart**, natija — massiv |
+| `/api/tasks{/:id}` | `/api/tasks` va `/api/tasks/t42` | Jingalak qavs — bo‘lmasa ham bo‘ladigan qism |
+| `/api/:a-:b` | `/api/x-y` | Bir bo‘lakda ikki parametr |
 
-Express 4’dagi `*`, `:id?`, `:id(\\d+)` va `+` endi ishlamaydi — migratsiyada birinchi sinadigan joy.
+Express 4 dagi `*`, `:id?`, `:id(\\d+)` endi ishlamaydi. Eski loyihani yangilaganda birinchi shu joy sinadi.
 
 ## `req` va `res`
 
 ::: api req.params / req.query / req.body ¦ Express
-`params` — yo‘l parametrlari (`/:id`), `query` — query satri (`?status=todo`), `body` — **body parser** (`express.json()`) o‘qigan tana. Hammasi **ishonchsiz kiritma** va hammasi satr (yoki satrlar massivi) — tipga aylantirish va tekshirish sizning vazifangiz.
+So‘rovdagi ma’lumot uch joyda: `params` — manzilning o‘zida (`/:id`), `query` — `?` dan keyin, `body` — yuborilgan ma’lumot (`express.json()` o‘qib beradi). **Hammasini foydalanuvchi yozadi**, demak hech biriga ishonmang. `params` va `query` doim matn bo‘ladi.
 
 ```js
 // GET /api/tasks?status=todo&status=done&limit=20
@@ -127,11 +139,11 @@ req.query   // { status: ['todo', 'done'], limit: '20' }   ← limit satr!
 req.body    // { title: 'Hisobot' }   (express.json() bo‘lmasa — undefined)
 ```
 
-**Tipik xato:** `req.query.limit + 10` → `'2010'`. Yana: bir xil kalit takrorlansa qiymat massivga aylanadi — `req.query.status.toUpperCase()` yiqiladi. Har kiritmani sxema bilan tekshiring (pastda Zod).
+**Tipik xato:** `req.query.limit + 10` → `'2010'`, chunki `limit` — matn. Yana biri: `?status=a&status=b` yuborilsa, qiymat massivga aylanadi va `toUpperCase()` xato beradi. Hammasini sxema bilan tekshiring (pastda Zod).
 :::
 
 ::: api req.get(header) / req.ip ¦ Express
-`req.get` — so‘rov header’i (katta-kichik harf farqsiz). `req.ip` — mijoz IP manzili; proxy/LB orqasida to‘g‘ri bo‘lishi uchun `app.set('trust proxy', ...)` kerak.
+`req.get` — so‘rovdagi headerni o‘qiydi. `req.ip` — foydalanuvchining internet manzili. Oldingizda proxy bo‘lsa, `trust proxy` ni sozlang, aks holda proxy’ning manzili chiqadi.
 
 ```js
 const auth = req.get('Authorization')        // 'Bearer eyJ…'
@@ -139,11 +151,11 @@ const key = req.get('Idempotency-Key')
 logger.info({ ip: req.ip }, 'login urinishi')
 ```
 
-**Tipik xato:** `trust proxy` ni `true` qilib qo‘yish — har kim `X-Forwarded-For` ni soxtalashtirib rate limit’ni aylanib o‘tadi. Aniq hop soni (`1`) yoki ishonchli manzillar ro‘yxatini bering.
+**Tipik xato:** `trust proxy` ga `true` yozish: foydalanuvchi soxta IP yozib, so‘rovlar cheklovini aylanib o‘tadi. Aniq son yozing: oldingizda nechta proxy bor.
 :::
 
 ::: api res.status(code) / res.json(body) / res.send(body) / res.sendStatus(code) ¦ Express
-`status` kodni o‘rnatadi (zanjir); `json` — JSON javob; `send` — satr (HTML), Buffer yoki obyekt; `sendStatus` — kod va uning standart matni.
+Javob qaytarish. `status` — javob kodi, `json` — obyektni JSON qilib yuboradi, `send` — matn yoki HTML, `sendStatus` — faqat kod.
 
 ```js
 res.status(201).location(`/api/tasks/${task.id}`).json(task)
@@ -151,11 +163,11 @@ res.status(204).end()            // tanasiz
 res.sendStatus(404)              // 'Not Found'
 ```
 
-**Tipik xato:** javobdan keyin `return` unutilishi — kod davom etib, ikkinchi marta javob berishga urinadi: `Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent`. Qoida: `return res.status(...).json(...)`.
+**Tipik xato:** javobdan keyin `return` yozmaslik: kod davom etib, ikkinchi marta javob bermoqchi bo‘ladi va `ERR_HTTP_HEADERS_SENT` chiqadi. Odat qiling: `return res.status(...).json(...)`.
 :::
 
 ::: api res.set(name, value) / res.cookie(name, value, options) ¦ Express
-`set` — javob header’i; `cookie` — `Set-Cookie` header’ini parametrlari bilan yaratadi.
+`set` — javobga header qo‘shadi. `cookie` — brauzerga cookie saqlatadi.
 
 ```js
 res.set('Cache-Control', 'no-store')
@@ -163,28 +175,28 @@ res.cookie('refresh', token, { httpOnly: true, secure: true, sameSite: 'strict',
 res.clearCookie('refresh', { path: '/api/auth' })
 ```
 
-**Qachon:** kesh, xavfsizlik header’lari, sessiya va refresh token cookie’lari (8-bob). **Tipik xato:** `clearCookie` da `path`/`domain` o‘rnatilgandagidan farqli — cookie o‘chmaydi.
+**Qachon:** kesh sozlamasi, kirish cookie’si (8-bob). **Tipik xato:** `clearCookie` da `path` boshqacha yozilgan: cookie o‘chmay qoladi.
 :::
 
 ::: api res.redirect([status,] url) ¦ Express
-Yo‘naltirish: standart `302`, `Location` header’i bilan.
+Foydalanuvchini boshqa manzilga yuboradi. Odatda kodi `302`.
 
 ```js
 res.redirect(303, `/projects/${project.id}`)     // forma POST’idan keyin GET’ga
 ```
 
-**Tipik xato:** foydalanuvchi bergan `next` parametriga tekshiruvsiz yo‘naltirish — open redirect (1-tom, 9-bob). Express 5 da `res.redirect('back')` olib tashlangan.
+**Tipik xato:** foydalanuvchi bergan manzilga tekshirmasdan yo‘naltirish: begona saytga olib ketishi mumkin. Express 5 da `res.redirect('back')` yo‘q.
 :::
 
 ## Middleware
 
-Middleware — `(req, res, next)` imzoli funksiya. U so‘rovni o‘qiydi yoki boyitadi (`req.user`, `req.id`), javob beradi yoki `next()` bilan keyingisiga uzatadi. Ilova — middleware’lar ro‘yxati, **ro‘yxatga olingan tartibda** bajariladi.
+**Nima bu.** So‘rov asosiy funksiyangizga yetguncha ishlaydigan oraliq funksiya: `(req, res, next)`. U ma’lumot qo‘shadi (`req.user`), javob qaytaradi yoki `next()` bilan navbatni keyingisiga beradi. Ular **siz yozgan tartibda** ishlaydi.
 
-::: sim express-zanjir | So‘rovni zanjir bo‘ylab kuzating. `next()` unutilsa, auth rad etsa, baza yiqilsa va tartib buzilsa nima bo‘ladi?
+::: sim express-zanjir | `next()` unutilsa, token bo‘lmasa, baza yiqilsa va tartib buzilsa nima bo‘ladi?
 :::
 
 ::: api app.use([path,] ...middleware) ¦ Express
-Middleware’ni barcha metodlar uchun ulaydi; `path` berilsa — shu prefiks bilan boshlanadigan yo‘llarga (prefiks `req.url` dan olib tashlanadi, `req.baseUrl` da saqlanadi).
+Middleware’ni ulaydi: hamma so‘rovga yoki faqat shu manzil bilan boshlanadiganlarga.
 
 ```js
 app.use(requestId())                           // hamma so‘rovlarga
@@ -192,11 +204,11 @@ app.use('/api', apiRateLimit)                  // faqat /api/... ga
 app.use('/api/admin', requireRole('admin'))   // admin bo‘limiga
 ```
 
-**Tipik xato:** auth middleware’ni router’dan **keyin** ulash — himoyalangan route’lar ochiq qoladi. Tartib = xavfsizlik.
+**Tipik xato:** kirish tekshiruvini manzillardan **keyin** ulash: ular himoyasiz qoladi.
 :::
 
 ::: api next() / next(err) / next('route') ¦ Express
-`next()` — boshqaruvni keyingi mos middleware’ga beradi. `next(err)` — oddiy middleware’larni o‘tkazib, **xato middleware’iga** o‘tadi. `next('route')` — joriy route’ning qolgan handler’larini o‘tkazib yuboradi.
+`next()` — “men tugatdim, keyingisi ishlasin”. `next(err)` — “xato bo‘ldi”: oddiy funksiyalar o‘tkazib yuborilib, xato funksiyasiga boriladi. `next('route')` — shu manzilning qolgan funksiyalarini o‘tkazib yuboradi.
 
 ```js
 function requireAuth(req, res, next) {
@@ -207,12 +219,12 @@ function requireAuth(req, res, next) {
 }
 ```
 
-**Tipik xato:** na `next()`, na javob — so‘rov osilib qoladi va mijoz timeout oladi. Har yo‘l (shu jumladan `catch`) yoki javob beradi, yoki `next` chaqiradi.
+**Tipik xato:** na javob, na `next()`: so‘rov osilib qoladi. Funksiyaning har yo‘lida, `catch` da ham, ikkisidan biri bo‘lsin.
 :::
 
-### Async handler’lar va xatolar (Express 5)
+### Async funksiyalar va xatolar (Express 5)
 
-Express 5’dagi eng muhim o‘zgarish: handler **rad etilgan Promise** qaytarsa (ya’ni `async` funksiyada xato tashlansa), Express uni avtomatik `next(err)` ga uzatadi. Express 4 da bu xato ushlanmay qolardi va so‘rov osilardi — shuning uchun har joyda `express-async-errors` yoki `try/catch` + `next(e)` yozilardi.
+Bazaga so‘rov `await` bilan yoziladi va xato berishi mumkin. Express 5 bunday xatoni **o‘zi ushlab**, xato funksiyasiga beradi. Express 4 da esa har joyda `try/catch` yozish kerak edi, aks holda so‘rov osilib qolardi.
 
 ```js
 // Express 5 — yetarli
@@ -224,7 +236,7 @@ app.get('/api/tasks/:id', async (req, res) => {
 ```
 
 ::: api (err, req, res, next) => {} — xato middleware’i ¦ Express
-**To‘rtta** parametrli middleware — faqat xato bo‘lganda chaqiriladi. Barcha route’lardan **keyin** ulanadi va xatoni bir xil formatdagi javobga aylantiradi (3-bobdagi Problem Details).
+**To‘rt parametrli** funksiya: faqat xato bo‘lganda ishlaydi. Hamma manzillardan **keyin** ulanadi va har qanday xatoni bir xil ko‘rinishdagi javobga aylantiradi.
 
 ```js
 export class HttpError extends Error {
@@ -248,22 +260,32 @@ export const errorHandler = logger => (err, req, res, next) => {
 }
 ```
 
-**Tipik xato:** parametrlardan birini tashlab yuborish (`(err, req, res) => …`) — Express uni oddiy middleware deb hisoblaydi va xatoda chaqirmaydi. Linter “ishlatilmagan `next`” desa ham, to‘rttasini qoldiring.
+::: izoh
+`class HttpError extends Error` :: O‘z xatomiz: xabar bilan birga javob kodini ham saqlaydi. `throw new HttpError(404, 'Topilmadi')` deb yozasiz.
+`if (res.headersSent) return next(err)` :: Javob ketib bo‘lgan bo‘lsa, ikkinchisini yubormaydi.
+`err.type === 'entity.parse.failed' ? 400` :: JSON buzilgan bo‘lsa — 400, juda katta bo‘lsa — 413, qolgan noma’lum xato — 500.
+`if (status >= 500) logger.error(` :: Bizning xatomiz bo‘lsa, tafsiloti jurnalga yoziladi.
+`title: status >= 500 ? 'Ichki xato' : err.message` :: Foydalanuvchi ichki tafsilotni ko‘rmaydi.
+:::
+
+**Tipik xato:** to‘rtinchi parametrni yozmaslik. Express bu funksiyani parametrlar sonidan taniydi va uchta bo‘lsa, xatoda chaqirmaydi.
 :::
 
 ## Body parser’lar
 
+So‘rov bilan kelgan ma’lumot avval oddiy baytlar bo‘ladi. **Body parser** uni o‘qib, tushunarli ko‘rinishga keltiradi.
+
 ::: api express.json({ limit, strict, type }) ¦ Express
-`Content-Type: application/json` bo‘lgan so‘rov tanasini o‘qib, `req.body` ga yozadi. Buzilgan JSON — `400` (`err.type === 'entity.parse.failed'`), hajm oshsa — `413`.
+JSON’ni o‘qib, obyekt qilib `req.body` ga qo‘yadi. Buzilgan bo‘lsa — `400`, chegaradan katta bo‘lsa — `413`.
 
 ```js
 app.use(express.json({ limit: '100kb' }))       // standart ham 100kb — aniq yozing
 app.post('/api/webhooks/payme', express.raw({ type: 'application/json' }), verifyAndHandle)  // imzo uchun xom tana
 ```
 
-**Qachon:** JSON API. **Qachon emas:** webhook imzosi tekshiriladigan route — u yerda `express.raw()` (Buffer), chunki imzo xom baytlar bo‘yicha hisoblanadi (2-bob).
+**Qachon:** oddiy API. **Qachon emas:** to‘lov tizimi yuborgan, imzoli xabarda: imzo asl matn bo‘yicha hisoblanadi, shuning uchun `express.raw()` oling (2-bob).
 
-**Tipik xato:** limitni katta qilib qo‘yish (`'50mb'`) — bitta so‘rov xotirani to‘ldiradi. Fayllar JSON orqali emas, `multipart` yoki to‘g‘ridan-to‘g‘ri obyekt xotirasiga (pre-signed URL) yuklanadi.
+**Tipik xato:** chegarani `'50mb'` qilish: bitta so‘rov xotirani to‘ldiradi. Fayllar JSON’da emas, alohida yuklanadi.
 :::
 
 | Parser | `req.body` | Qachon |
@@ -276,7 +298,7 @@ app.post('/api/webhooks/payme', express.raw({ type: 'application/json' }), verif
 
 ## Validatsiya: Zod bilan middleware
 
-Express’da o‘rnatilgan validatsiya yo‘q. Eng qulay usul — 1-tomdan tanish **Zod**: bitta sxema ham tekshiradi, ham tipni beradi, ham tozalaydi (noma’lum maydonlarni olib tashlaydi).
+**Validatsiya** — kelgan ma’lumot kutilgandek ekanini tekshirish. Express’da tayyori yo‘q, 1-tomdagi **Zod** ni olamiz: bitta sxema ham tekshiradi, ham tip beradi, ham ortiqcha maydonlarni olib tashlaydi.
 
 ```js
 // tasks/tasks.schema.js
@@ -298,6 +320,13 @@ CreateTask.parse({ title: '  Hisobot ', priority: '1' })
 CreateTask.safeParse({ title: '' }).error.issues[0].message
 ListQuery.parse({ status: 'todo,done' })
 -->
+
+::: izoh
+`z.string().trim().min(1, 'Sarlavha bo‘sh').max(200)` :: Matn bo‘lsin, chetidagi bo‘shliqlar olinsin, 1 dan 200 belgigacha.
+`z.coerce.number().int().min(1).max(3).default(2)` :: Songa aylantir, butun bo‘lsin, 1–3 oralig‘ida. Yuborilmasa — 2.
+`z.iso.date().optional()` :: `2026-12-31` ko‘rinishidagi sana, bo‘lmasa ham bo‘ladi.
+`s => s.split(',')` :: `todo,done` ni ro‘yxatga aylantiradi, keyin har birini tekshiradi.
+:::
 
 ```js
 // http/validate.js
@@ -321,18 +350,27 @@ r.post('/', validate({ body: CreateTask }), async (req, res) => {
 })
 ```
 
-Tekshirilgan qiymatlar alohida joyga (`req.valid`) yoziladi: Express 5 da `req.query` getter va uni qayta yozib bo‘lmaydi, bundan tashqari xom va toza ma’lumotni aralashtirmaslik yaxshi odat. `z.object` standart holatda **noma’lum kalitlarni olib tashlaydi** — `{ "title": "x", "role": "admin" }` dan `role` handler’ga yetib bormaydi (mass assignment’dan himoya).
+::: izoh Tekshiradigan middleware
+`for (const part of ['params', 'query', 'body'])` :: Uchala joydan qaysilariga sxema berilgan bo‘lsa, o‘shani tekshiradi.
+`if (r.success) req.valid[part] = r.data` :: To‘g‘ri bo‘lsa, tozalangan qiymat `req.valid` ga yoziladi.
+`pointer:…` :: Xato bo‘lsa, qaysi maydonda va nima xato ekani yig‘iladi: `/body/title`.
+`return next(new HttpError(422, 'Validatsiya xatosi', { errors }))` :: Hammasi bitta 422 javobda qaytadi.
+:::
+
+Tekshirilgan qiymat alohida `req.valid` ga yoziladi: Express 5 da `req.query` ni almashtirib bo‘lmaydi va xom ma’lumot bilan aralashmaydi. Sxemada yo‘q maydonlar **olib tashlanadi**: foydalanuvchi `role: 'admin'` qo‘shib yuborsa, u sizga yetib kelmaydi.
 
 ## Xavfsizlik va infratuzilma middleware’lari
 
-| Paket | Vazifasi | Sozlash |
+Tayyor paketlar, bitta qator bilan ulanadi:
+
+| Paket | Nima qiladi | E’tibor bering |
 |---|---|---|
-| `helmet` | Xavfsizlik header’lari: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy` va boshqalar | `app.use(helmet())`; JSON API’da CSP ahamiyati kam, lekin zarari yo‘q |
-| `cors` | `Access-Control-Allow-*` header’lari va preflight | Aniq origin’lar ro‘yxati, `credentials: true` faqat kerak bo‘lsa |
-| `express-rate-limit` | IP yoki kalit bo‘yicha so‘rovlar chegarasi → `429` | Login va parol tiklashga qattiq, umumiy API’ga yumshoq; bir nechta nusxada — Redis store |
-| `pino-http` | Har so‘rov uchun tuzilmali log (vaqt, status, davomiylik) | `req.id` bilan; `authorization` va cookie header’larini `redact` |
-| `compression` | Javobni gzip/brotli qilish | Ko‘pincha reverse proxy (Nginx) bajaradi |
-| `cookie-parser` | `req.cookies` | Refresh token cookie bilan ishlashda |
+| `helmet` | Himoya headerlarini qo‘shadi | `app.use(helmet())` yetadi |
+| `cors` | Qaysi saytlar API’dan foydalanishi mumkin | Aniq ro‘yxat yozing |
+| `express-rate-limit` | Juda ko‘p so‘rov yuborganni to‘xtatadi → `429` | Kirish sahifasida qattiqroq; server bir nechta bo‘lsa, Redis kerak |
+| `pino-http` | Har so‘rovni jurnalga yozadi | Token va cookie yozilmasin (`redact`) |
+| `compression` | Javobni siqadi | Ko‘pincha proxy bajaradi |
+| `cookie-parser` | Cookie’ni o‘qib beradi | Kirish cookie’si uchun |
 
 ```js
 import cors from 'cors'
@@ -344,13 +382,13 @@ app.use(cors({
 }))
 ```
 
-::: warn Diqqat
-`cors({ origin: true, credentials: true })` — har qanday sayt foydalanuvchi cookie’lari bilan API’ngizga so‘rov yuborib, **javobni o‘qiy oladi**. Origin’ni so‘rovdan aks ettirish (`origin: true`) faqat ommaviy, cookie’siz API uchun mumkin.
+::: warn CORS’ni hammaga ochmang
+`cors({ origin: true, credentials: true })` yozsangiz, istalgan sayt foydalanuvchingizning cookie’si bilan so‘rov yuborib, **javobini o‘qiy oladi**. Bunday sozlama faqat cookie’siz, hammaga ochiq API uchun.
 :::
 
 ## Testlash: `supertest`
 
-`supertest` ilovani portsiz chaqiradi va javobni tekshiradi — Express API testlarining standarti (12-bobda batafsil).
+`supertest` dasturga portsiz so‘rov yuboradi va javobini tekshiradi (12-bobda batafsil).
 
 ```js
 import request from 'supertest'
@@ -370,17 +408,17 @@ Bu bobning mashqlarida sandbox’dagi `request(app)` ayni shu API’ni beradi.
 
 | O‘zgarish | Express 4 | Express 5 |
 |---|---|---|
-| Async xatolar | Ushlanmaydi, so‘rov osiladi | Avtomatik `next(err)` |
-| Wildcard | `/files/*` | `/files/*path` (nomlangan, massiv) |
-| Ixtiyoriy parametr | `/:id?` | `{/:id}` |
-| Regex parametr | `/:id(\\d+)` | Yo‘q — validatsiya bilan tekshiring |
-| `req.query` | O‘zgartirsa bo‘ladi, “extended” parser | Faqat o‘qish uchun, oddiy parser |
-| `req.body` (parser’siz) | `{}` | `undefined` |
+| Funksiyadagi xato | Ushlanmaydi, so‘rov osiladi | O‘zi xato funksiyasiga boradi |
+| “Qolgan hammasi” manzili | `/files/*` | `/files/*path` |
+| Bo‘lmasa ham bo‘ladigan qism | `/:id?` | `{/:id}` |
+| Manzilda regex | `/:id(\\d+)` | Yo‘q, validatsiyada tekshiring |
+| `req.query` | O‘zgartirsa bo‘ladi | Faqat o‘qiladi |
+| `req.body` (parser bo‘lmasa) | `{}` | `undefined` |
 | Olib tashlangan | `app.del`, `req.param()`, `res.sendfile`, `res.json(obj, status)`, `res.redirect('back')` | `app.delete`, `req.params/body/query`, `res.sendFile`, `res.status().json()`, `req.get('Referrer')` |
-| `res.status()` | Har qanday qiymat | Faqat 100–999 butun son, aks holda xato |
+| `res.status()` | Har qanday qiymat | Faqat 100–999 |
 | Node.js | 0.10+ | **18+** |
 
-Migratsiya uchun rasmiy qo‘llanma va avtomatik codemod’lar bor (`npx codemod@latest @expressjs/v5-migration-recipe`).
+O‘zgarishlarning ko‘pini tayyor skript bajaradi: `npx codemod@latest @expressjs/v5-migration-recipe`.
 
 ::: rare
 - **`app.param(name, fn)`** — parametr bo‘yicha umumiy ishlov (masalan, `:taskId` ni oldindan yuklash); middleware bilan almashtirsa bo‘ladi. [Hujjat](https://expressjs.com/en/5x/api.html#app.param)
@@ -392,43 +430,43 @@ Migratsiya uchun rasmiy qo‘llanma va avtomatik codemod’lar bor (`npx codemod
 
 ## Muqobillar
 
-| Framework | Kuchli tomoni | Zaif tomoni | Qachon |
+| Freymvork | Yaxshi tomoni | Yomon tomoni | Qachon |
 |---|---|---|---|
-| **Express 5** | Eng katta ekotizim, oddiy, hamma biladi | Tuzilma yo‘q, sekinroq, TS tiplari tashqi | Kichik/o‘rta servis, NestJS ostida |
-| **Fastify 5** | Tez, JSON Schema validatsiya va serializatsiya, plaginlar, pino ichida | Plagin modeli o‘rganishni talab qiladi | Yuqori yuklamali API; NestJS adapteri sifatida ham |
-| **Hono** | Web standartlari (Request/Response), har runtime’da (Node, Bun, Deno, edge), kichik | Ekotizim yoshroq | Edge, multi-runtime, kichik API |
-| **Koa** | Minimal, `async` middleware | Kam rivojlanmoqda | Kam tanlanadi |
-| **NestJS** | Modullar, DI, dekoratorlar, ko‘p o‘rnatilgan imkoniyat | Ko‘proq kod va konsepsiya | Katta, uzoq yashaydigan API — roadmap tanlovi |
+| **Express 5** | Oddiy, hamma biladi, qo‘shimchasi ko‘p | Tartibni o‘zingiz o‘ylaysiz | Kichik va o‘rta xizmat |
+| **Fastify 5** | Tez, tekshirish va jurnal ichida | Qo‘shimcha yozish usulini o‘rganish kerak | So‘rov juda ko‘p bo‘lsa |
+| **Hono** | Kichik, hamma joyda ishlaydi | Yangiroq, qo‘shimchasi kamroq | Bun, Deno, bulut chekkasi |
+| **Koa** | Juda sodda | Kam rivojlanyapti | Kam tanlanadi |
+| **NestJS** | Tartibi tayyor, ko‘p narsa ichida | Ko‘proq o‘rganish kerak | Katta va uzoq yashaydigan API |
 
 ## Tipik xatolar
 
-1. **`return` siz javob** — `ERR_HTTP_HEADERS_SENT`.
+1. **Javobdan keyin `return` yo‘q** — `ERR_HTTP_HEADERS_SENT`.
 2. **Na javob, na `next()`** — so‘rov osiladi.
-3. **Route tartibi** — parametrli yo‘l aniq yo‘lni “yutadi”; auth middleware router’dan keyin.
-4. **Xato middleware’ida 3 ta parametr** — xatolar unga yetmaydi.
-5. **`req.query` qiymatlarini tekshirmasdan ishlatish** (satr, massiv bo‘lishi mumkin).
-6. **`req.body` ni to‘g‘ridan-to‘g‘ri bazaga** — mass assignment (`role: 'admin'`).
-7. **Ochiq CORS + credentials**, `trust proxy: true`.
-8. **Xato javobida stack trace** yoki ichki xabar.
-9. **`app.listen` va ilova bitta faylda** — testlab bo‘lmaydi.
-10. **Express 5 ga o‘tib, eski yo‘l sintaksisi** (`*`, `:id?`) — ilova ishga tushganda xato.
+3. **Tartib noto‘g‘ri** — `/:id` aniq manzilni “yutadi”, tekshiruv manzillardan keyin.
+4. **Xato funksiyasida 3 ta parametr** — ishlamaydi.
+5. **`req.query` tekshirilmagan** — matn yoki massiv bo‘lishi mumkin.
+6. **`req.body` to‘g‘ridan-to‘g‘ri bazaga** — foydalanuvchi `role: 'admin'` qo‘shadi.
+7. **CORS hammaga ochiq**, `trust proxy: true`.
+8. **Xato javobida ichki tafsilot.**
+9. **`app.listen` va dastur bitta faylda** — test qilib bo‘lmaydi.
+10. **Express 5 da eski manzil yozuvi** — dastur ishga tushmaydi.
 
 ## Xavfsizlik
 
-- **Kiritma** — `params`, `query`, `body`, header’lar, cookie — hammasi sxema bilan tekshiriladi; noma’lum maydonlar olib tashlanadi.
-- **Tana hajmi** cheklangan; fayl yuklash alohida, hajm va tur tekshiruvi bilan.
-- **`helmet()`** va `x-powered-by` o‘chirilgan; xato javoblari bir xil formatda va ichki tafsilotsiz.
-- **CORS** — aniq ro‘yxat; cookie bilan ishlasangiz — CSRF himoyasi (`SameSite`, Origin tekshiruvi; 1-tom, 9-bob va 2-tom, 8-bob).
-- **Rate limit** — login, ro‘yxatdan o‘tish, parol tiklash, qimmat endpoint’lar.
-- **`trust proxy`** aniq sozlangan — aks holda IP bo‘yicha himoyalar aylanib o‘tiladi.
-- **ReDoS** — route yoki validatsiyadagi og‘ir regex’lar; Express 5’ning yo‘l sintaksisi regex’siz bo‘lgani qisman shu sababdan.
-- **Bog‘liqliklar** — Express ekotizimidagi eskirgan paketlar (`csurf` arxivlangan, `body-parser` 1.x) ni almashtiring.
+- **Kelgan hamma narsa tekshirilsin:** manzil, `?` dan keyingisi, ma’lumot, header, cookie.
+- **Hajm cheklansin,** fayllar alohida yuklansin.
+- **`helmet()`** ulangan, `x-powered-by` o‘chirilgan, xatolar bir xil ko‘rinishda.
+- **CORS** — aniq ro‘yxat. Cookie ishlatsangiz, CSRF himoyasi ham (8-bob).
+- **So‘rovlar soni cheklansin:** kirish, ro‘yxatdan o‘tish, parol tiklash.
+- **`trust proxy`** aniq son bo‘lsin.
+- **Og‘ir regex** yozmang: bitta so‘rov serverni band qiladi.
+- **Eskirgan paketlarni** almashtiring (`csurf` endi yangilanmaydi).
 
 ::: new Express 2024–2026
-- **Express 5.0** (2024-oktabr) — 10 yildan keyingi birinchi major: async xatolar, `path-to-regexp` 8, Node 18+.
-- **Express 5.1** (2025-mart) — npm’da `latest` teg’i 5.x ga o‘tdi; 4.x faqat yamoqlar oladi. Hozirgi versiya — 5.3.
-- **5.2.0 dagi query parser o‘zgarishi 5.2.1 da qaytarildi** — `req.query` xatti-harakatini yangilashda testlar bilan tekshiring.
-- **Rasmiy migratsiya codemod’lari** (`@expressjs/v5-migration-recipe`).
+- **Express 5.0** (2024-yil oktabr) — 10 yildan keyingi birinchi katta versiya: `async` xatolarni o‘zi ushlaydi, manzil yozuvi soddalashgan.
+- **Express 5.1** (2025-yil mart) dan boshlab `npm install express` 5-versiyani o‘rnatadi. 4-versiyaga faqat tuzatishlar chiqadi. Hozirgisi — 5.3.
+- **5.2.0 da `req.query` o‘qilishi o‘zgargan, 5.2.1 da qaytarilgan** — yangilaganda testlarni ishga tushiring.
+- **O‘tish uchun tayyor skript** bor (`@expressjs/v5-migration-recipe`).
 :::
 
 ## Mashqlar

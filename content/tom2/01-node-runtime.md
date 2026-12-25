@@ -8,57 +8,59 @@ zonename: Poydevor
 roadmap: 4-hafta
 time: 8–10 soat
 versions: Node.js 26 LTS (24 LTS) · libuv · V8 14
-lead: Brauzerdagi JavaScript bilan Node.js’dagi JavaScript bir xil til, lekin muhit boshqa: oyna va DOM o‘rniga fayl tizimi, tarmoq soketlari, jarayon va thread pool bor. Backend’dagi eng qimmat xatolar — server bitta og‘ir so‘rovdan “muzlab” qolishi, xotira oqishi, yo‘qolgan xato tufayli jarayon yiqilishi — shu muhitni tushunmaslikdan keladi. Bu bob Node.js qanday tuzilganini, event loop fazalarini, modul tizimlarini, `process` obyektini va xatolarni boshqarishni to‘liq ko‘rsatadi.
+lead: Node.js — JavaScript’ni serverda ishga tushiradigan dastur. Til o‘sha, lekin oyna va tugmalar o‘rniga fayllar, tarmoq va ko‘p foydalanuvchi bor. Bobda uning ishlarni qanday navbat bilan bajarishi, qaysi kod butun serverni to‘xtatib qo‘yishi, fayllarni ulash, sozlamalar va xatolarni boshqarish tushuntiriladi.
 ---
 
 ## Node.js nima va qachon to‘g‘ri tanlov
 
-**Vazifasi.** Node.js — V8 dvigateli ustida qurilgan JavaScript runtime: brauzerdan tashqarida JS’ni ishga tushiradi va unga fayl, tarmoq, jarayon, kriptografiya kabi tizim imkoniyatlarini beradi. Uning asosiy g‘oyasi — **bloklanmaydigan I/O**: bitta oqim minglab ulanishni ushlab turadi, chunki tarmoq yoki diskni kutish vaqtida boshqa so‘rovlar bilan ishlaydi.
+**Nima bu.** Brauzerda JavaScript faqat sahifa ichida ishlaydi. Node.js uni brauzersiz, serverda ishga tushiradi va fayl o‘qish, tarmoq, shifrlash kabi imkoniyatlarni beradi.
 
-**Qachon to‘g‘ri tanlov:**
-- I/O ko‘p, hisob kam bo‘lgan servislar: REST/GraphQL API, BFF, real-time (WebSocket), proxy, fon vazifalari.
-- Frontend jamoasi bilan bitta til va umumiy tiplar (Zod sxemalari, DTO’lar) kerak bo‘lganda.
-- Tez iteratsiya: npm ekotizimi, TypeScript, NestJS kabi tuzilmali frameworklar.
+**Asosiy g‘oyasi.** Server vaqtining ko‘pi kutishga ketadi: baza javob bersin, fayl o‘qilsin. Node.js kutib o‘tirmaydi, shu paytda boshqa foydalanuvchiga xizmat qiladi. Shuning uchun bitta dastur minglab odamga yetadi. Bu **bloklanmaydigan I/O** deyiladi (I/O — kirish-chiqish: tarmoq, disk).
 
-**Qachon emas (yoki ehtiyotkorlik bilan):**
-- Og‘ir CPU hisobi har so‘rovda: video kodlash, katta matritsa, ML inferens. Bunda worker thread, alohida servis (Go, Rust, Python) yoki navbat kerak.
-- Qattiq real-time kafolatlari (millisekund aniqligidagi kechikish) kerak bo‘lgan tizimlar.
+**Qachon mos:**
+- Kutish ko‘p, hisob kam: API, chat, boshqa xizmatlarni birlashtiradigan server.
+- Sayt ham JavaScript’da: bitta til va umumiy tiplar.
+- Tez boshlash kerak: tayyor kutubxonalar juda ko‘p.
 
-::: sim node-tuzilma | Uchta ish — tarmoq, `scrypt` va og‘ir tsikl — qaysi qavatga tushishini solishtiring.
+**Qachon mos emas:**
+- Har so‘rovda og‘ir hisob: video qayta ishlash, katta matematika. Bunda alohida xizmat (Go, Rust, Python) yoki navbat kerak.
+- Javob millisekund aniqligida kelishi shart bo‘lgan tizimlar.
+
+::: sim node-tuzilma | Uch xil ish: tarmoq so‘rovi, parol xeshlash va og‘ir hisob. Qaysi biri serverni band qiladi?
 :::
 
 ## Arxitektura: V8, libuv va thread pool
 
-Node.js uch qatlamdan iborat:
+Node.js uch qismdan iborat:
 
-| Qatlam | Nima qiladi | Siz qachon his qilasiz |
+| Qism | Nima qiladi | Qachon duch kelasiz |
 |---|---|---|
-| **V8** | JS’ni kompilyatsiya qiladi va bajaradi, xotirani boshqaradi (heap, garbage collector) | Xotira oqishi, `--max-old-space-size`, uzoq GC pauzalari |
-| **Core modullar + bindings** | `node:fs`, `node:http`, `node:crypto` kabi JS API’lar va ularning C++ qismi | Har kuni — `import { readFile } from 'node:fs/promises'` |
-| **libuv** | Event loop, taymerlar, OS asinxron I/O va thread pool | Server sekinlashganda: qaysi ish loop’ni to‘sayapti |
+| **V8** | JavaScript kodini bajaradi va xotirani boshqaradi | Xotira to‘lib ketganda |
+| **Tayyor modullar** | Fayl, tarmoq, shifrlash: `node:fs`, `node:http`, `node:crypto` | Har kuni |
+| **libuv** | Navbatni boshqaradi (event loop) va ayrim ishlarni orqa fonda bajaradi | Server sekinlashganda |
 
-**Thread pool nima uchun kerak.** Operatsion tizimlar tarmoq soketlari uchun asinxron mexanizm beradi (Linux’da epoll, macOS’da kqueue, Windows’da IOCP), lekin ba’zi amallar uchun bermaydi: ko‘pchilik fayl amallari, `dns.lookup`, `crypto.pbkdf2`/`scrypt`, `zlib`. libuv bularni standart holatda **4 ta** fon oqimida bajaradi va natijani event loop’ga qaytaradi. Oqimlar sonini `UV_THREADPOOL_SIZE` muhit o‘zgaruvchisi bilan (jarayon boshlanishidan oldin) o‘zgartirish mumkin.
+**Thread pool nima.** Tarmoq javobini kutishni operatsion tizim o‘zi eplaydi. Lekin fayl o‘qish, parol xeshlash (`scrypt`, `pbkdf2`), siqish (`zlib`) va domen nomini aniqlash (`dns.lookup`) uchun haqiqiy ishchi kerak. libuv ularni orqa fondagi **4 ta** oqimda bajaradi — shu to‘rttalik **thread pool** deyiladi. Sonini `UV_THREADPOOL_SIZE` o‘zgaruvchisi bilan, dastur boshlanishidan oldin o‘zgartirsa bo‘ladi.
 
-::: note Eslatma
-“Node.js bitta oqimli” degani — **sizning JS kodingiz** bitta oqimda bajariladi. Node’ning o‘zi ichkarida bir nechta oqim ishlatadi (thread pool, GC, kompilyatsiya). Shuning uchun parol xeshlash kabi og‘ir amalning **asinxron** versiyasi serverni to‘smaydi, **sinxron** versiyasi esa to‘sadi.
+::: note “Bitta oqimli” degani nima
+**Sizning kodingiz** bittadan bajariladi. Shuning uchun og‘ir ishning asinxron turi (`scrypt`) serverni to‘xtatmaydi — u orqa fonga ketadi. Sinxron turi (`scryptSync`) esa to‘xtatadi.
 :::
 
 ## Event loop: fazalar va navbatlar
 
-Event loop — Node.js jarayonining yuragi: tayyor bo‘lgan hodisalarni oladi va ularning callback’larini bittadan bajaradi. Har aylanish bir necha **fazadan** o‘tadi:
+**Nima bu.** Event loop — Node.js’ning ish tartibi: tayyor bo‘lgan ishlarni navbatdan bittadan olib, bajaradi va shunday aylanaveradi. Navbat bir nechta, har aylanishda ular shu tartibda ko‘riladi:
 
-::: sim node-loop | Fazalar tartibi, bloklovchi kod va thread pool.
+::: sim node-loop | Navbatlar tartibi, serverni to‘xtatadigan kod va uning yechimi.
 :::
 
-| Faza | Bu yerda bajariladi |
+| Navbat (faza) | Nimalar turadi |
 |---|---|
-| **timers** | Muddati yetgan `setTimeout` va `setInterval` callback’lari |
-| **pending callbacks** | Oldingi aylanishdan kechiktirilgan ayrim tizim xatolari (masalan, TCP `ECONNREFUSED`) |
-| **poll** | Yangi I/O hodisalari (soketdan ma’lumot keldi, fayl o‘qildi). Ish bo‘lmasa, loop shu yerda kutadi |
-| **check** | `setImmediate` callback’lari — poll’dan keyin darhol |
-| **close callbacks** | `socket.on('close')` kabi yopilish hodisalari |
+| **timers** | Vaqti kelgan `setTimeout` va `setInterval` |
+| **pending callbacks** | Ayrim kechikkan tizim xatolari |
+| **poll** | Kelgan javoblar: tarmoq, fayl. Ish bo‘lmasa, Node.js shu yerda kutadi |
+| **check** | `setImmediate` |
+| **close callbacks** | Ulanish yopilgani haqidagi xabarlar |
 
-**Microtask’lar fazalar orasida emas, har callback’dan keyin bajariladi.** Avval `process.nextTick` navbati to‘liq bo‘shatiladi, keyin Promise microtask’lari (`then`, `await` davomi, `queueMicrotask`). Shu tufayli quyidagi tartib har doim bir xil:
+**Bulardan ham oldin turadigan ikki navbat bor.** Har funksiya tugashi bilan avval `process.nextTick`, keyin Promise navbati (`then`, `await` dan keyingi kod) to‘liq bajariladi. Shuning uchun bu tartib doim bir xil:
 
 ```js
 setTimeout(() => console.log('timeout'), 0)
@@ -69,26 +71,28 @@ console.log('sync')
 // sync → nextTick → promise → keyin timeout va immediate
 ```
 
-`timeout` va `immediate` tartibi asosiy modulda **kafolatlanmagan**: loop boshlanganda 1 ms o‘tganmi-yo‘qmi — jarayon tezligiga bog‘liq. Lekin I/O callback ichida (`fs.readFile` callback’i, so‘rov handler’i) `setImmediate` **har doim** birinchi, chunki poll fazasidan keyin check fazasi keladi.
+`timeout` va `immediate` ning o‘zaro tartibi bu yerda **aniq emas**: dastur qanchalik tez boshlanganiga bog‘liq. Lekin fayl yoki so‘rov funksiyasi **ichida** `setImmediate` doim birinchi ishlaydi: u “poll” dan keyingi navbatda turadi.
 
 ### Event loop’ni to‘sish — eng qimmat xato
 
-Loop bitta. Agar callback 200 ms hisoblasa, shu 200 ms davomida **hech qaysi** boshqa so‘rovga javob berilmaydi, health check ham kutadi, load balancer servisni “o‘lik” deb hisoblashi mumkin.
+Navbat bitta. Funksiyangiz 200 ms hisoblasa, shu vaqtda **boshqa hech kim** javob olmaydi. Server tirikligini tekshiradigan so‘rov ham kutadi va serveringizni o‘chgan deb hisoblashlari mumkin.
 
-| To‘sadi | O‘rniga |
+| Serverni to‘xtatadi | O‘rniga |
 |---|---|
-| `fs.readFileSync`, `crypto.pbkdf2Sync`, `zlib.gzipSync` handler ichida | `node:fs/promises`, asinxron `crypto.scrypt`, stream bilan `zlib` |
-| Katta massivni bitta sikl bilan qayta ishlash (100 000+ element) | Sahifalab olish, stream, yoki `worker_threads` |
-| Katta JSON’ni `JSON.parse`/`stringify` qilish (o‘nlab MB) | Javobni cheklash, stream parser, pagination |
-| Yomon regex (catastrophic backtracking, ReDoS) | Oddiyroq regex, kirish uzunligini cheklash, `re2` |
-| Sinxron log yozish katta hajmda | Asinxron logger (`pino`) |
+| `readFileSync`, `pbkdf2Sync`, `gzipSync` | Asinxron turi: `node:fs/promises`, `crypto.scrypt` |
+| 100 000 dan ko‘p elementni bitta siklda aylanish | Bo‘lib olish, stream yoki `worker_threads` |
+| O‘nlab megabaytli JSON’ni o‘qish | Javobni kichraytirish, sahifalash |
+| Yomon yozilgan regex: ba’zi matnda juda uzoq ishlaydi (**ReDoS**) | Oddiyroq regex, matn uzunligini cheklash |
+| Ko‘p jurnalni sinxron yozish | Tez jurnal kutubxonasi: `pino` |
+
+To‘xtash bor-yo‘qligini `perf_hooks.monitorEventLoopDelay()` o‘lchaydi. Ishlab turgan serverda buni kuzatuv tizimi ko‘rsatadi (11-bob).
 
 Loop sog‘ligini o‘lchash: `perf_hooks.monitorEventLoopDelay()` p99 kechikishni beradi; production’da APM yoki OpenTelemetry metrikalari bilan kuzatiladi (11-bob).
 
 ## API kartalari: vaqt va navbatlar
 
 ::: api process.nextTick(fn, ...args) ¦ Node.js
-`fn` ni joriy amal tugashi bilan, **har qanday Promise microtask’idan oldin** bajarish uchun navbatga qo‘yadi.
+Funksiyani hozirgi ish tugashi bilan, **hamma Promise’dan ham oldin** bajaradi.
 
 **Qaytaradi:** `undefined`.
 
@@ -99,13 +103,13 @@ function emitLater(emitter) {
 }
 ```
 
-**Qachon:** kutubxona kodida — API’ni doim asinxron qilish (callback ba’zan sinxron, ba’zan asinxron chaqirilmasligi uchun) yoki konstruktor tugagach hodisa chiqarish. **Qachon emas:** oddiy ilova kodida — `queueMicrotask` yoki `await` yetarli va tushunarliroq.
+**Qachon:** kutubxona yozayotganda: obyekt yaratib bo‘lingach xabar yuborish. **Qachon emas:** oddiy dasturda, `await` yetadi.
 
-**Tipik xato:** rekursiv `nextTick` — navbat hech qachon bo‘shamaydi va I/O umuman bajarilmaydi (loop “och” qoladi).
+**Tipik xato:** `nextTick` ichida yana `nextTick` chaqirish: navbat hech qachon bo‘shamaydi, server so‘rovlarga javob bermay qo‘yadi.
 :::
 
 ::: api setImmediate(fn, ...args) ¦ Node.js
-`fn` ni event loop’ning **check** fazasida — joriy poll fazasidan keyin — bajaradi.
+Funksiyani navbatdagi javoblar ko‘rib bo‘lingandan **keyin** bajaradi. Ya’ni “hozir emas, lekin kutmasdan”.
 
 **Qaytaradi:** `Immediate` obyekti; `clearImmediate(obj)` bilan bekor qilinadi.
 
@@ -118,28 +122,28 @@ function processChunks(items, i = 0) {
 }
 ```
 
-**Qachon:** uzun ishni bo‘laklarga bo‘lib, har bo‘lak orasida boshqa so‘rovlarga imkon berish; I/O’dan keyin “darhol, lekin hozir emas”. **Qachon emas:** vaqt bo‘yicha kechiktirish — `setTimeout`.
+**Qachon:** uzun ishni bo‘lib, orasida boshqa so‘rovlarga yo‘l berish. **Qachon emas:** ma’lum vaqt kutish kerak bo‘lsa — `setTimeout`.
 
-**Tipik xato:** `setImmediate` brauzerda yo‘q — umumiy (izomorf) kodda `setTimeout(fn, 0)` yoki `queueMicrotask`.
+**Tipik xato:** brauzerda ham ishlaydigan kodda yozish: brauzerda `setImmediate` yo‘q.
 :::
 
 ::: api setTimeout(fn, ms) / timer.unref() ¦ Node.js
-`ms` millisekunddan keyin (kamida) `fn` ni timers fazasida bajaradi. Node’da brauzerdan farqli ravishda raqam emas, **`Timeout` obyekti** qaytadi.
+Kamida `ms` millisekunddan keyin funksiyani bajaradi. Brauzerda raqam qaytadi, Node.js’da esa **obyekt**: uning `unref()` metodi bor.
 
-**Qaytaradi:** `Timeout` — `clearTimeout(t)`, `t.unref()`, `t.refresh()` metodlari bilan.
+**Qaytaradi:** `Timeout`. `clearTimeout(t)` — bekor qilish, `t.unref()` — “faqat shu taymer qolsa, dastur tugayversin”.
 
 ```js
 const t = setInterval(flushMetrics, 10_000)
 t.unref()   // faqat shu taymer qolgan bo‘lsa, jarayon tugashiga to‘sqinlik qilmasin
 ```
 
-**Qachon:** kechiktirish, timeout, davriy ish. `unref()` — fon taymerlari (metrika, kesh tozalash) jarayonni “tirik” ushlab turmasligi uchun. **Qachon emas:** aniq vaqtli rejalashtirish — taymer *kamida* `ms` kutadi, loop band bo‘lsa kechikadi.
+**Qachon:** kechiktirish va takroriy ishlar. `unref()` — orqa fondagi taymer dasturni ochiq ushlab turmasligi uchun. **Qachon emas:** aniq soatda bajariladigan ish: server band bo‘lsa, taymer kechikadi.
 
-**Tipik xato:** testlarda yoki CLI’da yopilmagan `setInterval` jarayonni tugatmaydi — `clearInterval` yoki `unref()`.
+**Tipik xato:** test yoki skriptda `setInterval` ni to‘xtatmaslik: dastur hech qachon tugamaydi.
 :::
 
 ::: api import { setTimeout as sleep } from 'node:timers/promises' ¦ Node 16+
-Taymerlarning Promise versiyalari: `sleep(ms, value, { signal })` berilgan vaqtdan keyin resolve bo‘ladi va `AbortSignal` bilan bekor qilinadi.
+`await` bilan kutish: `await sleep(200)`. `signal` berilsa, kutishni bekor qilish mumkin.
 
 **Qaytaradi:** `Promise<value>`.
 
@@ -152,15 +156,15 @@ for (let attempt = 1; attempt <= 3; attempt++) {
 }
 ```
 
-**Qachon:** retry/backoff, testlarda kutish, `async` kod ichida pauza. **Qachon emas:** brauzer bilan umumiy kodda — u yerda o‘zingiz yozasiz: `new Promise(r => setTimeout(r, ms))`.
+**Qachon:** xato bo‘lsa biroz kutib, qayta urinish; testda kutish. **Qachon emas:** brauzer bilan umumiy kodda: `new Promise(r => setTimeout(r, ms))` yozing.
 
-**Tipik xato:** `signal` uzatilmagan — so‘rov bekor qilinganda ham kutish davom etadi.
+**Tipik xato:** `signal` bermaslik: foydalanuvchi ketib qolgan bo‘lsa ham kutish davom etadi.
 :::
 
 ::: api AbortSignal.timeout(ms) ¦ Node 17.3+
-Berilgan vaqtdan keyin avtomatik bekor bo‘ladigan signal yaratadi. `fetch`, `timers/promises`, `fs/promises`, `stream.pipeline` va boshqa ko‘p API’lar `signal` qabul qiladi.
+“Shuncha vaqtdan keyin to‘xtat” degan belgi yaratadi. Uni `fetch` va boshqa uzoq ishlaydigan funksiyalarga berasiz.
 
-**Qaytaradi:** `AbortSignal`; muddati tugaganda `reason` — `TimeoutError` nomli `DOMException`.
+**Qaytaradi:** `AbortSignal`. Vaqt tugasa, ish `TimeoutError` xatosi bilan to‘xtaydi.
 
 ```js
 const res = await fetch('https://partner.uz/api/rates', { signal: AbortSignal.timeout(3000) })
@@ -169,19 +173,19 @@ const res = await fetch('https://partner.uz/api/rates', { signal: AbortSignal.ti
 const signal = AbortSignal.any([req.signal, AbortSignal.timeout(5000)])   // ikkalasidan biri
 ```
 
-**Qachon:** har bir tashqi chaqiruvda — timeout’siz `fetch` backend’dagi eng keng tarqalgan “osilib qolish” sababi. **Qachon emas:** o‘zingizning uzoq ishlaydigan ichki vazifangiz uchun — u yerda aniq bekor qilish mantig‘i kerak.
+**Qachon:** boshqa serverga yuborilgan **har** so‘rovda. Usiz `fetch` javob kelmasa cheksiz kutishi mumkin va serveringiz “osilib” qoladi.
 
-**Tipik xato:** `AbortError` va `TimeoutError` ni bir xil ko‘rish: birinchisi — mijoz ketdi, ikkinchisi — hamkor sekin; log va metrikada farqlang.
+**Tipik xato:** `AbortError` bilan `TimeoutError` ni bir xil ko‘rish. Birinchisi — foydalanuvchi ketib qoldi, ikkinchisi — boshqa server sekin.
 :::
 
 ## Modullar: CommonJS va ES modules
 
-Node.js’da ikki modul tizimi bor va ular hali birga yashaydi.
+**Modul** — kodning alohida fayli. Fayllarni ulashning ikki usuli bor: yangi `import` (ES modules, **ESM**) va eski `require` (**CommonJS**). Eski kodda ikkinchisi hali ko‘p uchraydi.
 
-::: sim modul-tizimi | Fayl kengaytmasi va `"type"`: to‘g‘ri sozlangan, unutilgan va aralash holat.
+::: sim modul-tizimi | Fayl nomi va `"type"`: to‘g‘ri yozilgan, unutilgan va ikkalasi aralash holat.
 :::
 
-**Qaysi biri ishlatiladi** — fayl kengaytmasi va eng yaqin `package.json` dagi `"type"` maydoni hal qiladi:
+**Qaysi biri ishlashini** fayl kengaytmasi va eng yaqin `package.json` dagi `"type"` hal qiladi:
 
 | Fayl | Modul tizimi |
 |---|---|
@@ -189,10 +193,10 @@ Node.js’da ikki modul tizimi bor va ular hali birga yashaydi.
 | `.cjs`, `.cts` | Har doim CommonJS |
 | `.js`, `.ts` | `"type": "module"` bo‘lsa ESM, aks holda CommonJS |
 
-Yangi loyihalar uchun tavsiya — **ESM** (`"type": "module"`). NestJS 12 core paketlari ham ESM bo‘ldi; eski CommonJS ilovalar esa `require(esm)` orqali ishlashda davom etadi.
+Yangi loyihada **ESM** ni tanlang: `"type": "module"`. NestJS 12 ham shu usulga o‘tgan.
 
 ::: api import / export ¦ ESM
-Standart JavaScript modullari. Import’lar statik tahlil qilinadi (tree-shaking, xatolar oldindan), yuklash asinxron, top-level `await` mumkin.
+`export` — fayldan tashqariga berish, `import` — boshqa fayldan olish. Fayl tepasida `await` ni funksiyasiz ham yozsa bo‘ladi.
 
 ```js
 // src/config.js
@@ -205,13 +209,13 @@ import { readFile } from 'node:fs/promises'         // core modullar "node:" bil
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 ```
 
-**Qachon:** har yangi loyihada. **Qachon emas:** faqat eski CommonJS’ga bog‘langan muhitda (ba’zi serverless runtime’lar, eski vositalar).
+**Qachon:** har yangi loyihada. **Qachon emas:** faqat eski usulni tushunadigan muhitda.
 
-**Tipik xato:** `import './config'` — ESM’da kengaytmasiz yo‘l ishlamaydi (`ERR_MODULE_NOT_FOUND`); `'./config.js'` yozing. TypeScript’da ham `.js` (yoki type stripping bilan `.ts`) yoziladi.
+**Tipik xato:** kengaytmasiz yozish: `import './config'`. Node.js’da `ERR_MODULE_NOT_FOUND` chiqadi, `'./config.js'` yozing.
 :::
 
 ::: api require(id) / module.exports ¦ CommonJS
-CommonJS modulni **sinxron** yuklaydi va uning `module.exports` qiymatini qaytaradi. Natija keshlanadi: ikkinchi `require` o‘sha obyektni beradi.
+Eski usul: faylni ochib, undagi `module.exports` ni qaytaradi. Fayl bir marta bajariladi, keyingi `require` tayyor natijani beradi.
 
 ```js
 const { join } = require('node:path')
@@ -219,26 +223,26 @@ const db = require('./db.cjs')
 module.exports = { findTask }
 ```
 
-**Qachon:** mavjud CJS loyihalarda, CJS bo‘lib qolgan konfiguratsiya fayllarida. **Qachon emas:** yangi kodda.
+**Qachon:** eski loyihalarda. **Qachon emas:** yangi kodda.
 
-**Tipik xato:** ESM paketni `require` qilish — Node 22.12+ da ishlaydi, lekin paketda top-level `await` bo‘lsa `ERR_REQUIRE_ASYNC_MODULE`. Yechim: `await import('paket')`.
+**Tipik xato:** boshida `await` bor ESM paketni `require` qilish: `ERR_REQUIRE_ASYNC_MODULE`. `await import('paket')` yozing.
 :::
 
 ::: api import.meta.dirname / import.meta.filename ¦ Node 20.11+
-ESM’dagi joriy faylning papkasi va to‘liq yo‘li — CommonJS’dagi `__dirname` va `__filename` o‘rnini bosadi.
+Shu fayl turgan papka va faylning to‘liq yo‘li. Eski usulda ular `__dirname` va `__filename` deyilardi.
 
 ```js
 import { join } from 'node:path'
 const templates = join(import.meta.dirname, 'templates')   // fayl qayerdan chaqirilishidan qat’i nazar
 ```
 
-**Qachon:** fayl yoniga joylashgan resurslar (shablon, migratsiya, fixture) yo‘lini topish. **Qachon emas:** foydalanuvchi bergan yo‘lni birlashtirish — bu path traversal xavfi (2-bob).
+**Qachon:** kod yonida turgan shablon yoki namuna faylni ochish. **Qachon emas:** foydalanuvchi bergan nomni unga qo‘shib ochish: begona faylga yo‘l ochiladi (2-bob).
 
-**Tipik xato:** `process.cwd()` ni ishlatish — u jarayon qayerdan ishga tushirilganini beradi, fayl qayerda turganini emas.
+**Tipik xato:** o‘rniga `process.cwd()` ishlatish: u dastur **qayerdan ishga tushirilganini** beradi, fayl turgan joyni emas.
 :::
 
 ::: api package.json: "type", "exports", "imports", "engines" ¦ Node.js
-Paket qanday yuklanishini belgilaydigan maydonlar.
+Loyiha qanday yuklanishini belgilaydigan sozlamalar.
 
 ```json
 {
@@ -250,29 +254,32 @@ Paket qanday yuklanishini belgilaydigan maydonlar.
 }
 ```
 
-- **`imports`** — loyiha ichidagi qisqa yo‘llar (`import db from '#db'`); `#` bilan boshlanadi va Node’ning o‘zi tushunadi (TypeScript `paths` dan farqli).
-- **`exports`** — paket tashqariga nimani ochishini cheklaydi: ro‘yxatda yo‘q fayllarni import qilib bo‘lmaydi.
-- **`engines`** — qaysi Node versiyasi kerak; CI va `pnpm` ogohlantiradi.
+- **`imports`** — loyiha ichida qisqa yo‘l: `../../db/index.js` o‘rniga `#db`.
+- **`exports`** — paketingizdan nimalarni ishlatish mumkin. Ro‘yxatda yo‘q faylni tashqaridan olib bo‘lmaydi.
+- **`engines`** — qaysi Node.js versiyasi kerak.
+- **`scripts`** — buyruqlar: `--watch` faylni saqlaganda qayta ishga tushiradi, `--env-file` sozlamalarni o‘qiydi.
 
-**Tipik xato:** `"exports"` qo‘shib, ichki fayllarni ishlatayotgan mijozlarni sindirish — bu semver-major o‘zgarish.
+**Tipik xato:** tayyor paketga keyin `"exports"` qo‘shish: ichki faylini ishlatganlarning kodi sinadi.
 :::
 
 ### TypeScript’ni bevosita ishga tushirish
 
-Node.js 22.18+ va 23.6+ da **type stripping** standart holatda yoqilgan, 24.12 va 25.2 dan boshlab **barqaror**: `node src/main.ts` ishlaydi. Node tiplarni shunchaki bo‘sh joy bilan almashtiradi — tekshirmaydi va `tsconfig.json` ni o‘qimaydi.
+Node.js endi TypeScript faylni o‘zi ochadi: `node src/main.ts` (22.18 va 23.6 dan yoqilgan, 24.12 va 25.2 dan barqaror). U tiplarni shunchaki **olib tashlaydi**, xatolarni tekshirmaydi va `tsconfig.json` ni o‘qimaydi.
 
-| Ishlaydi | Ishlamaydi (xato) |
+| Ishlaydi | Ishlamaydi |
 |---|---|
-| Tip annotatsiyalari, `interface`, `type`, generic’lar, `satisfies`, `as` | `enum`, runtime kodli `namespace`, constructor’dagi parameter properties |
-| `import type { Task } from './task.ts'` | Dekoratorlar (NestJS!) |
-| Kengaytmali import: `'./db.ts'` | `tsconfig` `paths` taxalluslari; `.tsx` |
+| Tiplar, `interface`, `type`, generic’lar, `satisfies`, `as` | `enum`, `namespace`, constructor ichidagi `private x` |
+| `import type { Task } from './task.ts'` | Dekoratorlar (`@Controller` — NestJS!) |
+| Kengaytmali import: `'./db.ts'` | `tsconfig` dagi qisqa yo‘llar; `.tsx` |
 
-Shuning uchun: oddiy skriptlar, CLI va Express servislarida `node --watch src/main.ts` qulay; **NestJS dekoratorlarga tayanadi**, u yerda kompilyator (`tsc`, SWC) yoki `nest start` kerak. `tsconfig` da `"erasableSyntaxOnly": true` yoqilsa, TypeScript Node tushunmaydigan sintaksisni oldindan xato deb ko‘rsatadi.
+Demak, skript va Express serverida `node --watch src/main.ts` yetadi, **NestJS uchun** esa `nest start` kerak. `tsconfig` ga `"erasableSyntaxOnly": true` yozsangiz, TypeScript ishlamaydigan yozuvni oldindan ko‘rsatadi.
 
 ## Jarayon: `process`, muhit va signallar
 
+**Jarayon** (process) — ishlab turgan bitta dastur. `process` obyekti orqali uning sozlamalarini o‘qiysiz va uni to‘g‘ri to‘xtatasiz.
+
 ::: api process.env ¦ Node.js
-Muhit o‘zgaruvchilari — **har doim satr** (yoki `undefined`). Konfiguratsiya (port, baza manzili, sirlar) shu orqali beriladi, kodga yozilmaydi.
+Dasturga tashqaridan berilgan sozlamalar: port, baza manzili, maxfiy kalitlar. Ular kodga yozilmaydi, chunki kompyuteringizda bitta, serverda boshqa bo‘ladi. Qiymat **doim matn** (yoki `undefined`).
 
 ```js
 const port = Number(process.env.PORT ?? 3000)
@@ -280,13 +287,13 @@ const isProd = process.env.NODE_ENV === 'production'
 const debug = process.env.DEBUG === 'true'      // 'false' satri ham truthy!
 ```
 
-**Qachon:** har qanday muhitga bog‘liq sozlama (12-factor app tamoyili). **Qachon emas:** foydalanuvchi ma’lumotlari yoki tez-tez o‘zgaradigan sozlamalar — ular bazada.
+**Qachon:** joyga qarab o‘zgaradigan hamma sozlama uchun. **Qachon emas:** foydalanuvchi ma’lumoti uchun, u bazada turadi.
 
-**Tipik xato:** `if (process.env.FEATURE)` — `'false'` va `'0'` ham true bo‘ladi. Konfiguratsiyani ilova boshida **bir marta** o‘qib, tekshirib, tiplangan obyektga aylantiring (Zod bilan — 7-bob); kodning ichida `process.env` ga to‘g‘ridan-to‘g‘ri murojaat qilmang.
+**Tipik xato:** `if (process.env.FEATURE)`: `'false'` ham matn, demak shart bajariladi. Sozlamalarni dastur boshida **bir marta** o‘qib, tekshirib, bitta `config` obyektiga soling (Zod bilan, 7-bob).
 :::
 
 ::: api node --env-file=.env / process.loadEnvFile() ¦ Node 20.6+ / 20.12+
-`.env` faylidagi `KEY=value` qatorlarini `process.env` ga yuklaydi — `dotenv` paketisiz.
+`.env` faylidagi `NOMI=qiymat` qatorlarini o‘qib, `process.env` ga soladi. Alohida `dotenv` paketi kerak emas.
 
 ```bash
 node --env-file=.env --env-file-if-exists=.env.local src/main.ts
@@ -297,13 +304,13 @@ import { loadEnvFile } from 'node:process'
 loadEnvFile('.env.test')        // testlarda
 ```
 
-**Qachon:** lokal ishlab chiqish va testlar. **Qachon emas:** production — u yerda sirlar platforma (Kubernetes secret, CI o‘zgaruvchilari, secret manager) orqali beriladi, fayl orqali emas.
+**Qachon:** o‘z kompyuteringizda va testlarda. **Qachon emas:** haqiqiy serverda: u yerda maxfiy qiymatlarni platforma beradi.
 
-**Tipik xato:** `.env` ni git’ga qo‘shib yuborish. `.gitignore` ga yozing, namunasini `.env.example` sifatida saqlang.
+**Tipik xato:** `.env` ni git’ga qo‘shib yuborish. `.gitignore` ga yozing, namunasini `.env.example` qilib saqlang.
 :::
 
 ::: api process.exitCode / process.exit(code) ¦ Node.js
-Jarayon chiqish kodi: `0` — muvaffaqiyat, boshqasi — xato. `exitCode` ni o‘rnatish ishlar tugagach chiqishni ta’minlaydi; `exit()` esa **darhol** to‘xtatadi.
+Dastur qanday tugaganini bildiradi: `0` — yaxshi, boshqasi — xato. `exitCode` — ishlar tugagach shu kod bilan chiqadi. `exit()` — **darhol** to‘xtatadi.
 
 ```js
 try {
@@ -314,13 +321,13 @@ try {
 }
 ```
 
-**Qachon:** CLI, migratsiya, cron skriptlari. **Qachon emas:** server ichida xato bo‘lganda `process.exit()` — yozilayotgan javoblar, loglar va bazaga yozuvlar uziladi.
+**Qachon:** skriptlar, baza yangilash buyruqlari. **Qachon emas:** server ichida `process.exit()`: javob olayotgan odamlar va yozilayotgan ma’lumot uzilib qoladi.
 
-**Tipik xato:** `process.exit(0)` dan keyin log chiqmay qolishi — `stdout` ba’zan asinxron yoziladi.
+**Tipik xato:** `process.exit(0)` oldidan yozilgan oxirgi xabar ekranga chiqmay qolishi.
 :::
 
 ::: api process.on('SIGTERM', handler) ¦ Node.js
-Jarayonga tashqaridan kelgan signalni ushlaydi. Konteyner platformalari (Docker, Kubernetes) servisni to‘xtatishdan oldin `SIGTERM` yuboradi va bir muddat (odatda 30 s) kutadi.
+“To‘xta” degan signalni ushlaydi. Yangi versiya chiqarilganda Docker yoki Kubernetes eski serverga `SIGTERM` yuboradi va odatda 30 soniya kutadi. Shu vaqtda boshlangan so‘rovlarni tugatib olasiz.
 
 ```js
 const server = app.listen(port)
@@ -336,22 +343,29 @@ process.once('SIGTERM', shutdown)
 process.once('SIGINT', shutdown)          // Ctrl+C
 ```
 
-**Qachon:** har qanday server va worker — **graceful shutdown**. **Qachon emas:** `SIGKILL` ni ushlab bo‘lmaydi; u har doim darhol o‘ldiradi.
+::: izoh
+`server.close()` :: Yangi so‘rov qabul qilinmaydi, boshlanganlari oxirigacha bajariladi.
+`await db.end()` :: Baza ulanishlari to‘g‘ri yopiladi.
+`process.once('SIGTERM', shutdown)` :: Platforma “to‘xta” deganda.
+`process.once('SIGINT', shutdown)` :: Terminalda Ctrl+C bosilganda.
+:::
 
-**Tipik xato:** shutdown’da cheklov vaqti yo‘q — bitta osilib qolgan ulanish tufayli jarayon hech qachon tugamaydi. Taymer qo‘ying: `setTimeout(() => process.exit(1), 10_000).unref()`. NestJS’da bu `app.enableShutdownHooks()` (5-bob).
+**Qachon:** har qanday serverda. Bu **graceful shutdown** (toza to‘xtash) deyiladi. `SIGKILL` ni esa ushlab bo‘lmaydi: dastur darhol o‘ldiriladi.
+
+**Tipik xato:** vaqt chegarasi yo‘qligi: bitta osilib qolgan so‘rov tufayli dastur to‘xtamaydi. Qo‘shing: `setTimeout(() => process.exit(1), 10_000).unref()`. NestJS’da — `app.enableShutdownHooks()` (5-bob).
 :::
 
 ## Xatolarni boshqarish
 
-Backend’da xatolar ikki turga bo‘linadi va har biriga boshqacha munosabat kerak:
+Serverda xato ikki xil bo‘ladi va har biriga boshqacha yondashiladi:
 
-| Tur | Misol | Nima qilish kerak |
+| Turi | Misol | Nima qilish kerak |
 |---|---|---|
-| **Operatsion xato** — kutiladigan, tashqi sabab | Hamkor API 503, baza ulanishi uzildi, foydalanuvchi noto‘g‘ri ma’lumot yubordi, fayl yo‘q | Ushlab, mazmunli javob qaytarish (4xx/5xx), retry, log |
-| **Dasturchi xatosi** — bug | `undefined.map`, noto‘g‘ri argument, buzilgan invariant | Log qilib, jarayonni toza qayta ishga tushirish; kodni tuzatish |
+| **Kutiladigan xato** | Boshqa server javob bermadi, foydalanuvchi noto‘g‘ri ma’lumot yubordi, fayl yo‘q | Ushlab, tushunarli javob qaytarish yoki qayta urinish |
+| **Kod xatosi** (bug) | `undefined.map`, noto‘g‘ri argument | Jurnalga yozish, dasturni qayta ishga tushirish, kodni tuzatish |
 
 ::: api try / catch bilan async xatolar ¦ ES2017
-`await` qilingan Promise reject bo‘lsa, xato `catch` ga tushadi. `await` siz qoldirilgan Promise’ning xatosi **hech qayerga** tushmaydi.
+`await` qilingan ish xato bilan tugasa, `catch` ga tushadi. `await` yozilmasa, xato **hech qayerga** tushmaydi va siz bilmay qolasiz.
 
 ```js
 async function getTask(id) {
@@ -368,13 +382,13 @@ repo.findById = async () => { throw new Error('ECONNREFUSED 10.0.0.5:5432') }
 try { await getTask('t2') } catch (e) { console.log(e.message, '| sababi:', e.cause.message) }
 -->
 
-**Qachon:** xatoni aniq qayta ishlay oladigan joyda (retry, standart qiymat, mazmunliroq xato). **Qachon emas:** har funksiyada “har ehtimolga” — xatoni yutib yuborish undan ham yomon.
+**Qachon:** xato bilan nima qilishni bilgan joyda: qayta urinish, boshqa qiymat berish. **Qachon emas:** har funksiyada “ehtiyot uchun”: xato yashirinib qoladi.
 
-**Tipik xato:** `catch (e) { console.log(e) }` va davom etish — mijoz `200` va noto‘g‘ri ma’lumot oladi. Yoki `return repo.findById(id)` ni `try` ichida `await` siz yozish — reject `catch` ga tushmaydi.
+**Tipik xato:** `catch (e) { console.log(e) }` deb davom etish: foydalanuvchi `200` va noto‘g‘ri ma’lumot oladi. Yana biri — `try` ichida `return repo.findById(id)`: `await` bo‘lmagani uchun xato `catch` ga tushmaydi.
 :::
 
 ::: api new Error(message, { cause }) ¦ ES2022
-Yangi xato yaratib, asl xatoni `cause` maydonida saqlaydi — stack trace va kontekst yo‘qolmaydi.
+Yangi, tushunarliroq xato yaratadi va aslini `cause` ichida saqlaydi: jurnalda ikkalasi ham ko‘rinadi.
 
 ```js
 catch (e) {
@@ -384,11 +398,11 @@ catch (e) {
 //      [cause]: FetchError: connect ECONNREFUSED 10.0.0.5:443
 ```
 
-**Qachon:** past darajadagi xatoni domen tilidagi xatoga o‘rashda. **Qachon emas:** mijozga qaytariladigan javobda — `cause` ichida ichki manzil, SQL yoki sir bo‘lishi mumkin (10-bob).
+**Qachon:** texnik xatoni (“ulanish rad etildi”) tushunarlisiga (“to‘lov yuborilmadi”) aylantirishda. **Qachon emas:** foydalanuvchiga javobda `cause` ni ko‘rsatish: ichida ichki manzil yoki maxfiy ma’lumot bo‘lishi mumkin (10-bob).
 :::
 
 ::: api process.on('unhandledRejection') / 'uncaughtException' ¦ Node.js
-Hech kim ushlamagan xatolar uchun oxirgi chegara. Node 15+ da ushlanmagan Promise rad etilishi standart holatda **jarayonni yiqitadi** (`--unhandled-rejections=throw`).
+Hech kim ushlamagan xatolar shu yerga keladi. Hech narsa yozmasangiz, bunday xato **dasturni to‘xtatadi**.
 
 ```js
 process.on('unhandledRejection', (reason) => {
@@ -398,14 +412,14 @@ process.on('unhandledRejection', (reason) => {
 })
 ```
 
-**Qachon:** log yozish va toza to‘xtash uchun. **Qachon emas:** xatoni “yutib” serverni ishlashda davom ettirish uchun — `uncaughtException` dan keyin jarayon holati noaniq (yarim yozilgan ma’lumot, ochiq resurslar).
+**Qachon:** xatoni jurnalga yozib, toza to‘xtash uchun. **Qachon emas:** hech narsa bo‘lmagandek davom etish uchun: ma’lumot yarim yozilgan bo‘lishi mumkin.
 
-**Tipik xato:** `async` handler’ni `await` siz chaqirish (`items.forEach(async i => save(i))`) — xatolar `unhandledRejection` ga ketadi va jarayon kutilmaganda yiqiladi. `for...of` + `await` yoki `Promise.all`.
+**Tipik xato:** `items.forEach(async i => save(i))`: `forEach` kutmaydi va xatolar shu yerga tushib, server birdan yiqiladi. `for...of` va `await` yoki `Promise.all` yozing.
 :::
 
 ## CPU-og‘ir ish: worker threads
 
-Asosiy oqimni to‘smasdan og‘ir hisob qilish uchun `node:worker_threads`: har worker o‘z V8 instansiyasi va event loop’iga ega, asosiy oqim bilan xabar almashadi.
+Og‘ir hisob serverni to‘xtatmasligi uchun uni **alohida oqimga** berish kerak. `worker_threads` shunday oqim ochadi: u mustaqil ishlaydi va natijani xabar qilib yuboradi.
 
 ```js
 // main.js
@@ -423,12 +437,19 @@ import { parentPort, workerData } from 'node:worker_threads'
 parentPort.postMessage(await resize(workerData.file))
 ```
 
-| Usul | Nima uchun | Qachon |
+::: izoh
+`new Worker(new URL('./resize.worker.js', import.meta.url)…` :: Yangi oqim ochadi va unda shu faylni ishga tushiradi. `workerData` — unga beriladigan ma’lumot.
+`w.once('message', resolve)` :: Oqim natija yuborsa, Promise bajariladi.
+`w.once('error', reject)` :: Oqimda xato bo‘lsa, u ham yetib keladi.
+`parentPort.postMessage(…` :: Oqim ichidan natijani qaytarish.
+:::
+
+| Usul | Nima qiladi | Qachon |
 |---|---|---|
-| `worker_threads` | Bir jarayon ichida parallel CPU ish | Rasm/PDF ishlash, katta hisob; amalda **pool** bilan (`piscina`) |
-| `child_process` | Boshqa dastur yoki skriptni ishga tushirish | `ffmpeg`, `git`; foydalanuvchi kiritmasi bilan **juda ehtiyotkor** |
-| `cluster` / bir nechta konteyner | Bir xil serverning bir nechta nusxasi | Ko‘p yadroli mashinada; amalda orkestrator (Docker, Kubernetes) bilan |
-| Navbat (BullMQ, 3-tom) | Og‘ir ishni so‘rovdan ajratish | Natija darhol kerak bo‘lmaganda — eng ko‘p uchraydigan to‘g‘ri yechim |
+| `worker_threads` | Shu dastur ichida yana bitta oqim | Rasm, PDF, katta hisob; amalda `piscina` kutubxonasi bilan |
+| `child_process` | Boshqa dasturni ishga tushiradi | `ffmpeg`, `git`; foydalanuvchi matnini buyruqqa qo‘shmang |
+| Bir necha nusxa | Bir xil serverni bir necha marta ishga tushirish | So‘rov ko‘p bo‘lsa; Docker yoki Kubernetes boshqaradi |
+| Navbat (BullMQ, 3-tom) | Ishni “keyin bajar” deb ro‘yxatga qo‘yish | Natija darhol kerak bo‘lmasa. Ko‘pincha eng to‘g‘ri yechim |
 
 ::: rare
 - **`node:cluster`** — bitta portni bir nechta jarayon o‘rtasida bo‘lish; konteyner davrida kam ishlatiladi. [Hujjat](https://nodejs.org/api/cluster.html)
@@ -441,52 +462,54 @@ parentPort.postMessage(await resize(workerData.file))
 
 ## Versiyalar va relizlar
 
-Node.js juft raqamli versiyalarni **LTS** (uzoq qo‘llab-quvvatlanadigan) qiladi; production’da faqat LTS ishlatiladi.
+**LTS** — uzoq vaqt tuzatib turiladigan versiya. Haqiqiy serverda faqat shunisini ishlating.
 
-| Versiya | Holat (2026-dekabr) | Izoh |
+| Versiya | Holati (2026-yil dekabr) | Izoh |
 |---|---|---|
-| **26** (Lithium) | LTS (2026-oktabrdan) | Temporal standart holatda; V8 14.6; yangi loyihalar uchun |
-| **24** (Krypton) | LTS | Ko‘p production tizimlar; 2028-aprelgacha |
-| **22** (Jod) | LTS (maintenance) | 2027-aprelda tugaydi — yangilashni rejalashtiring |
-| **20** | Tugagan (EOL) | Xavfsizlik yamoqlari yo‘q |
+| **26** | LTS (2026-yil oktabrdan) | Yangi loyihalar uchun; `Temporal` tayyor |
+| **24** | LTS | Ko‘p serverlarda; 2028-yil aprelgacha |
+| **22** | LTS, faqat tuzatishlar | 2027-yil aprelda tugaydi — o‘tishni rejalashtiring |
+| **20** | Tugagan (EOL) | Xavfsizlik tuzatishlari chiqmaydi |
 
-**Reliz jadvali o‘zgarmoqda:** 27-versiyadan boshlab yiliga **bitta** major reliz (aprelda), har biri LTS bo‘ladi; oktabrdan martgacha alpha kanali. Versiya raqami yilga mos keladi: 27 — 2027.
+**Tartib o‘zgaradi:** 27-versiyadan boshlab yiliga **bitta** katta versiya (aprelda) chiqadi va hammasi LTS bo‘ladi. Raqami yilga mos: 27 — 2027.
 
 ## Muqobillar
 
-| Runtime | Kuchli tomoni | Qachon tanlanadi |
+JavaScript’ni serverda ishlatadigan boshqa dasturlar va boshqa tillar:
+
+| Nima | Yaxshi tomoni | Qachon |
 |---|---|---|
-| **Node.js** | Eng katta ekotizim, barqarorlik, NestJS/Express, hosting hamma joyda | Standart tanlov — bu tom shunga qurilgan |
-| **Bun** | Tez ishga tushish, ichida bundler, test runner, paket menejer | Skriptlar, tez prototip; production’da moslikni tekshirib |
-| **Deno** | Xavfsizlik ruxsatlari standart, TypeScript va web API’lar ichida | Edge funksiyalar, kichik servislar, Deno Deploy |
-| **Go / Rust / Java** | CPU unumdorligi, qat’iy tiplar, kam xotira | Og‘ir hisob, yuqori yuklama, katta jamoa standartlari |
+| **Node.js** | Eng ko‘p kutubxona, hamma joyda ishlaydi | Odatiy tanlov |
+| **Bun** | Tez boshlanadi, ko‘p asbob ichida | Skriptlar, tez sinash; serverda oldin tekshirib |
+| **Deno** | Ruxsatlar odatda yopiq, TypeScript tayyor | Kichik xizmatlar |
+| **Go / Rust / Java** | Og‘ir hisobni tez bajaradi | Katta yuk va hisob |
 
 ## Tipik xatolar
 
-1. **Handler ichida sinxron API** (`readFileSync`, `pbkdf2Sync`) — bitta so‘rov hammasini to‘sadi.
-2. **`await` siz Promise** (`forEach(async …)`) — xatolar `unhandledRejection` ga ketadi, tartib buziladi.
-3. **Timeout’siz tashqi chaqiruv** — hamkor osilib qolsa, sizning servisingiz ham osiladi.
-4. **`process.env` ni kod bo‘ylab tarqatish** — tekshirilmagan, satr bo‘lgan sozlamalar. Bitta tiplangan `config`.
-5. **Graceful shutdown yo‘q** — deploy paytida so‘rovlar uziladi, bazaga yarim yozuvlar tushadi.
-6. **`uncaughtException` dan keyin ishlashda davom etish** — holat noaniq; log qilib qayta ishga tushirish kerak.
+1. **So‘rov ichida `…Sync` funksiya** — bitta odam hammani kutdiradi.
+2. **`await` unutilgan** (`forEach(async …)`) — xatolar ko‘rinmaydi, tartib buziladi.
+3. **Boshqa serverga vaqt chegarasisiz so‘rov** — u osilib qolsa, siz ham osilasiz.
+4. **`process.env` kodning hamma joyida** — tekshirilmagan matnlar. Bitta `config` qiling.
+5. **Toza to‘xtash yo‘q** — yangi versiya chiqqanda so‘rovlar uziladi.
+6. **Jiddiy xatodan keyin davom etish** — dastur holati noma’lum. Yozib, qayta ishga tushiring.
 7. **ESM’da `__dirname`** yoki kengaytmasiz import — `import.meta.dirname` va `'./file.js'`.
-8. **Production’da LTS bo‘lmagan versiya** yoki EOL versiya (Node 20).
+8. **Eski versiya** (Node 20) — xavfsizlik tuzatishlari yo‘q.
 
 ## Xavfsizlik
 
-- **Event loop’ni to‘sish — DoS vektori.** ReDoS (yomon regex), juda katta JSON tanasi, cheklanmagan sikl — bitta so‘rov bilan servisni to‘xtatish mumkin. So‘rov hajmini cheklang (`express.json({ limit: '100kb' })`), regex’larni sinang.
-- **Sirlar.** Kodda va git’da emas; muhit o‘zgaruvchilari yoki secret manager. Loglarda `process.env` ni to‘liq chiqarmang.
-- **`child_process` va `eval`.** Foydalanuvchi kiritmasini `exec` ga uzatish — buyruq injeksiyasi. `execFile`/`spawn` argumentlar massivi bilan, shell’siz.
-- **Ushlanmagan xatolar** stack trace’ni mijozga chiqarib yubormasin — global xato handler (4, 6-boblar).
-- **Supply chain.** 1-tomning 9-bobidagi qoidalar backend’da ham amal qiladi: lockfile, `minimumReleaseAge`, install skriptlarini o‘chirish. Backend paketi buzilsa — serverdagi barcha sirlar xavf ostida.
-- **Yangilanish.** Node.js xavfsizlik relizlari muntazam chiqadi; LTS ichida minor/patch yangilanishlarni kechiktirmang.
+- **Serverni to‘xtatib qo‘yish hujumi (DoS).** Juda katta JSON yoki yomon regex bitta so‘rov bilan serverni band qiladi. So‘rov hajmini cheklang: `express.json({ limit: '100kb' })`.
+- **Maxfiy qiymatlar** kodda va git’da bo‘lmasin. `process.env` ni jurnalga to‘liq chiqarmang.
+- **Buyruq qo‘shib yuborish.** Foydalanuvchi matnini `exec` ga bersangiz, u o‘z buyrug‘ini qo‘shadi. `execFile` yoki `spawn` ga argumentlarni massiv qilib bering.
+- **Xato tafsilotlari** foydalanuvchiga chiqmasin (4 va 6-boblar).
+- **Paketlar.** 1-tom, 9-bobdagi qoidalar bu yerda ham kerak: zararli paket serverdagi hamma maxfiy qiymatni o‘qiy oladi.
+- **Yangilash.** Node.js xavfsizlik tuzatishlarini kechiktirmang.
 
 ::: new Node.js 2025–2026
-- **Node.js 26** (2026-may, LTS — 2026-oktabr): `Temporal` standart holatda, V8 14.6 (`Map.prototype.getOrInsert`, `Iterator.concat`), Undici 8; `--experimental-transform-types` olib tashlandi.
-- **TypeScript type stripping barqaror** (24.12 / 25.2): `node main.ts` flagsiz va ogohlantirishsiz.
-- **`require(esm)` barqaror** (25.4); 22.12+ va 20.19+ da flagsiz ishlaydi.
-- **Yangi reliz jadvali** — 27-versiyadan yiliga bitta major, hammasi LTS, alpha kanali.
-- **Node.js 20 EOL** (2026-aprel).
+- **Node.js 26** (2026-yil may): sana bilan ishlaydigan `Temporal` tayyor, yangi JavaScript imkoniyatlari (`Map.getOrInsert`, `Iterator.concat`).
+- **TypeScript faylni to‘g‘ridan-to‘g‘ri ochish** barqaror (24.12 va 25.2): `node main.ts`.
+- **`require` bilan ESM paketni ochish** barqaror (25.4), 22.12 va 20.19 dan beri ishlaydi.
+- **Yangi tartib:** 27-versiyadan yiliga bitta katta versiya, hammasi LTS.
+- **Node.js 20** ga tuzatishlar to‘xtadi (2026-yil aprel).
 :::
 
 ## Mashqlar
