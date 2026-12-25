@@ -2,12 +2,26 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: ['/api', '/app', '/e2e']
+    directories: ['/api', '/e2e']
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     groups:
       minor-patch:
         update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  # app/ da TypeScript 6 qoladi: ilova kompilyatorni brauzerning o‘zida ishga tushiradi. 7 da bu API yo‘q,
+  # brauzer uchun WASM varianti esa eksperimental va ~11 baravar og‘ir (13,5 MB ↔ 1,2 MB, gzip).
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
