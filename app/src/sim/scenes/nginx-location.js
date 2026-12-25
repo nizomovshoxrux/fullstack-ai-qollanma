@@ -1,5 +1,5 @@
 // nginx location tanlash tartibi
-import { isNarrow } from '../player.js'
+import { isNarrow } from '../ekran.js'
 const L = [['eq', '= /healthz', 'blue'], ['ast', '^~ /assets/', 'violet'], ['api', '/api/', 'teal'], ['root', '/', 'gray'], ['re', '~* \\.(png|svg)$', 'amber']]
 const PLAN = {
   h: ['/healthz', [['eq', 'win']]],

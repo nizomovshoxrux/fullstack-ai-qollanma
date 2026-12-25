@@ -1,5 +1,5 @@
 // Commit → tree → blob: xesh bilan bog‘langan obyektlar
-import { isNarrow } from '../player.js'
+import { isNarrow } from '../ekran.js'
 const ln = (id, a, b, c = 'gray', g = 0) => ({ id, s: 'link', p: a, b, z: g ? .06 : .035, c, g, sh: false })
 export default {
   kind: 'blocks', title: 'Commit ichida nima bor', cam: { h: 440, az: -.26, el: .82, pad: { x: 30, t: 24, b: 14 }, tor: { el: 1.12, az: -.14, h: 460, pad: { x: 26, t: 26, b: 26 } } },

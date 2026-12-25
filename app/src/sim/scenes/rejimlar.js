@@ -1,5 +1,5 @@
 // Claude Code ruxsat rejimlari: qaysi amal so‘ramay o‘tadi
-import { isNarrow } from '../player.js'
+import { isNarrow } from '../ekran.js'
 const M = ['default', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypass'], A = ['fayl o‘qish', 'tahrirlash', 'npm test', 'curl … | sh', 'deny’dagi amal']
 // 2 — o‘tadi, 1 — so‘raydi, 0 — rad, 3 — klassifikator
 const T = [[2, 1, 1, 1, 0], [2, 2, 1, 1, 0], [2, 0, 3, 0, 0], [2, 2, 3, 3, 0], [2, 0, 0, 0, 0], [2, 2, 2, 2, 0]]

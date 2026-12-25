@@ -1,12 +1,11 @@
 // Simulyatsiyalar uchun umumiy “pleyer”: o‘ynatish, qadam, orqaga, tezlik, to‘xtatish.
 // `enter(i, ctx)` — i-qadamni animatsiya bilan bajaradi, `jump(i)` — holatni i-qadam oxiriga darhol keltiradi,
 // `dwell(i)` — avtomatik o‘ynatishda qadam matnini o‘qish uchun kutish (ms), `gate(i)` — savolga javob kutish.
+import { reduced, isNarrow } from './ekran.js'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { pref } from './three/gl.js'
 
-export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-/** Telefon ekrani: 3D sahnalar shunga qarab boshqacha joylashadi. */
-export const isNarrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 620px)').matches
+export { reduced, isNarrow }
 
 export function usePlayer({ total, enter, jump, dwell = () => 1200, gate = null }) {
   const idx = ref(-1)          // -1 — umumiy ko‘rinish (hali boshlanmagan)

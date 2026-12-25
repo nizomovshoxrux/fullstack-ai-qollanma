@@ -1,5 +1,5 @@
 // MVCC: bitta qatorning versiyalari va snapshot’lar
-import { isNarrow } from '../player.js'
+import { isNarrow } from '../ekran.js'
 export default {
   kind: 'blocks', start: 3, title: 'MVCC: UPDATE eskisini o‘chirmaydi', cam: { h: 440, az: -.34, el: .52, floor: .7, pad: { x: 26, t: 30, b: 12 }, tor: { h: 460, az: -.16, el: .9, pad: { x: 20, t: 40, b: 26 } } },
   intro: '`UPDATE` qatorni joyida o‘zgartirmaydi: **yangi versiya** yozadi, eskisini esa “falon tranzaksiyadan keyin yo‘q” deb belgilaydi. Har o‘quvchi o‘ziga tegishli versiyani ko‘radi.',

@@ -1,5 +1,5 @@
 // Kechikish shkalasi: logarifmik ustunlar
-import { isNarrow } from '../player.js'
+import { isNarrow } from '../ekran.js'
 const R = [['L1 kesh', 0, '1 ns', '1 soniya', 'violet'], ['RAM', 2, '100 ns', '1,5 daqiqa', 'violet'], ['NVMe disk', 4.7, '50 µs', '14 soat', 'blue'], ['Bir data-markaz', 5.7, '0,5 ms', '6 kun', 'teal'], ['Redis GET', 5.85, '0,7 ms', '8 kun', 'teal'], ['Baza: 1 qator', 6.18, '1,5 ms', '17 kun', 'amber'], ['Toshkent → Frankfurt', 7.93, '85 ms', '2,7 yil', 'coral'], ['Claude: 1-token', 8.9, '0,8 s', '25 yil', 'coral']]
 export default {
   kind: 'blocks', title: 'Kechikish zinapoyasi', start: 7, cam: { h: 440, az: -.3, el: .34, floor: .7, pad: { x: 30, t: 30, b: 14 } },
