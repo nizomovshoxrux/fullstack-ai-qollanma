@@ -1,8 +1,8 @@
 // NestJS so‘rov hayot sikli
 const N = {
-  c: { label: 'Klient', sub: 'HTTP', icon: 'browser', x: 6, y: 36, mx: 12, my: 14, c: 'blue' },
-  mw: { label: 'Middleware', sub: 'helmet, log', icon: 'layersS', x: 22, y: 36, mx: 44, my: 14 },
-  g: { label: 'Guard', sub: 'kim? mumkinmi?', icon: 'shield', x: 38, y: 36, mx: 80, my: 14, c: 'coral' },
+  c: { label: 'Klient', sub: 'HTTP', icon: 'browser', x: 6, y: 36, mx: 9, my: 14, c: 'blue' },
+  mw: { label: 'Middleware', sub: 'helmet, log', icon: 'layersS', x: 22, y: 36, mx: 42, my: 14 },
+  g: { label: 'Guard', sub: 'kim? mumkinmi?', icon: 'shield', x: 38, y: 36, mx: 86, my: 18, c: 'coral' },
   i: { label: 'Interceptor', sub: 'oldin va keyin', icon: 'clock', x: 54, y: 36, mx: 84, my: 48, c: 'violet' },
   p: { label: 'Pipe', sub: 'validatsiya', icon: 'check', x: 70, y: 36, mx: 50, my: 48, c: 'cyan' },
   h: { label: 'Controller', sub: '+ service', icon: 'code', x: 88, y: 36, mx: 16, my: 48, c: 'teal' },
