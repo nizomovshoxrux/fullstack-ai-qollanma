@@ -24,7 +24,7 @@ export default {
   draw(i, v) {
     const k = Math.max(0, i), a = H[v][k], hot = HOT[v][k], o = []
     a.forEach((s, q) => { const [x, y, z] = AT[q], n = parseInt(s), h = hot.includes(s); o.push({ id: s, s: 'ball', p: [x, y, z], z: .5, c: q === 0 ? 'green' : h ? 'amber' : 'blue', g: h ? .4 : q === 0 ? .15 : 0, l: n, la: .5, lc: 'inv', k: 2.2, from: s === '3g' ? 2 : 0 }, { id: 'm' + s, p: [(q - 3) * 1.12, 0, 3.3], z: [1.0, .34, .8], c: h ? 'amber' : q === 0 ? 'green' : 'body2', l: n, ls: q, la: .5, lc: h ? 'on' : '', k: 2.2 }); if (q) { const [X, Y, Z] = AT[(q - 1) >> 1]; o.push({ id: 'e' + q, s: 'link', p: [X, Y + .45, Z], b: [x, y + .5, z], z: .045, c: h && hot.includes(a[(q - 1) >> 1]) ? 'amber' : 'gray', sh: false }) } })
-    if (v === 'pop' && k >= 1) o.push({ id: '2a', s: 'ball', p: [4.9, .1, -2.4], z: .5, c: 'green', g: .3, l: '2 — olindi', lc: 'ok', la: 1, k: 2 })
+    if (v === 'pop' && k >= 1) o.push({ id: '2a', s: 'ball', p: [4.9, .1, -2.4], z: .5, c: 'green', g: .3, l: '2 — olindi', lc: 'ok', la: 0, k: 2 })
     return o
   },
 }

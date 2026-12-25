@@ -5,8 +5,8 @@ export default {
   facts: [['Navbat', 'BullMQ + Redis'], ['Yetkazish', '“kamida bir marta” — takror bo‘lishi mumkin'], ['Relay', 'outbox’ni navbatga ko‘chiradigan jarayon']],
   watch: ['Baza va navbat bitta tranzaksiyada bo‘la oladimi?', 'Relay yiqilsa hodisa yo‘qoladimi?', 'Worker nega idempotent bo‘lishi kerak?'],
   nodes: {
-    api: { label: 'API', sub: 'POST /orders', icon: 'server', x: 11, y: 44, mx: 17, my: 40, c: 'teal' },
-    db: { label: 'PostgreSQL', sub: 'orders + outbox', icon: 'database', x: 40, y: 44, mx: 50, my: 40, c: 'amber', cp: 'b' },
+    api: { label: 'API', sub: 'POST /orders', icon: 'server', x: 11, y: 44, mx: 16, my: 20, c: 'teal' },
+    db: { label: 'PostgreSQL', sub: 'orders + outbox', icon: 'database', x: 40, y: 44, mx: 48, my: 42, c: 'amber', cp: 'b' },
     rel: { label: 'Relay', sub: 'outbox → navbat', icon: 'cog', x: 58, y: 80, mx: 28, my: 80, c: 'violet' },
     q: { label: 'Navbat', sub: 'Redis', icon: 'queue', x: 70, y: 24, mx: 82, my: 18, c: 'coral' },
     w: { label: 'Worker', sub: 'email', icon: 'mail', x: 92, y: 56, mx: 82, my: 70, c: 'blue' },

@@ -39,7 +39,7 @@ watch(on, () => { clearInterval(tm); spoken.value = -1 })
 <template>
   <WidgetFrame title="Bir xil ko‘rinish, ikki xil sahifa" intro="Chapdagi sahifa **ko‘z bilan** deyarli o‘zgarmaydi. Har elementni to‘g‘ri tegga almashtiring va klaviatura hamda ekran o‘quvchi uchun nima o‘zgarishini kuzating." note="Haqiqiy tekshiruv: Chrome DevTools → Elements → Accessibility daraxti; klaviatura bilan butun sahifani aylanib chiqish; macOS’da VoiceOver (⌘F5), Windows’da NVDA.">
     <template #actions><button type="button" class="btn btn-sm" @click="all(good < P.length)">{{ good < P.length ? 'Hammasini tuzatish' : 'Boshidan' }}</button></template>
-    <div class="sm">
+    <div class="smw">
       <div class="sm-p" aria-hidden="true">
         <div class="sm-m"><span :class="{ foc: at('a1') }">Bosh sahifa</span><span :class="{ foc: at('a2') }">Katalog</span></div>
         <b class="sm-h">Savatcha</b>

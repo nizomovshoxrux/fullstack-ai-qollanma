@@ -43,7 +43,7 @@ watch(fx, () => emit('finish'))
 <template>
   <WidgetFrame title="Treysni o‘qish: vaqt qayerga ketdi" :intro="`\`GET /projects/42/stats\` ${base} ms da javob beryapti. Maqsad — ${goal} ms. Bo‘lakni bossangiz — ichini ko‘rasiz, pastda — beshta tuzatish.`">
     <div class="wts-h"><b :class="{ fine: tr.T <= goal }">{{ tr.T }} ms</b><span class="wts-t"><i :style="{ width: tr.T / base * 100 + '%' }" :class="{ fine: tr.T <= goal }"></i><em :style="{ left: goal / base * 100 + '%' }"></em></span><small>maqsad {{ goal }} ms</small></div>
-    <Blocks3D :items="items" :h="slim ? 430 : 390" :az="slim ? -.1 : -.22" :el="slim ? .82 : .62" :floor=".35" :pad="{ x: 14, t: 26, b: 26 }" label="So‘rov treysi: bosqichlar vaqt o‘qida" @pick="pick" />
+    <Blocks3D :items="items" :h="slim ? 430 : 390" :az="slim ? -.1 : -.22" :el="slim ? .82 : .62" :tor="false" :floor=".35" :pad="{ x: 14, t: 26, b: 26 }" label="So‘rov treysi: bosqichlar vaqt o‘qida" @pick="pick" />
     <div class="cd-p"><button v-for="s in tr.S" :key="s.id" type="button" class="btn btn-sm" :class="{ 'btn-soft': sel === s.id }" @click="sel = s.id">{{ s.n }} · {{ s.d }} ms</button></div>
     <p class="wts-i"><b>{{ cur.n }}</b> <code v-if="cur.q">{{ cur.q }}</code> <span v-html="fmt(cur.i)"></span></p>
     <div class="ax-o"><label v-for="f in FIX" :key="f[0]" class="wd-ch" :class="{ on: fx[f[0]] }"><input v-model="fx[f[0]]" type="checkbox" /><span><b>{{ f[1] }}</b><small>{{ f[2] }}</small></span><em v-if="fx[f[0]]">−{{ gain[f[0]] }} ms</em></label></div>

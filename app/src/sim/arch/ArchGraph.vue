@@ -101,7 +101,7 @@ const items = computed(() => { const o = [], { P } = place.value
 const pick = id => { if (!props.click) return; const n = view.value.find(q => id === 'p' + q.name || id.startsWith('m' + q.name)); if (n && n.type !== 'client') emit('node', n) }
 </script>
 <template>
-  <div ref="host"><Blocks3D :key="slim" :items="items" :h="slim ? Math.min(640, 300 + place.N * 54) : 400" :az="slim ? -.1 : -.3" :el="slim ? .8 : .6" :floor=".55" :pad="{ x: slim ? 26 : 34, t: 14, b: 40 }" label="Tizim sxemasi: qismlar, bandlik va so‘rovlar oqimi" @pick="pick"><template #flat>
+  <div ref="host"><Blocks3D :key="slim" :items="items" :h="slim ? Math.min(640, 300 + place.N * 54) : 400" :az="slim ? -.1 : -.3" :el="slim ? .8 : .6" :tor="false" :floor=".55" :pad="{ x: slim ? 26 : 34, t: 14, b: 40 }" label="Tizim sxemasi: qismlar, bandlik va so‘rovlar oqimi" @pick="pick"><template #flat>
   <div ref="el" class="ar-g" :style="{ height: L.H + 'px' }">
     <svg class="ar-e" :viewBox="`0 0 ${W} ${L.H}`" :width="W" :height="L.H" aria-hidden="true">
       <g v-for="e in edges" :key="e.k" :class="{ bad: e.bad, idle: !e.v }"><path :d="e.d" class="ar-e0" /><path v-if="e.v" :d="e.d" class="ar-e1" :style="{ strokeWidth: e.w, animationDuration: e.s + 's' }" /></g>

@@ -146,7 +146,8 @@ export class Stage {
     }
     return { look, dist }
   }
-  aim() { const A = this.fit(null, this.azT, this.elT); let L = A.look, D = A.dist; if (this.focusIds) { const F = this.fit(this.focusIds, this.azT, this.elT); D = Math.max(F.dist * 1.06, A.dist * .87); L = A.look.clone().lerp(F.look, Math.min(.5, .12 + 3 * (1 - D / A.dist))) } this.lookT.copy(L); this.distT = D; if (this.first) { this.look.copy(L); this.dist = D; this.first = false } }
+  /** Faol tugunlarga yaqinlashadi; telefonda ozroq — chetdagi tugunlar yorlig‘i kesilib qolmasin. */
+  aim() { const A = this.fit(null, this.azT, this.elT); let L = A.look, D = A.dist; if (this.focusIds) { const F = this.fit(this.focusIds, this.azT, this.elT), tor = this.sw < 520; D = Math.max(F.dist * 1.06, A.dist * (tor ? .95 : .87)); L = A.look.clone().lerp(F.look, Math.min(tor ? .18 : .5, .12 + 3 * (1 - D / A.dist))) } this.lookT.copy(L); this.distT = D; if (this.first) { this.look.copy(L); this.dist = D; this.first = false } }
   /** O‘lcham almashganda brauzer kanvasni tozalaydi — shu zahoti qayta chizamiz, aks holda sahna bir lahza yo‘qolib ko‘rinadi. */
   resize() { const W = this.host.clientWidth, H = this.host.clientHeight, q = Math.min(this.maxDpr || 2, window.devicePixelRatio || 1); if (!W || !H) return; if (W !== this.sw || H !== this.sh || q !== this.dpr) { this.sw = W; this.sh = H; this.dpr = q; this.r.setPixelRatio(q); this.r.setSize(W, H, false) } this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.aim(); if (this.live) this.r.render(this.scene, this.cam); this.wake(1.5) }
   orbit(dx, dy) { this.sway = 0; this.azT = Math.max(-1.25, Math.min(1.25, this.azT - dx * .006)); this.elT = Math.max(.22, Math.min(1.35, this.elT + dy * .005)); this.aim(); this.wake(3) }

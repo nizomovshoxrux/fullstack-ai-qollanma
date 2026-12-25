@@ -11,12 +11,18 @@ const host = ref(null), cv = ref(null), pk = ref(null), S = shallowRef(null), re
 const labs = {}
 let mod, vis = false, io, ro, mo, mq, small, off, drag = null, dead = false
 const place = st => {
-  const o = {}
+  const o = {}, T = [], ease = (e, k, v) => { const c = e[k] ?? v, n = c + (v - c) * .16; if (Math.abs(n - v) > .4) st.wake(.3); return (e[k] = Math.abs(n - v) > .4 ? n : v) }
   for (const n of st.nodes.values()) {
-    const e = labs[n.id]; if (!e) continue
+    const e = labs[n.id]; if (!e || !e.offsetWidth) continue
     st.place({ x: n.pos.x, y: 0, z: n.pos.z + 1.1, isVector3: true }, o)
-    const half = e.offsetWidth / 2 + 3, x = Math.max(half, Math.min(st.sw - half, o.x))
-    e.style.transform = `translate(${x.toFixed(1)}px, ${o.y.toFixed(1)}px) translateX(-50%)`; e.style.opacity = n.show < .5 ? 0 : 1 - n.dim * .72
+    const w = e.offsetWidth / 2 + 3, h = e.offsetHeight, dim = n.dim > .4 || n.show < .5, x = Math.max(w, Math.min(st.sw - w, o.x)); T.push({ e, n, w, h, dim, x, x0: x, y0: o.y, y: dim ? o.y : Math.min(o.y, st.sh - h - 4) })
+  }
+  // faol yorliqlar bir-birini yopsa — ikki yonga suriladi; so‘ngan yorliq faolining ostida qolsa — ko‘rinmaydi
+  const A = T.filter(t => !t.dim), hit = (a, b) => (Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3 ? a.w + b.w - Math.abs(a.x - b.x) : 0), go = (t, d) => { t.x = Math.max(t.w, t.x0 - 56, Math.min(st.sw - t.w, t.x0 + 56, t.x + d)) }
+  for (let k = 0; k < 6; k++) for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const v = hit(A[i], A[j]) - 2; if (v > 0) { const d = (A[i].x < A[j].x ? -v : v) / 2; go(A[i], d); go(A[j], -d) } }
+  for (const t of T) {
+    const { e, n } = t, dx = ease(e, 'sx', t.x - t.x0), dy = ease(e, 'sy', t.y - t.y0), c = ease(e, 'so', t.dim && A.some(a => hit(t, a) > 12) ? 0 : 100) / 100
+    e.style.transform = `translate(${(t.x0 + dx).toFixed(1)}px, ${(t.y0 + dy).toFixed(1)}px) translateX(-50%)`; e.style.opacity = n.show < .5 ? 0 : (1 - n.dim * .72) * c
   }
   const p = pk.value; if (!p) return
   if (st.packet) { st.place(st.packet, o); const h = p.offsetWidth / 2 + 4; p.style.opacity = '1'; p.style.transform = `translate(${Math.max(h, Math.min(st.sw - h, o.x)).toFixed(1)}px, ${Math.max(20, o.y - 27).toFixed(1)}px) translate(-50%, -50%)` } else p.style.opacity = '0'

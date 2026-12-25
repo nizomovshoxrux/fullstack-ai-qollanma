@@ -4,7 +4,7 @@ import { ref, reactive, computed, watch } from 'vue'
 import WidgetFrame from './WidgetFrame.vue'
 import Blocks3D from '../three/Blocks3D.vue'
 import Icon from '../../components/Icon.vue'
-import { fmt } from '../player.js'
+import { fmt, isNarrow } from '../player.js'
 const emit = defineEmits(['finish'])
 const L = reactive([
   { n: 'Load balancer', i: 'router', a: 99.99, x: 1, on: true, soft: false, fix: true },
@@ -30,12 +30,14 @@ const say = computed(() => {
   return `Har qism yolg‘iz o‘zi yomon emas, lekin ${n} tasi ketma-ket — **${pc(tot.value)}**. Eng ko‘p vaqtni **${w.c.n}** olyapti: oyiga ${dur(w.d)}. Uni ikkilantiring yoki — yaxshirog‘i — **majburiy bo‘lmagan** qiling.`
 })
 const SL = [99, 99.5, 99.9, 99.95, 99.99]
-// 3D zanjir: majburiy qismlar bitta yo‘lda, “shart emas”lari chetga chiqadi
+// 3D zanjir: majburiy qismlar bitta yo‘lda, “shart emas”lari chetga chiqadi. Telefonda zanjir tepadan pastga tushadi, nomlari o‘ngda
+const slim = isNarrow(), at = (a, y, b) => (slim ? [b, y, a * .95] : [a, y, b])
 const items = computed(() => { const o = [], hard = L.map((c, i) => ({ c, i })).filter(q => !q.c.soft), X = i => (i - 2.5) * 1.95
-  L.forEach((c, i) => { const e = eff(c), z0 = c.soft ? 2.2 : 0, col = c.soft ? 'gray' : e >= .999 ? 'green' : e >= .995 ? 'amber' : 'coral'
-    for (let k = 0; k < c.x; k++) o.push({ id: `m${i}-${k}`, s: 'model', m: c.i, p: [X(i), .1, z0 + (k - (c.x - 1) / 2) * 1.12], z: .7, c: col, ...(k === c.x - 1 ? { l: c.n, ls: c.soft ? 'shart emas' : dur((1 - e) * MON), lc: c.soft ? 'sm' : e >= .999 ? 'ok' : e >= .995 ? '' : 'bad', la: 0 } : {}) })
-    o.push({ id: 'p' + i, p: [X(i), 0, z0], z: [1.5, .08, .5 + c.x * 1.12], c: col, o: .4 }) })
-  hard.slice(1).forEach((q, k) => { const a = hard[k].i, b = q.i; o.push({ id: 'l' + b, s: 'link', p: [X(a) + .76, .18, 0], b: [X(b) - .76, .18, 0], z: .05, c: 'blue', g: .4, sh: false, fl: { n: 2, s: .5, c: 'cyan' } }) }); return o })
+  L.forEach((c, i) => { const e = eff(c), z0 = c.soft ? (slim ? -1.9 : 2.2) : 0, tag = { l: c.n, ls: c.soft ? 'shart emas' : dur((1 - e) * MON), lc: c.soft ? 'sm' : e >= .999 ? 'ok' : e >= .995 ? '' : 'bad' }, col = c.soft ? 'gray' : e >= .999 ? 'green' : e >= .995 ? 'amber' : 'coral'
+    for (let k = 0; k < c.x; k++) o.push({ id: `m${i}-${k}`, s: 'model', m: c.i, p: at(X(i), .1, z0 + (k - (c.x - 1) / 2) * 1.12), z: .7, c: col, ...(!slim && k === c.x - 1 ? { ...tag, la: 0 } : {}) })
+    if (slim) o.push({ id: 't' + i, s: 'ball', p: at(X(i), .1, 3.1), z: .01, c: 'gray', o: .001, sh: false, ...tag, la: .5 })
+    o.push({ id: 'p' + i, p: at(X(i), 0, z0), z: slim ? [.5 + c.x * 1.12, .08, 1.45] : [1.5, .08, .5 + c.x * 1.12], c: col, o: .4 }) })
+  hard.slice(1).forEach((q, k) => { const a = hard[k].i, b = q.i; o.push({ id: 'l' + b, s: 'link', p: at(X(a) + .76, .18, 0), b: at(X(b) - .76, .18, 0), z: .05, c: 'blue', g: .4, sh: false, fl: { n: 2, s: .5, c: 'cyan' } }) }); return o })
 </script>
 <template>
   <WidgetFrame title="Mavjudlik: “to‘qqizlar” qanday ko‘paytiriladi" intro="So‘rov hamma majburiy qismdan o‘tadi — bittasi yiqilsa, hammasi yiqiladi. Qismni ikkilantiring yoki uni “bo‘lmasa ham bo‘ladi”ga aylantiring." note="SLO — ichki maqsad, SLA — mijoz bilan shartnoma (odatda bo‘shroq). Xato budjeti tugasa, yangi funksiya emas, ishonchlilik ustida ishlanadi.">
@@ -44,7 +46,7 @@ const items = computed(() => { const o = [], hard = L.map((c, i) => ({ c, i })).
       <input v-model.number="c.a" type="range" min="98" max="99.99" step="0.01" :aria-label="c.n + ' mavjudligi'" :disabled="!c.on" />
       <span class="mv-b"><span class="ar-sg"><button v-for="k in [1, 2, 3]" :key="k" type="button" :class="{ on: c.x === k }" :disabled="!c.on" :aria-label="c.n + ': ' + k + ' nusxa'" @click="c.x = k">×{{ k }}</button></span><label v-if="!c.fix" class="wd-ch"><input v-model="c.soft" type="checkbox" /> shart emas</label></span>
     </li></ul>
-    <Blocks3D :items="items" :h="340" :az="-.24" :el=".56" :floor=".7" :pad="{ x: 16, t: 14, b: 34 }" label="So‘rov o‘tadigan qismlar zanjiri" />
+    <Blocks3D :items="items" :h="slim ? 440 : 340" :az="slim ? -.08 : -.24" :el="slim ? .92 : .56" :tor="false" :floor=".7" :pad="slim ? { x: 12, t: 14, b: 12 } : { x: 16, t: 14, b: 34 }" label="So‘rov o‘tadigan qismlar zanjiri" />
     <dl class="cd-f"><div><dt>Umumiy mavjudlik</dt><dd>{{ pc(tot) }}</dd></div><div><dt>Oyiga ishlamaydi</dt><dd class="t">{{ dur(down) }}</dd></div><div><dt>Yiliga</dt><dd class="t">{{ dur(down * 12.17) }}</dd></div></dl>
     <p class="wd-say" v-html="fmt(say)"></p>
     <div class="mv-e"><div class="nv-s"><span>Maqsad (SLO)</span><span class="ar-sg"><button v-for="s in SL" :key="s" type="button" :class="{ on: slo === s }" @click="slo = s">{{ String(s).replace('.', ',') }}</button></span></div>

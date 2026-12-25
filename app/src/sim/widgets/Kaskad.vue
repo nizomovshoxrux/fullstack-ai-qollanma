@@ -75,7 +75,7 @@ const items = computed(() => { const o = [], P = (a, b, y = 0) => { const [x, z]
       </ul>
       <div class="ks-v"><span class="ks-btn" :style="{ background: win ? C[win.c][1] : 'transparent', color: win ? '#fff' : 'var(--ink)' }">Sotib olish</span><code>&lt;button id="buy"<br />&nbsp;class="btn primary"&gt;</code></div>
     </div>
-    <Blocks3D :items="items" :h="slim ? 470 : 380" :az="slim ? -.1 : -.32" :el="slim ? .74 : .56" :floor=".6" :pad="{ x: 24, t: 30, b: 14 }" label="Qoidalar to‘rtta darvozadan o‘tadi: muhimlik, qatlam, aniqlik, tartib" />
+    <Blocks3D :items="items" :h="slim ? 470 : 380" :az="slim ? -.1 : -.32" :el="slim ? .74 : .56" :tor="false" :floor=".6" :pad="{ x: 24, t: 30, b: 14 }" label="Qoidalar to‘rtta darvozadan o‘tadi: muhimlik, qatlam, aniqlik, tartib" />
     <ol class="ks-st"><li v-for="s in steps" :key="s.name"><b>{{ s.name }}</b> <span v-html="fmt(s.why)"></span> <i>−{{ s.out.length }}</i></li><li v-if="!steps.length"><span>{{ live.length ? 'Raqib yo‘q — yagona qoida ishlaydi.' : 'Birorta qoida yoqilmagan: tugma brauzer standartida.' }}</span></li></ol>
     <div class="cd-in ks-my"><label style="flex: 1 1 260px">O‘z selektoringizni sinang<input v-model="my" type="text" spellcheck="false" /></label>
       <span class="ks-sp"><b>{{ mySp[0] }}</b><small>#id</small></span><span class="ks-sp"><b>{{ mySp[1] }}</b><small>.class, [atr], :holat</small></span><span class="ks-sp"><b>{{ mySp[2] }}</b><small>teg, ::element</small></span></div>

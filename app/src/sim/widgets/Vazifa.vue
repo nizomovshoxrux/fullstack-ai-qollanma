@@ -36,7 +36,7 @@ watch(p, () => emit('finish'))
 </script>
 <template>
   <WidgetFrame title="Topshiriqda nima yetishmayapti?" intro="Agent aytilmagan narsani so‘ramaydi — taxmin qiladi. Qatorlarni qo‘shing va nechta taxmin qolishini kuzating." note="Pastdagi diff — o‘quv modeli: raqamlar emas, **yo‘nalish** muhim. Qatorlarning hammasi har safar kerak emas — faqat agent kodni o‘qib topa olmaydigani.">
-    <Blocks3D :items="items" :h="slim ? 400 : 360" :az="slim ? -.12 : -.22" :el="slim ? .62 : .48" :floor=".6" :pad="{ x: 26, t: 30, b: 30 }" label="Agentning javobsiz savollari va u o‘zgartirgan fayllar" />
+    <Blocks3D :items="items" :h="slim ? 400 : 360" :az="slim ? -.12 : -.22" :el="slim ? .62 : .48" :tor="false" :floor=".6" :pad="{ x: 26, t: 30, b: 30 }" label="Agentning javobsiz savollari va u o‘zgartirgan fayllar" />
     <div class="wpq">
       <div class="wpq-p"><h5>Topshiriqqa qo‘shish</h5><label v-for="q in Q" :key="q[0]" class="wd-ch" :class="{ on: p[q[0]] }"><input v-model="p[q[0]]" type="checkbox" /><span><b>{{ q[1] }}</b><small v-html="fmt(q[4])"></small></span></label><label v-for="n in N" :key="n[0]" class="wd-ch" :class="{ wvz: p[n[0]] }"><input v-model="p[n[0]]" type="checkbox" /><span><b>{{ n[3] }}</b><small>{{ n[1] }}</small></span></label></div>
       <div class="wpq-o"><h5>Agent oladigan matn</h5><pre class="wvz-t">{{ lines.join('\n').replaceAll('`', '') }}</pre>

@@ -23,7 +23,7 @@
 .s3-h { position: absolute; right: 12px; top: 11px; z-index: 2; font-size: 12px; color: var(--muted); pointer-events: none; }
 .sim-3d .sim-go { top: auto; bottom: 20px; transform: translateX(-50%); white-space: nowrap; }
 .sim-3d .sim-go:hover { transform: translateX(-50%) translateY(-2px); }
-@container sim (max-width: 560px) { .s3-l b { font-size: 12.5px; padding: 1px 6px; } .s3-l small { font-size: 10.5px; } }
+@container sim (max-width: 560px) { .s3-l b { font-size: 12.5px; padding: 1px 6px; } .s3-l small { font-size: 10.5px; } .s3-l .sim-chip { max-width: 176px; overflow: hidden; text-overflow: ellipsis; } .s3-l .sim-chip:nth-last-child(n + 5) { display: none; } } /* telefonda oxirgi to‘rtta yozuv yetadi */
 
 /* laboratoriya: 3D xarita, mavzular, kartochkalar */
 .lab-3d { border: 1px solid var(--line); border-radius: 22px; margin-bottom: 14px; box-shadow: 0 24px 50px -34px light-dark(rgb(20 50 110 / .55), rgb(0 0 0 / .9)); }
@@ -49,6 +49,7 @@
 
 /* deklarativ 3D sahna yorliqlari */
 .b3-l { position: absolute; left: 0; top: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; pointer-events: none; opacity: 0; white-space: nowrap; will-change: transform; }
+.b3-l::after { content: ''; position: absolute; left: calc(50% + var(--lx, 0px) - .75px); top: var(--lt, 100%); bottom: var(--lb, auto); width: 1.5px; height: var(--ln, 0); border-radius: 1px; background: color-mix(in srgb, var(--body) 50%, transparent); } /* uzoqqa surilgan yorliqdan buyumiga chiziq */
 .b3-l b { font: 650 13px/1.25 var(--sans); color: var(--head); background: color-mix(in srgb, var(--bg) 84%, transparent); border-radius: 7px; padding: 1px 7px; box-shadow: 0 2px 8px -4px rgb(10 25 60 / .35); }
 .b3-l small { font: 500 11.5px/1.35 var(--mono); color: var(--body); background: color-mix(in srgb, var(--bg) 66%, transparent); border-radius: 5px; padding: 0 5px; margin-top: 1px; }
 .b3-l.bare b, .b3-l.bare small { background: none; box-shadow: none; padding: 0; } .b3-l.inv b { color: #fff; background: none; box-shadow: none; padding: 0; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
@@ -80,7 +81,7 @@
 /* ---------- qadamli 3D ssenariylar ---------- */
 .stp-v { position: relative; margin: 10px 12px 0; } .stp-go { top: auto; bottom: 20px; transform: translateX(-50%); white-space: nowrap; } .stp-go:hover { transform: translateX(-50%) translateY(-2px); }
 .stp-f { padding: 14px 14px 14px 34px; } .stp-f .on { color: var(--blue); }
-.vt-k { position: absolute; left: 12px; top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); z-index: 2; } .vt-k span { display: inline-flex; align-items: center; gap: 5px; } .vt-k i { width: 10px; height: 10px; border-radius: 3px; background: var(--muted); }
+.vt-k { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 4px 8px; font-size: 12.5px; color: var(--muted); } .vt-k span { display: inline-flex; align-items: center; gap: 5px; } .vt-k i { width: 10px; height: 10px; border-radius: 3px; background: var(--muted); }
 .vt-k .c-blue { background: var(--blue); } .vt-k .c-teal { background: var(--teal); } .vt-k .c-amber { background: var(--amber); } .vt-k .c-coral { background: var(--coral); } .vt-k .c-violet { background: var(--v4); } .vt-k .c-green { background: var(--v2); } .vt-k .c-cyan { background: var(--v5); }
 /* anatomiya: qalin tugmalar */
 .va { min-height: 300px; display: grid; place-items: center; padding: 46px 18px 54px; border-radius: 16px; overflow: hidden; perspective: 1100px; background: radial-gradient(120% 90% at 50% 8%, light-dark(#ffffff, #1b2b4a), light-dark(#e4ecf7, #0a1222) 78%); }

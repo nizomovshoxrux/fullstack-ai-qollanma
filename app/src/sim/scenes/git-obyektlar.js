@@ -1,7 +1,8 @@
 // Commit → tree → blob: xesh bilan bog‘langan obyektlar
+import { isNarrow } from '../player.js'
 const ln = (id, a, b, c = 'gray', g = 0) => ({ id, s: 'link', p: a, b, z: g ? .06 : .035, c, g, sh: false })
 export default {
-  kind: 'blocks', title: 'Commit ichida nima bor', cam: { h: 440, az: -.26, el: .82, pad: { x: 30, t: 24, b: 14 } },
+  kind: 'blocks', title: 'Commit ichida nima bor', cam: { h: 440, az: -.26, el: .82, pad: { x: 30, t: 24, b: 14 }, tor: { el: 1.12, az: -.14, h: 460, pad: { x: 26, t: 26, b: 26 } } },
   intro: 'Commit — o‘zgarishlar ro‘yxati emas, loyihaning **to‘liq surati**. U fayllarni o‘zida saqlamaydi: xesh orqali boshqa obyektlarga ishora qiladi.',
   watch: ['O‘zgarmagan fayl ikkinchi marta saqlanadimi?', 'Commit xeshi nimadan hisoblanadi?'],
   steps: [
@@ -14,7 +15,7 @@ export default {
   end: { t: 'Mazmun = manzil', d: 'Obyektning nomi — uning mazmunidan olingan xesh. Shundan uch xossa chiqadi: takror saqlanmaydi, buzilsa darhol bilinadi, tarixni jimgina o‘zgartirib bo‘lmaydi.' },
   draw(i) {
     const n = i >= 3, o = [], on = k => i === k, X = { c1: -4.4, t1: -1.3, r: 1.9, s1: 1.9, b: 5.0 }
-    const box = (id, x, z, c, l, ls, a) => o.push({ id, p: [x, 0, z], z: [2.15, a ? .75 : .5, 1.15], c, g: a ? .28 : 0, l, ls, lc: a ? 'on' : 'sm', from: 1.6, la: .5 })
+    const box = (id, x, z, c, l, ls, a) => o.push({ id, p: [x, 0, z], z: [2.15, a ? .75 : .5, 1.15], c, g: a ? .28 : 0, l, ls: isNarrow() && !a ? null : ls, lc: a ? 'on' : 'sm', from: 1.6, la: .5 })
     o.push({ id: 'main', s: 'model', m: 'flag', p: [X.c1 - .1, 0, n ? 3.1 : -3.2], z: .8, c: 'coral', l: 'main', lc: on(0) ? 'on' : 'sm', la: 1.05 })
     box('c1', X.c1, -1.2, 'blue', 'commit 74d37ae', 'Login formasi', on(1))
     if (i >= 1) { box('t1', X.t1, -1.2, 'teal', 'tree 5a1c', 'ildiz', on(2)); o.push(ln('e1', [X.c1 + 1.1, .3, -1.2], [X.t1 - 1.1, .3, -1.2], 'teal', on(1))) }

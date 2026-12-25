@@ -78,7 +78,6 @@
 .sim-seq svg { display: block; }
 .sim-ll { stroke: var(--line); stroke-dasharray: 3 5; }
 .sim-ar { stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .45s var(--ease) forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 .sim-ah { fill: currentColor; }
 .sim-al { font: 600 12px var(--mono); fill: currentColor; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
 .sim-at { font: 500 10.5px var(--mono); fill: var(--muted); }
@@ -504,7 +503,7 @@
 }
 
 /* ---- semantika (0-tom, 5-bob) ---- */
-.sm { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 14px; }
+.smw { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 14px; }
 .sm-p { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); padding: 14px; display: grid; gap: 10px; align-content: start; font-size: 14.5px; }
 .sm-m { display: flex; gap: 14px; color: var(--blue); font-weight: 600; }
 .sm-h { font-size: 20px; color: var(--ink); }
@@ -531,7 +530,7 @@
 .sm-c b { font-size: 14px; }
 .sm-c code { background: none; padding: 0; border: 0; font: 500 13px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--coral); }
 .sm-c .ok code { color: var(--teal); }
-@media (max-width: 620px) { .sm { grid-template-columns: minmax(0, 1fr); } .sm-c button { grid-template-columns: 24px minmax(0, 1fr); } .sm-c code { grid-column: 1 / -1; } }
+@media (max-width: 620px) { .smw { grid-template-columns: minmax(0, 1fr); } .sm-c button { grid-template-columns: 24px minmax(0, 1fr); } .sm-c code { grid-column: 1 / -1; } }
 
 /* ---- CSS lablari (0-tom, 6-bob) ---- */
 .ks { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 14px; }

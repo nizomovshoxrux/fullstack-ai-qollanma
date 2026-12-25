@@ -5,9 +5,9 @@ export default {
   facts: [['Protokol', 'HTTP, `text/event-stream`'], ['Birinchi so‘z', '≈ 1 s'], ['To‘liq javob', '≈ 12 s']],
   watch: ['Kalit qayerda turadi — brauzerdami?', 'Javob tugaganini qanday bilamiz?', 'Foydalanuvchi sahifani yopsa-chi?'],
   nodes: {
-    ui: { label: 'Brauzer', sub: 'chat UI', icon: 'browser', x: 12, y: 46, mx: 18, my: 42, c: 'blue' },
-    api: { label: 'Backend', sub: 'API kaliti shu yerda', icon: 'server', x: 48, y: 46, mx: 55, my: 42, c: 'teal' },
-    ai: { label: 'Claude API', sub: 'claude-sonnet-5-6', icon: 'sparkle', x: 88, y: 46, mx: 84, my: 42, c: 'violet' },
+    ui: { label: 'Brauzer', sub: 'chat UI', icon: 'browser', x: 12, y: 46, mx: 18, my: 22, c: 'blue' },
+    api: { label: 'Backend', sub: 'API kaliti shu yerda', icon: 'server', x: 48, y: 46, mx: 50, my: 64, c: 'teal' },
+    ai: { label: 'Claude API', sub: 'claude-sonnet-5-6', icon: 'sparkle', x: 88, y: 46, mx: 84, my: 22, c: 'violet' },
   },
   kinds: { req: ['So‘rov', 'amber'], ev: ['Oqim hodisasi', 'violet'], sse: ['Brauzerga', 'green'], err: ['Xato', 'coral'] },
   variants: [

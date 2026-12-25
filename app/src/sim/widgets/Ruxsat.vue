@@ -80,7 +80,7 @@ onMounted(send); onBeforeUnmount(() => clearTimeout(tm))
   <WidgetFrame title="Ruxsatlar: agent buyrug‘ini kim to‘xtatadi" intro="Buyruqni va rejimni tanlang, qoidalarni yoqib-o‘chiring. Tekshiruv tartibi **qat’iy**: `deny` → `ask` → `allow` → rejim. Birinchi mos kelgani hal qiladi." note="`&&` va `|` bilan birlashtirilgan buyruqda `allow` uchun **har bir** qism ruxsat etilgan bo‘lishi kerak, `deny` uchun esa bitta qismi yetadi. Qoidalar odatdagi buyruqni ushlaydi; haqiqiy chegara — sandbox. `bypassPermissions` bu yerda ataylab yo‘q: u faqat izolyatsiyalangan konteyner uchun.">
     <div class="jn-tabs"><button v-for="(c, i) in CALLS" :key="i" type="button" :class="{ on: i === ci }" @click="ci = i">{{ c.s }}</button></div>
     <div class="rx-cmd"><span>{{ call.t }}</span><code>{{ call.a }}</code></div>
-    <Blocks3D :items="items" :h="slim ? 460 : 340" :az="slim ? -.14 : -.3" :el="slim ? .7 : .5" :floor=".6" :pad="{ x: 26, t: 34, b: 14 }" label="Buyruq deny, ask, allow va rejim darvozalaridan o‘tadi" />
+    <Blocks3D :items="items" :h="slim ? 460 : 340" :az="slim ? -.14 : -.3" :el="slim ? .7 : .5" :tor="false" :floor=".6" :pad="{ x: 26, t: 34, b: 14 }" label="Buyruq deny, ask, allow va rejim darvozalaridan o‘tadi" />
     <div class="rx-f" :class="CLS[path.final]"><Icon :name="path.final === 'RAD' ? 'x' : path.final === 'RUXSAT' ? 'check' : path.final === 'KLASSIFIKATOR' ? 'bot' : 'eye'" :size="22" :stroke="2.6" /><b>{{ path.final }}</b><small v-if="path.why" v-html="fmt(path.why)"></small></div>
     <div class="rx-cfg">
       <fieldset><legend>Qoidalar</legend><label v-for="r in RULES" :key="r.r" class="wd-ch"><input v-model="r.on" type="checkbox" /><em :class="'l-' + r.list">{{ r.list }}</em><code>{{ r.r }}</code></label></fieldset>

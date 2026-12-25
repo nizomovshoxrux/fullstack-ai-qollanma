@@ -65,7 +65,7 @@ api/              NestJS 12 API (ESM, TypeScript 7)
   src/              auth, users, progress, drafts, leaderboard, health
   drizzle/          SQL migratsiyalar
   test/             unit + e2e (Vitest, haqiqiy PostgreSQL)
-e2e/              Brauzer smoke testi (Playwright): brauzer → veb → API → baza
+e2e/              Brauzer smoke testi (Playwright): brauzer → veb → API → baza; labels.cjs — 3D yorliqlar tekshiruvi
 deploy/           web.Dockerfile, nginx, Caddyfile
 compose.yaml      PostgreSQL + migrate + API + veb (+ Caddy)
 .github/          CI, Docker image’lar, GitHub Pages, server deploy
@@ -160,6 +160,10 @@ cd api && npm run typecheck
 # To‘liq tizim smoke testi: API (3000) va `npm run preview:web` (4173) ishlab turganda
 cd e2e && npm ci && npx playwright install chromium
 BASE_URL=http://localhost:4173/ node smoke.cjs
+
+# 3D yorliqlar: har simulyatsiyaning har qadamida yozuvlar bir-birini yopmasin (~10 daqiqa; id berilsa — faqat o‘shalar)
+BASE_URL=http://localhost:4173 node labels.cjs
+BASE_URL=http://localhost:4173 W=1280 THEME=dark node labels.cjs rejimlar vaqt
 ```
 
 Smoke test: mehmon mashq yechadi → ro‘yxatdan o‘tadi (progress serverga o‘tadi) → ikkinchi brauzerda kiradi (XP va kod qoralamasi keladi) → reyting → sahifa yangilansa sessiya saqlanadi → chiqqach lokal ma’lumot tozalanadi → mobil kenglik.
@@ -242,6 +246,8 @@ docker compose exec -T db pg_restore -U qollanma -d qollanma --clean < backup-YY
 - 6-tomdagi arxitektura simulyatori (`app/src/runner/sdsim.js`) — deterministik suyuqlik modeli: navbat nazariyasi (M/M/c), kesh isishi, ulanishlar sig‘imi, failover, avtomasshtab kechikishi. Laboratoriyadagi topshiriqlar ham, YAML mashqlar ham, mashq ostidagi jonli sxema ham (`src/sim/arch/DesignPreview.vue`) shu bitta faylni ishlatadi; narx va tezliklar taxminiy.
 - NestJS (2-tom) va Nuxt (1-tom) — o‘quv modellar: dekoratorlar, modullar, DI, guard/pipe/interceptor, `useFetch` va SSR oqimi kabi asosiy xulq bor, hamma imkoniyat emas. TypeScript, Vue, React, PostgreSQL va MCP SDK — haqiqiy paketlar.
 - 3-tomdagi Redis va BullMQ — o‘quv nusxalar (API mos, server yo‘q); Dockerfile, Compose, nginx va workflow mashqlari bajarilmaydi, tahlil qilinadi.
+
+- `app/` da TypeScript **6** qoladi: ilova kompilyatorni brauzerning o‘zida ishga tushiradi, 7 da esa bu JavaScript API yo‘q. Dependabot shu paketning katta versiyasini taklif qilmaydi (`.github/dependabot.yml`); `api/` esa TypeScript 7 da.
 
 ## Hujjatlar
 

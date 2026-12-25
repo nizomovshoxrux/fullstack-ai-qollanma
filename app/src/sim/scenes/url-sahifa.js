@@ -19,8 +19,8 @@ export default {
   facts: [['RTT serverga', '≈ 40 ms'], ['RTT DNS’ga', '≈ 12 ms'], ['Protokollar', 'DNS, TCP, TLS 1.3, HTTP/2'], ['Server ishlashi', '≈ 25 ms']],
   watch: ['Vaqt ustunidagi raqamlar qayerda ko‘p o‘sadi?', 'Qayta kirishda nechta xabar kamayadi?', 'CDN’da server o‘rniga kim javob beradi?'],
   nodes: {
-    b: { label: 'Brauzer', sub: '192.168.1.10', icon: 'browser', x: 12, y: 56, mx: 18, my: 62, c: 'blue' },
-    r: { label: 'Router', sub: '192.168.1.1', icon: 'router', x: 36, y: 56, mx: 52, my: 60 },
+    b: { label: 'Brauzer', sub: '192.168.1.10', icon: 'browser', x: 12, y: 56, mx: 16, my: 68, c: 'blue' },
+    r: { label: 'Router', sub: '192.168.1.1', icon: 'router', x: 36, y: 56, mx: 50, my: 44 },
     dns: { label: 'DNS resolver', sub: '8.8.8.8', icon: 'globe', x: 56, y: 15, mx: 46, my: 13, c: 'violet' },
     cdn: { label: 'CDN (Toshkent)', sub: 'chekka server', icon: 'cloud', x: 64, y: 62, mx: 84, my: 66, c: 'cyan' },
     s: { label: 'app.uz serveri', sub: '203.0.113.10', icon: 'server', x: 89, y: 40, mx: 84, my: 32, c: 'teal' },

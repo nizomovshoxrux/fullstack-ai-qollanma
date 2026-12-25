@@ -1,4 +1,5 @@
 // Kechikish shkalasi: logarifmik ustunlar
+import { isNarrow } from '../player.js'
 const R = [['L1 kesh', 0, '1 ns', '1 soniya', 'violet'], ['RAM', 2, '100 ns', '1,5 daqiqa', 'violet'], ['NVMe disk', 4.7, '50 µs', '14 soat', 'blue'], ['Bir data-markaz', 5.7, '0,5 ms', '6 kun', 'teal'], ['Redis GET', 5.85, '0,7 ms', '8 kun', 'teal'], ['Baza: 1 qator', 6.18, '1,5 ms', '17 kun', 'amber'], ['Toshkent → Frankfurt', 7.93, '85 ms', '2,7 yil', 'coral'], ['Claude: 1-token', 8.9, '0,8 s', '25 yil', 'coral']]
 export default {
   kind: 'blocks', title: 'Kechikish zinapoyasi', start: 7, cam: { h: 440, az: -.3, el: .34, floor: .7, pad: { x: 30, t: 30, b: 14 } },
@@ -15,5 +16,5 @@ export default {
     { t: 'Claude, birinchi token — 0,8 s', d: '**25 yil**. Bazadan 500 marta sekin. Uni sinxron zanjirga qo‘ysangiz, butun javob vaqtini u belgilaydi — shuning uchun oqim (stream) yoki fon.' },
   ],
   end: { t: 'Uch xulosa', d: 'Tarmoqqa chiqishni kamaytiring. Masofani CDN bilan qisqartiring. AI’ni kutdirmang — oqim bilan ko‘rsating.' },
-  draw: i => R.map(([l, h, t, h2, c], k) => { const on = k === i, seen = k <= i; return { id: 'k' + k, p: [(k - 3.5) * 1.28, 0, 0], z: [1.0, seen ? .22 + h * .47 : .12, 1.0], c: on ? c : seen ? c : 'body2', g: on ? .22 : 0, o: 1, l: on || (seen && k % 2 === i % 2) ? l : seen ? null : l, ls: on ? `${t} ≈ ${h2}` : null, lc: on ? 'on' : 'sm', la: 1, k: 2.4 } }),
+  draw: i => R.map(([l, h, t, h2, c], k) => { const on = k === i, seen = k <= i; return { id: 'k' + k, p: [(k - 3.5) * 1.28, 0, 0], z: [1.0, seen ? .22 + h * .47 : .12, 1.0], c: on ? c : seen ? c : 'body2', g: on ? .22 : 0, o: 1, l: on || (seen && k % 2 === i % 2) ? l : seen || isNarrow() ? null : l, ls: on ? `${t} ≈ ${h2}` : null, lc: on ? 'on' : 'sm', la: 1, k: 2.4 } }),
 }

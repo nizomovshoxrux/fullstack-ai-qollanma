@@ -37,7 +37,7 @@ const inRes = (side, id) => rows.value.some(r => r[side] && r[side].id === id)
 <template>
   <WidgetFrame title="JOIN: qaysi qatorlar natijaga tushadi" intro="JOIN turini tanlang. Orqadagi iplar — `users.id = tasks.user_id` mosligi, oldinda — natija. Qatorni bosing: u qayerdan kelganini ko‘rsatadi.">
     <div class="jn-tabs"><button v-for="(v, k) in J" :key="k" type="button" :class="{ on: k === type }" @click="type = k">{{ v[0] }}</button></div>
-    <Blocks3D :items="items" :h="slim ? 430 : 400" :az="slim ? -.08 : -.2" :el="slim ? .64 : .44" :floor=".5" :pad="{ x: 18, t: 34, b: 14 }" label="Ikki jadval va JOIN natijasi" @pick="pick" />
+    <Blocks3D :items="items" :h="slim ? 430 : 400" :az="slim ? -.08 : -.2" :el="slim ? .64 : .44" :tor="false" :floor=".5" :pad="{ x: 18, t: 34, b: 14 }" label="Ikki jadval va JOIN natijasi" @pick="pick" />
     <p class="wd-say" v-html="fmt(J[type][1])"></p>
     <div class="jn-res">
       <h5>Natija: {{ rows.length }} qator</h5>
