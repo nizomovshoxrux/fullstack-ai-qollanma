@@ -6,6 +6,7 @@ import Body from './Body.vue'
 import { World, TINT } from './world.js'
 import { reduced } from '../ekran.js'
 import { canGL } from '../three/gl.js'
+import { bosh } from '../dunyo/turlar.js'
 const props = defineProps({ nodes: Array, links: Array, used: Object, chips: Object, marks: Object, uis: Object, focus: Object, feed: Object, rows: Object, idle: Boolean, busy: String, picked: String, foot: { type: Number, default: 26 }, head: { type: Number, default: 14 }, h: Number, clickable: { type: Boolean, default: true }, cap: String, mode: { type: String, default: '3d' } })
 const emit = defineEmits(['ready', 'pick', 'flat'])
 const host = ref(null), back = ref(null), front = ref(null), pk = ref(null), wall = ref(null), w = shallowRef(null), els = {}
@@ -88,7 +89,7 @@ onBeforeUnmount(() => { dead = true; io.disconnect(); ro.disconnect(); hide(); i
     <canvas :key="'b' + cvk" ref="back" class="kn-c"></canvas>
     <component :is="clickable ? 'button' : 'div'" v-for="n in shown" :key="n.id" :ref="e => { els[n.id] = e && (e.$el || e); w && w.el(n.id, els[n.id]) }" :type="clickable ? 'button' : null" class="kn-n"
       :class="[{ dim: focus && !focus.has(n.id), hit: hit === n.id, busy: busy === n.id, pick: picked === n.id }, marks && marks[n.id] ? 'm-' + marks[n.id] : '']" :style="{ '--c': tint(n.c) }" @click="clickable && pick(n.id)">
-      <span class="kn-h"><span v-if="!d3" class="kn-i"><Icon :name="n.icon" :size="21" :stroke="1.8" /></span><span class="kn-t"><b>{{ n.label }}</b><small v-if="n.sub">{{ n.sub }}</small></span><i class="kn-led"></i></span>
+      <span class="kn-h"><span v-if="!d3" class="kn-i"><Icon :name="n.icon" :size="21" :stroke="1.8" /></span><span class="kn-t"><b>{{ bosh(n.label) }}</b><small v-if="n.sub">{{ bosh(n.sub) }}</small></span><i class="kn-led"></i></span>
       <Body v-if="!d3" :ui="uis && uis[n.id]" :icon="n.icon" :view="n.view" :label="n.label" :sub="n.sub" :url="n.url" :rx="feed && feed[n.id] ? feed[n.id].rx : 0" :tx="feed && feed[n.id] ? feed[n.id].tx : 0" :self="feed && feed[n.id] ? feed[n.id].self : 0" :last="feed && feed[n.id] ? feed[n.id].last : ''" :mark="marks && marks[n.id]" />
       <span v-if="feed && !d3" class="kn-g"><span v-for="g in feed[n.id] ? feed[n.id].g : []" :key="g.k" :class="g.d" :style="{ '--k': tint(g.c) }"><u>{{ g.d === 'in' ? '←' : g.d === 'out' ? '→' : g.d === 'stop' ? '✕' : '·' }}</u>{{ g.l }}</span></span>
       <span v-if="chips && chips[n.id]" class="kn-s"><span v-for="(v, k) in chips[n.id]" :key="k"><em v-if="!String(k).startsWith('_')">{{ k }}</em><b :key="v">{{ v }}</b></span></span>

@@ -7,6 +7,8 @@ import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
 import { usePlayer, fmt, COLORS, reduced, plain, readMs } from './player.js'
 import Kino from './kino/Kino.vue'
+import Tekis from './kino/Tekis.vue'
+import Ketma from './kino/Ketma.vue'
 import { pref, canGL } from './three/gl.js'
 import { GLOSSARY, loadGlossary, refFor, defHtml } from '../lib/terms.js'
 
@@ -98,12 +100,13 @@ const rows = computed(() => {
 })
 
 /* ---- xabar harakati ---- */
-const kn = ref(null), busy = ref('')
+const k3 = ref(null), k2 = ref(null), kn = computed(() => (mode.value === '2d' ? k2.value : k3.value)), busy = ref('')
 const isEnc = m => m.enc ?? /shifrlangan/i.test(kindOf(m.k)[0])
 async function fly(m, ctx) {
   const K = kn.value, path = hops(m), info = { l: m.l, i: m.i || (m.p && m.p.find(r => r[0]) ? m.p.find(r => r[0])[0] : ''), c: kindOf(m.k)[1], x: m.x, enc: isEnc(m), icon: m.ic }
   active.value = { ...m, h: path[0] || [m.f, m.f] }
-  if (!K || view.value !== 'net' || reduced() || !K.live()) return ctx.sleep(path.length ? 420 : 250)
+  if (view.value === 'seq' && !reduced()) return ctx.sleep(path.length ? 1120 : 1000)
+  if (!K || reduced() || !K.live()) return ctx.sleep(path.length ? 420 : 250)
   if (!path.length) { busy.value = m.f; const r = await K.work(m.f, info, ctx); busy.value = ''; return r === null ? ctx.sleep(600) : r }
   for (let i = 0; i < path.length; i++) {
     const last = i === path.length - 1, r = await K.fly(path[i][0], path[i][1], last ? info : { ...info, x: null }, ctx, { first: i === 0, last })
@@ -162,25 +165,12 @@ const nodeInfo = computed(() => {
   return { ...n, id: picked.value, def: n.d ? fmt(n.d) : g ? defHtml(refFor(g, 1)[2]) : '', ms: log.value.filter(m => m.f === picked.value || m.t === picked.value) }
 })
 function pickNode(id) { if (playing.value) pause(); picked.value = picked.value === id ? '' : id; if (picked.value) kn.value.look([id]); else kn.value.look(focus.value ? [...focus.value] : null) }
-const seqBody = ref(null)
 const logBody = ref(null)
 const lanes = computed(() => {
   const list = S.seq || (() => { const o = []; for (const m of allMsgs.value) for (const n of [m.f, m.t]) if (!o.includes(n)) o.push(n); return o })()
-  return list.filter(id => allMsgs.value.some(m => m.f === id || m.t === id))
+  return list.filter(id => allMsgs.value.some(m => m.f === id || m.t === id)).map(id => ({ id, ...S.nodes[id] }))
 })
-const seqW = ref(640)
-const lx = id => { const n = lanes.value.length; const pad = 64; const i = lanes.value.indexOf(id); return n < 2 ? pad : pad + ((seqW.value - pad - 60) * i) / (n - 1) }
-const ROW = 42
-function scrollLogs() {
-  nextTick(() => {
-    if (logBody.value) logBody.value.scrollTop = logBody.value.scrollHeight
-    if (seqBody.value) seqBody.value.scrollTop = seqBody.value.scrollHeight
-  })
-}
-watch(view, () => nextTick(measure))
-function measure() {
-  if (seqBody.value) seqW.value = Math.max(300, seqBody.value.clientWidth)
-}
+function scrollLogs() { nextTick(() => { if (logBody.value) logBody.value.scrollTop = logBody.value.scrollHeight }) }
 
 /* ---- inspektor ---- */
 const insp = ref(null)
@@ -199,15 +189,12 @@ function onKey(e) {
   else if (e.key === 'r') reset()
   else if (e.key === 's') look(view.value === 'seq' ? 'net' : 'seq')
 }
-let io, ro
+let io
 onMounted(() => {
-  measure()
-  ro = new ResizeObserver(measure)
-  if (seqBody.value) ro.observe(seqBody.value)
   io = new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing.value) pause() }, { threshold: .05 })
   io.observe(root.value)
 })
-onBeforeUnmount(() => { ro && ro.disconnect(); io && io.disconnect() })
+onBeforeUnmount(() => { io && io.disconnect() })
 
 const st = computed(() => (idx.value >= 0 ? steps.value[idx.value] : null))
 // jurnalda faqat bor ma’lumot ustunlari ko‘rinsin; vaqt ham, ichki matn ham bo‘lmasa, jurnal yig‘ilgan turadi
@@ -244,32 +231,15 @@ defineExpose({ play, pause })
           <div class="sim-leg"><span v-for="l in legend" :key="l.k"><i :style="{ background: l.c }"></i>{{ l.label }}</span></div>
         </div>
         <div v-show="view === 'net'" class="sim-kn">
-          <Kino ref="kn" :mode="mode" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="58" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode" @flat="mode = '2d'">
+          <Tekis v-if="mode === '2d'" ref="k2" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :cap="st ? fmt(st.t) : ''" @pick="pickNode">
+            <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
+          </Tekis>
+          <Kino v-else ref="k3" mode="3d" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="58" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode" @flat="mode = '2d'">
             <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
           </Kino>
         </div>
 
-        <div v-show="view === 'seq'" ref="seqBody" class="sim-seq">
-          <div class="sim-lanes" :style="{ width: seqW + 'px' }">
-            <span v-for="id in lanes" :key="id" :style="{ left: lx(id) + 'px' }"><b>{{ lbl(id) }}</b><small>{{ S.nodes[id].sub }}</small></span>
-          </div>
-          <svg :width="seqW" :height="Math.max(260, log.length * ROW + 46)" aria-hidden="true">
-            <line v-for="id in lanes" :key="id" :x1="lx(id)" :x2="lx(id)" y1="0" :y2="Math.max(260, log.length * ROW + 46)" class="sim-ll" />
-            <g v-for="(m, i) in log" :key="m.n" :style="{ color: color(m.k) }" class="sim-row" :class="{ cur: m.si === idx }">
-              <text x="6" :y="26 + i * ROW" class="sim-at">{{ m.at || m.n }}</text>
-              <template v-if="m.f !== m.t">
-                <line :x1="lx(m.f)" :y1="22 + i * ROW" :x2="lx(m.t) + (lx(m.t) > lx(m.f) ? -9 : 9)" :y2="22 + i * ROW" pathLength="1" class="sim-ar" />
-                <path :d="`M${lx(m.t)},${22 + i * ROW} l${lx(m.t) > lx(m.f) ? -9 : 9},-4.5 v9 z`" class="sim-ah" />
-              </template>
-              <template v-else>
-                <path :d="`M${lx(m.f)},${16 + i * ROW} h22 v12 h-16`" class="sim-ar" fill="none" pathLength="1" />
-                <path :d="`M${lx(m.f)},${28 + i * ROW} l9,-4.5 v9 z`" class="sim-ah" />
-              </template>
-              <text :x="m.f === m.t ? lx(m.f) + 28 : (lx(m.f) + lx(m.t)) / 2" :y="16 + i * ROW" :text-anchor="m.f === m.t ? 'start' : 'middle'" class="sim-al">{{ m.l }}</text>
-            </g>
-          </svg>
-          <p v-if="!log.length" class="sim-empty">Hali xabar yo‘q — “O‘ynatish”ni bosing.</p>
-        </div>
+        <Ketma v-if="view === 'seq'" :lanes="lanes" :steps="steps" :msgs="allMsgs" :idx="idx" :done="done" :past="log.length" :active="active ? active.n : 0" :marks="marks" :color="color" @go="goTo" @open="openInsp" @pick="pickNode" />
 
         </div>
 
