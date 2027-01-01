@@ -42,4 +42,8 @@ export const THUMB = {
   'video-yol': ['bucket:amber', 'cog:violet', 'cloud:cyan'],
   'dizayn-tizimi': ['layersS:violet', 'swatch:amber'], 'token-lab': ['swatch:amber', 'layers:violet', 'toggle'], 'token-quvuri': ['swatch:violet', 'cog', 'phone'], kontrast: ['swatch:blue', 'eye:green'], shkala: ['steps:violet', 'type:blue'], harakat: ['curve:green', 'clock:violet'],
   'tugma-anatomiya': ['toggle:blue', 'layersS:cyan'], matritsa: ['tiles:blue', 'puzzle:violet'], headless: ['browser:violet', 'eye:teal'], 'vizual-test': ['eye:violet', 'tiles:amber', 'check'], 'kutubxona-tanlov': ['puzzle:green', 'box:violet'], 'yangi-komponent': ['puzzle:amber', 'road:violet'],
+  'hujum-zanjiri': ['bug', 'user', 'database'], 'tashqi-yuza': ['bug', 'wall', 'server'], 'parol-hujumi': ['bug', 'key:coral'], 'fishing-aitm': ['browser', 'hood', 'phone'], ishonamanmi: ['mail:amber', 'eye'], 'apk-taklifnoma': ['phone', 'hood'], deepfake: ['phone', 'user'],
+  sqli: ['terminal', 'database'], idor: ['user', 'database'], poyga: ['phone', 'browser', 'database'], ddos: ['bug', 'cloud', 'server'], 'server-qalqon': ['server', 'shield'], segmentatsiya: ['browser', 'router', 'database'], 'sir-sizishi': ['key', 'cloud'], 'xavfsiz-quvur': ['queue', 'shield'],
+  'artex-voqealar': ['bug', 'clock'], 'artex-sikl': ['bot', 'loop:coral'], surat: ['eye', 'bot'], 'artex-himoya': ['bot', 'shield'], tuzoq: ['key:amber', 'bell'], 'mcp-zahar': ['bot', 'puzzle:coral'], llmjacking: ['hood', 'bot'], poligon: ['shield', 'bug', 'server'],
+  'hodisa-60': ['gauge', 'server'], ransomware: ['lock', 'database', 'backup'], 'terminal-tergov': ['terminal', 'search'], audit: ['list', 'shield'],
 }

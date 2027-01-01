@@ -18,6 +18,8 @@
   --v0-bg: light-dark(#f5f3f0, #221f1c);
   --v6: light-dark(#a21caf, #ee93f5);
   --v6-bg: light-dark(#fbf0fc, #2c1331);
+  --v7: light-dark(#c22b2b, #ff8b84);
+  --v7-bg: light-dark(#fdeaea, #351616);
   --v1: light-dark(#1d4ed8, #6f9bff);
   --v1-bg: var(--blue-bg);
   --v2: light-dark(#15803d, #4fd17f);

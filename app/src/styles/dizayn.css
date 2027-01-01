@@ -15,7 +15,7 @@
   --amber: light-dark(#8f5600, #ffc04d); --amber-bg: light-dark(#fff4dc, #2d2210); --amber-ln: light-dark(#f2d79b, #60481a);
   --code-bg: light-dark(#f4f6f8, #101316); --code-h: light-dark(#e9ecef, #1a1e23);
   --v0: light-dark(#59626e, #b4bdc8); --v0-bg: light-dark(#eceff2, #20252b); --v1: light-dark(#1f66f0, #7fabff); --v1-bg: light-dark(#eaf1ff, #16233c); --v2: light-dark(#0b7f49, #4fdc94); --v2-bg: light-dark(#e3f7ec, #10291d);
-  --v3: light-dark(#a85a00, #ffb14a); --v3-bg: light-dark(#fff3df, #2d2210); --v4: light-dark(#6a3df0, #b9a2ff); --v4-bg: light-dark(#f1ecff, #221c3b); --v5: light-dark(#067a94, #55d2ea); --v5-bg: light-dark(#e3f6fa, #0e2a32); --v6: light-dark(#b32084, #ff8fd2); --v6-bg: light-dark(#fdebf6, #331429);
+  --v3: light-dark(#a85a00, #ffb14a); --v3-bg: light-dark(#fff3df, #2d2210); --v4: light-dark(#6a3df0, #b9a2ff); --v4-bg: light-dark(#f1ecff, #221c3b); --v5: light-dark(#067a94, #55d2ea); --v5-bg: light-dark(#e3f6fa, #0e2a32); --v6: light-dark(#b32084, #ff8fd2); --v6-bg: light-dark(#fdebf6, #331429); --v7: light-dark(#c22b2b, #ff8b84); --v7-bg: light-dark(#fdeaea, #351616);
   --navy-z: light-dark(#3a424d, #aab4c0); --navy-bg: light-dark(#e9ecef, #22272e); --on-v: light-dark(#fff, #101316); --amber-z: light-dark(#a85a00, #c07416);
   --sans: Onest, "Onest Variable", ui-sans-serif, system-ui, sans-serif; --display: Archivo, "Archivo Variable", Onest, ui-sans-serif, system-ui, sans-serif;
   --sb-w: 286px; --top-h: 64px; --spring: cubic-bezier(.25, 1.55, .4, 1); --ease: cubic-bezier(.2, .8, .2, 1);

@@ -72,6 +72,17 @@ export const VOLUMES = [
       [10, 'Arxitektura va ADR'], [11, 'Xavfsizlik va deploy'], [12, 'AI tizimlari'], [13, 'Case study’lar'], [14, 'Ilovalar'],
     ],
   },
+  {
+    n: 7, key: 'security', title: 'Xavfsizlik', long: 'Xavfsizlik: hujumlar qanday bo‘ladi va ulardan himoya',
+    sub: 'Hisoblar · kod · server · AI hujumlari (ARTEX) · javob rejasi', weeks: 'Istalgan paytda, 1-tomdan keyin', file: 'content-t7.json', status: 'ready',
+    color: 'var(--v7)', bg: 'var(--v7-bg)',
+    text: 'Hujumlar qanday sodir bo‘ladi va ularni nima to‘xtatadi: fishing va soxta ilovalar, parollar, injeksiya, API xatolari, DDoS, serverni mustahkamlash, sizib chiqqan kalitlar, ARTEX kabi AI agentlar hujumi va AI ilovalariga hujum. Har hujumni qadam-baqadam ko‘rasiz, keyin himoyasini o‘zingiz yozasiz. Oxirida loyihangiz uchun tayyor reja va birinchi 60 daqiqa yo‘riqnomasi.',
+    plan: [
+      [0, 'Kirish'], [1, 'Hujum yuzasi'], [2, 'Hisoblar va aldov'], [3, 'Injeksiya'], [4, 'API va mantiq'],
+      [5, 'Tarmoq va server'], [6, 'Sirlar va paketlar'], [7, 'ARTEX va AI hujumlari'], [8, 'AI hujumidan himoya'], [9, 'AI ilovaga hujum'],
+      [10, 'Himoya arxitekturasi'], [11, 'Aniqlash va javob'], [12, 'To‘liq reja va audit'], [13, 'Ilovalar'],
+    ],
+  },
 ]
 export const volByN = n => VOLUMES.find(v => v.n === n)
 export const STATUS = { ready: 'Tayyor', writing: 'Yozilmoqda', planned: 'Rejada' }
