@@ -268,6 +268,7 @@ export function run(opts) {
   const events = []
   let iframe = null, timer = null, finished = false
   let base = '' // tekshiruv kengligi: telefonda ham maket testlari kompyuterdagidek 640px’da o‘tadi
+  const wide = w => { iframe.style.width = w; iframe.style.maxWidth = w ? 'none' : '' } // ota elementdan keng bo‘lsa ham (max-width: 100% cheklamasin)
   let resolveDone
   const done = new Promise(r => (resolveDone = r))
   const emit = ev => { events.push(ev); opts.onEvent && opts.onEvent(ev) }
@@ -288,12 +289,12 @@ export function run(opts) {
     if (d.type === 'ready') { ready(); return }
     if (d.type === 'db') { dbBridge(d); return }
     // testlar sahifani boshqa kenglikda tekshirishi uchun (responsiv mashqlar)
-    if (d.type === 'viewport') { iframe.style.width = d.w ? d.w + 'px' : base; requestAnimationFrame(() => setTimeout(() => iframe && iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'vpres', rid, id: d.id }, '*'), 40)); return }
+    if (d.type === 'viewport') { wide(d.w ? d.w + 'px' : base); requestAnimationFrame(() => setTimeout(() => iframe && iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'vpres', rid, id: d.id }, '*'), 40)); return }
     if (d.type === 'error' && d.line && userOffset && !noLines) {
       const l = d.line - userOffset
       if (l > 0 && l <= userLines) d.message += ` (${l}-qator)`
     }
-    if (d.type === 'done') { iframe.style.width = ''; finish({ status: d.status, summary: d.summary }); return }
+    if (d.type === 'done') { wide(''); finish({ status: d.status, summary: d.summary }); return }
     if (d.type === 'val') Object.assign(d, rows[d.i])
     emit(d)
   }
@@ -312,7 +313,7 @@ export function run(opts) {
   const ready = () => {
     clearTimeout(readyTimer)
     if (strategy === 'broken') strategy = 'sandbox'
-    if (opts.visible && opts.tests && iframe.offsetWidth < 640) iframe.style.width = base = '640px'
+    if (opts.visible && opts.tests && iframe.offsetWidth < 640) wide(base = '640px')
     iframe.contentWindow.postMessage({ type: 'exec', rid, scripts, data }, '*')
     timer = setTimeout(() => {
       emit({ type: 'error', message: 'Kod 15 soniyada tugamadi — to‘xtatildi.' })
