@@ -42,9 +42,27 @@ Quruvchining cho‘ntagida ruletka bor. U ko‘z bilan ham chamalaydi, lekin kes
 | Qit’alararo | 80–200 ms |
 | LLM birinchi token | 0,3–2 s |
 
-**Mavjudlik** (oyiga qancha ishlamaydi): 99 % — 7,2 soat · 99,9 % — 43 daqiqa · 99,95 % — 22 daqiqa · 99,99 % — 4,3 daqiqa · 99,999 % — 26 soniya.
+**Mavjudlik** — shu foizni va’da qilsangiz, tizim oyiga ko‘pi bilan qancha ishlamasligi mumkin:
 
-**Hajm**: UUID — 16 B · oddiy qator — 0,5–2 KB · JSON javob — 2–20 KB · rasm — 100–500 KB · 1 daqiqa 1080p video — ~40 MB · 1536 sonli vektor — 6 KB · 1 sahifa matn ≈ 500 token.
+| Foiz | Oyiga |
+|---|---|
+| 99 % | 7,2 soat |
+| 99,9 % | 43 daqiqa |
+| 99,95 % | 22 daqiqa |
+| 99,99 % | 4,3 daqiqa |
+| 99,999 % | 26 soniya |
+
+**Hajm** — narsalar taxminan qancha joy oladi:
+
+| Nima | Hajmi |
+|---|---|
+| UUID | 16 bayt |
+| Jadvaldagi oddiy qator | 0,5–2 KB |
+| JSON javob | 2–20 KB |
+| Rasm | 100–500 KB |
+| 1 daqiqa 1080p video | ~40 MB |
+| 1536 sonli vektor | 6 KB |
+| 1 sahifa matn | ~500 token |
 
 **Server band bo‘lsa, kutish necha barobar uzayadi**: 50 % — 1 · 70 % — 2,3 · 80 % — 4 · 90 % — 9 · 95 % — 19.
 

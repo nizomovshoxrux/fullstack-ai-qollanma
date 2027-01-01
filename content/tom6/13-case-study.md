@@ -157,7 +157,18 @@ Oxirgi mashqda shu dizaynni to‘rt falokat bilan sinaysiz.
 
 Har juma bittasini oling. Qavsda — qiyin joyi:
 
-- Taksi (eng yaqin haydovchini topish) · Onlayn do‘kon savati (internetsiz qo‘shilganlarini birlashtirish) · Google Docs (birga tahrirlash) · Rate limiter (hamma serverlarda umumiy hisob) · Bildirishnomalar (kanallar, tunda bezovta qilmaslik, takrorlanmaslik) · Qidiruvda taklif chiqarish (0,05 soniyada) · Bank o‘tkazmasi (pul yo‘qolmasin va ikki marta yechilmasin) · Log yig‘ish (juda ko‘p yozish, saqlash narxi) · Kod ishga tushiruvchi sayt (begona kodni xavfsiz bajarish) · Ovozli AI yordamchi (0,8 soniyada javob).
+| Tizim | Qiyin joyi |
+|---|---|
+| Taksi | Eng yaqin haydovchini topish |
+| Onlayn do‘kon savati | Internetsiz qo‘shilganlarini keyin birlashtirish |
+| Google Docs | Bir necha kishi bir vaqtda yozadi |
+| Rate limiter | Hamma serverlarda umumiy hisob |
+| Bildirishnomalar | Tunda bezovta qilmaslik, ikki marta yubormaslik |
+| Qidiruvda taklif chiqarish | 0,05 soniyada javob |
+| Bank o‘tkazmasi | Pul yo‘qolmasin va ikki marta yechilmasin |
+| Log yig‘ish | Yozuv juda ko‘p, saqlash qimmat |
+| Kod ishga tushiruvchi sayt | Begona kodni xavfsiz bajarish |
+| Ovozli AI yordamchi | 0,8 soniyada javob |
 
 ## Mashqlar
 

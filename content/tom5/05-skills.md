@@ -180,7 +180,18 @@ Ular o‘rtasida **o‘zi ko‘chmaydi**, har biriga alohida yuklanadi.
 
 ## O‘rnatilgan skill’lar
 
-Claude Code bir nechta tayyor skill bilan keladi: `/code-review` — kodni yangi ko‘z bilan tekshirish, `/batch` — katta ishni bo‘lib bajarish, `/debug`, `/loop` — takrorlash, `/verify` va `/run` — ishga tushirib ko‘rish, `/simplify` — kodni soddalashtirish, `/claude-api`, `/doctor` va boshqalar. Ularning matnini o‘qish — yaxshi namunani ko‘rishning eng oson yo‘li.
+Claude Code bir nechta tayyor skill bilan keladi. Eng keraklilari:
+
+| Skill | Nima qiladi |
+|---|---|
+| `/code-review` | Kodni yangi ko‘z bilan tekshiradi |
+| `/verify`, `/run` | Ishga tushirib, chindan ishlashini ko‘radi |
+| `/batch` | Katta ishni bo‘lib bajaradi |
+| `/loop` | Bitta ishni takrorlab turadi |
+| `/simplify` | Kodni soddalashtiradi |
+| `/debug` | Xato sababini qidiradi |
+
+Ularning matnini ochib o‘qing: yaxshi skill qanday yozilishini ko‘rishning eng oson yo‘li shu.
 
 ::: rare
 - **`` !`buyruq` ``** — buyruq skill ochilishidan **oldin** ishlaydi, natijasi matnga qo‘yiladi (6-bob).

@@ -44,7 +44,18 @@ Shaharda yo‘llar o‘zgardi: eski xarita bilan yursangiz, boshi berk ko‘chag
 - **Claude 4.x:** Opus 4.5 (2025-11-24), Opus 4.6 (2026-02-05), Sonnet 4.6 (02-17), Opus 4.7 (04-16), Opus 4.8 (05-28). Ko‘pi hali ishlaydi, lekin yangi loyihaga 5-avlodini oling.
 - **Fable 5 va Mythos 5** 2026-yil 12-iyundan 1-iyulgacha AQShning eksport nazorati talablari sababli yopib qo‘yilgan, keyin qaytarilgan. Xulosa: eng yaxshi model ham bir kun ishlamay qolishi mumkin, zaxirasi bo‘lsin (12-bob).
 
-**To‘xtatilganlar (2026):** Opus 3 (01-05), Sonnet 3.7 va Haiku 3.5 (02-19), Haiku 3 (04-20), Sonnet 4 va Opus 4 (06-15), Opus 4.1 (08-05), **Sonnet 4.5 (11-30)**. Navbatdagisi: **Opus 4.5 — 2027-01-22**.
+**2026-yilda to‘xtatilganlar.** Bu nomlar bilan so‘rov yuborsangiz, xato keladi:
+
+| Model | Sana |
+|---|---|
+| Opus 3 | 5-yanvar |
+| Sonnet 3.7, Haiku 3.5 | 19-fevral |
+| Haiku 3 | 20-aprel |
+| Sonnet 4, Opus 4 | 15-iyun |
+| Opus 4.1 | 5-avgust |
+| **Sonnet 4.5** | **30-noyabr** |
+
+Navbatdagisi: **Opus 4.5 — 2027-yil 22-yanvar**.
 
 ## API va SDK
 

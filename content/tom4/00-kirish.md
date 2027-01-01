@@ -130,7 +130,7 @@ O‘rganayotganda eng arzon modeldan boshlang: `claude-haiku-5-5` da yuzlab sino
 
 ## Bob va hafta xaritasi
 
-Haftalar — haftasiga 15–20 soat uchun. O‘ng ustunda bobdan keyin TaskFlow’da paydo bo‘ladigan imkoniyat.
+Hafta — bobning 32 haftalik umumiy rejadagi o‘rni; sekinroq o‘qisangiz ham tartib o‘zgarmaydi. O‘ng ustunda bobdan keyin TaskFlow’da paydo bo‘ladigan imkoniyat.
 
 | Bob | Roadmap haftasi | TaskFlow’dagi o‘rni |
 |---|---|---|

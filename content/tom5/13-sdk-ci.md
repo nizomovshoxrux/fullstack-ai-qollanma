@@ -70,7 +70,13 @@ claude -p "Loyiha xulosasi" --output-format json | jq -r '.result'
 | `--continue`, `--resume <id>` | Oldingi suhbatni davom ettirish |
 | `--model`, `--fallback-model` | Model va zaxirasi |
 
-**JSON natijada** nimalar bor: `subtype` — uddaladimi yoki nega to‘xtadi, `result` — matni, `total_cost_usd` — narxi, `num_turns` — qadamlar, `permission_denials` — nimalar rad etildi, `session_id`.
+**JSON natijada nimalar bor:**
+
+- `subtype` — uddaladimi yoki nega to‘xtadi;
+- `result` — javob matni;
+- `total_cost_usd` — narxi, `num_turns` — necha qadam bo‘lgani;
+- `permission_denials` — nimalarga ruxsat berilmagani;
+- `session_id` — suhbatni keyin davom ettirish uchun raqami.
 
 **`stream-json`** — har qadam alohida qatorda keladi, oxirgisi `result` (13.2-mashq).
 

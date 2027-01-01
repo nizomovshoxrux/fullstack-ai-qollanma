@@ -167,9 +167,33 @@ Hammasi birga — oddiy loyiha uchun namuna:
 
 Frontmatter — fayl boshidagi `---` orasidagi sozlamalar.
 
-**`SKILL.md`** (5–6-boblar). Asosiysi: `name` — papka nomi bilan bir xil; `description` — nima qiladi va **qachon** kerak (1 024 belgigacha). Qo‘shimcha: `license`, `compatibility`, `metadata`, `allowed-tools`. Faqat Claude Code’da: `when_to_use`, `argument-hint`, `disable-model-invocation`, `user-invocable`, `model`, `effort`, `context: fork`, `agent`, `hooks`, `paths`, `shell`. Matnda: `$ARGUMENTS`, `$0`, `$1` … — berilgan qiymatlar, `` !`buyruq` `` — buyruq natijasi.
+**`SKILL.md`** (5–6-boblar). Ikki maydon shart, qolgani kerak bo‘lsa:
 
-**`.claude/agents/<nom>.md`** (7-bob). Asosiysi: `name`, `description` — qachon chaqirish, `tools` — nimalar mumkin. Qo‘shimcha: `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `isolation: worktree`, `background`, `effort`, `color`. Pastdagi matn — agentning ko‘rsatmasi.
+| Maydon | Nima uchun |
+|---|---|
+| `name` | Nomi, papka nomi bilan bir xil |
+| `description` | Nima qiladi va **qachon** kerak (1 024 belgigacha) |
+| `allowed-tools` | So‘ramasdan ishlatsa bo‘ladigan asboblar |
+| `license`, `compatibility`, `metadata` | Litsenziya, moslik va qo‘shimcha ma’lumot |
+| `disable-model-invocation`, `user-invocable` | Kim ocha oladi: agentmi, sizmi |
+| `when_to_use`, `argument-hint` | Qachon ochish va `/nom` dan keyin nima yozish |
+| `model`, `effort`, `context: fork`, `agent` | Qaysi model bilan va qayerda ishlashi |
+| `hooks`, `paths`, `shell` | Qo‘shimcha hook’lar, tegishli fayllar, qobiq turi |
+
+Matn ichida: `$ARGUMENTS`, `$0`, `$1` — siz bergan qiymatlar, `` !`buyruq` `` — buyruq natijasi.
+
+**`.claude/agents/<nom>.md`** (7-bob). Pastdagi matn — yordamchining ko‘rsatmasi, tepasida esa:
+
+| Maydon | Nima uchun |
+|---|---|
+| `name`, `description` | Nomi va qachon chaqirish |
+| `tools`, `disallowedTools` | Nimalar mumkin, nimalar mumkin emas |
+| `model`, `effort` | Qaysi model va qancha o‘ylashi |
+| `permissionMode`, `maxTurns` | Ruxsat rejimi va ko‘pi bilan necha qadam |
+| `skills`, `mcpServers`, `hooks` | Unga beriladigan qo‘shimchalar |
+| `memory` | Oldingi ishlardan eslab qoladiganlari |
+| `isolation: worktree` | Alohida nusxada ishlaydi |
+| `background`, `color` | Fonda ishlashi va ekrandagi rangi |
 
 **`.claude/rules/*.md`** (4-bob). `paths` — qaysi fayllarga tegishli; yozilmasa, doim o‘qiladi. **`CLAUDE.md`** da boshqa faylni qo‘shish: `@yo‘l`.
 

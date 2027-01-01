@@ -119,7 +119,10 @@ Bitta vazifani ro‘yxatda ko‘rsatadigan komponent: belgilash katagi, nomi va 
 
 **Qachon:** dinamik atributlar, komponentga props uzatish, shartli klasslar.
 
-**Tipik xato:** `:` ni unutish — `<TaskCard task="task">` satr `'task'` ni uzatadi, o‘zgaruvchini emas. `:disabled="false"` atributni olib tashlaydi, `disabled="false"` (satr) esa tugmani **o‘chiradi**.
+**Tipik xatolar:**
+
+- Ikki nuqtani unutish: `<TaskCard task="task">` o‘zgaruvchini emas, “task” degan **matnni** beradi. To‘g‘risi: `:task="task"`.
+- `disabled="false"` yozish. HTML’da `disabled` so‘zi borligining o‘zi yetarli, qiymatiga qaralmaydi: tugma o‘chib qoladi. To‘g‘risi: `:disabled="false"`.
 :::
 
 ::: api @hodisa="handler" · @hodisa.modifikator
@@ -149,7 +152,7 @@ Bitta vazifani ro‘yxatda ko‘rsatadigan komponent: belgilash katagi, nomi va 
 <div class="overlay" @click.self="close">
 ```
 
-**Tipik xato:** `@click="save()"` va `@click="save"` farqi: ikkinchisida `save` hodisa obyektini argument sifatida oladi. Argument kerak bo‘lmasa farqi yo‘q, lekin `save(task)` imzosida `@click="save"` noto‘g‘ri qiymat beradi.
+**Tipik xato:** `@click="save"` va `@click="save(task)"` ni adashtirish. Qavssiz yozilsa, Vue funksiyaga bosish haqidagi ma’lumotni (hodisa obyektini) beradi. Funksiya vazifani kutayotgan bo‘lsa, unga butunlay boshqa narsa keladi.
 :::
 
 ::: api v-if · v-else-if · v-else · v-show
@@ -177,7 +180,10 @@ Shartga qarab ko‘rsatish. `v-if` — shart bajarilmasa, element sahifada **umu
 | Ichiga yozilgan matn, holat | Yo‘qoladi | Saqlanadi |
 | Qachon | Kam o‘zgaradigan shart: ruxsat, yuklanish holati | Tez-tez ochilib-yopiladigan menyu, tab |
 
-**Tipik xato:** `v-else` oldidagi element `v-if`/`v-else-if` bo‘lishi shart — orada boshqa element bo‘lsa ishlamaydi. `v-show` ni `<template>` da ishlatish mumkin emas.
+**Tipik xatolar:**
+
+- `v-if` bilan `v-else` orasiga boshqa element qo‘yish: `v-else` ishlamaydi, ular yonma-yon turishi shart.
+- `v-show` ni `<template>` ga yozish: u sahifada haqiqiy element emas, yashiradigan narsa yo‘q.
 :::
 
 ::: api v-for="(el, i) in ro‘yxat" :key="el.id"
@@ -197,7 +203,11 @@ Ro‘yxatni chiqarish: har element uchun bitta bo‘lak takrorlanadi. `:key` —
 
 **Qachon:** har qanday ro‘yxat. Filtrlash va saralash — `computed` da, template’da emas.
 
-**Tipik xato:** 1) **Indeksni key qilish** — ro‘yxat saralansa yoki element o‘chirilsa, input qiymatlari va komponent holati “siljiydi”. 2) `v-if` va `v-for` bir elementda — `v-if` ustuvor (3.x) va `task` hali mavjud emas; filtrlashni `computed` ga chiqaring. 3) `v-for="n in 10"` 1 dan boshlanadi, 0 dan emas.
+**Tipik xatolar:**
+
+- **`:key` ga indeksni berish.** Birinchi qator o‘chirilsa, hamma raqam siljiydi va Vue qatorlarni adashtiradi: yozib qo‘yilgan matn boshqa vazifaga o‘tib qoladi. `:key="task.id"` yozing.
+- **Bitta elementda `v-if` va `v-for`.** Avval `v-if` ishlaydi, u paytda `task` hali yo‘q. Ro‘yxatni oldindan `computed` bilan saralab oling.
+- `v-for="n in 10"` 0 dan emas, 1 dan boshlanadi.
 :::
 
 ::: api v-model · v-model.trim · .number · .lazy
@@ -221,7 +231,10 @@ Ro‘yxatni chiqarish: har element uchun bitta bo‘lak takrorlanadi. `:key` —
 
 **Qachon:** formalar. Komponentda `v-model` ishlashi uchun komponent ichida `defineModel` (pastda).
 
-**Tipik xato:** `v-model` ni prop’ga ishlatish (`v-model="props.value"`) — props o‘qish uchun. `select` da `:value` o‘rniga `value` yozish — qiymat har doim satr bo‘ladi (`value="1"` → `'1'`).
+**Tipik xatolar:**
+
+- `v-model` ni ota bergan qiymatga bog‘lash: `v-model="props.value"`. Prop faqat o‘qish uchun, yozib bo‘lmaydi.
+- `<option value="1">` yozish: tanlangan qiymat son emas, `'1'` degan matn bo‘ladi. Ikki nuqta qo‘ying: `:value="1"`.
 :::
 
 ::: api ref="nom" · v-slot / #nom · v-html
@@ -276,7 +289,7 @@ tasks.value = tasks.value.filter(t => t.id !== id)   // butunlay almashtirish ha
 
 **Qachon:** standart tanlov — deyarli har qanday mahalliy holat.
 
-**Tipik xato:** JS’da `.value` ni unutish: `if (count > 5)` — ref obyekti son bilan solishtiriladi, har doim `false`. TypeScript buni ko‘pincha ushlaydi.
+**Tipik xato:** skriptda `.value` ni unutish. `if (count > 5)` sonni emas, uni o‘rab turgan qutini solishtiradi va doim `false` chiqadi. To‘g‘risi: `count.value > 5`. TypeScript buni ko‘pincha o‘zi topadi.
 :::
 
 ::: api reactive(obyekt)
@@ -526,7 +539,7 @@ emit('statusChange', task.id, 'done')
 
 **Qachon:** bola komponentdan otaga har qanday signal: tugma bosildi, qiymat tanlandi, yopildi.
 
-**Tipik xato:** e’lon qilinmagan hodisani emit qilish — TypeScript xato beradi, runtime’da esa u `$attrs` ga tushib, ildiz elementga native listener sifatida biriktirilishi mumkin. Ota template’da kebab-case (`@status-change`) yoki camelCase — ikkalasi ishlaydi.
+**Tipik xato:** hodisani `defineEmits` da e’lon qilmay yuborish. TypeScript xato beradi, brauzerda esa u oddiy HTML hodisasi kabi ildiz elementga yopishib qolishi mumkin. Ota tomonda ikkala yozuv ham ishlaydi: `@status-change` va `@statusChange`.
 :::
 
 ::: api defineModel<T>(nom?, { required, default }) ¦ Vue 3.4
@@ -553,7 +566,7 @@ const emit = defineEmits<{ submit: [] }>()
 
 **Qachon:** forma elementlari va ularning o‘rovchilari (input, select, date picker, toggle), modal ochiq/yopiq holati (`v-model:open`).
 
-**Tipik xato:** obyekt model ichidagi maydonni o‘zgartirish (`model.value.title = 'x'`) — ota obyekti joyida o‘zgaradi, hodisa chiqmaydi. Yangi obyekt bering: `model.value = { ...model.value, title: 'x' }`.
+**Tipik xato:** obyektning ichini o‘zgartirish: `model.value.title = 'x'`. Otaning ma’lumoti jimgina o‘zgaradi, unga xabar esa bormaydi. Yangi obyekt bering: `model.value = { ...model.value, title: 'x' }`.
 :::
 
 ::: api <slot /> · <slot name="x" :item="…" /> · <template #x="{ item }">
@@ -593,7 +606,7 @@ const hasFooter = computed(() => !!slots.footer)   // slot berilganmi — o‘ro
 
 **Qachon:** kartochka, oyna, jadval kabi umumiy komponentlar. Faqat matn uzatish yetmay, ichiga butun boshli bo‘lak qo‘yish kerak bo‘lganda.
 
-**Tipik xato:** scoped slot ma’lumotini ota tomonida o‘zgartirish (`item.title = …`) — bu bolaning ma’lumoti. Slot props tiplari uchun `defineSlots<{ row(p: { item: T }): any }>()`.
+**Tipik xato:** slotdan kelgan ma’lumotni o‘zgartirish: `item.title = …`. U bolaning ma’lumoti, sizga faqat ko‘rsatish uchun berilgan. Tiplar kerak bo‘lsa: `defineSlots<{ row(p: { item: T }): any }>()`.
 :::
 
 ::: api provide(key, qiymat) · inject(key, default?)
@@ -618,7 +631,10 @@ board.draggingId.value = task.id
 
 **Qachon:** bitta kontekstga tegishli chuqur daraxt: forma va uning maydonlari, doska va kartalar, tab’lar, mavzu. Global holat uchun — Pinia (5-bob).
 
-**Tipik xato:** reaktiv bo‘lmagan qiymat berish (`provide(key, count.value)`) — avlodlar o‘zgarishni ko‘rmaydi; ref’ning o‘zini bering. Satr kalitlar (`provide('board', …)`) — tip yo‘q, nom to‘qnashuvi; `InjectionKey` ishlating.
+**Tipik xatolar:**
+
+- Qutini emas, ichidagi qiymatni berish: `provide(key, count.value)`. Pastdagilar keyingi o‘zgarishlarni ko‘rmaydi. `count` ning o‘zini bering.
+- Kalit o‘rniga oddiy matn yozish: `provide('board', …)`. Tipi yo‘q, nomi boshqasi bilan to‘qnashishi mumkin. `InjectionKey` ishlating.
 :::
 
 ::: api useTemplateRef<T>('nom') · defineExpose({ … }) ¦ Vue 3.5
@@ -647,7 +663,10 @@ defineExpose({ open })
 
 **Qachon:** fokus, scroll, o‘lchash, uchinchi tomon kutubxonasiga DOM elementini berish; kamdan-kam — bola metodini chaqirish (modal ochish).
 
-**Tipik xato:** `setup` paytida (mount’dan oldin) `input.value` ni ishlatish — `null`. Ma’lumot oqimini `defineExpose` orqali qurish — props/emit o‘rniga “metod chaqirish” kodni chalkashtiradi.
+**Tipik xatolar:**
+
+- Elementni juda erta so‘rash. `setup` paytida u hali sahifada yo‘q va `null` chiqadi. `onMounted` ichida ishlating.
+- Hamma narsani `defineExpose` orqali qilish. Ota bolaning funksiyalarini chaqiraversa, kim nimani o‘zgartirgani bilinmay qoladi. Odatda props va emit yetadi.
 :::
 
 ::: api <Teleport to="body">
@@ -664,7 +683,7 @@ Komponent ichida yozilgan bo‘lakni sahifaning boshqa joyiga, masalan `body` ox
 
 **Qachon:** modal, toast, dropdown, tooltip — ota elementdagi `overflow: hidden` yoki `z-index` kontekstidan qochish uchun.
 
-**Tipik xato:** SSR’da `to` maqsad elementi serverda yo‘q bo‘lsa ogohlantirish — Nuxt’da `<Teleport to="body">` ishlaydi; maxsus konteyner uchun `defer` (3.5) yoki `<ClientOnly>`.
+**Tipik xato:** serverda hali yo‘q joyga ko‘chirish: ogohlantirish chiqadi. Nuxt’da `<Teleport to="body">` ishlaydi. O‘zingizning joyingiz bo‘lsa, `defer` qo‘shing (3.5) yoki `<ClientOnly>` ichiga oling.
 :::
 
 ::: api <KeepAlive :include="[…]" :max="n">
@@ -679,7 +698,10 @@ Komponent almashtirilganda uni **o‘chirmasdan** saqlab turadi. Orqaga qaytilga
 
 **Qachon:** tab’lar, “ro‘yxat → detal → orqaga” oqimi (ro‘yxat filtrlari va scroll saqlansin).
 
-**Tipik xato:** `include` dagi nom komponent nomiga mos emas (`<script setup>` da fayl nomidan olinadi yoki `defineOptions({ name })`). `max` siz cheksiz keshlash — xotira o‘sadi.
+**Tipik xatolar:**
+
+- `include` ga noto‘g‘ri nom yozish. Nom fayl nomidan olinadi yoki `defineOptions({ name })` bilan beriladi. Mos kelmasa, komponent saqlanmaydi va bu haqda xabar ham chiqmaydi.
+- `max` ni yozmaslik: saqlanganlar ko‘payib, xotira to‘laveradi.
 :::
 
 ::: api <Transition name="x"> · <TransitionGroup tag="ul">
@@ -699,7 +721,10 @@ Element paydo bo‘lganda va yo‘qolganda animatsiya qo‘shadi. Vue kerakli pa
 .list-move { transition: transform .25s; }      /* joy almashganda */
 ```
 
-**Tipik xato:** `<Transition>` ichida bir nechta ildiz element yoki `v-if` siz element — animatsiya ishlamaydi. Foydalanuvchi “harakatni kamaytirish” sozlamasini hurmat qiling: `@media (prefers-reduced-motion: reduce)`.
+**Tipik xatolar:**
+
+- `<Transition>` ichiga bir nechta element yoki `v-if` siz element qo‘yish: animatsiya ishlamaydi, unga paydo bo‘ladigan yoki yo‘qoladigan **bitta** element kerak.
+- Harakatni kamaytirishni so‘ragan odamni e’tiborsiz qoldirish. Ba’zi odamlarning boshi aylanadi: `@media (prefers-reduced-motion: reduce)` da animatsiyani o‘chiring.
 :::
 
 ::: api <component :is="komponent" /> · defineAsyncComponent(() => import(…))
@@ -968,7 +993,10 @@ import { vAutofocus } from '~/directives/autofocus'
 
 **Qachon:** faqat **past darajadagi DOM** ishi: fokus, tashqariga bosishni aniqlash, `IntersectionObserver`. Ko‘p holatda VueUse’da tayyor composable bor (`onClickOutside`, `useIntersectionObserver`) — 5-bob.
 
-**Tipik xato:** directive ichida `innerHTML` bilan foydalanuvchi matnini yozish — Vue’ning XSS himoyasidan tashqarida. `unmounted` da listener’ni olib tashlamaslik.
+**Tipik xatolar:**
+
+- Direktiva ichida odam yozgan matnni `innerHTML` bilan qo‘yish. Vue bu joyni himoya qilmaydi, begona kod ishlab ketadi.
+- `unmounted` da tinglovchini olib tashlamaslik: element yo‘qolgan bo‘lsa ham, kod ishlayveradi.
 :::
 
 ::: api createApp(App) · app.use(plugin) · app.config.errorHandler · app.mount('#app')

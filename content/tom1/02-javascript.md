@@ -140,7 +140,7 @@ typeof (() => {})     // 'function'
 
 **Qachon:** `typeof value === 'string'`, `typeof cb === 'function'` kabi primitiv va funksiya tekshiruvlari.
 
-**Tipik xato:** `null` va massivni `typeof` bilan tekshirish. To‘g‘risi: `x === null`, `Array.isArray(x)`; obyekt uchun `x !== null && typeof x === 'object'`.
+**Tipik xato:** `null` va massivni `typeof` bilan tekshirish. Ikkalasiga ham `'object'` degan javob keladi va farqi bilinmaydi. `null` uchun `x === null`, massiv uchun `Array.isArray(x)` yozing. Oddiy obyekt kerak bo‘lsa: `x !== null && typeof x === 'object'`.
 :::
 
 ::: api a === b · a !== b
@@ -185,7 +185,7 @@ const label = task.dueDate && formatDate(task.dueDate)   // sana bo‘lmasa — 
 
 **Qachon:** `||` — bo‘sh satr ham “yo‘q” deb hisoblanishi kerak bo‘lsa. `&&` — shartli chaqiruv yoki qiymat.
 
-**Tipik xato:** son va bo‘sh satrda `||` bilan default berish: `count || 10` — `count = 0` bo‘lsa ham 10. Buning uchun `??`.
+**Tipik xato:** zaxira qiymatni son uchun `||` bilan berish. `count || 10` da `count` nol bo‘lsa ham 10 chiqadi, chunki `||` nolni “yo‘q” deb hisoblaydi. Son va matnda `??` yozing: `count ?? 10`.
 :::
 
 ::: api a ?? b ¦ ES2020
@@ -201,7 +201,7 @@ cache[key] ||= compute()              // ||= : falsy bo‘lsa beradi
 
 **Qachon:** API va formadan kelgan qiymatlarga default berish — deyarli har doim `||` dan to‘g‘riroq.
 
-**Tipik xato:** `??` ni `||` yoki `&&` bilan qavssiz aralashtirish — `a || b ?? c` sintaksis xatosi; qavs qo‘ying.
+**Tipik xato:** `??` ni `||` yoki `&&` bilan qavssiz yozish: `a || b ?? c` xato beradi, chunki qaysi biri birinchi bajarilishi noaniq. Qavs qo‘ying: `(a || b) ?? c`.
 :::
 
 ::: api obj?.prop · obj?.[key] · fn?.() ¦ ES2020
@@ -243,7 +243,7 @@ parseFloat('3.5 soat')// 3.5
 
 **Qachon:** `Number` — forma va URL parametrlari (`Number(route.query.page) || 1`). `parseInt` — CSS qiymatlari kabi birlik bilan kelgan satrlar.
 
-**Tipik xato:** natijani `NaN` ga tekshirmaslik. `Number.isNaN(n)` yoki `Number.isFinite(n)` bilan tekshiring; global `isNaN('abc')` satrni o‘giradi va chalg‘itadi.
+**Tipik xato:** natijani tekshirmaslik. Matnni songa aylantirib bo‘lmasa, xato chiqmaydi, `NaN` (“son emas”) qaytadi va keyingi hamma hisob ham `NaN` bo‘ladi. `Number.isNaN(n)` bilan tekshiring. Eski `isNaN('abc')` ni ishlatmang: u avval matnni songa aylantirib, chalg‘itadi.
 :::
 
 ::: api Number.isInteger(n) · Number.isFinite(n) · Number.isNaN(n)
@@ -271,7 +271,7 @@ Sonni berilgan kasr xonasigacha yaxlitlab, **satr** qaytaradi.
 
 **Qachon:** foiz, o‘lcham kabi oddiy ko‘rsatish. Pul va lokal formatlash uchun — `Intl.NumberFormat` (pastda).
 
-**Tipik xato:** natijani son deb hisoblash: `x.toFixed(2) + 1` → `'3.141'` (satr ulanadi). Kerak bo‘lsa `Number(x.toFixed(2))`.
+**Tipik xato:** natijani son deb o‘ylash. `toFixed` **matn** qaytaradi, shuning uchun `x.toFixed(2) + 1` qo‘shmaydi, yoniga yozib qo‘yadi: `'3.141'`. Hisobni davom ettirish kerak bo‘lsa: `Number(x.toFixed(2))`.
 :::
 
 ::: api Math.round · Math.floor · Math.ceil · Math.trunc · Math.min · Math.max · Math.abs
@@ -289,7 +289,7 @@ Math.min(Math.max(value, 0), 100)   // qiymatni 0..100 oralig‘ida ushlash (cla
 Math.abs(-7)           // 7
 ```
 
-**Tipik xato:** katta massivda `Math.max(...arr)` — juda ko‘p argument (100 000+) stack’ni to‘ldiradi; `reduce` ishlating.
+**Tipik xato:** juda katta massivni `...` bilan berish: `Math.max(...arr)`. Har element alohida argument bo‘ladi va 100 000 tadan oshsa, xotira to‘lib, xato chiqadi. Bunda `reduce` ishlating.
 :::
 
 ::: api Math.random()
@@ -341,7 +341,7 @@ tasks.filter(t => t.status === 'todo').map(t => t.title)
 
 **Qachon:** callback’lar (`map`, `filter`, `then`, `setTimeout`), composables ichidagi funksiyalar.
 
-**Tipik xato:** `t => { id: t.id }` — jingalak qavs funksiya tanasi deb tushuniladi, natija `undefined`. To‘g‘risi: `t => ({ id: t.id })`.
+**Tipik xato:** obyekt qaytarmoqchi bo‘lib `t => { id: t.id }` deb yozish. Jingalak qavs bu yerda obyekt emas, funksiya tanasi deb tushuniladi va natija `undefined` chiqadi. Obyektni oddiy qavsga oling: `t => ({ id: t.id })`.
 :::
 
 ::: api function f(a = 1, { x, y } = {}, ...rest)
@@ -410,7 +410,7 @@ logError('timeout')                      // [xato] timeout
 
 **Qachon:** klass metodini callback sifatida uzatish (event listener, `setTimeout`). Ko‘pincha arrow funksiya bilan almashtirish soddaroq: `() => api.save()`.
 
-**Tipik xato:** `addEventListener('click', obj.method.bind(obj))` dan keyin `removeEventListener` ga yana `.bind(...)` berish — bu **boshqa** funksiya, listener olib tashlanmaydi. Bog‘langan funksiyani o‘zgaruvchida saqlang.
+**Tipik xato:** qo‘shishda ham, olib tashlashda ham `.bind(...)` yozish. Har `bind` **yangi** funksiya yaratadi, `removeEventListener` esa aynan o‘shasini qidiradi, topmaydi va tinglovchi qolib ketadi. Bog‘langan funksiyani bitta o‘zgaruvchida saqlang va ikkala joyda shuni bering.
 :::
 
 ### Closure
@@ -500,7 +500,7 @@ const [, , third] = ['a', 'b', 'c']                        // o‘tkazib yuboris
 
 **Qachon:** funksiya parametrlari, API javobidan kerakli maydonlarni olish, `const [a, b] = await Promise.all(...)`.
 
-**Tipik xato:** default qiymat `null` ga ishlaydi deb o‘ylash. `null` uchun `?? 'default'` ishlating. Vue’da `reactive` obyektni destructure qilish reaktivlikni yo‘qotadi (4-bob, `toRefs`).
+**Tipik xato:** standart qiymat `null` bo‘lganda ham ishlaydi deb o‘ylash. U faqat maydon yo‘q bo‘lganda (`undefined`) qo‘yiladi, `null` esa “bor, lekin bo‘sh” deb o‘tib ketadi. Bunday joyda `?? 'default'` yozing. Vue’da yana bir tuzoq: `reactive` obyektni bo‘laklab olsangiz, ekran yangilanmay qoladi (4-bob, `toRefs`).
 :::
 
 ::: api { ...obj, kalit: qiymat } ¦ ES2018
@@ -538,7 +538,7 @@ Object.keys(obj).length === 0    // obyekt bo‘shmi
 
 **Qachon:** obyekt ustida aylanish, statistikani jadvalga aylantirish, bo‘shligini tekshirish.
 
-**Tipik xato:** kalitlar tartibiga tayanish — butun songa o‘xshash kalitlar (`'2'`, `'10'`) doim o‘sish tartibida birinchi keladi. Tartib muhim bo‘lsa — massiv yoki `Map`.
+**Tipik xato:** kalitlar yozilgan tartibda keladi deb ishonish. Songa o‘xshagan kalitlar (`'2'`, `'10'`) doim birinchi va o‘sish tartibida chiqadi. Tartib muhim bo‘lsa, massiv yoki `Map` ishlating.
 :::
 
 ::: api Object.fromEntries(juftliklar) ¦ ES2019
@@ -571,7 +571,7 @@ Object.hasOwn(patch, 'toString')  // false
 
 **Qachon:** PATCH so‘rovlarida “maydon yuborilmagan” va “maydon bo‘shatildi” farqini aniqlash; tashqaridan kelgan obyektni tekshirish.
 
-**Tipik xato:** `obj.hasOwnProperty(k)` — `Object.create(null)` obyektlarda yoki `hasOwnProperty` kaliti bor JSON’da ishlamaydi. `Object.hasOwn` ishlating.
+**Tipik xato:** eski `obj.hasOwnProperty(k)` usuli. Ba’zi obyektlarda bu metodning o‘zi yo‘q, JSON’da esa xuddi shu nomli maydon kelib qolishi mumkin: ikkalasida ham kod buziladi. `Object.hasOwn(obj, k)` har doim ishlaydi.
 :::
 
 ::: api structuredClone(qiymat) ¦ Baseline 2022
@@ -593,7 +593,7 @@ structuredClone({ d: new Date(), m: new Map([[1, 'a']]) })   // Date va Map saql
 
 **Qachon:** forma qoralamasi (“Bekor qilish” tugmasi bilan), undo tarixi, test ma’lumotlari.
 
-**Tipik xato:** Vue’dagi reaktiv obyektni (Proxy) to‘g‘ridan-to‘g‘ri berish — `DataCloneError` chiqishi mumkin. Avval `toRaw(state)` (4-bob).
+**Tipik xato:** Vue’dagi reaktiv obyektni to‘g‘ridan-to‘g‘ri berish. U oddiy obyekt emas, maxsus o‘ram (Proxy), nusxa olishda `DataCloneError` chiqishi mumkin. Avval o‘ramdan chiqaring: `structuredClone(toRaw(state))` (4-bob).
 :::
 
 ::: api JSON.stringify(qiymat, null, bo‘shliq) · JSON.parse(satr)
@@ -611,7 +611,10 @@ JSON.parse('noto‘g‘ri')                          // SyntaxError — try/catc
 
 **Qachon:** `localStorage.setItem('prefs', JSON.stringify(prefs))`, `fetch` body’si (`body: JSON.stringify(data)`).
 
-**Tipik xato:** `JSON.parse` ni `try/catch` siz chaqirish — buzilgan `localStorage` qiymati butun ilovani yiqitadi. Parse qilingan ma’lumotni tipga ishonib ishlatmaslik — tashqi ma’lumotni sxema bilan tekshiring (Zod, 3-bob).
+**Tipik xatolar:**
+
+- `JSON.parse` ni `try/catch` siz chaqirish. Saqlangan matn buzilgan bo‘lsa, xato butun ilovani to‘xtatadi.
+- O‘qilgan ma’lumotga ishonish. U tashqaridan kelgan, maydonlari boshqacha bo‘lishi mumkin. Sxema bilan tekshiring (Zod, 3-bob).
 :::
 
 ::: api Object.freeze(obj)
@@ -666,7 +669,7 @@ tasks.map((t, i) => `${i + 1}. ${t.title}`)    // ['1. Dizayn', '2. API', …]
 
 **Qachon emas:** natija kerak bo‘lmasa (faqat yon ta’sir) — `for...of` yoki `forEach`. Elementlar sonini kamaytirish kerak bo‘lsa — avval `filter`.
 
-**Tipik xato:** `['1', '2', '3'].map(parseInt)` → `[1, NaN, NaN]` — `parseInt` indeksni ikkinchi argument (sanoq tizimi) sifatida oladi. `map(Number)` yoki `map(s => parseInt(s, 10))`.
+**Tipik xato:** `['1', '2', '3'].map(parseInt)` deb yozish. Natija kutilmagan: `[1, NaN, NaN]`. `map` funksiyaga elementdan keyin uning **raqamini** ham beradi, `parseInt` esa uni “sanoq tizimi” deb tushunadi. To‘g‘risi: `map(Number)` yoki `map(s => parseInt(s, 10))`.
 :::
 
 ::: api arr.filter((el, i) => shart)
@@ -683,7 +686,10 @@ tasks.filter(t => t.id !== removedId)               // elementni “o‘chirish�
 
 **Qachon:** qidiruv, filtrlar, ro‘yxatdan elementni o‘chirish (o‘zgartirmasdan).
 
-**Tipik xato:** bitta element kerak bo‘lganda `filter(...)[0]` — butun massivni aylanadi; `find` ishlating. `filter(Boolean)` `0` ni ham olib tashlaydi.
+**Tipik xatolar:**
+
+- Bitta element kerak bo‘lganda `filter(...)[0]` yozish: butun ro‘yxat bekorga aylanib chiqiladi. `find` birinchisini topgach to‘xtaydi.
+- `filter(Boolean)` bo‘sh qiymatlar bilan birga `0` ni ham olib tashlaydi.
 :::
 
 ::: api arr.find(fn) · arr.findIndex(fn) · arr.findLast(fn)
@@ -705,7 +711,10 @@ if (i !== -1) tasks[i] = { ...tasks[i], status: 'done' }   // topilganini almash
 
 **Qachon emas:** ko‘p marta id bo‘yicha qidirish (har drag-and-drop’da) — `Map` (pastda) O(1) da topadi.
 
-**Tipik xato:** `if (tasks.findIndex(...))` — topilgan element 0-indeksda bo‘lsa `0` falsy, topilmasa `-1` truthy. Har doim `!== -1` bilan solishtiring. `find` natijasini `undefined` ga tekshirmaslik.
+**Tipik xatolar:**
+
+- `if (tasks.findIndex(...))` deb yozish. Element birinchi o‘rinda bo‘lsa natija `0` — bu “yo‘q” deb tushuniladi, topilmasa `-1` — bu esa “ha”. Hammasi teskari ishlaydi. Har doim solishtiring: `!== -1`.
+- `find` natijasini tekshirmaslik: topilmasa `undefined` keladi.
 :::
 
 ::: api arr.some(fn) · arr.every(fn)
@@ -720,7 +729,7 @@ tasks.every(t => t.status === 'done')    // false — hammasi tugaganmi
 
 **Qachon:** tugmani yoqish/o‘chirish (`:disabled="!selected.some(...)"`), validatsiya (“barcha maydonlar to‘ldirilganmi”).
 
-**Tipik xato:** bo‘sh ro‘yxatda `every` ning `true` qaytarishini unutish: “barcha vazifalar bajarildi” xabari ro‘yxat bo‘sh bo‘lganda ham chiqadi — `list.length > 0 && list.every(...)`.
+**Tipik xato:** bo‘sh ro‘yxatni hisobga olmaslik. Ro‘yxatda hech narsa bo‘lmasa, `every` baribir `true` qaytaradi va “hamma vazifa bajarildi” degan xabar bekorga chiqadi. Avval borligini tekshiring: `list.length > 0 && list.every(...)`.
 :::
 
 ::: api arr.includes(qiymat) · arr.indexOf(qiymat) ¦ ES2016
@@ -762,7 +771,10 @@ tasks.reduce((best, t) => (t.priority < best.priority ? t : best))   // t2
 
 **Qachon emas:** oddiy guruhlash — `Object.groupBy` aniqroq. Mantiq murakkab va o‘qish qiyin bo‘lsa — `for...of` sikl ko‘pincha tushunarliroq.
 
-**Tipik xato:** boshlang‘ich qiymat bermaslik — bo‘sh massivda `TypeError: Reduce of empty array with no initial value`. Callback’dan `acc` ni qaytarishni unutish — keyingi qadamda `undefined`.
+**Tipik xatolar:**
+
+- Boshlang‘ich qiymatni bermaslik: massiv bo‘sh bo‘lsa, xato chiqadi.
+- Funksiyadan `acc` ni qaytarishni unutish: keyingi qadamda u `undefined` bo‘ladi va hisob buziladi.
 :::
 
 ::: api arr.toSorted(cmp) · arr.sort(cmp) ¦ ES2023
@@ -783,7 +795,10 @@ tasks.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))     // ISO sana
 
 **Qachon:** `toSorted` — deyarli har doim (computed, props, store ma’lumoti). `sort` — faqat o‘zingiz yaratgan lokal massivni saralashda.
 
-**Tipik xato:** 1) sonlarni komparatorsiz saralash; 2) Vue `computed` ichida `props.items.sort()` — props’ni o‘zgartiradi va cheksiz yangilanish yoki ogohlantirish beradi.
+**Tipik xatolar:**
+
+- Sonlarni shunchaki `sort()` bilan saralash. U qiymatlarni matn deb solishtiradi va 10 ni 9 dan oldin qo‘yadi. Solishtirish funksiyasini bering: `sort((a, b) => a - b)`.
+- Vue’da `computed` ichida `props.items.sort()` yozish. `sort` asl massivni o‘zgartiradi, ya’ni ota komponentning ma’lumotiga tegadi. `toSorted()` ishlating.
 :::
 
 ::: api arr.slice(boshi, oxiri)
@@ -802,7 +817,7 @@ items.slice((page - 1) * size, page * size)   // 2-sahifa elementlari
 
 **Qachon:** sahifalash, “eng so‘nggi N ta”, nusxa olish.
 
-**Tipik xato:** `slice` va `splice` ni adashtirish — nomi o‘xshash, lekin `splice` asl massivni o‘zgartiradi.
+**Tipik xato:** `slice` va `splice` ni adashtirish. Nomi o‘xshash, ishi boshqa: `slice` nusxa oladi, `splice` esa asl massivdan kesib oladi.
 :::
 
 ::: api arr.splice(indeks, o‘chirishSoni, ...qo‘shiladigan) · arr.toSpliced(…)
@@ -849,7 +864,7 @@ queue.shift()            // 't1' — navbatdan olish
 
 **Qachon:** lokal massivni bosqichma-bosqich to‘ldirish (sikl ichida), stek va navbat. Vue’da reaktiv massivga `push` to‘g‘ri ishlaydi.
 
-**Tipik xato:** `const list = props.items; list.push(x)` — props’ni o‘zgartirish. O‘zgarmas variant: `[...items, x]`, `[x, ...items]`.
+**Tipik xato:** `const list = props.items; list.push(x)`. Bu nusxa emas, o‘sha massivning ikkinchi nomi, demak ota komponentning ma’lumoti o‘zgaradi. Yangi massiv yasang: `[...items, x]` (oxiriga) yoki `[x, ...items]` (boshiga).
 :::
 
 ::: api [...a, ...b] · arr.concat(b) · arr.join(ajratgich)
@@ -909,7 +924,7 @@ Array.isArray({ length: 0 })                  // false
 
 **Qachon:** raqamlar ketma-ketligi, `Set`/`Map`/NodeList bilan massiv metodlarini ishlatish, kiruvchi ma’lumotni tekshirish.
 
-**Tipik xato:** `new Array(3).fill({})` — uchala element **bitta** obyekt. Alohida obyektlar uchun: `Array.from({ length: 3 }, () => ({}))`.
+**Tipik xato:** `new Array(3).fill({})`. Uchala o‘rinda ham **bitta** obyekt turadi: birini o‘zgartirsangiz, hammasi o‘zgaradi. Har biri alohida bo‘lsin desangiz: `Array.from({ length: 3 }, () => ({}))`.
 :::
 
 ::: api Object.groupBy(arr, fn) · Map.groupBy(arr, fn) ¦ ES2024
@@ -926,7 +941,10 @@ const byAssignee = Object.groupBy(tasks, t => t.assigneeId ?? 'belgilanmagan')
 
 **Qachon:** kanban ustunlari, sana bo‘yicha guruhlangan ro‘yxat, statistikaning asosi.
 
-**Tipik xato:** natijani oddiy obyekt deb `byStatus.hasOwnProperty(...)` chaqirish — natija prototipsiz (`null` prototype) obyekt. `Object.hasOwn` yoki `?.` ishlating. Bo‘sh ustunlar uchun default bering: `byStatus.review ?? []`.
+**Tipik xatolar:**
+
+- Natijada `byStatus.hasOwnProperty(...)` ni chaqirish: bu obyektda u metod yo‘q, xato chiqadi. `Object.hasOwn(byStatus, 'done')` yozing.
+- Guruh har doim bor deb o‘ylash. Birorta ham “review” vazifa bo‘lmasa, `byStatus.review` — `undefined`. Zaxira bering: `byStatus.review ?? []`.
 :::
 
 ::: api for (const el of arr) · arr.forEach(fn)
@@ -946,7 +964,7 @@ tasks.forEach(async t => await save(t))       // ✗ hech narsa kutilmaydi
 
 **Qachon:** yon ta’sirlar (log, DOM, so‘rovlar), erta to‘xtash, `await` bilan ketma-ket ish.
 
-**Tipik xato:** `for...in` ni massivda ishlatish — u kalitlarni (satr sifatida) va meros xususiyatlarni aylanadi. Massiv uchun `for...of`.
+**Tipik xato:** massivni `for...in` bilan aylanish. U elementlarni emas, ularning raqamlarini, yana matn ko‘rinishida beradi. Massiv uchun — `for...of`.
 :::
 
 ### Qaysi metodni tanlash
@@ -1003,7 +1021,10 @@ Object.fromEntries(byId)  // oddiy obyektga (JSON uchun)
 
 **Qachon:** id bo‘yicha tez-tez qidirish (kanban, normalizatsiya qilingan kesh), obyektni kalit qilish, qo‘shilish tartibi muhim bo‘lgan lug‘at.
 
-**Tipik xato:** `map[key] = v` deb yozish — bu Map’ga emas, obyekt xususiyatiga yozadi; `map.get(key)` uni topmaydi. Vue’da `Map` reaktiv ishlaydi, lekin JSON’ga va SSR payload’iga oddiy obyekt sifatida aylantirish kerak.
+**Tipik xatolar:**
+
+- `map[key] = v` deb yozish. Qiymat Map ichiga emas, yonidagi oddiy maydonga tushadi va `map.get(key)` uni topmaydi. Yozish uchun `map.set(key, v)`.
+- `Map` ni to‘g‘ridan-to‘g‘ri JSON’ga aylantirish: natija bo‘sh `{}`. Avval obyektga o‘tkazing: `Object.fromEntries(map)`.
 :::
 
 ::: api new Set(qiymatlar) · set.add · has · delete · size ¦ ES2015
@@ -1034,7 +1055,7 @@ a.isSubsetOf(new Set([1, 2, 3, 4]))   // true
 
 **Qachon:** noyob qiymatlar, tanlangan elementlar, “ko‘rilgan” id’lar, katta ro‘yxatda `includes` o‘rniga.
 
-**Tipik xato:** obyektlarni `Set` da noyob qilish — har obyekt alohida havola, `new Set([{id:1}, {id:1}]).size === 2`. Id bo‘yicha noyoblik uchun `new Map(arr.map(x => [x.id, x]))`.
+**Tipik xato:** bir xil obyektlar `Set` da bitta bo‘ladi deb kutish. Har obyekt alohida hisoblanadi: `new Set([{id:1}, {id:1}]).size` — 2. `id` bo‘yicha takrorini olib tashlash uchun: `new Map(arr.map(x => [x.id, x])).values()`.
 :::
 
 ::: rare
@@ -1063,7 +1084,7 @@ cls
 sql
 -->
 
-**Tipik xato:** URL ichiga foydalanuvchi kiritgan qiymatni kodlamasdan qo‘yish: `` `/api/tasks?q=${q}` `` — `&`, `#`, bo‘shliq URL’ni buzadi. `encodeURIComponent(q)` yoki `URLSearchParams` (pastda).
+**Tipik xato:** odam yozgan matnni manzilga shundayligicha qo‘yish: `` `/api/tasks?q=${q}` ``. Ichida `&`, `#` yoki bo‘sh joy bo‘lsa, manzil buziladi. `encodeURIComponent(q)` bilan o‘rang yoki `URLSearchParams` ishlating (pastda).
 :::
 
 ::: api s.trim() · s.trimStart() · s.trimEnd()
@@ -1104,7 +1125,7 @@ file.name.endsWith('.pdf')              // fayl turi (faqat UI uchun — xavfsiz
 const short = s => (s.length > 40 ? s.slice(0, 39) + '…' : s)   // qisqartirish
 ```
 
-**Tipik xato:** `length` va `slice` emoji va ba’zi belgilarda “belgi” emas, UTF-16 birliklarini sanaydi: `'👍'.length === 2`. Foydalanuvchiga ko‘rinadigan belgilar soni muhim bo‘lsa: `[...s].length` yoki `Intl.Segmenter`.
+**Tipik xato:** emoji bor matnda `length` ga ishonish. U ko‘zga ko‘rinadigan belgini emas, xotiradagi bo‘laklarni sanaydi: `'👍'.length` — 2. Belgilar soni muhim bo‘lsa: `[...s].length`, murakkab emojilar uchun `Intl.Segmenter`.
 :::
 
 ::: api s.split(ajratgich, limit)
@@ -1121,7 +1142,7 @@ Matnni berilgan belgi bo‘yicha bo‘laklarga ajratib, massiv qaytaradi: `'ui,a
 
 **Qachon:** CSV, teglar, sana qismlari, ism-familiya.
 
-**Tipik xato:** bo‘sh satrni `split` qilib `[''].length === 1` olish — `filter(Boolean)` qo‘shing.
+**Tipik xato:** bo‘sh matnni bo‘laklash: `''.split(',')` bo‘sh massiv emas, ichida bitta bo‘sh matn bor massiv beradi. Keraksizini olib tashlang: `.filter(Boolean)`.
 :::
 
 ::: api s.replace(nima, nimaga) · s.replaceAll(nima, nimaga) ¦ ES2021
@@ -1136,7 +1157,10 @@ Matnni berilgan belgi bo‘yicha bo‘laklarga ajratib, massiv qaytaradi: `'ui,a
 title.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()   // slug: harf va raqamdan boshqasini '-'
 ```
 
-**Tipik xato:** `replace('-', ' ')` hammasini almashtiradi deb o‘ylash. Regex’ni `replaceAll` ga `/g` siz berish — `TypeError`.
+**Tipik xatolar:**
+
+- `replace('-', ' ')` hammasini almashtiradi deb o‘ylash. U faqat **birinchisini** almashtiradi, hammasi uchun `replaceAll` bor.
+- `replaceAll` ga regex berganda `/g` ni unutish: xato chiqadi.
 :::
 
 ::: api s.toLowerCase() · s.toUpperCase() · s.localeCompare(b, 'uz')
@@ -1196,7 +1220,11 @@ for (const [, user] of 'salom @ali va @vali'.matchAll(/@(\w+)/g)) console.log(us
 
 **Qachon:** format tekshiruvi (UX uchun), teglar va mention’larni ajratish.
 
-**Tipik xato:** 1) `match` natijasini `null` ga tekshirmaslik. 2) Email’ni “mukammal” regex bilan tekshirishga urinish — oddiy `/^[^\s@]+@[^\s@]+$/` yetarli, haqiqiy tekshiruv — tasdiqlash xati. 3) Foydalanuvchi matnini regex’ga to‘g‘ridan-to‘g‘ri qo‘yish: `new RegExp(q)` — `(` yoki `.` naqshni buzadi; `RegExp.escape(q)` (ES2025) ishlating.
+**Tipik xatolar:**
+
+- `match` natijasini tekshirmaslik: mos kelmasa, massiv emas, `null` qaytadi.
+- Email’ni “mukammal” regex bilan tekshirishga urinish. `/^[^\s@]+@[^\s@]+$/` yetadi, haqiqiy tekshiruv esa — tasdiqlash xati.
+- Odam yozgan matndan regex yasash: `new RegExp(q)`. U `(` yoki `.` yozsa, qidiruv buziladi. `RegExp.escape(q)` bilan o‘rang (ES2025).
 :::
 
 ::: rare
@@ -1210,7 +1238,15 @@ for (const [, user] of 'salom @ali va @vali'.matchAll(/@(\w+)/g)) console.log(us
 ::: api new Intl.NumberFormat(lokal, opsiyalar).format(son)
 Sonni lokal qoidalari bo‘yicha formatlaydi: minglar ajratgichi, valyuta, foiz, qisqa yozuv.
 
-**Asosiy opsiyalar:** `style` (`'decimal'` · `'currency'` · `'percent'` · `'unit'`), `currency` (`'UZS'`, `'USD'`), `maximumFractionDigits`, `minimumFractionDigits`, `notation: 'compact'`, `unit` (`'kilobyte'`, `'hour'`).
+**Asosiy sozlamalar:**
+
+| Sozlama | Nima qiladi |
+|---|---|
+| `style: 'currency'`, `currency: 'UZS'` | Pul ko‘rinishida yozadi |
+| `style: 'percent'` | Foiz: `0.25` → `25%` |
+| `style: 'unit'`, `unit: 'kilobyte'` | O‘lchov birligi bilan |
+| `maximumFractionDigits: 1` | Verguldan keyin ko‘pi bilan bitta raqam |
+| `notation: 'compact'` | Qisqa: 12 400 → `12 ming` |
 
 ```js
 const som = new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS', maximumFractionDigits: 0 })
@@ -1230,7 +1266,14 @@ new Intl.NumberFormat('en', { style: 'unit', unit: 'megabyte' }).format(2.4)   /
 ::: api new Intl.DateTimeFormat(lokal, opsiyalar).format(sana)
 Sanani lokal qoidalari bo‘yicha formatlaydi.
 
-**Asosiy opsiyalar:** `dateStyle` / `timeStyle` (`'full'`, `'long'`, `'medium'`, `'short'`), yoki alohida `year`, `month` (`'numeric'`, `'long'`, `'short'`), `day`, `hour`, `minute`, `weekday`; `timeZone: 'Asia/Tashkent'`.
+**Asosiy sozlamalar:**
+
+| Sozlama | Nima qiladi |
+|---|---|
+| `dateStyle: 'long'` | Sanani to‘liq yozadi; `'short'` — qisqa |
+| `timeStyle: 'short'` | Yoniga vaqtni qo‘shadi |
+| `day`, `month`, `year`, `weekday` | Qaysi qismlari va qanday yozilishini alohida tanlash |
+| `timeZone: 'Asia/Tashkent'` | Vaqtni shu shahar soati bo‘yicha ko‘rsatadi |
 
 ```js
 const d = new Date('2026-12-15T09:30:00+05:00')
@@ -1298,7 +1341,11 @@ const daysLeft = Math.ceil(diffMs / 86_400_000)    // 1 kun = 86 400 000 ms
 
 **Qachon:** vaqt belgilari (`createdAt`), server bilan almashish (ISO satr), muddat hisoblash.
 
-**Tipik xato:** 1) `getMonth()` ning 0 dan boshlanishini unutish. 2) Faqat sanali ISO satrni `new Date()` ga berib, vaqt zonasi tufayli bir kun oldingi sanani ko‘rsatish. 3) `Date` obyektini o‘zgartiradigan `setDate()` ni umumiy obyektga qo‘llash — `Date` o‘zgaruvchan (mutable).
+**Tipik xatolar:**
+
+- Oylar 0 dan boshlanishini unutish: `getMonth()` yanvar uchun `0` beradi.
+- Faqat sana yozilgan matnni `new Date('2026-12-01')` ga berish. U London vaqti deb o‘qiladi va boshqa mintaqada bir kun oldingi sana chiqib qolishi mumkin.
+- `setDate()` bilan umumiy sanani surish. `Date` o‘zi o‘zgaradi, yangisi yaratilmaydi: shu obyektdan foydalanayotgan hamma joyda sana siljiydi.
 :::
 
 ::: api Temporal.PlainDate · Temporal.Now · date.until · date.add ¦ ES2027
@@ -1369,7 +1416,10 @@ e.#requestId              // SyntaxError — tashqaridan kirib bo‘lmaydi
 
 **Qachon emas:** Vue komponent logikasi va Pinia store’lar — Composition API funksiya va closure’ga tayanadi.
 
-**Tipik xato:** metodni callback sifatida uzatganda `this` yo‘qolishi (`setTimeout(obj.method)`) — arrow yoki `bind`. Konstruktorda `super()` dan oldin `this` ga yozish — `ReferenceError`.
+**Tipik xatolar:**
+
+- Metodni boshqa funksiyaga shunchaki berish: `setTimeout(obj.method)`. Keyin chaqirilganda u qaysi obyektniki ekanini bilmaydi va `this` yo‘qoladi. Strelkali funksiya bilan o‘rang: `setTimeout(() => obj.method())`.
+- Konstruktorda `super()` dan oldin `this` ga yozish: xato chiqadi.
 :::
 
 **Klass ichida nima bo‘ladi.** Metodlar har obyektga nusxalanmaydi, bitta umumiy obyektda — **prototipda** turadi. Obyektda maydon topilmasa, JavaScript uni prototipidan, keyin prototipning prototipidan qidiradi. Bu yo‘l **prototip zanjiri** deyiladi.
@@ -1417,7 +1467,11 @@ console.log('avval')                             // 'avval', keyin 'keyin' — 0
 
 **Qachon:** kechiktirish (toast, debounce), davriy yangilash (polling).
 
-**Tipik xato:** 1) `clearInterval` ni unutish — komponent yopilgach ham so‘rovlar ketaveradi, xotira oqadi. 2) Aniq vaqtga ishonish — `ms` minimal kechikish; fon tabida brauzer taymerlarni sekinlashtiradi. 3) `setTimeout('kod satri', …)` — satrni `eval` qiladi, xavfli.
+**Tipik xatolar:**
+
+- `clearInterval` ni unutish. Sahifa yopilgach ham so‘rovlar ketaveradi.
+- Aniq vaqtga ishonish. `ms` — eng kamida shuncha kutish degani, orqa fondagi oynada brauzer taymerni sekinlashtiradi.
+- Kodni matn qilib berish: `setTimeout('…', 100)`. U matnni buyruq kabi bajaradi, bu xavfli.
 :::
 
 ::: api new Promise((resolve, reject) => …) · p.then · p.catch · p.finally ¦ ES2015
@@ -1435,7 +1489,10 @@ fetch('/api/tasks')
 
 **Qachon:** callback asosidagi API’ni o‘rash (`sleep`, `FileReader`, `Image.onload`). Kundalik kodda zanjir o‘rniga `async/await` o‘qilishi osonroq.
 
-**Tipik xato:** `then` ichida `return` ni unutish — keyingi `then` `undefined` oladi va ichki Promise kutilmaydi. `catch` qo‘ymaslik — “Unhandled promise rejection”.
+**Tipik xatolar:**
+
+- `then` ichida `return` ni unutish: keyingi `then` ga hech narsa kelmaydi va ichkaridagi so‘rovni hech kim kutmaydi.
+- `catch` qo‘ymaslik: xato hech qayerda ushlanmay qoladi (“Unhandled promise rejection”).
 :::
 
 ::: api async function f() { const x = await p } ¦ ES2017
@@ -1454,7 +1511,11 @@ loadTask('t2').then(t => …)            // async funksiya natijasi — oddiy Pr
 
 **Qachon:** deyarli barcha asinxron kod.
 
-**Tipik xato:** 1) `await` ni unutish — o‘zgaruvchida natija emas, `Promise {<pending>}` bo‘ladi. 2) Mustaqil so‘rovlarni ketma-ket `await` qilish — sekin (pastda `Promise.all`). 3) `forEach(async …)` — kutilmaydi.
+**Tipik xatolar:**
+
+- `await` ni unutish. O‘zgaruvchida natija emas, “kutilyapti” degan va’da turadi: `Promise {<pending>}`.
+- Bir-biriga bog‘liq bo‘lmagan so‘rovlarni navbat bilan kutish. Uchta 1 soniyalik so‘rov 3 soniya bo‘ladi, `Promise.all` bilan — 1 soniya (pastda).
+- `forEach(async …)` yozish: u hech kimni kutmaydi. `for...of` yoki `Promise.all` ishlating.
 :::
 
 ::: api try { … } catch (e) { … } finally { … }
@@ -1481,7 +1542,10 @@ loading.value
 
 **Qachon:** xatoni foydalanuvchiga ko‘rsatish, muqobil qiymat berish, resursni tozalash.
 
-**Tipik xato:** bo‘sh `catch {}` — xato yashiriladi. `finally` siz loading holati — xatoda spinner abadiy aylanadi.
+**Tipik xatolar:**
+
+- Bo‘sh `catch {}`: xato bo‘lgani hech kimga bilinmaydi.
+- “Yuklanmoqda” belgisini `finally` siz o‘chirish: xato chiqsa, u abadiy aylanib turadi.
 :::
 
 ::: api fetch(url, { method, headers, body, signal, credentials })
@@ -1517,7 +1581,11 @@ await fetch('/api/attachments', { method: 'POST', body: fd })
 
 **Qachon:** kutubxonasiz HTTP so‘rovlar. Nuxt’da odatda `$fetch` (ofetch) ishlatiladi: u JSON’ni o‘zi parse qiladi va 4xx/5xx da xato tashlaydi (6-bob).
 
-**Tipik xato:** 1) `res.ok` ni tekshirmaslik — xato sahifasi “ma’lumot” sifatida ko‘rsatiladi. 2) JSON body’ga `Content-Type` qo‘ymaslik. 3) `FormData` bilan `Content-Type: multipart/form-data` ni qo‘lda qo‘yish — boundary yo‘qoladi va server faylni o‘qiy olmaydi.
+**Tipik xatolar:**
+
+- `res.ok` ni tekshirmaslik. `fetch` 404 yoki 500 da xato bermaydi, xato sahifasi ham ma’lumot deb qabul qilinadi.
+- JSON yuborganda `Content-Type: application/json` ni qo‘ymaslik: server tanani o‘qiy olmaydi.
+- `FormData` yuborganda `Content-Type` ni qo‘lda yozish. Uni brauzer o‘zi qo‘yishi kerak, aks holda server faylni ajrata olmaydi.
 :::
 
 ::: warn `fetch` 404 da xato bermaydi
@@ -1556,7 +1624,10 @@ widgets.map(w => w.data ?? w.error.message)
 
 **Qachon:** `all` — natijalarning hammasi kerak bo‘lsa (sahifa ma’lumoti). `allSettled` — mustaqil qismlar, biri yiqilsa qolganlari ko‘rinishi kerak (dashboard vidjetlari, ommaviy amallar natijasi).
 
-**Tipik xato:** `Promise.all` ga promislar o‘rniga funksiyalarni berish (`[getUser, getProjects]`) — chaqirilmaydi. `all` reject qilganda qolgan so‘rovlar **bekor bo‘lmaydi** — ular davom etadi.
+**Tipik xatolar:**
+
+- So‘rovlar o‘rniga funksiyalarning o‘zini berish: `[getUser, getProjects]`. Ular chaqirilmaydi. Qavs qo‘ying: `[getUser(), getProjects()]`.
+- Bittasi xato bo‘lsa, qolganlari to‘xtaydi deb o‘ylash. Ular davom etadi, faqat natijasi sizga kelmaydi.
 :::
 
 ::: api Promise.race(promislar) · Promise.any(promislar)
@@ -1686,7 +1757,7 @@ import { listTasks } from '@/features/tasks'        // alias (Vite/TS sozlamasi)
 
 **Qachon:** named export — tavsiya: IDE avtomatik import qiladi, nom hamma joyda bir xil, tree-shaking yaxshi ishlaydi. Default — Vue SFC va konfiguratsiya fayllari (`export default defineNuxtConfig(…)`).
 
-**Tipik xato:** aylanma import (`a` → `b` → `a`) — bir modul boshqasini hali `undefined` holatda ko‘radi. Umumiy kodni uchinchi modulga chiqaring.
+**Tipik xato:** aylanma import: `a` fayl `b` ni, `b` esa `a` ni oladi. Biri ikkinchisini hali tayyor bo‘lmasdan ko‘radi va `undefined` oladi. Umumiy kodni uchinchi faylga chiqaring.
 :::
 
 ::: api await import('./modul.js')
@@ -1729,7 +1800,7 @@ function toMessage(e) {                        // noma’lum xatoni matnga aylan
 
 **Qachon:** kutilmagan holat (yo‘q ma’lumot, noto‘g‘ri argument), quyi darajadagi xatoni ma’noli xabar bilan o‘rash.
 
-**Tipik xato:** `catch (e)` da `e.message` ni tekshirmasdan ishlatish — `throw` qilingan narsa xato obyekti bo‘lmasligi mumkin; TypeScript’da `e` turi `unknown`.
+**Tipik xato:** `e.message` ni tekshirmasdan ishlatish. `throw` bilan istalgan narsani, hatto matnni ham tashlash mumkin, unda `message` bo‘lmaydi. Avval tekshiring: `if (e instanceof Error)`. TypeScript ham shuni talab qiladi.
 :::
 
 ::: api window.addEventListener('error' | 'unhandledrejection', fn)
@@ -1764,7 +1835,10 @@ e.target.closest('[data-task-id]')    // bosilgan elementning karta ota-elementi
 
 **Qachon:** Vue’dan tashqaridagi DOM bilan ishlash, testlarda, event delegation. Vue komponent ichida — `useTemplateRef` (4-bob).
 
-**Tipik xato:** `querySelector` natijasini `null` ga tekshirmaslik → `Cannot read properties of null`. Komponent ichida global `document.querySelector` — sahifada bir nechta nusxa bo‘lsa noto‘g‘ri elementni topadi.
+**Tipik xatolar:**
+
+- Natijani tekshirmaslik. Element topilmasa `null` keladi va `Cannot read properties of null` xatosi chiqadi.
+- Komponent ichida butun sahifadan qidirish (`document.querySelector`). Sahifada bir xil komponentdan ikkita bo‘lsa, birinchisi topiladi, sizniki emas.
 :::
 
 ::: api el.addEventListener(tur, fn, { once, passive, signal, capture }) · el.removeEventListener(tur, fn)
@@ -1826,7 +1900,10 @@ window.addEventListener('keydown', e => {
 
 **Vue’da:** `@submit.prevent`, `@click.stop`, `@keydown.esc`, `@keydown.ctrl.k` — xuddi shu narsalarning qisqa yozuvi.
 
-**Tipik xato:** `stopPropagation` ni ko‘p ishlatish — tashqariga bosishni aniqlash (dropdown yopish) va analytics buziladi. `target` va `currentTarget` ni adashtirish.
+**Tipik xatolar:**
+
+- `stopPropagation` ni o‘ylamay ishlatish. “Tashqariga bosilsa, menyu yopilsin” degan kod bu bosishni ko‘rmay qoladi.
+- `target` va `currentTarget` ni adashtirish: birinchisi — **bosilgan** element (tugma ichidagi belgi ham bo‘lishi mumkin), ikkinchisi — tinglovchi qo‘yilgan element.
 :::
 
 ::: api el.textContent · el.classList · el.dataset · el.focus()
@@ -1872,7 +1949,10 @@ new URL('/api', 'https://app.uz').href        // nisbiy yo‘lni to‘liqqa ayla
 
 **Qachon:** query string yasash, tashqi havolani tekshirish, URL qismlarini olish. Vue Router ishlatilsa, `route.query` ko‘pincha yetarli (5-bob).
 
-**Tipik xato:** query qiymatini son deb ishlatish — `searchParams.get` doim satr qaytaradi: `Number(params.get('page')) || 1`. Noto‘g‘ri URL `new URL()` da `TypeError` beradi — foydalanuvchi kiritgan URL’ni `try/catch` yoki `URL.canParse(s)` bilan tekshiring.
+**Tipik xatolar:**
+
+- Manzildagi qiymatni son deb ishlatish. `searchParams.get` doim matn beradi: `Number(params.get('page')) || 1`.
+- Odam yozgan manzilni tekshirmasdan `new URL()` ga berish: noto‘g‘ri bo‘lsa, xato chiqadi. Avval `URL.canParse(s)` bilan tekshiring.
 :::
 
 ::: api localStorage.setItem(k, v) · getItem(k) · removeItem(k) · sessionStorage
@@ -1894,7 +1974,10 @@ localStorage.setItem('prefs', JSON.stringify({ pageSize: 50 }))
 
 **Qachon emas:** token va sessiya — har qanday XSS ularni o‘qiydi (9-bob); shaxsiy ma’lumot; SSR’da — serverda `localStorage` yo‘q (6-bob).
 
-**Tipik xato:** obyektni `JSON.stringify` siz saqlash → `'[object Object]'`. Sinxron va sekin — katta ma’lumot uchun IndexedDB.
+**Tipik xatolar:**
+
+- Obyektni shundayligicha saqlash: o‘rniga `'[object Object]'` degan matn yozilib qoladi. Avval `JSON.stringify(x)`.
+- Katta ma’lumotni shu yerda saqlash. Yozish paytida sahifa kutib turadi, kattasi uchun IndexedDB bor.
 :::
 
 ::: api navigator.clipboard.writeText(matn) · crypto.randomUUID()
@@ -1908,7 +1991,7 @@ async function copyLink(id) {
 const tempId = crypto.randomUUID()   // '3b241101-e2bb-4255-8caf-4136c566a962' — optimistic yaratishda vaqtinchalik id
 ```
 
-**Tipik xato:** `writeText` ni sahifa yuklanishida yoki `await` qilingan uzoq so‘rovdan keyin chaqirish — brauzer ruxsat bermaydi (foydalanuvchi harakati “eskirgan”).
+**Tipik xato:** nusxalashni tugma bosilmasdan chaqirish: sahifa ochilganda yoki uzoq so‘rovdan keyin. Brauzer buni rad etadi, chunki nusxalash faqat odam hozirgina biror narsani bosgan bo‘lsa mumkin.
 :::
 
 ::: api new IntersectionObserver(callback, { rootMargin, threshold })

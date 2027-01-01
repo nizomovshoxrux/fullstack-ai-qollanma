@@ -102,7 +102,7 @@ Kompyuterda bir necha Node.js versiyasini saqlash uchun [fnm](https://github.com
 
 ## Bob va hafta xaritasi
 
-Haftalar — haftasiga 15–20 soat o‘qiydigan odam uchun. Oxirgi ustun bobdan keyin TaskFlow’da nima paydo bo‘lishini ko‘rsatadi.
+Hafta — bobning 32 haftalik umumiy rejadagi o‘rni. Vaqtingiz kam bo‘lsa, shoshilmang: tartib o‘sha, faqat muddat uzayadi. Oxirgi ustun bobdan keyin TaskFlow’da nima paydo bo‘lishini ko‘rsatadi.
 
 | Bob | Hafta | Yakuniy loyihada nima uchun |
 |---|---|---|

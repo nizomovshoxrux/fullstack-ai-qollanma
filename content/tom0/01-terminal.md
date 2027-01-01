@@ -455,7 +455,17 @@ Ochiq va maxfiy kalit ichida nima borligi va imzo qanday ishlashi — [4-bobda](
 | **fish** | Sozlamasdan ham qulay, lekin unda yozilgan skript bash’da ishlamaydi |
 | **PowerShell** | Windows’ni boshqarish uchun. Dasturlar orasida matn emas, tayyor obyekt uzatadi |
 
-Klassik dasturlarning tezroq o‘rinbosarlari bor: `rg` (grep o‘rniga), `fd` (find), `bat` (cat, kodni ranglab ko‘rsatadi), `eza` (ls), `fzf` (ro‘yxatdan yozib tanlash), `zoxide` (`cd` o‘rniga, ko‘p kiradigan papkangizni eslab qoladi), `jq` (JSON bilan ishlash). Avval klassiklarini o‘rganing: serverda ko‘pincha faqat ular bo‘ladi.
+**Klassik buyruqlarning tezroq o‘rinbosarlari.** Avval klassiklarini o‘rganing: serverda ko‘pincha faqat ular bo‘ladi.
+
+| Klassik | O‘rniga | Nimasi qulay |
+|---|---|---|
+| `grep` | `rg` | Ancha tez qidiradi |
+| `find` | `fd` | Yozilishi qisqa |
+| `cat` | `bat` | Kodni ranglab ko‘rsatadi |
+| `ls` | `eza` | Ro‘yxati o‘qishga oson |
+| `cd` | `zoxide` | Ko‘p kiradigan papkangizni eslab qoladi |
+| — | `fzf` | Uzun ro‘yxatdan yozib tanlaysiz |
+| — | `jq` | JSON ichidan kerakli maydonni oladi |
 
 ## Mashqlar
 

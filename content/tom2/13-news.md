@@ -97,7 +97,22 @@ Jadvaldagi so‘zlar: **LTS** — uzoq muddat tuzatib boriladigan versiya, serve
 | **NIST SP 800-63B-4** | 2025-08 | Parol 15 belgi, muntazam almashtirish talab qilinmaydi | 8 |
 | **OWASP Top 10:2025** (veb) | 2025-11 | Ikki yangi xavf: A03 va A10 | 10 |
 
-**OWASP Top 10:2025** — saytlar uchun umumiy xavflar ro‘yxati (API uchun alohidasi bor): A01 ruxsatlar buzilgan, A02 sozlama xatosi, **A03 siz ishlatadigan paketlar buzilgan**, A04 shifrlash xatosi, A05 injeksiya, A06 loyiha noto‘g‘ri o‘ylangan, A07 kirish zaif, A08 ma’lumot yoki kod butunligi tekshirilmagan, A09 jurnal va ogohlantirish yo‘q, **A10 xato holatlar noto‘g‘ri hal qilingan**. Yangi ikkitasidan saboq: paketlarni ehtiyot bo‘lib yangilang (10-bob) va xato bo‘lganda ruxsat bermang, rad eting (6, 11-boblar).
+**OWASP Top 10:2025** — saytlardagi eng ko‘p uchraydigan o‘nta xavf (API uchun alohida ro‘yxat bor):
+
+| № | Xavf |
+|---|---|
+| A01 | Ruxsatlar tekshirilmagan |
+| A02 | Sozlama xatosi |
+| **A03** | **Siz ishlatadigan paketlar buzilgan** (yangi) |
+| A04 | Shifrlash xatosi |
+| A05 | Injeksiya |
+| A06 | Loyiha boshidan noto‘g‘ri o‘ylangan |
+| A07 | Kirish tizimi zaif |
+| A08 | Ma’lumot yoki kod almashtirilgani tekshirilmagan |
+| A09 | Jurnal va ogohlantirish yo‘q |
+| **A10** | **Xato holatlar noto‘g‘ri hal qilingan** (yangi) |
+
+Yangi ikkitasidan saboq: paketlarni ehtiyot bo‘lib yangilang (10-bob) va xato chiqqanda ruxsat bermang, rad eting (6- va 11-boblar).
 
 ## Xavfsizlik voqealari
 

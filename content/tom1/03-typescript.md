@@ -58,7 +58,7 @@ const ids: string[] = []          // yoki shunday
 
 **Qachon shart emas:** tip qiymatdan ko‘rinib turgan bo‘lsa: `let count = 0`.
 
-**Tipik xato:** `let x = []` — tip `any[]` (yoki noaniq) bo‘ladi; keyin noto‘g‘ri element qo‘shilsa ham xato chiqmaydi.
+**Tipik xato:** bo‘sh massivni tipsiz ochish: `let x = []`. TypeScript ichida nima bo‘lishini bilmaydi va noto‘g‘ri narsa qo‘shilsa ham indamaydi. Yozib qo‘ying: `let x: Task[] = []`.
 :::
 
 **Asosiy tiplar:**
@@ -186,7 +186,7 @@ function sum(...nums: number[]): number { return nums.reduce((s, n) => s + n, 0)
 const fetchTask = async (id: string): Promise<Task> => { … }     // async → Promise<T>
 ```
 
-**Tipik xato:** `Function` tipi — istalgan funksiyani qabul qiladi va argumentlarni tekshirmaydi. Aniq imzo yozing. `void` qaytaradigan callback’dan qiymat kutish.
+**Tipik xato:** `Function` deb yozish. U istalgan funksiyani qabul qiladi va argumentlarini tekshirmaydi. Nima olib, nima qaytarishini aniq yozing: `(id: string) => void`. `void` — “natijasi kerak emas” degani, undan qiymat kutmang.
 :::
 
 ## Narrowing: tipni toraytirish
@@ -224,7 +224,7 @@ function upper(s?: string) {
 }
 ```
 
-**Tipik xato:** truthiness bilan sonni tekshirish: `if (!count)` — `0` ham “yo‘q” bo‘lib qoladi. Sonlar uchun `count == null` yoki `count === undefined`.
+**Tipik xato:** sonni `if (!count)` bilan tekshirish: nol ham “yo‘q” bo‘lib qoladi. “Berilmagan” ni so‘ramoqchi bo‘lsangiz: `count == null`.
 :::
 
 ::: api type U = { kind: 'a'; … } | { kind: 'b'; … } · switch (u.kind)
@@ -255,7 +255,7 @@ function render(r: RemoteData<Task[]>) {
 
 **Qachon:** bir nechta aniq holati bor narsalar: yuklash, to‘lov, fayl yuklash. Har xil turdagi elementlar ro‘yxati: bildirishnomalar, faollik lentasi.
 
-**Tipik xato:** `default` da `never` tekshiruvini qo‘ymaslik — yangi variant qo‘shilganda unutilgan `case` jim o‘tib ketadi.
+**Tipik xato:** `default` da `never` tekshiruvini qo‘ymaslik. Keyin yangi holat qo‘shilsa, uni yozish esdan chiqadi va hech kim ogohlantirmaydi. Tekshiruv bo‘lsa, TypeScript unutilgan joyni o‘zi ko‘rsatadi.
 :::
 
 ::: api function isX(v: unknown): v is X · function assertX(v): asserts v is X
@@ -363,7 +363,7 @@ function show(task: Readonly<Task>) {
 
 **Qachon:** `Partial` — PATCH so‘rovi, forma qoralamasi, `Object.groupBy` natijasi. `Required` — default sozlamalar. `Readonly` — funksiya argumentni o‘zgartirmasligini kafolatlash.
 
-**Tipik xato:** `Partial<Task>` ni API’ga yuborishda `id` va `version` kabi o‘zgarmasligi kerak bo‘lgan maydonlarga ham ruxsat berib qo‘yish — kerakli maydonlarni `Pick` bilan cheklang.
+**Tipik xato:** serverga yuboriladigan narsaga `Partial<Task>` yozish. U `id` va `version` kabi tegib bo‘lmaydigan maydonlarni ham o‘zgartirishga ruxsat beradi. Faqat keraklisini sanang: `Partial<Pick<Task, 'title' | 'status'>>`.
 :::
 
 ::: api Pick<T, 'a' | 'b'> · Omit<T, 'a' | 'b'>
@@ -380,7 +380,7 @@ type UpdateTaskInput =
 
 **Qachon:** serverga yuboriladigan ma’lumotning shakli (yaratishda `id` yo‘q, uni server beradi), komponentga kerakli maydonlar.
 
-**Tipik xato:** `Omit` da kalit nomini xato yozish xato bermaydi (`Omit<Task, 'idd'>` — jim o‘tadi). `Pick` noto‘g‘ri kalitda xato beradi — shuning uchun mumkin bo‘lsa `Pick` xavfsizroq.
+**Tipik xato:** `Omit` da maydon nomini xato yozish: `Omit<Task, 'idd'>` indamay o‘tib ketadi va `id` qolib ketadi. `Pick` esa noto‘g‘ri nomga darrov xato beradi, shuning uchun imkon bo‘lsa shuni oling.
 :::
 
 ::: api Record<K, V>
@@ -401,7 +401,7 @@ const cache: Record<string, Task> = {}           // istalgan satr kalit
 
 **Qachon:** har holatga yorliq, rang yoki belgi biriktirish. Yangi holat qo‘shilganda unutilgan joyni TypeScript o‘zi ko‘rsatadi.
 
-**Tipik xato:** `Record<string, Task>` dan o‘qilgan qiymatni har doim bor deb hisoblash — `cache['yo‘q']` tip bo‘yicha `Task`, aslida `undefined`. `noUncheckedIndexedAccess` yoqing (pastda) yoki `Map` ishlating.
+**Tipik xato:** o‘qilgan qiymat har doim bor deb hisoblash. `cache['yo‘q']` TypeScript uchun `Task`, aslida esa `undefined`. `noUncheckedIndexedAccess` sozlamasini yoqing (pastda) yoki `Map` ishlating: u “bo‘lmasligi mumkin” deb eslatadi.
 :::
 
 ::: api Exclude<U, X> · Extract<U, X> · NonNullable<T>
@@ -488,7 +488,7 @@ ROUTES.tasks                                                // tip: '/tasks' (st
 
 **Qachon:** konstantalar ro‘yxati, `enum` o‘rniga — runtime’dagi massiv va tip bitta manbadan.
 
-**Tipik xato:** `as const` massivga `push` qilishga urinish — `readonly`.
+**Tipik xato:** `as const` bilan yozilgan ro‘yxatga qo‘shimcha qilmoqchi bo‘lish. U faqat o‘qish uchun, `push` xato beradi.
 :::
 
 ::: api qiymat satisfies Tip ¦ TS 4.9
@@ -602,7 +602,7 @@ z.object({
 })
 ```
 
-**Tipik xato:** API `null` yuboradigan maydonni `.optional()` qilish — `null` kelganda validatsiya xatosi. Server kontraktiga qarang: `null` → `nullable`, maydon yo‘q → `optional`.
+**Tipik xato:** `null` bilan “yo‘q” ni adashtirish. Server `"dueDate": null` yuborsa va siz `.optional()` yozgan bo‘lsangiz, tekshiruv yiqiladi. Qoida: qiymat `null` bo‘lishi mumkin — `.nullable()`, maydonning o‘zi bo‘lmasligi mumkin — `.optional()`.
 :::
 
 ::: api schema.parse(x) · schema.safeParse(x) · z.infer<typeof S>
@@ -629,7 +629,7 @@ if (!r.success) errors.value = z.flattenError(r.error).fieldErrors   // { title:
 
 **Qachon:** `parse` — noto‘g‘ri ma’lumot kelishi dasturdagi nosozlik bo‘lgan joyda (server javobi, sozlama fayli). `safeParse` — foydalanuvchi yozgan ma’lumotda: xatoni unga ko‘rsatish kerak.
 
-**Tipik xato:** `parse` natijasini olmasdan asl qiymatni ishlatish — `transform`, `default`, `trim` faqat **natijada** qo‘llanadi.
+**Tipik xato:** tekshirib, keyin baribir eskisini ishlatish. Bo‘sh joylarni kesish (`trim`), standart qiymat (`default`) va aylantirish faqat `parse` **qaytargan** qiymatda bo‘ladi: `const data = Schema.parse(body)` va keyin `data` ni ishlating.
 :::
 
 ::: api .pick({…}) · .omit({…}) · .extend({…}) · .partial()
@@ -666,7 +666,10 @@ const DateRange = z.object({ from: z.iso.date(), to: z.iso.date() })
   .refine(r => r.from <= r.to, { message: '“Gacha” sanasi “dan” dan oldin bo‘lmasin', path: ['to'] })
 ```
 
-**Tipik xato:** `z.coerce.number()` bo‘sh satrni `0` ga aylantiradi (`Number('') === 0`) — majburiy maydon uchun avval `z.string().min(1)` tekshiruvi yoki `.pipe()` ishlating. `refine` da `path` bermaslik — xato forma maydoniga bog‘lanmaydi.
+**Tipik xatolar:**
+
+- `z.coerce.number()` bo‘sh maydonni ham qabul qiladi, chunki bo‘sh matn `0` ga aylanadi. To‘ldirish shart bo‘lsa, avval `z.string().min(1)` bilan tekshiring.
+- `refine` da `path` yozmaslik: xato qaysi maydonniki ekani noma’lum bo‘lib qoladi va formada ko‘rinmaydi.
 :::
 
 ::: note Standard Schema

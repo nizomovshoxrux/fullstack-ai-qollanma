@@ -257,7 +257,11 @@ Har manzil xatoni o‘zicha qaytarsa (`{ error }`, `{ message }`, `{ errors }`),
 }
 ```
 
-- `type` — xato turi (hujjat manzili), `title` — turining qisqa nomi, `status` — kod, `detail` — aynan shu holatda nima bo‘lgani, `instance` — qaysi manzilda.
+- `type` — xato turi: shu xato tushuntirilgan sahifa manzili;
+- `title` — turining qisqa nomi;
+- `status` — javob kodi;
+- `detail` — aynan shu safar nima bo‘lgani;
+- `instance` — qaysi manzilda bo‘lgani.
 - O‘zingiz ham maydon qo‘shishingiz mumkin: `errors` — qaysi maydon xato, `requestId` — jurnaldan topish uchun raqam.
 - **500 xatoda** ichki tafsilot (SQL, fayl yo‘li) chiqmasin: faqat umumiy gap va `requestId`.
 

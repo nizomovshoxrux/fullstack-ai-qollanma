@@ -87,7 +87,15 @@ Kuniga 1,2 mln yozuv qo‘shiladi, 12 oy saqlanadi. So‘rovlar: “shu vazifani
 
 **Bu nima.** Ma’lumotni bir nechta alohida bazaga bo‘lish. Har birining o‘z protsessori, xotirasi va diski bor.
 
-Undan oldin bularni qilib ko‘ring: indeks va so‘rovlarni tuzatish → kesh → o‘qish uchun nusxa → kattaroq server (hozir 128 yadroli, terabaytlab xotirali serverlar bor) → yozuvlarni to‘plab yozish → partitioning → bitta katta jadvalni alohida bazaga chiqarish. Ko‘p kompaniyaga shu ro‘yxat umr bo‘yi yetadi.
+Undan oldin bularni shu tartibda qilib ko‘ring. Ko‘p kompaniyaga shu ro‘yxat umr bo‘yi yetadi:
+
+1. Indekslar va sekin so‘rovlarni tuzatish.
+2. Tez-tez so‘raladiganini keshlash.
+3. O‘qish uchun nusxa (replika).
+4. Kattaroq server: hozir 128 yadroli, terabaytlab xotirali serverlar bor.
+5. Yozuvlarni bittalab emas, to‘plab yozish.
+6. Partitioning.
+7. Bitta katta jadvalni alohida bazaga chiqarish.
 
 ### Shard kaliti
 

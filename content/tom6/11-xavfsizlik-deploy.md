@@ -127,7 +127,16 @@ Tunda, shoshib yangi kod yozib tuzatish — yomon reja. Avval qaytaring, ertalab
 
 ### Capstone uchun reliz rejasi
 
-Yakuniy loyiha uchun tayyor tartib: `main` ga qo‘shildi → CI (testlar, build, image) → bazaga **yangisini qo‘shish** → serverlarni bittadan yangilash → 15 daqiqa kuzatish: xato, tezlik, navbat → 5 % odamga → 50 % → 100 % → bir haftadan keyin bazadan **eskisini olib tashlash**. Qaytarish: tugmani o‘chirish (soniyalar) yoki oldingi versiyani qo‘yish (daqiqa).
+Yakuniy loyiha uchun tayyor tartib:
+
+1. Kod `main` ga qo‘shiladi, CI testlarni o‘tkazib, image yig‘adi.
+2. Bazaga **yangisi qo‘shiladi**, eskisiga tegilmaydi.
+3. Serverlar bittadan yangilanadi.
+4. 15 daqiqa kuzatiladi: xatolar, tezlik, navbat.
+5. Yangi imkoniyat 5 % odamga, keyin 50 %, keyin hammaga ochiladi.
+6. Bir haftadan keyin bazadan **eskisi olib tashlanadi**.
+
+**Qaytarish:** tugmani o‘chirish — soniyalar, oldingi versiyani qo‘yish — bir daqiqa.
 
 ## Tipik xatolar
 

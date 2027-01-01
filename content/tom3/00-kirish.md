@@ -115,7 +115,7 @@ Mashqlar brauzerda, haqiqiy PostgreSQL bilan ishlaydi. Quyidagilar o‘z kompyut
 
 ## Bob va hafta xaritasi
 
-Haftalar — haftasiga 15–20 soat uchun. O‘ng ustun shu bobdan keyin loyihada nima paydo bo‘lishini aytadi.
+Hafta — bobning 32 haftalik umumiy rejadagi o‘rni; sekinroq o‘qisangiz ham tartib o‘zgarmaydi. O‘ng ustun shu bobdan keyin loyihada nima paydo bo‘lishini aytadi.
 
 | Bob | Hafta | Loyihada nima qilasiz |
 |---|---|---|

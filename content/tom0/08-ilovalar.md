@@ -118,7 +118,16 @@ Haydovchining mashinasida yo‘l xaritasi turadi: uni yodlamaydi, kerak bo‘lga
 | Serverga fayl | `rsync -avz dist/ prod:/var/www/app/` |
 | Arxiv | `tar -czf a.tar.gz papka` · `tar -xzf a.tar.gz` |
 
-**Klaviatura.** `Tab` — to‘ldirish, `Ctrl+R` — tarixdan qidirish, `Ctrl+A` / `Ctrl+E` — qator boshi va oxiri, `Ctrl+W` — so‘zni o‘chirish, `Ctrl+L` — tozalash, `!!` — oldingi buyruq (`sudo !!`).
+**Klaviatura.** Shularni o‘rgansangiz, terminalda ikki baravar tez ishlaysiz:
+
+| Tugma | Nima qiladi |
+|---|---|
+| `Tab` | Nomni o‘zi to‘ldiradi |
+| `Ctrl+R` | Oldingi buyruqlardan qidiradi |
+| `Ctrl+A` / `Ctrl+E` | Qator boshiga / oxiriga o‘tadi |
+| `Ctrl+W` | Oxirgi so‘zni o‘chiradi |
+| `Ctrl+L` | Ekranni tozalaydi |
+| `!!` | Oldingi buyruq: `sudo !!` — uni admin huquqida takrorlash |
 
 ## C. Git shpargalkasi
 
@@ -150,7 +159,16 @@ Haydovchining mashinasida yo‘l xaritasi turadi: uni yodlamaydi, kerak bo‘lga
 | Sertifikat muddati | `echo \| openssl s_client -connect host:443 2>/dev/null \| openssl x509 -noout -dates` |
 | Yo‘l | `traceroute host` · `mtr host` |
 
-**Xato matnidan sababga:** `ENOTFOUND` — DNS nomni topmadi; `ECONNREFUSED` — kompyuter bor, dastur yoki port yo‘q; `ETIMEDOUT` — firewall to‘sgan yoki manzil noto‘g‘ri; `CERT_…` — sertifikat muammosi; `502` — oldingi server ishlayapti, orqasidagi dastur yo‘q; `504` — dastur javob berishga ulgurmadi.
+**Xato matnidan sababga:**
+
+| Yozuv | Sababi |
+|---|---|
+| `ENOTFOUND` | DNS bunday nomni topmadi |
+| `ECONNREFUSED` | Kompyuter bor, lekin o‘sha portda dastur ishlamayapti |
+| `ETIMEDOUT` | Firewall to‘sgan yoki manzil noto‘g‘ri |
+| `CERT_…` | Sertifikat muammosi |
+| `502` | Oldingi server ishlayapti, orqasidagi dastur yo‘q |
+| `504` | Dastur javob berishga ulgurmadi |
 
 ## E. HTML va CSS qoliplari
 

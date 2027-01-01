@@ -119,7 +119,7 @@ Birinchi haftada agentga **kichik va tekshirsa bo‘ladigan** ish bering: yiqilg
 
 ## Bob va hafta xaritasi
 
-Haftalar — haftasiga 15–20 soat uchun. “Natija” ustunida bobdan keyin qo‘lingizda nima bo‘lishi yozilgan.
+Hafta — bobning 32 haftalik umumiy rejadagi o‘rni; sekinroq o‘qisangiz ham tartib o‘zgarmaydi. “Natija” ustunida bobdan keyin qo‘lingizda nima bo‘lishi yozilgan.
 
 | Bob | Haftasi | Natija |
 |---|---|---|

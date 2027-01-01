@@ -46,7 +46,7 @@ Navbat — pochta bo‘limiga o‘xshaydi: kimdir xat topshiradi, xat kutib tura
 - **Queue** — navbat, nomi bor: `emails`, `exports`. Redis yoki PostgreSQL’da saqlanadi.
 - **Worker** — ishchi: navbatdan olib, bajaradigan dastur.
 - **Job** — vazifa: nomi, ma’lumoti (faqat JSON), nechta urinish, natijasi yoki xatosi.
-- **Holatlar:** `waiting` (kutyapti) → `active` (bajarilyapti) → `completed` (tayyor) yoki `failed` (bo‘lmadi); `delayed` — vaqti kelishini kutyapti.
+- **Holatlar:** `waiting` — navbatda → `active` — bajarilyapti → `completed` — tayyor yoki `failed` — bo‘lmadi. `delayed` — belgilangan vaqtini kutib turibdi.
 - **Stalled** — ishchi olib, keyin javob bermay qo‘ygan vazifa. U boshqasiga beriladi.
 
 ## Vosita tanlash

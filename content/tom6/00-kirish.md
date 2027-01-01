@@ -89,7 +89,7 @@ routes:                      # so‘rov qaysi qismlardan o‘tadi
 | `external` | Tashqi xizmat, AI | `latency` — javob vaqti, `timeout` — kutish chegarasi, `breaker`, `fallback` — himoyalar, `limit` | `price` |
 | `storage` | Fayl ombori (S3) | — | $10 |
 
-`size` — nechta protsessor yadrosi: `xs` 0,5 · `s` 1 · `m` 2 · `l` 4 · `xl` 8. Kattasi qimmatroq: API `s` — $15, `m` — $30, `l` — $60; baza `s` — $30, `m` — $75, `l` — $180, `xl` — $420.
+`size` — serverning kattaligi, ya’ni nechta protsessor yadrosi: `xs` — 0,5, `s` — 1, `m` — 2, `l` — 4, `xl` — 8. Kattasi qimmatroq: bitta API serveri oyiga `s` — $15, `m` — $30, `l` — $60. Baza qimmatroq turadi: `s` — $30, `m` — $75, `l` — $180, `xl` — $420.
 :::
 
 ::: api routes: <nom>: { path, share, write } ¦ yo‘llar

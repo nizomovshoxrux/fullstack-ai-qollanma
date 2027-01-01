@@ -330,7 +330,12 @@ Filtr va sahifa raqami `route.query` da tursa, uch narsa birdan ishlaydi: sahifa
 ::: api useQuery({ key, query, staleTime, enabled }) ¦ Pinia Colada 2
 Ma’lumotni serverdan oladi va nusxasini **kalit** ostida saqlab qo‘yadi. Shu kalit bilan yana so‘ralsa, saqlangan nusxani beradi. Eskirgan bo‘lsa, orqa fonda yangilaydi. Bir xil so‘rov bir vaqtda ikki joydan ketmaydi.
 
-**Qaytaradi:** `data` — ma’lumot, `error` — xato, `isPending` — hali hech narsa kelmagan, `isLoading` — so‘rov ketyapti, `status` — umumiy holat (`'pending' | 'success' | 'error'`), `refresh()` — eskirgan bo‘lsa yangilash, `refetch()` — baribir qayta so‘rash.
+**Qaytaradi:**
+
+- `data` — ma’lumotning o‘zi, `error` — xato;
+- `isPending` — hali bir marta ham kelmagan, `isLoading` — hozir so‘rov ketyapti;
+- `status` — umumiy holat: `'pending'`, `'success'` yoki `'error'`;
+- `refresh()` — faqat eskirgan bo‘lsa yangilaydi, `refetch()` — baribir qayta so‘raydi.
 
 ```ts
 import { useQuery } from '@pinia/colada'
