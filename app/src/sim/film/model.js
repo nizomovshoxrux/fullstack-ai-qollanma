@@ -14,6 +14,19 @@ vec3 tone(vec3 c, vec3 add){ return pow(pow(max(c, 0.), vec3(2.2)) + add, vec3(.
 export function geom(m, buf) {
   const { o, nv, ni } = m, g = new BufferGeometry(); g.setAttribute('a', new BufferAttribute(new Uint16Array(buf, o, nv * 4), 4, true)); g.setAttribute('nr', new BufferAttribute(new Int8Array(buf, o + nv * 8, nv * 4), 4, true)); g.setAttribute('cl', new BufferAttribute(new Uint8Array(buf, o + nv * 12, nv * 4), 4, true)); const q = o + nv * 16; g.setIndex(new BufferAttribute(nv > 65535 ? new Uint32Array(buf, q, ni) : new Uint16Array(buf, q, ni), 1)); g.userData = { lo: new Vector3(...m.lo), hi: new Vector3(...m.hi) }; return g
 }
+/** gzip (base64) → baytlar */
+export async function ochish(b64) { const u = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); if (typeof DecompressionStream === 'function') return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return (await import('three/examples/jsm/libs/fflate.module.js')).gunzipSync(u) }
+/** film-siqish.py yozgan oqimni ochadi: farqlar qo‘shib chiqilib, eski joylashuv (o, nv, ni) tiklanadi */
+export async function yoyish(model) {
+  const d = await ochish(model.z), buf = new ArrayBuffer(model.n); let p = 0
+  for (const q of Object.values(model.dev)) for (const { o, nv, ni } of Object.values(q.geo)) {
+    const P = new Uint16Array(buf, o, nv * 4), B = new Uint8Array(buf, o + nv * 8, nv * 8), I = nv > 65535 ? new Uint32Array(buf, o + nv * 16, ni) : new Uint16Array(buf, o + nv * 16, ni)
+    for (let c = 0; c < 4; c++) { let v = 0; const l = p + c * nv, h = l + nv * 4; for (let i = 0; i < nv; i++) { const x = d[l + i] | d[h + i] << 8; v = v + (x >>> 1 ^ -(x & 1)) & 65535; P[i * 4 + c] = v } } p += nv * 8
+    for (let k = 0; k < 2; k++) { for (let c = 0; c < 4; c++) { let v = 0; for (let i = 0; i < nv; i++) { v = v + d[p++] & 255; B[k * nv * 4 + i * 4 + c] = v } } }
+    for (let i = 0, m = 0; i < ni; i++) { const x = m - (d[p + i] | d[p + ni + i] << 8 | d[p + ni * 2 + i] << 16); I[i] = x; if (x >= m) m = x + 1 } p += ni * 3
+  }
+  return buf
+}
 /* kamera → matritsa: nuqtaning suratdagi joyi (xy) va undan uzoqligi (w) */
 const NF = D => [D * .55, D * 1.6], mat = (c, D) => { const [n, f] = NF(D), A = (f + n) / (f - n), B = -2 * f * n / (f - n), row = (v, k) => [v[0] * k, v[1] * k, v[2] * k, -(v[0] * c.C[0] + v[1] * c.C[1] + v[2] * c.C[2]) * k], w = row(c.f, 1); return new Matrix4().set(...row(c.r, 1 / c.tx), ...row(c.u, 1 / c.ty), w[0] * A, w[1] * A, w[2] * A, w[3] * A + B, ...w) }
 /** suratlar to‘plami: 0 — asosiy burchak (alohida, zich surat), 1…6 — atrofi va tepasi */

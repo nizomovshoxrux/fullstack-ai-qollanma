@@ -8,7 +8,8 @@ import Ring from './Ring.vue'
 import Logo from './Logo.vue'
 import { route, chHash, volHash } from '../lib/router.js'
 import { VOLUMES, STATUS } from '../lib/volumes.js'
-import { vdata, loadVolume, stationsOf, chapterProgress, zoneOf, doneCount, allExerciseIds, level, xpTotal, volProgress, lastVisit } from '../lib/store.js'
+import JAMI from '../lib/jami.json'
+import { vdata, loadVolume, stationsOf, chapterProgress, zoneOf, doneCount, level, xpTotal, volProgress, lastVisit } from '../lib/store.js'
 defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
 
@@ -38,7 +39,7 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
     </a>
     <div class="sb-nav">
       <a href="#" :class="{ on: route.name === 'home' && !route.sec }" :aria-current="route.name === 'home' ? 'page' : null" title="Bosh sahifa"><Icon name="home" /><span>Bosh sahifa</span></a>
-      <a href="#mashqlar" :class="{ on: route.name === 'exercises' }" :aria-current="route.name === 'exercises' ? 'page' : null" title="Mashqlar"><Icon name="grid" /><span>Mashqlar</span><em>{{ doneCount }}/{{ allExerciseIds.length }}</em></a>
+      <a href="#mashqlar" :class="{ on: route.name === 'exercises' }" :aria-current="route.name === 'exercises' ? 'page' : null" title="Mashqlar"><Icon name="grid" /><span>Mashqlar</span><em>{{ doneCount }}/{{ JAMI.ex }}</em></a>
       <a href="#lab" :class="{ on: route.name === 'lab' }" :aria-current="route.name === 'lab' ? 'page' : null" title="Laboratoriya"><Icon name="flask" /><span>Laboratoriya</span><em>{{ SIMS.length }}</em></a>
       <a href="#takror" :class="{ on: route.name === 'review' }" :aria-current="route.name === 'review' ? 'page' : null" title="Takrorlash"><Icon name="cards" /><span>Takrorlash</span><em v-if="queue.length" class="sb-due">{{ queue.length }}</em></a>
       <a href="#lugat" :class="{ on: route.name === 'glossary' }" :aria-current="route.name === 'glossary' ? 'page' : null" title="Lug‘at"><Icon name="book" /><span>Lug‘at</span></a>

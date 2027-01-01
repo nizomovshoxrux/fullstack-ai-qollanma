@@ -9,11 +9,12 @@ import Heatmap from '../components/Heatmap.vue'
 import { SIMS, seen, simsOf } from '../sim/registry.js'
 import LabCard from '../components/LabCard.vue'
 import { queue } from '../lib/srs.js'
+import JAMI from '../lib/jami.json'
 import { route, chHash, exHash } from '../lib/router.js'
 import { volByN } from '../lib/volumes.js'
 import {
   P, profile, vdata, chapterProgress, currentChapter, lastVisit, xpTotal, level, todayXp, DAILY_GOAL,
-  streak, doneCount, allExerciseIds, readCount, allStudy, ACHIEVEMENTS, LEVELS, isDone,
+  streak, doneCount, readCount, allStudy, ACHIEVEMENTS, LEVELS, isDone,
 } from '../lib/store.js'
 
 const hour = new Date().getHours()
@@ -70,7 +71,7 @@ onMounted(() => {
     <section class="stn">
       <div :title="`Bugun ${todayXp} XP`"><Ring :value="goalPct" :size="54" :width="7" color="var(--acc)" track="var(--panel2)" /><span><b>{{ todayXp }}<small>/{{ DAILY_GOAL }}</small></b><span>bugungi XP</span></span></div>
       <div><span><b>{{ streak }}</b><span>kun ketma-ket</span></span></div>
-      <a href="#mashqlar"><span><b>{{ doneCount }}<small>/{{ allExerciseIds.length }}</small></b><span>mashq bajarildi</span></span></a>
+      <a href="#mashqlar"><span><b>{{ doneCount }}<small>/{{ JAMI.ex }}</small></b><span>mashq bajarildi</span></span></a>
       <div><span><b>{{ readCount }}<small>/{{ allStudy.length }}</small></b><span>bob o‘qildi</span></span></div>
     </section>
     <FilmPlayer v-if="started" />

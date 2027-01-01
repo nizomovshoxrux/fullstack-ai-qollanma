@@ -146,6 +146,9 @@ def main():
     if cat.parent.exists():
         cat.write_text(json.dumps(catalog, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
         print("catalog.json", len(catalog["exercises"]), "exercises", len(catalog["chapters"]), "chapters", len(catalog["cards"]), "cards")
+    # bosh sahifa jami sonlarni tomlar yuklanishini kutmasdan ko‘rsatadi
+    jami = {"ex": len(catalog["exercises"]), "ch": len(catalog["chapters"]), "cards": len(catalog["cards"])}
+    (REPO / "app" / "src" / "lib" / "jami.json").write_text(json.dumps(jami, sort_keys=True) + "\n", encoding="utf-8")
     if build.QA_MISSING:
         raise SystemExit(f"javobsiz nazorat savollari: {len(build.QA_MISSING)} — {', '.join(build.QA_MISSING[:6])}. Savol ostiga `   = javob` yozing.")
     if build.ODDIY_MISSING:

@@ -1,7 +1,7 @@
 /* Namuna sahnasi: bitta so‘rovning to‘liq yo‘li. Hamma harakat bitta vaqt chizig‘iga bog‘langan: oldinga, orqaga surish va sekinlatish mumkin. */
 import { BoxGeometry, BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Quaternion, ShaderMaterial, Vector3 } from 'three'
 import { COL, Stage, clamp, curve, hash, lerp, loadTex, premul, s5, spring, ss, win } from './sahna.js'
-import { geom } from './model.js'
+import { yoyish, geom } from './model.js'
 import { Cable, Pools } from './kabel.js'
 import { Badge, Slab, face, font, paint, txt } from './karta.js'
 import { CW, CX, CY, MODAL } from './ekran.js'
@@ -10,7 +10,7 @@ import { Sound, cues } from './ovoz.js'
 const V = (x, y, z) => new Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _q = new Quaternion(), _r = new Quaternion(), X1 = V(1, 0, 0), Y1 = V(0, 1, 0), Z1 = V(0, 0, 1)
 /** hi — katta va zich ekranlar uchun 2 barobar aniq suratlar */
 export async function loadAssets(base, onp = () => {}, hi = false) {
-  const model = await (await fetch(base + 'model.json')).json(), buf = Uint8Array.from(atob(model.b64), c => c.charCodeAt(0)).buffer, A = { model, base, geo: {} }; for (const k in model.dev) { A.geo[k] = {}; for (const q in model.dev[k].geo) A.geo[k][q] = geom(model.dev[k].geo[q], buf) }
+  const model = await (await fetch(base + 'model.json')).json(), buf = await yoyish(model), A = { model, base, geo: {} }; for (const k in model.dev) { A.geo[k] = {}; for (const q in model.dev[k].geo) A.geo[k][q] = geom(model.dev[k].geo[q], buf) }
   const L = [['server', { aniso: 8 }], ['laptop', { aniso: 8 }], ['hdd', { aniso: 8 }], ['plata'], ['sovut'], ['hdd_H0'], ['server_L'], ['server_P', { mip: false }], ['yorug', { mip: false }], ['server_s'], ['laptop_s'], ['hdd_s']]; let n = 0; await Promise.all(L.map(async ([k, o]) => { A[k] = await loadTex(base + k + (hi && model.hi?.includes(k) ? '2' : '') + '.webp', o); onp(++n / L.length) })); return A
 }
 /** qolgan tomonlarning suratlari: sahna boshlangach, orqa fonda yuklanadi */
@@ -157,7 +157,7 @@ export class Film {
     if (!bad && t > 16.3 && t < 18.75) { const g = R[2].g, hd = this.dsk.head(_h); for (let i = 0; i < 70; i++) { const u = (t - 16.4 - i / 70 * 1.72) / .62; if (u < 0 || u > 1) continue; const h = hash(i * 1.7), e = u * u * (3 - 2 * u), p = _p.set((i / 70 - .5) * 11.6, -1.2 + h * 1.6, .4).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion).add(g.position).lerp(hd, e).addScaledVector(rt, arc(u) * (h - .5) * 5).addScaledVector(up, arc(u) * 1.6); this.bits.add(p, lerp(.72, .24, ss(.5, 1, u)), h > .45, [lerp(.16, .55, u), lerp(.40, .78, u), 1], win(0, 1, u, .12, .12)) } }
     c1.end(); c2.end()
   }
-  label() { const s = this.s, t = this.t; for (const n of this.notes) if (n.show) { const a = !n.m || n.m === this.mode ? win(n.t[0], this.mode === 'bad' ? Math.min(12.05, n.t[1]) : n.t[1], t, .25) : 0; n.show(a, a > 0 ? s.px(n.p) : null) } const big = s.vh0 * s.cam.aspect > 176 && s.hand.z < 2.2; for (const g of this.tags) { let p = null; if (big && g.d.b.seen) { let x0 = 1e9, x1 = -1e9, y = -1e9; for (const c of g.c) { const q = s.px(c); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y = Math.max(y, q[1]) } p = [(x0 + x1) / 2, y + 2] } g.show(!!p && p[0] > 60 && p[0] < s.w - 60 && p[1] > 60 && p[1] < s.h - s.pad - 34, p) } }
+  label() { const s = this.s, t = this.t; for (const n of this.notes) if (n.show) { const a = !n.m || n.m === this.mode ? win(n.t[0], this.mode === 'bad' ? Math.min(12.05, n.t[1]) : n.t[1], t, .25) : 0; n.show(a, a > 0 ? s.px(n.p) : null) } const big = s.vh0 * s.cam.aspect > 176 && s.hand.z < 2.2, put = []; for (const g of this.tags) { let p = null; if (big && g.d.b.seen) { let x0 = 1e9, x1 = -1e9, y = -1e9; for (const c of g.c) { const q = s.px(c); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y = Math.max(y, q[1]) } p = [(x0 + x1) / 2, y + 2] } g.show(!!p && p[0] > 60 && p[0] < s.w - 60 && p[1] > 60 && p[1] < s.h - s.pad - 34, p, put) } }
   seek(t) { this.t = clamp(t, 0, this.story.dur); this.trail.forEach(q => (q.length = 0)) }
   set(mode) { if (mode === this.mode) return; this.mode = mode; this.seek(0) }
 }

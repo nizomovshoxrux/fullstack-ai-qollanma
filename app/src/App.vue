@@ -21,7 +21,7 @@ import GlossaryView from './views/GlossaryView.vue'
 import AccountModal from './components/AccountModal.vue'
 import { BACKEND, auth, initAuth } from './lib/backend.js'
 import { route, VT } from './lib/router.js'
-import { content, contentError, loadVolume, startSync, checkAchievements, profile } from './lib/store.js'
+import { content, contentError, loadVolume, startSync, checkAchievements, profile, lastVisit } from './lib/store.js'
 import { VOLUMES } from './lib/volumes.js'
 import { queue } from './lib/srs.js'
 
@@ -59,13 +59,21 @@ function onDocClick(e) {
     tryState.open = true
   }
 }
+/** 3D sahna tayyor bo‘lishini kutadi. Foydalanuvchi boshqa sahifa yoki qidiruvni ochsa yoki 8 soniya o‘tsa — kutmaydi */
+const sahnadanKeyin = () => new Promise(done => {
+  const stop = watch(() => [route.name, search.value], ok), t = setTimeout(ok, 8000)
+  function ok() { stop(); clearTimeout(t); removeEventListener('film-tayyor', ok); done() }
+  addEventListener('film-tayyor', ok)
+})
 onMounted(async () => {
   const authReady = BACKEND ? initAuth() : null
   window.addEventListener('keydown', onKey)
   document.addEventListener('click', onDocClick)
   if (route.vol != null && route.vol !== 1) loadVolume(route.vol)
   await loadVolume(1)
-  // the other written volumes load in the background so search, totals and the network map see them
+  // Qolgan tomlar orqa fonda yuklanadi: qidiruv, takrorlash va umumiy hisob ularni ko‘radi. Bosh sahifada avval 3D sahna yuklansin.
+  if (lastVisit.vol) loadVolume(lastVisit.vol)
+  if (route.name === 'home') await sahnadanKeyin()
   await Promise.all(VOLUMES.filter(v => v.file && v.n !== 1).map(v => loadVolume(v.n)))
   checkAchievements()
   if (authReady) await authReady

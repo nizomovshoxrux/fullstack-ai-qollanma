@@ -40,7 +40,7 @@ jobs:
         run: python content/izoh-check.py
       - name: Generatsiya qilingan fayllar commit qilinganmi
         run: |
-          if ! git diff --exit-code --stat -- app/public app/src/styles app/src/lib/glossary.json api/src/progress/catalog.json; then
+          if ! git diff --exit-code --stat -- app/public app/src/styles app/src/lib/glossary.json app/src/lib/jami.json api/src/progress/catalog.json; then
             echo "::error::Kontent o‘zgargan, lekin JSON’lar yangilanmagan. Lokal: python content/export_app.py && python app/specs2json.py — so‘ng commit qiling."
             exit 1
           fi

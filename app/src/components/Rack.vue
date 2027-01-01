@@ -6,7 +6,7 @@ import { vdata, stationsOf, chapterProgress, currentChapter, volProgress } from 
 import { chHash, volHash } from '../lib/router.js'
 const rows = computed(() => VOLUMES.map(v => {
   const cur = currentChapter.value, pr = vdata[v.n] ? volProgress(v.n) : null
-  const bays = stationsOf(v.n).map(s => { const p = s.ch ? chapterProgress(s.ch) : null; return { num: s.num, t: s.short, href: s.ch ? chHash(v.n, s.num) : null, p: p ? p.pct : 0, c: !p ? 'na' : p.complete ? 'done' : p.pct > 0 ? 'part' : '', here: !!(cur && s.ch && (cur.vol ?? 1) === v.n && cur.num === s.num), m: p && p.total ? `${p.done}/${p.total} mashq` : '' } })
+  const bays = stationsOf(v.n).map(s => { const p = s.ch ? chapterProgress(s.ch) : null; return { num: s.num, t: s.short, href: v.file ? chHash(v.n, s.num) : null, p: p ? p.pct : 0, c: !p ? (v.file ? '' : 'na') : p.complete ? 'done' : p.pct > 0 ? 'part' : '', here: !!(cur && s.ch && (cur.vol ?? 1) === v.n && cur.num === s.num), m: p && p.total ? `${p.done}/${p.total} mashq` : '' } })
   return { ...v, bays, pct: pr ? Math.round(pr.pct * 100) : 0 }
 }))
 const tip = ref(null)

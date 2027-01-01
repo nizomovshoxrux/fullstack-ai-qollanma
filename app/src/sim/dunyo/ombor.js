@@ -1,12 +1,10 @@
 /* Qurilmalar ombori: shakl va suratlar bir marta yuklanadi, keyin hamma sahnalar birga ishlatadi. Ko‘p yig‘ilsa, eskisi bo‘shatiladi. */
-import { geom, Views } from '../film/model.js'
+import { geom, ochish, Views } from '../film/model.js'
 import { tex } from '../film/sahna.js'
 const BASE = './qurilma/', MAX = 9
 export const kichik = () => innerWidth < 720 || (navigator.deviceMemory || 8) < 4
 const bitmap = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }) }
 const slice = (im, x, y, w, h, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, W, H); return c }
-/** gzip → baytlar */
-async function ochish(b64) { const u = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); if (typeof DecompressionStream === 'function') return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return (await import('three/examples/jsm/libs/fflate.module.js')).gunzipSync(u) }
 /** ustun-ustun va farq ko‘rinishida yozilgan shaklni videokarta o‘qiydigan tartibga keltiradi */
 function yoy({ o, nv, ni }, b) {
   const big = nv > 65535, out = new ArrayBuffer(nv * 16 + ni * (big ? 4 : 2)), P = new Uint16Array(out, 0, nv * 4), N = new Int8Array(out, nv * 8, nv * 4), C = new Uint8Array(out, nv * 12, nv * 4), I = new (big ? Uint32Array : Uint16Array)(out, nv * 16, ni)
