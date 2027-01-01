@@ -7,7 +7,7 @@ import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
 import { usePlayer, fmt, COLORS, reduced, plain, readMs } from './player.js'
 import Kino from './kino/Kino.vue'
-import { pref } from './three/gl.js'
+import { pref, canGL } from './three/gl.js'
 import { GLOSSARY, loadGlossary, refFor, defHtml } from '../lib/terms.js'
 
 const props = defineProps({ scene: Object })
@@ -122,7 +122,7 @@ const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset }
   total: () => steps.value.length,
   jump,
   async enter(i, ctx) {
-    apply(steps.value[i]); picked.value = ''
+    if (view.value === 'net' && kn.value) kn.value.wake(); apply(steps.value[i]); picked.value = ''
     kn.value && kn.value.look(focus.value && !msgsOf(i).length ? [...focus.value] : msgsOf(i).length ? [msgsOf(i)[0].f, msgsOf(i)[0].t] : null)
     if (!(await ctx.sleep(reduced() ? 60 : 700))) return
     for (const m of msgsOf(i)) {
@@ -151,8 +151,8 @@ function answer(i, o) { if (answers[akey(i)] == null) { answers[akey(i)] = o; if
 function setVariant(i) { vi.value = i; reset(); nextTick(() => { if (!reduced()) play() }) }
 
 /* ---- ko‘rinish: sahna yoki ketma-ketlik ---- */
-const view = ref('net')
-function look(v) { if (v !== view.value) { pause(); view.value = v } }
+const gl = canGL() && !reduced(), view = ref('net'), mode = ref(gl && !pref.flat ? '3d' : '2d')
+function look(v) { const n = v === 'seq' ? 'seq' : 'net'; if (n !== view.value) { pause(); view.value = n } if (n === 'net' && v !== 'net' && v !== mode.value) { pause(); mode.value = v; pref.flat = v === '2d' } }
 // panelni bosish: bu qurilma nima, hozir unda nima bor, qaysi xabarlar o‘tdi
 const picked = ref('')
 onMounted(loadGlossary)
@@ -237,13 +237,14 @@ defineExpose({ play, pause })
         <div class="sim-vw">
         <div class="sim-top">
           <div class="sim-view" role="tablist" aria-label="Ko‘rinish">
-            <button type="button" role="tab" :aria-selected="view === 'net'" @click="look('net')"><Icon name="scene" :size="14" /> Jonli sahna</button>
-            <button type="button" role="tab" :aria-selected="view === 'seq'" @click="look('seq')"><Icon name="seq" :size="14" /> Ketma-ketlik</button>
+            <button v-if="gl" type="button" role="tab" :aria-selected="view === 'net' && mode === '3d'" @click="look('3d')">3D</button>
+            <button type="button" role="tab" :aria-selected="view === 'net' && mode === '2d'" @click="look('2d')">2D</button>
+            <button type="button" role="tab" :aria-selected="view === 'seq'" @click="look('seq')">Sxema</button>
           </div>
           <div class="sim-leg"><span v-for="l in legend" :key="l.k"><i :style="{ background: l.c }"></i>{{ l.label }}</span></div>
         </div>
         <div v-show="view === 'net'" class="sim-kn">
-          <Kino ref="kn" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="58" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode">
+          <Kino ref="kn" :mode="mode" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="58" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode" @flat="mode = '2d'">
             <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
           </Kino>
         </div>

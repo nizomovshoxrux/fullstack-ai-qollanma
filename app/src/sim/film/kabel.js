@@ -2,10 +2,10 @@
 import { BufferAttribute, BufferGeometry, CubicBezierCurve3, CurvePath, LineCurve3, Mesh, ShaderMaterial, TubeGeometry, Vector3, Vector4 } from 'three'
 import { premul } from './sahna.js'
 export class Cable {
-  /** pts: kubik egri chiziq nuqtalari (har 3 tasi keyingi bo‘lak) */
-  constructor(stage, pts, r = .46) {
-    const c = new CurvePath(); for (let i = 0; i + 3 < pts.length; i += 3) c.add(new CubicBezierCurve3(pts[i], pts[i + 1], pts[i + 2], pts[i + 3])); this.stage = stage; this.r = r; this.N = 240; this.P = c.getSpacedPoints(this.N); this.L = c.getLength(); this.pulses = []
-    const path = { getPointAt: (u, o = new Vector3()) => o.copy(this.at(u)), getTangentAt: (u, o = new Vector3()) => o.copy(this.at(Math.min(1, u + .004), _a)).sub(this.at(Math.max(0, u - .004), _b)).normalize() }, g = new TubeGeometry(Object.assign(new LineCurve3(new Vector3(), new Vector3(1)), path, { computeFrenetFrames: LineCurve3.prototype.computeFrenetFrames }), 200, r, 12)
+  /** pts: kubik egri chiziq nuqtalari (har 3 tasi keyingi bo‘lak) yoki tayyor, teng oraliqli nuqtalar (P, L) */
+  constructor(stage, pts, r = .46, P = null, L = 0) {
+    this.stage = stage; this.r = r; this.N = 240; this.pulses = []; if (P) { this.P = P; this.N = P.length - 1; this.L = L } else { const c = new CurvePath(); for (let i = 0; i + 3 < pts.length; i += 3) c.add(new CubicBezierCurve3(pts[i], pts[i + 1], pts[i + 2], pts[i + 3])); this.P = c.getSpacedPoints(this.N); this.L = c.getLength() }
+    const path = { getPointAt: (u, o = new Vector3()) => o.copy(this.at(u)), getTangentAt: (u, o = new Vector3()) => o.copy(this.at(Math.min(1, u + .004), _a)).sub(this.at(Math.max(0, u - .004), _b)).normalize() }, g = new TubeGeometry(Object.assign(new LineCurve3(new Vector3(), new Vector3(1)), path, { computeFrenetFrames: LineCurve3.prototype.computeFrenetFrames }), P ? 110 : 200, r, P ? 9 : 12)
     this.u = { ...stage.U, len: { value: this.L }, pu: { value: Array.from({ length: 6 }, () => new Vector4(-99, 1, 1, 0)) }, pc: { value: Array.from({ length: 6 }, () => new Vector3()) } }
     const m = new ShaderMaterial({ uniforms: this.u, vertexShader: 'varying vec3 N, P; varying float s; uniform float len; void main(){ N = normalize(normal); P = position; s = uv.x * len; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec3 N, P; varying float s; uniform vec3 eye; uniform float expo; uniform vec4 pu[6]; uniform vec3 pc[6];
 void main(){ vec3 n = normalize(N), V = normalize(eye - P); float nv = max(dot(n, V), 0.); vec3 R = reflect(-V, n); float top = smoothstep(.55, .95, R.z) * smoothstep(1., .9, R.z * .5 + .5 - .12), side = smoothstep(.55, .9, dot(R, normalize(vec3(-.8, -.25, .45)))), back = smoothstep(.5, .9, dot(R, normalize(vec3(.2, .9, .35))));

@@ -7,7 +7,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 // studiya ranglari: to‘yingan, lekin “konfet” emas
-const SCENE = { blue: '#4f8dff', teal: '#22c3ab', amber: '#f0a93c', coral: '#f0614a', violet: '#8f6dfa', green: '#3fc978', cyan: '#33b6ea', gray: '#7f92b5' }
+const SCENE = { blue: '#3f7df2', teal: '#1fae9a', amber: '#f39a2b', coral: '#ee4f36', violet: '#8462f0', green: '#2fb56a', cyan: '#2aa5dc', gray: '#8b939e' }
 const NAMES = { blue: '--blue', teal: '--teal', amber: '--amber', coral: '--coral', violet: '--v4', green: '--v2', cyan: '--v5', gray: '--muted' }
 function parse(s) {
   const m = s.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/)
@@ -24,7 +24,7 @@ export function palette(el) {
   const P = { dark: true, bg: C('#15181c'), panel: get('--panel'), panel2: get('--panel2'), line: get('--line'), ink: C('#eef4ff') }
   for (const k of Object.keys(NAMES)) P[k] = C(SCENE[k])
   p.remove()
-  return Object.assign(P, { body: C('#435264'), body2: C('#333a42'), night: C('#16191d'), pad: C('#30373e'), board: C('#1c2024'), fog: C('#20252a'), metal: C('#282e34'), glass: C('#1e2227'), white: C('#ffffff') })
+  return Object.assign(P, { body: C('#565d66'), body2: C('#33373d'), night: C('#15171a'), pad: C('#3a3f46'), board: C('#1c1f23'), fog: C('#202327'), metal: C('#3a3f45'), glass: C('#1b1e22'), white: C('#ffffff') })
 }
 
 export class Kit {
@@ -36,7 +36,7 @@ export class Kit {
     const { role = 'body', glow = 0, basic = false, ...rest } = o, c = color.isColor ? color : new Color(color)
     const f = this.mats.find(m => m.userData.role === role && m.userData.base.equals(c) && m.userData.glow === glow && m.userData.basic === basic && !Object.keys(rest).length && !m.userData.own)
     if (f) return f
-    const m = basic ? new MeshBasicMaterial({ color: c, ...rest }) : new MeshStandardMaterial({ color: c, roughness: .36, metalness: .28, ...rest })
+    const m = basic ? new MeshBasicMaterial({ color: c, ...rest }) : new MeshStandardMaterial({ color: c, roughness: .36, metalness: .5, ...rest })
     if (glow && !basic) { m.emissive = c.clone(); m.emissiveIntensity = glow }
     m.userData = { role, base: c.clone(), glow, basic, own: Object.keys(rest).length > 0 }
     this.mats.push(m); return m
