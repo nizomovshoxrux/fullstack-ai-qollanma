@@ -11,6 +11,13 @@ versions: holat — 2026-yil 25-dekabr
 lead: Baza va serverlar saytga qaraganda sekinroq o‘zgaradi, lekin har o‘zgarishi qimmatroq: baza versiyasini yangilash uchun reja va zaxira kerak. So‘nggi 15 oyda PostgreSQL’ning ikki yangi versiyasi chiqdi, Prisma qaytadan yozildi, MinIO’ning bepul versiyasi to‘xtadi, GitHub xavfli sozlamani o‘chirdi. Bobda shularning hammasi bir joyda: nima o‘zgardi, TaskFlow’ga ta’siri va xavfsiz yangilash tartibi.
 ---
 
+::: oddiy hdd / Baza / yangi versiya | hujjat / Reja / zaxira bilan | server / Server / xavfsiz yangilanadi
+Yurak jarrohligini shoshib qilishmaydi: avval tahlil, zaxira qon, keyin operatsiya. Bazani yangilash ham shunga o‘xshaydi. Bob nima o‘zgarganini aytadi va har biriga shoshilinchmi yoki kutsa bo‘ladimi — belgilab beradi.
+- Nima o‘zgarganini bir joyda ko‘rasiz
+- Bazani yangilash rejasini tuzasiz
+- Xavfli sozlamalarni almashtirasiz
+:::
+
 ## 15 oylik xronologiya
 
 ::: sim yangilik-data | O‘n olti voqea: baza, kesh, konteyner, CI va kuzatuvda nima o‘zgardi.

@@ -11,6 +11,13 @@ versions: API 2026-10-21 · TS SDK 1.0 · MCP 2026-07-28 · Voyage 4 · OWASP LL
 lead: AI juda tez o‘zgaradi: bir yil oldin yozilgan kod bugun xato berishi mumkin. 2025-yil noyabridan 2026-yil dekabrigacha Claude’ning yangi avlodi chiqdi, API’dan ba’zi sozlamalar olib tashlandi, MCP soddalashdi. Bobda shu o‘zgarishlar tartib bilan, eski kodni nimaga almashtirish jadvali va yangiliklardan orqada qolmaslik yo‘li bor. Ma’lumotlar **2026-yil dekabr oxiri** holatiga ko‘ra, rasmiy manbalardan.
 ---
 
+::: oddiy globus / Yangiliklar / har oy | hujjat / Jadval / eskisi → yangisi | server / Kodingiz / moslanadi
+Shaharda yo‘llar o‘zgardi: eski xarita bilan yursangiz, boshi berk ko‘chaga kirasiz. AI’da yo‘llar har oyda o‘zgaradi. Bob — yangilangan xarita: qaysi yo‘l yopildi, o‘rniga qaysi biri ochildi.
+- Eskirgan sozlamalarni topasiz
+- Kodni qadam-baqadam yangilaysiz
+- Yangiliklarni oyiga bir marta ko‘rib chiqasiz
+:::
+
 ## Xronologiya
 
 ::: sim yangilik-ai | O‘n besh voqea: har birida kodingizda nima o‘zgaradi.

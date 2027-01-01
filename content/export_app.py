@@ -111,6 +111,7 @@ def export(vol, src, out_name):
             "versions": m.get("versions", ""),
             "lead": build.MD.renderInline(m.get("lead", "")),
             "toc": toc,
+            "odd": ch.get("odd"),
             "blocks": merged,
             "exercises": exs,
             "api": ch.get("api", 0),
@@ -147,6 +148,8 @@ def main():
         print("catalog.json", len(catalog["exercises"]), "exercises", len(catalog["chapters"]), "chapters", len(catalog["cards"]), "cards")
     if build.QA_MISSING:
         raise SystemExit(f"javobsiz nazorat savollari: {len(build.QA_MISSING)} — {', '.join(build.QA_MISSING[:6])}. Savol ostiga `   = javob` yozing.")
+    if build.ODDIY_MISSING:
+        print("“::: oddiy” bloki yo‘q:", len(build.ODDIY_MISSING), ", ".join(build.ODDIY_MISSING[:6]))
     glossary.main()
     # e2e/try-check.cjs shu ro‘yxatni brauzerda bajarib, content/runnable.json ni yangilaydi
     tmp = REPO / "out"

@@ -11,6 +11,13 @@ versions: holat — 2026-yil 25-dekabr
 lead: Frontend asboblari tez o‘zgaradi. Bu bobda so‘nggi 15 oyda nima o‘zgargani, hozir qaysi versiya ishlatilishi va sizga nimasi muhimligi bir joyda. Oxirida — yangiliklarni qayerdan va qancha vaqtda bir kuzatish. Versiyalar npm va rasmiy e’lonlar bo‘yicha tekshirilgan.
 ---
 
+::: oddiy globus / Yangiliklar / har hafta | darvoza / Elak / kerakmi? | laptop / Loyiha / yangilanadi
+Dori qutisida yaroqlilik muddati yozilgan. Dasturiy kutubxonada ham shunday: eskisi ishlab turadi-yu, himoyasiz qoladi. Lekin har yangi chiqqanini ichish ham shart emas. Bob nima o‘zgarganini va sizga qaysi biri tegishli ekanini aytadi.
+- Hozir qaysi versiya ishlatilishini bilasiz
+- Yangilashni shoshmasdan rejalaysiz
+- Oyiga yarim soatda yangiliklardan xabardor bo‘lasiz
+:::
+
 ## 15 oylik xronologiya
 
 ::: sim yangilik-frontend | Yigirma voqea: har birida nima o‘zgargani va sizga ta’siri.

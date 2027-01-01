@@ -11,6 +11,13 @@ versions: RFC 9110 (HTTP Semantics) · RFC 9457 (Problem Details) · OpenAPI 3.2
 lead: API — server bilan uni ishlatadiganlar (sayt, telefon ilovasi) orasidagi kelishuv: qaysi manzilga nima yuborilsa, nima qaytadi. Uni keyin o‘zgartirsangiz, hamma ilova buziladi. Bobda so‘rov va javob qismlari, qaysi kodni qachon qaytarish, manzillarni nomlash, sahifalash, takroriy so‘rovdan himoya va xatolar ko‘rinishi TaskFlow misolida tushuntiriladi.
 ---
 
+::: oddiy telefon / Mijoz / so‘raydi | hujjat / Kelishuv / API qoidasi | server / Server / javob beradi
+Pochtada blankaning joylari aniq: kimga, qayerdan, og‘irligi. Har kim o‘zicha yozsa, xat yetib bormaydi. REST — saytlar uchun shunday kelishuv: qaysi manzil nimani bildiradi, muvaffaqiyat va xato qanday aytiladi. Kelishuv yaxshi bo‘lsa, uni ko‘rmagan odam ham ishlata oladi.
+- Manzil va javob kodlarini to‘g‘ri tanlaysiz
+- Xatoni tushunarli qaytarasiz
+- To‘lov ikki marta o‘tib ketishining oldini olasiz
+:::
+
 ## HTTP: so‘rov va javob
 
 **Nima bu.** HTTP — brauzer va server gaplashadigan til. So‘rovda **metod** (nima qilish), **manzil** (nima ustida), **headerlar** (qo‘shimcha ma’lumot) va ba’zan **tana** (yuborilayotgan ma’lumot) bo‘ladi. Javobda — **kod** (qanday tugadi), headerlar va tana.

@@ -11,6 +11,13 @@ versions: Nuxt 4.7 · Vue 3.5 · pnpm workspaces
 lead: Arxitektura — keyin o‘zgartirish qiyin bo‘lgan qarorlar: sahifa qayerda tayyorlanadi, fayllar qanday papkalarga bo‘linadi, ma’lumot qanday yo‘ldan o‘tadi, ruxsat qayerda tekshiriladi. Bobda har qarorning variantlari, narxi va qaysi loyihaga qaysi biri mosligi ko‘rsatiladi. Server arxitekturasi 2-tomda.
 ---
 
+::: oddiy hujjat / Talab / nima kerak | konveyer / Tuzilma / qayerda nima turadi | laptop / Loyiha / oson o‘sadi
+Kichik kvartirada buyumlar istalgan joyda tursa ham topasiz. Omborda esa javonlarning raqami bo‘lmasa, bitta qutini topishga yarim kun ketadi. Loyiha ham shunday o‘sadi. Arxitektura — qaysi narsa qayerda turishini va keyin nimani o‘zgartirish oson bo‘lishini oldindan kelishish.
+- Loyihangizga mos tuzilmani tanlaysiz
+- Papkalarni kim kelsa ham tushunadigan qilasiz
+- Qarorlaringizni sababi bilan yozib qo‘yasiz
+:::
+
 ## Arxitektura qaysi savollarga javob beradi
 
 Uy qurishda devorni bo‘yash oson, poydevorni ko‘chirish qiyin. Kodda ham shunday: tugma rangi bir daqiqada o‘zgaradi, papkalar tuzilishi esa haftalab. Shuning uchun quyidagi savollarga boshida javob beriladi:

@@ -11,6 +11,13 @@ versions: Messages API tools · strict tool use · @anthropic-ai/sdk 1.25
 lead: Modelning o‘zi bazangizga kira olmaydi, soatni bilmaydi va xat yubora olmaydi. **Tool calling** shu bo‘shliqni to‘ldiradi: siz unga “mana shunday funksiyalarim bor” deysiz, u kerak bo‘lganda “falonchisini mana bu qiymatlar bilan chaqir” deydi, **sizning kodingiz** bajarib, natijasini qaytaradi. Bobda funksiyani modelga qanday tushuntirish, bu aylanma kodi, xatolar, xavfli amallarda tasdiq so‘rash o‘rgatiladi. Oxirida TaskFlow uchun AI yordamchi yoziladi.
 ---
 
+::: oddiy ai / Model / “shuni chaqir” deydi | server / Kodingiz / bajaradi | hdd / Baza / natija beradi
+Boshliq o‘zi omborga bormaydi: “nechta qolganini bilib kel” deydi, siz borib kelasiz, u qaror qiladi. Model ham shunday: qo‘li yo‘q, faqat ayta oladi. Nimani bajarish va nimani rad etish — sizning kodingiz qo‘lida.
+- Modelga funksiyalaringizni tushuntirasiz
+- So‘rov–natija aylanmasini yozasiz
+- Xavfli amalni o‘zingiz nazorat qilasiz
+:::
+
 ## Asbob nima
 
 **Bu nima.** **Asbob** (tool) — modelga ishlatishga ruxsat berilgan funksiya. Unga uch narsa yoziladi: **nomi**, **qachon ishlatilishi** va **qanday qiymat olishi**.

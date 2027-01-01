@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · /code-review · /security-review · /verify · 
 lead: Agent bir soatda yozgan kodni o‘qish ko‘pincha uni yozishdan qiyinroq. U chiroyli ko‘rinadi, testlari “o‘tadi”, izohida “hammasi tayyor” deyiladi. Lekin uni qabul qiladigan **siz**, saytda buzilsa javob beradigan ham siz. Bobda AI kodidagi eng ko‘p uchraydigan xatolar, agentga o‘zini tekshirtirish, testni oldin yozish, avtomatik tekshiruvlar va o‘zingiz nimaga qarashingiz kerakligi tushuntiriladi.
 ---
 
+::: oddiy ai / Agent / yozdi | konveyer / Tekshiruvlar / elakdan o‘tkazadi | odam / Siz / javobgar
+Tarjimon xatni chiroyli o‘girib berdi. Siz til bilmaysiz va imzo chekdingiz. Xato chiqsa, javobni siz berasiz. AI kodi ham chiroyli ko‘rinadi, shuning uchun uni ishonch bilan emas, savol bilan o‘qish kerak.
+- AI kodidagi odatiy xatolarni taniysiz
+- Testni oldin yozib, aldashning yo‘lini yopasiz
+- Qaysi joyga ko‘proq qarashni bilasiz
+:::
+
 ## Nega AI kodi alohida e’tibor talab qiladi
 
 **Asosiy fikr.** Agent yozgan kodga begona odam kodi kabi emas, **o‘zingiz yozib, eslamay qolgan kod** kabi qarang: u baribir sizniki bo‘ladi.

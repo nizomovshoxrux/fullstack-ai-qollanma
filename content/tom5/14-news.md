@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · claude-code-action@v1 · Agent SDK · Agent Ski
 lead: Claude Code juda tez o‘zgaradi: har hafta yangi versiya chiqadi, sozlamalarning boshlang‘ich qiymati almashadi, kechagi maslahat bugun kerak bo‘lmay qoladi. Bobda uch narsa bor: qanday voqealar bo‘lgani va ular **nimani o‘zgartirgani**, eski sozlama va buyruqlarni yangisiga almashtirish ro‘yxati, yangiliklarni qanday kuzatib borish. Holat — **2026-yil dekabr**.
 ---
 
+::: oddiy globus / Yangiliklar / har hafta | hujjat / Xronologiya / nima o‘zgardi | laptop:term / Sozlama / yangilanadi
+Telefon yangilangach, tugma boshqa joyga o‘tib qolgani tanish holat. Claude Code’da bu har hafta bo‘ladi. Bob qaysi o‘zgarish sizga tegishli va eski odatni nimaga almashtirishni ko‘rsatadi.
+- Eskirgan buyruq va sozlamani almashtirasiz
+- Yangi imkoniyatdan foydalanasiz
+- Kuzatish uchun bitta manbani tanlaysiz
+:::
+
 ## Xronologiya
 
 ::: sim yangilik-cc | O‘n besh bekat: terminaldagi sinovdan jamoa platformasigacha.

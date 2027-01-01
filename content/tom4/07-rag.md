@@ -11,6 +11,13 @@ versions: Voyage rerank-3 · pgvector 0.8 · Claude citations · PostgreSQL FTS
 lead: Model yordam sahifalaringizni, ichki qoidalaringizni va kechagi o‘zgarishlarni bilmaydi. So‘rasangiz, ishonch bilan to‘qib beradi. **RAG** — savolga tegishli joylarni hujjatlaringizdan **topib**, modelga berish va “faqat shularga qarab javob ber” deyish. Bobda qidiruvni yaxshilash, topilganini saralash, “topilmadi” holati, manba ko‘rsatish va natijani o‘lchash tushuntiriladi. Oxirida qachon RAG umuman kerak emasligi ham aytiladi.
 ---
 
+::: oddiy telefon / Savol / keladi | hujjat / Hujjatlar / kerakli beti topiladi | ai / Model / shunga qarab javob beradi
+Yopiq kitob imtihonida talaba yodidan aytadi va adashishi mumkin. Ochiq kitob imtihonida avval kerakli betni topadi, keyin javob yozadi va betini ko‘rsatadi. RAG — model uchun ochiq kitob imtihoni.
+- Hujjatlaringizdan javob topadigan yordamchi yasaysiz
+- “Bilmayman” deyishni o‘rgatasiz
+- Manbasini ko‘rsatasiz
+:::
+
 ## RAG qanday ishlaydi
 
 **Bu nima.** RAG (retrieval-augmented generation) — “avval topib ol, keyin javob ber”. Imtihonda daftarga qarab javob yozishga o‘xshaydi: model hammasini yoddan bilishi shart emas. Hujjat o‘zgarsa, modelni qayta o‘qitish kerak emas, har odamga faqat ruxsat etilgani ko‘rsatiladi va javob yonida manbasi turadi.

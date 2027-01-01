@@ -11,6 +11,13 @@ versions: Claude 5 oilasi · Claude Console Workbench
 lead: **Prompt** — modelga beradigan ko‘rsatmangiz. Yaxshi ko‘rsatma sehrli so‘zlardan iborat emas: u **yangi kelgan hamkasbga beriladigan aniq topshiriq**ka o‘xshaydi — nima qilish kerak, nima uchun, natija qanday bo‘lsin, bilmasa nima qilsin. Bobda shuni bosqichma-bosqich o‘rganasiz: umumiy ko‘rsatma, matnni qismlarga ajratish, misollar, uzun hujjatlar, javob shakli. Misol — TaskFlow’ga kelgan xatlarni saralash.
 ---
 
+::: oddiy odam / Siz / topshiriq berasiz | hujjat / Prompt / aniq yozilgan | ai / Model / to‘g‘ri bajaradi
+“Menga kechki ovqat tayyorla” desangiz, nima chiqishini bilmaysiz. “To‘rt kishiga, go‘shtsiz, yarim soatda, achchiq emas” desangiz — aynan keragi chiqadi. Prompt yozish sehrli so‘z izlash emas, aniq topshiriq berish.
+- Aniq va tekshirsa bo‘ladigan topshiriq yozasiz
+- Misol va kontekstni to‘g‘ri berasiz
+- Yomon javobning sababini topasiz
+:::
+
 ## Prompt — bu kod
 
 **Nega bunday deyiladi.** Ko‘rsatma modelning nima qilishini belgilaydi, xuddi funksiya kodi kabi. Shuning uchun u bilan koddek ishlanadi:

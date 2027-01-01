@@ -11,6 +11,13 @@ versions: bash · Git 2.98 · HTML/CSS Baseline 2026
 lead: Bu bobni yodlash shart emas — kerak bo‘lganda ochib qarang. Unda atamalar lug‘ati, har kuni ishlatiladigan buyruqlar, tekshiruv ro‘yxatlari va yakuniy loyiha bor: o‘z sahifangizni yozib, internetga chiqarasiz.
 ---
 
+::: oddiy hujjat / Shpargalka / ochib qaraysiz | laptop / Sahifangiz / yozasiz | globus / Internet / hamma ko‘radi
+Haydovchining mashinasida yo‘l xaritasi turadi: uni yodlamaydi, kerak bo‘lganda qaraydi. Bu bob shunday xarita. Oxirida esa imtihon emas, birinchi haqiqiy ish: o‘z sahifangizni internetga chiqarasiz va do‘stingizga havolasini yuborasiz.
+- Buyruq va qoidalarni tez topasiz
+- Birinchi sahifangizni hammaga ko‘rsatasiz
+- 1-tomga tayyormisiz — tekshirasiz
+:::
+
 ## A. Lug‘at
 
 | Atama | Inglizcha | Ma’nosi | Bob |

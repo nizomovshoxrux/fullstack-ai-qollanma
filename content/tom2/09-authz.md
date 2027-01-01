@@ -11,6 +11,13 @@ versions: OWASP API Top 10 (2023) · CASL 7 · nestjs-cls 7 · OpenFGA
 lead: Oldingi bobda “bu kim?” degan savolga javob berdik. Endi savol boshqa: **“unga bu ishni qilishga ruxsat bormi?”** API’lardagi eng ko‘p uchraydigan xavfsizlik xatosi aynan shu yerda: odam o‘z hisobi bilan kiradi va birovning ma’lumotini ochadi. Bobda rollar, “faqat o‘ziniki” qoidasi, maydonlarga ruxsat va tashkilotlarni bir-biridan ajratish tushuntiriladi.
 ---
 
+::: oddiy odam / Xodim / kirdi | darvoza / Ruxsat / shunga haqlimi | hujjat / Hujjat / faqat o‘ziniki
+Ofisga kirish kartangiz bor, lekin u buxgalteriya seyfini ochmaydi. “Kirdi” va “mumkin” — ikki xil savol. Saytlarda ko‘p sizishlar birinchisi tekshirilib, ikkinchisi unutilganidan chiqadi: odam manzildagi raqamni o‘zgartirib, birovning hujjatini ochadi.
+- Kim nima qila olishini jadval qilib yozasiz
+- Har so‘rovda egasini tekshirasiz
+- Tashkilotlarni bir-biridan ajratasiz
+:::
+
 ## Uch daraja
 
 Ruxsat uch joyda tekshiriladi. Har birida alohida xato turi bor (OWASP ro‘yxatidagi nomi bilan):

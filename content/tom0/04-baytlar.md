@@ -11,6 +11,13 @@ versions: IEEE 754 · Unicode · UTF-8 (RFC 3629) · Temporal
 lead: Kompyuter faqat 0 va 1 ni saqlaydi: son, matn, sana va rasm ham shular bilan yoziladi. Savatdagi 1 tiyinlik xato, `Oâ€˜zbekiston` bo‘lib chiqqan matn yoki bir kunga adashgan hisobot — shu yozish qoidasini bilmaslikdan. Bobda har birining sababini va to‘g‘ri yo‘lini o‘rganasiz.
 ---
 
+::: oddiy odam / Siz / “Salom” deysiz | protsessor / Kompyuter / sonlarga aylantiradi | xotira / Xotira / 0 va 1 saqlanadi
+Morze alifbosida har harf nuqta va chiziqlardan iborat. Ikki tomon bir xil jadvalni ishlatsa, hammasi tushunarli. Jadvallari har xil bo‘lsa, xat g‘alati belgilarga aylanadi. Kompyuter ham matn, son va sanani shunday jadval bilan 0 va 1 ga aylantiradi, buzilgan matn esa jadval adashganidan chiqadi.
+- Buzilgan matn qayerdan chiqqanini topasiz
+- Pulni xatosiz hisoblaysiz
+- Toshkent va London vaqtini adashtirmaysiz
+:::
+
 ## Ikkilik va o‘n oltilik
 
 **Nima bu.** Kompyuter xotirasi 0 yoki 1 turadigan katakchalardan iborat. Bitta katakcha — **bit**. Sakkizta bit — **bayt**, unda 0 dan 255 gacha son saqlash mumkin. Har qanday ma’lumot — baytlar qatori.

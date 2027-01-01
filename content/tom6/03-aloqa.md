@@ -11,6 +11,13 @@ versions: HTTP/3 · GraphQL 2025-09 · gRPC · WebTransport (Baseline 2026-03)
 lead: Tizim qismlari bir-biri bilan qanday gaplashadi? Biri so‘rab, javobni kutib turadimi, xabar qoldirib ketadimi yoki ochiq aloqada turadimi? Shu tanlovdan tezlik ham, bittasi o‘chganda nima bo‘lishi ham kelib chiqadi. Bobda doskadagi karta surilganda uni boshqalar bir zumda ko‘rishi uchun nima kerakligini ham ko‘rasiz.
 ---
 
+::: oddiy telefon / Ilova / so‘raydi | router / Aloqa / turi har xil | server / Xizmat / javob beradi
+Do‘stingizga qo‘ng‘iroq qilasiz (hozir javob kerak), SMS yozasiz (qachon ko‘rsa ham bo‘ladi) yoki telefonni yoqiq qoldirib gaplashib o‘tirasiz (doimiy aloqa). Dastur qismlari ham shunday gaplashadi. Noto‘g‘ri usul tanlansa, biri ikkinchisini kutib qoladi.
+- REST, navbat va WebSocket’dan mosini tanlaysiz
+- Doskani hammada birdan yangilaysiz
+- Bittasi o‘chsa nima bo‘lishini oldindan bilasiz
+:::
+
 ## Birinchi savol: kutish kerakmi?
 
 Har aloqa oldidan bitta savol bering: so‘ragan tomon javobsiz davom eta oladimi?

@@ -11,6 +11,13 @@ versions: OpenTelemetry JS 3 · Prometheus 3.16 · Grafana 13 · pino 10 · Sent
 lead: Sayt ishlayapti. Dushanba ertalab kimdir “sekin” deb yozdi. Qaysi sahifa? Hammada shundaymi yoki bitta tashkilotdami? Bazami yoki boshqa saytmi? **Kuzatuv** bo‘lmasa, javob — taxmin. Bobda server o‘zi haqida qoldiradigan uch xil iz tushuntiriladi: **jurnal** (nima bo‘ldi), **sonlar** (qancha va qanchalik tez) va **so‘rov yo‘li** (vaqt qayerga ketdi). Keyin xatolarni yig‘ish, ogohlantirish va “qancha xatoga chidasa bo‘ladi” degan hisob.
 ---
 
+::: oddiy server / Server / iz qoldiradi | protsessor / Kuzatuv / o‘lchaydi | telefon / Siz / xabar olasiz
+Mashinada spidometr, yoqilg‘i ko‘rsatkichi va qizil chiroq bor. Ularsiz ham yursa bo‘ladi, faqat qachon to‘xtashini bilmaysiz. Saytning asboblari: jurnal (nima bo‘ldi), sonlar (qancha) va yo‘l (qayerda sekinlashdi). Qizil chiroq esa kechasi uyg‘otadi.
+- “Sekin” degan shikoyatning sababini topasiz
+- Kerakli xabar keladigan, keraksizi kelmaydigan qilasiz
+- Qancha xatoga chidasa bo‘lishini hisoblaysiz
+:::
+
 ## Monitoring va kuzatuv
 
 ::: sim kuzatuv | “Tungi qo‘ng‘iroq”ni tanlab, ogohlantirishdan sababigacha to‘rt qadam yuring.

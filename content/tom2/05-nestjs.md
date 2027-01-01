@@ -11,6 +11,13 @@ versions: NestJS 12 · TypeScript 6 · Node.js 20.19+ / 22.12+
 lead: Express’da kodni qanday joylashni o‘zingiz hal qilasiz. NestJS tayyor tartib beradi: har mavzu — modul, so‘rovni qabul qiladigan qism — controller, ishni bajaradigan qism — servis, ularni bir-biriga ulashni esa NestJS o‘zi qiladi. Loyiha va jamoa kattalashganda bu tartib katta foyda beradi. Bobda shu qismlar tushuntiriladi va 4-bobdagi API NestJS’da qayta yoziladi.
 ---
 
+::: oddiy odam / Controller / qabul qiladi | server / Servis / ish qiladi | hdd / Repository / saqlaydi
+Kichik do‘konda bitta odam hammasini qiladi. Katta do‘konda esa qabulxona, ombor va hisobxona alohida, har kim o‘z ishini biladi. NestJS shunday tartib beradi: bo‘limlarni ajratadi va kim kimga kerakligini o‘zi bog‘laydi. Kod ko‘payganda adashib qolmaysiz.
+- Loyihani modullarga bo‘lasiz
+- Qismlarni bir-biriga NestJS orqali ulaysiz
+- Express’dagi API’ni qayta yozasiz
+:::
+
 ## NestJS nima beradi
 
 **Nima bu.** NestJS — server yozish uchun freymvork: TypeScript’da, ichida Express ishlaydi, ustiga **tartib** qo‘shilgan.

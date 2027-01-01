@@ -11,6 +11,13 @@ versions: OWASP Top 10:2025 (A01, A06) · OWASP API Top 10
 lead: Bu bobdagi xatolarni skaner topmaydi, WAF to‘xtatmaydi. So‘rov tashqaridan butunlay to‘g‘ri, kod ham yozilganidek ishlayapti. Faqat bitta savol berilmagan: “bu odamga shu narsa mumkinmi?”
 ---
 
+::: oddiy telefon / Mijoz / 1042-chek | server / API / “kimniki?” deb so‘ramadi | hujjat / Begona chek / ochilib ketdi
+Kiyim garderobida jeton raqami bo‘yicha palto berishadi. Siz 42 o‘rniga 43 desangiz va garderobchi jetonni ko‘rmay beraversa, birovning paltosi ketadi. U “to‘g‘ri” ishladi: raqam bor, palto bor. Faqat bitta savol berilmadi: bu siznikimi?
+- Har so‘rovda “kimniki?” deb tekshirasiz
+- Bir vaqtda kelgan ikki so‘rov pulni ikki marta yechmaydigan qilasiz
+- Ortiqcha ma’lumot chiqib ketishini to‘xtatasiz
+:::
+
 ## Birinchi o‘rindagi xato
 
 OWASP — eng ko‘p uchraydigan zaifliklar ro‘yxatini yuritadigan tashkilot. 2025-yilgi ro‘yxatning **birinchi** o‘rnida yana ruxsat xatolari turibdi. Sababi oddiy: “tizimga kirganmi?” ni tekshirish oson, “bu **unikimi**?” esa har bir joyda alohida yoziladi va bir joyda unutiladi.

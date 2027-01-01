@@ -11,6 +11,13 @@ versions: Redis 8.12 · Valkey 9.1 · node-redis 6 · ioredis 6
 lead: **Redis** — ma’lumotni diskda emas, xotirada saqlaydigan juda tez ombor. Bobda u nimalarga kerakligi ko‘rsatiladi: tez-tez so‘raladigan natijani saqlab turish (kesh), so‘rovlar sonini cheklash, chiqib ketgan foydalanuvchini eslab qolish, “bu ishni faqat bitta server qilsin” degan qulf, reyting va jonli xabarlar. Har birining xavfli joyi ham bor. Mashqlar shu sahifadagi o‘quv Redis’da ishlaydi.
 ---
 
+::: oddiy telefon / So‘rov / keladi | xotira / Redis / qo‘l ostida | hdd / Baza / uzoqroqda
+Ko‘p ishlatadigan dorini har safar dorixonadan olib kelmaysiz, tumbada turadi. Redis — shunday tumba: tez, lekin joyi kam va eskirgani turib qolishi mumkin. Shuning uchun har narsaning muddati yozib qo‘yiladi.
+- Tez-tez so‘raladigan javobni saqlab turasiz
+- So‘rovlar sonini cheklaysiz
+- Eskirgan ma’lumotni o‘z vaqtida tozalaysiz
+:::
+
 ## Redis nima va qachon kerak
 
 **Bu nima.** Redis kalit va qiymatni xotirada saqlaydi, javobi millisekunddan ham tez. Qiymat oddiy matn, ro‘yxat, obyekt yoki tartiblangan reyting bo‘lishi mumkin. Buyruqlar bitta-bittadan bajariladi, shuning uchun ikki so‘rov bir vaqtda kelsa ham adashmaydi.

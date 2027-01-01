@@ -11,6 +11,13 @@ versions: output_config.format · zod 4 · @anthropic-ai/sdk 1.25
 lead: Modelning javobi ko‘pincha odamga emas, **kodga** kerak: turi qaysi navbatga tushishini belgilaydi, sanasi kalendarga yoziladi. Lekin erkin matndan kerakli joyni topish ishonchsiz: bugun “Mana natija:” deb boshlaydi, ertaga boshqacha. **Structured output** — modeldan javobni siz belgilagan **aniq shakldagi JSON** qilib olish. Bobda shu shakl qanday yoziladi, qachon baribir buziladi va natija qanday tekshiriladi — TaskFlow’da matndan vazifa yaratish misolida.
 ---
 
+::: oddiy hujjat / Erkin xat / tushunarsiz joyda | ai / Model / ajratadi | hdd / Jadval / kataklar to‘ladi
+Xatdan manzilni qidirib topish qiyin, blankadan oson: har narsa o‘z katagida. Modeldan erkin gap emas, to‘ldirilgan blanka so‘rasangiz, javobni kod bemalol o‘qiydi. Blankaning shaklini siz chizasiz.
+- Modeldan aniq shakldagi javob olasiz
+- Shakli to‘g‘ri, o‘zi xato javobni ushlaysiz
+- Natijani bazaga yozasiz
+:::
+
 ## Muammo va uch yechim
 
 **Bu nima.** Siz “javobda `title`, `priority` va `due_date` bo‘lsin, `priority` faqat uch qiymatdan biri” deb **sxema** (shakl) berasiz. Model shundan chetga chiqa olmaydi.

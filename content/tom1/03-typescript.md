@@ -11,6 +11,13 @@ versions: TypeScript 7.1 (6.0 — Vue tooling uchun) · Zod 4.6
 lead: TypeScript — JavaScript’ga qo‘shilgan tekshiruv. Har qiymat qanday bo‘lishini yozib qo‘yasiz (bu matn, bu son, bunda shu maydonlar bor), u esa xatoni siz kod yozayotgan paytda ko‘rsatadi. Bobda tiplarni yozishni, noma’lum qiymatni aniqlashtirishni va tashqaridan kelgan ma’lumotni Zod bilan tekshirishni o‘rganasiz.
 ---
 
+::: oddiy laptop / Kod / yozasiz | darvoza / TypeScript / tekshiradi | server / Sayt / xatosiz ishlaydi
+Aeroportda parvozdan oldin pasport tekshiriladi: xato bo‘lsa, samolyotda emas, eshikda bilinadi. TypeScript — kodning shunday eshigi. “Bu yerda son bo‘lishi kerak, siz matn beryapsiz” deb yozayotgan paytingizda aytadi, foydalanuvchi oldida emas.
+- Har qiymat nima ekanini yozib qo‘yasiz
+- Tashqaridan kelgan ma’lumotni tekshirasiz
+- Xato matnini o‘qib, sababini topasiz
+:::
+
 ## TypeScript nima qiladi va nima qilmaydi
 
 **Nima bu.** JavaScript’da `task.titel` deb harf xatosi qilsangiz, dastur ishga tushadi va faqat foydalanuvchi oldida buziladi. TypeScript’da esa `task` qanday maydonlardan iboratligi yozilgan bo‘ladi, shuning uchun xato muharrirning o‘zida qizil chiziq bilan ko‘rinadi. Shu yozuv — **tip**.

@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · plan rejimi · /goal · /code-review
 lead: Kod agentiga topshiriq berish — tajribali hamkasbga ish topshirishga o‘xshaydi. U loyihani o‘zi o‘qiydi, shuning uchun uzun yozish shart emas. Faqat u **o‘zi topa olmaydigan** narsani ayting: muammo qanday ko‘rinadi, nimaga tegmasin, ikki yo‘ldan qaysi biri va eng muhimi — tayyor ekanini **qanday tekshirsin**. Bobda aniq topshiriq, tekshirsa bo‘ladigan maqsad va katta ishni reja bilan qilish o‘rgatiladi.
 ---
 
+::: oddiy odam / Siz / nima va nega | hujjat / Vazifa / aniq, tekshiriladigan | ai / Agent / bajaradi
+Ustaga “vannaxonani yaxshila” desangiz, oxirida janjal chiqadi. “Jo‘mrak tomchilayapti, devorga tegmang, tugatgach suvni ochib ko‘rsating” desangiz — bir soatda tugaydi. Agentga ham belgi, chegara va qanday tekshirishni ayting.
+- Agent adashmaydigan topshiriq yozasiz
+- Katta ishni rejaga bo‘lasiz
+- Tayyorligini o‘zi isbotlaydigan qilasiz
+:::
+
 ## Agent nimani bilmaydi
 
 Agent papkalarni, uslubni va testlarni sizdan tezroq topadi. “Loyihada Vue 3 va Pinia bor” deb yozish shart emas. U **topa olmaydiganlari**:

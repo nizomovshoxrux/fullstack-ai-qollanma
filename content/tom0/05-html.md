@@ -11,6 +11,13 @@ versions: HTML Living Standard · WCAG 2.2 · Baseline 2026
 lead: HTML — sahifada nima borligini brauzerga aytadigan til: bu sarlavha, bu rasm, bu tugma. Bu bobda har teg va atributning vazifasini, forma yozishni va sahifani hamma — klaviatura yoki ekran o‘quvchi bilan ishlaydigan odam ham — foydalana oladigan qilishni o‘rganasiz.
 ---
 
+::: oddiy hujjat / HTML / nima borligi | laptop / Brauzer / sahifa yasaydi | odam / O‘quvchi / tushunadi
+Uyning chizmasida “bu — oshxona, bu — eshik” deb yozilgan bo‘ladi. Rangi va mebeli keyin. HTML ham shunday: “bu sarlavha, bu tugma, bu rasm”. To‘g‘ri yozilsa, ko‘zi ojiz odamga ovoz bilan o‘qib beradigan dastur ham, qidiruv tizimi ham sahifani tushunadi.
+- Sahifa va forma yozasiz
+- Klaviatura bilan ham ishlaydigan qilasiz
+- Har tegni o‘z vazifasida ishlatasiz
+:::
+
 ## Skelet va elementlar
 
 **Nima bu.** HTML (HyperText Markup Language) — sahifa tuzilishini yozadigan til. Unda “bu matn — sarlavha”, “bu — rasm”, “bu — tugma” deb belgilanadi. Dasturlash tili emas: hisoblamaydi va qaror qabul qilmaydi, faqat tasvirlaydi.

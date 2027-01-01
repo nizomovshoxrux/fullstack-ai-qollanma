@@ -11,6 +11,13 @@ versions: Ma’lumotlar 2027-yil 1-yanvar holatiga
 lead: 2026-yilning ikkinchi yarmida xavfsizlik yangiliklarida bitta so‘z takrorlana boshladi — ARTEX. Bu virus ham, maxfiy qurol ham emas: AI agentlarga hujum qadamlarini topshiradigan dastur. Uni tushunsangiz, qo‘rquv o‘rniga aniq ishlar ro‘yxati paydo bo‘ladi.
 ---
 
+::: oddiy odam / Odam / maqsad beradi | ai:evil / AI agentlar / tinmay sinaydi | javon / Serverlar / ochiq joyi topiladi
+Ilgari o‘g‘ri bir kechada o‘nta eshikni tortib ko‘rardi. Endi uning mingta tinmas yordamchisi bor: uxlamaydi, zerikmaydi, har eshikni o‘n xil usulda sinaydi. Yangi sehr yo‘q, o‘sha eski usullar, faqat juda tez. Yopiq eshik esa mingtasiga ham yopiq.
+- ARTEX nima va nima emasligini aytasiz
+- Hujum bosqichlarini vaqt bo‘yicha ko‘rasiz
+- Qaysi himoya shoshilinchroq bo‘lib qolganini bilasiz
+:::
+
 ## ARTEX nima
 
 **Bu nima.** 2026-yil iyulda ochiq kod qilib chiqarilgan dastur. U tayyor AI modeliga ulanadi va unga “shu tizimga kirish yo‘lini top” degan vazifani bajarishda yordam beradi: ishni bo‘laklaydi, natijani eslab qoladi, navbatdagi qadamni tanlaydi.

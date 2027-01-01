@@ -11,9 +11,16 @@ versions: PostgreSQL 19 · EXPLAIN · pg_stat_statements · pg_trgm
 lead: Sayt sekin bo‘lsa, sababi ko‘pincha kodda emas, bitta so‘rovda: baza 50 000 qatorni har safar boshidan oxirigacha o‘qiydi yoki kod bilinmasdan 200 ta mayda so‘rov yuboradi. Bobda ikki narsani o‘rganasiz: baza so‘rovni **qanday bajarganini** ko‘rish (`EXPLAIN`) va uni **indeks** bilan tezlashtirish.
 ---
 
+::: oddiy javon / Kitoblar / millionta | hujjat / Katalog / qayerdaligini biladi | telefon / Javob / bir zumda
+500 betli kitobdan bitta so‘zni topish kerak. Varaqlasangiz — bir soat. Oxiridagi so‘z ko‘rsatkichiga qarasangiz — bir daqiqa. Indeks — bazaning shunday ko‘rsatkichi. Lekin har betga ko‘rsatkich yozilsa, kitobning o‘zi qalinlashadi va yozish sekinlashadi.
+- So‘rov nega sekinligini ko‘rasiz
+- Mos indeksni tanlaysiz
+- Keraksiz indeksni topib o‘chirasiz
+:::
+
 ## Indeks nima
 
-**Bu nima.** Jadvalda qatorlar tartibsiz yotadi. “42-odamning vazifalari” kerak bo‘lsa, baza **hammasini** o‘qib chiqadi. **Indeks** — kitob oxiridagi ko‘rsatkichga o‘xshash alohida ro‘yxat: qiymatlar tartib bilan yozilgan va har birining yonida qator qayerda ekani ko‘rsatilgan. Baza undan kerakli joyni bir necha qadamda topadi.
+**Bu nima.** Jadvalda qatorlar tartibsiz yotadi. “42-odamning vazifalari” kerak bo‘lsa, baza **hammasini** o‘qib chiqadi. **Indeks** — shu jadval yonida saqlanadigan alohida, tartibli ro‘yxat: qiymatlar o‘sish tartibida yozilgan va har birining yonida o‘sha qator qayerda turgani ko‘rsatilgan. Baza undan kerakli joyni bir necha qadamda topadi.
 
 ::: sim indeks | Jadvalni 100 million qatorgacha kattalashtiring va bazaning tanlovini kuzating.
 :::

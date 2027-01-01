@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · native installer · auto rejim · checkpoint’
 lead: Bu bobda Claude Code’ni o‘rnatib, birinchi suhbatni ochamiz va har kuni kerak bo‘ladigan narsalarni o‘rganamiz: tugmalar va buyruqlar, qaysi modelni tanlash, agentga nimani so‘ramasdan qilishga ruxsat berish, ertaga davom ettirish va xato bo‘lsa orqaga qaytarish. Oxirida sozlamalar qaysi papkada turishini ko‘ramiz.
 ---
 
+::: oddiy laptop:term / Terminal / ochasiz | ai / Claude Code / ishlaydi | darvoza / Ruxsat / siz berasiz
+Yangi mashina oldingiz. Birinchi kuni rul, tormoz va ko‘zgularni bilish yetadi, qolganini yurib o‘rganasiz. Eng muhimi — tormoz: agentga nimani so‘ramasdan qilishni va qachon to‘xtashni aytish.
+- O‘rnatib, birinchi vazifani berasiz
+- Ruxsat rejimini tanlaysiz
+- Xato bo‘lsa orqaga qaytarasiz
+:::
+
 ## O‘rnatish
 
 ::: api curl -fsSL https://claude.ai/install.sh | bash ¦ native installer

@@ -10,6 +10,13 @@ time: 2–3 soat
 lead: Himoya ro‘yxatdan boshlanadi. Internetga qaragan har bir manzil, port va sahifa — eshik. Ularning yarmini ko‘pincha egasining o‘zi ham bilmaydi: eski sinov sayti, unutilgan panel, ochiq qolgan baza. Yo‘q eshikni esa buzib bo‘lmaydi.
 ---
 
+::: oddiy globus / Internet / hamma ko‘radi | laptop:evil / Skaner / eshiklarni sanaydi | javon / Serverlaringiz / nechta eshik bor?
+Do‘kon egasi oldi eshikka qimmat qulf qo‘ydi. Orqada esa yuk tushiradigan eshik bor, uch yildan beri ochiq, uni unutgan. O‘g‘ri har kecha hamma eshikni bittadan tortib ko‘radi. Internetda buni dasturlar qiladi: bir soatda minglab manzilni tekshirib chiqadi.
+- Internetdan ko‘rinadigan hamma manzilingizni topasiz
+- Keraksiz eshiklarni yopasiz
+- Yangi eshik ochilsa, darrov bilasiz
+:::
+
 ## Hujum yuzasi nima
 
 **Bu nima.** Begona odam tashqaridan **tegishi mumkin bo‘lgan** hamma narsa: domenlar, ochiq portlar, kirish sahifalari, API manzillari, ochiq papkalar, hatto xodimlarning pochta manzillari.

@@ -11,6 +11,13 @@ versions: NIST SP 800-63B-4 · RFC 8725 · RFC 9700 · Argon2id · jose 6 · @ne
 lead: Autentifikatsiya — “bu so‘rovni kim yubordi?” degan savolga ishonchli javob. Bobda TaskFlow uchun to‘liq kirish tizimi quriladi: parolni xavfsiz saqlash, kirgandan keyin odamni tanib turish, cookie va begona saytlardan himoya, parolni tiklash, telefondagi 6 xonali kod, parolsiz kirish (passkey) va “Google bilan kirish”.
 ---
 
+::: oddiy odam / Siz / kimligingizni aytasiz | darvoza / Tekshiruv / isbotlang | qulf / Kalit / bir muddatga beriladi
+Mehmonxonada pasportingizni bir marta ko‘rsatasiz, keyin xona kartasi bilan yurasiz. Karta ertaga ishlamaydi, yo‘qotsangiz bekor qilinadi. Saytga kirish ham shunday: parol yoki passkey — pasport, token — xona kartasi. Bob shu ikkalasini xavfsiz qilishni ko‘rsatadi.
+- Parolni to‘g‘ri saqlaysiz
+- Kirgan odamni xavfsiz eslab turasiz
+- Passkey va “Google bilan kirish”ni qo‘shasiz
+:::
+
 ## Atamalar
 
 | Atama | Qaysi savolga javob | Misol |

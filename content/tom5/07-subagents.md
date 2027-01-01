@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · .claude/agents · fork · agent view · dynamic
 lead: **Yordamchi agent** (subagent) — alohida suhbatda ishlaydigan yana bir agent. Unga ish topshirasiz, u ko‘p narsa o‘qiydi, qidiradi va asosiy suhbatga faqat **qisqa xulosa** qaytaradi. Foydasi uchta: bir nechta ish birga ketadi, asosiy suhbat keraksiz matnga to‘lmaydi va kodni uni yozmagan “yangi ko‘z” tekshiradi. Lekin u tekin emas va aqlliroq ham emas. Bobda qachon kerakligi va o‘zingiznikini yozish tushuntiriladi.
 ---
 
+::: oddiy odam / Siz / bitta savol | ai / Bosh agent / bo‘lib beradi | hujjat / Yordamchilar / qisqa xulosa
+Jurnalist uch yordamchini uch arxivga yuboradi. Ular yuzlab bet o‘qiydi, qaytib esa bir varaq beradi. Jurnalistning stoli toza qoladi. Yordamchi agentlar ham shunday ishlaydi. Faqat har biriga alohida to‘lanadi, shuning uchun mayda ishga yuborilmaydi.
+- Qachon yordamchi kerakligini bilasiz
+- Mustaqil tekshiruvchi qo‘yasiz
+- Parallel ishlarni to‘qnashtirmaysiz
+:::
+
 ## Subagent nima
 
 **Bu nima.** Yon ishni alohida suhbatda bajarib, natijasini aytib beradigan agent.

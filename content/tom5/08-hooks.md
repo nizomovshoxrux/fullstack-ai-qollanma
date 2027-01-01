@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · 30+ hodisa · command / http / mcp_tool / promp
 lead: `CLAUDE.md` ga “`.env` ga tegma” deb yozsangiz, agent deyarli har doim amal qiladi. “Deyarli” yetmaydigan joyda **hook** kerak. Bu — sizning kichik skriptingiz: agent biror ish qilishidan oldin, keyin yoki tugatmoqchi bo‘lganda uni dasturning o‘zi ishga tushiradi. Skript ishni to‘xtatishi, davom ettirishi yoki agentga gap aytishi mumkin. Bobda hook qanday yoziladi va TaskFlow uchun to‘rtta foydali hook bor.
 ---
 
+::: oddiy ai / Agent / harakat qilmoqchi | darvoza / Hook / tekshiradi | laptop:term / Buyruq / o‘tadi yoki yo‘q
+“Ko‘chada tez yurma” deb aytish mumkin, lekin yo‘lga qo‘yilgan do‘nglik har doim ishlaydi. CLAUDE.md — gap, hook — do‘nglik. Agent unutishi mumkin, skript esa unutmaydi.
+- Qoidani majburiy qilasiz
+- Har o‘zgarishdan keyin formatlash va testni o‘zi ishlatadigan qilasiz
+- Xavfli buyruqni to‘xtatasiz
+:::
+
 ## Hook nima
 
 **Bu nima.** Biror hodisa bo‘lganda **har doim** ishlaydigan skript. Uni model emas, Claude Code dasturi ishga tushiradi, shuning uchun unutilmaydi.

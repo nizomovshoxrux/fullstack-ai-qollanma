@@ -11,6 +11,13 @@ versions: PostgreSQL 19 (18 ham) · psql · node-postgres 8
 lead: **SQL** — bazaga “menga nima kerak” deb yozadigan til. Qanday topishni bazaning o‘zi hal qiladi. Bobda kundalik ishning hammasi bor: jadval yaratish, ma’lumot qo‘shish, o‘qish, o‘zgartirish va o‘chirish, “qiymat yo‘q” (`NULL`) ning g‘alati tomonlari, sanash va guruhlash, ikki jadvalni birlashtirish hamda Node.js’dan xavfsiz so‘rov yuborish.
 ---
 
+::: oddiy odam / Savol / “kim qarzdor?” | hujjat / SQL / aniq yozilgan savol | hdd / Baza / javob topadi
+Arxivchiga “2026-yildagi, to‘lanmagan hisoblarni keltiring” deysiz. Qaysi javondan, qanday qidirishini u biladi. SQL — shunday aniq gap: nima kerakligini aytasiz, qanday topishni emas. Savol noaniq bo‘lsa, javob ham g‘alati chiqadi.
+- Jadvaldan kerakli qatorlarni olasiz
+- Sanaysiz, guruhlaysiz va ikki jadvalni birlashtirasiz
+- Node.js’dan xavfsiz so‘rov yuborasiz
+:::
+
 ## Relyatsion model: jadval, qator, kalit
 
 **Bu nima.** Relyatsion baza ma’lumotni **jadvallarda** saqlaydi, Excel’dagi kabi. **Qator** — bitta narsa (bitta vazifa), **ustun** — uning bitta xususiyati (nomi, holati). Har ustunning turi aniq: matn, son yoki sana. Jadvallar bir-biriga **kalit** orqali bog‘lanadi: vazifadagi `project_id = 1` — “bu vazifa 1-raqamli loyihaniki” degani.

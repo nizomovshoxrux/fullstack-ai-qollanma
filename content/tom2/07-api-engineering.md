@@ -11,6 +11,13 @@ versions: OpenAPI 3.1 / 3.2 · @nestjs/swagger 12 · Zod 4 · pino 10 · @nestjs
 lead: API ishlayapti — bu hali kam. Uni boshqalar yillab ishlatadi, shuning uchun nima yuborilishi va qaytishi aniq yozilgan, o‘zgarganda hech kim buzilmaydigan va xato bo‘lganda sababi topiladigan bo‘lishi kerak. Bobda sxemalar, avtomatik hujjat, versiyalar, jurnal, server tirikligini tekshirish va fayl yuklash tushuntiriladi.
 ---
 
+::: oddiy hujjat / Shartnoma / OpenAPI | server / API / va’dasida turadi | telefon / Ilovalar / buzilmaydi
+Rozetka standarti o‘zgarsa, hamma uydagi choynak ishlamay qoladi. Shuning uchun uni o‘zgartirishmaydi, yonida yangisini qo‘yishadi. Sizning API’ngiz ham rozetka: uni ulab olganlar bor. Bob uni buzmasdan o‘zgartirish va muammo chiqqanda tez topishni o‘rgatadi.
+- API hujjatini koddan avtomatik yasaysiz
+- Eski ilovalarni buzmay o‘zgartirasiz
+- Xatoning izini jurnaldan topasiz
+:::
+
 ## Kontrakt — bitta manbadan
 
 **Nima bu.** API kontrakti — server bilan uni ishlatadiganlar orasidagi kelishuv: qanday manzillar bor, nima yuboriladi, nima qaytadi. Eng katta xavf — uni to‘rt joyda (tekshiruv, tiplar, hujjat, sayt) alohida yozish: bir-ikki oyda ular har xil bo‘lib qoladi.

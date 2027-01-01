@@ -11,6 +11,13 @@ versions: BullMQ 6 · Redis Streams · Kafka 4 · Temporal
 lead: Vazifa yaratildi. Endi jurnalga yozish, xabar yuborish, qidiruvni yangilash kerak. Hammasini bitta funksiyada qilsangiz, email xizmati o‘chganda vazifa ham yaratilmaydi. Yechim — **hodisa**: “vazifa yaratildi” deb e’lon qilinadi, kimga kerak bo‘lsa, eshitib, o‘z ishini qiladi. Bobda shu usul, uning qiyinchiliklari (tartib, takrorlanish) va ko‘p qadamli ish yarmida to‘xtab qolsa nima qilish tushuntiriladi.
 ---
 
+::: oddiy server / Voqea / “vazifa yaratildi” | konveyer / E’lon / tarqaladi | odam / Eshitganlar / o‘z ishini qiladi
+Maktabda qo‘ng‘iroq chalinadi. Direktor har sinfga alohida bormaydi: kim eshitsa, o‘z ishini qiladi. Dasturda ham “vazifa yaratildi” deb e’lon qilinsa, xat yuboruvchi, qidiruv va jurnal o‘zi harakat qiladi. Bittasi kasal bo‘lsa, qolganlar davom etadi.
+- Qismlarni bir-biridan mustaqil qilasiz
+- Ko‘p qadamli ishni xatoda qaytarasiz
+- Takror kelgan xabardan qo‘rqmaysiz
+:::
+
 ## Buyruq va hodisa
 
 | | Buyruq | Hodisa |

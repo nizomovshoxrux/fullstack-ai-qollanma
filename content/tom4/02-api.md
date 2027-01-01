@@ -11,6 +11,13 @@ versions: API 2026-10-21 · @anthropic-ai/sdk 1.25 · Node.js 26
 lead: Claude bilan ishlash uchun bitta manzilga so‘rov yuboriladi: `POST /v1/messages`. Bu bobda so‘rovni qanday tuzish, javobni qanday o‘qish, u nega to‘xtaganini bilish, suhbatni davom ettirish, javobni yozilayotgan paytida ko‘rsatish va xatolarda nima qilish tushuntiriladi. Oxirida TaskFlow uchun shularning hammasini bajaradigan `AiService` yoziladi.
 ---
 
+::: oddiy server / Dasturingiz / savol yuboradi | qulf / Kalit / faqat serverda | ai / Claude / javob beradi
+Taksi chaqirasiz: manzilni aytasiz, mashina keladi, pulini to‘laysiz. Ichida motor qanday ishlashini bilish shart emas, lekin manzilni aniq aytish va kutib turish kerak. Claude API ham shunday xizmat: aniq so‘rov, javob va har chaqiriqning narxi.
+- Birinchi so‘rovni yuborasiz
+- Javobni yozilayotgan paytida ko‘rsatasiz
+- Xato va chegaralarni to‘g‘ri qabul qilasiz
+:::
+
 ## Arxitektura: kalit faqat backend’da
 
 **Bu nima.** Claude’dan foydalanish uchun maxfiy **API kaliti** beriladi (`sk-ant-…`). U sizning hisobingizdan pul sarflaydi. Brauzer yoki telefon ilovasiga tushib qolsa, uni istalgan odam ko‘ra oladi. Shuning uchun sayt **o‘z serveringizga** murojaat qiladi, server esa — Claude’ga.

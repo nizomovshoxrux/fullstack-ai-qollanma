@@ -11,6 +11,13 @@ versions: BullMQ 6.9 · pg-boss 12 · @nestjs/bullmq 12
 lead: Odam “Eksport” tugmasini bosdi, tayyorlash 40 soniya oladi. Uni shuncha kuttirib bo‘lmaydi. Yechim — **navbat**: server ishni yozib qo‘yib, darhol “qabul qilindi” deydi, alohida dastur (**ishchi**) esa uni orqa fonda bajaradi va xato bo‘lsa, qayta urinadi. Bobda BullMQ bilan navbat qurish, qayta urinish qoidalari, ishning ikki marta bajarilib qolishi va xabarni yo‘qotmaslik (outbox) tushuntiriladi.
 ---
 
+::: oddiy telefon / Siz / topshirasiz | konveyer / Navbat / kutib turadi | protsessor / Ishchi / bajaradi | hujjat / Natija / xabar keladi
+Poyabzal ustasiga tuflini qoldirib, kvitansiya olasiz va ketasiz. U tayyor bo‘lguncha do‘konda o‘tirmaysiz. Saytda ham uzoq ish shunday topshiriladi: “qabul qildik” deb darhol javob, ish esa orqada bajariladi va o‘xshamasa qaytadan uriniladi.
+- Uzoq ishni orqa fonga o‘tkazasiz
+- Xatoda qayta urinishni sozlaysiz
+- Ish ikki marta bajarilib qolishidan saqlanasiz
+:::
+
 ## Nega fon vazifalari
 
 Javob tez kelishi kerak bo‘lgan so‘rov ichida sekin ish bajarmang. So‘rov navbatga kichik yozuv (**job** — vazifa) qo‘yadi va `202 Accepted` qaytaradi, qolganini ishchi qiladi.

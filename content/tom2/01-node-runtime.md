@@ -11,6 +11,13 @@ versions: Node.js 26 LTS (24 LTS) · libuv · V8 14
 lead: Node.js — JavaScript’ni serverda ishga tushiradigan dastur. Til o‘sha, lekin oyna va tugmalar o‘rniga fayllar, tarmoq va ko‘p foydalanuvchi bor. Bobda uning ishlarni qanday navbat bilan bajarishi, qaysi kod butun serverni to‘xtatib qo‘yishi, fayllarni ulash, sozlamalar va xatolarni boshqarish tushuntiriladi.
 ---
 
+::: oddiy odam / So‘rovlar / navbatda | protsessor / Node.js / bitta ishchi, tez | hdd / Og‘ir ish / chetda bajariladi
+Kafeda bitta ofitsiant 30 stolga xizmat qiladi. Siri oddiy: buyurtmani oshxonaga beradi va kutib turmay, keyingi stolga o‘tadi. Lekin u bitta stolda o‘tirib qolsa, hamma kutadi. Node.js ham shunday: kutadigan ishda zo‘r, uzoq hisob-kitobda esa butun kafe to‘xtaydi.
+- Serverni nima to‘xtatib qo‘yishini bilasiz
+- Og‘ir ishni chetga chiqarasiz
+- Dasturni xatosiz o‘chirib-yoqasiz
+:::
+
 ## Node.js nima va qachon to‘g‘ri tanlov
 
 **Nima bu.** Brauzerda JavaScript faqat sahifa ichida ishlaydi. Node.js uni brauzersiz, serverda ishga tushiradi va fayl o‘qish, tarmoq, shifrlash kabi imkoniyatlarni beradi.

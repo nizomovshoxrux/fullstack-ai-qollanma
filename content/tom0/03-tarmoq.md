@@ -11,6 +11,13 @@ versions: IPv4/IPv6 · TLS 1.3 · HTTP/1.1, 2, 3 (RFC 9110–9114)
 lead: Brauzer va server, dastur va baza bir-biri bilan tarmoq orqali gaplashadi. “Kompyuterimda ishlayapti, serverda yo‘q”, “baza ulanmayapti”, “sertifikat xatosi” kabi muammolarning sababi ko‘pincha shu yerda. Bobda ma’lumot serverga qanday yetib borishini va xato matniga qarab sababni topishni o‘rganasiz.
 ---
 
+::: oddiy telefon / Siz / xat yozasiz | router / Router / yo‘l ko‘rsatadi | globus / DNS / manzilni topadi | server / Server / javob beradi
+Xat yuborish uchun manzil (IP), ichida kimga ekanligi (port) va ishonchli konvert (TLS) kerak. Pochta xatni bir necha bo‘limdan o‘tkazadi, yo‘qolsa qayta yuboradi (TCP). Internetda ham shunday, faqat hammasi soniyaning o‘ndan birida bo‘ladi.
+- “Ulanmayapti” xatosining sababini topasiz
+- IP, port, DNS va sertifikat nima uchun kerakligini aytasiz
+- Kompyuterda ishlab, serverda ishlamagan narsani tuzatasiz
+:::
+
 ## Qatlamlar
 
 **Nima bu.** Tarmoqdagi ish to‘rt qatlamga bo‘lingan. Har qatlam bitta savolga javob beradi va boshqasining ishiga aralashmaydi:

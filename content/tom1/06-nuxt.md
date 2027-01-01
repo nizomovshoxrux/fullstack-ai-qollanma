@@ -11,6 +11,13 @@ versions: Nuxt 4.7 · Nitro 2 (v3 — eksperimental)
 lead: Nuxt — Vue ustiga qurilgan freymvork. U sahifani serverda tayyorlaydi, papkalardan manzillar yasaydi va loyihaga o‘z serverini qo‘shadi. Bobda har funksiya, komponent va server yordamchisi alohida kartada: nima qiladi, qachon kerak va ko‘p uchraydigan uch xato — ikki marta so‘ralgan ma’lumot, foydalanuvchilar orasida aralashgan holat va brauzerga chiqib ketgan maxfiy kalit.
 ---
 
+::: oddiy server / Server / sahifani tayyorlaydi | telefon / Brauzer / darhol ko‘rsatadi | protsessor / Vue / jonlantiradi
+Uyga mebel ikki xil keladi: yig‘ilgan holda yoki qutida, o‘zingiz yig‘asiz. Oddiy Vue sahifasi — qutidagi mebel: brauzer yig‘guncha ekran bo‘sh. Nuxt sahifani serverda yig‘ib yuboradi, odam darhol ko‘radi. Qidiruv tizimi ham tayyor sahifani o‘qiydi.
+- Tez ochiladigan va qidiruvda topiladigan sayt yasaysiz
+- Har sahifa uchun qanday tayyorlashni tanlaysiz
+- Maxfiy kalitni brauzerga chiqarib yubormaysiz
+:::
+
 ## Nuxt nima qo‘shadi
 
 **Nima bu.** Vue’ning o‘zi faqat brauzerda ishlaydigan ekranni beradi. Nuxt unga sayt uchun kerak bo‘lgan qolgan hamma narsani qo‘shadi: sahifalar, serverda tayyorlash, ma’lumot yuklash va o‘z API’ngiz.

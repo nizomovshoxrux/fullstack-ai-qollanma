@@ -11,6 +11,13 @@ versions: Claude Fable 5.2 · Opus 5.6 · Sonnet 5.6 · Haiku 5.5 · API 2026-10
 lead: Bu bobda til modeli nima ekani, matnni qanday o‘qib, qanday yozishi va qayerda adashishi tushuntiriladi. Formulalar yo‘q. Uchta narsani bilib olsangiz yetadi: model matnni **token** degan bo‘laklarga bo‘lib o‘qiydi va shunga qarab pul oladi; oldingi gapni **eslamaydi**; bilmagan narsasini ham **ishonch bilan** aytib yuboradi. Oxirida mos modelni tanlaysiz va narxini hisoblaysiz.
 ---
 
+::: oddiy hujjat / Matn / bo‘laklarga bo‘linadi | ai / Model / keyingisini tanlaydi | telefon / Javob / so‘zma-so‘z
+Telefoningiz xat yozayotganda keyingi so‘zni taklif qiladi. Til modeli ham shu ishni qiladi, faqat deyarli butun internetni o‘qib chiqqan. U “biladi” emas, “eng mos davomini topadi”. Shuning uchun chiroyli, lekin noto‘g‘ri gap ham chiqishi mumkin.
+- Token va narx qanday hisoblanishini bilasiz
+- Model nega adashishini tushunasiz
+- Ish uchun mos modelni tanlaysiz
+:::
+
 ## LLM nima qiladi
 
 **Bu nima.** **LLM** (katta til modeli) — matnning **davomini yozadigan** dastur. U juda ko‘p matn o‘qib, “bundan keyin odatda nima keladi?” deb topishni o‘rgangan. Keyin unga savolga javob berish va ko‘rsatmaga amal qilish ham o‘rgatilgan.

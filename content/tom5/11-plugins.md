@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · plugin.json · marketplace.json · claude plugi
 lead: Oldingi boblarda skill, tekshiruvchi agent, hook va MCP sozlamalarini yozdik. Ular bitta loyihaning `.claude/` papkasida turibdi. Boshqa loyihada ham kerak bo‘lsa-chi? O‘n kishilik jamoaga bir xil versiyada yetkazish kerak bo‘lsa-chi? **Plugin** shularning hammasini bitta paketga yig‘adi: nomi va versiyasi bor, bitta buyruq bilan o‘rnatiladi. Bobda uning tuzilishi, tarqatish, yangilash va foydasini sinash tushuntiriladi.
 ---
 
+::: oddiy quti / Plugin / hammasi ichida | router / Katalog / tarqatadi | laptop / Jamoa / bitta buyruq
+Har yangi xodimga “bolg‘ani falonchidan, mixni pistonchidan ol” demaysiz: tayyor asboblar qutisini berasiz. Plugin — skill, hook va sozlamalar solingan shunday quti. Versiyasi bor, hamma bir xilini oladi.
+- Sozlamalaringizni bitta paketga yig‘asiz
+- Jamoaga bir xil versiyada tarqatasiz
+- Begona plugin’ni tekshirib o‘rnatasiz
+:::
+
 ## Plugin nima
 
 **Bu nima.** Claude Code uchun qo‘shimchalar paketi: ichida skill, yordamchi agent, hook, MCP sozlamasi bo‘lishi mumkin.

@@ -10,11 +10,18 @@ time: 3–4 soat
 lead: Hamma himoya bir kun ishlamay qolishi mumkin. Shu kuni ikki narsa hal qiladi: uni qancha tez sezasiz va birinchi soatda nima qilasiz. Ikkalasi ham tinch kunda tayyorlanadi.
 ---
 
+::: oddiy server / Signal / g‘alati kirish | telefon / Siz / darhol bilasiz | qulf / Uzish / tarqalmaydi | javon / Tiklash / zaxiradan
+Yong‘inda hech kim yo‘riqnoma yozib o‘tirmaydi: o‘t o‘chirgich devorda, chiqish yo‘li chizilgan, 101 yodda. Hammasi tinch kunda tayyorlangan. Hujumda ham birinchi soat hal qiladi. Kim nima qilishi oldindan yozilmagan bo‘lsa, o‘sha soat bahs bilan o‘tadi.
+- Hujumni o‘zingiz birinchi sezadigan qilasiz
+- Birinchi 60 daqiqa rejasini yozasiz
+- Zaxiradan tiklashni oldindan sinab qo‘yasiz
+:::
+
 ## Nega tayyorgarlik kerak
 
 Hujumchi tizim ichida odatda **ikki hafta** sezilmay yuradi (Mandiant, 2026: yarmida 14 kundan ko‘p). Ba’zan esa teskarisi: kirgan odam yo‘lni boshqa guruhga 22 soniyada topshirgan. Ikkala holda ham “ko‘rib qolamiz” degan umid ishlamaydi.
 
-Yong‘in xavfsizligini eslang: o‘t o‘chirgich devorda, chiqish eshigi belgilangan, yiliga bir marta mashq bor. Hech kim alanga ichida yo‘riqnoma yozmaydi.
+Shuning uchun uch narsa oldindan tayyor turadi: **signal** (kim va qayerdan bildiradi), **tartib** (birinchi soatda kim nima qiladi) va **zaxira** (tiklab ko‘rilgan nusxa). Yiliga kamida bir marta uchalasini mashq qilib ko‘ring.
 
 ## Nimani kuzatish kerak
 

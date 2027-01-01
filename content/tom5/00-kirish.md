@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · Agent Skills · Claude Agent SDK · Opus 5.6 / 
 lead: 4-tomda AI saytning **ichiga** qo‘shilgan edi. Bu tomda AI **sizning yordamchingiz** bo‘ladi: loyihani o‘qiydi, kod yozadi, testlarni ishlatadi. Siz unga vazifa beradigan, natijasini tekshiradigan odamsiz. Unga vazifani qanday tushuntirish, loyiha qoidalarini qayerga yozish, xavfli ishlardan qanday to‘xtatish va yozgan kodini qanday tekshirish — hammasi Claude Code misolida. Boshqa shunday vositalarda ham tushunchalar bir xil.
 ---
 
+::: oddiy odam / Siz / vazifa berasiz | ai / Agent / kod yozadi | hujjat / Natija / tekshirasiz
+Kichik usta shogird oldi. Shogird tez ishlaydi, charchamaydi, lekin nimani xohlayotganingizni o‘zi bilmaydi va yomon mixni ham qattiq qoqadi. Endi sizning ishingiz ko‘proq aytish va tekshirish. Bu tom shu ikki ko‘nikma haqida.
+- Agent bilan ishlash tartibini ko‘rasiz
+- Qaysi ishni unga berish mumkinligini bilasiz
+- Bobdan bobga nima qo‘shilishini bilasiz
+:::
+
 ## Bu tom nimani beradi
 
 Hozir kodning katta qismini **agent** yozadi. Odam esa nima qilishni aytadi, natijani tekshiradi va javobgarlikni oladi. Bu “AI hammasini qiladi” degani emas, aksincha, yangi ko‘nikma kerak. Tomda o‘rganasiz:

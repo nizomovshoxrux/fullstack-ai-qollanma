@@ -11,6 +11,13 @@ versions: PostgreSQL 19 · Redis Cluster 8 · Citus, Neki
 lead: Loglar jadvali 400 million qatorga yetdi va eskisini o‘chirish butun tunni oladi. Bunga **partitioning** yordam beradi: jadvalni bitta server ichida bo‘laklarga ajratish. **Sharding** esa boshqa narsa: ma’lumotni bir nechta serverga tarqatish. U qiyin, ko‘p narsadan voz kechtiradi va deyarli hech qachon birinchi yechim emas. Bobda ikkalasining farqi va qanday bo‘lish tushuntiriladi.
 ---
 
+::: oddiy javon / Katta jadval / 400 million | konveyer / Bo‘lish / oylar bo‘yicha | hdd / Bo‘laklar / tez ochiladi
+Bitta ulkan daftar o‘rniga har oyga alohida daftar tutasiz: eskisini olib tashlash oson. Bu — partitioning. Daftarlarni har xil shaharga tarqatish esa boshqa gap: endi “jami qancha?” degan savolga hamma shaharga qo‘ng‘iroq qilasiz. Bu — sharding.
+- Katta jadvalni bo‘laklarga ajratasiz
+- Sharding kerakmi — asoslab aytasiz
+- Bo‘lish kalitini to‘g‘ri tanlaysiz
+:::
+
 ## Ikkisini adashtirmang
 
 ::: sim bolish-turi | Ikkalasini ham oxirigacha o‘ynating: hisobot so‘rovi qayerda bitta, qayerda uchta serverga boradi?

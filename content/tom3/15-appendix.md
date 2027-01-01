@@ -11,6 +11,13 @@ versions: holat — 2026-yil dekabr
 lead: Bu bobga kerak bo‘lganda qaytasiz. Ichida baza va server so‘zlari lug‘ati; SQL, psql, Prisma, Redis, Docker, nginx va GitHub Actions uchun qisqa jadvallar; loyiha uchun tekshiruv ro‘yxati va saytni odamlarga ochishdan oldingi ro‘yxat bor. Har qatorda mavzu qaysi bobda tushuntirilgani yozilgan.
 ---
 
+::: oddiy hujjat / Jadvallar / buyruqlar | server / Server / sozlaysiz | qulf / Ro‘yxat / ochishdan oldin
+Elektrchining sumkasida sxema bor: qaysi sim qayerga. U ishni biladi, lekin tunda, shoshilganda sxemaga qaraydi. Bu sahifalar server va baza uchun shunday sxema.
+- Kerakli buyruqni tez topasiz
+- Saytni ochishdan oldin hammasini tekshirasiz
+- Atamaning bobiga o‘tasiz
+:::
+
 ## A. Atamalar lug‘ati
 
 | Atama | Inglizcha | Ma’nosi | Bob |

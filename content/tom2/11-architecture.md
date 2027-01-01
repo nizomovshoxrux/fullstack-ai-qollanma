@@ -11,6 +11,13 @@ versions: NestJS 12 · @nestjs/event-emitter · cockatiel 4 · OpenTelemetry JS 
 lead: TaskFlow katta bo‘lib qoldi. Endi ikkita savol bor: bir yildan keyin ham uni o‘zgartirish oson bo‘ladimi va to‘lov xizmati ishdan chiqsa, saytimiz ham to‘xtaydimi? Bobda kodni bo‘limlarga ajratish, qoidalarni alohida saqlash, modullar orasida xabarni yo‘qotmasdan yetkazish va tashqi xizmatlardagi nosozlikdan himoya tushuntiriladi. Oxirida — muhim qarorlarni yozib qo‘yish.
 ---
 
+::: oddiy server / Modullar / alohida bo‘limlar | konveyer / Hodisalar / xabar yetkazadi | qulf / Chidamlilik / bittasi yiqilsa ham
+Uy simlari bitta avtomatga ulansa, choynak kuysa butun uy qorong‘i bo‘ladi. Shuning uchun har xonaga alohida avtomat qo‘yiladi. Dastur ham shunday bo‘linadi: to‘lov xizmati o‘chsa, vazifalar ro‘yxati ochilaversin. Yana bir foyda — bitta xonani buzmay, ikkinchisini ta’mirlaysiz.
+- Kodni mustaqil bo‘limlarga ajratasiz
+- Tashqi xizmat yiqilganda ham ishlaysiz
+- Muhim qarorni sababi bilan yozasiz
+:::
+
 ## Monolit, modulli monolit yoki mikroservislar?
 
 Bular — katta dasturni bo‘lishning uch yo‘li:

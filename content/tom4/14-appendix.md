@@ -11,6 +11,13 @@ versions: Claude API 2026-10-21 · TS SDK 1.x · MCP 2026-07-28 · Voyage 4 · p
 lead: Bu bobga ish paytida qaytasiz. Ichida AI so‘zlari lug‘ati, Claude API bo‘yicha qisqa jadvallar (sozlamalar, xatolar, narxlar), har bosqich uchun tekshiruv ro‘yxati va butun tomni jamlaydigan yakuniy loyiha — TaskFlow AI. Har qatorda mavzu qaysi bobda batafsil ekani yozilgan.
 ---
 
+::: oddiy hujjat / Jadvallar / narx, xato, sozlama | server / Loyiha / yozasiz | qulf / Ro‘yxat / tekshirasiz
+Dorixonachining stolida dorilar o‘zaro ta’siri jadvali turadi. Xato qilish qimmat, shuning uchun u har safar qaraydi. Bu sahifalar AI loyihasi uchun shunday jadval, oxirida esa butun tomni jamlaydigan ish bor.
+- Kerakli sozlamani tez topasiz
+- Ishga tushirishdan oldin ro‘yxatdan o‘tasiz
+- TaskFlow AI’ni oxirigacha yig‘asiz
+:::
+
 ## A. Lug‘at
 
 | O‘zbekcha | English | Qisqacha | Bob |

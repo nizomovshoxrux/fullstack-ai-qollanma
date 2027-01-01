@@ -11,6 +11,13 @@ versions: Vitest 5 · @nestjs/testing 12 · supertest 7 · Testcontainers · MSW
 lead: Test — kod to‘g‘ri ishlayotganini o‘zi tekshiradigan kod. U bo‘lmasa, har o‘zgarishdan keyin hammasini qo‘lda sinash kerak. Serverda test yana uch narsani qo‘riqlaydi: javob ko‘rinishi buzilmasin, begona odam ma’lumotga kira olmasin, tashqi xizmat ishlamaganda dastur yiqilmasin. Bobda test turlari, NestJS’da test yozish, haqiqiy baza bilan tekshirish va ruxsatlar jadvali tushuntiriladi.
 ---
 
+::: oddiy laptop / O‘zgarish / kiritildi | konveyer / Testlar / minglab tekshiruv | server / Server / ishonch bilan chiqadi
+Ko‘prik ochilishidan oldin ustidan yuk mashinalari o‘tkaziladi. Odamlar ustida sinalmaydi. Server uchun yuk mashinalari — testlar: to‘g‘ri javob, begona odam, buzuq ma’lumot, yiqilgan hamkor. Hammasi har o‘zgarishda o‘zi takrorlanadi.
+- Qaysi narsaga qaysi test kerakligini bilasiz
+- Haqiqiy baza bilan tekshirasiz
+- Ruxsatlarni jadvaldan avtomatik sinaysiz
+:::
+
 ## Qaysi test nimani tekshiradi
 
 ::: sim test-toplam | Test turlari nisbatini o‘zgartiring: qaysi xato qayerda ushlanadi va hammasi necha daqiqa ketadi.

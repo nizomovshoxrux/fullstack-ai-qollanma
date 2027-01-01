@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · CLAUDE.md · .claude/rules · AGENTS.md · auto
 lead: Har yangi suhbatda agent kechagi gaplarni eslamaydi. Loyiha qoidalarini har safar qayta aytmaslik uchun ular `CLAUDE.md` fayliga yoziladi: agent uni har safar o‘zi o‘qiydi. Lekin ko‘p yozish yaxshi emas: uzun faylda muhim qoida yo‘qoladi. Bobda nimani yozish, nimani yozmaslik, faylni qayerga qo‘yish va agentning o‘z eslatmalari tushuntiriladi. Oxirida TaskFlow uchun shunday fayl yozasiz.
 ---
 
+::: oddiy hujjat / CLAUDE.md / uy qoidalari | ai / Agent / har safar o‘qiydi | laptop / Loyiha / bir xil yoziladi
+Mehmonga uy qoidalarini bir varaqqa yozib, muzlatkichga yopishtirasiz: Wi-Fi paroli, axlat kuni, mushukka sut bermang. O‘n bet yozsangiz, hech kim o‘qimaydi. CLAUDE.md ham shunday varaq: qisqa va faqat agent o‘zi topa olmaydigan narsa.
+- Loyiha qoidalarini qisqa yozasiz
+- Ortiqcha matnni topib o‘chirasiz
+- Qaysi fayl qayerda ishlashini bilasiz
+:::
+
 ## CLAUDE.md nima
 
 **Bu nima.** `CLAUDE.md` — loyiha ichidagi oddiy matn fayli. Agent uni har suhbat boshida o‘qiydi. Unga har safar qayta tushuntirishingiz kerak bo‘ladigan narsalar yoziladi: buyruqlar, kelishuvlar, ehtiyot bo‘lish kerak joylar.

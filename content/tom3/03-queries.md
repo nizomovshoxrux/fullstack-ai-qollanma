@@ -11,6 +11,13 @@ versions: PostgreSQL 19 · pg_trgm · SQL/JSON
 lead: Ko‘pchilik bazadan minglab qatorni olib kelib, qolganini JavaScript’da sikl bilan qiladi: guruhlaydi, saralaydi, kesadi. Ko‘pincha buni bitta SQL so‘rovi tezroq bajaradi. Bobda shunday so‘rovlar tushuntiriladi: “bormi?” deb tekshirish, uzun so‘rovni qismlarga bo‘lish, ichma-ich izohlar, reyting va yig‘ma jami, “bor bo‘lsa yangila, yo‘q bo‘lsa qo‘sh”, JSON, matn qidirish va tez sahifalash.
 ---
 
+::: oddiy hdd / Baza / hamma ma’lumot | protsessor / So‘rov / joyida hisoblaydi | hujjat / Javob / tayyor hisobot
+Ombordan mingta qutini uyga tashib, uyda sanash mumkin. Yoki omborning o‘zida sanab, bitta qog‘oz olib ketish mumkin. Ko‘pchilik birinchisini qiladi: hamma qatorni dasturga olib kelib, sikl bilan hisoblaydi. Bob ikkinchisini o‘rgatadi.
+- Reyting va yig‘ma jamini bitta so‘rovda olasiz
+- “Bor bo‘lsa yangila, yo‘q bo‘lsa qo‘sh” ni yozasiz
+- Matn va JSON ichidan qidirasiz
+:::
+
 ## Nega murakkab so‘rov bazada yoziladi
 
 Ma’lumot bazada turibdi. Uni to‘liq olib kelib, keyin hisoblash — ortiqcha yo‘l va xotira. 10 000 vazifadan “har loyihaning eng shoshilinch 3 tasi” kerak bo‘lsa, JavaScript’ga hammasini olib kelish kerak, SQL esa darhol 30 ta qator beradi.

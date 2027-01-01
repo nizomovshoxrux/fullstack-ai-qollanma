@@ -11,6 +11,13 @@ versions: JavaScript (ES2026) · LeetCode Easy–Medium darajasi
 lead: 50 ta yozuvda bir zumda ishlagan kod 50 000 tada serverni to‘xtatib qo‘yishi mumkin. Bu bobda kod ma’lumot ko‘payganda qancha sekinlashishini oldindan bilishni va qaysi tuzilma uni tezlashtirishini o‘rganasiz. Har g‘oyani avval ko‘rasiz, keyin o‘zingiz yozasiz.
 ---
 
+::: oddiy javon / Ma’lumot / minglab yozuv | protsessor / Algoritm / qidirish usuli | hujjat / Javob / bir zumda
+Lug‘atdan so‘zni birinchi betdan boshlab varaqlab ham topsa bo‘ladi, o‘rtasidan ochib ham. Ikkalasi to‘g‘ri, lekin 1000 betda birinchisi yarim soat, ikkinchisi yarim daqiqa. Algoritm — ish usuli. Ma’lumot kam bo‘lsa farqi sezilmaydi, ko‘paysa sayt to‘xtaydi.
+- Kod ma’lumot ko‘payganda qancha sekinlashishini bilasiz
+- Kerakli tuzilmani tanlaysiz: massiv, Map, daraxt
+- Tanish masalada tanish usulni ishlatasiz
+:::
+
 ## Big-O: ish qancha ko‘payadi
 
 **Nima bu.** Big-O — kodning ma’lumot ko‘payganda **qancha sekinlashishini** yozish usuli. `n` — elementlar soni. `O(n)` — “element 100 baravar ko‘paysa, ish ham 100 baravar ko‘payadi”. `O(n²)` — 10 000 baravar. `O(1)` — element soniga bog‘liq emas, doim bir xil.

@@ -11,6 +11,13 @@ versions: npm 12 · GitHub Actions · OWASP Top 10:2025 (A03)
 lead: Loyihangizning 90 foizini siz yozmagansiz: begona paketlar, tayyor image’lar, CI qadamlari. Ularning har biri sizning kalitlaringiz yonida ishlaydi. Bu bobda kalitlarni qayerda saqlash, begona kodga qancha ishonish va yo‘lni qanday tekshirish haqida.
 ---
 
+::: oddiy quti / Begona paket / ichida nima bor? | konveyer / CI / kalitlar yonida ochadi | qulf / Kalitlar / chiqib ketmasin
+Oshxonangizga begona ustalar kirib-chiqadi, kalitlar esa muzlatkich ustida osilib turibdi. Ularning deyarli hammasi halol, lekin bitta yomoni yetarli. Loyihada ustalar — o‘rnatilgan paketlar: ular sizning kompyuteringizda va CI’da ishlaydi. Kalitni ko‘rinadigan joyda qoldirmang va kim kirganini biling.
+- Kalitlarni kodda emas, seyfda saqlaysiz
+- Paketni o‘rnatishdan oldin tekshirasiz
+- CI’ga faqat kerakli ruxsatni berasiz
+:::
+
 ## Sir nima va u qanday sizib chiqadi
 
 **Bu nima.** **Sir** — bilgan odamga ruxsat beradigan qator: baza paroli, API kalit, token, imzo kaliti. Oddiy sozlamadan farqi: uni ko‘rgan odam sizning nomingizdan ish qila oladi.

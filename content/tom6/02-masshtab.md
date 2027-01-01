@@ -11,6 +11,13 @@ versions: Nginx 1.30 · Kubernetes HPA v2 · HTTP/3
 lead: Saytingizga odam 10 barobar ko‘paydi. Kattaroq server olasizmi, ko‘p kichik server qo‘yasizmi yoki so‘rovlarning bir qismini umuman serverga yetkazmaysizmi? Bobda uchalasini sinab ko‘rasiz va eng muhimini his qilasiz: server 90 % band bo‘lganda nega hamma narsa sekinlashadi.
 ---
 
+::: oddiy odam / Mijozlar / 10 barobar | router / Taqsimlagich / bo‘lib beradi | javon / Serverlar / birga ishlaydi
+Bitta kassada navbat uzaydi. Tezroq kassir olasizmi, yana uchta kassa ochasizmi yoki mayda xaridni avtomatga o‘tkazasizmi? Uchalasi ham to‘g‘ri, lekin har xil paytda. Qizig‘i: kassir 90 foiz band bo‘lsa, navbat birdan uzayib ketadi.
+- O‘sishning uch yo‘lini tanlay olasiz
+- Navbat qachon portlashini his qilasiz
+- Serverni istalgan payt almashtirsa bo‘ladigan qilasiz
+:::
+
 ## Ikki yo‘l: kattalashtirish va ko‘paytirish
 
 **Masshtablash** — tizimni ko‘proq odamga xizmat qila oladigan qilish. Ikki yo‘li bor: bitta serverni kuchaytirish yoki serverlarni ko‘paytirish.

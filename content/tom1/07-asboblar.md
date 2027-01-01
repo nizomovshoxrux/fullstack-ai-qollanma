@@ -11,6 +11,13 @@ versions: Vite 8 · Tailwind CSS 4.3 · npm 12 · pnpm 12 · ESLint 10
 lead: Kod yozishdan tashqari uni o‘rnatadigan, yig‘adigan va tekshiradigan asboblar ham bor. Bu bobda paket menejer buyruqlari, Vite, zamonaviy CSS (Flexbox, Grid), Tailwind klasslari va kodni tekshiradigan ESLint tushuntiriladi. Oxirida — zararli paketlardan qanday himoyalanish.
 ---
 
+::: oddiy quti / Paketlar / tayyor qismlar | konveyer / Vite / yig‘adi | laptop / Sayt / tayyor
+Duradgor yog‘ochni tirnog‘i bilan kesmaydi: arrasi, randasi, o‘lchagichi bor. Dasturchining asboblari — paket menejer (qismlarni olib keladi), Vite (yig‘adi) va ESLint (o‘lchaydi, qiyshig‘ini ko‘rsatadi). Begona qismni olishdan oldin esa kim yasaganini so‘rash kerak.
+- Loyihani noldan yig‘asiz
+- Tailwind bilan tez bezaysiz
+- Zararli paketdan saqlanasiz
+:::
+
 ## Paket menejerlar
 
 **Nima bu.** Paket — boshqalar yozib qo‘ygan tayyor kod: Vue, Zod, Pinia. Paket menejer ularni internetdan yuklaydi, versiyalarini kuzatadi va yangilaydi. To‘rttasi bor, vazifasi bir xil:

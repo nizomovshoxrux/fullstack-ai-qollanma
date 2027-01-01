@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · claude -p · claude-code-action@v1 · @anthropi
 lead: Hozirgacha agent bilan gaplashib ishladik. Lekin u **siz yo‘g‘ingizda** ham ishlashi mumkin: har pull request’ni ko‘rib chiqish, tunda paketlarni yangilash, yuzlab faylni bir xil o‘zgartirish. Buning uch yo‘li bor: skriptdan ishga tushirish (`claude -p`), GitHub’da o‘zi ishlashi va o‘z dasturingiz ichiga qo‘shish (**Agent SDK**). Bobda ularning har biri va eng muhimi — kuzatilmaydigan agentni qanday xavfsiz qilish.
 ---
 
+::: oddiy konveyer / Voqea / PR ochildi | ai / Agent / o‘zi ishlaydi | hujjat / Hisobot / ertalab tayyor
+Tungi qorovul siz uxlaganda aylanib chiqadi va ertalab daftariga yozib qo‘yadi. Agent ham siz yo‘g‘ingizda ishlashi mumkin: kodni ko‘rib chiqish, paketlarni yangilash. Faqat unga nimaga tegmasligini oldindan aytish kerak.
+- Agentni skriptdan ishga tushirasiz
+- GitHub’da o‘zi ishlaydigan qilasiz
+- O‘z dasturingizga agent qo‘shasiz
+:::
+
 ## Uch yo‘l
 
 Vazifaga qarab yo‘lni tanlang:

@@ -11,6 +11,13 @@ versions: PostgreSQL 19 RLS · “Shaxsga doir ma’lumotlar” qonuni (2026-03-
 lead: Ikki savolni kod yozishdan oldin o‘ylash kerak: tizimda kimga ishonamiz va yangi versiyani qanday chiqaramiz. Birinchisi — bitta tashkilot boshqasining ma’lumotini ko‘rib qolmasligi uchun. Ikkinchisi — xato kod hamma foydalanuvchiga yetib bormasligi uchun. Ikkalasini ham keyin qo‘shish juda qiyin.
 ---
 
+::: oddiy telefon / Mijozlar / har xil tashkilot | darvoza / Chegara / aralashmaydi | konveyer / Yangi versiya / asta-sekin chiqadi
+Ko‘p qavatli uyda har kvartiraning o‘z kaliti bor, qo‘shni kira olmaydi. Liftni almashtirganda esa hamma uyni birdan to‘xtatishmaydi: avval bitta yo‘lakda sinashadi. Bob shu ikki narsa haqida: devor va ehtiyotkor yangilash.
+- Tashkilotlarni ishonchli ajratasiz
+- Yangi versiyani oz odamda sinab chiqarasiz
+- Xato bo‘lsa daqiqada qaytarasiz
+:::
+
 ## Ishonch chegaralari
 
 **Bu nima.** Tizimning bir qismidan ikkinchisiga ma’lumot o‘tadigan va **tekshirilishi shart** bo‘lgan joylar. Chizmada shu joylar chiziq bilan belgilanadi.

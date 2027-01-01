@@ -11,6 +11,13 @@ versions: PostgreSQL 19 · Raft · CRDT (Yjs)
 lead: Ma’lumot bitta serverda bo‘lsa, “hozir nechta?” degan savolga bitta javob bor. Ikki nusxada esa ular biroz farq qilishi mumkin: Toshkentdagisi bitta, Frankfurtdagisi boshqa sonni ko‘rsatadi. Foydalanuvchiga nima va’da qilasiz — bu **izchillik** (consistency) deyiladi. Bobda qanday va’dalar borligi, har birining narxi va ikki kishi bir narsani bir vaqtda o‘zgartirganda nima qilish tushuntiriladi.
 ---
 
+::: oddiy hdd / Toshkent / 5 ta qoldi | globus / Oradagi yo‘l / uzilishi mumkin | hdd / Frankfurt / 6 ta qoldi
+Ikki do‘kon bitta omborni daftarda yuritadi va kechqurun solishtiradi. Kunduzi telefon uzilsa, savdoni to‘xtatasizmi yoki xavf bilan sotaverasizmi? Ikkalasi ham to‘g‘ri bo‘lishi mumkin: non uchun sotasiz, oxirgi chipta uchun to‘xtaysiz.
+- Foydalanuvchiga nima va’da qilishni tanlaysiz
+- Ikki kishi bir narsani o‘zgartirganda hal qilasiz
+- Aloqa uzilganda tizim nima qilishini belgilaysiz
+:::
+
 ## Izchillik darajalari
 
 **Bu nima.** “O‘qisam, eng yangisini ko‘ramanmi?” degan savolga tizimning aniq va’dasi. Va’da qancha kuchli bo‘lsa, shuncha qimmat va sekin.

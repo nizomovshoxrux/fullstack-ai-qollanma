@@ -11,6 +11,13 @@ versions: C4 model · Structurizr DSL · Mermaid 13
 lead: Hozirgacha serverlar va bazalar haqida gaplashdik. Endi dasturning **ichiga** kiramiz: kod qanday bo‘limlarga bo‘linadi, kim kimni chaqira oladi va ikki yildan keyin kelgan odam buni qanday tushunadi. Yaxshi tuzilgan kodning belgisi — bitta narsani o‘zgartirsangiz, faqat bitta joyga tegasiz.
 ---
 
+::: oddiy odam / Jamoa / ikki yildan keyin | hujjat / Chizma va qaror / tushuntiradi | quti / Modullar / chegarasi aniq
+Yaxshi oshxonada pichoq olish uchun butun shkafni bo‘shatmaysiz. Yaxshi tuzilgan kodda ham bitta narsani o‘zgartirish uchun bitta joyga tegasiz. Nega shunday joylashtirilganini esa devordagi varaq (ADR) aytadi: uni yozgan odam ketgan bo‘lishi mumkin.
+- Kodni mustaqil bo‘limlarga ajratasiz
+- Tizimni to‘rt darajada chizasiz
+- Qarorlarni sababi bilan saqlaysiz
+:::
+
 ## Arxitektura nima uchun kerak
 
 **Nega kerak.** Kodni keyin o‘zgartirish oson bo‘lishi uchun.

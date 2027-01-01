@@ -11,6 +11,13 @@ versions: PostgreSQL 19 · Prisma 7 · Redis 8 / Valkey 9 · Docker · GitHub Ac
 lead: 2-tomda TaskFlow ma’lumotni xotirada saqlagan edi: server qayta ishga tushsa, hammasi yo‘qolardi. Bu tomda ikki narsa qilamiz: ma’lumotni **bazada** doimiy saqlaymiz va ilovani **haqiqiy serverga** chiqaramiz. SQL mashqlari shu yerning o‘zida, brauzerda ishlaydigan haqiqiy PostgreSQL’da tekshiriladi.
 ---
 
+::: oddiy server / API / ishlaydi | hdd / Baza / eslab qoladi | konteyner / Docker / qutiga joylaydi | javon / Server xonasi / odamlarga ochiladi
+Daftarga yozilmagan qarz bir haftada esdan chiqadi. Xotirada turgan ma’lumot ham server o‘chishi bilan yo‘qoladi. Bu tomda TaskFlow daftarli bo‘ladi (baza), keyin esa uyingizdan chiqib, haqiqiy do‘konga ko‘chadi (server).
+- Ma’lumotni doimiy saqlashni o‘rganasiz
+- Loyihani internetga chiqarasiz
+- Bobma-bob nima qo‘shilishini ko‘rasiz
+:::
+
 ## Bu tom nimani beradi
 
 Tomning birinchi yarmi — ma’lumot bilan ishlash, ikkinchi yarmi — dasturni serverda yuritish. Tom oxirida quyidagilarni qila olasiz:

@@ -10,6 +10,13 @@ time: Ma’lumotnoma
 lead: Shoshilganda ochiladigan sahifa. Bu yerda yangi mavzu yo‘q: telefon raqamlari, tartiblar va jadvallar.
 ---
 
+::: oddiy telefon / Raqamlar / kimga qo‘ng‘iroq | hujjat / Varaqlar / nima qilish tartibi | qulf / Xotirjamlik / hammasi yozilgan
+Muzlatkichda yopishtirilgan varaq: gaz xizmati, shifokor, qo‘shnining raqami. Tinch kunda unga hech kim qaramaydi, kerak kuni esa izlab o‘tirmaysiz. Bu sahifani ham shunday chop etib qo‘ysangiz bo‘ladi.
+- Kimga murojaat qilishni darhol topasiz
+- Hujum turiga mos varaqni ochasiz
+- Atama va raqamlarni bir joyda ko‘rasiz
+:::
+
 ## Shoshilinch varaq
 
 ### Kartadan pul ketdi yoki begona ilova o‘rnatildi

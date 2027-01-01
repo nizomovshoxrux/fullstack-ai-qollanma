@@ -11,6 +11,13 @@ versions: DTCG 2025.10 · Tailwind CSS 4.3 · Reka UI 2.12 · Storybook 11.1
 lead: Dizayn tizimi — saytning ranglari, o‘lchamlari, tugma va oynalari hamda ularni ishlatish qoidalari bitta joyda yig‘ilgani. Bobda ranglarga nom qo‘yishdan boshlab o‘z komponentlar kutubxonangizgacha boramiz: kontrast, shrift, animatsiya, klaviatura bilan ishlash, hujjat, testlar va versiyalar.
 ---
 
+::: oddiy hujjat / Qoidalar / rang, o‘lcham | quti / Komponentlar / tugma, oyna | laptop / Hamma sahifa / bir xil ko‘rinadi
+Lego g‘ishtlari bir-biriga mos keladi, chunki o‘lchami bitta. Har kim o‘z g‘ishtini yasasa, uy qulaydi. Saytda ham tugma, rang va oraliqlar bitta to‘plamdan olinsa, yangi sahifa tez chiqadi va hammasi bir uyga o‘xshaydi. Brend rangi o‘zgarsa, bitta joyda o‘zgartirasiz.
+- Ranglarga nom berib, ikki mavzu qilasiz
+- Hamma ishlata oladigan tugma va oyna yasaysiz
+- Kutubxonani hujjat va test bilan saqlaysiz
+:::
+
 ## Dizayn tizimi nima
 
 **Nima bu.** Bir marta qabul qilingan qarorni — qaysi ko‘k, qancha masofa, oyna qanday yopiladi — hamma sahifada bir xil ishlatish usuli.

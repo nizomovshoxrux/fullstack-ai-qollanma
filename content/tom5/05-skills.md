@@ -11,6 +11,13 @@ versions: Agent Skills (ochiq standart) · Claude Code 2.1.358 · Skills API
 lead: Kuchli model dasturlashni yaxshi biladi, lekin **sizning jamoangizda** yangi versiya qanday chiqarilishini yoki baza qanday o‘zgartirilishini bilmaydi. Hammasini `CLAUDE.md` ga yozsangiz, u shishib ketadi. **Skill** — bitta ishni qanday qilishni tushuntiradigan papka: agent uni faqat kerak bo‘lganda ochadi. Bobda skill qanday tuzilgani, qachon ochilishi va kim chaqirishi tushuntiriladi, keyingi bobda esa yaxshisini yozishni o‘rganasiz.
 ---
 
+::: oddiy hujjat / Retsept / bir ish uchun | ai / Agent / kerakda ochadi | konveyer / Ish / bir xil bajariladi
+Oshpaz hamma retseptni yodlamaydi, ular kitobda turadi: tort kerak bo‘lsa, o‘sha betni ochadi. Skill — agent uchun bitta retsept. Hammasi birdan stolda yotmaydi, kerak bo‘lganda ochiladi.
+- Jamoangiz tajribasini retseptga aylantirasiz
+- Qachon ochilishini boshqarasiz
+- CLAUDE.md va skill farqini bilasiz
+:::
+
 ## Skill nima
 
 **Bu nima.** Skill — ichida `SKILL.md` fayli bor papka. Unda bitta ish yoki bilim yozilgan: “bazani shunday o‘zgartiramiz”, “xatolar shu ko‘rinishda qaytadi”. Yoniga skript va namunalar ham qo‘ysa bo‘ladi:

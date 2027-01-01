@@ -11,6 +11,13 @@ versions: Claude Opus 5.6, Sonnet 5.6, Haiku 5.5 · narxlar 2026-dekabr
 lead: AI — tizimdagi eng g‘alati qism: javobi har safar boshqacha, bazadan yuz marta sekin, har so‘rovi pullik va istalgan payt “limit tugadi” deyishi mumkin. Shuning uchun uni sehrli quti emas, **ishonib bo‘lmaydigan, pullik tashqi xizmat** deb loyihalash kerak. Bobda narxni hisoblash, navbat, o‘chib qolganda nima qilish va sifatini tekshirish tushuntiriladi.
 ---
 
+::: oddiy telefon / Foydalanuvchi / so‘raydi | konveyer / Navbat va chegara / tartibga soladi | ai / AI / sekin, pullik | server / Zaxira yo‘l / AI’siz ham ishlaydi
+Tashqaridan mashhur oshpaz chaqirdingiz: zo‘r pishiradi, lekin qimmat, sekin va ba’zan kelmaydi. Butun menyuni faqat unga bog‘lamaysiz. AI ham tizimda shunday: foydali, lekin u yo‘q payt ham oshxona ishlashi kerak.
+- AI xarajatini oldindan hisoblaysiz
+- Chegara, navbat va zaxira yo‘lni qo‘yasiz
+- Sifatini muntazam o‘lchaysiz
+:::
+
 ## AI nimasi bilan boshqacha
 
 | Nimasi | Oddiy xizmat | AI | Shuning uchun |

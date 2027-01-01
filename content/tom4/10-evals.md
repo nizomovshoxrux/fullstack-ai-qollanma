@@ -11,6 +11,13 @@ versions: Claude Console Evaluation · promptfoo · Langfuse · GitHub Actions
 lead: “Ko‘rsatmani biroz o‘zgartirdim, yaxshiroq bo‘ldi shekilli” — AI loyihalardagi eng xavfli gap. Bitta o‘zgarish o‘nta javobni yaxshilab, boshqa o‘ntasini jimgina buzishi mumkin. **Eval** — AI uchun sinov: tayyor misollar, to‘g‘ri javoblar va “nechtasi to‘g‘ri chiqdi” degan hisob. Bobda misollarni yig‘ish, javobni kim baholashi, natijaga qachon ishonsa bo‘lishi va buni har o‘zgarishda avtomatik ishga tushirish o‘rgatiladi.
 ---
 
+::: oddiy hujjat / Misollar / to‘g‘ri javobi bilan | ai / Model / javob beradi | protsessor / Baho / necha foiz
+Oshpaz taomni o‘zgartirdi: “menimcha, mazaliroq bo‘ldi”. Mehmonlarga tattirib, sanab chiqmaguncha bu — taxmin. Eval — AI uchun shunday tatib ko‘rish: bir xil ellik savol, har o‘zgarishdan keyin nechta to‘g‘ri chiqqani.
+- Sinov misollarini yig‘asiz
+- Yaxshilandimi — raqam bilan aytasiz
+- Tasodifni haqiqiy yutuqdan ajratasiz
+:::
+
 ## Nega eval kerak
 
 **Bu nima.** **Eval** — AI javoblari sifatini **raqam** bilan o‘lchash. Ko‘rsatma, model yoki sozlama o‘zgarganda shu raqam tushib ketmaganini ko‘rasiz.

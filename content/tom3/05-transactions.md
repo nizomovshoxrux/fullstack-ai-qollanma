@@ -11,6 +11,13 @@ versions: PostgreSQL 19 · node-postgres 8 · PgBouncer 1.2x
 lead: Bitta odam ishlaganda hammasi yaxshi. Muammo ikki so‘rov **bir vaqtda** kelganda chiqadi: ikki xaridor oxirgi tovarni oladi, biri ikkinchisining o‘zgarishini o‘chirib yuboradi, pul bir hisobdan chiqib, ikkinchisiga tushmaydi. Bobda bularning hammasiga yechim bor: tranzaksiyalar, qulflar, versiya raqami, navbat, xabarni yo‘qotmaslik va tashkilotlarni bazaning o‘zida ajratish.
 ---
 
+::: oddiy odam / 1-xaridor / oladi | qulf / Navbat / bittadan | hdd / Baza / xato qilmaydi
+Ikki kassir bitta oxirgi chiptani bir vaqtda sotib qo‘ydi. Ikkalasi ham “joy bor” deb ko‘rgan edi. Bazada buni to‘xtatadigan asboblar bor: “men tugatgunimcha kutib tur” va “yo hammasi, yo hech narsa”. Pul o‘tkazishda ikkinchisi ayniqsa kerak.
+- Pul yarim yo‘lda yo‘qolmaydigan qilasiz
+- Ikki odam bir narsani o‘zgartirsa, to‘g‘ri hal qilasiz
+- Tashkilotlarni bazaning o‘zida ajratasiz
+:::
+
 ## Tranzaksiya: hammasi yoki hech narsa
 
 **Bu nima.** Tranzaksiya — bir nechta amalni bitta butun qilish: yo hammasi bajariladi (`COMMIT`), yo hech biri (`ROLLBACK`). Masalan, pul o‘tkazish: birinchi hisobdan ayirildi, ikkinchisiga qo‘shishdan oldin server o‘chib qoldi. Tranzaksiya bo‘lsa, birinchisi ham bekor bo‘ladi va pul yo‘qolmaydi.

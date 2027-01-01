@@ -11,6 +11,13 @@ versions: bash 5.3 · zsh 5.9 · GNU coreutils · Ubuntu 26.04
 lead: Serverda oyna va sichqoncha yo‘q. Docker, CI, Git, npm, Claude Code — hammasi matn bilan boshqariladi. Terminal — o‘sha matnli boshqaruv: bir marta o‘rganasiz, qirq yil ishlatasiz. Bu bobda siz uni o‘qib emas, **yozib** o‘rganasiz: sahifada virtual kompyuter bor, uni buzib bo‘lmaydi.
 ---
 
+::: oddiy odam / Siz / aytasiz | laptop / Terminal / tushunadi va bajaradi | hujjat / Fayllar / o‘zgaradi
+Restoranda ikki xil buyurtma berasiz: rasmli menyudan barmoq bilan ko‘rsatib yoki ofitsiantga gapirib. Sichqoncha — rasmli menyu: faqat chizilgan tugmani bosasiz. Terminal — gapirish: “shu papkadagi hamma rasmni kichraytir” desangiz, yuzta faylga bir gap yetadi. Serverda esa menyu umuman yo‘q, faqat gapirasiz.
+- Papkalarda yurasiz, fayl yaratasiz va qidirasiz
+- Log ichidan kerakli qatorni topasiz
+- Serverga ulanib, dasturni ishga tushirasiz
+:::
+
 ## Terminal, shell va buyruq
 
 **Nima bu.** Terminal — kompyuterga sichqoncha bilan emas, matn yozib buyruq beradigan oyna. Masalan, papka ochish uchun belgisini bosmaysiz, `cd loyiha` deb yozasiz.

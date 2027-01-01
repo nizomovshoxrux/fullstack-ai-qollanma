@@ -6,6 +6,7 @@ import SimBlock from '../sim/SimBlock.vue'
 import QBlock from '../review/QBlock.vue'
 import TermPop from '../components/TermPop.vue'
 import HeroObj from '../components/HeroObj.vue'
+import Oddiy from '../components/Oddiy.vue'
 import { loadGlossary, markTerms } from '../lib/terms.js'
 import { bindIzoh } from '../lib/izoh.js'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
@@ -132,6 +133,7 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
 
     <div class="chv-grid">
       <article ref="body" class="chv-body ch-body" @click="onClick">
+        <Oddiy v-if="ch.odd" :key="ch.num" :o="ch.odd" />
         <details v-if="ch.toc.length" class="mtoc" :open="tocOpen" @toggle="e => (tocOpen = e.target.open)">
           <summary><Icon name="list" :size="16" /> Bob mundarijasi <span>{{ ch.toc.length }} bo‘lim</span></summary>
           <ol><li v-for="t in ch.toc" :key="t.id"><a :href="chHash(vol, ch.num, t.id)" @click="tocOpen = false"><span>{{ t.n }}</span><span v-html="t.title"></span></a></li></ol>

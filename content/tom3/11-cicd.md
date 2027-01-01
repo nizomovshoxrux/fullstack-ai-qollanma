@@ -11,6 +11,13 @@ versions: GitHub Actions (2026) · checkout v7 · setup-node v7 · build-push-ac
 lead: Hozir yangi versiyani chiqarish uchun kimdir testlarni ishga tushirishni eslashi, image yig‘ishi, serverga kirib, buyruqlarni to‘g‘ri tartibda yozishi kerak. Bitta qadam unutilsa, sayt buziladi. **CI/CD** bu ishni o‘z zimmasiga oladi: yuborilgan kod o‘zi tekshiriladi va o‘zi chiqadi. Bobda GitHub Actions bilan tekshiruv, image yig‘ish, serverga chiqarish, eski versiyaga qaytish va shu jarayonning o‘zini himoya qilish tushuntiriladi.
 ---
 
+::: oddiy laptop / Kod / yuborildi | konveyer / CI / tekshirdi, yig‘di | server / Server / yangilandi
+Non zavodida xamir bir tomondan kiradi, tayyor non ikkinchi tomondan chiqadi. Orada harorat, og‘irlik va qadoq o‘zi tekshiriladi. CI/CD — kodning shunday yo‘li. Yomon xamir yarmida to‘xtaydi, do‘konga yetmaydi.
+- Har o‘zgarish o‘zi tekshiriladigan qilasiz
+- Yangi versiya o‘zi chiqadigan qilasiz
+- Xato bo‘lsa bir daqiqada qaytarasiz
+:::
+
 ## CI/CD nima
 
 ::: sim cicd | Hammasi yaxshi, test o‘tmadi va yangi versiya ishlamadi.

@@ -11,6 +11,13 @@ versions: Vue Router 5 · Pinia 4 · Pinia Colada 2 · VueUse 15
 lead: Vue’ning o‘zi faqat ekranni chizadi. Haqiqiy saytga yana to‘rt narsa kerak: sahifalar orasida o‘tish (Vue Router), umumiy ma’lumotni saqlash (Pinia), tayyor kichik funksiyalar (VueUse) va formalarni tekshirish. Bobda har biri nima qilishi, qachon kerak va qachon kerak emasligi ko‘rsatiladi.
 ---
 
+::: oddiy laptop / Sahifalar / Router ochadi | xotira / Umumiy holat / Pinia eslaydi | darvoza / Forma / tekshiradi
+Mashina faqat motordan iborat emas: rul, yoqilg‘i baki va kamar ham kerak. Vue — motor. Sahifalar orasida yurish uchun rul (Router), hamma joyga yetadigan bak (Pinia) va xatodan saqlaydigan kamar (forma tekshiruvi) qo‘shiladi. Hammasini birdan emas, keraklisini olasiz.
+- Bir necha sahifali sayt yasaysiz
+- Kirgan foydalanuvchini hamma sahifada eslaysiz
+- Formani yuborishdan oldin tekshirasiz
+:::
+
 ## Vue Router: sahifalar va navigatsiya
 
 **Nima bu.** Vue Router — manzil qatoridagi yo‘lga qarab kerakli sahifani ko‘rsatadigan kutubxona. `/projects` da bir komponent, `/login` da boshqasi chiqadi. O‘tishda sahifa qaytadan yuklanmaydi, faqat o‘zgargan qismi almashadi.

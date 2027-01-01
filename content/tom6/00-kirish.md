@@ -11,6 +11,13 @@ versions: Sxemalar 2026-dekabr holatiga
 lead: Oldingi tomlarda kod yozishni o‘rgandik. Bu tomda boshqa savollar: tizimga nechta server kerak, qaysi baza to‘g‘ri keladi, kesh kerakmi, bittasi o‘chib qolsa nima bo‘ladi? Bularga javob topish **tizimni loyihalash** (system design) deyiladi. Chizma chizish bilan tugamaydi: dizayningizni simulyatorda ishlatib, qayerda to‘xtab qolishini o‘zingiz ko‘rasiz.
 ---
 
+::: oddiy hujjat / Talab / nima kerak | javon / Tizim / qismlari | protsessor / Simulyator / sinab ko‘rasiz
+Me’mor uy qurmaydi, lekin qaysi devor yuk ko‘tarishini va zilzilada nima bo‘lishini oldindan biladi. Tizimni loyihalash — dasturning me’morligi. Xatosini qog‘ozda topsangiz — bir soat, qurilganda topsangiz — bir yil.
+- To‘qqiz qadamli tartibni bilasiz
+- Simulyatorda dizayn sinaysiz
+- Chizmani boshqalar tushunadigan qilasiz
+:::
+
 ## System design nima
 
 **Bu nima.** Kod yozishdan oldin tizim qanday qismlardan iborat bo‘lishini, ular qanday gaplashishini va biri ishlamay qolsa nima bo‘lishini o‘ylab chiqish.

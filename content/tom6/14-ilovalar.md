@@ -11,6 +11,13 @@ versions: 2026-dekabr
 lead: Tizimni loyihalayotganda ochib qo‘yiladigan sahifa. Ichida: hisob uchun kerakli raqamlar, qaysi muammoga nima yordam berishi, tayyor hujjat namunasi, tekshiruv ro‘yxatlari va tomdagi hamma atamalar lug‘ati.
 ---
 
+::: oddiy hujjat / Raqamlar / yodda tutish shart emas | protsessor / Hisob / tez | javon / Tizim / to‘g‘ri tanlangan
+Quruvchining cho‘ntagida ruletka bor. U ko‘z bilan ham chamalaydi, lekin kesishdan oldin o‘lchaydi. Bu sahifa — tizim loyihalashning ruletkasi: tayyor raqamlar, jadvallar va hujjat namunalari.
+- Hisob uchun raqamni tez topasiz
+- Muammoga mos yechimni jadvaldan tanlaysiz
+- Tayyor hujjat shablonidan foydalanasiz
+:::
+
 ## A. Raqamlar
 
 **Vaqt**

@@ -11,6 +11,13 @@ versions: Redis 8 · HTTP Caching (RFC 9111) · Core Web Vitals 2026
 lead: **Kesh** — bir marta tayyorlangan javobni eslab qolish, keyingi safar qayta hisoblamaslik uchun. Uni qo‘shish oson, eskirganini o‘z vaqtida tozalash qiyin. Bobda keshni qayerga qo‘yish, qancha joy yetishi, ma’lumot qancha eskirsa bo‘lishi va kesh o‘chib qolsa tizim nima qilishi tushuntiriladi.
 ---
 
+::: oddiy telefon / Savol / takrorlanadi | xotira / Kesh / eslab turadi | server / Server / kamroq ishlaydi
+Kimdir kuniga yuz marta soat so‘rasa, har safar o‘rningizdan turib qaramaysiz: bir daqiqa oldingi javobni aytasiz. Kesh shu. Muammo — javob eskirib qolishi. Shuning uchun har javobning yoshi bo‘ladi.
+- Keshni qaysi qavatga qo‘yishni bilasiz
+- Qancha eskirsa bo‘lishini belgilaysiz
+- Kesh o‘chganda tizim yiqilmaydigan qilasiz
+:::
+
 ## Kesh qayerda turadi
 
 Tayyor javob besh joyda turishi mumkin: brauzerda, CDN’da, serverning xotirasida, Redis’da va bazaning o‘zida. Foydalanuvchiga yaqin bo‘lgani sari tezroq.

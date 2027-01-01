@@ -11,6 +11,13 @@ versions: Node.js 26 (WebCrypto) · PostgreSQL 19
 lead: Shu paytgacha hujumlarni bittalab ko‘rdik. Endi savol boshqa: vaqt va pul kam, nimadan boshlaymiz va qatlamlarni qanday joylashtiramiz? Bu bobda poligonda sinab ko‘rasiz, keyin qog‘ozda reja tuzasiz.
 ---
 
+::: oddiy darvoza / Birinchi qavat / to‘xtatadi | qulf / Ikkinchi qavat / o‘tsa ham yopiq | javon / Zaxira / eng yomon kunda
+Qadimgi qal’ada xandaq, devor, darvoza va ichki minora bo‘lgan. Xandaqdan o‘tgan odam devorga duch kelgan. Hech bir qavat mukammal emas, lekin hammasi bir kunda yiqilmaydi. Pul kam bo‘lsa, qaysi qavatni birinchi qurish kerak — bobdagi poligonda o‘zingiz sinaysiz.
+- Cheklangan vaqtda eng foydali himoyalarni tanlaysiz
+- Bitta himoya yiqilganda nima bo‘lishini sinaysiz
+- Himoya rejasini bitta varaqqa chizasiz
+:::
+
 ## Avval o‘zingiz quring
 
 ::: sim poligon | Byudjet — besh ish kuni. Yetti hujumdan nechtasini to‘xtata olasiz? 10 balldan oshiring.

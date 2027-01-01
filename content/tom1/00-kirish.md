@@ -6,6 +6,13 @@ en: How to use this book
 lead: Bu tom roadmapning frontend qismi uchun o‘quv qo‘llanma va mashqlar kitobi. Ishda kerak bo‘ladigan har bir asosiy metod, funksiya va API to‘liq tushuntiriladi: nima qiladi, nima qaytaradi, misol va natijasi, qachon ishlatiladi, tipik xato. Kam ishlatiladigan va ikkinchi darajali narsalar o‘rgatilmaydi — ular faqat “Kamroq kerak bo‘ladi” ro‘yxatida hujjat havolasi bilan qoladi.
 ---
 
+::: oddiy laptop / Frontend / odam ko‘radigan qism | server / Backend / hisob-kitob | hdd / Baza / xotira
+Do‘konda siz faqat peshtaxta va sotuvchini ko‘rasiz, ombor orqada. Saytning peshtaxtasi — frontend: tugmalar, ro‘yxatlar, formalar. Chiroyli bo‘lishi yetmaydi: tez, tushunarli va kassada pul yo‘qolmaydigan bo‘lishi kerak. Bu tom shuni o‘rgatadi.
+- Kitobdan qanday foydalanishni bilasiz
+- TaskFlow loyihasi bilan tanishasiz
+- O‘zingizga mos tezlikni tanlaysiz
+:::
+
 ## Bu tom kim uchun va nimani beradi
 
 Bu tom frontendni tizimli o‘rganib, Vue 3 va Nuxt’da haqiqiy loyiha qilmoqchi bo‘lgan odam uchun. **Frontend** — saytning foydalanuvchi ko‘radigan va bosadigan qismi, u brauzerda ishlaydi.

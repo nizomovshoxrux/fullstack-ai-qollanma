@@ -11,6 +11,13 @@ versions: MCP 2026-07-28 · @modelcontextprotocol/server, client 2.6 · @modelco
 lead: 5-bobda funksiyalar TaskFlow’ning o‘z yordamchisi uchun yozilgan edi. Lekin odamlar TaskFlow’dan Claude ilovasida yoki Claude Code’da turib ham foydalanmoqchi. Har biriga alohida bog‘lanish yozmaslik uchun umumiy til bor — **MCP**. Bitta **MCP server** yozasiz va uni tushunadigan hamma AI dastur unga ulanadi. Bobda uning tuzilishi, server yozish, Claude’ga ulash va xavfsizlik tushuntiriladi.
 ---
 
+::: oddiy ai / AI dasturlar / har xil | router / MCP / bitta rozetka | server / Xizmatingiz / ulanadi
+Ilgari har telefonning o‘z zaryadlagichi bor edi, endi bitta USB-C hammasiga to‘g‘ri keladi. MCP — AI dasturlar uchun shunday umumiy rozetka. Xizmatingizga bir marta rozetka qo‘yasiz, Claude ham, boshqa dasturlar ham ulanadi.
+- O‘z MCP serveringizni yozasiz
+- Uni Claude’ga ulaysiz
+- Kimga nima ochiqligini belgilaysiz
+:::
+
 ## MCP nima
 
 **Bu nima.** **MCP** (Model Context Protocol) — AI dasturlarni tashqi xizmatlarga ulashning **yagona usuli**. USB-C’ga o‘xshaydi: har qurilmaga alohida sim emas, bitta umumiy uya.

@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · Opus 5.6 · 1M kontekst
 lead: Kod agenti ikki qismdan iborat: **o‘ylaydigan model** va uning atrofidagi dastur (**harness**). Model “shu faylni o‘qi”, “shu testni ishlat” deydi, dastur esa bajaradi, sizdan ruxsat so‘raydi va natijani qaytaradi. Agent nimani ko‘radi, nimani ko‘rmaydi va nega adashadi — shularni bilsangiz, kamroq vaqt yo‘qotasiz. Bob oxirida shunday kichik agentni o‘zingiz yozasiz.
 ---
 
+::: oddiy ai / Model / o‘ylaydi | laptop:term / Dastur / bajaradi | hujjat / Natija / qaytadi
+Shaxmatchi ko‘zini bog‘lab o‘ynayapti: u yurishni aytadi, boshqa odam donani suradi va taxtada nima bo‘lganini aytadi. Kod agenti ham shunday: model aytadi, dastur bajaradi. Model taxtani ko‘rmaydi, faqat unga aytilganini biladi. Ko‘p xatolarning sababi shu.
+- Agent nimani ko‘rishini tushunasiz
+- Nega adashganini topasiz
+- Kichik agentni o‘zingiz yozasiz
+:::
+
 ## Avtoto‘ldirishdan agentgacha
 
 AI yordamchilar uch bosqichda o‘zgardi:

@@ -11,6 +11,13 @@ versions: Prisma ORM 7.10 · @prisma/adapter-pg · NestJS 12 · Prisma 8.0 (yang
 lead: Oldingi boblarda SQL’ni qo‘lda yozdik. Dasturda bunday so‘rovlar yuzlab bo‘ladi va har birida ustun nomi va turi kodga to‘g‘ri kelishi kerak. **ORM** bu ishni o‘z zimmasiga oladi: bazaga TypeScript’dan murojaat qilasiz, xato yozsangiz, muharrir darhol ko‘rsatadi. Bobda Prisma 7: jadvallarni tasvirlash, o‘qish va yozish, tranzaksiya, SQL yozish kerak bo‘lgan holatlar, jadval tuzilishini xavfsiz o‘zgartirish va TaskFlow’ning saqlash qatlami.
 ---
 
+::: oddiy laptop / TypeScript / yozasiz | konveyer / Prisma / SQL’ga aylantiradi | hdd / Baza / bajaradi
+Chet ellik hamkor bilan tarjimon orqali gaplashasiz. U ikki tilni ham biladi va siz xato aytsangiz, darrov to‘xtatadi. Prisma — dastur bilan baza orasidagi tarjimon. Ko‘p gapga yetadi, lekin nozik joyda o‘zingiz SQL bilishingiz kerak.
+- Bazaga TypeScript’dan murojaat qilasiz
+- Jadval o‘zgarishini xavfsiz chiqarasiz
+- Qachon SQL yozish kerakligini bilasiz
+:::
+
 ## ORM nima va qachon kerak
 
 **Bu nima.** ORM — jadval qatorlarini kod obyektlariga aylantiradigan kutubxona. `SELECT …` o‘rniga `prisma.task.findMany(…)` yozasiz, SQL’ni u o‘zi tuzadi. Uch xil yo‘l bor:

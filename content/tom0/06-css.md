@@ -11,6 +11,13 @@ versions: CSS Baseline 2026 · Tailwind 4 bilan mos
 lead: CSS sahifaning ko‘rinishini belgilaydi: rang, o‘lcham, joylashuv. Uch narsani tushunsangiz, qolgani osonlashadi: bir nechta qoidadan qaysi biri ishlaydi (kaskad), element qancha joy oladi (quti modeli) va elementlar qanday joylashadi (Flexbox va Grid). Bobda har birini o‘zingiz o‘zgartirib ko‘rasiz.
 ---
 
+::: oddiy hujjat / HTML / nima bor | konveyer / CSS / qanday ko‘rinadi | telefon / Ekran / joylashadi
+Bitta xonani ikki xil bezash mumkin: devor rangi, mebel joyi, oraliq. Xona o‘sha, ko‘rinishi boshqa. CSS — shu bezak. Eng ko‘p savol uchta: qaysi qoida yutadi, narsa qancha joy oladi va kichik xonaga (telefonga) qanday sig‘adi.
+- Elementlarni qator va ustunlarga joylaysiz
+- Telefonda ham, kompyuterda ham chiroyli sahifa yasaysiz
+- “Nega rangi o‘zgarmadi?” degan savolga javob topasiz
+:::
+
 ## Selektor va kaskad
 
 **Nima bu.** CSS qoidasi ikki qismdan iborat: **selektor** — qaysi elementlarga tegishli, jingalak qavs ichida — ular qanday ko‘rinsin. `.card { padding: 16px }` — “`class="card"` bo‘lgan hamma elementning ichki bo‘sh joyi 16 piksel bo‘lsin”.

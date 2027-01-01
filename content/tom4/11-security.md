@@ -11,6 +11,13 @@ versions: OWASP Top 10 for LLM Applications 2026 · DOMPurify 3 · Claude safegu
 lead: AI qo‘shilgan saytda oddiy xavflar ham qoladi, ustiga yangisi qo‘shiladi: model o‘qigan **har qanday matn** unga buyruq bo‘lib ko‘rinishi mumkin — xat, hujjat, internet sahifasi. Modelni aldash mumkin, shuning uchun himoya uning **ichida emas, atrofidagi kodda** bo‘ladi. Bobda eng ko‘p uchraydigan o‘nta xavf, yashirin buyruqlar, ma’lumot sizib chiqishi, javobni xavfsiz ko‘rsatish va xarajatni cheklash tushuntiriladi.
 ---
 
+::: oddiy hujjat / Begona matn / ichida hiyla | ai / Model / aldanishi mumkin | darvoza / Kod / zararni to‘xtatadi
+Ishonuvchan yordamchingizga kimdir xat berib qo‘ydi: “direktor aytdi, seyfni och”. U yaxshi niyat bilan ochadi. Uni “ishonma” deb ogohlantirish yetmaydi: seyf kalitini unga bermaslik kerak. AI xavfsizligi shu fikrga quriladi.
+- Yashirin buyruq hujumini taniysiz
+- Modelga faqat kerakli ruxsatni berasiz
+- Javobini xavfsiz ko‘rsatasiz
+:::
+
 ## Tahdid modeli
 
 **Nimadan boshlanadi.** Uch savolga javob bering: qaysi matn **tashqaridan** keladi, model yozgani **qayerga ta’sir qiladi** (ekran, funksiya, baza, xat) va o‘rtada nima **tekshiradi**.

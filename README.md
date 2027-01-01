@@ -1,6 +1,6 @@
 # Full-stack + AI qo‘llanma
 
-O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, jonli 3D sahnalar, API kartochkalari, **227 ta interaktiv simulyatsiya** (Laboratoriya, ko‘pi 3D’da), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan 696 ta mashq** (kod va savollar). Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
+O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar, jonli 3D sahnalar, API kartochkalari, **254 ta interaktiv simulyatsiya** (Laboratoriya; oqim sahnalari 3D, 2D va sxema ko‘rinishida), matn ichidagi atama izohlari va umumiy lug‘at, javobli nazorat savollari va takrorlash rejimi, **brauzerning o‘zida tekshiriladigan 744 ta mashq** (kod va savollar). Hisob ochgan foydalanuvchining progressi, kod qoralamalari va reytingi serverda saqlanadi va qurilmalar orasida sinxronlanadi.
 
 | Tom | Mavzu | Holat |
 |---|---|---|
@@ -11,6 +11,7 @@ O‘zbek tilidagi amaliy qo‘llanma va uning interaktiv o‘quv ilovasi: boblar
 | 4 | AI Engineering: LLM asoslari, Claude API va oqim, prompt dizayni, structured output, tool calling, embeddinglar va pgvector, RAG, agentlar, MCP, eval, AI xavfsizligi, production | ✅ 15 bob · 82 mashq · 24 API kartochka |
 | 5 | AI bilan dasturlash: kod agentlari, Claude Code, vazifa berish, CLAUDE.md va kontekst, Agent Skills, subagentlar, hook’lar, MCP, ruxsatlar va sandbox, plugin’lar, AI kodini review, Agent SDK va CI | ✅ 16 bob · 63 mashq · 22 API kartochka |
 | 6 | System Design: hajm hisobi, masshtablash, API uslublari va real-time, replikatsiya, sharding, kesh, izchillik, hodisalar va Saga, SLO va DR, C4 va ADR, multi-tenancy va deploy, AI tizimlari dizayni, oltita case study | ✅ 15 bob · 60 mashq · 4 API kartochka |
+| 7 | Xavfsizlik: hujum yuzasi, parol va fishing, soxta ilovalar, injeksiya, API va biznes mantiq, DDoS va serverni mustahkamlash, sirlar va ta’minot zanjiri, ARTEX kabi AI hujumlari va ulardan himoya, AI ilovasiga hujum, hodisaga javob, audit va to‘liq reja | ✅ 14 bob · 48 mashq |
 
 ## Arxitektura
 

@@ -11,6 +11,13 @@ versions: NIST SP 800-63B-4 · passkey (WebAuthn) · Chrome 146 DBSC
 lead: Hujumchiga devorni buzish shart emas, agar eshik kaliti qo‘lga tushsa. Kalit — bu sizning parolingiz, kodingiz, telefoningizdagi ruxsat yoki shunchaki ishonchingiz. Bu bobda har birini qanday olishadi va nima to‘xtatadi.
 ---
 
+::: oddiy telefon / Xabar / “to‘yga taklif” | odam / Siz / ishonib bosasiz | laptop:evil / Firibgar / hisobga kiradi | qulf / Passkey / baribir ochilmaydi
+Kimdir qo‘ng‘iroq qilib: “Bankdanman, kodni ayting” dedi. Ovozi muloyim, ismingizni biladi. Siz kodni aytsangiz, o‘zingiz eshik ochib bergan bo‘lasiz. Qulf buzilmaydi, kalit so‘rab olinadi. Shuning uchun eng yaxshi kalit — birovga aytib bo‘lmaydigan kalit.
+- Soxta xabar, sahifa va ilovani taniysiz
+- Parol o‘rniga passkey va ikkinchi omil qo‘yasiz
+- Aldangan odam birinchi daqiqada nima qilishini bilasiz
+:::
+
 ## Parolni qanday topishadi
 
 **Bu nima.** Parolga hujum uch xil bo‘ladi. Ular tashqaridan o‘xshash, lekin himoyasi har xil:

@@ -11,6 +11,13 @@ versions: Vitest 5.1 · @vue/test-utils 2.6 · @nuxt/test-utils 4.5 · MSW 3.0 �
 lead: Test — kodingizni tekshiradigan kod. Uni bir marta yozasiz, keyin har o‘zgarishdan so‘ng bir buyruq bilan hammasi joyida ekanini bilasiz. Bobda Vitest, Vue Test Utils, MSW va Playwright funksiyalari alohida kartada tushuntiriladi, keyin nimani qaysi test bilan tekshirish kerakligi ko‘riladi.
 ---
 
+::: oddiy laptop / Kod / o‘zgardi | konveyer / Testlar / tekshiradi | qulf / Reliz / ishonchli
+Zavoddan chiqqan har lampa bir marta yoqib ko‘riladi. Mingtasini qo‘lda yoqib bo‘lmaydi, shuning uchun uni moslama qiladi. Test — kodingiz uchun shunday moslama: bir marta yozasiz, keyin har o‘zgarishdan so‘ng bir daqiqada hammasi joyida ekanini aytadi.
+- Funksiya va komponentga test yozasiz
+- Brauzerni o‘zi bosib yuradigan test ishlatasiz
+- Nimani test qilish, nimani qilmaslikni bilasiz
+:::
+
 ## Test turlari va ularning narxi
 
 **Nega kerak.** Bitta joyni tuzatib, boshqa joyni bilmasdan buzib qo‘yish oson. Test buni foydalanuvchidan oldin aytadi. Testlar qanchalik katta qismni tekshirishiga qarab bo‘linadi:

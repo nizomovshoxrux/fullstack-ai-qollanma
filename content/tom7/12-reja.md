@@ -10,6 +10,13 @@ time: 4–6 soat
 lead: Bilim ko‘p, vaqt esa bir xil. Bu bobda hamma oldingi boblar bitta rejaga yig‘iladi: avval o‘zingizni baholaysiz, keyin nimani bugun, nimani shu hafta, nimani shu chorakda qilishni aniq bilib olasiz.
 ---
 
+::: oddiy hujjat / Baho / hozir qayerdasiz | konveyer / Reja / bugun, hafta, chorak | qulf / Natija / o‘lchasa bo‘ladi
+Shifokor “sog‘lom bo‘ling” demaydi: avval o‘lchaydi, keyin “bugun shuni, bir hafta buni, uch oydan keyin qaytib keling” deydi. Bu bob sizning loyihangizga shunday qabul: 40 savol, ball va tartibli ro‘yxat.
+- Loyihangizni 40 savol bilan baholaysiz
+- Bugun bajariladigan o‘nta ishni olasiz
+- Yillik tartibni kalendarga qo‘yasiz
+:::
+
 ## Hozir qayerdasiz
 
 ::: sim audit | 40 savol, 10 daqiqa. Natijada eng muhimidan boshlangan ishlar ro‘yxati chiqadi, uni nusxalab, vazifalar doskasiga qo‘ying.

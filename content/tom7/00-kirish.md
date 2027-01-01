@@ -10,6 +10,13 @@ time: 1–2 soat
 lead: Xavfsizlik “xakerlar bilan kurash” emas. Bu oddiy savollarga javob: menda nima qimmat, unga kim qiziqadi, u qaysi yo‘ldan keladi va bitta himoya ishlamay qolsa nima bo‘ladi. Shu to‘rt savolga javob bera olsangiz, yarim ish bitgan.
 ---
 
+::: oddiy odam / Siz / nimangiz qimmat? | laptop:evil / Hujumchi / nima qiziq unga? | darvoza / Himoya / yo‘lini to‘sadi | javon / Zaxira / baribir tiklanadi
+Uyingizga qulf tanlayapsiz. Avval ichkarida nima borligini o‘ylaysiz: hujjatlar, pul, shunchaki kitoblar. Keyin kim kirishi mumkinligini, qaysi deraza pastda ekanini. Hamma joyga panjara qo‘yilmaydi, eng zaif joyga qo‘yiladi. Sayt himoyasi ham shu to‘rt savoldan boshlanadi.
+- Nimani birinchi himoyalashni aniqlaysiz
+- Hujumchi qaysi yo‘ldan kelishini chizasiz
+- Har himoyaning ortiga yana bittasini qo‘yasiz
+:::
+
 ## Nega bu sizga ham tegishli
 
 “Menda o‘g‘irlaydigan narsa yo‘q” degan fikr ko‘p uchraydi. Hujumchilar esa sizni **tanlab** kelmaydi. Ularning dasturlari internetdagi hamma manzilni, hamma telefon raqamini ketma-ket sinaydi va ochiq eshik topilgan joyga kiradi.

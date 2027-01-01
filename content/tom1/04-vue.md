@@ -11,6 +11,13 @@ versions: Vue 3.5 (barqaror) · 3.6 RC
 lead: Vue — saytning ko‘rinadigan qismini yozish uchun freymvork. Siz “ma’lumot shunday bo‘lsa, sahifa bunday ko‘rinsin” deb yozasiz, ma’lumot o‘zgarganda ekranni Vue o‘zi yangilaydi. Bobda har direktiva, funksiya va hook alohida kartada: nima qiladi, misoli, qachon kerak va qayerda xato qilinadi.
 ---
 
+::: oddiy xotira / Ma’lumot / o‘zgardi | protsessor / Vue / farqini topdi | laptop / Ekran / yangilandi
+Elektron jadvalda bitta katakni o‘zgartirsangiz, “Jami” o‘zi qayta hisoblanadi: hech kimga aytmaysiz. Vue saytni shunday qiladi. Siz faqat “ma’lumot shunday bo‘lsa, ekran bunday ko‘rinsin” deb yozasiz, qaysi joyni qayta chizishni Vue o‘zi topadi.
+- Ma’lumotga bog‘langan ekran yozasiz
+- Sahifani kichik bo‘laklarga (komponentlarga) ajratasiz
+- Takrorlanadigan ishni bitta joyga chiqarasiz
+:::
+
 ## Vue qanday ishlaydi
 
 **Nima bu.** Vue’siz sahifani o‘zgartirish uchun “elementni top, matnini almashtir” degan buyruqlarni o‘zingiz yozasiz. Vue’da esa ikki narsa bor:

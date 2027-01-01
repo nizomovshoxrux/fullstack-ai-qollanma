@@ -11,6 +11,13 @@ versions: Vue 3.5 · React 19.3 · Nuxt 4.7 · Next.js 16.5
 lead: React — Vue kabi sayt ekranini yozadigan kutubxona, dunyoda eng ko‘p ishlatiladigani. Vue’ni bilsangiz, React’dagi ko‘p narsa tanish: nomi boshqa, vazifasi bir xil. Bobda qaysi narsa nimaga to‘g‘ri kelishi, yonma-yon kod, Vue’dan o‘tganda ko‘p qilinadigan xatolar va Nuxt bilan Next.js farqi ko‘rsatiladi.
 ---
 
+::: oddiy laptop / Vue / o‘zi kuzatadi | laptop:code / React / qayta chizadi | odam / Siz / tanlaysiz
+Avtomat va mexanik uzatmali mashina: ikkalasi ham olib boradi, oyoq harakati boshqacha. Vue o‘zgarganini o‘zi sezadi, React esa qismni qaytadan chizib, farqini topadi. Birini bilgan odam ikkinchisini bir haftada o‘rganadi, faqat eski odat xalaqit beradi.
+- React kodini o‘qiysiz va yozasiz
+- Ikkalasining farqini misolda aytasiz
+- Ish uchun qaysi biri mosligini asoslaysiz
+:::
+
 ## Asosiy farq: o‘zgarish qanday tarqaladi
 
 Ikkalasi ham bir xil ish qiladi: ma’lumot o‘zgarsa, ekranni yangilaydi. Farq — **buni qanday bilishida**. Vue har qiymatni kim o‘qiganini kuzatadi va faqat o‘shani yangilaydi. React kuzatmaydi: ma’lumot egasi bo‘lgan komponentni va uning ichidagilarni qaytadan ishlatib, natijani solishtiradi.

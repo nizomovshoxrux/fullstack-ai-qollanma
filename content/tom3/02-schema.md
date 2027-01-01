@@ -11,6 +11,13 @@ versions: PostgreSQL 19 (18 ham) · uuidv7 · btree_gist
 lead: **Sxema** — jadvallar qanday tuzilgani va qanday qoidalar borligi. Kod tez-tez o‘zgaradi, sxema esa yillab qoladi. Yaxshi sxemada noto‘g‘ri ma’lumotni **yozib bo‘lmaydi**: takror email, yo‘q loyihaga vazifa, manfiy narx. Bobda TaskFlow jadvallari noldan quriladi: kalitlar, qoidalar, jadvallarni to‘g‘ri bo‘lish, o‘chirish, tashkilotlarni ajratish va ishlab turgan jadvalni xavfsiz o‘zgartirish.
 ---
 
+::: oddiy hujjat / Chizma / jadvallar | qulf / Qoidalar / xato yozilmaydi | hdd / Baza / toza ma’lumot
+Blankada “Tug‘ilgan sana” o‘rniga “kecha” deb yozib bo‘lmaydi: katakchalar faqat sana uchun. Yaxshi chizilgan baza ham shunday: noto‘g‘ri narsani umuman qabul qilmaydi. Dasturda xato bo‘lsa ham, baza uni to‘xtatadi.
+- Jadvallarni to‘g‘ri bo‘lasiz
+- Takror va noto‘g‘ri yozuvning yo‘lini yopasiz
+- Ishlab turgan jadvalni to‘xtatmay o‘zgartirasiz
+:::
+
 ## Nega qoidalar bazada turishi kerak
 
 Kodda ham tekshirsa bo‘ladi, lekin u faqat **shu kod orqali** kelgan ma’lumotni to‘xtatadi. Bazadagi qoida esa hammasini: boshqa dasturni ham, qo‘lda yozilgan so‘rovni ham, bir vaqtda kelgan ikki so‘rovni ham.

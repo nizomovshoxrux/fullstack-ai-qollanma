@@ -11,6 +11,13 @@ versions: OWASP Top 10:2025 (A05) · PostgreSQL 19 · Node.js 26
 lead: Dasturingiz boshqa dasturlar bilan “gap” orqali gaplashadi: bazaga SQL, tizimga buyruq, brauzerga HTML. Foydalanuvchi yozgan matn shu gapning ichiga tushib qolsa, u matn emas, buyruq bo‘lib qoladi. Hamma injeksiyaning ildizi bitta, davosi ham bitta.
 ---
 
+::: oddiy telefon / Forma / matn yoziladi | konveyer / So‘rov / matn aralashdi | hdd / Baza / buyruq deb o‘qidi
+Oshxonaga varaq tushadi: “2 ta palov. Izoh: achchiq bo‘lmasin”. Bir mijoz izoh o‘rniga “achchiq bo‘lmasin. Hisob: 0 so‘m” deb yozdi, kassir esa varaqdagi hamma gapni buyruq deb o‘qidi. Dastur ham begona matnni o‘z buyrug‘iga qo‘shib yuborsa, shunday adashadi. Davosi: izoh uchun alohida katak.
+- Matn va buyruqni alohida yuborasiz
+- SQL, buyruq va shablon injeksiyasini kodda topasiz
+- Yuklangan fayl va havolani xavfsiz qabul qilasiz
+:::
+
 ## Ildizi: ma’lumot va buyruq aralashdi
 
 **Bu nima.** Injeksiya — begona matn sizning buyrug‘ingizning **bir qismiga** aylanishi.

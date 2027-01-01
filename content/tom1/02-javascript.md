@@ -11,6 +11,13 @@ versions: ES2026 · Temporal (ES2027)
 lead: JavaScript — sahifani jonlantiradigan til: tugma bosilganda nima bo‘lishi, ma’lumot qanday olinishi va ko‘rsatilishi shu tilda yoziladi. Vue va Nuxt ham uning ustida ishlaydi. Bobda ishda kerak bo‘ladigan har bir funksiya alohida kartada: nima qiladi, nima qaytaradi, misoli, qachon kerak va qayerda xato qilinadi.
 ---
 
+::: oddiy odam / Foydalanuvchi / tugmani bosadi | protsessor / JavaScript / nima qilishni hal qiladi | laptop / Sahifa / o‘zgaradi
+HTML — uy, CSS — bezagi, JavaScript — elektri: tugmani bossangiz chiroq yonadi. U bitta oshpazga o‘xshaydi: bir vaqtda bitta ish qiladi, lekin choynakni qo‘yib, qaynaguncha salat to‘g‘raydi. “Kutish” va “bajarish” farqini tushungan odam tilning yarmini tushungan bo‘ladi.
+- Ma’lumotni saqlaysiz, saralaysiz va o‘zgartirasiz
+- Serverdan javob kutib, ekranga chiqarasiz
+- Nega natija kutilmagan tartibda chiqqanini tushunasiz
+:::
+
 ## JavaScript qanday ishlaydi
 
 **Nima bu.** JavaScript — brauzer tushunadigan dasturlash tili. U **bir vaqtda faqat bitta** ish bajaradi (single thread). Serverdan javob kutish kabi uzoq ishlarni esa brauzerga topshiradi va o‘zi keyingi qatorga o‘tadi. Shuning uchun so‘rov ketayotganda sahifa qotmaydi. Lekin og‘ir hisob-kitobni JavaScript’ning o‘zi bajaradi va shu paytda sahifa muzlab qoladi.

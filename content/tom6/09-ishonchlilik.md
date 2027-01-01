@@ -11,6 +11,13 @@ versions: PostgreSQL 19 PITR · OpenTelemetry · 2025–2026 hodisalari
 lead: Hamma narsa bir kun buziladi: disk, data-markaz, tashqi xizmat, o‘zingiz chiqargan yangi versiya. Ishonchli tizim — hech qachon buzilmaydigan emas, balki buzilganini foydalanuvchi deyarli **sezmaydigan** tizim. Bobda qancha ishonchlilik yetarli ekanini hisoblash, bitta xato butun tizimga tarqalmasligi, ma’lumotni tiklash va katta kompaniyalarda 2025–2026-yillarda bo‘lgan haqiqiy hodisalar tushuntiriladi.
 ---
 
+::: oddiy server / Nosozlik / bo‘ladi | darvoza / To‘siqlar / tarqatmaydi | javon / Zaxira / o‘rnini bosadi
+Shifoxonada chiroq o‘chsa, generator ishga tushadi va bemor sezmaydi. Chiroq hech qachon o‘chmaydi, deb va’da berib bo‘lmaydi. O‘chganini bemor sezmaydigan qilish esa mumkin. Ishonchli tizim — nosozliksiz emas, nosozlikka tayyor tizim.
+- Qancha ishonchlilik yetarli — hisoblaysiz
+- Bitta xato hammasini yiqitmaydigan qilasiz
+- Tiklash rejasini tuzib, mashq qilasiz
+:::
+
 ## Qancha “to‘qqiz” kerak
 
 **Mavjudlik** — tizim vaqtning necha foizida ishlab turishi. “Uchta to‘qqiz” degani 99,9 %. Kerakli sonni oldindan kelishib olish kerak: ortig‘i ham isrof.

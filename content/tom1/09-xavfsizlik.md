@@ -11,6 +11,13 @@ versions: OWASP Top 10:2025 · CSP Level 3 · Trusted Types · nuxt-security 2.7
 lead: Oldingi boblardagi xavflar bu yerda bir joyga yig‘iladi: saytga qayerdan hujum qilishadi, har hujum qanday ishlaydi va uni nima to‘xtatadi. Har himoyaning Nuxt’dagi tayyor kodi bor. 2025–2026-yillarda eng ko‘p zarar keltirgan ikki yo‘nalish — serverda tayyorlanadigan sahifalardagi zaifliklar va zararli npm paketlar — alohida ko‘riladi.
 ---
 
+::: oddiy laptop:evil / Begona / sahifaga kod yozadi | darvoza / Himoya / o‘tkazmaydi | odam / Foydalanuvchi / xavfsiz
+Mehmonlar daftariga har kim yozadi. Kimdir unga “buni o‘qigan odam hamyonini bersin” deb yozsa va o‘qigan odam chindan bersa — bu XSS. Brauzer sahifadagi matnni buyruq deb o‘ylab qoladi. Bob shunday hiylalarni va ularni to‘xtatadigan oddiy qoidalarni ko‘rsatadi.
+- To‘rtta asosiy hujumni taniysiz
+- Saytga himoya sarlavhalarini qo‘shasiz
+- Har relizdan oldin tekshiruv ro‘yxatidan o‘tasiz
+:::
+
 ## Tahdid modeli: hujum qayerdan keladi
 
 **Nima bu.** Tahdid modeli — himoyani boshlashdan oldin beriladigan to‘rt savol: **nimani** himoya qilamiz (parol, pul, shaxsiy ma’lumot), **kimdan** (notanish hujumchi, boshqa foydalanuvchi, zararli paket), u **qaysi yo‘l bilan** kirishi mumkin va **nima uni to‘xtatadi**.

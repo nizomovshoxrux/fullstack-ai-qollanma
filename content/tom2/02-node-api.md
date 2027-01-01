@@ -11,6 +11,13 @@ versions: Node.js 26 LTS · node:fs/promises · node:stream/promises · Undici 8
 lead: Node.js bilan birga keladigan tayyor modullar: fayllar, yo‘llar, katta ma’lumotni bo‘lib uzatish, hodisalar, HTTP va shifrlash. Express va NestJS ham shularning ustiga qurilgan. Bobda har funksiya nima qilishi, xotirani tejash va foydalanuvchi begona faylni ochib yubormasligi ko‘rsatiladi.
 ---
 
+::: oddiy hujjat / Katta fayl / 4 GB | konveyer / Oqim / bo‘lak-bo‘lak | globus / Foydalanuvchi / yuklab oladi
+Hovuzdagi suvni boshqa hovuzga ikki xil ko‘chirasiz: hammasini bitta ulkan chelakka solib yoki shlang bilan oqizib. Chelak sizni yiqitadi, shlang esa qancha suv bo‘lsa ham ko‘taradi. Node.js’da shlang — stream. Katta fayl bilan ishlaydigan hamma narsa shunga qurilgan.
+- Katta faylni xotirani to‘ldirmay uzatasiz
+- Fayllar va papkalar bilan xavfsiz ishlaysiz
+- O‘z HTTP serveringizni yozasiz
+:::
+
 ## Qaysi modul nimaga kerak
 
 | Modul | Nima qiladi | Qanchalik tez-tez |

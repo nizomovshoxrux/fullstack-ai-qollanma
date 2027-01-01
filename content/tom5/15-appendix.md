@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · Agent Skills · claude-code-action@v1 · Agent 
 lead: Bu bob — ma’lumotnoma: bir marta o‘qib chiqasiz, keyin kerak bo‘lganda qaytasiz. Ichida: tomdagi hamma atamalar lug‘ati, buyruqlar va sozlamalar jadvali, har ish uchun tekshiruv ro‘yxati va butun tomni birlashtiradigan yakuniy loyiha. Tushunarsiz qator bo‘lsa, oxirgi ustundagi bobga o‘ting.
 ---
 
+::: oddiy hujjat / Jadvallar / buyruqlar | ai / Agent / ishlaydi | qulf / Yakuniy ish / hammasi birga
+Chet elga borganda cho‘ntakda kichik so‘zlashgich bo‘ladi: yodlamaysiz, kerak bo‘lganda ochasiz. Bu sahifalar Claude Code uchun so‘zlashgich.
+- Kerakli buyruqni tez topasiz
+- Har ish uchun ro‘yxatdan o‘tasiz
+- Yakuniy loyihani bajarasiz
+:::
+
 ## A. Lug‘at
 
 | Atama | Inglizcha | Ma’nosi | Bob |

@@ -11,6 +11,13 @@ versions: holat — 2026-yil dekabr
 lead: Bu bobni boshidan oxirigacha o‘qimaysiz, kerak bo‘lganda qaytasiz: atamalar lug‘ati, eng ko‘p ishlatiladigan funksiyalar jadvallari va loyihangiz uchun tekshiruv ro‘yxati. Har atama yonida u batafsil tushuntirilgan bob raqami bor.
 ---
 
+::: oddiy hujjat / Jadval / tez topasiz | laptop / Kod / yozasiz | qulf / Tekshiruv / topshirasiz
+Oshpazning devorida o‘lchovlar jadvali osilgan: bir stakan un necha gramm. U buni biladi, lekin adashmaslik uchun qaraydi. Bu sahifalar ham shunday: eng kerakli funksiyalar va loyihani topshirishdan oldingi ro‘yxat.
+- Kerakli funksiyani bir daqiqada topasiz
+- Loyihangizni ro‘yxat bo‘yicha tekshirasiz
+- Tushunarsiz so‘zning bobiga o‘tasiz
+:::
+
 ## A. Atamalar lug‘ati
 
 | Atama | Inglizcha | Ma’nosi | Bob |

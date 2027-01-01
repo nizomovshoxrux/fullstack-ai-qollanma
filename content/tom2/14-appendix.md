@@ -11,6 +11,13 @@ versions: holat — 2026-yil dekabr
 lead: Bu bobni boshidan oxirigacha o‘qish shart emas — unga kerak bo‘lganda qaytasiz. Ichida backend so‘zlari lug‘ati, HTTP kodlari, Node.js, Express, NestJS va Zod uchun qisqa jadvallar, xavfsizlik qoidalari va yakuniy loyiha uchun tekshiruv ro‘yxati bor. Har qatorda mavzu qaysi bobda tushuntirilgani yozilgan.
 ---
 
+::: oddiy hujjat / Jadvallar / tez javob | server / API / yozasiz | qulf / Ro‘yxat / tekshirasiz
+Uchuvchi minglab marta uchgan bo‘lsa ham, har parvozdan oldin ro‘yxatni o‘qiydi. Xotira yaxshi, ro‘yxat undan ham yaxshi. Bu sahifalarda backend uchun shunday ro‘yxatlar va qisqa jadvallar bor.
+- HTTP kodini bir qarashda tanlaysiz
+- Relizdan oldin hech narsani unutmaysiz
+- Atamaning bobiga tez o‘tasiz
+:::
+
 ## A. Atamalar lug‘ati
 
 | Atama | Inglizcha | Ma’nosi | Bob |

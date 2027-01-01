@@ -11,6 +11,13 @@ versions: Git 2.98 · Node.js 26 LTS · Ubuntu 26.04 · HTTP/3 · Baseline 2026
 lead: Qolgan tomlar ba’zi narsalarni “bilasiz” deb hisoblaydi — terminalda papkadan papkaga o‘tishni, commit nimaligini, port nima ekanini, `flex` va `grid` ni. Aynan shu joyda ko‘pchilik qoqiladi va javobni boshqa saytlardan qidirib ketadi. Bu tom o‘sha bo‘shliqni to‘ldiradi. Terminal ham, Git ham shu sahifaning o‘zida ishlaydi — hech narsa o‘rnatmasdan boshlaysiz.
 ---
 
+::: oddiy laptop / Kompyuter / buyruq yozasiz | hujjat / Fayllar / ish saqlanadi | router / Tarmoq / yo‘l topadi | server / Server / saytni ko‘rsatadi
+Uy qurishdan oldin poydevor quyiladi. Uni hech kim ko‘rmaydi, lekin u qiyshiq bo‘lsa, devor ham qiyshiq chiqadi. Dasturlashda poydevor — terminal, Git, tarmoq, HTML va CSS. Ularni chetlab o‘tgan odam keyin har kuni “nega ishlamayapti?” deb qidiradi.
+- Qaysi bobdan boshlashni o‘zingiz tanlaysiz
+- Kompyuteringizni ishga tayyorlaysiz
+- Har bobni qanday o‘qish kerakligini bilasiz
+:::
+
 ## Bu tom kimga kerak
 
 Uch xil o‘quvchi bor, har biri uchun yo‘l boshqa:

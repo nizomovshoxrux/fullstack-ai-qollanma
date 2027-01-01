@@ -11,6 +11,13 @@ versions: Agent Skills · Claude Code 2.1.358 · skill-creator · claude plugin 
 lead: Skill yozish oson: fayl ochib, ish tartibini yozasiz. **Yaxshisini** yozish qiyinroq: kerak bo‘lganda o‘zi ochilsin, keraksiz joyda ochilmasin, agent biladigan narsani takrorlamasin va natijasini tekshiradigan qadami bo‘lsin. Bobda TaskFlow uchun to‘rtta skill yozamiz — yangi versiya chiqarish, API uslubi, bazani o‘zgartirish, issue tuzatish — va ularning foydasini o‘lchaymiz.
 ---
 
+::: oddiy hujjat / Qoralama / yozasiz | konveyer / Sinov / solishtirasiz | qulf / Tayyor skill / ishonchli
+Yaxshi retsept “biroz pishiring” demaydi, “180 darajada 25 daqiqa, sanchqi toza chiqsin” deydi. Va uni yozgan odam boshqa birovga pishirtirib ko‘radi. Bob to‘rtta haqiqiy skill yozadi va har birining foydasini sinaydi.
+- To‘g‘ri paytda ochiladigan tavsif yozasiz
+- Qadamlarini tekshiruvli qilasiz
+- Foyda berayotganini isbotlaysiz
+:::
+
 ## Tavsif — eng muhim qator
 
 **Nega eng muhimi.** Agent skill’ni ochish yoki ochmaslikni **faqat izohiga** (`description`) qarab hal qiladi. Izohi yomon bo‘lsa, ichidagi eng zo‘r matn ham o‘qilmaydi.

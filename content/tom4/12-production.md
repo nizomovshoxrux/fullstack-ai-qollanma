@@ -11,6 +11,13 @@ versions: SSE · prompt caching · Message Batches · OpenTelemetry · BullMQ
 lead: Sinov dasturida AI — bitta so‘rov. Haqiqiy saytda esa savollar ko‘payadi: javob yozilayotgan paytida ko‘rinsinmi? Odam to‘xtatsa-chi? Bir xil matnga har safar to‘lash shartmi? Claude band bo‘lsa nima bo‘ladi? Hisob kutilmaganda oshib ketsa-chi? Bobda shularning hammasi hal qilinadi va TaskFlow’ning `AiService` i tugallanadi. Asosiy qoida: AI o‘chib qolsa ham sayt ishlayveradi.
 ---
 
+::: oddiy telefon / Ko‘p odam / savol beradi | xotira / Kesh / takrorni tejaydi | ai / Model / javob beradi | darvoza / Chegara / hisob oshmaydi
+Uyda bitta choy damlash oson. To‘yda mingta odamga choy — boshqa ish: navbat, zaxira samovar, kim nechta ichgani. AI’ni ham haqiqiy saytga chiqarganda shunday savollar paydo bo‘ladi: tezlik, narx va ishlamay qolsa nima qilish.
+- Javobni tez va arzon qilasiz
+- AI ishlamaganda ham sayt ishlaydigan qilasiz
+- Sarfni kuzatib, cheklaysiz
+:::
+
 ## Arxitektura
 
 ::: sim ai-qatlam | Oddiy so‘rov, Claude band bo‘lgan payt va tugagan pul: so‘rov qaysi qavatgacha boradi?

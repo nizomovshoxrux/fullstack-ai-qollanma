@@ -11,6 +11,13 @@ versions: S3 API (SigV4) · AWS SDK for JavaScript v3 · MinIO (AGPLv3) · Docke
 lead: Foydalanuvchilar vazifaga fayl biriktirmoqchi: rasm, PDF, arxiv. Uni bazaga yozsangiz, baza shishib ketadi. Server diskiga yozsangiz, yangi versiya chiqqanda yo‘qoladi. Fayllar uchun alohida joy bor — **obyekt ombori**. Eng mashhuri Amazon S3, uni o‘z serveringizda ishlatish uchun esa **MinIO**. Bobda bu ombor qanday tuzilgan, MinIO nima va hozirgi ahvoli, fayl brauzerdan omborga qanday xavfsiz boradi va eskilari qanday tozalanadi — hammasi tushuntiriladi.
 ---
 
+::: oddiy telefon / Foydalanuvchi / rasm yuboradi | darvoza / Ruxsat / havola beriladi | javon / Ombor / fayl turadi
+Kiyimni ish stolida emas, garderobda qoldirasiz va raqamli jeton olasiz. Obyekt ombori — fayllar garderobi: server faqat jetonni saqlaydi, faylning o‘zi alohida, arzon va katta joyda. Fayl serverdan o‘tmaydi ham, to‘g‘ri omborga boradi.
+- Fayllarni to‘g‘ri joyda saqlaysiz
+- Yuklash uchun vaqtinchalik havola berasiz
+- MinIO va muqobillaridan birini tanlaysiz
+:::
+
 ## Fayl qayerda saqlanadi
 
 Uch xil joyni solishtiramiz:

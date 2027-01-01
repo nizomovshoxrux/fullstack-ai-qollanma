@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · MCP 2026-07-28 · tool search · .mcp.json
 lead: Agent bilishi kerak bo‘lgan ko‘p narsa loyihada emas, boshqa dasturlarda turadi: vazifalar, xatolar jurnali, baza, dizayn. **MCP** — agentni ularga ulaydigan umumiy yo‘l. 4-tomda MCP serverni o‘zimiz yozgan edik, bu yerda esa tayyorlariga **ulanamiz**. Qanday qo‘shiladi, kalit qayerda saqlanadi, agent xotirasi qanday to‘lib ketmaydi va qanday xavflar bor — hammasi shu bobda.
 ---
 
+::: oddiy ai / Agent / so‘raydi | router / MCP / ulaydi | hdd / Vazifalar, baza / javob beradi
+Yangi xodim ajoyib, lekin unga na vazifalar doskasiga, na xatolar jurnaliga kirish berilgan. U har narsani sizdan so‘raydi. MCP — unga kerakli eshiklarning kalitini berish. Hamma eshiknikini emas.
+- Tayyor MCP serverga ulanasiz
+- Kalitni xavfsiz saqlaysiz
+- Keraksiz asboblar xotirani to‘ldirmaydigan qilasiz
+:::
+
 ## Qachon MCP, qachon CLI
 
 Avval tekshiring: shu tizimning **terminal buyrug‘i** (CLI) bormi? Bo‘lsa, eng oson yo‘l shu: agent uni o‘zi ishlata oladi.

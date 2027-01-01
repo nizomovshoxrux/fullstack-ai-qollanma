@@ -12,9 +12,12 @@ idx = (DIST / 'index.html').read_text()
 js = re.search(r'src="\./(assets/index-[\w-]+\.js)"', idx).group(1)
 css = re.search(r'href="\./(assets/style-[\w-]+\.css)"', idx).group(1)
 css_text = (DIST / css).read_text()
+# sonlar qo‘lda yozilmaydi: kontent va simulyatsiyalar ro‘yxatidan hisoblanadi
+_V = [json.loads(f.read_text(encoding='utf-8')) for f in [ROOT.parent / 'app' / 'public' / 'content.json', *sorted((ROOT.parent / 'app' / 'public').glob('content-t*.json'))]]
+N = dict(tom=len(_V), bob=sum(len(v['chapters']) for v in _V), mashq=sum(len(v['exercises']) for v in _V), sim=len(re.findall(r"^  \{ id: '", (ROOT.parent / 'app' / 'src' / 'sim' / 'registry.js').read_text(encoding='utf-8'), re.M)))
 page = f'''<title>Qo‘llanma</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Full-stack + AI qo‘llanma: 7 tom, 101 bob, 696 mashq va 227 interaktiv 3D simulyatsiya — hammasi brauzerning o‘zida.">
+<meta name="description" content="Full-stack + AI qo‘llanma: {N['tom']} tom, {N['bob']} bob, {N['mashq']} mashq va {N['sim']} interaktiv simulyatsiya — hammasi brauzerning o‘zida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Onest:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">

@@ -11,6 +11,13 @@ versions: Claude Code 2.1.358 · permissions · sandbox (Seatbelt / bubblewrap) 
 lead: Kod agenti sizning nomingizdan buyruq ishlatadi, fayl o‘zgartiradi va internetga chiqadi. U adashishi mumkin (noto‘g‘ri papkani o‘chiradi), uni aldashlari mumkin (issue ichidagi yashirin buyruq), ishga tushiradigan kodi begona bo‘lishi mumkin. Bobda himoya **qatlam-qatlam** quriladi: nimaga ruxsat berish, nimani taqiqlash, cheklangan muhit va begona loyihada ehtiyot bo‘lish. Maqsad — agentdan qo‘rqish emas, **chegarasini bilib** ishlatish.
 ---
 
+::: oddiy ai / Agent / ishlaydi | darvoza / Ruxsatlar / nima mumkin | konteyner / Qum qutisi / tashqariga chiqmaydi
+Bolaga asbob berasiz, lekin qum qutisida: u yerda nima qurib, nima buzsa ham uy omon qoladi. Agentga ham shunday joy kerak. U yomon emas, adashishi va aldanishi mumkin.
+- Nimaga ruxsat, nimaga taqiq — yozasiz
+- Agentni ajratilgan muhitda ishlatasiz
+- Begona loyihada ehtiyot choralarini bilasiz
+:::
+
 ## Tahdid modeli
 
 **Nimadan himoyalanamiz.** Avval xavflarni bilib olamiz:

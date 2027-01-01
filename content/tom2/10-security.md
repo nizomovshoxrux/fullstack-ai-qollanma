@@ -11,6 +11,13 @@ versions: OWASP API Security Top 10 (2023) · @nestjs/throttler · NestJS 12.1 �
 lead: Kirish va ruxsat tayyor, lekin API’ni boshqa yo‘llar bilan ham buzsa bo‘ladi: minglab so‘rov yuborib to‘xtatish, SMS’lar bilan hisobingizni bo‘shatish, havola orqali ichki tarmoqqa kirish, matn ichiga SQL yozib bazani o‘qish, soxta “to‘lov o‘tdi” xabarini yuborish. Bobda har hujum qanday ishlashi va undan himoya tushuntiriladi, oxirida TaskFlow uchun tekshiruv ro‘yxati bor.
 ---
 
+::: oddiy laptop:evil / Hujumchi / sinab ko‘radi | darvoza / API himoyasi / cheklaydi | server / Server / ishlayveradi
+Do‘konga kirgan odam o‘g‘ri bo‘lmasligi mumkin, lekin mingta savol berib sotuvchini band qilsa, zarar baribir bor. API’ga ham shunday “xushmuomala” hujumlar bo‘ladi: ko‘p so‘rov, soxta xabar, aldovchi havola. Har biriga qarshi aniq to‘siq bor.
+- So‘rovlar sonini cheklaysiz
+- Soxta “to‘lov o‘tdi” xabarini taniysiz
+- O‘nta asosiy xavfni ro‘yxat bo‘yicha tekshirasiz
+:::
+
 ## Xarita: OWASP API Security Top 10 (2023)
 
 **OWASP** — xavfsizlik mutaxassislari tashkiloti. U API’larda eng ko‘p uchraydigan o‘nta xatoning ro‘yxatini yuritadi.

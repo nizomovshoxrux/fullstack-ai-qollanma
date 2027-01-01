@@ -11,6 +11,13 @@ versions: Git 2.98 · GitHub · GitLab
 lead: Git loyihangizning har saqlangan holatini eslab qoladi: istalganiga qaytish, bir vaqtda ikki xil ish qilish va hamkasb bilan bitta faylni birga o‘zgartirish mumkin. Bu bobda har buyruq nima qilishini, xato qilganda qanday qaytarishni va GitHub’da jamoa bilan ishlashni o‘rganasiz.
 ---
 
+::: oddiy laptop / Siz / kod yozasiz | hujjat / Commit / suratga olinadi | javon / GitHub / hammada bir xil | odam / Hamkasb / davom ettiradi
+Kompyuter o‘yinida qiyin joydan oldin saqlab qo‘yasiz: yutqazsangiz, o‘sha joydan boshlaysiz. Git loyihangizni shunday saqlaydi, faqat hamma saqlangan joyni eslab qoladi va har biriga “nima qildim” deb yozib qo‘yasiz. Ikki kishi bir vaqtda o‘ynab, keyin natijani birlashtirsa ham bo‘ladi.
+- O‘zgarishlarni saqlaysiz va istalganiga qaytasiz
+- Alohida yo‘nalishda ishlab, keyin birlashtirasiz
+- GitHub’da jamoa bilan ishlaysiz
+:::
+
 ## Git nima qiladi
 
 **Nima bu.** Git — fayllardagi o‘zgarishlar tarixini saqlaydigan dastur. Siz “shu holatni saqla” deysiz va unga izoh yozasiz. Keyin istalgan saqlangan holatni ko‘rish, solishtirish yoki qaytarish mumkin.

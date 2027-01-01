@@ -11,6 +11,13 @@ versions: Messages API · compaction (beta) · Claude Agent SDK · Managed Agent
 lead: “Agent” deb hozir hamma narsani aytishadi. Aslida **agent** — unga maqsad berilganda yo‘lini **o‘zi tanlaydigan** dastur: funksiya chaqiradi, natijasini ko‘radi, keyingi qadamni hal qiladi va maqsadga yetguncha davom etadi. Bu kuchli, lekin qimmat va oldindan aytib bo‘lmaydi. Shuning uchun bob avval soddaroq yo‘ldan boshlanadi — qadamlarni **siz** belgilaydigan ketma-ketliklardan. Keyin agentning o‘zi, uni qachon to‘xtatish, suhbat uzayib ketmasligi va odam nazorati.
 ---
 
+::: oddiy odam / Maqsad / berasiz | ai / Agent / o‘zi yo‘l tanlaydi | laptop:term / Asboblar / ishlatadi | darvoza / Chegara / to‘xtatadi
+Taksichiga “chapga, o‘ngga” deb aytib turish mumkin. Yoki “vokzalga” deb, yo‘lini o‘ziga qoldirish mumkin. Ikkinchisi agent: qulay, lekin qimmatroq tushishi, adashishi mumkin. Shuning uchun hisoblagich va “shu yerda to‘xta” degan chegara kerak.
+- Agent qachon kerak, qachon ortiqcha — bilasiz
+- To‘xtash shartini qo‘yasiz
+- Ishini kuzatasiz va cheklaysiz
+:::
+
 ## Workflow yoki agent
 
 Ko‘p qadamli ishni model bilan bajarishning ikki yo‘li bor:

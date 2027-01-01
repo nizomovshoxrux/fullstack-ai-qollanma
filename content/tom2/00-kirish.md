@@ -11,6 +11,13 @@ versions: Node.js 26 LTS · Express 5 · NestJS 12 · TypeScript 6
 lead: 1-tomda siz API’dan ma’lumot **oladigan** tomonda edingiz. Bu tomda o‘sha API’ni **o‘zingiz yozasiz**: Node.js qanday ishlashi, manzillar va javoblarni loyihalash, Express va NestJS, saytga kirish, ruxsatlar, xavfsizlik va testlar. Ishda kerak bo‘ladigan har funksiya to‘liq tushuntiriladi, kam ishlatiladigani uchun havola beriladi.
 ---
 
+::: oddiy telefon / Ilova / so‘raydi | server / Siz yozgan API / qaror qiladi | hdd / Baza / saqlaydi
+Restoranning zali chiroyli bo‘lishi mumkin, lekin ovqatni oshxona pishiradi. Shu paytgacha zalni yasadingiz. Endi oshxonaga kirasiz: buyurtmani qabul qilish, tekshirish, tayyorlash va to‘g‘ri stolga berish. Mehmon oshxonani ko‘rmaydi, lekin ovqat kechiksa, darrov sezadi.
+- Backend nima ish qilishini aytasiz
+- Bu tomning tartibini bilasiz
+- Ish muhitini tayyorlaysiz
+:::
+
 ## Bu tom nimani beradi
 
 **Backend** — foydalanuvchi ko‘rmaydigan tomon: serverda ishlaydigan dastur. U so‘rovni qabul qiladi, kim yuborganini va ruxsatini tekshiradi, bazadan ma’lumot oladi va javob qaytaradi.

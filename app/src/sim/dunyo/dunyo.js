@@ -9,6 +9,9 @@ import { Jihoz, ISSIQ, QIZIL, rgb } from './jihozlar.js'
 import { Ombor } from './ombor.js'
 import { cut, ft, ikon, rr } from './yuzlar.js'
 const PX = 5.2, SE = B34, DEV = 166, V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), _q = new Quaternion(), _m = new Matrix4(), _a = V(), _b = V(), _c = V()
+const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
+const SETS = [[{ pw: 212, gx: 88, gy: 22, k: .8 }, { pw: 212, gx: 54, gy: 14, k: .6 }, { pw: 200, gx: 40, gy: 10, k: .5 }, { pw: 185, gx: 34, gy: 4, k: .35 }, { pw: 172, gx: 30, gy: -4, k: .4 }, { pw: 200, gx: 50, gy: 8, k: .5, H0: 460 }, { pw: 190, gx: 36, gy: 8, k: .5, W0: 860, H0: 600 }, { pw: 180, gx: 40, gy: 16, k: .3, W0: 800, H0: 420 }],
+  [{ pw: 205, gx: 16, gy: 18, k: .8 }, { pw: 190, gx: 6, gy: 6, k: .8 }, { pw: 170, gx: 6, gy: 6, k: .6 }, { pw: 165, gx: 0, gy: 0, k: .4 }, { pw: 150, gx: 8, gy: 0, k: .5 }, { pw: 160, gx: 10, gy: 10, k: .4, H0: 760 }]]
 const back = t => { const c = 1.45; t = clamp(t, 0, 1) - 1; return 1 + t * t * ((c + 1) * t + c) }
 let one = null
 function studiya() {
@@ -24,7 +27,7 @@ function xabar(m, hex, o = {}) {
 }
 export class Dunyo extends World {
   init() {
-    const st = (this.st = studiya()); this.S = st.S; this.ombor = st.ombor; st.all.add(this); this.D = new Map(); this.K = new Map(); this.P = []; this.rip = []; this.hand = { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }; this.want = { ...this.hand }; this.pitch0 = 0; this.cards = new Set(); this.g2 = this.back.getContext('2d'); this.back.style.visibility = 'hidden'
+    const st = (this.st = studiya()); this.S = st.S; this.ombor = st.ombor; st.all.add(this); this.D = new Map(); this.K = new Map(); this.P = []; this.rip = []; this.hand = { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }; this.want = { ...this.hand }; this.pitch0 = 0; this.cards = new Set(); this.g2 = this.back.getContext('2d'); this.back.style.visibility = 'hidden'; if (import.meta.env.DEV) window.__dn = this
   }
   tint(c) { return TINT[c] || (c && c[0] === '#' ? c : TINT.blue) }
   yer() { const st = this.st; if (!st.yt) { st.yt = this.S.bu.ref.value || null; loadTex('./qurilma/yer.webp', { data: true, mip: false }).then(t => { t.wrapS = RepeatWrapping; st.ytx = t; for (const w of st.all) for (const d of w.D.values()) if (d.kind === 'globus' && d.m) d.m.g.traverse(o => o.material && o.material.uniforms && o.material.uniforms.map && o.material.uniforms.ax && (o.material.uniforms.map.value = t)) }) } return st.ytx || null }
@@ -34,22 +37,34 @@ export class Dunyo extends World {
   Y(y) { return -y / PX / SE }
   /* ---------- joylashuv ---------- */
   setNodes(list, pairs, narrow) {
-    this.narrow = narrow; this.pairs = pairs; const pw = narrow ? 205 : 212, W0 = narrow ? 560 : 1000, H0 = narrow ? 900 : 560, gx = narrow ? 16 : 88, gy = narrow ? 18 : 22; let z = .8
+    const nw = this.narrow !== narrow; this.narrow = narrow; this.pairs = pairs; this.list = list; this.sn = true; this.lk = 0; this.tuned = ''; this.layout(nw || !this.P0 ? SETS[+!!narrow][0] : this.P0); this.sync(); this.link(); if (this.full && this.st.owner === this) this.tune()
+  }
+  /** P: pw — ustun eni, gx/gy — oraliq, k — yoyish, W0/H0 — maydon nisbati */
+  layout(P) {
+    const { list, narrow } = this, { pw, gx, gy, k: KR, W0 = narrow ? 560 : 1000, H0 = narrow ? 900 : 560 } = P; let z = .8; this.P0 = P
     for (let pass = 0; pass < 2; pass++) {
-      const L = list.map(n => { const rows = Math.min(6, n.rows || 0), card = (n.sub ? 42 : 25) / z + (rows ? (rows * 21 + 7) / z : 0); return { id: n.id, icon: n.icon, c: n.c, src: n, d: 0, x: ((narrow && n.mx != null ? n.mx : n.x) / 100) * W0, y: ((narrow && n.my != null ? n.my : n.y) / 100) * H0, w: pw, card, h: DEV + card } })
-      let k = .4; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], r = Math.max(Math.abs(a.x - b.x) / (pw + gx), Math.abs(a.y - b.y) / ((a.h + b.h) / 2 + gy)); if (r > .02) k = Math.max(k, .80 / r) } k = Math.min(k, 2.4); for (const n of L) { n.x *= k; n.y *= k }
+      const L = list.map(n => { const rows = Math.min(6, n.rows || 0), card = (n.sub ? 42 : 25) / z + (rows ? (rows * 21 + 7) / z : 0); return { id: n.id, icon: n.icon, c: n.c, src: n, d: 0, x: ((narrow && n.mx != null ? n.mx : n.x) / 100) * W0, y: ((narrow && n.my != null ? n.my : n.y) / 100) * H0, w: 212, card, h: DEV + card } })
+      let k = .4; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], r = Math.max(Math.abs(a.x - b.x) / (pw + gx), Math.abs(a.y - b.y) / ((a.h + b.h) / 2 + gy)); if (r > .02) k = Math.max(k, KR / r) } k = Math.min(k, 2.4); for (const n of L) { n.x *= k; n.y *= k }
       for (let q = 0; q < 50; q++) { let hit = false; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, px = pw + gx - Math.abs(dx), py = (a.h + b.h) / 2 + gy - Math.abs(dy); if (px <= .5 || py <= .5) continue; hit = true; if (px / (pw + gx) <= py / (a.h + gy)) { const s = (dx < 0 ? -1 : 1) * px / 2; a.x -= s; b.x += s } else { const s = (dy < 0 ? -1 : 1) * py / 2; a.y -= s; b.y += s } } if (!hit) break }
       for (const n of L) { const e = this.N.get(n.id) || {}; this.N.set(n.id, { ...e, ...n, gy: n.y - n.h / 2 + DEV * .70 }) } for (const id of [...this.N.keys()]) if (!L.some(n => n.id === id)) this.N.delete(id)
       if (this.W) z = clamp(this.zoomFor(this.bounds([...this.N.keys()]), 1.2), .4, 1.2)
     }
-    this.sync(); this.link()
   }
+  /** bir necha joylashuv sinab ko‘riladi: qurilmalar iloji boricha katta, yozuvlar esa hech narsaning ustiga tushmasin */
+  tune() {
+    if (!this.full || !this.W || this.st.owner !== this) return; const sg = [Math.round(this.W / 40), Math.round(this.H / 40), [...this.N.keys()].join()].join('|'); if (sg === this.tuned) return; this.tuned = sg
+    const ids = this.focusIds, cam = { ...this.cam }, hand = { ...this.S.hand }, yw = this.yw, ya = this.yaw; Object.assign(this.S.hand, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }); this.yaw = this.yw = 0; let best = null, bs = -1e9; const put = P => { this.layout(P); for (const n of this.N.values()) { n.dev = this.D.get(n.id); n.dev && n.dev.put(n.x / PX, this.Y(n.gy)) } this.frame(null); this.snap() }
+    for (const P of SETS[+!!this.narrow]) { put(P); this.lk = 0; this.pose(); this.sides(); const s = this.cz * 1000 - this.clash() * .9; if (s > bs) { bs = s; best = P } }
+    put(best); this.link(); Object.assign(this.S.hand, hand); this.lk = 0; this.sn = true; this.pose(); if (ids) { Object.assign(this.cam, cam); this.yaw = ya; this.yw = yw; this.frame(ids) }
+  }
+  /** yozuvlarning boshqa narsalar bilan ustma-ust tushgan yuzasi (piksel²) */
+  clash() { const L = [...this.N.values()].filter(n => n.el && n.bx && n.lw); let o = 0; const lab = n => { const x = n.px + (n.tx || 0), y = n.py + (n.ty || 0); return [x - n.lw / 2, y, x + n.lw / 2, y + n.lh] }; L.forEach((a, i) => { const l = lab(a); L.forEach((b, j) => { if (i === j) return; if (i < j) o += over(l, lab(b)) * 1.4 + over(a.sb, b.sb) * 1.1; o += over(l, b.sb) }); o += a.lw * a.lh - over(l, [2, this.o.head || 14, this.W - 2, this.H - 4]) }); return o }
   sync() {
     for (const [id, d] of this.D) if (!this.N.has(id)) { d.dispose(); this.D.delete(id) } let i = 0
     for (const n of this.N.values()) { let d = this.D.get(n.id); if (d && d.key !== n.icon + n.c) { d.dispose(); this.D.delete(n.id); d = null } if (!d) { d = new Jihoz(this, n.src); d.ord = i++; this.D.set(n.id, d); if (this.inf && this.inf[n.id]) d.set(this.inf[n.id]) } d.put(n.x / PX, this.Y(n.gy)); n.dev = d }
   }
   /** qurilma yuklandi: kabellar uning haqiqiy o‘lchamiga ulanadi */
-  loaded(d) { if (this.st.owner !== this) this.out1(d); clearTimeout(this.lt); this.lt = setTimeout(() => { if (this.gone || this.dead) return; this.link(); if (!this.on && this.W) this.still() }, 30); if ([...this.D.values()].every(x => x.ready || x.fail) && !this.full) { this.full = true; this.o.ready && this.o.ready() } }
+  loaded(d) { if (this.st.owner !== this) this.out1(d); clearTimeout(this.lt); this.lt = setTimeout(() => { if (this.gone || this.dead) return; this.link(); if (this.full && this.st.owner === this) this.tune(); if (!this.on && this.W) this.still() }, 30); if ([...this.D.values()].every(x => x.ready || x.fail) && !this.full) { this.full = true; this.o.ready && this.o.ready() } }
   port(n, side, o) { const d = n.dev, b = (d && d.hi && (d.box2 || (d.box2 = d.sides()))) || { x: 13, y: 10, cx: 0, cy: 0 }, x = n.x + b.cx * PX, y = n.gy - b.cy * PX * SE, k = PX * SE; return side === 'r' ? [x + b.x * PX, y + o, 1, 0] : side === 'l' ? [x - b.x * PX, y + o, -1, 0] : side === 'b' ? [x + o, y + b.y * k, 0, 1] : [x + o, y - b.y * k, 0, -1] }
   /** kabel yo‘li: boshqa qurilma va yozuvlar ustidan o‘tmaydigan, qisqa va tekis egri chiziq */
   route(pairs) {
@@ -79,7 +94,7 @@ export class Dunyo extends World {
   out1(d) { if (d.m) { d.m.g.removeFromParent(); const i = this.S.models.indexOf(d.m); if (i >= 0) this.S.models.splice(i, 1) } }
   take() {
     const st = this.st, S = this.S; if (st.owner === this) { S.attach(this.host); S.idle = false; return } const p = st.owner; if (p) p.freeze(); st.owner = this; S.attach(this.host); S.hand = this.hand; S.want = this.want; S.pad = 0; S.models.length = 0
-    for (const d of this.D.values()) this.in1(d); for (const q of this.K.values()) S.scene.add(q.c.sh, q.c.mesh); this.back.style.visibility = 'hidden'; S.idle = false
+    for (const d of this.D.values()) this.in1(d); for (const q of this.K.values()) S.scene.add(q.c.sh, q.c.mesh); this.back.style.visibility = 'hidden'; S.idle = false; this.tune()
   }
   /** oxirgi kadr suratga olinadi va kanvas bo‘shatiladi */
   freeze() {
@@ -95,7 +110,7 @@ export class Dunyo extends World {
   bounds(ids) { const b = super.bounds(ids); b.y0 += 14; b.h -= 14; b.y += 7; return b }
   zoomFor(b, max = 1.5) { const px = this.narrow ? 12 : 34; return clamp(Math.min((this.W - px * 2) / b.w, (this.H - (this.o.head || 14) - (this.o.foot || 26) - (this.up || 0)) / b.h), .16, max) }
   aim(x, y, z, w = 3) { const c = this.cam; c.tx = x; c.ty = y + ((this.o.foot || 26) - (this.o.head || 14) - (this.up || 0)) / 2 / z; c.tz = z; c.w = w }
-  frame(ids, w = 2.4) { const list = ids && ids.length ? ids.filter(i => this.N.has(i)) : [...this.N.keys()]; this.focusIds = ids && ids.length ? list : null; for (const [id, d] of this.D) d.dimT = this.focusIds && !list.includes(id) ? .34 : 1; if (!list.length) return; this.up = this.focusIds ? 40 : 0; const b = this.bounds(list), z = this.zoomFor(b, this.focusIds ? 1.55 : 1.25); this.aim(b.x, b.y, z, w); this.yw = this.focusIds ? (hash(list.join('').length * 3.7) - .5) * 15 : 0 }
+  frame(ids, w = 2.4) { const list = ids && ids.length ? ids.filter(i => this.N.has(i)) : [...this.N.keys()]; this.focusIds = ids && ids.length ? list : null; for (const [id, d] of this.D) d.dimT = this.focusIds && !list.includes(id) ? .34 : 1; if (!list.length) return; this.up = this.focusIds ? 40 : 0; const b = this.bounds(list), z = this.zoomFor(b, this.focusIds ? 1.4 : 1.25) * (this.focusIds ? .87 : 1); this.aim(b.x, b.y, z, w); this.yw = this.focusIds ? (hash(list.join('').length * 3.7) - .5) * 15 : 0 }
   follow(a, b) { const z = this.zoomFor(this.bounds([a, b])); return z < (this.narrow ? .66 : .62) ? { z: this.narrow ? .86 : .95 } : null }
   home() { this.S.hand === this.hand ? this.S.home() : Object.assign(this.want, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }); this.o.moved && this.o.moved(false) }
   turn(dx, dy) { if (this.st.owner !== this) return; this.S.turn(dx * -.34, dy * .24); this.mv() }
@@ -157,7 +172,18 @@ export class Dunyo extends World {
     const S = this.S, h = this.H / (this.cz * PX), yw = (this.yaw = (this.yaw || 0) + ((this.yw || 0) - (this.yaw || 0)) * (1 - Math.exp(-(S.dt || .016) * 1.6))); this.big = clamp(this.H / 470, 1, 1.45); this.floor(this.cx / PX, this.Y(this.cy), _a); S.look(_a, 0, h, yw, this.narrow ? 3 : 0, this.idle ? 1.6 : 1); S.U.expo.value = 1
     const z = this.cz * S.hand.z; for (const [id, d] of this.D) {
       const n = this.N.get(id), e = n && n.el; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; if (d.ready) { for (const p of d.P) { const [x, y] = S.px(d.m.at(p.x, p.y, p.z, _b)); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } d.scr = [x0, y0, x1, y1]; d.m.aim(S.U.eye.value, S.dt || .016); d.m.g.visible = d.m.seen = x1 > -60 && x0 < S.w + 60 && y1 > -60 && y0 < S.h + 60 }
-      this.floor(d.x, d.y, _b); const [cx, cy] = S.px(_b); if (!e) continue; const y = (d.ready ? Math.min(y1, cy + (y1 - cy) * .93) : cy + 40 * z) + 5, w = Math.max(this.narrow ? 92 : 104, Math.min(226, n.w * z * 1.02)); e.style.transform = `translate3d(${cx.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`; if (Math.abs((n.mw || 0) - w) > 2) { n.mw = w; e.style.maxWidth = w.toFixed(0) + 'px' } e.style.zIndex = 20 + Math.round(clamp(y / 12, 0, 60))
+      this.floor(d.x, d.y, _b); const [cx, cy] = S.px(_b); if (!e) continue; const y = (d.ready ? Math.min(y1, cy + (y1 - cy) * .93) : cy + 40 * z) + 5, w = Math.max(this.narrow ? 92 : 122, Math.min(226, n.w * z * 1.02)); n.px = cx; n.py = y; n.bx = d.ready ? d.scr : [cx - 40 * z, cy - 60 * z, cx + 40 * z, y]
+      if (Math.abs((n.mw || 0) - w) > 2) { n.mw = w; e.style.maxWidth = w.toFixed(0) + 'px'; this.lk = 0 }
+    }
+    if ((this.lk = (this.lk || 0) - 1) < 0) { this.lk = 9; this.sides() }
+    const f = 1 - Math.exp(-(S.dt || .016) * 7), q = this.sn ? 1 : f; this.sn = false; for (const n of this.N.values()) { const e = n.el; if (!e || n.px == null) continue; n.ox = lerp(n.ox || 0, n.tx || 0, q); n.oy = lerp(n.oy || 0, n.ty || 0, q); const y = n.py + n.oy; e.style.transform = `translate3d(${(n.px + n.ox).toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`; e.style.zIndex = 20 + Math.round(clamp(y / 12, 0, 60)) }
+  }
+  /** yozuvlar joyi: odatda qurilma tagida; u yerda boshqa qurilma yoki yozuv bo‘lsa — yon tomonda */
+  sides() {
+    const L = [...this.N.values()].filter(n => n.el && n.bx), W = this.W, H = this.H - (this.o.foot || 26) + 20, top = this.o.head || 14, put = []; for (const n of L) { n.lw = n.el.offsetWidth; n.lh = n.el.offsetHeight; const [x0, y0, x1, y1] = n.bx, k = (x1 - x0) * .10, m = (y1 - y0) * .12; n.sb = [x0 + k, y0 + m, x1 - k, y1 - m] }
+    for (const n of L.sort((a, b) => a.py - b.py)) {
+      const [x0, y0, x1, y1] = n.bx, w = n.lw / 2, h = n.lh, my = (y0 + y1) / 2 - h / 2, dim = this.focusIds && !this.focusIds.includes(n.id), C = [[n.px, n.py, 0], [x1 + 5 + w, my + h * .3, 900], [x0 - 5 - w, my + h * .3, 940], [n.px + n.lw * .30, n.py, 260], [n.px - n.lw * .30, n.py, 260], [n.px, n.py + h * .5, 520]]; let best = 0, c0 = 1e12
+      C.forEach(([x, y, pen], i) => { const r = [x - w, y, x + w, y + h]; let c = pen - (n.side === i ? 420 : 0); for (const q of L) if (q !== n) c += over(r, q.sb) * (dim ? .5 : 1); for (const q of put) c += over(r, q) * 1.6; if (!dim) c += (n.lw * h - over(r, [4, top, W - 4, H])) * (i ? 1.2 : .25); if (c < c0) { c0 = c; best = i } }); n.side = best; const [x, y] = C[best]; n.tx = x - n.px; n.ty = y - n.py; put.push([x - w, y, x + w, y + h])
     }
   }
   draw(dt) {
@@ -172,4 +198,4 @@ export class Dunyo extends World {
 }
 const _r1 = new Quaternion(), _r2 = new Quaternion(), _r3 = new Quaternion(), X1 = V(1), Y1 = V(0, 1), Z1 = V(0, 0, 1)
 const _rot = (y, p, r) => _r1.setFromAxisAngle(Y1, y).multiply(_r2.setFromAxisAngle(X1, p)).multiply(_r3.setFromAxisAngle(Z1, r))
-const S_resize = w => { if (w.host.clientWidth !== w.W || w.host.clientHeight !== w.H) w.resize() }
+const S_resize = w => { if (w.host.clientWidth !== w.W || w.host.clientHeight !== w.H) { w.resize(); w.tune() } }

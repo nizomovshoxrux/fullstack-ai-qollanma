@@ -11,6 +11,13 @@ versions: PostgreSQL 19 · Redis 8 · pgvector 0.8
 lead: Dastur kodini istalgan payt qayta yozsa bo‘ladi, bazani almashtirish esa juda qiyin: ichida yillar davomida yig‘ilgan ma’lumot bor. Shuning uchun uni to‘g‘ri tanlash muhim. Bobda qaysi ma’lumot qaysi bazaga mosligi, bazaning nusxalari nima uchun kerakligi va “yozdim, lekin ko‘rinmayapti” degan holat qayerdan chiqishi tushuntiriladi.
 ---
 
+::: oddiy hdd / Asosiy baza / yozadi | hdd / Nusxa / o‘qishga yordam | javon / Zaxira / kutib turadi
+Muhim hujjatning nusxasini boshqa joyda ham saqlaysiz. Lekin aslini tuzatsangiz, nusxada eskisi qoladi — yangilab chiqmaguningizcha. Bazaning nusxalarida ham “yozdim, lekin ko‘rinmayapti” degan holat shundan chiqadi.
+- Ma’lumotga mos bazani tanlaysiz
+- Nusxa nima beradi va nima bermaydi — bilasiz
+- Kechikishni foydalanuvchiga sezdirmaysiz
+:::
+
 ## Avval savol, keyin baza
 
 Bazani mashhurligiga emas, ma’lumotni **qanday so‘rashingizga** qarab tanlang.

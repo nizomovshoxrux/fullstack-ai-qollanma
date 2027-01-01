@@ -11,6 +11,13 @@ versions: Claude API 2026-10-21 · @anthropic-ai/sdk 1.25 · MCP 2026-07-28 · p
 lead: Bu tomda TaskFlow’ga **sun’iy intellekt** qo‘shiladi: matndan vazifa yaratish, xatlarni saralash, hujjatlardan javob topish, buyruqni bajaradigan yordamchi. Siz model qurmaysiz, tayyor modelga koddan so‘rov yuborasiz. Bob-bob o‘rganasiz: model qanday ishlaydi va qayerda adashadi, unga qanday so‘rov yoziladi, javobi qanday tekshiriladi, narxi qanday hisoblanadi. Hamma mashq shu sahifada, brauzerda bajariladi.
 ---
 
+::: oddiy telefon / Foydalanuvchi / oddiy gap yozadi | ai / Model / tushunadi | server / Kodingiz / bajaradi
+Yangi stajyor keldi: juda o‘qimishli, tez yozadi, lekin kompaniyangizni bilmaydi va ba’zan bilmaganini ham ishonch bilan aytadi. Unga aniq topshiriq, kerakli hujjat va tekshiruv kerak. AI bilan ishlash — shunday stajyorni boshqarish.
+- AI nimaga yarashini va yaramasligini bilasiz
+- Tomning tartibini ko‘rasiz
+- Mashqlar qanday ishlashini bilasiz
+:::
+
 ## Bu tom nimani beradi
 
 **AI engineer** — bu yerda model o‘qitadigan olim emas, tayyor modelni **dasturga ulaydigan** dasturchi.

@@ -11,6 +11,13 @@ versions: nginx 1.30 · Docker 29 · OpenSSH 10
 lead: Kodingiz mukammal bo‘lishi mumkin, lekin u ishlayotgan kompyuter zavoddan chiqqandek qoldirilgan bo‘lsa, hujumchi kodga qaramaydi ham. Bu bobda eshik, devor, yo‘l va nom: server, tarmoq, domen va pochtani tartibga solamiz.
 ---
 
+::: oddiy globus / Internet / million so‘rov | darvoza / Filtr / elakdan o‘tkazadi | server / Server / faqat keragini ko‘radi
+Yangi kvartira oldingiz: quruvchilarda ham kalit nusxasi bor, balkon eshigi ochiq, qo‘ng‘iroq simi tashqarida. Yashash mumkin, lekin avval qulf almashtiriladi. Yangi server ham shunday keladi: “hammasi ochiq, qulay bo‘lsin” deb. Bob uni birma-bir yopadi.
+- Serverni ro‘yxat bo‘yicha mustahkamlaysiz
+- Ommaviy so‘rovlar saytni yiqitmaydigan qilasiz
+- Domeningiz nomidan soxta xat yuborilishini to‘xtatasiz
+:::
+
 ## DDoS: band qilib qo‘yish
 
 **Bu nima.** Minglab qurilmadan bir vaqtda so‘rov yuborib, saytni band qilib qo‘yish. Hech narsa o‘g‘irlanmaydi, lekin haqiqiy mijoz ham kira olmaydi.

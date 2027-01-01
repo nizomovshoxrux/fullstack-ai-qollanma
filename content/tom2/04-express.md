@@ -11,6 +11,13 @@ versions: Express 5.x · helmet 9 · Zod 4 · supertest
 lead: Express — Node.js’da API yozish uchun eng ko‘p ishlatiladigan kichik freymvork. U uchta narsa beradi: qaysi manzilga qaysi funksiya javob berishi, so‘rovni bosqichma-bosqich qayta ishlash va qulay `req`, `res` obyektlari. Bobda Express 5 bilan vazifalar API’sini yozamiz: ma’lumotni tekshirish, xatolar, himoya va test bilan. NestJS ham ichida shuni ishlatadi.
 ---
 
+::: oddiy telefon / So‘rov / keladi | konveyer / Middleware / bosqichma-bosqich | server / Javob / qaytadi
+Aeroportda yo‘lovchi bir necha joydan o‘tadi: pasport, yuk, xavfsizlik, keyin samolyot. Har joyda bitta ish qilinadi va “o‘ting” yoki “to‘xtang” deyiladi. Express’da so‘rov ham shunday yuradi. Kichik, tushunarli va Node.js dunyosida eng ko‘p uchraydigan yo‘l.
+- Ishlaydigan API yozasiz
+- Kelgan ma’lumotni va xatoni bitta joyda tekshirasiz
+- Test va himoya qo‘shasiz
+:::
+
 ## Express nima va qachon tanlanadi
 
 **Nima bu.** Oldingi bobda serverni `node:http` bilan qo‘lda yozdik: har manzilni `if` bilan tekshirish kerak edi. Express shu ishlarni osonlashtiradi. Papkalar qanday bo‘lishi va ma’lumotni qanday tekshirishni esa o‘zingiz tanlaysiz — erkinlik ham, mas’uliyat ham sizda.

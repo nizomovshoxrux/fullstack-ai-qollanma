@@ -11,6 +11,13 @@ versions: NestJS 12 · RxJS 7 · Zod 4 · class-validator 0.15
 lead: So‘rov sizning kodingizga yetguncha NestJS’da bir necha bekatdan o‘tadi va har birining bitta vazifasi bor: guard — ruxsatni, pipe — ma’lumotni tekshiradi, interceptor — ishdan oldin va keyin ishlaydi, filter — xatoni javobga aylantiradi. Bobda har biri nima qilishi, qaysi tartibda ishlashi va qaysi ishni qaysi biriga berish kerakligi tushuntiriladi.
 ---
 
+::: oddiy telefon / So‘rov / keldi | darvoza / Guard / ruxsat bormi | konveyer / Pipe / to‘g‘ri yozilganmi | server / Kodingiz / bajaradi
+Shifoxonada avval ro‘yxatga olishadi, keyin navbatchi hamshira ko‘radi, undan keyin shifokor. Har birining savoli bitta. Shifokor pasport tekshirmaydi, ro‘yxatchi tashxis qo‘ymaydi. NestJS’da ham so‘rov shunday bosqichlardan o‘tadi, kod toza qoladi.
+- Ruxsat va tekshiruvni to‘g‘ri bosqichga qo‘yasiz
+- Hamma xatoni bir xil ko‘rinishda qaytarasiz
+- Qaysi bosqich qachon ishlashini bilasiz
+:::
+
 ## So‘rov qayerdan o‘tadi
 
 ::: sim nest-pipeline | Avval to‘g‘ri so‘rovni kuzating, keyin tokensiz, noto‘g‘ri ma’lumotli va yo‘q vazifali so‘rovni sinang.

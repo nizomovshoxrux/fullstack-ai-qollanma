@@ -10,6 +10,13 @@ time: 5–6 soat
 lead: Vue va Nuxt’dagi ko‘p muammolarning ildizi frameworkda emas, platformada: CORS xatosi, eskirgan kesh, sekin LCP, ishlamayotgan cookie. Bu bob ana shu platformani — brauzer va HTTP qanday ishlashini — tushuntiradi.
 ---
 
+::: oddiy telefon / Brauzer / so‘raydi | globus / DNS / manzilni topadi | server / Server / javob beradi | xotira / Kesh / eslab qoladi
+Kutubxonaga borib kitob so‘raysiz. Kutubxonachi avval katalogdan javonini topadi, keyin olib keladi. Ertasi kuni o‘sha kitob kerak bo‘lsa, uyingizda turgan nusxasini ochasiz. Brauzer ham shunday: so‘raydi, kutadi, oladi va yaqinda saqlab qo‘yadi. Ko‘p “g‘alati” xatolar shu yo‘lning biror joyida.
+- Manzil yozilgandan sahifa chiqquncha nima bo‘lishini aytasiz
+- CORS va kesh xatosini tuzatasiz
+- Sahifa nega sekinligini o‘lchaysiz
+:::
+
 ## URL kiritilgandan sahifa chizilguncha
 
 **Nima bu.** Manzil yozib Enter bosganingizdan sahifa chiqquncha ikki katta ish bo‘ladi. Birinchisi — **tarmoq**: sahifa fayllari serverdan olib kelinadi. Ikkinchisi — **rendering**: kelgan fayllar ekranda rasmga aylantiriladi.

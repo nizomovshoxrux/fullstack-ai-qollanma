@@ -11,6 +11,13 @@ versions: Voyage 4 · voyageai 0.6 · pgvector 0.8.7 · PostgreSQL 19
 lead: Odam “hisobimga kira olmayman” deb yozadi, kerakli maqola esa “Parolni tiklash” deb nomlangan. Umumiy so‘zi yo‘q, oddiy qidiruv hech narsa topmaydi. **Embedding** buni hal qiladi: matn **ma’nosiga qarab sonlarga** aylantiriladi va ma’nosi yaqin matnlarning sonlari ham yaqin chiqadi. Bobda bu qanday ishlashi, hujjatni bo‘laklarga bo‘lish va sonlarni PostgreSQL’da (`pgvector`) saqlab qidirish o‘rgatiladi. Keyingi bobdagi RAG shunga tayanadi.
 ---
 
+::: oddiy hujjat / Matn / ma’nosi bor | ai / Embedding / sonlarga aylantiradi | hdd / Baza / yaqinini topadi
+Do‘konda mollar alifbo bo‘yicha emas, ishlatilishiga qarab turadi: choy yonida qand, sovun yonida shampun. Birini topsangiz, o‘xshashi shu yerda. Embedding gaplarni shunday joylaydi. So‘zlari boshqa, ma’nosi yaqin gaplar yonma-yon tushadi: “kira olmayapman” deb qidirsangiz, “Parolni tiklash” sahifasi chiqadi.
+- Ma’no bo‘yicha qidiruv yasaysiz
+- Hujjatni to‘g‘ri bo‘laklarga bo‘lasiz
+- Natijani oddiy qidiruv bilan birlashtirasiz
+:::
+
 ## Embedding nima
 
 **Bu nima.** **Embedding** — matnni sonlar ro‘yxatiga aylantirish, masalan 1024 ta songa. Bu ro‘yxat **vektor** deyiladi. Uni maxsus model yasaydi va ma’nosi yaqin matnlarga yaqin sonlar beradi.

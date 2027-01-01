@@ -11,6 +11,13 @@ versions: holat — 2026-yil 1-dekabr
 lead: Server dasturlashda ham har yili ko‘p narsa o‘zgaradi: yangi versiyalar chiqadi, eskilari tuzatishsiz qoladi, yangi xavflar paydo bo‘ladi. Bobda so‘nggi 15 oydagi muhim o‘zgarishlar bir joyga yig‘ilgan: nima o‘zgardi, TaskFlow’ga qanday ta’sir qiladi va yangiliklarni o‘zingiz qanday kuzatasiz.
 ---
 
+::: oddiy globus / Yangiliklar / chiqadi | hujjat / Ro‘yxat / nima o‘zgardi | server / Server / rejali yangilanadi
+Mashinaning moyi almashtirilmasa, yurib turadi-yu, bir kun to‘xtaydi. Server dasturlari ham shunday: eski versiya jim ishlaydi, lekin teshiklari yopilmaydi. Bob nima o‘zgarganini va qaysi birini shoshilinch qilish kerakligini ko‘rsatadi.
+- Versiyangiz eskirganini bilasiz
+- Yangilash tartibini tuzasiz
+- Muhim xabarni shovqindan ajratasiz
+:::
+
 ## 15 oylik xronologiya
 
 ::: sim yangilik-backend | O‘n besh voqea: har birida nima o‘zgargani va nima qilish kerakligi.

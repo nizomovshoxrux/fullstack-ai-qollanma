@@ -341,6 +341,36 @@ def izoh_pre(body, fname=""):
     return "".join(p if p.startswith("```") else IZOH_BLOCK.sub(sub, p) for p in parts)
 
 
+# ---- bob boshidagi “avval oddiy qilib” bloki
+#   ::: oddiy qurilma / Nomi / vazifasi | qurilma / Nomi / vazifasi …
+#   hayotdan misol (40–70 so‘z)
+#   - bobdan keyin nimani bilasiz (3 ta)
+#   :::
+ODDIY_BLOCK = re.compile(r"^::: oddiy ([^\n]+)\n(.*?)^:::[ \t]*$\n?", re.S | re.M)
+ODDIY_MISSING = []
+
+
+def oddiy_pre(body, fname=""):
+    """Blokni matndan ajratib oladi: (matn, {d, t, r} yoki None)."""
+    m = ODDIY_BLOCK.search(body)
+    if not m:
+        ODDIY_MISSING.append(fname)
+        return body, None
+    dev = [[x.strip() for x in part.split(" / ")] for part in m.group(1).split("|")]
+    if not 3 <= len(dev) <= 4 or any(len(d) != 3 for d in dev):
+        raise SystemExit(f"{fname}: “::: oddiy” qatorida 3–4 ta “qurilma / Nomi / vazifasi” bo‘lishi kerak")
+    lines = [ln.strip() for ln in m.group(2).split("\n") if ln.strip()]
+    txt = " ".join(ln for ln in lines if not ln.startswith("- "))
+    res = [MD.renderInline(ln[2:]) for ln in lines if ln.startswith("- ")]
+    return body[:m.start()] + body[m.end():], {"d": dev, "t": MD.renderInline(txt), "r": res}
+
+
+def oddiy_static(o):
+    dev = " → ".join(f"<b>{html.escape(n)}</b> ({html.escape(r)})" for _, n, r in o["d"])
+    return (f'<div class="box box-tip"><div class="box-t">Avval oddiy qilib</div><p>{o["t"]}</p><p>{dev}</p>'
+            f'<p><b>Bobdan keyin:</b></p><ul>{"".join(f"<li>{x}</li>" for x in o["r"])}</ul></div>\n')
+
+
 # Mashq sharti va javobida bitta paragrafga tiqilgan “1) … 2) … 3) …” ro‘yxatga aylanadi.
 # markdown-it aks holda faqat birinchisini band deb oladi, qolganlari matn ichida qoladi.
 def enum_pre(body):
@@ -376,12 +406,15 @@ def render_chapters():
         meta, body = parse_front(f.read_text(encoding="utf-8"))
         num = int(meta.get("num", "0"))
         env = {"num": num, "sec": 0, "ex": 0, "ids": set(), "toc": []}
+        body, odd = oddiy_pre(body, f"{SRC.name}/{f.name}")
         body_html = MD.render(qa_pre(izoh_pre(enum_pre(body), f.name), num, f.name), env)
+        if odd and not APP['on']:
+            body_html = oddiy_static(odd) + body_html
         if not APP['on']:
             body_html = re.sub(r"<!--QA ([A-Za-z0-9+/=]+)-->", qa_static, body_html)
         body_html = re.sub(r"<strong>([^<]{2,34}:)</strong>", r'<strong class="lbl">\1</strong>', body_html)
         chapters.append({"num": num, "meta": meta, "html": body_html, "toc": env["toc"],
-                         "ex": env["ex"], "api": env.get("api", 0), "file": f.name})
+                         "ex": env["ex"], "api": env.get("api", 0), "file": f.name, "odd": odd})
     return chapters
 
 

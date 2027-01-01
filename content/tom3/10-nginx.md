@@ -11,12 +11,19 @@ versions: nginx 1.30 (stable) / 1.31 · Caddy 2.11 · Traefik 3.8
 lead: Odam `https://taskflow.uz` ni ochdi. Unga saytning fayllari kerak, `/api` so‘rovlari esa NestJS’ga ketishi kerak, hammasi shifrlangan bo‘lsin, parolni sinab topishning oldi olinsin. Bularning hammasini dastur oldida turadigan bitta dastur qiladi: **reverse proxy**, ko‘pincha **nginx** yoki **Caddy**. Bobda nginx sozlamasini yozish, so‘rovni to‘g‘ri joyga yuborish, `https` va himoya tushuntiriladi.
 ---
 
+::: oddiy globus / Internet / keladi | darvoza / nginx / kutib oladi | server / API / ish qiladi
+Katta binoda qabulxona bor: mehmonni kutib oladi, oddiy savolga o‘zi javob beradi, qolganini kerakli xonaga yo‘naltiradi, shubhalisini kiritmaydi. Nginx — saytning qabulxonasi. Ichkaridagilar esa faqat o‘z ishi bilan band.
+- Saytni HTTPS bilan ochasiz
+- So‘rovlarni kerakli dasturga yuborasiz
+- Parol terishni eshikdayoq cheklaysiz
+:::
+
 ## Reverse proxy nima uchun
 
 ::: sim nginx-proxy | Oddiy yo‘l, o‘chib qolgan API va `trust proxy` xatosi.
 :::
 
-**Bu nima.** Reverse proxy — binoning qabulxonasi: tashqaridan kelgan har kim avval unga uchraydi, u esa kerakli xonaga yo‘naltiradi yoki o‘zi javob beradi. Ichkaridagi dasturlar tashqaridan ko‘rinmaydi.
+**Bu nima.** Reverse proxy — internet bilan dasturlaringiz orasida turadigan server. Har so‘rovni birinchi u oladi: rasm yoki skriptni o‘zi beradi, qolganini API’ga uzatadi va javobini qaytaradi. Ichkaridagi dasturlar tashqaridan ko‘rinmaydi.
 
 | Vazifasi | Nega shu yerda |
 |---|---|

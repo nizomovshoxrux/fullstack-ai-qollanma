@@ -11,6 +11,13 @@ versions: 6-tomning hamma boblari
 lead: Bobda oltita mashhur tizimni boshidan loyihalaymiz: havola qisqartiruvchi, yangiliklar lentasi, chat, video sayt, chipta sotish va TaskFlow. Har birida bitta qiyin joy bor, butun yechim shu atrofida quriladi. Avval 20 daqiqa o‘zingiz urinib ko‘ring, keyin tahlilni o‘qing, so‘ng mashqda yechimingizni ishlatib tekshiring.
 ---
 
+::: oddiy hujjat / Masala / bitta qiyin joy | javon / Dizayn / yig‘asiz | protsessor / Sinov / yuk beriladi
+Shaxmat qoidalarini bilish bilan o‘ynash bir xil emas. Oltita mashhur “partiya” ni o‘zingiz o‘ynaysiz: qisqa havola, lenta, chat, video, chipta, TaskFlow. Avval 20 daqiqa o‘zingiz urinasiz, keyin usta qanday yurganini ko‘rasiz.
+- Har tizimning qiyin joyini topasiz
+- Yechimni simulyatorda sinaysiz
+- Suhbatda fikringizni tartib bilan aytasiz
+:::
+
 ## Qanday ishlash kerak
 
 Ishga kirish suhbatida ham, ishda ham vaqt taxminan shunday bo‘linadi (45 daqiqa):

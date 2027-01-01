@@ -11,6 +11,13 @@ versions: Raqamlar 2026-yil uskunalari uchun
 lead: “Tizim tez va ishonchli bo‘lsin” — bu talab emas, istak: uni tekshirib bo‘lmaydi. Bobda istakni raqamga aylantirasiz va shu raqamlardan besh daqiqada nechta server, qancha disk va qancha pul kerakligini hisoblaysiz. Ko‘pincha hisob “hech qanday murakkab narsa kerak emas” deb chiqadi, va bu eng foydali natija.
 ---
 
+::: oddiy odam / Odamlar / necha kishi | protsessor / Hisob / 5 daqiqa | server / Serverlar / nechta kerak
+To‘yga necha qozon osh kerak? “Ko‘p” deb javob bermaysiz: necha mehmon, har biriga qancha, bir qozonga qancha sig‘adi. Tizimda ham shunday. Ko‘pincha hisob bitta server yetishini ko‘rsatadi, va bu eng yaxshi yangilik.
+- “Tez bo‘lsin” ni raqamga aylantirasiz
+- Server, disk va pulni hisoblaysiz
+- Ortiqcha murakkablikdan saqlanasiz
+:::
+
 ## Nofunksional talablar
 
 **Bu nima.** Tizim **nima** qilishi emas, **qanday** ishlashi kerakligi: qanchalik tez, qanchalik ishonchli, qancha pulga. O‘lchab bo‘ladigan qilib yoziladi.

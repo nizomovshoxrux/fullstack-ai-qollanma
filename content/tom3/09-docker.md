@@ -11,6 +11,13 @@ versions: Docker Engine 29.10 · Compose 5.8 · BuildKit 0.35 · Dockerfile 1.29
 lead: TaskFlow endi bir necha qismdan iborat: sayt, API, ishchi, PostgreSQL va Redis. Har kompyuterda ularning to‘g‘ri versiyasini o‘rnatish qiyin, serverda ham shunday. **Docker** dasturni kerakli hamma narsasi bilan bitta “quti”ga joylaydi va u hamma joyda bir xil ishlaydi. **Docker Compose** esa shunday qutilarning hammasini bitta buyruq bilan ishga tushiradi. Mashqlarda Dockerfile va `compose.yaml` ni o‘zingiz yozasiz.
 ---
 
+::: oddiy laptop / Kompyuteringiz / yig‘asiz | konteyner / Image / muhrlangan quti | server / Server / aynan o‘sha
+Ilgari yukni har kemaga alohida joylashardi. Keyin bir xil o‘lchamli konteyner chiqdi: ichida nima bo‘lsa ham, kran ham, poyezd ham uni bir xil ko‘taradi. Docker dasturni shunday konteynerga soladi. “Menda ishlagan edi” degan gap tugaydi.
+- Dasturni qutiga joylaysiz
+- Beshta xizmatni bitta buyruq bilan yoqasiz
+- Qutini kichik va xavfsiz qilasiz
+:::
+
 ## Konteyner nima
 
 **Bu nima.** Konteyner — alohida “xonacha”da ishlaydigan dastur: o‘z fayllari, o‘z tarmog‘i bor, qo‘shnilariga xalaqit bermaydi. Virtual mashinadan farqi — ichida butun operatsion tizim yo‘q, shuning uchun bir zumda ochiladi va kam joy oladi.

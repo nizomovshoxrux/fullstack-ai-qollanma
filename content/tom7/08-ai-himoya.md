@@ -11,6 +11,13 @@ versions: CISA BOD 26-04 · FBI PSA (2026-12-05)
 lead: AI agentning kuchi — tezlik va sabr. Uni tezroq bo‘lish bilan emas, tezlik foyda bermaydigan sharoit bilan yengasiz: eshiklar yopiq, kalitlar qisqa muddatli, chiqish yo‘li cheklangan, tuzoqlar qo‘yilgan va birinchi javob odamsiz beriladi.
 ---
 
+::: oddiy ai:evil / Tez hujum / soniyalar | darvoza / Yopiq eshik / tezlik foydasiz | quti / Tuzoq / teginsa, bilinadi | protsessor / Avto-javob / darhol uzadi
+Tez yugurayotgan odamni quvib yetmaysiz. Lekin yo‘lga suv sepib, oldiga eshik qo‘yib, ostonaga qo‘ng‘iroq bog‘lasangiz, tezligi foyda bermaydi. AI hujumiga qarshi ham shunday: poyga emas, tayyorgarlik. Birinchi javobni esa odam uyg‘onguncha skript beradi.
+- Internetdan ichkariga ham, ichkaridan tashqariga ham yo‘lni cheklaysiz
+- Tuzoq qo‘yib, kirganni birinchi daqiqada bilasiz
+- Odamsiz ishlaydigan birinchi javobni yozasiz
+:::
+
 ## Xuddi shu hujum, ikki xil natija
 
 ::: sim artex-himoya | Ikki kompaniyaga bir xil buyruq bilan borishdi. Farqi qimmat dasturdami yoki oldindan qilingan ishlardami?
