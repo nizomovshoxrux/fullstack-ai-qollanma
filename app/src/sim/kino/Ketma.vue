@@ -24,18 +24,18 @@ const tap = m => (m.p && (props.idx < 0 || m.n <= props.past || props.done) ? em
 </script>
 
 <template>
-  <div class="kt-o">
-    <div ref="box" class="kt" :class="{ run: idx >= 0 && !done }">
-      <div class="kt-in" :style="{ width: full + 'px' }">
-        <div class="kt-h"><button v-for="l in lanes" :key="l.id" type="button" :class="marks && marks[l.id] ? 'm-' + marks[l.id] : ''" :style="{ left: lx(l.id) - lw / 2 + 'px', width: lw + 'px' }" @click="emit('pick', l.id)"><img :src="surat(l.icon, l.c)" alt="" draggable="false"><span><b>{{ bosh(l.label) }}</b><small v-if="l.sub">{{ bosh(l.sub) }}</small></span></button></div>
-        <div class="kt-b" :style="{ height: rows.H + 'px' }">
-          <i v-for="l in lanes" :key="l.id" class="kt-ll" :style="{ left: lx(l.id) + 'px' }"></i>
+  <div class="kq-o">
+    <div ref="box" class="kq" :class="{ run: idx >= 0 && !done }">
+      <div class="kq-in" :style="{ width: full + 'px' }">
+        <div class="kq-h"><button v-for="l in lanes" :key="l.id" type="button" :class="marks && marks[l.id] ? 'm-' + marks[l.id] : ''" :style="{ left: lx(l.id) - lw / 2 + 'px', width: lw + 'px' }" @click="emit('pick', l.id)"><img :src="surat(l.icon, l.c)" alt="" draggable="false"><span><b>{{ bosh(l.label) }}</b><small v-if="l.sub">{{ bosh(l.sub) }}</small></span></button></div>
+        <div class="kq-b" :style="{ height: rows.H + 'px' }">
+          <i v-for="l in lanes" :key="l.id" class="kq-ll" :style="{ left: lx(l.id) + 'px' }"></i>
           <template v-for="(r, i) in rows" :key="i">
-            <button v-if="r.h" type="button" class="kt-st" :class="{ on: r.si === idx && !done, past: idx >= 0 && (r.si < idx || done) }" :style="{ top: r.y + 'px', height: r.b + 'px' }" @click="emit('go', r.si)"><span><u>{{ r.si + 1 }}</u><em v-html="String(r.t).replace(/`([^`]*)`/g, '<code>$1</code>').replace(/\*\*/g, '')"></em></span></button>
-            <button v-else type="button" class="kt-r" :class="[state(r), { x: r.m.x, self: geo(r.m).self, left: geo(r.m).s < 0 }]" :style="{ top: r.y + 'px', '--c': color(r.m.k), '--a': Math.min(geo(r.m).a, geo(r.m).b) + 'px', '--w': Math.abs(geo(r.m).b - geo(r.m).a) + 'px' }" :title="r.m.l" @click="tap(r.m)">
-              <span class="kt-n">{{ r.m.at || r.m.n }}</span>
-              <template v-if="geo(r.m).self"><svg class="kt-lp" :style="{ left: lx(r.m.f) + 'px' }" width="34" height="26" aria-hidden="true"><path d="M1 4h16a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H8" pathLength="1" /><path class="h" d="M2 19l9-5v10z" /></svg><span class="kt-l" :style="{ left: lx(r.m.f) + 34 + 'px', maxWidth: Math.max(110, full - lx(r.m.f) - 44) + 'px' }"><b>{{ r.m.l }}</b></span></template>
-              <template v-else><i class="kt-a"></i><i class="kt-d"></i><span class="kt-l c" :style="{ left: (geo(r.m).a + geo(r.m).b) / 2 + 'px', maxWidth: Math.max(128, Math.abs(geo(r.m).b - geo(r.m).a) + 20) + 'px' }"><b>{{ r.m.l }}</b></span><span v-if="r.m.x" class="kt-x" :style="{ left: geo(r.m).b + 'px' }"><Icon name="x" :size="12" :stroke="3.4" /></span></template>
+            <button v-if="r.h" type="button" class="kq-st" :class="{ on: r.si === idx && !done, past: idx >= 0 && (r.si < idx || done) }" :style="{ top: r.y + 'px', height: r.b + 'px' }" @click="emit('go', r.si)"><span><u>{{ r.si + 1 }}</u><em v-html="String(r.t).replace(/`([^`]*)`/g, '<code>$1</code>').replace(/\*\*/g, '')"></em></span></button>
+            <button v-else type="button" class="kq-r" :class="[state(r), { x: r.m.x, self: geo(r.m).self, left: geo(r.m).s < 0 }]" :style="{ top: r.y + 'px', '--c': color(r.m.k), '--a': Math.min(geo(r.m).a, geo(r.m).b) + 'px', '--w': Math.abs(geo(r.m).b - geo(r.m).a) + 'px' }" :title="r.m.l" @click="tap(r.m)">
+              <span class="kq-n">{{ r.m.at || r.m.n }}</span>
+              <template v-if="geo(r.m).self"><svg class="kq-lp" :style="{ left: lx(r.m.f) + 'px' }" width="34" height="26" aria-hidden="true"><path d="M1 4h16a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H8" pathLength="1" /><path class="h" d="M2 19l9-5v10z" /></svg><span class="kq-l" :style="{ left: lx(r.m.f) + 34 + 'px', maxWidth: Math.max(110, full - lx(r.m.f) - 44) + 'px' }"><b>{{ r.m.l }}</b></span></template>
+              <template v-else><i class="kq-a"></i><i class="kq-d"></i><span class="kq-l c" :style="{ left: (geo(r.m).a + geo(r.m).b) / 2 + 'px', maxWidth: Math.max(128, Math.abs(geo(r.m).b - geo(r.m).a) + 20) + 'px' }"><b>{{ r.m.l }}</b></span><span v-if="r.m.x" class="kq-x" :style="{ left: geo(r.m).b + 'px' }"><Icon name="x" :size="12" :stroke="3.4" /></span></template>
             </button>
           </template>
         </div>

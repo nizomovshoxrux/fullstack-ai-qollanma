@@ -1,29 +1,42 @@
 <script setup>
-// Qatlamlar 3D’da: tanlangani oldinga chiqadi, so‘rov (shar) qatlamlar orasidan o‘tadi. Qatlamni bosish — o‘sha qadam.
-import { ref, computed, watch } from 'vue'
-import Blocks3D from '../three/Blocks3D.vue'
-import { fmt, reduced, isNarrow } from '../player.js'
-const props = defineProps({ scene: Object, v: Object, idx: Number, done: Boolean }), emit = defineEmits(['go']), S = props.scene, tor = isNarrow() // tor ekranda izoh faqat tanlangan qatlamda va nomi bilan bir qatorda
-const L = computed(() => props.v.layers || S.layers), n = computed(() => L.value.length), pk = ref(null), st = computed(() => (props.idx >= 0 && !props.done ? props.v.steps[props.idx] : null)), gap = computed(() => (n.value > 6 && !tor ? .92 : 1.12))
-const Y = id => { const i = L.value.findIndex(l => l.id === id); return i < 0 ? (id === 'top' ? n.value * gap.value - .15 : -.55) : (n.value - 1 - i) * gap.value }
-const marks = computed(() => { const m = {}; for (let i = 0; i <= Math.min(props.idx, props.v.steps.length - 1); i++) Object.assign(m, props.v.steps[i].x || {}); return m })
-const chips = computed(() => { const m = {}; for (let i = 0; i <= Math.min(props.idx, props.v.steps.length - 1); i++) Object.assign(m, props.v.steps[i].s2 || {}); return m })
-const items = computed(() => { const o = [], on = st.value ? [].concat(st.value.on || []) : []
-  L.value.forEach((l, i) => { const y = Y(l.id), a = on.includes(l.id), mk = marks.value[l.id], ch = chips.value[l.id], ls = ch || l.s, sig = !tor || ((a || ch) && (l.l + ls).length < 38), c = mk === 'bad' ? 'coral' : mk === 'ok' ? 'green' : mk === 'off' ? 'gray' : l.c || 'blue', dim = on.length && !a, dx = a ? -.55 : 0, dz = a ? .75 : 0
-    o.push({ id: l.id, p: [dx, y, dz], z: [6.4, .36, 3.1], c: dim && !mk ? 'body2' : c, g: a ? .16 : 0, o: mk === 'off' ? .4 : 1, pick: true, k: 2.6, fade: true, l: l.l, ls: sig ? ls : null, stay: true, la: .5, lx: -.4, lz: 1.65, lc: (mk === 'bad' ? 'bad' : mk === 'ok' ? 'ok' : a ? 'on' : '') + (tor || n.value > 6 ? ' row' : '') })
-    if (l.m) o.push({ id: l.id + '-m', s: 'model', m: l.m, p: [2.45 + dx, y + .36, dz + .95], z: .56, c, o: dim ? .55 : 1, k: 2.6 }); void i })
-  // tepadan kirib-chiqadigan so‘rov yorlig‘i ham kadrga sig‘sin
-  if (props.v.steps.some(q => (q.go || []).some(g => g[0] === 'top' || g[1] === 'top'))) o.push({ id: 'cap', s: 'ball', p: [-3.75, n.value * gap.value + .25, .4], z: .01, c: 'gray', o: .001, sh: false })
-  if (pk.value) o.push({ id: 'pk', s: 'ball', p: [-3.75, pk.value.y, .4], z: .27, c: pk.value.c || 'amber', g: .5, k: 2.6, l: pk.value.l, lc: pk.value.c === 'coral' ? 'bad' : 'on', la: .5, lx: -.3, out: true })
-  return o })
-const last = i => { let p = null; for (let k = 0; k <= i; k++) for (const g of props.v.steps[k].go || []) p = g; return p ? { y: Y(p[1]) + .36, c: p[2], l: p[3] } : null }
+/* Qatlamlar — stoykadagi bloklar. Ishlayotgan blok javondan oldinga suriladi, xabar o‘ng tomondagi kabel bo‘ylab
+   blokdan blokka yuradi. Yozuvlar oddiy HTML: har doim tiniq. Blokni bosish — o‘sha qadam. */
+import { ref, computed, watch, inject, onMounted, onBeforeUnmount } from 'vue'
+import Icon from '../../components/Icon.vue'
+import { COLORS, reduced } from '../player.js'
+import { bosh, surat } from '../dunyo/turlar.js'
+const props = defineProps({ scene: Object, v: Object, idx: Number, done: Boolean }), emit = defineEmits(['go']), S = props.scene
+const host = ref(null), W = ref(700), pk = ref(null), ry = ref(0), rx = ref(0), big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value)
+const L = computed(() => props.v.layers || S.layers), n = computed(() => L.value.length), nr = computed(() => W.value < 480), st = computed(() => (props.idx >= 0 && !props.done ? props.v.steps[props.idx] : null)), on = computed(() => (st.value ? [].concat(st.value.on || []) : []))
+const U = computed(() => (isBig.value ? 84 : n.value > 6 ? 58 : n.value > 4 ? 66 : 76)), G = 10, TOP = 56, H = computed(() => TOP + n.value * (U.value + G) + 8 + (props.idx < 0 ? 62 : 26))
+const Y = id => { const i = L.value.findIndex(l => l.id === id); return i < 0 ? (id === 'top' ? TOP - 15 : TOP + n.value * (U.value + G) + 4) : TOP + i * (U.value + G) + U.value / 2 }
+const upto = k => { const m = {}; for (let i = 0; i <= Math.min(props.idx, props.v.steps.length - 1); i++) Object.assign(m, props.v.steps[i][k] || {}); return m }, marks = computed(() => upto('x')), chips = computed(() => upto('s2'))
+const cls = l => [{ on: on.value.includes(l.id), dim: on.value.length && !on.value.includes(l.id), hit: pk.value && pk.value.at === l.id }, marks.value[l.id] ? 'm-' + marks.value[l.id] : '']
+const last = i => { let p = null; for (let k = 0; k <= i; k++) for (const g of props.v.steps[k].go || []) p = g; return p ? { to: p[1], from: p[0], at: p[1], c: p[2], l: p[3] } : null }
 function jump(i) { pk.value = i < 0 ? null : last(i) }
-async function enter(i, ctx) { const s = props.v.steps[i]; if (!(await ctx.sleep(reduced() ? 40 : 700))) return; for (const g of s.go || []) { if (!pk.value) { pk.value = { y: Y(g[0]) + .36, c: g[2], l: g[3] }; if (!(await ctx.sleep(500))) return } pk.value = { y: Y(g[1]) + .36, c: g[2], l: g[3] }; if (!(await ctx.sleep(1500))) return } if (!(s.go || []).length) await ctx.sleep(500) }
-watch(() => props.v, () => { pk.value = null })
-defineExpose({ enter, jump })
-const pick = id => { const i = props.v.steps.findIndex(s => [].concat(s.on || []).includes(String(id).replace(/-m$/, ''))); if (i >= 0) emit('go', i) }
-const H = computed(() => Math.min(560, 190 + n.value * 56))
+async function enter(i, ctx) {
+  const s = props.v.steps[i]; if (!(await ctx.sleep(reduced() ? 40 : 500))) return
+  for (const g of s.go || []) { if (!pk.value || pk.value.to !== g[0]) { pk.value = { to: g[0], from: g[0], at: '', c: g[2], l: g[3] }; if (!(await ctx.sleep(520))) return } pk.value = { to: g[1], from: g[0], at: '', c: g[2], l: g[3], mv: 1 }; if (!(await ctx.sleep(1150))) return; pk.value = { ...pk.value, at: g[1], mv: 0 }; if (!(await ctx.sleep(620))) return }
+  if (!(s.go || []).length) await ctx.sleep(500)
+}
+watch(() => props.v, () => { pk.value = null }); defineExpose({ enter, jump })
+const pick = id => { const i = props.v.steps.findIndex(s => [].concat(s.on || []).includes(id)); if (i >= 0) emit('go', i) }
+const trail = computed(() => { const p = pk.value; if (!p) return null; const a = Y(p.from), b = Y(p.to); return { top: Math.min(a, b) + 'px', height: Math.abs(b - a) + 'px', '--c': COLORS[p.c] || COLORS.amber } })
+const mv = e => { if (e.pointerType !== 'mouse' || nr.value) return; const r = host.value.getBoundingClientRect(); ry.value = ((e.clientX - r.left) / r.width - .5) * 5; rx.value = (.5 - (e.clientY - r.top) / r.height) * 3 }, lv = () => (rx.value = ry.value = 0)
+let ro; onMounted(() => { const f = () => host.value && (W.value = host.value.clientWidth); f(); ro = new ResizeObserver(f); ro.observe(host.value) }); onBeforeUnmount(() => ro.disconnect())
 </script>
 <template>
-  <Blocks3D :items="items" :h="H" :az="-.5" :el=".36" :floor="false" :tor="false" :pad="{ x: 30, t: 22, b: idx < 0 ? 66 : 18 }" :label="S.title" @pick="pick"><template #flat><ol class="stp-f"><li v-for="l in L" :key="l.id" :class="{ on: st && [].concat(st.on || []).includes(l.id) }"><b>{{ l.l }}</b> <small>{{ l.s }}</small><span v-if="l.d" v-html="fmt(l.d)"></span></li></ol></template></Blocks3D>
+  <div ref="host" class="jv" :class="{ nr, idle: idx < 0 }" :style="{ minHeight: H + 'px', '--u': U + 'px', '--rx': rx + 'deg', '--ry': ry + 'deg' }" @pointermove="mv" @pointerleave="lv">
+    <div class="jv-r" :style="{ height: TOP + n * (U + G) + 12 + 'px' }">
+      <i class="jv-s l"></i><i class="jv-s r"></i>
+      <button v-for="(l, i) in L" :key="l.id" type="button" class="jv-u" :class="cls(l)" :style="{ top: TOP + i * (U + G) + 'px', '--c': COLORS[l.c] || COLORS.blue }" @click="pick(l.id)">
+        <span class="jv-i"><img v-if="l.m" :src="surat(l.m, l.c)" alt="" draggable="false"><em v-else>{{ i + 1 }}</em></span>
+        <span class="jv-t"><b>{{ bosh(l.l) }}</b><small v-if="chips[l.id] || l.s" :key="chips[l.id] || l.s" :class="{ ch: chips[l.id] }">{{ bosh(chips[l.id] || l.s) }}</small></span>
+        <span class="jv-g" aria-hidden="true"><i></i><i></i><i></i></span><span class="jv-h" aria-hidden="true"></span>
+      </button>
+      <div class="jv-c" aria-hidden="true"><i v-for="l in L" :key="l.id" :style="{ top: Y(l.id) + 'px' }" :class="{ on: pk && pk.at === l.id }"></i><u v-if="trail" :style="trail" :class="{ mv: pk && pk.mv }"></u></div>
+      <div v-if="pk" class="jv-p" :class="{ bad: pk.c === 'coral', mv: pk.mv }" :style="{ top: Y(pk.to) + 'px', '--c': COLORS[pk.c] || COLORS.amber }"><i></i><b v-if="pk.l">{{ pk.l }}</b></div>
+    </div>
+    <div v-if="canBig" class="kn-ct"><button type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button></div>
+  </div>
 </template>

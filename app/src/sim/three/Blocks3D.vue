@@ -15,7 +15,7 @@ const place = st => {
   for (const it of tags.value) {
     const el = L[it.id], e = st.map.get(it.id); if (!el || !e) continue
     const C = e.C, s = it.s || 'box', H = s === 'ball' ? C.w * 2 : s === 'model' ? 1.45 * C.w : s === 'ring' || s === 'link' ? 0 : C.h, a = it.la ?? 1
-    if (s === 'link') { v.x = (C.x + C.bx) / 2; v.y = (C.y + C.by) / 2; v.z = (C.z + C.bz) / 2 } else { v.x = C.x + (it.lx || 0); v.y = C.y + H * a + (it.ly || 0); v.z = C.z + (it.lz ?? (a === 0 ? (s === 'model' ? 1 : (C.d || C.w) / 2 + .12) * (s === 'model' ? C.w : 1) : 0)) }
+    if (s === 'link') { v.x = (C.x + C.bx) / 2; v.y = (C.y + C.by) / 2; v.z = (C.z + C.bz) / 2 } else { v.x = C.x + (it.lx || 0); v.y = C.y + H * a + (it.ly || 0); v.z = C.z + (it.lz ?? (a === 0 ? (s === 'model' ? .42 : (C.d || C.w) / 2 + .12) * (s === 'model' ? C.w : 1) : 0)) }
     st.place(v, o); const out = o.x < -10 || o.x > st.sw + 10 || o.y < -10 || o.y > st.sh + 26, w = el.offsetWidth / 2 + 2, h = el.offsetHeight, x = Math.max(w, Math.min(st.sw - w, o.x)), y = Math.max(2, Math.min(st.sh - h - 2, o.y + (a === 0 ? 4 : a === .5 ? -h / 2 : -h - 4)))
     el.op = (el.op ?? +!out) + (!out - (el.op ?? +!out)) * .18; if (Math.abs(el.op - !out) > .02) st.wake(.3); else el.op = +!out // langari ekrandan chiqqan yorliq chetga yopishmaydi — so‘nadi
     if (out && el.op < .04) { el.style.opacity = 0; continue }
@@ -38,10 +38,13 @@ const place = st => {
 // telefonda kamera tepadan qaraydi: qatorlar orasi ochiladi, yorliqlar bir-biriga tiqilmaydi
 const eye = () => (props.tor && host.value.clientWidth < 480 ? { az: props.az * .6, el: Math.max(props.el, Math.min(1.05, props.el + .24)), ...(props.tor === true ? null : props.tor) } : { az: props.az, el: props.el })
 const opts = () => ({ ...eye(), fov: props.fov, floor: props.floor, pad: props.pad, live: props.live, focus: props.focus, span: props.span, k: props.k, onPlace: place, onFit: h => { const v = Math.round(Math.max(190, Math.min(HH.value, h))); if (v > fit.value + 5) fit.value = v } }) // tor ekranda sahna bo‘yi mazmuniga moslashadi: faqat o‘sadi, sakramaydi
-async function make() { if (S.value || dead || !gl || !host.value || !host.value.clientWidth) return; mod = mod || await import('./blocks.js'); if (S.value || dead || !host.value) return; S.value = new mod.Blocks(cv.value, host.value, opts()); S.value.set(props.items || []); claim(api); if (vis) S.value.start(); ready.value = true; emit('ready') }
+/** chiziq qurilma rasmi ustidan o‘tmasin: uchlari qurilma chetida tugaydi */
+const near = (a, b) => Math.abs(a[0] - b[0]) < .2 && Math.abs(a[2] - b[2]) < .2
+function trim(list) { const M = list.filter(i => i.s === 'model'); return !M.length ? list : list.map(i => { if (i.s !== 'link' || !i.p || !i.b) return i; const d = [0, 1, 2].map(k => i.b[k] - i.p[k]), l = Math.hypot(...d); if (l < .5) return i; const a = M.find(m => near(m.p, i.p)), b = M.find(m => near(m.p, i.b)); if (!a && !b) return i; const q = m => (m ? Math.min(.86 * (m.z || 1), l * .36) / l : 0), u = q(a), v = q(b); return { ...i, p: i.p.map((x, k) => x + d[k] * u), b: i.b.map((x, k) => x - d[k] * v) } }) }
+async function make() { if (S.value || dead || !gl || !host.value || !host.value.clientWidth) return; mod = mod || await import('./blocks.js'); if (S.value || dead || !host.value) return; S.value = new mod.Blocks(cv.value, host.value, opts()); S.value.set(trim(props.items || [])); claim(api); if (vis) S.value.start(); ready.value = true; emit('ready') }
 function drop() { if (!S.value) return; ready.value = false; S.value.dispose(); S.value = null; const n = cv.value.cloneNode(); cv.value.replaceWith(n); cv.value = n; bind(n); release(api) }
 const api = { drop, onScreen: () => vis }
-watch(HH, () => (fit.value = 0)); watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
+watch(HH, () => (fit.value = 0)); watch(() => props.items, v => S.value && S.value.set(trim(v || [])), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
 watch(() => JSON.stringify(props.pad || 0), () => { if (S.value) { S.value.o.pad = props.pad; S.value.aim(); S.value.wake(2) } })
 watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(); S.value.wake(2) } })
 const lost = e => { e.preventDefault(); if (dead || !S.value || e.target !== cv.value) return; drop(); if (vis) setTimeout(make, 400) } // brauzer kontekstni tortib oldi (telefonda ilova fonga o‘tsa bo‘ladi)
