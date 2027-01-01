@@ -8,8 +8,8 @@
 @keyframes s3load { to { opacity: 1; } }
 .s3-b { position: absolute; right: 11px; top: 11px; z-index: 4; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 0; color: #cfdcf3; background: rgb(28 32 37 / .82); box-shadow: inset 0 0 0 1px rgb(150 180 235 / .26); cursor: pointer; }
 .s3-b:hover { color: #fff; background: #373f48; } .s3-f ~ .s3-b:not(.s3-f) { right: 51px; }
-.simf { position: relative; min-width: 0; } .simf.full { display: block; position: fixed; inset: 0; z-index: 90; overflow: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: light-dark(#e9eff8, #0d0f11); animation: simfull .35s var(--ease); }
-.simf.full > .sim { max-width: 1440px; margin: 0 auto; } html.sim-lock { overflow: hidden; } @keyframes simfull { from { opacity: 0; transform: scale(.985); } }
+.simf { position: relative; min-width: 0; } .simf.full { display: block; position: fixed; inset: 0; z-index: 90; overflow: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: #0b0d0f; animation: simfull .35s var(--ease); }
+.simf.full > .sim { max-width: 1840px; margin: 0 auto; box-shadow: none; } html.sim-lock { overflow: hidden; } @keyframes simfull { from { opacity: 0; transform: scale(.985); } }
 @container sim (max-width: 560px) { .s3-f { display: none; } .s3-f ~ .s3-b:not(.s3-f) { right: 10px; } }
 
 /* laboratoriya: 3D xarita, mavzular, kartochkalar */

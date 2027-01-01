@@ -15,7 +15,7 @@ const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(bi
 const shown = computed(() => props.nodes.filter(n => !props.used || props.used.has(n.id)))
 const tint = c => TINT[c] || TINT.blue
 /** tor ekranda boshlash tugmasi sahna ustida emas, pastdagi panelda turadi */
-const footOf = () => (narrow.value && props.idle ? 22 : props.foot)
+const footOf = () => (narrow.value ? (props.idle ? 22 : 76) : props.foot)
 const rowsOf = n => { const r = (props.rows && props.rows[n.id]) || 0; return r }
 let io, ro, vis = false, mod = null, making = false, dead = false
 /* ---------- dunyoni yaratish va bo‘shatish ---------- */

@@ -98,3 +98,6 @@
 .tr-g .tr-p { background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 13%, #23282e), #1b1f23); border-color: color-mix(in srgb, var(--pc) 34%, transparent); box-shadow: 0 14px 26px -18px #000; } .tr-g .tr-p h5 { color: color-mix(in srgb, var(--pc) 70%, #fff); } .tr-g .tr-it { background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 42%, #272d33), color-mix(in srgb, var(--pc) 24%, #1d2126)); border-color: color-mix(in srgb, var(--pc) 72%, transparent); color: #fff; box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--pc) 80%, #000); } .tr-g .tr-out { background: #0e1012; }
 .stp .sim-go, .s3 .sim-go { color: #14171a; background: #f4f8ff; box-shadow: 0 14px 40px -10px rgb(110 166 255 / .75); } .stp .sim-go .ic { color: #1d4ed8; }
 @media (prefers-reduced-motion: reduce) { .tr-l.on::after { display: none; } .kino *, .kino *::before, .kino *::after { animation: none !important; transition: none !important; } }
+/* to‘liq ekran: sahna oynaning bor bo‘yini egallaydi */
+.simf.full .sim-vw :is(.kino, .tk, .kq-o) { height: max(300px, calc(100dvh - 206px)) !important; max-height: none; }
+@container sim (max-width: 1119px) { .simf.full .sim-vw :is(.kino, .tk, .kq-o) { height: max(300px, calc(100dvh - 300px)) !important; } }
