@@ -24,6 +24,6 @@ window.__check = async (id, which) => {
   const r = runCode(s, code, { container: c, visible: s.lang === 'html' }); const res = await r.done; r.dispose()
   return { ok: res.ok, passed: res.passed, total: res.total, status: res.status, fails: res.tests.filter(t => !t.ok).map(t => t.name + ': ' + t.error), errs: res.events.filter(e => e.type === 'error').map(e => e.message), logs: res.events.filter(e => e.type === 'log' || e.type==='warn').slice(0, 4).map(e => e.parts.map(p => p.s).join(' ').slice(0, 160)) }
 }
-await Promise.all([0, 1, 2, 3, 4, 5, 6].map(loadSpecs))
+await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(loadSpecs))
 window.__ids = Object.keys(SPECS)
 </script></body></html>

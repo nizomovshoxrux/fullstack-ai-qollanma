@@ -50,7 +50,7 @@ permissions:
   id-token: write
   contents: read
 steps:
-  - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v5.1.1
+  - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
     with:
       role-to-assume: arn:aws:iam::123456789012:role/deploy-main
       aws-region: eu-central-1
@@ -212,7 +212,7 @@ jobs:
       - name: PR nomi
         env:
           TITLE: ${{ github.event.pull_request.title }}
-        run: echo "Tekshirilmoqda: $TITLE"
+        run: echo "PR nomi — $TITLE"
       - run: npm ci --ignore-scripts
       - run: npm test
 ```
