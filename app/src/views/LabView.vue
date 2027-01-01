@@ -46,7 +46,7 @@ const chName = s => { const c = chapterOf(s.vol, s.ch); return c ? `${s.vol}-tom
     <header class="lab-h">
       <div>
         <h1 class="pg-t">Laboratoriya</h1>
-        <p class="pg-lead">Ko‘rib o‘rganing: so‘rov, token, indeks yoki AI agent aslida qanday ishlashini bosqichma-bosqich o‘ynating, ichini oching va sozlamalarni o‘zgartirib natijani ko‘ring.</p>
+        <p class="pg-lead">Ko‘rib o‘rganing: so‘rov, token, indeks yoki AI agent aslida qanday ishlashini bosqichma-bosqich o‘ynating. Sahnani 3D, 2D yoki sxema ko‘rinishida oching, ichini ko‘ring va sozlamasini o‘zgartirib sinang.</p>
       </div>
       <div class="lab-n"><b>{{ seenN }}<small>/{{ SIMS.length }}</small></b><span>ko‘rilgan</span></div>
     </header>

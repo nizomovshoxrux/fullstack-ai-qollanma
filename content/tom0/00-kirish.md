@@ -55,6 +55,19 @@ Butun qo‘llanma bitta aylanaga qurilgan. Undan tashqariga chiqish shart emas:
 
 Notanish so‘z uchrasa ham chiqib ketmang: tagiga nuqta chizilgan atamani bosing — izohi va qaysi bobda tushuntirilgani shu yerning o‘zida chiqadi. Hamma atamalar — [Lug‘at](#lugat) sahifasida, hamma simulyatsiyalar — [Laboratoriyada](#lab).
 
+### Simulyatsiya oynasidagi tugmalar
+
+| Tugma | Nima qiladi |
+|---|---|
+| **O‘ynatish**, **Qadam** | Jarayonni oxirigacha ko‘rsatadi yoki har bosganda bitta qadam yuradi. Pastdagi chiziqlardan birini bossangiz, o‘sha qadamga o‘tasiz |
+| **1×** | Tezlik. 0,5× tanlansa, hammasi ikki barobar sekin yuradi |
+| **3D**, **2D**, **Sxema** | Bitta jarayonning uch ko‘rinishi. **3D** — haqiqiy qurilmalar. **2D** — yassi chizma: kim kimga ulangani aniq ko‘rinadi. **Sxema** — xabarlar yuborilgan tartibda, yuqoridan pastga |
+| **+**, **−**, sudrash | Yaqinlashtiradi, uzoqlashtiradi, sahnani aylantiradi. Ikki marta bossangiz, kamera joyiga qaytadi |
+| To‘liq ekran belgisi | Sahna butun oynani egallaydi, `Esc` — qaytish |
+| Qurilma yoki xabar | Bossangiz, ichi ochiladi: qanday ma’lumot bor va har qatori nimani bildiradi |
+
+Hamma simulyatsiyada hamma tugma bo‘lavermaydi: masalan, **Sxema** faqat qismlar bir-biriga xabar yuboradigan jarayonlarda bor.
+
 ::: tip Maslahat
 Yechimni ochishdan oldin kamida 10 daqiqa urinib ko‘ring. Xato qilib topilgan javob o‘qib chiqilganidan ancha uzoq esda qoladi.
 :::
