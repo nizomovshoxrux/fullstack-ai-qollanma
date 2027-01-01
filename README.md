@@ -42,7 +42,7 @@ Batafsil qarorlar: [docs/adr](docs/adr/).
 
 ```
 content/          Kitob manbasi (Markdown) va generatorlar (Python)
-  tom0/ … tom6/    boblar
+  tom0/ … tom7/    boblar; har bob boshida `::: oddiy` bloki — mavzu sodda tilda, qurilmalar qatori bilan
   export_app.py     Markdown → app/public/content*.json + api katalogi
   glossary.py       ilovalardagi lug‘at jadvallari → app/src/lib/glossary.json (matndagi izohlar, #lugat, qidiruv)
   build.py          Markdown → HTML (va ixtiyoriy PDF)
@@ -57,11 +57,13 @@ app/              Vue 3 ilova (Vite)
                     o‘quv Voyage embeddinglari (voyage-mock.js), haqiqiy MCP SDK v2 (vendor/mcp.iife.js),
                     o‘quv terminali (shell.js — bash va coreutils, git-emu.js — Git obyekt modeli), HTML/CSS oynasi
   src/lib/          backend klienti, sessiya, qoralamalar, progress store
-  src/components/   sahifa qismlari: NetworkMap va RouteMap — 3D xaritalar (WebGL bo‘lmasa SVG), Model3D — sarlavhadagi 3D buyumlar (lib/models3d.js)
+  src/components/   sahifa qismlari: Rack — tomlar stoykasi, LabHero — laboratoriya xaritasi, Oddiy — bob boshidagi sodda tushuntirish, Poster — kartochka rasmi, Logo
   src/review/       nazorat savollari va takrorlash (jadval — src/lib/srs.js)
-  src/sim/          simulyatsiyalar: registry.js (ro‘yxat), scenes/ (oqim va kod ijrosi ssenariylari), widgets/ (sozlanadigan),
-                    terminal/ (jonli terminal va topshiriqlar), three/ (3D sahna, modellar, Blocks3D), vis/ (qatlam, vaqt o‘qi, anatomiya),
+  src/sim/          simulyatsiyalar: registry.js (ro‘yxat), scenes/ (oqim va kod ijrosi ssenariylari), widgets/ (sozlanadigan), terminal/ (jonli terminal)
+                    kino/ — oqim sahnasining uch ko‘rinishi: Kino (3D), Tekis (2D), Ketma (sxema); dunyo/ — 3D qurilmalar, kabellar, kamera
+                    film/ — bosh sahifadagi sahna; three/ — Blocks3D (erkin 3D chizma, 2D’ga silliq o‘tadi); vis/ — qatlamlar stoykasi, vaqt o‘qi, anatomiya
                     FlowSim, TraceSim, StepSim, ChooseSim, CardsSim pleyerlari; tekshirish — node app/sim-check.mjs
+  public/qurilma/   qurilmalar: shakl (json), tomonlarining suratlari (webp) va kartochka rasmi (`_t.webp`); public/film/ — bosh sahifa sahnasi (film-siqish.py)
 api/              NestJS 12 API (ESM, TypeScript 7)
   src/              auth, users, progress, drafts, leaderboard, health
   drizzle/          SQL migratsiyalar

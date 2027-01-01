@@ -53,7 +53,7 @@ for f in sorted((DIST / 'assets').glob('*.wasm')):
 for cj in sorted(p for g in ('content*.json', 'specs-t*.json') for p in (ROOT.parent / 'app' / 'public').glob(g)):
     files[cj.name] = str(cj)
 # 3D sahna va panel qurilmalari: shakl, suratlar
-for d in ('film', 'obj'):
+for d in ('film', 'obj', 'qurilma'):
     for f in sorted((ROOT.parent / 'app' / 'public' / d).iterdir()):
         files[f'{d}/{f.name}'] = str(f)
 (OUT / 'files.json').write_text(json.dumps(files, indent=1))
