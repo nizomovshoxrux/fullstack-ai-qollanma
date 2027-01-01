@@ -6,10 +6,9 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
+// studiya ranglari: to‘yingan, lekin “konfet” emas
+const SCENE = { blue: '#4f8dff', teal: '#22c3ab', amber: '#f0a93c', coral: '#f0614a', violet: '#8f6dfa', green: '#3fc978', cyan: '#33b6ea', gray: '#7f92b5' }
 const NAMES = { blue: '--blue', teal: '--teal', amber: '--amber', coral: '--coral', violet: '--v4', green: '--v2', cyan: '--v5', gray: '--muted' }
-// yorug‘ mavzuda matn ranglari to‘q (o‘qilishi uchun); buyumlar uchun o‘sha ranglarning yorqinrog‘i
-const VIVID = { blue: '#2563eb', teal: '#10a99a', amber: '#f29d0c', coral: '#ee5a2a', violet: '#7a3ff0', green: '#1fae57', cyan: '#0f9fd6', gray: '#8a9ab3' }
-
 function parse(s) {
   const m = s.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/)
   if (m) return new Color().setRGB(+m[1], +m[2], +m[3], SRGBColorSpace)
@@ -21,18 +20,11 @@ function parse(s) {
 export function cssColor(el, expr) { const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;color:' + expr; el.appendChild(p); const c = parse(getComputedStyle(p).color); p.remove(); return c }
 export function palette(el) {
   const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'; el.appendChild(p)
-  const get = v => { p.style.color = `var(${v})`; return parse(getComputedStyle(p).color) }
-  const bg = get('--bg'), dark = bg.getHSL({}).l < .4, P = { dark, bg, panel: get('--panel'), panel2: get('--panel2'), line: get('--line'), ink: get('--ink') }
-  for (const [k, v] of Object.entries(NAMES)) P[k] = dark ? get(v) : new Color(VIVID[k])
+  const get = v => { p.style.color = `var(${v})`; return parse(getComputedStyle(p).color) }, C = x => new Color(x)
+  const P = { dark: true, bg: C('#0b1428'), panel: get('--panel'), panel2: get('--panel2'), line: get('--line'), ink: C('#eef4ff') }
+  for (const k of Object.keys(NAMES)) P[k] = C(SCENE[k])
   p.remove()
-  P.body = dark ? new Color('#33466b') : new Color('#ffffff')
-  P.body2 = dark ? new Color('#24344f') : new Color('#c9d6ea')
-  P.night = dark ? new Color('#0b1322') : new Color('#1c2a44')
-  P.pad = dark ? new Color('#24344f') : new Color('#e6eefa')
-  P.board = dark ? new Color('#17233a') : new Color('#ffffff')
-  P.gray = P.gray
-  P.fog = dark ? new Color('#141f35') : new Color('#dde6f3')
-  return P
+  return Object.assign(P, { body: C('#3a4c74'), body2: C('#263453'), night: C('#0d1628'), pad: C('#24344f'), board: C('#101b33'), fog: C('#131f3a'), metal: C('#1c2944'), glass: C('#121d36'), white: C('#ffffff') })
 }
 
 export class Kit {
@@ -44,7 +36,7 @@ export class Kit {
     const { role = 'body', glow = 0, basic = false, ...rest } = o, c = color.isColor ? color : new Color(color)
     const f = this.mats.find(m => m.userData.role === role && m.userData.base.equals(c) && m.userData.glow === glow && m.userData.basic === basic && !Object.keys(rest).length && !m.userData.own)
     if (f) return f
-    const m = basic ? new MeshBasicMaterial({ color: c, ...rest }) : new MeshStandardMaterial({ color: c, roughness: .46, metalness: .06, ...rest })
+    const m = basic ? new MeshBasicMaterial({ color: c, ...rest }) : new MeshStandardMaterial({ color: c, roughness: .36, metalness: .28, ...rest })
     if (glow && !basic) { m.emissive = c.clone(); m.emissiveIntensity = glow }
     m.userData = { role, base: c.clone(), glow, basic, own: Object.keys(rest).length > 0 }
     this.mats.push(m); return m

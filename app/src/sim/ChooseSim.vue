@@ -3,7 +3,7 @@ import Txt from './Txt.vue'
 // Qaror daraxti: savollarga javob berasiz, yo‘l 3D daraxtda yonadi, oxirida tavsiya va sababi
 import { ref, computed, inject } from 'vue'
 import Icon from '../components/Icon.vue'
-import Mini from './three/Mini.vue'
+import Mini from './Mini.vue'
 import Blocks3D from './three/Blocks3D.vue'
 import { fmt } from './player.js'
 const props = defineProps({ scene: Object }), emit = defineEmits(['finish']), S = props.scene, sid = inject('simId', () => ''), path = ref([S.root]), T = S.tree

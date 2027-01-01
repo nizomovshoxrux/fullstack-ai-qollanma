@@ -1,0 +1,3 @@
+// buyum nomi → rang: bir xil narsa hamma joyda bir xil rangda
+const TINT = { user: 'blue', browser: 'blue', phone: 'violet', server: 'teal', database: 'amber', zap: 'coral', file: 'cyan', folder: 'amber', layers: 'violet', layersS: 'violet', box: 'amber', code: 'blue', terminal: 'green', shield: 'teal', bot: 'violet', sparkle: 'violet', globe: 'cyan', cloud: 'cyan', bug: 'coral', lock: 'amber', key: 'amber', mail: 'blue', clock: 'blue', list: 'blue', book: 'violet', flag: 'coral', check: 'green', cpu: 'violet', queue: 'coral', cog: 'gray', bucket: 'coral', router: 'blue' }
+export const tint = n => TINT[n] || 'blue'

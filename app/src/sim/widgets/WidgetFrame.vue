@@ -2,7 +2,7 @@
 import Icon from '../../components/Icon.vue'
 import Txt from '../Txt.vue'
 import { inject, ref, onMounted, onUpdated } from 'vue'
-import Mini from '../three/Mini.vue'
+import Mini from '../Mini.vue'
 import { simById } from '../registry.js'
 const sid = inject('simId', () => ''), root = ref(null)
 // surgich yo‘lakchasining to‘lgan qismi: CSS uchun foiz

@@ -1,6 +1,6 @@
 <script setup>
 import { inject as inj } from 'vue'
-import Mini from '../three/Mini.vue'
+import Mini from '../Mini.vue'
 const sid = inj('simId', () => '')
 // Terminal laboratoriyasi: topshiriqlar + terminal + jonli ko‘rinish (fayllar daraxti yoki git grafigi).
 import { ref, computed, shallowRef, watch, nextTick } from 'vue'

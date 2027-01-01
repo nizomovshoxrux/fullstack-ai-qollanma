@@ -6,8 +6,9 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } 
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
 import { usePlayer, fmt, COLORS, reduced, plain, readMs } from './player.js'
-import Scene3D from './three/Scene3D.vue'
-import { canGL, pref } from './three/gl.js'
+import Kino from './kino/Kino.vue'
+import { pref } from './three/gl.js'
+import { GLOSSARY, loadGlossary, refFor, defHtml } from '../lib/terms.js'
 
 const props = defineProps({ scene: Object })
 const emit = defineEmits(['finish'])
@@ -31,12 +32,13 @@ const msgsOf = si => allMsgs.value.filter(m => m.si === si)
 /* ---- holat: tugun belgilari, jurnal ---- */
 const chips = reactive({})
 const marks = reactive({})
+const uis = reactive({})            // panel ichidagi ekran: [[tur, matn], …]
 const log = ref([])
 const active = ref(null)            // hozir harakatlanayotgan xabar
-const arrived = ref(null)
 function clearState() {
   for (const k in chips) delete chips[k]
   for (const k in marks) delete marks[k]
+  for (const k in uis) delete uis[k]
   log.value = []
   active.value = null
 }
@@ -48,6 +50,7 @@ function apply(o) {
     for (const [k, v] of Object.entries(kv)) { if (v == null) delete cur[k]; else cur[k] = String(v) }
     if (Object.keys(cur).length) chips[n] = cur; else delete chips[n]
   }
+  if (o.ui) for (const [n, u] of Object.entries(o.ui)) { if (u) uis[n] = u; else delete uis[n] }
   if (o.mark) for (const [n, m] of Object.entries(o.mark)) { if (m) marks[n] = m; else delete marks[n] }
 }
 function jump(i) {
@@ -57,54 +60,16 @@ function jump(i) {
     apply(steps.value[s])
     for (const m of msgsOf(s)) { log.value.push(m); apply(m) }
   }
-  arrived.value = null
+  nextTick(() => kn.value && kn.value.look(focus.value ? [...focus.value] : null))
 }
 
-/* ---- geometriya ---- */
-const stage = ref(null)
-const packet = ref(null)
-const trail = ref(null)
-const box = reactive({ w: 720, h: 420 })
-let ro
-const tile = computed(() => (box.w < 430 ? 44 : box.w < 640 ? 52 : 62))
-const pos = id => {
-  const n = S.nodes[id], m = box.w < 520, r = tile.value / 2 + 6
-  const x = ((m && n.mx != null ? n.mx : n.x) / 100) * box.w, y = ((m && n.my != null ? n.my : n.y) / 100) * box.h
-  return { x: Math.max(r, Math.min(box.w - r, x)), y: Math.max(r, Math.min(box.h - tile.value / 2 - (n.sub ? 42 : 26), y)) }
-}
-// yorliq va belgilar sahnadan chiqib ketmasin: chetdagi tugunlarda ichkariga suriladi, pastda joy bo‘lmasa — tepaga
-function fit() {
-  if (!stage.value || view.value !== 'net') return
-  const R = stage.value.getBoundingClientRect()
-  if (!R.width) return
-  stage.value.querySelectorAll('.sim-node').forEach(nd => {
-    const ch = nd.querySelector('.sim-chips')
-    if (ch) { ch.classList.remove('up'); if (ch.classList.contains('cp-b') && ch.getBoundingClientRect().bottom > R.bottom - 3) ch.classList.add('up') }
-    nd.querySelectorAll(':scope > b, :scope > small, :scope > .sim-chips').forEach(e => {
-      // joriy (ehtimol animatsiyadagi) surilishni ayirib, tabiiy joyidan hisoblaymiz
-      const cur = parseFloat(getComputedStyle(e).translate) || 0
-      const q = e.getBoundingClientRect(), l = q.left - cur, r = q.right - cur
-      const dx = l < R.left + 5 ? R.left + 5 - l : r > R.right - 5 ? R.right - 5 - r : 0
-      e.style.translate = dx ? `${dx}px 0` : ''
-    })
-  })
-}
-const fitSoon = () => nextTick(fit)
-function seg(a, b) {
-  // ikki yo‘nalish — ikki parallel “rels”: har biri o‘z tomoniga 6px surilgan
-  const p = pos(a), q = pos(b)
-  const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1
-  const ux = dx / d, uy = dy / d, r = tile.value / 2 + 5, o = 6
-  const ox = -uy * o, oy = ux * o
-  return { x1: p.x + ux * r + ox, y1: p.y + uy * r + oy, x2: q.x - ux * (r + 4) + ox, y2: q.y - uy * (r + 4) + oy }
-}
+/* ---- yo‘llar va fokus ---- */
 const hops = m => { const p = [m.f, ...(m.via || []), m.t]; const out = []; for (let i = 0; i < p.length - 1; i++) if (p[i] !== p[i + 1]) out.push([p[i], p[i + 1]]); return out }
 const pairs = computed(() => {
   const seen = new Map()
   for (const m of allMsgs.value) for (const [a, b] of hops(m)) if (!seen.has(a + '>' + b)) seen.set(a + '>' + b, [a, b])
   return [...seen.values()]
 })
-const rails = computed(() => pairs.value.map(([a, b]) => ({ id: a + '>' + b, ...seg(a, b), on: active.value && active.value.h[0] === a && active.value.h[1] === b, c: active.value ? color(active.value.k) : null })))
 const usedNodes = computed(() => { const u = new Set(); for (const m of allMsgs.value) { u.add(m.f); u.add(m.t); (m.via || []).forEach(v => u.add(v)) } for (const s of steps.value) (s.hl || []).forEach(h => u.add(h)); return u })
 const focus = computed(() => {
   if (idx.value < 0 || done.value) return null
@@ -114,70 +79,58 @@ const focus = computed(() => {
   return s.size ? s : null
 })
 
-/* ---- paket harakati ---- */
-function hidePacket() { if (packet.value) packet.value.style.opacity = '0'; if (trail.value) trail.value.style.opacity = '0' }
-async function fly3(m, ctx) {
-  const path = hops(m), cn = kindOf(m.k)[1]
-  for (const h of path.length ? path : [[m.f, m.f]]) { active.value = { ...m, h }; if ((await (s3.value.fly(h[0], h[1], cn, ctx) || ctx.sleep(900))) === false) return false }
+// har panel uchun: nechta xabar keldi/ketdi va oxirgi ikkitasi
+const feed = computed(() => {
+  const F = {}, at = id => (F[id] = F[id] || { rx: 0, tx: 0, self: 0, last: '', g: [] })
+  const add = (id, d, m, l) => { const q = at(id); q.g = [...q.g, { k: m.n + d, d, l: l || m.l, c: kindOf(m.k)[1] }].slice(-2) }
+  for (const m of log.value) {
+    if (m.f === m.t) { at(m.f).self++; at(m.f).last = m.l; add(m.f, 'self', m); continue }
+    at(m.f).tx++; at(m.f).last = m.l; add(m.f, 'out', m)
+    if (m.x) add(m.t, 'stop', m); else { at(m.t).rx++; at(m.t).last = m.l; add(m.t, 'in', m) }
+  }
+  const a = active.value
+  if (a && a.f !== a.t) { at(a.f).tx++; at(a.f).last = a.l; add(a.f, 'out', a) }
+  return F
+})
+// panel balandligi sakrab ketmasin: har tugunda eng ko‘pi bilan nechta holat qatori bo‘lishi oldindan hisoblanadi
+const rows = computed(() => {
+  const R = {}, X = {}; for (const v of variants) { const cur = {}; for (const st of v.steps) for (const o of [st, ...(st.m || [])]) { for (const [n, u] of Object.entries(o.ui || {})) if (u) X[n] = Math.max(X[n] || 0, (u.length * 24 + 16 - 66) / 25); for (const [n, kv] of Object.entries(o.set || {})) { if (kv === null) { cur[n] = {}; continue } cur[n] = { ...(cur[n] || {}) }; for (const [k, x] of Object.entries(kv)) if (x == null) delete cur[n][k]; else cur[n][k] = 1; R[n] = Math.max(R[n] || 0, Object.keys(cur[n]).length) } } } for (const n in X) R[n] = (R[n] || 0) + Math.max(0, X[n]); return R
+})
+
+/* ---- xabar harakati ---- */
+const kn = ref(null), busy = ref('')
+const isEnc = m => m.enc ?? /shifrlangan/i.test(kindOf(m.k)[0])
+async function fly(m, ctx) {
+  const K = kn.value, path = hops(m), info = { l: m.l, i: m.i || (m.p && m.p.find(r => r[0]) ? m.p.find(r => r[0])[0] : ''), c: kindOf(m.k)[1], x: m.x, enc: isEnc(m), icon: m.ic }
+  active.value = { ...m, h: path[0] || [m.f, m.f] }
+  if (!K || view.value !== 'net' || reduced() || !K.live()) return ctx.sleep(path.length ? 420 : 250)
+  if (!path.length) { busy.value = m.f; const r = await K.work(m.f, info, ctx); busy.value = ''; return r === null ? ctx.sleep(600) : r }
+  for (let i = 0; i < path.length; i++) {
+    const last = i === path.length - 1, r = await K.fly(path[i][0], path[i][1], last ? info : { ...info, x: null }, ctx, { first: i === 0, last })
+    if (r === false) return false
+    if (r === null && !(await ctx.sleep(700))) return false
+  }
   return true
 }
-function fly(m, ctx) {
-  if (view.value === '3d' && s3.value && !reduced()) return fly3(m, ctx)
-  const path = hops(m)
-  const el = packet.value, tr = trail.value
-  if (!path.length || !el || reduced() || view.value !== 'net' || !box.w) return ctx.sleep(path.length ? 420 : 250)
-  el.style.setProperty('--c', color(m.k))
-  if (tr) tr.style.stroke = color(m.k)
-  return new Promise(res => {
-    let i = 0, t = 0, last = performance.now()
-    active.value = { ...m, h: path[0] }
-    const frame = now => {
-      if (!ctx.alive()) { hidePacket(); return res(false) }
-      const g = seg(path[i][0], path[i][1])
-      const len = Math.hypot(g.x2 - g.x1, g.y2 - g.y1)
-      const dur = Math.max(900, Math.min(2200, len * 5.4))
-      t += ((now - last) / dur) * ctx.speed.value
-      last = now
-      const e = Math.min(1, t)
-      const k = e < .5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2
-      const x = g.x1 + (g.x2 - g.x1) * k, y = g.y1 + (g.y2 - g.y1) * k
-      el.style.opacity = '1'
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-      if (tr) {
-        const back = Math.max(0, k - .35)
-        tr.setAttribute('x1', g.x1 + (g.x2 - g.x1) * back); tr.setAttribute('y1', g.y1 + (g.y2 - g.y1) * back)
-        tr.setAttribute('x2', x); tr.setAttribute('y2', y)
-        tr.style.opacity = '.55'
-      }
-      if (t >= 1) {
-        i++; t = 0
-        if (i >= path.length) { setTimeout(hidePacket, 60); return res(true) }
-        active.value = { ...m, h: path[i] }
-      }
-      requestAnimationFrame(frame)
-    }
-    requestAnimationFrame(frame)
-  })
-}
-function pulse(id) { arrived.value = null; nextTick(() => { arrived.value = id }) }
+
+const hidePacket = () => { busy.value = ''; kn.value && kn.value.clear() }
 
 /* ---- pleyer ---- */
 const answers = reactive({})
 let gateRes = null
-const s3 = ref(null)
 const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset } = usePlayer({
   total: () => steps.value.length,
   jump,
   async enter(i, ctx) {
-    apply(steps.value[i])
-    if (!(await ctx.sleep(reduced() ? 60 : 800))) return
+    apply(steps.value[i]); picked.value = ''
+    kn.value && kn.value.look(focus.value && !msgsOf(i).length ? [...focus.value] : msgsOf(i).length ? [msgsOf(i)[0].f, msgsOf(i)[0].t] : null)
+    if (!(await ctx.sleep(reduced() ? 60 : 700))) return
     for (const m of msgsOf(i)) {
       const ok = await fly(m, ctx)
       if (ok === false || !ctx.alive()) return
       active.value = null
       apply(m)
       log.value.push(m)
-      pulse(m.t)
       scrollLogs()
       if (!(await ctx.sleep(m.p || m.i ? 760 : 520))) return
     }
@@ -198,9 +151,17 @@ function answer(i, o) { if (answers[akey(i)] == null) { answers[akey(i)] = o; if
 function setVariant(i) { vi.value = i; reset(); nextTick(() => { if (!reduced()) play() }) }
 
 /* ---- ko‘rinish: sahna yoki ketma-ketlik ---- */
-const gl = canGL() && !reduced(), view = ref(gl && !pref.flat ? '3d' : 'net')
-function look(v) { if (v !== view.value) { pause(); view.value = v; if (v !== 'seq') pref.flat = v === 'net' } }
-function no3d() { if (view.value === '3d') view.value = 'net' }
+const view = ref('net')
+function look(v) { if (v !== view.value) { pause(); view.value = v } }
+// panelni bosish: bu qurilma nima, hozir unda nima bor, qaysi xabarlar o‘tdi
+const picked = ref('')
+onMounted(loadGlossary)
+const nodeInfo = computed(() => {
+  const n = S.nodes[picked.value]; if (!n) return null
+  const nm = [n.label, n.sub].filter(Boolean).map(x => x.toLowerCase()), g = (GLOSSARY.value || []).find(x => x.k.some(k => nm.some(q => q === k.toLowerCase()))) || (GLOSSARY.value || []).find(x => x.k.some(k => k.length > 3 && nm[0].split(/[ ,()]+/).includes(k.toLowerCase())))
+  return { ...n, id: picked.value, def: n.d ? fmt(n.d) : g ? defHtml(refFor(g, 1)[2]) : '', ms: log.value.filter(m => m.f === picked.value || m.t === picked.value) }
+})
+function pickNode(id) { if (playing.value) pause(); picked.value = picked.value === id ? '' : id; if (picked.value) kn.value.look([id]); else kn.value.look(focus.value ? [...focus.value] : null) }
 const seqBody = ref(null)
 const logBody = ref(null)
 const lanes = computed(() => {
@@ -217,10 +178,7 @@ function scrollLogs() {
   })
 }
 watch(view, () => nextTick(measure))
-watch([chips, vi], fitSoon, { deep: true })
 function measure() {
-  if (stage.value) { box.w = stage.value.clientWidth || box.w; box.h = stage.value.clientHeight || box.h }
-  fitSoon()
   if (seqBody.value) seqW.value = Math.max(300, seqBody.value.clientWidth)
 }
 
@@ -239,13 +197,12 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') { e.preventDefault(); next() }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
   else if (e.key === 'r') reset()
-  else if (e.key === 's') look(view.value === 'seq' ? (gl && !pref.flat ? '3d' : 'net') : 'seq')
+  else if (e.key === 's') look(view.value === 'seq' ? 'net' : 'seq')
 }
-let io
+let io, ro
 onMounted(() => {
   measure()
   ro = new ResizeObserver(measure)
-  if (stage.value) ro.observe(stage.value)
   if (seqBody.value) ro.observe(seqBody.value)
   io = new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing.value) pause() }, { threshold: .05 })
   io.observe(root.value)
@@ -267,7 +224,7 @@ defineExpose({ play, pause })
 </script>
 
 <template>
-  <div ref="root" class="sim" tabindex="0" @keydown="onKey">
+  <div ref="root" class="sim sim-fl" tabindex="0" @keydown="onKey">
     <header class="sim-h">
       <div class="sim-ttl"><span class="sim-tag"><Icon name="scene" :size="13" /> Simulyatsiya</span><b>{{ S.title }}</b></div>
       <div v-if="variants.length > 1" class="sim-vars" role="tablist" aria-label="Ssenariy">
@@ -277,38 +234,18 @@ defineExpose({ play, pause })
 
     <div class="sim-g">
       <div class="sim-main">
+        <div class="sim-vw">
         <div class="sim-top">
           <div class="sim-view" role="tablist" aria-label="Ko‘rinish">
-            <button v-if="gl" type="button" role="tab" :aria-selected="view === '3d'" @click="look('3d')"><Icon name="cube" :size="14" /> 3D</button>
-            <button type="button" role="tab" :aria-selected="view === 'net'" @click="look('net')"><Icon name="scene" :size="14" /> {{ gl ? '2D' : 'Sahna' }}</button>
+            <button type="button" role="tab" :aria-selected="view === 'net'" @click="look('net')"><Icon name="scene" :size="14" /> Jonli sahna</button>
             <button type="button" role="tab" :aria-selected="view === 'seq'" @click="look('seq')"><Icon name="seq" :size="14" /> Ketma-ketlik</button>
           </div>
           <div class="sim-leg"><span v-for="l in legend" :key="l.k"><i :style="{ background: l.c }"></i>{{ l.label }}</span></div>
         </div>
-
-        <div v-if="view === '3d'" class="sim-3d">
-          <Scene3D ref="s3" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :focus="focus" :active="active" :color="active ? color(active.k) : ''" :idle="idx < 0" @fail="no3d" />
-          <button v-if="idx < 0" class="sim-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
-        </div>
-        <div v-show="view === 'net'" ref="stage" class="sim-stage" :class="{ idle: idx < 0 }">
-          <svg class="sim-svg" :width="box.w" :height="box.h" aria-hidden="true">
-            <line v-for="r in rails" :key="r.id" :x1="r.x1" :y1="r.y1" :x2="r.x2" :y2="r.y2" class="sim-rail" :class="{ on: r.on }" :style="r.on ? { stroke: r.c } : null" />
-            <line ref="trail" class="sim-trail" />
-          </svg>
-          <template v-for="n in nodes" :key="n.id">
-          <div v-if="usedNodes.has(n.id)" class="sim-node"
-            :class="[{ dim: focus && !focus.has(n.id), hit: arrived === n.id }, marks[n.id] ? 'm-' + marks[n.id] : '']"
-            :style="{ left: pos(n.id).x + 'px', top: pos(n.id).y - tile / 2 + 'px', '--t': tile + 'px', '--nc': n.c ? COLORS[n.c] : null }">
-            <span class="sim-ic"><Icon :name="n.icon" :size="Math.round(tile * .5)" :stroke="1.7" /></span>
-            <b>{{ n.label }}</b>
-            <small v-if="n.sub">{{ n.sub }}</small>
-            <TransitionGroup v-if="chips[n.id]" name="chip" tag="span" class="sim-chips" :class="'cp-' + (n.cp || 'b')">
-              <span v-for="(v, k) in chips[n.id]" :key="k" class="sim-chip"><em v-if="!k.startsWith('_')">{{ k }}</em>{{ v }}</span>
-            </TransitionGroup>
-          </div>
-          </template>
-          <div ref="packet" class="sim-pk"><span v-if="active">{{ active.l }}</span></div>
-          <button v-if="idx < 0" class="sim-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
+        <div v-show="view === 'net'" class="sim-kn">
+          <Kino ref="kn" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="58" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode">
+            <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
+          </Kino>
         </div>
 
         <div v-show="view === 'seq'" ref="seqBody" class="sim-seq">
@@ -333,37 +270,51 @@ defineExpose({ play, pause })
           <p v-if="!log.length" class="sim-empty">Hali xabar yo‘q — “O‘ynatish”ni bosing.</p>
         </div>
 
+        </div>
+
+        <div class="sim-bar">
+        <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
         <ol class="sim-steps" aria-label="Qadamlar">
           <li v-for="(s, i) in steps" :key="i" :class="{ on: i === idx, past: i < idx || done }">
             <button type="button" :title="`${i + 1}. ${plain(s.t)}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em>{{ plain(s.t) }}</em></button>
           </li>
         </ol>
-        <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
+        </div>
       </div>
 
       <div class="sim-dw"><aside ref="panel" class="sim-d" aria-live="polite">
+        <div v-if="nodeInfo" class="sim-nd">
+          <header><Icon :name="nodeInfo.icon" :size="20" /><b>{{ nodeInfo.label }}<small v-if="nodeInfo.sub">{{ nodeInfo.sub }}</small></b><button type="button" class="ib" aria-label="Yopish" @click="pickNode(nodeInfo.id)"><Icon name="x" /></button></header>
+          <p v-if="nodeInfo.def" v-html="nodeInfo.def"></p>
+          <table v-if="chips[nodeInfo.id]" class="sim-kv"><tr v-for="(v, k) in chips[nodeInfo.id]" :key="k"><th>{{ String(k).startsWith('_') ? 'holat' : k }}</th><td>{{ v }}</td></tr></table>
+          <button v-for="m in nodeInfo.ms" :key="m.n" type="button" class="sim-msg" :style="{ '--c': color(m.k) }" :disabled="!m.p" @click="openInsp(m)"><span class="sim-ml">{{ m.l }}</span><span class="sim-mr">{{ lbl(m.f) }} → {{ lbl(m.t) }}</span></button>
+          <p v-if="!nodeInfo.ms.length" class="sim-note">Bu qism hali xabar olmadi va yubormadi.</p>
+        </div>
         <template v-if="idx < 0">
-          <p class="sim-k">Nimani ko‘ramiz</p>
+          <div class="sim-dl"><p class="sim-k">Nimani ko‘ramiz</p>
           <h4>{{ V.title || S.title }}</h4>
-          <Txt :s="V.intro || S.intro" />
+          <Txt :s="V.intro || S.intro" /></div>
+          <div v-if="S.facts || S.watch" class="sim-dr">
           <table v-if="S.facts" class="sim-kv"><tr v-for="f in S.facts" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
-          <div v-if="S.watch" class="sim-watch"><b><Icon name="eye" :size="14" /> Nimaga e’tibor bering</b><ul><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></div>
+          <div v-if="S.watch" class="sim-watch"><b><Icon name="eye" :size="14" /> Nimaga e’tibor bering</b><ul><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></div></div>
         </template>
         <template v-else-if="done && end">
-          <p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p>
+          <div class="sim-dl"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p>
           <h4 v-html="fmt(end.t)"></h4>
           <Txt :s="end.d" />
-          <table v-if="end.kv" class="sim-kv"><tr v-for="f in end.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
           <div v-if="variants.length > 1" class="sim-more">
             <span>Boshqa ssenariyni ham ko‘ring:</span>
             <button v-for="(v, i) in variants" v-show="i !== vi" :key="v.id" type="button" class="btn btn-soft btn-sm" @click="setVariant(i)">{{ v.label }}</button>
           </div>
+          </div>
+          <div v-if="end.kv" class="sim-dr"><table class="sim-kv"><tr v-for="f in end.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table></div>
         </template>
         <template v-else-if="st">
-          <p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
+          <div class="sim-dl"><p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
           <h4 v-html="fmt(st.t)"></h4>
           <p v-if="st.s" class="sim-s">{{ st.s }}</p>
-          <Txt :s="st.d" />
+          <Txt :s="st.d" /></div>
+          <div v-if="askReady || lastMsg || st.kv || st.n" class="sim-dr">
           <div v-if="askReady" class="sim-ask">
             <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
             <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null"
@@ -376,12 +327,12 @@ defineExpose({ play, pause })
             <span v-if="lastMsg.p" class="sim-mo"><Icon name="eye" :size="13" /> Ichini ochib ko‘rish</span>
           </button>
           <table v-if="st.kv" class="sim-kv"><tr v-for="f in st.kv" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
-          <p v-if="st.n" class="sim-note" v-html="fmt(st.n)"></p>
+          <p v-if="st.n" class="sim-note" v-html="fmt(st.n)"></p></div>
         </template>
       </aside></div>
     </div>
 
-    <details class="sim-log" :open="col.p || col.at">
+    <details class="sim-log">
       <summary><Icon name="list" :size="15" /> Hodisalar jurnali <span>{{ log.length }}/{{ allMsgs.length }}</span><em v-if="col.p">qatorni bosing — xabar ichi ochiladi</em></summary>
       <div ref="logBody" class="sim-lb">
         <table>

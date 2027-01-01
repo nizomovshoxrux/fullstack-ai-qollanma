@@ -5,7 +5,7 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } 
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
 import { pref } from './three/gl.js'
-import Mini from './three/Mini.vue'
+import Mini from './Mini.vue'
 import { inject } from 'vue'
 const sid = inject('simId', () => '')
 import { usePlayer, fmt, COLORS, reduced, readMs } from './player.js'
@@ -72,9 +72,16 @@ async function mutate(fn) {
   if (reduced() || !grid.value) return
   grid.value.querySelectorAll('[data-fid]').forEach(e => {
     const b = before.get(e.dataset.fid), a = e.getBoundingClientRect()
-    if (!b) { e.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' }); return }
+    if (!b) { // yangi element: bajarilayotgan kod qatoridan uchib chiqadi
+      const src = line.value && codeEl.value && codeEl.value.querySelector(`[data-l="${line.value[0]}"]`), q = src && src.getBoundingClientRect(), C = codeEl.value && codeEl.value.getBoundingClientRect()
+      if (!q || q.bottom < C.top || q.top > C.bottom) { e.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.7,.2,1)' }); return }
+      const x = q.left + Math.min(q.width, C.width) * .5 - (a.left + a.width / 2), y = q.top + q.height / 2 - (a.top + a.height / 2)
+      e.style.zIndex = 5; e.style.position = 'relative'
+      e.animate([{ opacity: 0, transform: `translate(${x}px,${y}px) scale(.6)`, filter: 'brightness(1.9)' }, { opacity: 1, offset: .22, transform: `translate(${x * .86}px,${y * .86 - 14}px) scale(1.04)`, filter: 'brightness(1.7)' }, { transform: 'none', filter: 'none', opacity: 1 }], { duration: 950, easing: 'cubic-bezier(.45,.05,.2,1)' }).onfinish = () => { e.style.zIndex = '' }
+      return
+    }
     const dx = b.left - a.left, dy = b.top - a.top
-    if (Math.abs(dx) + Math.abs(dy) > 2) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' })
+    if (Math.abs(dx) + Math.abs(dy) > 2) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 820, easing: 'cubic-bezier(.45,.05,.2,1)' })
   })
 }
 
@@ -88,7 +95,7 @@ const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset }
     if (!(await ctx.sleep(reduced() ? 60 : 320))) return
     for (const op of steps.value[i].ops || []) {
       await mutate(() => apply(op))
-      if (!(await ctx.sleep(op[0] === 'log' ? 260 : 420))) return
+      if (!(await ctx.sleep(op[0] === 'log' ? 420 : op[0] === 'push' || op[0] === 'move' ? 900 : 560))) return
     }
   },
   dwell: i => { const st = steps.value[i]; return readMs((st.d || '').length, 1800) },

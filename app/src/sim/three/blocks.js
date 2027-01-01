@@ -1,7 +1,7 @@
 /* Deklarativ 3D sahna: ro‘yxat berasiz, sahna har o‘zgarishni o‘zi silliq animatsiya qiladi.
    Element: { id, s: shakl, p: [x, y, z] — ASOSI (pastki markazi), z: [eni, bo‘yi, chuqurligi] | radius, c: rang, … }
    Shakllar: box, cyl, ball, ring, cone, link (a → b; fl: { n, s, c } — ustida yuguradigan nuqtalar), model (m: 'server'). Qo‘shilgani o‘sib chiqadi, olingani kichrayib yo‘qoladi. */
-import { Color, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, NeutralToneMapping, NoToneMapping } from 'three'
+import { Color, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Vector2, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Kit, cssColor, palette } from './kit.js'
 import { model, tint } from './models.js'
@@ -18,7 +18,7 @@ export class Blocks {
   constructor(canvas, host, o) { this.canvas = canvas; this.host = host; this.o = o; this.map = new Map(); this.t = 0; this.raf = 0; this.az = this.azT = o.az ?? -.45; this.el = this.elT = o.el ?? .62; this.look = V(); this.lookT = V(); this.dist = this.distT = 14; this.first = true; this.ray = new Raycaster(); this.tick = this.tick.bind(this); this.k = o.k || 3.4; this.calm = calm(); this.boot() }
   boot() {
     this.P = palette(this.host); this.kit = new Kit(this.P); this.scene = new Scene(); this.cam = new PerspectiveCamera(this.o.fov || 28, 1, .1, 200)
-    if (!this.r) this.r = renderer(this.canvas, this.P); else this.r.toneMapping = this.P.dark ? NeutralToneMapping : NoToneMapping
+    if (!this.r) this.r = renderer(this.canvas, this.P); 
     this.env = environment(this.r, this.scene, this.P); lights(this.scene, this.P, this.o.span || 9); this.resize()
   }
   color(c) { return c == null ? this.P.body : c.isColor ? c : this.P[c] || (this.P[c] = c.startsWith('var(') ? cssColor(this.host, c) : new Color(c)) }
@@ -31,7 +31,7 @@ export class Blocks {
     const B = this.box(), key = Object.values(B).map(v => v.toFixed(2)).join(); if (key !== this.bk || this.first) { this.bk = key; this.floor(); this.aim() } this.wake(1.2)
   }
   make(it) {
-    const s = it.s || 'box', e = { id: it.id, s: s + (it.m || ''), it, T: {}, C: { k: this.first || it.snap ? 1 : .001 }, g: new Group() }, K = this.kit, own = o => new MeshStandardMaterial({ roughness: .46, metalness: .06, ...o })
+    const s = it.s || 'box', e = { id: it.id, s: s + (it.m || ''), it, T: {}, C: { k: this.first || it.snap ? 1 : .001 }, g: new Group() }, K = this.kit, own = o => new MeshStandardMaterial({ roughness: .34, metalness: .3, ...o })
     if (s === 'model') { e.K = K.fork(); e.m = model(e.K, it.m, this.color(it.c || tint(it.m))); e.g.add(e.m); e.tk = e.m.userData.tick; e.m.traverse(x => { x.userData.id = it.id }) } else {
       const g = s === 'ball' ? K.g('B1', () => K.ball(1, '#fff').geometry.clone()) : s === 'cyl' ? K.g('C1', () => K.cyl(1, 1, '#fff').geometry.clone()) : s === 'cone' ? K.g('K1', () => K.cone(1, 1, '#fff').geometry.clone()) : s === 'ring' ? K.ring(1, it.w || .08, '#fff', { arc: it.arc || Math.PI * 2 }).geometry : s === 'link' ? K.g('L1', () => { const q = K.cyl(1, 1, '#fff').geometry.clone(); return q }) : rbox()
       e.m = new Mesh(g, own({ transparent: !!((it.o ?? 1) < 1 || it.fade) })); e.m.castShadow = it.sh !== false && (it.o ?? 1) > .6; e.m.receiveShadow = it.sh !== false; e.m.userData.id = it.id; e.box = s === 'box'; e.g.add(e.m)
@@ -56,9 +56,14 @@ export class Blocks {
   floor() {
     if (!this.o.floor) return; const B = this.box(), m = this.o.floor === true ? 1 : this.o.floor, w = B.x1 - B.x0 + m * 2, d = B.z1 - B.z0 + m * 2, x = (B.x0 + B.x1) / 2, z = (B.z0 + B.z1) / 2
     const f = this.f; if (f && Math.abs(f.w - w) < .02 && Math.abs(f.d - d) < .02 && Math.abs(f.x - x) < .02) return
-    if (f) this.scene.remove(f.g); const K = this.kit, P = this.P, g = new Group(), b = K.box(w, .3, d, P.board, { y: -.16, r: .14 }); b.castShadow = false; g.add(b, K.box(w + .05, .05, d + .05, P.blue, { y: -.28, r: .02, glow: P.dark ? .5 : 0, shadow: false }))
-    const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); q.fillStyle = '#' + (P.dark ? P.blue : P.gray).getHexString(); q.globalAlpha = P.dark ? .3 : .45; q.beginPath(); q.arc(32, 32, 3.2, 0, 7); q.fill(); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(Math.max(2, Math.round((w - .5) * 1.4)), Math.max(2, Math.round((d - .5) * 1.4))); t.colorSpace = SRGBColorSpace; t.anisotropy = 8
-    const pl = new Mesh(new PlaneGeometry(w - .5, d - .5), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); pl.rotation.x = -Math.PI / 2; pl.position.y = .002; g.add(pl); g.position.set(x, 0, z); this.scene.add(g); this.f = { g, w, d, x, pl }
+    if (f) { this.scene.remove(f.g); for (const m of f.ms) { m.material.map && m.material.map.dispose(); m.material.alphaMap && m.material.alphaMap.dispose(); m.material.dispose(); m.geometry.dispose() } }
+    // pol: chetlari qorong‘iga singib ketadigan tekislik, ustida nozik to‘r va soyalar
+    const g = new Group(), ms = [], W = w * 1.9 + 3, D = d * 2.1 + 3, tex = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); const t = new CanvasTexture(c); t.anisotropy = 8; return t }
+    const fade = tex(256, (q, n) => { const a = q.createRadialGradient(n / 2, n / 2, n * .1, n / 2, n / 2, n / 2); a.addColorStop(0, '#fff'); a.addColorStop(.55, '#9a9a9a'); a.addColorStop(1, '#000'); q.fillStyle = a; q.fillRect(0, 0, n, n) })
+    const put = (m, y) => { const e = new Mesh(new PlaneGeometry(W, D), m); e.rotation.x = -Math.PI / 2; e.position.y = y; g.add(e); ms.push(e); return e }
+    put(new MeshStandardMaterial({ color: '#17233f', roughness: .92, metalness: 0, alphaMap: fade, transparent: true, depthWrite: false }), -.012).receiveShadow = true
+    const pl = put(new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .85, map: tex(1024, (q, n) => { const s = n / W, k = n / D, u = Math.max(1, Math.round(Math.max(W, D) / 16)); q.strokeStyle = '#86a8ea'; q.lineWidth = 1.1; for (let i = 0; i * u < W; i++) { const a = Math.round(i * u * s) + .5; q.globalAlpha = .34; q.beginPath(); q.moveTo(a, 0); q.lineTo(a, n); q.stroke() } for (let i = 0; i * u < D; i++) { const a = Math.round(i * u * k) + .5; q.beginPath(); q.moveTo(0, a); q.lineTo(n, a); q.stroke() } q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; const a = q.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); a.addColorStop(0, 'rgba(0,0,0,1)'); a.addColorStop(.5, 'rgba(0,0,0,.5)'); a.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = a; q.fillRect(0, 0, n, n) }) }), -.006)
+    g.position.set(x, 0, z); this.scene.add(g); this.f = { g, w, d, x, pl, ms }
   }
   box() { let x0 = 9e9, x1 = -9e9, y1 = -9e9, y0 = 0, z0 = 9e9, z1 = -9e9; for (const it of this.items || []) { if (it.out) continue; const z = it.z ?? 1, [w, h, d] = it.s === 'model' ? [2 * (Array.isArray(z) ? z[0] : z), 1.5 * (Array.isArray(z) ? z[0] : z), 1.6 * (Array.isArray(z) ? z[0] : z)] : it.s === 'ball' ? [z * 2, z * 2, z * 2] : Array.isArray(z) ? z : [z, z, z], put = ([x, y, q], W = w, H = h, D = d) => { x0 = Math.min(x0, x - W / 2); x1 = Math.max(x1, x + W / 2); y1 = Math.max(y1, y + H); y0 = Math.min(y0, y); z0 = Math.min(z0, q - D / 2); z1 = Math.max(z1, q + D / 2) }; if (it.s === 'link') { put(it.p, .1, .1, .1); put(it.b, .1, .1, .1) } else if (it.s === 'ring') put(it.p, w * 2, .1, w * 2); else put(it.p || [0, 0, 0]) } return x0 > x1 ? { x0: -2, x1: 2, y0: 0, y1: 1, z0: -2, z1: 2 } : { x0, x1, y0, y1, z0, z1 } }
   dir(a = this.az, e = this.el) { return V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)) }
@@ -111,6 +116,6 @@ export class Blocks {
     e.dirty = m; return m
   }
   place(p, o = {}) { const q = (this.pv || (this.pv = V())).copy(p).project(this.cam); o.x = (q.x + 1) / 2 * this.sw; o.y = (1 - q.y) / 2 * this.sh; return o }
-  clear() { for (const e of [...this.map.values()]) this.kill(e); if (this.f) { this.f.pl.material.map.dispose(); this.f.pl.material.dispose(); this.f.pl.geometry.dispose(); this.f = null } this.env.dispose(); this.kit.dispose() }
+  clear() { for (const e of [...this.map.values()]) this.kill(e); if (this.f) { for (const m of this.f.ms) { m.material.map && m.material.map.dispose(); m.material.alphaMap && m.material.alphaMap.dispose(); m.material.dispose(); m.geometry.dispose() } this.f = null } this.env.dispose(); this.kit.dispose() }
   dispose() { this.stop(); this.clear(); this.r.dispose(); this.r.forceContextLoss() }
 }

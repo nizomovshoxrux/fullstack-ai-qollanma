@@ -5,7 +5,7 @@ export default {
   facts: [['Turi', 'Saqlangan (stored) XSS'], ['Hujumchi kodi', '`<img src=x onerror="…">`'], ['Nishon', 'Sessiya, shaxsiy ma’lumot, foydalanuvchi nomidan amallar']],
   watch: ['Sayt aynan qayerda xato qildi?', 'CSP ishlaganda zararli kod sahifada qoladimi?', '`HttpOnly` cookie nimani himoya qiladi, nimani yo‘q?'],
   nodes: {
-    att: { label: 'Hujumchi', sub: 'izoh yozadi', icon: 'bug', x: 11, y: 28, mx: 16, my: 14, c: 'coral' },
+    att: { label: 'Hujumchi', sub: 'izoh yozadi', icon: 'hood', x: 11, y: 28, mx: 16, my: 14, c: 'coral' },
     site: { label: 'app.uz', sub: 'API + baza', icon: 'server', x: 47, y: 45, mx: 50, my: 42, c: 'teal' },
     v: { label: 'Jabrlanuvchi', sub: 'kirgan foydalanuvchi', icon: 'browser', x: 86, y: 28, mx: 82, my: 20, c: 'blue' },
     evil: { label: 'evil.example', sub: 'hujumchi serveri', icon: 'cloud', x: 86, y: 80, mx: 78, my: 82, c: 'coral' },
