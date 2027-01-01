@@ -14,7 +14,7 @@ let tasks = 0
 const seen = new Set()
 let steps = 0, msgs = 0
 const icons = new Set([...readFileSync(path.join(root, 'src/lib/icons.js'), 'utf8').matchAll(/^\s{2}(\w+): '/gm)].map(m => m[1]))
-const MODELS = new Set([...readFileSync(path.join(root, 'src/sim/three/models.js'), 'utf8').matchAll(/^  (\w+): \(K/gm)].map(m => m[1]).concat('layersS'))
+const MODELS = icons // belgi — ikonka nomi, uning qurilmasi: src/sim/dunyo/turlar.js
 const BCOL = [...COLORS, 'body', 'body2', 'night', undefined, null], SHAPES = ['box', 'cyl', 'ball', 'ring', 'cone', 'link', 'model', undefined]
 let cards = 0, leaves = 0, draws = 0
 // matndagi ` va ** juft bo‘lsin
@@ -145,8 +145,8 @@ for (const f of readdirSync(path.join(root, 'src/styles')).filter(f => f.endsWit
 }
 // har simulyatsiyaning 3D rasmchasi va tugun modellari bor bo‘lsin
 {
-  const { THUMB } = await import(pathToFileURL(path.join(root, 'src/sim/thumbs.js'))), src = readFileSync(path.join(root, 'src/sim/three/models.js'), 'utf8')
-  const MD = new Set([...src.matchAll(/^  (\w+): \(K/gm)].map(m => m[1]).concat('layersS'))
+  const { THUMB } = await import(pathToFileURL(path.join(root, 'src/sim/thumbs.js')))
+  const MD = new Set([...icons, ...readFileSync(path.join(root, 'src/sim/dunyo/turlar.js'), 'utf8').match(/const T = \{(.*?)\}/s)[1].matchAll(/'([^']+)'/g)].flatMap(m => typeof m === 'string' ? [m] : m[1].split(' ')))
   for (const id of seen) if (!THUMB[id]) errs.push(`${id}: 3D rasmcha yo‘q (src/sim/thumbs.js)`)
   for (const [id, list] of Object.entries(THUMB)) { if (!seen.has(id)) errs.push(`thumbs.js: “${id}” degan simulyatsiya yo‘q`); for (const x of list) { const [n, c] = x.split(':'); if (!MD.has(n)) errs.push(`thumbs.js/${id}: “${n}” modeli yo‘q`); if (c && !COLORS.includes(c)) errs.push(`thumbs.js/${id}: “${c}” rangi yo‘q`) } }
   for (const f of readdirSync(path.join(root, 'src/sim/scenes'))) for (const m of readFileSync(path.join(root, 'src/sim/scenes', f), 'utf8').matchAll(/icon: '(\w+)'/g)) if (!MD.has(m[1])) errs.push(`${f}: “${m[1]}” ikonasiga 3D model yo‘q`)

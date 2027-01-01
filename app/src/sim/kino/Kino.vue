@@ -82,7 +82,7 @@ onMounted(() => {
 onBeforeUnmount(() => { dead = true; io.disconnect(); ro.disconnect(); hide(); if (w.value) { w.value.dispose(); w.value = null } })
 </script>
 <template>
-  <div ref="host" class="kn" :class="{ idle, focusing: !!focus, d3, on, narrow }" :style="h ? { height: h + 'px' } : null" @pointerdown="dn" @pointermove="mv" @pointerup="up" @pointercancel="up" @pointerleave="lv" @dblclick="dbl" @contextmenu="cm">
+  <div ref="host" class="kino" :class="{ idle, focusing: !!focus, d3, on, narrow }" :style="h ? { height: h + 'px' } : null" @pointerdown="dn" @pointermove="mv" @pointerup="up" @pointercancel="up" @pointerleave="lv" @dblclick="dbl" @contextmenu="cm">
     <canvas :key="'b' + cvk" ref="back" class="kn-c"></canvas>
     <component :is="clickable ? 'button' : 'div'" v-for="n in shown" :key="n.id" :ref="e => { els[n.id] = e && (e.$el || e); w && w.el(n.id, els[n.id]) }" :type="clickable ? 'button' : null" class="kn-n"
       :class="[{ dim: focus && !focus.has(n.id), hit: hit === n.id, busy: busy === n.id, pick: picked === n.id }, marks && marks[n.id] ? 'm-' + marks[n.id] : '']" :style="{ '--c': tint(n.c) }" @click="clickable && pick(n.id)">
