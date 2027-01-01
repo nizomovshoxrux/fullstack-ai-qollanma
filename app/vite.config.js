@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => ({
     { find: /^@lib\/pglite-initdb(?=\?|$)/, replacement: nm('@electric-sql/pglite/dist/initdb.wasm') },
     { find: /^@lib\/pglite-data(?=\?|$)/, replacement: nm('@electric-sql/pglite/dist/pglite.data') },
   ] },
-  optimizeDeps: { exclude: ['@electric-sql/pglite'] },
+  optimizeDeps: { exclude: ['@electric-sql/pglite', ...['marked', 'dompurify', 'vue-runtime', 'tailwind'].map(n => '@lib/' + n + '?raw')] }, // ?raw — matn: dev server uni modulga aylantirmasin
   worker: { format: 'es', plugins: () => [tsLibsPlugin()] },
   define: { __VUE_OPTIONS_API__: true, __VUE_PROD_DEVTOOLS__: false, __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false },
   build: {
