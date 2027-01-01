@@ -11,4 +11,4 @@ function jump(i) { sub.value = i < 0 ? 0 : props.v.steps[i].sub || 0 }
 defineExpose({ enter, jump })
 const pick = id => { const i = props.v.steps.findIndex(s => [].concat(s.on || []).includes(id)); if (i >= 0) emit('go', i) }
 </script>
-<template><Blocks3D :items="items" :h="C.h || 420" :az="C.az ?? -.38" :el="C.el ?? .58" :tor="!S.cam?.tor" :floor="C.floor ?? .8" :pad="{ x: 16, t: 26, b: 16, ...(C.pad || {}), ...(idx < 0 ? { b: 62 } : {}) }" :focus="focus" :label="S.title" @pick="pick" /></template>
+<template><Blocks3D :items="items" :h="C.h || 420" :az="C.az ?? -.38" :el="C.el ?? .58" :el2="C.el2" :tor="!S.cam?.tor" :floor="C.floor ?? .8" :pad="{ x: 16, t: 26, b: 16, ...(C.pad || {}), ...(idx < 0 ? { b: 62 } : {}) }" :focus="focus" :label="S.title" @pick="pick" /></template>

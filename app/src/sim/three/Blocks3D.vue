@@ -3,11 +3,11 @@
 // Yorliqlar HTML’da: element.l — nomi, element.ls — kichik yozuv, element.la — langar balandligi (0 — ost, 1 — ust).
 import { ref, shallowRef, computed, watch, inject, onMounted, onBeforeUnmount } from 'vue'
 import Icon from '../../components/Icon.vue'
-import { canGL, claim, release } from './gl.js'
-const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String, tor: { type: [Boolean, Object], default: true } })
+import { canGL, claim, release, pref } from './gl.js'
+const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String, tor: { type: [Boolean, Object], default: true }, el2: Number })
 const emit = defineEmits(['pick', 'ready', 'ground', 'hover'])
 const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value), HH = computed(() => (big && big.value ? Math.max(props.h, Math.min(780, innerHeight - 300)) : props.h))
-const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), fit = ref(0), gl = canGL(), L = {}
+const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), fit = ref(0), gl = canGL(), L = {}, flat = ref(!!pref.flat)
 const tags = computed(() => (props.items || []).filter(i => i.l != null || i.ls != null))
 let mod, vis = false, wide = 0, io, ro, mo, mq, off, drag = null, dead = false, was = ''
 const place = st => {
@@ -23,7 +23,7 @@ const place = st => {
   }
   // Yorliqlar ustma-ust tushsa: tanlangani joyida qoladi, qolgani undan boshlab eng yaqin bo‘sh joyga suriladi.
   // Bitta ustundagilar tartibi buzilmaydi; uzoqroq surilgani o‘z buyumiga chiziq bilan bog‘lanadi.
-  const put = [], act = spots.find(s => s.pr === 0), ys = spots.map(s => s.y).sort((a, b) => a - b), mid = act ? act.y : ys[ys.length >> 1]
+  const bw = st.sw < 560 ? 44 : 92, put = [{ x: st.sw - bw / 2, y: 4, w: bw / 2, h: 44, n: -1e4 }], act = spots.find(s => s.pr === 0), ys = spots.map(s => s.y).sort((a, b) => a - b), mid = act ? act.y : ys[ys.length >> 1]
   spots.sort((p, q) => p.pr - q.pr || Math.abs(p.y - mid) - Math.abs(q.y - mid))
   for (const s of spots) {
     const el = s.el, dx = r => Math.abs(r.x - s.x) / (r.w + s.w - 8), hit = y => put.some(r => dx(r) < 1 && y < r.y + r.h + 1 && y + s.h > r.y - 1), swap = y => put.some(r => dx(r) < .6 && Math.abs(r.n - s.y) > 3 && r.n < s.y !== r.y < y)
@@ -37,7 +37,9 @@ const place = st => {
 }
 // telefonda kamera tepadan qaraydi: qatorlar orasi ochiladi, yorliqlar bir-biriga tiqilmaydi
 const eye = () => (props.tor && host.value.clientWidth < 480 ? { az: props.az * .6, el: Math.max(props.el, Math.min(1.05, props.el + .24)), ...(props.tor === true ? null : props.tor) } : { az: props.az, el: props.el })
-const opts = () => ({ ...eye(), fov: props.fov, floor: props.floor, pad: props.pad, live: props.live, focus: props.focus, span: props.span, k: props.k, onPlace: place, onFit: h => { const v = Math.round(Math.max(190, Math.min(HH.value, h))); if (v > fit.value + 5) fit.value = v } }) // tor ekranda sahna bo‘yi mazmuniga moslashadi: faqat o‘sadi, sakramaydi
+/** 3D ↔ 2D: tanlov hamma sahna uchun eslab qolinadi */
+const turn = () => { pref.flat = flat.value = !flat.value; moved.value = false; if (S.value) S.value.view(flat.value) }
+const opts = () => ({ ...eye(), flat: flat.value, el2: props.el2, fov: props.fov, floor: props.floor, pad: props.pad, live: props.live, focus: props.focus, span: props.span, k: props.k, onPlace: place, onFit: h => { const v = Math.round(Math.max(190, Math.min(HH.value, h))); if (v > fit.value + 5) fit.value = v } }) // tor ekranda sahna bo‘yi mazmuniga moslashadi: faqat o‘sadi, sakramaydi
 /** chiziq qurilma rasmi ustidan o‘tmasin: uchlari qurilma chetida tugaydi */
 const near = (a, b) => Math.abs(a[0] - b[0]) < .2 && Math.abs(a[2] - b[2]) < .2
 function trim(list) { const M = list.filter(i => i.s === 'model'); return !M.length ? list : list.map(i => { if (i.s !== 'link' || !i.p || !i.b) return i; const d = [0, 1, 2].map(k => i.b[k] - i.p[k]), l = Math.hypot(...d); if (l < .5) return i; const a = M.find(m => near(m.p, i.p)), b = M.find(m => near(m.p, i.b)); if (!a && !b) return i; const q = m => (m ? Math.min(.86 * (m.z || 1), l * .36) / l : 0), u = q(a), v = q(b); return { ...i, p: i.p.map((x, k) => x + d[k] * u), b: i.b.map((x, k) => x - d[k] * v) } }) }
@@ -52,7 +54,7 @@ function bind(c) {
   off && off(); const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }; let hov = null, from = null
   const h = id => { if (id === hov || !S.value) return; const a = S.value.map.get(hov), b = S.value.map.get(id); if (a) a.hv = 0; if (b) b.hv = 1; hov = id; c.style.cursor = id != null ? 'pointer' : ''; S.value.wake(.6); emit('hover', id) }
   const dn = e => { if (e.button) return; drag = [e.clientX, e.clientY]; from = drag; c.setPointerCapture(e.pointerId) }
-  const mv = e => { const s = S.value; if (!s) return; if (drag) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5 && !moved.value) return; s.orbit(e.clientX - drag[0], e.pointerType === 'touch' ? 0 : e.clientY - drag[1]); drag = [e.clientX, e.clientY]; moved.value = true } else if (e.pointerType === 'mouse') h(s.hit(...at(e))) }
+  const mv = e => { const s = S.value; if (!s) return; if (drag) { if (s.flat || (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5 && !moved.value)) return; s.orbit(e.clientX - drag[0], e.pointerType === 'touch' ? 0 : e.clientY - drag[1]); drag = [e.clientX, e.clientY]; moved.value = true } else if (e.pointerType === 'mouse') h(s.hit(...at(e))) }
   const up = e => { if (drag && e.type === 'pointerup' && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && S.value) { const id = S.value.hit(...at(e)); if (id != null) emit('pick', id); else { const q = S.value.ground(...at(e)); q && emit('ground', q) } } drag = null }, lv = () => h(null)
   for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv], ['webglcontextlost', lost]]) c.addEventListener(n, f)
   off = () => { for (const [n, f] of [['pointerdown', dn], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['pointerleave', lv], ['webglcontextlost', lost]]) c.removeEventListener(n, f) }
@@ -67,11 +69,14 @@ onBeforeUnmount(() => { dead = true; if (!gl) return; io.disconnect(); ro.discon
 defineExpose({ world: () => S.value, home: () => { moved.value = false; S.value && S.value.home() } })
 </script>
 <template>
-  <div v-if="gl" ref="host" class="s3 b3" :class="{ on: ready }" :style="{ height: (fit || HH) + 'px' }" role="img" :aria-label="label">
+  <div v-if="gl" ref="host" class="s3 b3" :class="{ on: ready, flat }" :style="{ height: (fit || HH) + 'px' }" role="img" :aria-label="label">
     <canvas ref="cv" class="s3-c"></canvas>
     <div v-for="i in tags" :key="i.id" :ref="e => (L[i.id] = e)" class="b3-l" :class="i.lc"><b v-if="i.l != null">{{ i.l }}</b><small v-if="i.ls != null">{{ i.ls }}</small></div>
-    <button v-if="canBig" type="button" class="s3-b s3-f" :title="isBig ? 'Kichraytirish (Esc)' : 'Kattalashtirish'" :aria-label="isBig ? 'Kichraytirish' : 'Kattalashtirish'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="15" /></button>
-    <button v-if="moved" type="button" class="s3-b" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="moved = false; S && S.home()"><Icon name="reset" :size="15" /></button>
+    <div class="s3-ct">
+      <button v-if="moved" type="button" class="s3-b" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="moved = false; S && S.home()"><Icon name="reset" :size="15" /></button>
+      <button type="button" class="s3-b s3-2" :title="flat ? 'Hajmli ko‘rinish' : 'Yassi ko‘rinish'" :aria-label="flat ? '3D ko‘rinish' : '2D ko‘rinish'" @click="turn">{{ flat ? '3D' : '2D' }}</button>
+      <button v-if="canBig" type="button" class="s3-b s3-f" :title="isBig ? 'Kichraytirish (Esc)' : 'Kattalashtirish'" :aria-label="isBig ? 'Kichraytirish' : 'Kattalashtirish'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="15" /></button>
+    </div>
     <slot />
   </div>
   <slot v-else name="flat"><p class="wd-hint">Bu ko‘rinish uchun brauzerda WebGL kerak.</p></slot>
