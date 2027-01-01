@@ -261,7 +261,7 @@ Topilma yo‘q bo‘lsa, odatda uchta joyga qaralmagan bo‘ladi: egalik testlar
 - [OWASP: Application Security Verification Standard](https://owasp.org/www-project-application-security-verification-standard/)
 - [RFC 9116: security.txt](https://www.rfc-editor.org/rfc/rfc9116)
 - [NIST: Secure Software Development Framework](https://csrc.nist.gov/projects/ssdf)
-- [CISA: Cross-Sector Cybersecurity Performance Goals](https://www.cisa.gov/cybersecurity-performance-goals)
+- [CISA: Cross-Sector Cybersecurity Performance Goals](https://www.cisa.gov/cross-sector-cybersecurity-performance-goals)
 - [GitGuardian: State of Secrets Sprawl 2026](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/)
 - [Lex.uz: “Shaxsga doir ma’lumotlar to‘g‘risida”gi qonun](https://lex.uz/docs/-4396419)
 :::

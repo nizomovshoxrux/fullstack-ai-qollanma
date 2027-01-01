@@ -5,10 +5,10 @@ import re
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT.parent / 'app' / 'src' / 'lib' / 'glossary.json'
-FILES = [(0, 'tom0/08-ilovalar.md'), (1, 'tom1/14-ilovalar.md'), (2, 'tom2/14-appendix.md'), (3, 'tom3/15-appendix.md'), (4, 'tom4/14-appendix.md'), (5, 'tom5/15-appendix.md'), (6, 'tom6/14-ilovalar.md')]
+FILES = [(0, 'tom0/08-ilovalar.md'), (1, 'tom1/14-ilovalar.md'), (2, 'tom2/14-appendix.md'), (3, 'tom3/15-appendix.md'), (4, 'tom4/14-appendix.md'), (5, 'tom5/15-appendix.md'), (6, 'tom6/14-ilovalar.md'), (7, 'tom7/13-ilovalar.md')]
 
 # Matnda belgilanmaydi: kundalik ma’nosi boshqa bo‘lgan so‘zlar (lug‘at sahifasida bor)
-QUIET = {'oqim', 'jarayon', 'signal', 'aniqlik', 'qulaylik', 'bo‘lak', 'sikl', 'agent', 'asbob', 'navbat', 'stek', 'uyum', 'mehnat darajasi', 'layer', 'image', 'index', 'ishdan chiqarish',
+QUIET = {'tuzoq', 'poyga', 'qatlam', 'skaner', 'race', 'scanner', 'oqim', 'jarayon', 'signal', 'aniqlik', 'qulaylik', 'bo‘lak', 'sikl', 'agent', 'asbob', 'navbat', 'stek', 'uyum', 'mehnat darajasi', 'layer', 'image', 'index', 'ishdan chiqarish',
          'spetsifikatsiya', 'normalizatsiya', 'normalization', 'baseline, δ', 'claude.md', 'zod', 'konflikt', 'commit', 'branch', 'token', 'vektor', 'skill', 'hook', 'volume', 'effort', 'checkpoint', 'pr',
          'agent, sikl', 'loop', 'tool', 'client', 'klient', 'vector', 'ports & adapters', '95th', 'classifier', 'stack', 'heap', 'queue', 'hash', 'bucket',
          'server', 'teg', 'tag', 'atribut', 'attribute', 'terminal', 'massiv', 'array', 'skript', 'script', 'push', 'pull', 'push, pull', 'merge', 'grid', 'css grid', 'graf', 'graph', 'fokus', 'focus', 'root', 'log', 'router', 'domain', 'port', 'encryption'}
@@ -45,7 +45,7 @@ def main():
     G = {}
     for vol, path in FILES:
         text = (ROOT / path).read_text(encoding='utf-8')
-        m = re.search(r'^## [A-Z]\. (?:Atamalar )?[Ll]ug‘at[^\n]*\n(.*?)(?=^## |\Z)', text, re.S | re.M)
+        m = re.search(r'^## (?:[A-Z]\. )?(?:Atamalar )?[Ll]ug‘at[^\n]*\n(.*?)(?=^## |\Z)', text, re.S | re.M)
         if not m:
             raise SystemExit(f'{path}: lug‘at bo‘limi topilmadi')
         rows = [r for r in m.group(1).split('\n') if r.startswith('|')][2:]

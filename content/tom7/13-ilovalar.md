@@ -119,6 +119,39 @@ Faqat o‘zingizning tizimingiz uchun.
 | Tuzoq | Canarytokens |
 | Parol menejeri | Bitwarden, KeePassXC, brauzerniki |
 
+## Lug‘at
+
+Shu tomdagi atamalar bir joyda. Matnda ham uchrasa, ustiga bosib ma’nosini ko‘rishingiz mumkin.
+
+| Atama | Inglizcha | Ma’nosi | Bob |
+|---|---|---|---|
+| AiTM | adversary-in-the-middle | Soxta sayt haqiqiysi bilan sizning orangizda turadi: yozgan parol va kodingizni o‘sha zahoti uzatib, hisobingizga kiradi | 2 |
+| APK | Android package | Android ilovasining fayli. Do‘kondan emas, xabar orqali yuborilgani ko‘pincha zararli | 2 |
+| ARTEX | ARTEX | Hujum qadamlarini AI agentlarga bo‘lib beradigan, ochiq kodli dastur | 7, 8 |
+| WAF | Web Application Firewall | Saytingiz oldida turadigan himoya qavati: ko‘p va shubhali so‘rovlarni o‘ziga oladi | 5, 10 |
+| Credential stuffing | credential stuffing | Boshqa saytdan o‘g‘irlangan parollarni sizning saytingizda sinab chiqish | 2 |
+| DBSC | Device Bound Session Credentials | Kirish belgisini qurilmaga bog‘lash: cookie o‘g‘irlansa ham boshqa kompyuterda ishlamaydi | 2 |
+| DDoS | distributed denial of service | Minglab qurilmadan birdan so‘rov yuborib, saytni to‘xtatib qo‘yish | 5 |
+| Deepfake | deepfake | AI yasagan soxta ovoz yoki video | 2 |
+| DMARC, SPF, DKIM | email authentication | Domeningiz nomidan soxta xat yuborilishini to‘xtatadigan uchta DNS yozuvi | 5 |
+| Exploit | exploit | Dasturdagi xatodan foydalanib, ichkariga kirgizadigan tayyor kod | 0, 1 |
+| Fishing | phishing | Bank, tanish yoki sayt bo‘lib ko‘rinib, parol, kod yoki pul so‘rash | 2 |
+| Hujum yuzasi | attack surface | Tashqaridan tegsa bo‘ladigan hamma joy: manzil, port, forma, hisob | 1 |
+| Injeksiya | injection | Begona matnning sizning buyrug‘ingizga aylanib qolishi | 3 |
+| KEV | Known Exploited Vulnerabilities | Hujumchilar hozir chindan ishlatayotgan zaifliklar ro‘yxati, CISA yuritadi | 1, 8 |
+| Kalitni almashtirish | key rotation | Kalitni bekor qilib, yangisini berish. Sizgan kalit bilan birinchi qilinadigan ish | 6 |
+| Least privilege | least privilege | Har kimga va har narsaga faqat ishiga yetadigan eng kichik ruxsat | 10 |
+| LLMjacking | LLMjacking | O‘g‘irlangan kalit bilan sizning hisobingizdan AI ishlatish | 9 |
+| Poyga | race condition | Ikki so‘rov bir vaqtda kelib, tekshiruvdan birga o‘tib ketishi | 4 |
+| Push protection | push protection | Kodda kalit bo‘lsa, GitHub uni qabul qilmaydi | 6 |
+| Ransomware | ransomware | Fayllarni shifrlab qo‘yib, ochish uchun pul so‘raydigan dastur | 10, 11 |
+| Segmentatsiya | network segmentation | Tarmoqni bo‘laklarga ajratish: bittasiga kirgan qolganiga o‘ta olmaydi | 5 |
+| Supply chain hujumi | supply chain attack | Sizga emas, siz ishlatadigan paket yoki xizmatga kirib, u orqali yetib kelish | 6 |
+| Tool poisoning | tool poisoning | AI’ga ulanadigan asbobning izohiga yashirin buyruq yozib qo‘yish | 9 |
+| Tuzoq | canary token | Hech kimga kerak bo‘lmagan kalit yoki fayl: unga tegilsa, begona kirgani darrov bilinadi | 8 |
+| Zero trust | zero trust | Ichki tarmoqqa ham ishonmaslik: har so‘rov kimligini va ruxsatini isbotlaydi | 10 |
+| 3-2-1 | 3-2-1 backup | Uch nusxa, ikki xil joyda, bittasi uzoqda va o‘chirib bo‘lmaydigan | 10 |
+
 ## Kattalar uchun bir varaq
 
 Ota-onangizga chiqarib bering:
