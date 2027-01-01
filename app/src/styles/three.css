@@ -8,10 +8,10 @@
 @keyframes s3load { to { opacity: 1; } }
 .s3-ct { position: absolute; right: 11px; top: 11px; z-index: 4; display: flex; gap: 6px; }
 .s3-b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 0; color: #cfdcf3; background: rgb(28 32 37 / .82); box-shadow: inset 0 0 0 1px rgb(150 180 235 / .26); cursor: pointer; }
-.s3-b:hover { color: #fff; background: #373f48; } .s3-2 { font: 700 12.5px var(--sans); } .b3.flat .s3-c { cursor: default; }
+.s3-b:hover { color: #fff; background: #373f48; } .s3-2 { font: 700 12.5px var(--sans); } .s3-zm { display: flex; border-radius: 10px; background: rgb(28 32 37 / .82); box-shadow: inset 0 0 0 1px rgb(150 180 235 / .26); } .s3-zm button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: none; color: #cfdcf3; cursor: pointer; border-radius: 10px; } .s3-zm button:hover { color: #fff; background: #373f48; } .b3.flat .s3-c { cursor: default; }
 .simf { position: relative; min-width: 0; } .simf.full { display: block; position: fixed; inset: 0; z-index: 90; overflow: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: #0b0d0f; animation: simfull .35s var(--ease); }
 .simf.full > .sim { max-width: 1840px; margin: 0 auto; box-shadow: none; } html.sim-lock { overflow: hidden; } @keyframes simfull { from { opacity: 0; transform: scale(.985); } }
-@container sim (max-width: 560px) { .s3-f { display: none; } .s3-ct { right: 8px; top: 8px; } .s3-b { width: 32px; height: 32px; } }
+@container sim (max-width: 560px) { .s3-f, .s3-zm { display: none; } .s3-ct { right: 8px; top: 8px; } .s3-b { width: 32px; height: 32px; } }
 
 /* laboratoriya: 3D xarita, mavzular, kartochkalar */
 .lab-3d { height: 460px; border-radius: 22px; margin-bottom: 14px; box-shadow: inset 0 0 0 1px rgb(150 180 235 / .14), 0 24px 50px -34px light-dark(rgb(54 62 71 / .55), rgb(0 0 0 / .9)); } @media (max-width: 620px) { .lab-3d { height: 560px; } }

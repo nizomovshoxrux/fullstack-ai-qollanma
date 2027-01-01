@@ -15,7 +15,7 @@ function rbox() { if (!base) { const g = new RoundedBoxGeometry(1, 1, 1, 2, .25)
 function size(g, w, h, d, r) { const p = g.attributes.position.array, { n, s } = base, H = [w / 2, h / 2, d / 2]; r = Math.min(r, H[0], H[1], H[2]); for (let i = 0; i < p.length; i++) p[i] = s[i] * (H[i % 3] - r) + n[i] * r; g.attributes.position.needsUpdate = true; g.boundingSphere = null; g.boundingBox = null }
 
 export class Blocks {
-  constructor(canvas, host, o) { this.canvas = canvas; this.host = host; this.o = o; this.map = new Map(); this.t = 0; this.raf = 0; this.az = this.azT = o.az ?? -.45; this.el = this.elT = o.el ?? .62; this.look = V(); this.lookT = V(); this.dist = this.distT = 14; this.flat = !!o.flat; this.fov = this.fovT = o.flat ? 3.2 : o.fov || 28; this.first = true; this.ray = new Raycaster(); this.tick = this.tick.bind(this); this.k = o.k || 3.4; this.calm = calm(); this.boot() }
+  constructor(canvas, host, o) { this.canvas = canvas; this.host = host; this.o = o; this.map = new Map(); this.t = 0; this.raf = 0; this.az = this.azT = o.az ?? -.45; this.el = this.elT = o.el ?? .62; this.look = V(); this.lookT = V(); this.dist = this.distT = 14; this.flat = !!o.flat; this.fov = this.fovT = o.flat ? 3.2 : o.fov || 28; this.zm = 1; this.px = this.py = 0; this.fast = 0; this.first = true; this.ray = new Raycaster(); this.tick = this.tick.bind(this); this.k = o.k || 3.4; this.calm = calm(); this.boot() }
   boot() {
     this.P = palette(this.host); this.kit = new Kit(this.P); this.scene = new Scene(); this.cam = new PerspectiveCamera(this.fov, 1, .1, 420)
     if (!this.r) this.r = renderer(this.canvas, this.P); 
@@ -66,7 +66,8 @@ export class Blocks {
   }
   aim() {
     if (!this.sw || !this.items) return; if (this.flat) this.face2(); const { L, D } = this.solve(), z = D * Math.tan(this.fovT * Math.PI / 360)
-    this.lookT.copy(L); this.szT = z; if (this.first) { this.look.copy(L); this.sz = z; this.first = false; if (this.flat) { this.az = this.azT; this.el = this.elT } }
+    const a = this.azT, e = this.elT; this.lookT.copy(L).addScaledVector(V(Math.cos(a), 0, -Math.sin(a)), this.px * z).addScaledVector(V(-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e)), this.py * z)
+    this.szT = z / this.zm; if (this.first) { this.look.copy(this.lookT); this.sz = this.szT; this.first = false; if (this.flat) { this.az = this.azT; this.el = this.elT } }
     if (this.o.onFit) this.o.onFit(this.solve(true).h)
   }
   /** O‘lcham almashganda brauzer kanvasni tozalaydi — shu zahoti qayta chizamiz, aks holda sahna bir lahza yo‘qolib ko‘rinadi. */
@@ -78,7 +79,11 @@ export class Blocks {
   }
   /** uzoqdan qaraganda chuqurlik aniqligi yo‘qolmasin */
   near() { const d = this.nd = (this.sz || 4) / Math.tan(this.fov * Math.PI / 360); this.cam.near = Math.max(.1, d - 45); this.cam.far = d + 190; this.cam.updateProjectionMatrix() }
-  view(flat) { this.flat = flat; this.fovT = flat ? 3.2 : this.o.fov || 28; if (!flat) { this.azT = this.o.az ?? -.45; this.elT = this.o.el ?? .62 } this.aim(); this.wake(4) }
+  /** kursor ostidagi nuqta joyida qoladi; nx, ny — markazdan −1…1 */
+  zoom(f, nx = 0, ny = 0) { const a = this.zm, b = this.zm = Math.max(.6, Math.min(6, a * f)), d = 1 / a - 1 / b; this.px += nx * this.sw / this.sh * d; this.py += ny * d; this.hold() }
+  pan(dx, dy) { const k = 2 / this.sh / this.zm; this.px -= dx * k; this.py += dy * k; this.hold() }
+  hold() { const m = Math.max(0, 1 - 1 / this.zm) + .12, w = this.sw / this.sh * m; this.px = Math.max(-w, Math.min(w, this.px)); this.py = Math.max(-m, Math.min(m, this.py)); this.fast = this.t + .7; this.aim(); this.wake(1.4) }
+  view(flat) { this.zm = 1; this.px = this.py = 0; this.flat = flat; this.fovT = flat ? 3.2 : this.o.fov || 28; if (!flat) { this.azT = this.o.az ?? -.45; this.elT = this.o.el ?? .62 } this.aim(); this.wake(4) }
   orbit(dx, dy) { if (this.flat) return; this.azT = Math.max(-1.4, Math.min(1.4, this.azT - dx * .006)); this.elT = Math.max(.08, Math.min(1.4, this.elT + dy * .005)); this.aim(); this.wake(2) }
   home() { this.view(this.flat) }
   wake(s = 1) { this.until = Math.max(this.until || 0, this.t + s); if (!this.raf && this.live) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick) } }
@@ -90,7 +95,7 @@ export class Blocks {
   tick(now) {
     const ms = now - this.last, dt = Math.max(0, Math.min(.05, ms / 1000)); this.last = now; this.t += dt; let busy = this.t < this.until || this.o.live
     if (ms < 250) { this.fa = (this.fa ?? 16) * .95 + ms * .05; if ((this.fn = (this.fn || 0) + 1) > 60 && this.fa > 32 && (this.maxDpr || 2) > 1) { this.maxDpr = 1; this.resize() } } // 250 ms dan uzun kadr — fondagi oyna, sekin qurilma emas
-    const q3 = this.calm ? 90 : 3, q2 = this.calm ? 90 : 2.2; this.az = mix(this.az, this.azT, q3, dt); this.el = mix(this.el, this.elT, q3, dt); for (const a of ['x', 'y', 'z']) this.look[a] = mix(this.look[a], this.lookT[a], q2, dt); this.sz = mix(this.sz ?? this.szT, this.szT, q2, dt); if (far(this.fov, this.fovT)) { this.fov = mix(this.fov, this.fovT, this.calm ? 90 : 3.4, dt); this.cam.fov = this.fov; busy = true } this.dist = this.sz / Math.tan(this.fov * Math.PI / 360); if (this.nd == null || Math.abs(this.dist - this.nd) > this.dist * .01) this.near(); if (far(this.sz, this.szT) || far(this.az, this.azT) || far(this.el, this.elT) || far(this.look.x, this.lookT.x)) busy = true
+    const q3 = this.calm ? 90 : 3, q2 = this.calm ? 90 : this.t < this.fast ? 9 : 2.2; this.az = mix(this.az, this.azT, q3, dt); this.el = mix(this.el, this.elT, q3, dt); for (const a of ['x', 'y', 'z']) this.look[a] = mix(this.look[a], this.lookT[a], q2, dt); this.sz = mix(this.sz ?? this.szT, this.szT, q2, dt); if (far(this.fov, this.fovT)) { this.fov = mix(this.fov, this.fovT, this.calm ? 90 : 3.4, dt); this.cam.fov = this.fov; busy = true } this.dist = this.sz / Math.tan(this.fov * Math.PI / 360); if (this.nd == null || Math.abs(this.dist - this.nd) > this.dist * .01) this.near(); if (far(this.sz, this.szT) || far(this.az, this.azT) || far(this.el, this.elT) || far(this.look.x, this.lookT.x) || far(this.look.y, this.lookT.y)) busy = true
     this.cam.position.copy(this.look).addScaledVector(this.dir(), this.dist); this.cam.lookAt(this.look); this.cam.updateMatrixWorld()
     for (const e of [...this.map.values()]) if (e.dirty || e.tk || e.hv !== e.ho) { if (this.step(e, dt)) busy = true }
     for (const e of this.map.values()) if (e.dt) { const L = e.L || 0, n = e.dt.length, q = e.fl.r || .085; e.dt.forEach((d, i) => { const k = (this.t * (e.fl.s || .4) + i / n) % 1; d.position.y = (k - .5) * L; d.scale.setScalar(q * Math.max(.01, Math.min(1, 7 * k, 7 * (1 - k)))) }); busy = true }
