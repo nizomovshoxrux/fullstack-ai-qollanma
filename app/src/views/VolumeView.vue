@@ -1,9 +1,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import Icon from '../components/Icon.vue'
-import RouteMap from '../components/RouteMap.vue'
-import Model3D from '../components/Model3D.vue'
-import { VOL3 } from '../lib/models3d.js'
+import HeroObj from '../components/HeroObj.vue'
 import { route, chHash } from '../lib/router.js'
 import { isCode } from '../runner/exercise.js'
 import { volByN, STATUS } from '../lib/volumes.js'
@@ -27,6 +25,7 @@ const written = computed(() => st.value.filter(s => s.ch).length)
 <template>
   <div v-if="v" class="page vv" :style="{ '--vc': v.color, '--vb': v.bg }">
     <header class="vv-hero">
+      <HeroObj :vol="n" />
       <div class="vv-in">
         <div class="vv-k"><span class="vv-n">{{ v.n }}</span><span>{{ v.n }}-tom</span><span class="chv-dot">·</span><span>{{ v.weeks }}</span><span class="vv-chip" :class="'st-' + v.status">{{ STATUS[v.status] }}</span></div>
         <h1 class="vv-t">{{ v.long }}</h1>
@@ -40,17 +39,12 @@ const written = computed(() => st.value.filter(s => s.ch).length)
           <span class="bar"><i :style="{ width: Math.round(pr.pct * 100) + '%' }"></i></span>
           <span>{{ Math.round(pr.pct * 100) }}% · {{ pr.done }}/{{ pr.total }} mashq · {{ pr.read }}/{{ pr.chapters }} bob o‘qilgan</span>
         </div>
-        <Model3D :spec="VOL3[n]" />
         <div v-if="cta" class="dh-cta vv-cta"><a class="btn btn-pri btn-lg" :href="cta.href"><Icon name="play" :size="16" /> {{ cta.label }} <span class="btn-sub">{{ cta.sub }}</span></a></div>
       </div>
     </header>
 
     <div class="vv-body">
-      <section v-if="v.status !== 'planned'" class="card map-card">
-        <header class="card-h"><h2>O‘quv yo‘li</h2><span class="card-m">{{ v.status === 'writing' ? 'Uzuq chiziqli bekatlar hali yozilmoqda' : 'Bekatni bosing' }}</span></header>
-        <RouteMap :vol="n" />
-      </section>
-      <section v-else class="card vv-plan">
+      <section v-if="v.status === 'planned'" class="card vv-plan">
         <Icon name="calendar" :size="28" :stroke="1.6" />
         <div>
           <h2>Bu tom rejada</h2>

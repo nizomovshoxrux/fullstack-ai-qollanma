@@ -3,7 +3,7 @@ import { DirectionalLight, HemisphereLight, NeutralToneMapping, PCFShadowMap, PM
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 export function lights(scene, P, size = 9) {
-  const h = new HemisphereLight('#a9c4ff', '#0a1222', .85)
+  const h = new HemisphereLight('#a9c4ff', '#121518', .85)
   const k = new DirectionalLight('#f3f7ff', 2.1); k.position.set(-5, 11, 7); k.castShadow = true
   Object.assign(k.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: 34 }); k.shadow.mapSize.set(1024, 1024); k.shadow.radius = 7; k.shadow.bias = -.0006; k.shadow.normalBias = .03
   const r = new DirectionalLight('#79a8ff', 1.5); r.position.set(7, 4.5, -8)

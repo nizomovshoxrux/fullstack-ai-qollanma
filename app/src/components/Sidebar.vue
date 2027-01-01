@@ -33,8 +33,8 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
 <template>
   <nav class="sbar" :class="{ 'is-open': open }" aria-label="Asosiy menyu" @click="onNav">
     <a class="sb-brand" href="#">
-      <Logo />
-      <span class="sb-bt"><b>Full-stack + AI</b><small>qo‘llanma · {{ VOLUMES.length }} tom</small></span>
+      <Logo word />
+      <small>Full-stack va AI, {{ VOLUMES.length }} tom</small>
     </a>
     <div class="sb-nav">
       <a href="#" :class="{ on: route.name === 'home' && !route.sec }" :aria-current="route.name === 'home' ? 'page' : null" title="Bosh sahifa"><Icon name="home" /><span>Bosh sahifa</span></a>
@@ -53,7 +53,7 @@ function onNav(e) { if (e.target.closest('a')) emit('close') }
             <Ring v-if="v.pr" :value="v.pr.pct" :size="30" :width="3" :color="v.color" track="color-mix(in srgb, var(--vc) 22%, transparent)" />
             <b>{{ v.n }}</b>
           </span>
-          <span class="sv-t"><b>{{ v.title }}</b><small>{{ v.status === 'ready' ? v.pct + '% · ' + v.items.length + ' bob' : STATUS[v.status] + (v.status === 'writing' ? ' · ' + v.written + '/' + v.items.length : '') }}</small></span>
+          <span class="sv-t"><b>{{ v.title }}</b><small><span class="led" aria-hidden="true"><i v-for="k in 10" :key="k" :class="{ on: v.pct >= k * 10 - 5 }"></i></span>{{ v.status === 'ready' ? v.pct + '%' : STATUS[v.status] }}</small></span>
           <Icon class="sv-chev" name="chevD" :size="16" />
         </button>
         <div :id="'sv-' + v.n" class="sv-b" :inert="openVol !== v.n ? true : null">

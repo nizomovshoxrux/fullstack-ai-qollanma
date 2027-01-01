@@ -2,18 +2,18 @@
 import { computed, onMounted, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import Ring from '../components/Ring.vue'
-import NetworkMap from '../components/NetworkMap.vue'
-import Model3D from '../components/Model3D.vue'
-import { VOL3 } from '../lib/models3d.js'
+import Rack from '../components/Rack.vue'
+import { defineAsyncComponent } from 'vue'
+const FilmPlayer = defineAsyncComponent(() => import('../sim/film/FilmPlayer.vue'))
 import Heatmap from '../components/Heatmap.vue'
 import { SIMS, seen, simsOf } from '../sim/registry.js'
 import LabCard from '../components/LabCard.vue'
 import { queue } from '../lib/srs.js'
-import { route, chHash, exHash, volHash } from '../lib/router.js'
-import { VOLUMES, STATUS, volByN } from '../lib/volumes.js'
+import { route, chHash, exHash } from '../lib/router.js'
+import { volByN } from '../lib/volumes.js'
 import {
   P, profile, vdata, chapterProgress, currentChapter, lastVisit, xpTotal, level, todayXp, DAILY_GOAL,
-  streak, doneCount, allExerciseIds, readCount, allStudy, ACHIEVEMENTS, overallPct, LEVELS, volProgress, stationsOf, isDone,
+  streak, doneCount, allExerciseIds, readCount, allStudy, ACHIEVEMENTS, LEVELS, isDone,
 } from '../lib/store.js'
 
 const hour = new Date().getHours()
@@ -33,10 +33,6 @@ const contHref = computed(() => {
   return chHash(v, cur.value.num, lastVisit.vol === v && lastVisit.ch === cur.value.num ? lastVisit.sec : null)
 })
 const goalPct = computed(() => Math.min(1, todayXp.value / DAILY_GOAL))
-const vols = computed(() => VOLUMES.map(v => {
-  const st = stationsOf(v.n)
-  return { ...v, pr: vdata[v.n] ? volProgress(v.n) : null, written: st.filter(s => s.ch).length, total: st.length }
-}))
 // joriy bobga mos simulyatsiyalar, keyin ko‘rilmaganlar
 const labPicks = computed(() => {
   const c = cur.value
@@ -55,75 +51,35 @@ onMounted(() => {
 
 <template>
   <div class="page dash">
-    <section class="dh">
-      <div class="dh-l">
-        <p class="eyebrow">Full-stack + AI qo‘llanma · {{ VOLUMES.length }} tom · 32 hafta</p>
-        <h1 class="dh-t">{{ started ? `${hello}${profile.name ? ', ' + profile.name : ''}!` : 'Noldan AI’gacha — bekatma‑bekat' }}</h1>
-        <p v-if="started && cur" class="dh-lead">
-          Siz <b>{{ curVol.title }} · {{ cur.num }}-bob · {{ cur.short }}</b> bekatidasiz: {{ curPr.done }}/{{ curPr.total }} mashq bajarilgan.
-          <template v-if="todayXp < DAILY_GOAL">Bugungi maqsadga {{ DAILY_GOAL - todayXp }} XP qoldi.</template>
-          <template v-else>Bugungi maqsad bajarildi — zo‘r!</template>
-        </p>
-        <p v-else class="dh-lead">
-          {{ VOLUMES.length }} tom — {{ VOLUMES.map(v => v.title).join(', ') }} — bitta metro tarmog‘i: har tom bir liniya, har bob bir bekat.
-          Terminal, Git, kod va dizayn mashqlari shu yerning o‘zida bajariladi va tekshiriladi — hech narsa o‘rnatish shart emas.
-        </p>
+    <section class="ho">
+      <h1 class="ho-t"><template v-if="started">{{ hello }}{{ profile.name ? ', ' + profile.name : '' }}!</template><template v-else>Saytni <em>ichidan</em> ko‘ring</template></h1>
+      <div class="ho-r">
+        <p v-if="started && cur" class="ho-p">To‘xtagan joyingiz: <b>{{ curVol.title }}, {{ cur.num }}-bob, {{ cur.short }}</b>. {{ curPr.done }}/{{ curPr.total }} mashq bajarilgan. <template v-if="todayXp < DAILY_GOAL">Bugungi maqsadga {{ DAILY_GOAL - todayXp }} XP qoldi.</template><template v-else>Bugungi maqsad bajarildi.</template></p>
+        <p v-else class="ho-p">So‘rov, server, baza va AI ichida nima bo‘lishini o‘zingiz aylantirib, to‘xtatib, sekinlatib ko‘rasiz. Kod ham shu yerda yoziladi va tekshiriladi.</p>
         <div class="dh-cta">
-          <a class="btn btn-pri btn-lg" :href="contHref"><Icon name="play" :size="16" /> {{ started ? 'Davom ettirish' : 'Boshlash' }}<span v-if="fresh" class="btn-sub">0-tom · Kirish</span><span v-else-if="cur" class="btn-sub">{{ curVol.n }}-tom · {{ cur.num }}-bob</span></a>
-          <a v-if="fresh" class="btn btn-lg btn-soft" href="#tom-1"><Icon name="arrowR" :size="16" /> Terminal va Git’ni bilaman <span class="btn-sub">1-tomdan</span></a>
-          <a v-else-if="nextEx" class="btn btn-lg btn-soft" :href="exHash(nextEx)"><Icon name="terminal" :size="16" /> Keyingi mashq <span class="btn-sub">{{ short(nextEx) }}</span></a>
-          <a v-if="queue.length" class="btn btn-lg" href="#takror"><Icon name="cards" :size="16" /> Takrorlash <span class="btn-sub">{{ queue.length }} ta savol</span></a>
+          <a class="btn btn-pri btn-lg" :href="contHref"><Icon name="play" :size="17" /> {{ started ? 'Davom ettirish' : 'Boshlash' }}</a>
+          <a v-if="fresh" class="btn btn-lg btn-soft" href="#tom-1">Terminal va Git’ni bilaman</a>
+          <a v-else-if="nextEx" class="btn btn-lg btn-soft" :href="exHash(nextEx)"><Icon name="terminal" :size="17" /> {{ short(nextEx) }}-mashq</a>
+          <a v-if="queue.length" class="btn btn-lg" href="#takror"><Icon name="cards" :size="17" /> {{ queue.length }} ta savol</a>
         </div>
-      </div>
-      <div class="dh-goal" :title="`Bugun ${todayXp} XP`">
-        <Ring :value="goalPct" :size="132" :width="11" color="var(--amber)" track="var(--panel2)" />
-        <div class="dh-goal-in"><b>{{ todayXp }}</b><span>/ {{ DAILY_GOAL }} XP</span></div>
-        <div class="dh-goal-k">Bugungi maqsad<span class="dh-goal-of"> · {{ todayXp }}/{{ DAILY_GOAL }} XP</span></div>
-        <div class="dh-streak" :class="{ on: streak > 0 }"><Icon name="flame" :size="16" /> {{ streak }} kunlik seriya</div>
       </div>
     </section>
 
-    <section class="card map-card">
-      <header class="card-h">
-        <h2>Tarmoq xaritasi</h2>
-        <span class="card-m">{{ Math.round(overallPct * 100) }}% bosib o‘tildi · liniya yoki bekatni bosing</span>
-      </header>
-      <NetworkMap />
+    <FilmPlayer v-if="!started" />
+    <Rack />
+    <section class="stn">
+      <div :title="`Bugun ${todayXp} XP`"><Ring :value="goalPct" :size="54" :width="7" color="var(--acc)" track="var(--panel2)" /><span><b>{{ todayXp }}<small>/{{ DAILY_GOAL }}</small></b><span>bugungi XP</span></span></div>
+      <div><span><b>{{ streak }}</b><span>kun ketma-ket</span></span></div>
+      <a href="#mashqlar"><span><b>{{ doneCount }}<small>/{{ allExerciseIds.length }}</small></b><span>mashq bajarildi</span></span></a>
+      <div><span><b>{{ readCount }}<small>/{{ allStudy.length }}</small></b><span>bob o‘qildi</span></span></div>
     </section>
+    <FilmPlayer v-if="started" />
 
     <section class="card lab-pr">
       <header class="card-h"><h2>Laboratoriya</h2><a class="card-m" href="#lab">Hammasi: {{ SIMS.length }} ta interaktiv simulyatsiya <Icon name="arrowR" :size="13" /></a></header>
       <p class="lab-pr-t">So‘rov, token, indeks yoki AI agent aslida qanday ishlashini bosqichma-bosqich o‘ynating.</p>
       <div class="lab-c">
         <LabCard v-for="s in labPicks" :key="s.id" :s="s" :where="volByN(s.vol).title" :style="{ '--vc': volByN(s.vol).color, '--vb': volByN(s.vol).bg }" />
-      </div>
-    </section>
-
-    <section class="stats">
-      <div class="stat"><span class="stat-i s-amber"><Icon name="zap" :size="18" /></span><b>{{ xpTotal }}</b><span>XP jami<template v-if="todayXp"> · bugun +{{ todayXp }}</template></span></div>
-      <div class="stat"><span class="stat-i s-blue"><Icon name="sparkle" :size="18" /></span><b>{{ level.n }}-daraja</b><span>{{ level.name }}<template v-if="level.next"> → {{ level.next }} ({{ level.to - level.xp }} XP)</template></span></div>
-      <div class="stat"><span class="stat-i s-teal"><Icon name="check" :size="18" /></span><b>{{ doneCount }}<small>/{{ allExerciseIds.length }}</small></b><span>mashq bajarildi</span></div>
-      <div class="stat"><span class="stat-i s-navy"><Icon name="book" :size="18" /></span><b>{{ readCount }}<small>/{{ allStudy.length }}</small></b><span>bob o‘qildi</span></div>
-    </section>
-
-    <section class="card">
-      <header class="card-h"><h2>Tomlar</h2><span class="card-m">Har tom — bitta liniya: o‘qish +15 XP, mashqlar 10–30 XP</span></header>
-      <div class="vgrid">
-        <a v-for="v in vols" :key="v.n" class="vcard" :class="'st-' + v.status" :href="volHash(v.n)" :style="{ '--vc': v.color, '--vb': v.bg }">
-          <span class="vc-top">
-            <span class="vc-n">{{ v.n }}</span>
-            <Model3D :spec="VOL3[v.n]" still />
-            <span class="vc-s">{{ STATUS[v.status] }}<template v-if="v.status === 'writing'"> · {{ v.written }}/{{ v.total }} bob</template></span>
-          </span>
-          <b class="vc-t">{{ v.title }}</b>
-          <span class="vc-sub">{{ v.sub }}</span>
-          <span class="vc-bar"><i :style="{ width: (v.pr ? Math.round(v.pr.pct * 100) : 0) + '%' }"></i></span>
-          <span class="vc-m">
-            <template v-if="v.pr">{{ Math.round(v.pr.pct * 100) }}% · {{ v.pr.done }}/{{ v.pr.total }} mashq</template>
-            <template v-else>{{ v.total }} bob rejada</template>
-            <span>{{ v.weeks }}</span>
-          </span>
-        </a>
       </div>
     </section>
 

@@ -521,7 +521,7 @@
 .sm-k { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sm-k kbd { font: 600 12px var(--mono); border: 1px solid currentColor; border-radius: 5px; padding: 1px 6px; opacity: .85; }
 .sm-l { flex: 1 1 220px; font-size: 14.5px; min-height: 22px; }
-.sm-s { margin: 0; padding: 10px 14px 10px 34px; background: #101c33; color: #dfe8fb; border-radius: 12px; font-size: 14.5px; display: grid; gap: 3px; }
+.sm-s { margin: 0; padding: 10px 14px 10px 34px; background: #1c2024; color: #dfe8fb; border-radius: 12px; font-size: 14.5px; display: grid; gap: 3px; }
 .sm-c { display: grid; gap: 6px; }
 .sm-c button { display: grid; grid-template-columns: 24px 76px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); border-radius: 11px; padding: 8px 11px; background: var(--bg); color: var(--ink); cursor: pointer; }
 .sm-c button:hover { border-color: var(--blue); }

@@ -81,8 +81,8 @@ const focus = computed(() => {
 
 // har panel uchun: nechta xabar keldi/ketdi va oxirgi ikkitasi
 const feed = computed(() => {
-  const F = {}, at = id => (F[id] = F[id] || { rx: 0, tx: 0, self: 0, last: '', g: [] })
-  const add = (id, d, m, l) => { const q = at(id); q.g = [...q.g, { k: m.n + d, d, l: l || m.l, c: kindOf(m.k)[1] }].slice(-2) }
+  const F = {}, at = id => (F[id] = F[id] || { rx: 0, tx: 0, self: 0, last: '', g: [], hist: [] })
+  const add = (id, d, m, l) => { const q = at(id); q.g = [...q.g, { k: m.n + d, d, l: l || m.l, c: kindOf(m.k)[1] }].slice(-2); q.hist.push((d === 'in' ? '← ' : '') + (m.i || m.l)) }
   for (const m of log.value) {
     if (m.f === m.t) { at(m.f).self++; at(m.f).last = m.l; add(m.f, 'self', m); continue }
     at(m.f).tx++; at(m.f).last = m.l; add(m.f, 'out', m)

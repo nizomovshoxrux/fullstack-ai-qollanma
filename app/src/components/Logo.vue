@@ -1,13 +1,17 @@
-<!-- public/favicon.svg bilan bir xil chizma: uch qatlam (full-stack) va uchqun (AI) -->
+<script>
+let n = 0
+</script>
+<script setup>
+/* Belgi: “Q” harfi va ayni paytda serverdagi port. Dumi — disk qulfi: signal aylanib o‘tadi, qulf chiqib-kiradi, chiroq yonadi. word — “Qo‘llanma” so‘zi bilan */
+defineProps({ word: Boolean, run: Boolean })
+const id = 'lg' + ++n
+</script>
 <template>
-  <svg class="logo" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
-  <defs>
-    <linearGradient id="lg-g" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#1b3fa8"/><stop offset=".55" stop-color="#14307c"/><stop offset="1" stop-color="#0a1836"/></linearGradient>
-    <linearGradient id="lg-t" x1="14" y1="14" x2="50" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#lg-g)"/>
-  <path d="M11.5 42.6 32 53.4l20.500-10.800" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M11.5 33.400 32 44.200l20.500-10.800" fill="none" stroke="#7ca8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path fill-rule="evenodd" fill="url(#lg-t)" d="M29.900 10.500a4.500 4.500 0 0 1 4.200 0l18 9.500a2.900 2.900 0 0 1 0 5.100l-18 9.500a4.500 4.500 0 0 1-4.200 0l-18-9.500a2.900 2.900 0 0 1 0-5.100zM32 14.200c.9 5 2.900 7.300 8.800 8.350-5.900 1.050-7.900 3.350-8.800 8.350-.9-5-2.900-7.300-8.800-8.350 5.900-1.050 7.900-3.350 8.800-8.350z"/>
-</svg>
+  <component :is="word ? 'span' : 'i'" :class="word ? 'brand lh' : 'lh lgi'" :aria-label="word ? 'Qo‘llanma' : null" :aria-hidden="word ? null : 'true'">
+    <svg class="lg" :class="{ run }" viewBox="0 0 64 64" aria-hidden="true">
+      <mask :id="id" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff" /><rect class="lg-l" x="28.500" y="32.700" width="36" height="24" rx="12" fill="#000" /></mask>
+      <g :mask="`url(#${id})`"><rect class="lg-r" x="8" y="8" width="42.500" height="42.500" rx="15.500" pathLength="100" /><rect class="lg-p" x="8" y="8" width="42.500" height="42.500" rx="15.500" pathLength="100" /></g>
+      <g class="lg-l"><rect class="lg-b" x="32.700" y="36.900" width="27.600" height="15.600" rx="7.800" /><circle class="lg-d" cx="52.400" cy="44.700" r="3.300" /></g>
+    </svg><template v-if="word">o‘llanma</template>
+  </component>
 </template>

@@ -12,12 +12,12 @@ idx = (DIST / 'index.html').read_text()
 js = re.search(r'src="\./(assets/index-[\w-]+\.js)"', idx).group(1)
 css = re.search(r'href="\./(assets/style-[\w-]+\.css)"', idx).group(1)
 css_text = (DIST / css).read_text()
-page = f'''<title>Frontend qo‘llanma</title>
+page = f'''<title>Qo‘llanma</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Full-stack + AI qo‘llanma: 7 tom, 101 bob, 696 mashq va 227 interaktiv 3D simulyatsiya — hammasi brauzerning o‘zida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Onest:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 {css_text}
 </style>
@@ -49,11 +49,16 @@ for f in sorted((DIST / 'assets').glob('*.wasm')):
     files['assets/' + f.name] = str(f)
 for cj in sorted(p for g in ('content*.json', 'specs-t*.json') for p in (ROOT.parent / 'app' / 'public').glob(g)):
     files[cj.name] = str(cj)
+# 3D sahna va panel qurilmalari: shakl, suratlar
+for d in ('film', 'obj'):
+    for f in sorted((ROOT.parent / 'app' / 'public' / d).iterdir()):
+        files[f'{d}/{f.name}'] = str(f)
 (OUT / 'files.json').write_text(json.dumps(files, indent=1))
 # local test copy wrapped like the host skeleton
 T = OUT / 'test'
 if T.exists(): shutil.rmtree(T)
 (T / 'assets').mkdir(parents=True)
-for k, v in files.items(): shutil.copy(v, T / k)
+for k, v in files.items():
+    (T / k).parent.mkdir(parents=True, exist_ok=True); shutil.copy(v, T / k)
 (T / 'index.html').write_text('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>')
 print('page', len(page) // 1024, 'KB; files', len(files), sum(pathlib.Path(v).stat().st_size for v in files.values()) // 1024, 'KB')

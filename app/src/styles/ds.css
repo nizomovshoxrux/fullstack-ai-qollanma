@@ -4,7 +4,7 @@
 .ds-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
 @container sim (max-width: 640px) { .ds-2 { grid-template-columns: minmax(0, 1fr); } }
 .ds-pv { background: var(--pg); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; place-items: center; transition: background .6s var(--ease); }
-.ds-card { width: 100%; max-width: 320px; display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--ln); box-shadow: 0 12px 26px -18px rgb(10 25 60 / .6); cursor: pointer; transition: background .6s var(--ease), border-color .6s var(--ease); }
+.ds-card { width: 100%; max-width: 320px; display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--ln); box-shadow: 0 12px 26px -18px rgb(29 33 38 / .6); cursor: pointer; transition: background .6s var(--ease), border-color .6s var(--ease); }
 .ds-x { all: unset; box-sizing: border-box; cursor: pointer; border-radius: 6px; transition: color .6s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .25s; }
 .ds-x:focus-visible { box-shadow: 0 0 0 3px var(--blue); }
 .ds-x.on, .ds-card.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue-s); }
@@ -27,7 +27,7 @@
 .ds-ty > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow: hidden; display: grid; gap: 6px; transition: width .5s var(--ease); min-height: 100%; box-sizing: border-box; align-content: center; } .ds-ty.bad > div { border-color: var(--coral); box-shadow: inset -7px 0 0 -4px var(--coral); }
 .ds-ty b, .ds-ty strong { line-height: 1.15; color: var(--head); letter-spacing: -.015em; white-space: nowrap; transition: font-size .5s var(--ease); } .ds-ty p { margin: 0; line-height: 1.5; color: var(--body); } .ds-ty small { color: var(--muted); }
 .ds-mo { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px; display: grid; gap: 12px; justify-items: start; align-content: space-between; overflow: hidden; min-height: 132px; }
-.ds-ts { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 11px; padding: 10px 14px; display: grid; gap: 1px; box-shadow: 0 14px 28px -18px rgb(10 25 60 / .6); } .ds-ts b { font-size: 14.5px; color: var(--head); } .ds-ts span { font-size: 13.5px; color: var(--muted); }
+.ds-ts { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 11px; padding: 10px 14px; display: grid; gap: 1px; box-shadow: 0 14px 28px -18px rgb(29 33 38 / .6); } .ds-ts b { font-size: 14.5px; color: var(--head); } .ds-ts span { font-size: 13.5px; color: var(--muted); }
 .ds-w { font-size: 13.5px !important; line-height: 1.35; }
 .ds-mid { align-self: center; margin: 0; } .ds-why { background: var(--panel); }
 .rl-no { color: var(--coral); font-size: .72em; font-weight: 600; }

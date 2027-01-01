@@ -8,6 +8,7 @@ import { runnable } from './lib/playground.js'
 import Toasts from './components/Toasts.vue'
 import Confetti from './components/Confetti.vue'
 import Icon from './components/Icon.vue'
+import Logo from './components/Logo.vue'
 import Dashboard from './views/Dashboard.vue'
 import VolumeView from './views/VolumeView.vue'
 import ChapterView from './views/ChapterView.vue'
@@ -19,7 +20,7 @@ import ReviewView from './review/ReviewView.vue'
 import GlossaryView from './views/GlossaryView.vue'
 import AccountModal from './components/AccountModal.vue'
 import { BACKEND, auth, initAuth } from './lib/backend.js'
-import { route } from './lib/router.js'
+import { route, VT } from './lib/router.js'
 import { content, contentError, loadVolume, startSync, checkAchievements, profile } from './lib/store.js'
 import { VOLUMES } from './lib/volumes.js'
 import { queue } from './lib/srs.js'
@@ -83,16 +84,16 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
       <Topbar @menu="menu = !menu" @search="search = true" />
       <main id="main" tabindex="-1">
         <div v-if="!content" class="boot">
-          <svg width="220" height="40" viewBox="0 0 220 40" aria-hidden="true"><path class="boot-l" d="M10 20 H210" pathLength="1" /><circle v-for="i in 5" :key="i" class="boot-d" :cx="10 + (i - 1) * 50" cy="20" r="7" :style="{ animationDelay: i * 120 + 'ms' }" /></svg>
+          <Logo run />
           <p v-if="!contentError">Qo‘llanma yuklanmoqda…</p>
           <p v-else>Qo‘llanmani yuklab bo‘lmadi. Sahifani yangilang.</p>
         </div>
-        <Transition v-else name="page" mode="out-in">
+        <Transition v-else name="page" :css="!VT" :mode="VT ? undefined : 'out-in'">
           <component :is="view" :key="viewKey" />
         </Transition>
       </main>
       <footer v-if="content" class="foot">
-        <span>Full-stack + AI qo‘llanma · {{ VOLUMES.length }} tom · holat: 2026-yil dekabr</span>
+        <span>Qo‘llanma: full-stack va AI, {{ VOLUMES.length }} tom. Ma’lumotlar 2026-yil dekabr holatiga mos.</span>
         <span class="foot-s"><Icon :name="profile.synced ? 'check' : 'server'" :size="13" /> {{ profile.synced ? 'Progress hisobingizda saqlanadi' : 'Progress shu brauzerda saqlanadi' }}<template v-if="BACKEND && !auth.user"> · <button class="btn btn-ghost btn-sm" type="button" @click="auth.modal = true">Hisobga kirish</button></template></span>
       </footer>
     </div>

@@ -2,12 +2,12 @@
    Panellar — oddiy HTML (matn har doim tiniq), kabel va yorug‘lik — canvas; ikkalasini bitta kamera boshqaradi. */
 export const TINT = { blue: '#6ea6ff', teal: '#37dcc2', amber: '#ffc05c', coral: '#ff7059', violet: '#ab90ff', green: '#57df8e', cyan: '#54ceff', gray: '#a9b9d1' }
 export const U = 1.25 // panel DOM’da 1.25 barobar katta chiziladi va kichraytiriladi — yaqinlashganda ham xira bo‘lmaydi
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t
 /** Tabiiy qo‘l harakati: silliq boshlanadi va silliq to‘xtaydi (minimum-jerk). */
 export const mj = t => { t = clamp(t, 0, 1); return t * t * t * (10 + t * (6 * t - 15)) }
-const out3 = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3)
+export const out3 = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3)
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')
-const bez = (p, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]] }
+export const bez = (p, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]] }
 const SPR = new Map() // yorug‘lik dog‘i: bir marta chiziladi, keyin faqat ko‘chiriladi
 function glow(hex) { let c = SPR.get(hex); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32), k = rgb(hex); g.addColorStop(0, `rgba(${k},1)`); g.addColorStop(.25, `rgba(${k},.55)`); g.addColorStop(1, `rgba(${k},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); SPR.set(hex, c); return c }
 
@@ -15,8 +15,12 @@ export class World {
   constructor(host, back, front, o = {}) {
     Object.assign(this, { host, back, front, o, N: new Map(), lanes: new Map(), flows: [], dots: [], rings: [], anims: [], on: false, t: 0, W: 0, H: 0, idle: true, focusIds: null })
     this.cam = { x: 500, y: 280, z: .6, vx: 0, vy: 0, vz: 0, tx: 500, ty: 280, tz: .6, w: 3 }; this.par = { x: 0, y: 0, tx: 0, ty: 0 }; this.user = { x: 0, y: 0, z: 1 }
-    this.g = back.getContext('2d'); this.f = front.getContext('2d')
+    this.init()
   }
+  init() { this.g = this.back.getContext('2d'); this.f = this.front.getContext('2d') }
+  /** Sahnadagi nuqtaning ekrandagi joyi va masshtabi; up — yerdan balandligi. */
+  at(x, y, up = 0, d = 0) { return { x: this.sx(x, d), y: this.sy(y, d) - up, s: this.cz } }
+  crown(n) { return { x: this.sx(n.x, n.d), y: this.sy(n.y - n.h / 2, n.d) } }
   /* ---------- joylashuv ---------- */
   setNodes(list, pairs, narrow) {
     this.narrow = narrow; const pw = narrow ? 228 : 240, W0 = narrow ? 560 : 1000, H0 = narrow ? 900 : 560, gx = narrow ? 36 : 104, gy = narrow ? 78 : 52
@@ -30,9 +34,10 @@ export class World {
   el(id, el) { const n = this.N.get(id); if (n) n.el = el }
   port(n, side, o) { return side === 'r' ? [n.x + n.w / 2, n.y + o, 1, 0] : side === 'l' ? [n.x - n.w / 2, n.y + o, -1, 0] : side === 'b' ? [n.x + o, n.y + n.h / 2, 0, 1] : [n.x + o, n.y - n.h / 2, 0, -1] }
   curve(a, b, sa, sb, bend, o) {
-    const p = this.port(a, sa, o), q = this.port(b, sb, o), dist = Math.hypot(q[0] - p[0], q[1] - p[1]), d = Math.max(34, dist * .42), nx = -(q[1] - p[1]) / (dist || 1), ny = (q[0] - p[0]) / (dist || 1)
+    const p = this.port(a, sa, o), q = this.port(b, sb, o), dist = Math.hypot(q[0] - p[0], q[1] - p[1]), d = sa === sb ? Math.min(74, 30 + dist * .2) : Math.max(34, dist * .42), nx = -(q[1] - p[1]) / (dist || 1), ny = (q[0] - p[0]) / (dist || 1)
     return [p[0], p[1], p[0] + p[2] * d + nx * bend, p[1] + p[3] * d + ny * bend, q[0] + q[2] * d + nx * bend, q[1] + q[3] * d + ny * bend, q[0], q[1]]
   }
+  sides(H, V, gapX, gapY) { return [[H[0], H[1], gapX > 30 ? 0 : 900], [V[0], V[1], gapY > 26 ? (gapX > 60 ? 60 : 0) : 900], [H[0], V[1], 70], [V[0], H[1], 70]] }
   /** Kabel yo‘li: boshqa panellar ustidan o‘tmaydigan, eng qisqa va tekis egri chiziq. */
   route(pairs) {
     this.lanes.clear(); const und = new Map()
@@ -40,7 +45,7 @@ export class World {
     for (const [k, dirs] of und) {
       const [ia, ib] = k.split('|'), a = this.N.get(ia), b = this.N.get(ib), dx = b.x - a.x, dy = b.y - a.y, H = [dx > 0 ? 'r' : 'l', dx > 0 ? 'l' : 'r'], V = [dy > 0 ? 'b' : 't', dy > 0 ? 't' : 'b']
       const gapX = Math.abs(dx) - (a.w + b.w) / 2, gapY = Math.abs(dy) - (a.h + b.h) / 2; let best = null, cost = 1e9
-      for (const [sa, sb, pen] of [[H[0], H[1], gapX > 30 ? 0 : 900], [V[0], V[1], gapY > 26 ? (gapX > 60 ? 60 : 0) : 900], [H[0], V[1], 70], [V[0], H[1], 70]]) for (const bend of [0, 70, -70, 150, -150, 240, -240]) {
+      for (const [sa, sb, pen] of this.sides(H, V, gapX, gapY)) for (const bend of [0, 70, -70, 150, -150, 240, -240]) {
         const c = this.curve(a, b, sa, sb, bend, 0); let hit = 0, len = 0, px = c[0], py = c[1]
         for (let i = 1; i <= 24; i++) { const [x, y] = bez(c, i / 24); len += Math.hypot(x - px, y - py); px = x; py = y; for (const n of this.N.values()) { const own = n === a || n === b, m = own ? -6 : 14; if (x > n.x - n.w / 2 - m && x < n.x + n.w / 2 + m && y > n.y - n.h / 2 - m && y < n.y + n.h / 2 + m) hit++ } }
         const s = hit * 260 + len + Math.abs(bend) * .9 + pen; if (s < cost) { cost = s; best = [sa, sb, bend, len] }
@@ -64,36 +69,36 @@ export class World {
   sy(y, d = 0) { const p = 1 + d * .00045; return this.H / 2 + (y - this.cy) * this.cz * p + this.par.y * d * .32 }
   /* ---------- xabar ---------- */
   /** a → b: xabar paneldan chiqadi, kabel bo‘ylab boradi va ichkariga kiradi. stop — himoyaga urilib qaytadi. */
-  fly(a, b, { c = TINT.blue, stop, first = true, last = true }, ctx, pk, wall) {
+  fly(a, b, { c = TINT.blue, stop, enc, first = true, last = true }, ctx, pk, wall) {
     const L = this.lanes.get(a + '>' + b); if (!L || !this.on) return null
-    const fo = this.follow(L.a, L.b), S = this, D = clamp(L.len * 2.7 + 560, 980, fo ? 2600 : 2000), cut = stop ? .66 : 1, fl = { L, c, t: 0, a: 1 }
+    const fo = this.follow(L.a, L.b), S = this, D = clamp(L.len * 2.7 + 560, 980, fo ? 2600 : 2000), cut = stop ? .66 : 1, fl = { L, c, enc, t: 0, a: 1 }
     if (fo) this.aim(L.a.x, L.a.y, fo.z, 3.4); else { this.frame([a, b], 3); }
     const P0 = first ? 330 : 90, P2 = last ? 300 : 60; let t = -(fo ? 420 : 200), hitAt = 0, em = 0
     return new Promise(res => this.anims.push({
       res, step(dt) {
         if (!ctx.alive()) { pk.style.opacity = 0; if (wall) wall.classList.remove('on'); fl.dead = 1; res(false); return true }
         const ms = dt * 1000 * ctx.speed.value; t += ms; if (t < 0) return false
-        if (!fl.in) { fl.in = 1; S.flows.push(fl) }
+        if (!fl.in) { fl.in = 1; S.flows.push(fl); S.act(a, .55) }
         let u, k = 1, op = 1, rot = 0
         if (t < P0) { const q = out3(t / P0); u = -(1 - q) * .0001; k = first ? lerp(.55, 1, q) : 1; op = first ? q : 1; fl.in0 = (1 - q) }
         else if (t < P0 + D * (stop ? .8 : 1)) { u = mj((t - P0) / D) ; if (stop) u = mj((t - P0) / (D * .8)) * cut; fl.in0 = 0 }
         else if (stop) {
-          if (!hitAt) { hitAt = t; const [x, y] = bez(L.c, cut); S.burst(x, y, TINT.coral, 30, 1.5); wall && wall.classList.add('hit') }
+          if (!hitAt) { hitAt = t; const [x, y] = bez(L.c, cut); S.burst(x, y, TINT.coral, 30, 1.5, L, cut); wall && wall.classList.add('hit') }
           const q = (t - hitAt) / 900; u = cut - .11 * out3(q); op = 1 - mj((q - .35) / .65); rot = -9 * out3(q); k = 1 - .25 * out3(q)
         } else { const q = mj((t - P0 - D) / P2); u = 1; fl.out = q; k = last ? 1 - .5 * q : 1; op = last ? 1 - q : 1 }
         const [x, y] = bez(L.c, clamp(u, 0, 1)), [x2, y2] = bez(L.c, clamp(u + .02, 0, 1)), A = L.a, B = L.b
         let X = x, Y = y; if (fl.in0) { X = lerp(x, A.x, fl.in0 * .22); Y = lerp(y, A.y, fl.in0 * .22) } if (fl.out) { X = lerp(x, B.x, fl.out * .3); Y = lerp(y, B.y, fl.out * .3) }
-        fl.t = clamp(u, 0, 1); fl.x = X; fl.y = Y; fl.op = op
+        fl.t = clamp(u, 0, 1); fl.x = X; fl.y = Y; fl.op = op; fl.k = k; fl.hit = hitAt ? (t - hitAt) / 900 : 0
         if (fo) { const q = mj((t - P0) / D) * (stop ? .8 : 1); S.aim(lerp(A.x, B.x, q), lerp(A.y, B.y, q), fo.z, 5) }
         const lift = Math.sin(Math.PI * clamp(u / cut, 0, 1)), cs = Math.max(S.narrow ? .86 : .8, Math.min(1.06, S.cz)) / U * k * (1 + lift * .06)
         if (!rot) rot = clamp(Math.atan2(y2 - y, Math.abs(x2 - x) + 1) * 57 * .08 * Math.sign(x2 - x || 1), -4, 4) * lift
-        const w = pk.offsetWidth * cs / 2 + 6, px = clamp(S.sx(X), w, S.W - w), py = S.sy(Y) - lift * 5
+        const w = pk.offsetWidth * cs / 2 + 6, sp = S.at(X, Y, lift * 5 + (S.pkUp || 0), 0, clamp(u, 0, 1), L), px = clamp(sp.x, w, S.W - w), py = sp.y
         pk.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-50%) rotate(${rot.toFixed(2)}deg) scale(${cs.toFixed(3)})`; pk.style.opacity = op.toFixed(2)
-        if (wall && stop) { const [wx, wy] = bez(L.c, cut + .07), [vx, vy] = bez(L.c, cut + .1); wall.classList.toggle('on', t > P0 * .4); wall.style.transform = `translate3d(${S.sx(wx).toFixed(1)}px,${S.sy(wy).toFixed(1)}px,0) translate(-50%,-50%) rotate(${(Math.atan2(vy - wy, vx - wx) * 57.3).toFixed(1)}deg)`; wall.style.setProperty('--r', -(Math.atan2(vy - wy, vx - wx) * 57.3).toFixed(1) + 'deg') }
+        if (wall && stop) { const [wx, wy] = bez(L.c, cut + .07), [vx, vy] = bez(L.c, cut + .1), wp = S.at(wx, wy, S.wallUp || 0); fl.wall = [wx, wy, vx - wx, vy - wy, clamp((t - P0 * .4) / 420, 0, 1)]; wall.classList.toggle('on', t > P0 * .4); wall.style.transform = `translate3d(${wp.x.toFixed(1)}px,${wp.y.toFixed(1)}px,0) translate(-50%,-50%) rotate(${(Math.atan2(vy - wy, vx - wx) * 57.3).toFixed(1)}deg)`; wall.style.setProperty('--r', -(Math.atan2(vy - wy, vx - wx) * 57.3).toFixed(1) + 'deg') }
         em += ms; while (em > 16 && u > 0 && u < 1 && !hitAt) { em -= 16; const s = Math.random(); S.dots.push({ x: X + (Math.random() - .5) * 9, y: Y + (Math.random() - .5) * 9, vx: (Math.random() - .5) * 16 - (x2 - x) * 2.2, vy: (Math.random() - .5) * 16 - (y2 - y) * 2.2, r: .8 + s * 1.9, l: .35 + s * .55, m: .9, c, b: 1 }) }
         const fin = stop ? hitAt && t > hitAt + 900 : t >= P0 + D + P2
         if (!fin) return false
-        if (!stop) { if (last) S.burst(x, y, c, 16, 1) } else if (wall) setTimeout(() => wall.classList.remove('on', 'hit'), 500)
+        if (!stop) { if (last) S.burst(x, y, c, 16, 1, L, 1); S.act(b, 1.25) } else if (wall) setTimeout(() => wall.classList.remove('on', 'hit'), 500)
         if (last || stop) pk.style.opacity = 0; fl.dead = 1; res(true); return true
       },
     }))
@@ -101,17 +106,20 @@ export class World {
   /** Panelning o‘z ichidagi ish: yorliq panel ustida ko‘tariladi, kamera yaqinlashadi. */
   work(a, { c = TINT.blue, ms = 1500 }, ctx, pk) {
     const n = this.N.get(a), S = this; if (!n || !this.on) return null
-    const z = Math.min(1.1, this.zoomFor({ w: n.w * 1.9, h: n.h * 1.75 }, 1.1)); this.aim(n.x, n.y - 12, z, 3); this.home(); let t = -260
+    const z = Math.min(1.1, this.zoomFor({ w: n.w * 1.9, h: n.h * 1.45 }, 1.1)); this.aim(n.x, n.y - 12, z, 3); this.home(); this.focusIds = [a]; let t = -260, on = 0
     return new Promise(res => this.anims.push({ res, step(dt) {
       if (!ctx.alive()) { pk.style.opacity = 0; res(false); return true }
-      t += dt * 1000 * ctx.speed.value; if (t < 0) return false
-      const q = out3(t / 420), e = mj((t - ms + 360) / 360), cs = Math.max(.86, Math.min(1.06, S.cz)) / U * lerp(.7, 1, q), w = pk.offsetWidth * cs / 2 + 6
-      pk.style.transform = `translate3d(${clamp(S.sx(n.x, n.d), w, S.W - w).toFixed(1)}px,${Math.max(20, S.sy(n.y - n.h / 2, n.d) - 4 - 14 * q - 16 * e).toFixed(1)}px,0) translate(-50%,-50%) scale(${cs.toFixed(3)})`; pk.style.opacity = (q * (1 - e)).toFixed(2)
+      t += dt * 1000 * ctx.speed.value; if (t < 0) return false; if (!on) { on = 1; S.act(a, 1.4) }
+      const cr = S.crown(n), q = out3(t / 420), e = mj((t - ms + 360) / 360), cs = Math.max(.86, Math.min(1.06, S.cz)) / U * lerp(.7, 1, q), w = pk.offsetWidth * cs / 2 + 6
+      pk.style.transform = `translate3d(${clamp(cr.x, w, S.W - w).toFixed(1)}px,${Math.max(20, cr.y - 4 - 14 * q - 16 * e).toFixed(1)}px,0) translate(-50%,-50%) scale(${cs.toFixed(3)})`; pk.style.opacity = (q * (1 - e)).toFixed(2)
       if (t < ms) return false; pk.style.opacity = 0; res(true); return true
     } }))
   }
   /** Yozuvsiz uchqun: kabel bo‘ylab yorug‘lik o‘tadi (xarita va fon uchun). */
   comet(a, b, c) { const L = this.lanes.get(a + '>' + b) || this.lanes.get(b + '>' + a); if (!L || !this.on) return; const S = this, D = clamp(L.len * 3.4, 800, 1900), fl = { L, c, t: 0, a: 1 }, rev = !this.lanes.has(a + '>' + b); let t = 0; if (rev) fl.L = { ...L, c: [L.c[6], L.c[7], L.c[4], L.c[5], L.c[2], L.c[3], L.c[0], L.c[1]], id: '~' + L.id }; this.flows.push(fl); this.anims.push({ res() {}, step(dt) { t += dt * 1000; fl.t = mj(t / D); const [x, y] = bez(fl.L.c, fl.t); fl.x = x; fl.y = y; fl.op = .8; if (t < D) return false; S.burst(x, y, c, 8, .7); fl.dead = 1; return true } }) }
+  info() {}
+  act() {}
+  dispose() { this.stop() }
   burst(x, y, c, n = 16, p = 1) { this.rings.push({ x, y, c, t: 0, p }); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (40 + Math.random() * 130) * p; this.dots.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1 + Math.random() * 2, l: .4 + Math.random() * .6, m: .93, c }) } }
   /* ---------- kadr ---------- */
   resize() { const w = this.host.clientWidth, h = this.host.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w || !h) return false; if (w === this.W && h === this.H && r === this.R) return true; this.W = w; this.H = h; this.R = r; for (const c of [this.back, this.front]) { c.width = Math.round(w * r); c.height = Math.round(h * r) } return true }
@@ -124,10 +132,13 @@ export class World {
     for (let s = dt, h; s > 0; s -= h) { h = Math.min(s, .016); for (const [p, v, q] of [['x', 'vx', 'tx'], ['y', 'vy', 'ty'], ['z', 'vz', 'tz']]) { const w = c.w; c[v] += (w * w * (c[q] - c[p]) - 2 * w * c[v]) * h; c[p] += c[v] * h } }
     const e = 1 - Math.exp(-dt * 5); for (const k of ['x', 'y', 'z']) u[k] += ((u['t' + k] ?? (k === 'z' ? 1 : 0)) - u[k]) * (dt ? e : 1); this.par.x += (this.par.tx - this.par.x) * e; this.par.y += (this.par.ty - this.par.y) * e
     const br = this.idle && dt ? 1 : 0; this.cx = c.x + u.x + Math.sin(this.t * .31) * 7 * br; this.cy = c.y + u.y + Math.cos(this.t * .37) * 4 * br; this.cz = c.z * u.z
-    const far = this.cz < .6; if (far !== this.far) { this.far = far; this.host.classList.toggle('far', far) } const iz = clamp(.84 / this.cz, 1, 2.3); if (Math.abs(iz - (this.iz || 0)) > .02) { this.iz = iz; this.host.style.setProperty('--iz', iz.toFixed(2)) }
+    const far = this.cz < (this.farAt || .6); if (far !== this.far) { this.far = far; this.host.classList.toggle('far', far) } const iz = clamp(.84 / this.cz, 1, 2.3); if (Math.abs(iz - (this.iz || 0)) > .02) { this.iz = iz; this.host.style.setProperty('--iz', iz.toFixed(2)) }
+    this.pose(far)
+    this.draw(dt)
+  }
+  pose(far) {
     for (const n of this.N.values()) { if (!n.el) continue; const s = this.cz * (1 + n.d * .00045) / U, rx = clamp((n.x - this.cx) * this.cz / this.W, -.6, .6), ry = clamp((n.y - this.cy) * this.cz / this.H, -.6, .6), a = far ? 15 : 7
       n.el.style.transform = `translate3d(${this.sx(n.x, n.d).toFixed(2)}px,${this.sy(n.y, n.d).toFixed(2)}px,0) translate(-50%,-50%) perspective(1100px) rotateY(${(-rx * a + this.par.x * 1.6).toFixed(2)}deg) rotateX(${(ry * a * .7 - this.par.y * 1.3).toFixed(2)}deg) scale(${s.toFixed(4)})` }
-    this.draw(dt)
   }
   path(x, c, t0 = 0, t1 = 1) { const n = Math.max(2, Math.ceil(34 * (t1 - t0))); x.beginPath(); for (let i = 0; i <= n; i++) { const [a, b] = bez(c, lerp(t0, t1, i / n)); i ? x.lineTo(this.sx(a), this.sy(b)) : x.moveTo(this.sx(a), this.sy(b)) } }
   draw(dt) {
@@ -137,7 +148,7 @@ export class World {
     g.lineJoin = 'round'; const live = new Map(this.flows.map(x => [x.L.id, x])), foc = this.focusIds
     for (const l of this.lanes.values()) { g.lineCap = 'round'
       const near = !foc || (foc.includes(l.a.id) && foc.includes(l.b.id)), a = near ? 1 : .3
-      this.path(g, l.c); g.strokeStyle = `rgba(4,9,20,${.75 * a})`; g.lineWidth = 7 * Math.max(.5, z); g.stroke(); g.strokeStyle = `rgba(128,160,215,${.34 * a})`; g.lineWidth = Math.max(1, 1.7 * z); g.stroke()
+      this.path(g, l.c); g.strokeStyle = `rgba(10,11,13,${.75 * a})`; g.lineWidth = 7 * Math.max(.5, z); g.stroke(); g.strokeStyle = `rgba(128,160,215,${.34 * a})`; g.lineWidth = Math.max(1, 1.7 * z); g.stroke()
       const e = l.c, [hx, hy] = [this.sx(e[6]), this.sy(e[7])], an = Math.atan2(e[7] - e[5], e[6] - e[4]), h = 6.5 * Math.max(.62, z); g.fillStyle = `rgba(150,182,236,${.75 * a})`; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - h * 1.5 * Math.cos(an - .42), hy - h * 1.5 * Math.sin(an - .42)); g.lineTo(hx - h * 1.5 * Math.cos(an + .42), hy - h * 1.5 * Math.sin(an + .42)); g.fill()
       if ((this.idle || near) && !live.has(l.id)) { const t = (this.t * .16 + l.ph) % 1, [x, y] = bez(l.c, t), s = (this.idle ? 13 : 9) * Math.max(.6, z), al = Math.sin(Math.PI * t) * (this.idle ? .9 : .4); g.globalAlpha = al; g.drawImage(glow('#8fb8ff'), this.sx(x) - s, this.sy(y) - s, s * 2, s * 2); g.globalAlpha = 1 } // kabelda sokin trafik
     }

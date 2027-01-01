@@ -28,12 +28,12 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '')
 <template>
   <header class="top">
     <button class="top-menu ib" type="button" aria-label="Menyuni ochish" @click="emit('menu')"><Icon name="menu" :size="20" /></button>
-    <div class="crumbs"><a href="#" class="crumb-home">Qo‘llanma</a><Icon name="chevR" :size="14" /><span>{{ crumb }}</span></div>
+    <div class="crumbs"><a href="#" class="crumb-home">Bosh sahifa</a><Icon v-if="route.name !== 'home'" name="chevR" :size="14" /><span v-if="route.name !== 'home'">{{ crumb }}</span></div>
     <button class="top-search" type="button" @click="emit('search')"><Icon name="search" :size="16" /><span>Qidirish</span><kbd>{{ isMac ? '⌘' : 'Ctrl' }} K</kbd></button>
     <button class="top-search-m ib" type="button" aria-label="Qidirish" @click="emit('search')"><Icon name="search" :size="19" /></button>
     <div class="top-streak" :class="{ on: streak > 0 }" :title="`Seriya: ${streak} kun · bugun ${todayXp}/${DAILY_GOAL} XP`"><Icon name="flame" :size="17" /><b>{{ streak }}</b></div>
     <a class="top-xp" :class="{ bump }" href="#yutuqlar" :title="`${level.n}-daraja · ${level.name}`">
-      <Ring :value="level.pct" :size="26" :width="3.2" color="var(--amber)" />
+      <Ring :value="level.pct" :size="26" :width="3.2" color="var(--acc)" />
       <span><b>{{ xpTotal }}</b> XP</span>
     </a>
     <template v-if="BACKEND && auth.ready">

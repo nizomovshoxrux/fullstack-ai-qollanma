@@ -5,8 +5,7 @@ import ExerciseCard from '../components/ExerciseCard.vue'
 import SimBlock from '../sim/SimBlock.vue'
 import QBlock from '../review/QBlock.vue'
 import TermPop from '../components/TermPop.vue'
-import Model3D from '../components/Model3D.vue'
-import { chapterSpec } from '../lib/models3d.js'
+import HeroObj from '../components/HeroObj.vue'
 import { loadGlossary, markTerms } from '../lib/terms.js'
 import { bindIzoh } from '../lib/izoh.js'
 import { route, go, chHash, exAnchor } from '../lib/router.js'
@@ -112,8 +111,8 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
   <div v-if="ch" class="page chv" :style="{ '--z': zone.css, '--zb': zone.bg }">
     <div class="rprog" aria-hidden="true"><i :style="{ transform: `scaleX(${prog})` }"></i></div>
     <header class="chv-hero">
+      <HeroObj :vol="vol" />
       <div class="chv-hero-in">
-        <Model3D :spec="chapterSpec(vol, ch.num, ch.short)" />
         <div class="chv-k"><span class="chv-st">{{ ch.num }}</span><a class="chv-vol" :href="'#tom-' + vol">{{ vol }}-tom · {{ V.title }}</a><span class="chv-dot">·</span><span>{{ ch.zonename || 'Kirish' }}</span></div>
         <h1 class="chv-t" v-html="ch.title"></h1>
         <p class="chv-en">{{ ch.en }}</p>
@@ -150,9 +149,9 @@ const leftEx = computed(() => (ch.value ? ch.value.exercises.filter(id => !(P.ex
           <div class="chv-end-st"><Icon :name="pr.read ? 'check' : 'flag'" :size="22" :stroke="2.6" /></div>
           <div class="chv-end-b">
             <h2 class="chv-end-t">{{ pr.read ? 'Bob o‘qilgan' : 'Bob oxiriga yetdingiz' }}</h2>
-            <p v-if="!pr.read">Bobni o‘qib chiqqan bo‘lsangiz belgilang — bekat yonadi va {{ READ_XP }} XP olasiz.</p>
-            <p v-else-if="leftEx.length">Bekatni to‘liq yoqish uchun yana {{ leftEx.length }} ta mashq qoldi.</p>
-            <p v-else>Bekat to‘liq yondi: bob o‘qilgan va barcha mashqlar bajarilgan.</p>
+            <p v-if="!pr.read">Bobni o‘qib chiqqan bo‘lsangiz, belgilang: uyaning chirog‘i yonadi va {{ READ_XP }} XP olasiz.</p>
+            <p v-else-if="leftEx.length">Chiroq yashil bo‘lishi uchun yana {{ leftEx.length }} ta mashq qoldi.</p>
+            <p v-else>Chiroq yashil: bob o‘qilgan va hamma mashq bajarilgan.</p>
             <div class="chv-end-a">
               <button v-if="!pr.read" class="btn btn-pri" type="button" @click="finish"><Icon name="check" :size="15" :stroke="3" /> O‘qib chiqdim · +{{ READ_XP }} XP</button>
               <a v-if="leftEx.length" class="btn btn-soft" :href="chHash(vol, ch.num, exAnchor(leftEx[0]))"><Icon name="pencil" :size="15" /> {{ exShort(leftEx[0]) }}-mashqqa</a>

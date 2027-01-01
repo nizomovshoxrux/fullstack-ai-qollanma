@@ -1,5 +1,6 @@
-import { reactive } from 'vue'
+import { nextTick, reactive } from 'vue'
 
+const EMPTY = { name: 'home', vol: null, ch: null, sec: null, ex: null, sim: null }
 export const route = reactive({ name: 'home', vol: null, ch: null, sec: null, ex: null, sim: null, hash: '' })
 
 function parse(raw) {
@@ -25,10 +26,21 @@ function parse(raw) {
 }
 function apply() {
   const r = parse(location.hash)
-  Object.assign(route, { name: 'home', vol: null, ch: null, sec: null, ex: null, sim: null }, r, { hash: location.hash })
+  Object.assign(route, EMPTY, r, { hash: location.hash })
 }
 apply()
-window.addEventListener('hashchange', apply)
+/* Sahifa almashishi: bosilgan uya, blok yoki karta silliq kattalashib, yangi sahifaning sarlavha paneliga aylanadi (View Transitions) */
+export const VT = typeof document !== 'undefined' && !!document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
+let hit = null, hitAt = 0
+if (VT) document.addEventListener('click', e => { hit = e.target.closest?.('.bay, .ru, .chc, .pn-a') || null; hitAt = performance.now() }, true)
+function change() {
+  const next = parse(location.hash), page = r => r.name + '|' + r.vol + '|' + r.ch + '|' + r.sim
+  if (!VT || document.hidden || page({ ...EMPTY, ...next }) === page(route)) return apply()
+  const el = hit && performance.now() - hitAt < 900 && hit.isConnected ? hit : null; hit = null
+  if (el) { document.querySelectorAll('.chv-hero, .vv-hero').forEach(h => (h.style.viewTransitionName = 'none')); el.style.viewTransitionName = 'panel' }
+  const t = document.startViewTransition(async () => { apply(); await nextTick(); await nextTick(); if (el) el.style.viewTransitionName = '' }); t.ready.catch(() => {}); t.finished.catch(() => {})
+}
+window.addEventListener('hashchange', change)
 
 export function go(hash) {
   if (!hash.startsWith('#')) hash = '#' + hash
