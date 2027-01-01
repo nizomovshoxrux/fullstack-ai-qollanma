@@ -43,6 +43,8 @@ npm install -g @anthropic-ai/claude-code@latest   # Node.js 22+; sudo’siz!
 
 ## Qayerda ishlaydi
 
+Claude Code bitta dastur, lekin unga kiradigan eshiklari bir nechta. Farqi — kod sizning kompyuteringizda ishlaydimi yoki bulutda.
+
 | Qayerda | Kod qayerda ishlaydi | Qachon |
 |---|---|---|
 | **Terminal** (`claude`) | Kompyuteringizda | Asosiysi, hamma imkoniyat bor |
@@ -55,6 +57,8 @@ npm install -g @anthropic-ai/claude-code@latest   # Node.js 22+; sudo’siz!
 Agentning ishlashi hammasida bir xil.
 
 ## Birinchi sessiya
+
+Loyiha papkasiga kirib, bitta buyruq yozasiz — suhbat ochiladi. Birinchi vazifa kichik bo‘lsin: agent nima qilishini kuzatib, unga ko‘nikasiz.
 
 ```bash
 cd ~/code/taskflow

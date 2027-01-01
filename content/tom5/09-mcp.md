@@ -69,6 +69,8 @@ Bir xil nomli server bir nechta joyda bo‘lsa, bittasi tanlanadi: tashkilot > `
 
 ## .mcp.json
 
+Loyihaga kerakli serverlar ro‘yxati shu faylda turadi va git’ga qo‘shiladi: yangi hamkasb loyihani ochsa, xuddi shu serverlar unga ham taklif qilinadi. Kalitlar esa faylga yozilmaydi.
+
 ```json
 {
   "mcpServers": {
@@ -100,6 +102,8 @@ Bir xil nomli server bir nechta joyda bo‘lsa, bittasi tanlanadi: tashkilot > `
 
 ## Autentifikatsiya
 
+Server “sen kimsan?” deb so‘raydi. Kalitni faylga yozib qo‘yish eng yomon yo‘l, yaxshilari uchta:
+
 - **OAuth** — suhbatda `/mcp` ni ochib, serverni tanlaysiz va brauzerda kirasiz. Kalitni o‘zingiz ko‘chirmaysiz.
 - **Doimiy kalit** — `headers` da, `${…}` orqali.
 - **claude.ai’dagi ulanishlar** Claude Code’da ham ko‘rinadi.
@@ -121,6 +125,8 @@ Ishlatmaydigan serverni `/mcp` da o‘chirib qo‘ying. Qancha joy olayotganini 
 
 ## Asboblar, resurslar, promptlar
 
+MCP server uch xil narsa bera oladi: bajariladigan funksiya, o‘qiladigan ma’lumot va tayyor buyruq.
+
 - **Funksiyalar** to‘liq nomi bilan: `mcp__<server>__<asbob>`, masalan `mcp__github__create_issue`. Ruxsatlarda ham shu nom yoziladi.
 - **Ma’lumotlar** `@` bilan: “`@github:issue://123` ni tahlil qil”.
 - **Tayyor ko‘rsatmalar** buyruq kabi: `/github:review-pr (MCP)`.
@@ -141,6 +147,8 @@ Juda katta javob agent xotirasini to‘ldirib yubormasin:
 Server o‘zingizniki bo‘lsa (4-tom 9-bob), qisqa javob va sahifalar bilan qaytaring. Xavfli funksiyaga `_meta["anthropic/requiresUserInteraction"]: true` qo‘ying: u har safar, hatto `auto` rejimda ham so‘raladi.
 
 ## TaskFlow: MCP to‘plami
+
+Loyihamizga to‘rt server yetadi. E’tibor bering: bazaga ulangani faqat **o‘qiydi**.
 
 | Server | Turi | Nima uchun |
 |---|---|---|

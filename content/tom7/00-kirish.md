@@ -41,6 +41,8 @@ Ish boshlashdan oldin bitta qog‘ozga yozing: **menda nima bor va qaysi biri yo
 
 ## Kim hujum qiladi
 
+Ko‘p hujum shaxsan sizga qaratilmagan: dastur internetdagi hamma manzilni bir xil tekshiradi. Kim kelishini bilsangiz, undan nima kutishni ham bilasiz.
+
 | Kim | Nima istaydi | Qanday keladi |
 |---|---|---|
 | **Avtomatik dasturlar** | Ochiq eshik, kim bo‘lsa ham | Kecha-kunduz, hammaga bir xil |
@@ -102,6 +104,8 @@ Qonunlar o‘zgaradi. Aniq holat bo‘yicha [lex.uz](https://lex.uz/acts/-111453
 :::
 
 ## Bu tomni qanday o‘qish kerak
+
+Hamma bobni ketma-ket o‘qish shart emas. O‘zingizni toping:
 
 | Siz kimsiz | Shulardan boshlang |
 |---|---|

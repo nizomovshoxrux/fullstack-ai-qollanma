@@ -281,6 +281,8 @@ Buni qo‘lda yozmaysiz: NestJS’da koddan o‘zi yasaladi (`@nestjs/swagger`, 
 
 ## REST, GraphQL va boshqalar
 
+Ilova bilan server gaplashishining bir necha uslubi bor. REST — eng keng tarqalgani va bu kitobda ham shu ishlatiladi. Qolganlarini nomi chiqqanda tanish uchun bilib qo‘ying.
+
 | Usul | Yaxshi tomoni | Qachon |
 |---|---|---|
 | **REST + OpenAPI** | Oddiy, hamma tilda ishlaydi, javobni saqlash oson | Odatiy tanlov |

@@ -20,6 +20,8 @@ Mehmonxonada pasportingizni bir marta ko‘rsatasiz, keyin xona kartasi bilan yu
 
 ## Atamalar
 
+Bu so‘zlar ko‘p adashtiriladi. Mehmonxonani eslang: ismingizni aytish — bir narsa, pasport ko‘rsatish — boshqa, xona kartasi — uchinchisi.
+
 | Atama | Qaysi savolga javob | Misol |
 |---|---|---|
 | **Identifikatsiya** | Kimman deyapti? | Email yozdi |
@@ -117,6 +119,8 @@ Odam kirdi. Keyingi so‘rovda server uni qanday taniydi? Ikki yo‘l bor:
 
 ## JWT
 
+**JWT** — ichida “bu Aziz, 15 daqiqaga ruxsat” deb yozilgan va imzolangan qisqa matn. Uni o‘zgartirsa, imzo mos kelmay qoladi. Diqqat: matn **shifrlanmagan**, uni hamma o‘qiy oladi, faqat o‘zgartira olmaydi. Ichidagi maydonlar:
+
 ::: sim jwt | Har qismni bosing: sarlavha, ma’lumot, imzo va ichidagi maydonlar.
 :::
 
@@ -192,6 +196,8 @@ const payload = await this.jwt.verifyAsync<AccessPayload>(token)     // xato →
 
 ## Access va refresh token’lar
 
+Bitta uzoq muddatli token o‘g‘irlansa, hujumchi bir oy yuradi. Shuning uchun ikkita beriladi: **access** — qisqa, har so‘rovda ishlatiladi; **refresh** — uzoq, faqat yangi access olish uchun. Birinchisi o‘g‘irlansa, 15 daqiqada o‘ladi, ikkinchisini esa bekor qilsa bo‘ladi.
+
 ::: sim jwt-refresh | Avval oddiy kun, keyin o‘g‘irlangan token: server buni qanday payqaydi?
 :::
 
@@ -263,6 +269,8 @@ app.enableCsrfProtection({
 :::
 
 ## NestJS’da autentifikatsiya moduli
+
+Endi hammasini bitta joyga yig‘amiz. Asosiy fikr: **hamma manzil o‘z-o‘zidan yopiq**, ochiq bo‘lishi kerak bo‘lganini alohida belgilaymiz. Shunda yangi manzilni himoyalash esdan chiqmaydi.
 
 ```ts
 // auth.module.ts
@@ -384,6 +392,8 @@ Buni qo‘lda yozmang, `openid-client` kutubxonasini oling.
 
 ## Muqobillar: o‘zingiz yozasizmi yoki tayyor yechim?
 
+Kirish tizimini o‘zingiz yozish — eng ko‘p narsa o‘rgatadigan mashq. Haqiqiy loyihada esa tayyor yechim ko‘pincha xavfsizroq va arzonroq tushadi.
+
 | Yo‘l | Misol | Qachon |
 |---|---|---|
 | **O‘zingiz** (shu bob) | argon2, jose, o‘z jadvallaringiz | O‘rganish, oddiy talablar |
@@ -407,6 +417,8 @@ Buni qo‘lda yozmang, `openid-client` kutubxonasini oling.
 10. **Shifrlashni qo‘lda yozish.**
 
 ## Xavfsizlik: OWASP API2 tekshiruv ro‘yxati
+
+**API2** — OWASP ro‘yxatidagi ikkinchi xavf: kirish tizimi zaif yozilgan. Saytni ochishdan oldin har qatorni belgilab chiqing. Bo‘sh qolgan qator — tayyor ish ro‘yxati.
 
 - [ ] Parollar Argon2id bilan; o‘g‘irlanganlar ro‘yxatiga tekshiriladi.
 - [ ] Kirish, ro‘yxat, tiklash — bir xil javob; urinishlar cheklangan.

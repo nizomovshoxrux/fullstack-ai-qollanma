@@ -259,6 +259,8 @@ Tashkilot juda katta bo‘lsa, unga alohida indeks qilsa ham bo‘ladi.
 
 ## ORM’lar bilan
 
+Bazaga ORM orqali murojaat qilsangiz, vektor ustuni biroz alohida yoziladi, chunki bu tur hamma bazada yo‘q.
+
 - **Prisma 7:** `embedding Unsupported("vector(1024)")`. Qidiruv `$queryRaw` orqali, indeks migratsiyada qo‘lda.
 - **Drizzle:** `vector('embedding', { dimensions: 1024 })` va `cosineDistance()` — tayyor.
 - **Node `pg`:** `JSON.stringify(arr)` yetadi.

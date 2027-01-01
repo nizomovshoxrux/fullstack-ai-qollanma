@@ -9,10 +9,10 @@ const N = {
   f: { label: 'Exception filter', sub: 'xato → javob', icon: 'bug', x: 47, y: 84, mx: 50, my: 86, c: 'amber' },
 }
 export default {
-  title: 'NestJS’da so‘rov qaysi bekatlardan o‘tadi',
-  intro: 'So‘rov sizning kodingizga yetguncha bir necha bekatdan o‘tadi. Har biri bitta savolga javob beradi:\n**Middleware:** umumiy ishlar — jurnal, himoya headerlari.\n**Guard:** kim so‘rayapti va mumkinmi?\n**Interceptor:** ishdan oldin va keyin nima qilish kerak?\n**Pipe:** kelgan ma’lumot to‘g‘rimi?\n**Filter:** xato bo‘lsa, qanday javob qaytadi?',
+  title: 'NestJS’da so‘rov qaysi bosqichlardan o‘tadi',
+  intro: 'So‘rov sizning kodingizga yetguncha bir necha bosqichdan o‘tadi. Har biri bitta savolga javob beradi:\n**Middleware:** umumiy ishlar — jurnal, himoya headerlari.\n**Guard:** kim so‘rayapti va mumkinmi?\n**Interceptor:** ishdan oldin va keyin nima qilish kerak?\n**Pipe:** kelgan ma’lumot to‘g‘rimi?\n**Filter:** xato bo‘lsa, qanday javob qaytadi?',
   facts: [['Tartib', 'middleware → guard → interceptor → pipe → controller'], ['Xato', 'istalgan joydan → exception filter']],
-  watch: ['Guard o‘tkazmasa, pipe ishlaydimi?', 'Interceptor necha marta ishlaydi?', 'Qaysi xato qaysi bekatda to‘xtadi?'],
+  watch: ['Guard o‘tkazmasa, pipe ishlaydimi?', 'Interceptor necha marta ishlaydi?', 'Qaysi xato qaysi bosqichda to‘xtadi?'],
   nodes: N,
   seq: ['c', 'mw', 'g', 'i', 'p', 'h', 'f'],
   kinds: { req: ['So‘rov', 'amber'], res: ['Javob', 'green'], err: ['Xato', 'coral'] },
@@ -27,16 +27,16 @@ export default {
         { t: 'Controller va service', d: 'Endigina sizning kodingiz ishladi: vazifani topdi, o‘zgartirdi, bazaga yozdi.', m: [{ f: 'p', t: 'h', k: 'req', l: 'update(t_1)', set: { h: { baza: 'UPDATE' } } }] },
         { t: 'Interceptor — keyin', d: 'Javob orqaga qaytdi. Interceptor ketgan vaqtni jurnalga yozdi. Javobni o‘zgartirishi ham mumkin edi.', m: [{ f: 'h', t: 'i', k: 'res', l: 'natija', set: { i: { vaqt: '18 ms' } } }, { f: 'i', t: 'c', k: 'res', l: '200 OK', i: '{"data":{"id":"t_1","status":"done"}}' }] },
       ],
-      end: { t: 'Har bekatning bitta vazifasi', d: 'Kim → to‘g‘rimi → nima qilish. Har bekat faqat o‘z ishini qilsa, biror tekshiruv unutilib qolmaydi.' },
+      end: { t: 'Har bosqichning bitta vazifasi', d: 'Kim → to‘g‘rimi → nima qilish. Har bosqich faqat o‘z ishini qilsa, biror tekshiruv unutilib qolmaydi.' },
     },
     {
       id: '401', label: 'Token yo‘q', bad: true,
       steps: [
         { t: 'Middleware', d: 'So‘rov tokensiz keldi.', m: [{ f: 'c', t: 'mw', k: 'req', l: 'PATCH (tokensiz)' }] },
-        { t: 'Guard rad etdi', d: 'Guard token topmadi va “kirilmagan” degan xato tashladi. Keyingi bekatlar **umuman ishlamadi**: na tekshiruv, na baza.', mark: { g: 'bad' }, m: [{ f: 'mw', t: 'g', k: 'req', l: 'token yo‘q' }, { f: 'g', t: 'f', k: 'err', l: 'Unauthorized' }], ask: { q: 'Nega guard pipe’dan oldin?', o: ['Tezroq bo‘lgani uchun', 'Kirmagan odamning ma’lumotini tahlil qilish ham xavf va behuda ish'], a: 1, w: 'Avval **kim** so‘rayotganini bilamiz. Aks holda notanish odam turli ma’lumot yuborib, API’ngiz qanday tuzilganini o‘rganib oladi.' } },
+        { t: 'Guard rad etdi', d: 'Guard token topmadi va “kirilmagan” degan xato tashladi. Keyingi bosqichlar **umuman ishlamadi**: na tekshiruv, na baza.', mark: { g: 'bad' }, m: [{ f: 'mw', t: 'g', k: 'req', l: 'token yo‘q' }, { f: 'g', t: 'f', k: 'err', l: 'Unauthorized' }], ask: { q: 'Nega guard pipe’dan oldin?', o: ['Tezroq bo‘lgani uchun', 'Kirmagan odamning ma’lumotini tahlil qilish ham xavf va behuda ish'], a: 1, w: 'Avval **kim** so‘rayotganini bilamiz. Aks holda notanish odam turli ma’lumot yuborib, API’ngiz qanday tuzilganini o‘rganib oladi.' } },
         { t: 'Filter javob yasadi', d: 'Xato exception filter’ga bordi va u tushunarli javobga aylantirdi: 401. Ichki tafsilotlar unga qo‘shilmaydi.', m: [{ f: 'f', t: 'c', k: 'res', l: '401', i: 'application/problem+json', p: [['HTTP/1.1 401 Unauthorized', ''], ['WWW-Authenticate: Bearer', 'Qanday kirish kerakligi'], ['{"title":"Unauthorized","status":401}', 'Stack trace **yo‘q** — faqat logda']] }] },
       ],
-      end: { t: 'Xato ham bitta yo‘ldan', d: 'Qaysi bekatda xato bo‘lsa ham, u filter’ga boradi. Shuning uchun har joyda `try/catch` yozish shart emas.' },
+      end: { t: 'Xato ham bitta yo‘ldan', d: 'Qaysi bosqichda xato bo‘lsa ham, u filter’ga boradi. Shuning uchun har joyda `try/catch` yozish shart emas.' },
     },
     {
       id: '400', label: 'Yomon ma’lumot', bad: true,

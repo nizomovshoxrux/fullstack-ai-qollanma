@@ -284,6 +284,8 @@ async payments(@Req() req: RawBodyRequest<Request>, @Headers('x-signature') sig:
 
 ## Sirlar va ta’minot zanjiri
 
+Ikki narsa ko‘p sizib chiqadi: kodga yozib qo‘yilgan kalit va ishonib o‘rnatilgan begona paket. Ikkalasini ham avtomatik tekshiruv ushlaydi.
+
 - **Maxfiy qiymatlar** (parol, kalit) kodda ham, git’da ham turmasin: muhit o‘zgaruvchilari yoki maxsus saqlagich (Vault, bulutning Secret Manager’i). `gitleaks` ularni commit’dan oldin topadi. Bilib qolingan kalitni **almashtiring** — o‘chirish yetmaydi, git tarixida qoladi.
 - **Eng kam huquq:** dastur bazaga hammasini qila oladigan foydalanuvchi bilan ulanmasin.
 - **Paketlar:** siz o‘rnatgan paketning o‘zi buzilgan bo‘lishi mumkin. 2025-yilda mashhur npm paketlarining egalaridan hisob o‘g‘irlanib, ichiga maxfiy kalitlarni o‘g‘irlaydigan kod qo‘yilgan (“Shai-Hulud”). Himoya: lockfile, yangi versiyani bir necha kun kutib o‘rnatish (`minimumReleaseAge`), `pnpm audit`, o‘rnatish skriptlarini cheklash.
@@ -323,6 +325,8 @@ async payments(@Req() req: RawBodyRequest<Request>, @Headers('x-signature') sig:
 9. **Xavfsizlik sozlamalarini “keyinroq”ga qoldirish.**
 
 ## TaskFlow xavfsizlik tekshiruv ro‘yxati
+
+Bobdagi hamma himoya bitta ro‘yxatda. Har relizdan oldin o‘tib chiqing.
 
 - [ ] **API1–3, 5:** 8–9-boblar ro‘yxatlari bajarilgan; har manzil uchun ruxsat testlari bor.
 - [ ] **API4:** so‘rov, fayl, sahifa va vaqtga chegara; umumiy va kirish uchun rate limit; SMS va xat byudjeti.

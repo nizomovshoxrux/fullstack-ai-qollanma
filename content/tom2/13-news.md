@@ -86,6 +86,8 @@ Jadvaldagi so‘zlar: **LTS** — uzoq muddat tuzatib boriladigan versiya, serve
 
 ## Standartlar va kontraktlar
 
+**Standart** — hamma kelishib olgan qoida: shunga amal qilsangiz, boshqa dasturlar sizniki bilan gaplasha oladi. Oxirgi ikki yilda chiqqanlari:
+
 | Standart | Sana | Nima haqida | Bob |
 |---|---|---|---|
 | **OpenAPI 3.2** | 2025-09 | Bo‘lib-bo‘lib keladigan javoblar, `QUERY` metodi | 7 |
@@ -109,6 +111,8 @@ Jadvaldagi so‘zlar: **LTS** — uzoq muddat tuzatib boriladigan versiya, serve
 | 2026-07 | npm 12: paketlarning o‘rnatish skriptlari o‘zi ishlamaydi | Faqat kerakli paketga `allow-scripts` bilan ruxsat bering |
 
 ## Testlash va kuzatuv
+
+Testlarni ishlatadigan va serverni kuzatadigan asboblardagi muhim o‘zgarishlar.
 
 | Yangilik | Nima o‘zgardi |
 |---|---|

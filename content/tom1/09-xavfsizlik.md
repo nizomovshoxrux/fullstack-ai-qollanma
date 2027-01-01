@@ -225,6 +225,8 @@ Brauzer uchun **Authorization Code + PKCE** usuli ishlatiladi. Eski Implicit usu
 
 ## Boshqa brauzer tomonidagi hujumlar
 
+XSS va CSRF’dan tashqari yana bir nechta hiyla bor. Kamroq uchraydi, lekin himoyasi bir-ikki qator sozlama, shuning uchun hammasini yopib qo‘yish oson.
+
 | Hujum | Qanday ishlaydi | Himoya |
 |---|---|---|
 | **Clickjacking** | Saytingiz ko‘rinmas ramkada ochiladi, odam boshqa narsani bosyapman deb o‘ylaydi | `frame-ancestors 'none'` |
@@ -411,6 +413,8 @@ O‘rnatilishi bilan: CSP, HSTS, `X-Frame-Options: SAMEORIGIN`, so‘rovlar chek
 :::
 
 ## Zaifliklarni kuzatish jarayoni
+
+**Zaiflik** — siz ishlatayotgan kutubxonada topilgan xavfsizlik xatosi. Uni siz yozmagansiz, lekin yangilamasangiz, zarari sizga tegadi. Shuning uchun xabar kelishi va yangilash tartibi oldindan yo‘lga qo‘yiladi.
 
 1. **Xabar olish.** GitHub’da `nuxt/nuxt` va `vuejs/core` ning xavfsizlik xabarlariga obuna bo‘ling, repo’da Dependabot’ni yoqing.
 2. **O‘zi tekshirsin.** CI’da `pnpm audit --prod` yoki OSV-Scanner ishlasin.

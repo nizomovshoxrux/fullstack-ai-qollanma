@@ -37,6 +37,8 @@ Yana foydasi: birdan 1000 ta so‘rov kelsa, ishchi ularni o‘z tezligida bajar
 
 ## Tushunchalar va vazifa hayoti
 
+Navbat — pochta bo‘limiga o‘xshaydi: kimdir xat topshiradi, xat kutib turadi, kimdir olib borib beradi. Har ishtirokchining o‘z nomi bor:
+
 ::: sim vazifa-hayoti | Muvaffaqiyat, qayta urinish va yarim yo‘lda o‘chgan ishchi.
 :::
 
@@ -48,6 +50,8 @@ Yana foydasi: birdan 1000 ta so‘rov kelsa, ishchi ularni o‘z tezligida bajar
 - **Stalled** — ishchi olib, keyin javob bermay qo‘ygan vazifa. U boshqasiga beriladi.
 
 ## Vosita tanlash
+
+Navbatni noldan yozmaydi, tayyor kutubxona oladi. Asosiy savol — navbat qayerda saqlansin: alohida Redis’dami yoki allaqachon bor PostgreSQL’dami?
 
 | | **BullMQ + Redis** | **BullMQ 6 + PostgreSQL** | **pg-boss 12** |
 |---|---|---|---|
@@ -178,6 +182,8 @@ await maintenanceQueue.upsertJobScheduler(
 `upsert` — “bor bo‘lsa yangila”: har server chaqirsa ham, jadval bitta bo‘lib qoladi. BullMQ 6 da eski `repeat` sozlamasi olib tashlangan, faqat shu usul bor.
 
 ## NestJS bilan
+
+Ikki qism bor: API vazifani navbatga **qo‘shadi**, ishchi uni navbatdan **olib bajaradi**. Quyidagi kodda ikkalasi ham ko‘rinadi.
 
 ```ts
 // app.module.ts
@@ -311,6 +317,8 @@ await prisma.$transaction(async tx => {
 **Qachon outbox kerak:** xabar yo‘qolishi mumkin bo‘lmasa (to‘lov, tashqi tizimlar). Oddiy bildirishnomaga `COMMIT` dan keyin `queue.add` yetadi.
 
 ## Worker’lar production’da
+
+**Worker** (ishchi) — navbatdagi vazifalarni bajaradigan alohida dastur. Foydalanuvchi uni ko‘rmaydi, shuning uchun o‘chib qolsa ham hech kim sezmaydi. Quyidagilar shuning oldini oladi.
 
 - **To‘g‘ri to‘xtash.** Yangi versiya chiqayotganda server ishchiga “to‘xta” deydi (`SIGTERM`). `await worker.close()` yangi vazifa olmaydi va boshlaganini tugatadi. Docker’da kutish vaqti (`stop_grace_period`) eng uzun vazifadan katta bo‘lsin.
 - **Qotib qolgan vazifa.** Ishchi 30 soniya xabar bermasa, vazifa boshqasiga beriladi. Sababi ko‘pincha og‘ir hisob.

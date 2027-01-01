@@ -20,10 +20,12 @@ Telefon yangilangach, tugma boshqa joyga o‘tib qolgani tanish holat. Claude Co
 
 ## Xronologiya
 
-::: sim yangilik-cc | O‘n besh bekat: terminaldagi sinovdan jamoa platformasigacha.
+::: sim yangilik-cc | O‘n besh voqea: terminaldagi sinovdan jamoa platformasigacha.
 :::
 
 ## 2025: terminaldan platformagacha
+
+Bir yilda sinov dasturidan jamoalar ishlatadigan vositaga aylandi. Qaysi imkoniyat qachon paydo bo‘lganini bilsangiz, eski maqolalarni o‘qish osonlashadi.
 
 | Oy | Nima chiqdi | Sizga nima berdi |
 |---|---|---|
@@ -39,6 +41,8 @@ Telefon yangilangach, tugma boshqa joyga o‘tib qolgani tanish holat. Claude Co
 ## 2026: ko‘proq mustaqillik, xavfsizlik va jamoa
 
 ## 2026: avtonomiya, xavfsizlik va jamoa
+
+Agent uzoqroq o‘zi ishlaydigan bo‘ldi, shunga yarasha ruxsat va himoya ham kuchaydi.
 
 | Oy | Nima chiqdi |
 |---|---|
@@ -65,6 +69,8 @@ Uchta katta o‘zgarish:
 Loyihangizda chap ustundagilardan biri bo‘lsa, o‘ngdagisiga almashtiring:
 
 ## Eski konfiguratsiyani yangilash
+
+Sozlama fayllaringizda chapdagi yozuvlar bo‘lsa, o‘ngdagisiga almashtiring:
 
 | Eski | Yangi | Sababi |
 |---|---|---|

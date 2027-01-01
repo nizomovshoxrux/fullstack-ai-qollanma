@@ -688,6 +688,8 @@ jobs:
 
 ## Nimani testlash kerak
 
+Hamma narsaga test yozish shart emas: har test ham vaqt va parvarish talab qiladi. Savol oddiy — “bu buzilsa, kimdir zarar ko‘radimi?”. Ha bo‘lsa, test yozing.
+
 | Tekshiring | Tekshirmang |
 |---|---|
 | Qoidalar: muddati o‘tganmi, ruxsati bormi, narx to‘g‘rimi | Vue’ning o‘zini: `v-if` ishlashini |

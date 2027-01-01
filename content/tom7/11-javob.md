@@ -88,6 +88,8 @@ Tiklash tartibi muhim:
 
 ## Kimga aytish kerak
 
+Hujumni yashirish uni yomonlashtiradi: odamlar parolini almashtirolmay qoladi, jarima ham kattaroq bo‘ladi. Kimga va nima deyish oldindan yozib qo‘yiladi.
+
 - **Mijozlarga.** Qisqa va rost: nima bo‘ldi, qaysi ma’lumot, nima qilyapmiz, **sizdan nima kerak** (parolni almashtiring, qo‘ng‘iroqlarga ishonmang). “Hammasi nazoratda” demang, taxmin qilmang.
 - **Davlatga.** “Kiberxavfsizlik to‘g‘risida”gi qonunning 16-moddasi bunday hodisalar haqida vakolatli organga xabar berish va raqamli izlarni saqlashni talab qiladi. Kiberxavfsizlik markazining hodisalar raqami: **+998 (55) 502-10-10**, sayti — [csec.uz](https://csec.uz/en/contacts). Pul o‘g‘irlangan bo‘lsa — **102** va bank.
 - **Hamkorlarga.** Ularning kaliti sizda bo‘lgan bo‘lsa, darhol.

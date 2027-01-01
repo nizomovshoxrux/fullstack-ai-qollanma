@@ -162,6 +162,8 @@ Himoyachi AI’ning ham ruxsati kam bo‘lsin: u begona matn o‘qiydi (jurnalda
 
 ## Birinchi hafta rejasi
 
+Hammasini birdan qilib bo‘lmaydi. Quyidagi tartib eng ko‘p uchraydigan kirish yo‘llarini birinchi haftadayoq yopadi.
+
 | Kun | Ish | Natija |
 |---|---|---|
 | 1 | Tashqi yuza ro‘yxati, panellarni VPN ortiga olish | Ochiq eshiklar soni |

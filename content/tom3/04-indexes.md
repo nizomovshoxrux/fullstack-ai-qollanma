@@ -155,6 +155,8 @@ Sinab ko‘rish uchun `SET enable_seqscan = off;` yozsangiz, baza indeksni ishla
 
 ## Boshqa indeks turlari
 
+B-tree solishtirish va saralashga zo‘r. Ro‘yxat ichidan qidirish, joylashuv yoki ma’no bo‘yicha qidirish uchun esa boshqa tuzilishdagi indekslar bor.
+
 | Turi | Nima uchun | Misol |
 |---|---|---|
 | **GIN** | “Ichida bormi?”: JSON, ro‘yxat, matn qidiruvi | `CREATE INDEX ON tasks USING gin (meta jsonb_path_ops)` |

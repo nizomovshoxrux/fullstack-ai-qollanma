@@ -23,6 +23,8 @@ Kam ishlatiladigan yoki eskirgan narsalar batafsil o‘tilmaydi. Ular bo‘lim o
 
 ## Har mavzu bitta shablon bo‘yicha yozilgan
 
+Har texnologiya haqida bir xil savollarga javob beriladi. Jadvalni bir marta o‘qib chiqing: keyin bobda kerakli javobni qayerdan qidirishni bilasiz.
+
 | Qism | Nimaga javob beradi |
 |---|---|
 | **Vazifasi** | Bu texnologiya qaysi muammoni hal qiladi |
@@ -139,6 +141,8 @@ Bu — TypeScript: qaysi ma’lumotda qanday maydonlar borligini oldindan yozib 
 :::
 
 ## Qanday o‘qish va mashq qilish kerak
+
+Kitobni boshidan oxirigacha yodlash shart emas. Quyidagi tartib bilan bitta bob ikki-uch kunda o‘zlashadi va esda qoladi.
 
 1. **Birinchi marta tez o‘qing.** Bob boshidagi simulyatsiyani ishga tushiring, sarlavha va jadvallarga qarang. Maqsad — nima haqida ekanini bilish.
 2. **Ikkinchi marta kod bilan o‘qing.** Misol ustidagi **▶ Sinab ko‘rish** tugmasini bosing, kodni o‘zgartiring va natija qanday bo‘lishini oldindan ayting. Kod ostidagi “Bu kod nima qiladi” ro‘yxatida qatorni bossangiz, koddagi joyi bo‘yaladi.

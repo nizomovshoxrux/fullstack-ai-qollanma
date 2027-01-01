@@ -302,6 +302,8 @@ services:
 
 ## Production’dagi konteyner
 
+Kompyuteringizda ishlagan konteyner serverga chiqishdan oldin bir necha qoidaga moslanadi. Har biri bitta haqiqiy muammoning oldini oladi.
+
 - **Bitta konteyner — bitta ish:** API, ishchi va migratsiya alohida.
 - **Jurnal ekranga** yoziladi, faylga emas. Ko‘rish: `docker compose logs -f api`.
 - **To‘g‘ri to‘xtash:** `CMD` qavs ichida, `init: true`, kodda `SIGTERM` ushlanadi.

@@ -132,6 +132,8 @@ Uch xavfli joy:
 
 ## Xavfsizlik — quvurning har bo‘g‘inida
 
+Kod yozilgandan serverga chiqquncha bir necha bosqichdan o‘tadi. Har bosqichga bittadan avtomatik tekshiruv qo‘yilsa, xato qancha erta ushlansa, shuncha arzon tuzatiladi.
+
 ::: sim xavfsiz-quvur | Beshta tekshiruv. IDOR’ni ulardan qaysi biri topadi?
 :::
 

@@ -182,6 +182,8 @@ async function updateTask(...) {
 
 ## Kesh muammolari
 
+Kesh qo‘shish oson, lekin u bilan birga yangi xato turlari ham keladi. Nomlari qo‘rqinchli, mazmuni oddiy.
+
 | Muammo | Nima bo‘ladi | Yechim |
 |---|---|---|
 | **Stampede** | Mashhur kalit tugadi, yuzlab so‘rov birdan bazaga bordi | Bittasi hisoblasin, qolgani kutsin |
@@ -270,6 +272,8 @@ async function withLock<T>(name: string, ttlMs: number, fn: () => Promise<T>): P
 | Xato bo‘lsa | Yo‘qoladi | Qo‘lda qayta | O‘zi qayta urinadi |
 
 ## Production’da Redis
+
+O‘z kompyuteringizda Redis shunchaki ishlaydi. Haqiqiy serverda esa to‘rt savolga oldindan javob kerak: o‘chib qolsa ma’lumot yo‘qoladimi, xotira to‘lsa nima bo‘ladi, kim ulana oladi va kim kuzatadi.
 
 - **Diskka saqlash:** RDB — vaqti-vaqti bilan nusxa (oxirgi daqiqalar yo‘qolishi mumkin), AOF — har yozuv jurnalga. Faqat kesh bo‘lsa, umuman saqlamasa ham bo‘ladi.
 - **Xotira to‘lsa** nimani o‘chirish: keshda `allkeys-lru` — eng ko‘p ishlatilmaganini; navbatda `noeviction` — **hech narsani**, vazifalar yo‘qolmasin. Shuning uchun kesh va navbat alohida Redis’da bo‘lgani yaxshi.

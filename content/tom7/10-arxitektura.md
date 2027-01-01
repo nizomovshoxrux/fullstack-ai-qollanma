@@ -133,6 +133,8 @@ Ruxsat, to‘lov, kirish — doim **yopiq**. Yordamchi narsalar (sizib chiqqan p
 
 ## Nimani o‘zingiz qilmaysiz
 
+Xavfsizlikda o‘zingiz ixtiro qilgan narsa deyarli har doim zaifroq chiqadi. Quyidagilarning sinalgan tayyorini oling:
+
 - **Kriptografiya.** O‘z algoritmingizni o‘ylab topmang, tayyor kutubxonani standart sozlama bilan oling.
 - **Kirish tizimi.** Tayyor xizmat yoki sinalgan kutubxona. Parol tiklash, sessiya, passkey — har birida o‘nlab nozik joy bor.
 - **To‘lov kartasi.** Karta raqami sizning serveringizga umuman kelmasin: to‘lov tizimi o‘z sahifasida oladi.

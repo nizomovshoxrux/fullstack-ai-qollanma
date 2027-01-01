@@ -152,6 +152,8 @@ Keshni yana nima buzadi: funksiyalar ro‘yxati o‘zgarsa — **hammasini**; o�
 
 ## Xarajatni boshqarish
 
+AI’ning haqi har so‘rovda yechiladi: odam ko‘paysa, hisob ham ko‘payadi. Yaxshi xabar — ko‘p loyihada xarajatning yarmidan ko‘pini sifatni tushirmay tejasa bo‘ladi.
+
 | Usul | Qancha tejaydi | Izoh |
 |---|---|---|
 | **Mos model** | 20–80 baravar | Oddiy ishga Haiku 5.5 |
@@ -169,6 +171,8 @@ Keshni yana nima buzadi: funksiyalar ro‘yxati o‘zgarsa — **hammasini**; o�
 
 ## Kechikish
 
+**Kechikish** — savoldan javobgacha o‘tgan vaqt. Model oddiy serverdan o‘nlab marta sekin, buni yo‘qotib bo‘lmaydi, lekin odamga sezdirmasa bo‘ladi.
+
 - Ikki xil vaqt o‘lchanadi: **birinchi so‘zgacha** (TTFT) va **to‘liq javobgacha**. Chatda birinchisi muhimroq.
 - **Oqim** — eng oson tezlashtirish.
 - **Kichikroq model, kamroq o‘ylash, kesh** — tezroq.
@@ -176,6 +180,8 @@ Keshni yana nima buzadi: funksiyalar ro‘yxati o‘zgarsa — **hammasini**; o�
 - **Oldindan tayyorlash:** haftalik xulosa odam ochganda emas, tunda yoziladi.
 
 ## Ishonchlilik
+
+AI xizmati tashqarida: u band bo‘ladi, sekinlashadi, ba’zan o‘chadi. Sayt esa shu paytda ham ishlashi kerak.
 
 | Chora | Qanday |
 |---|---|
@@ -191,6 +197,8 @@ Keshni yana nima buzadi: funksiyalar ro‘yxati o‘zgarsa — **hammasini**; o�
 
 ## Kuzatuv
 
+Oddiy serverda “ishlayaptimi?” deb so‘raysiz. AI’da yana ikki savol qo‘shiladi: “qancha turyapti?” va “yaxshi javob beryaptimi?”.
+
 | Nima o‘lchanadi | Nima uchun |
 |---|---|
 | So‘rovlar va xatolar | Hammasi joyidami; `429` va `529` ko‘paymadimi |
@@ -205,6 +213,8 @@ Keshni yana nima buzadi: funksiyalar ro‘yxati o‘zgarsa — **hammasini**; o�
 **Ogohlantirish kelsin:** xarajat keskin oshsa, xato ko‘paysa, javob sekinlashsa, keshdan o‘qish birdan kamaysa (kimdir ko‘rsatmaga o‘zgaruvchan narsa qo‘shgan).
 
 ## Versiyalash, reliz va testlar
+
+Ko‘rsatmadagi bitta so‘z ham kod kabi natijani o‘zgartiradi. Shuning uchun u ham versiyalanadi, sinaladi va asta-sekin chiqariladi.
 
 - **Model nomi va ko‘rsatma versiyasi sozlamada** turadi. O‘zgarish sinovdan o‘tadi (10-bob), keyin 5 → 50 → 100 foiz odamga beriladi.
 - **Modellar ham eskiradi:** har birining tugash sanasi bor (Opus 5.6 — kamida 2027-yil 21-dekabrgacha). Oldindan yangisiga o‘tishni sinang.

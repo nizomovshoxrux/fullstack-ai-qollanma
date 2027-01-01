@@ -42,6 +42,8 @@ Ko‘p qadamli ishni model bilan bajarishning ikki yo‘li bor:
 
 ## Workflow naqshlari
 
+Ko‘p ishga agent kerak emas: qadamlar oldindan ma’lum bo‘lsa, ularni kod boshqaradi, model esa har qadamda bitta ish qiladi. Arzon va oldindan aytsa bo‘ladigan. Besh xil tartib uchraydi:
+
 | Tartib | Qanday | Qachon |
 |---|---|---|
 | **Zanjir** | Birinchi qadam natijasi ikkinchisiga beriladi, orada kod tekshiradi | Ish tabiiy bosqichlardan iborat |
@@ -147,6 +149,8 @@ Bosh agent ishni bo‘lib, yordamchi agentlarga beradi va natijalarini yig‘adi
 
 ## Inson nazorati
 
+Agent adashishi mumkin. Savol — xatosi qancha turadi. Qaytarib bo‘ladigan ishni o‘zi qilaversin, qaytarib bo‘lmaydiganini esa odam tasdiqlasin.
+
 - **Tasdiq** — qaytarib bo‘lmaydigan ishdan oldin (5-bob).
 - **Narxi ko‘rinsin:** “bu ish ~$0.40 sarflaydi, davom etaymi?”
 - **To‘xtatish tugmasi** haqiqatan ishlasin.
@@ -158,6 +162,8 @@ Bosh agent ishni bo‘lib, yordamchi agentlarga beradi va natijalarini yig‘adi
 Agent nega adashganini bitta yozuvdan bilib bo‘lmaydi, **butun yo‘li** kerak: har qadamda ko‘rsatma, model javobi, funksiyalar, natijalar, token va vaqt. Ularni kuzatuv tizimida saqlang (3-tom 12-bob) va tekshiring: to‘g‘ri funksiyani chaqirdimi, ortiqcha qadamlar bormi (10-bob).
 
 ## Tayyor vositalar
+
+Agent aylanmasini har kim noldan yozishi shart emas. Farqi — qancha narsani o‘zingiz boshqarishingizda.
 
 | Vosita | Nima beradi |
 |---|---|

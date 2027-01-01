@@ -79,6 +79,8 @@ Ichkaridan qarash yetmaydi: firewall nimani o‘tkazayotganini **tashqaridan** t
 
 ## Yopish tartibi
 
+Ro‘yxat tayyor, endi eshiklarni birma-bir yopamiz. Tartib muhim: avval hammasi yopiladi, keyin keragi ochiladi.
+
 1. **Hammasini yoping, keyin keraklisini oching.** Teskarisi (“yomonini yopamiz”) ishlamaydi: yomonini bilmaysiz.
 2. **Ichki narsalar ichkarida qolsin.** Baza, Redis, boshqaruv paneli, monitoring — VPN ortida yoki faqat `127.0.0.1` da.
 3. **Kerak bo‘lmaganini o‘chiring.** Sinov sayti faqat ish kunlari kerakmi? Kechasi o‘chsin. Umuman kerak emasmi? O‘chiring.

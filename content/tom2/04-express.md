@@ -413,6 +413,8 @@ Bu bobning mashqlarida sandbox’dagi `request(app)` ayni shu API’ni beradi.
 
 ## Express 4 → 5: nima o‘zgardi
 
+Internetdagi misollarning ko‘pi 4-versiya uchun yozilgan, yangi loyiha esa 5-versiyada ochiladi. Ko‘chirib olgan kodingiz g‘alati ishlasa, sababi ko‘pincha shu jadvalda.
+
 | O‘zgarish | Express 4 | Express 5 |
 |---|---|---|
 | Funksiyadagi xato | Ushlanmaydi, so‘rov osiladi | O‘zi xato funksiyasiga boradi |

@@ -57,17 +57,23 @@ Yurak jarrohligini shoshib qilishmaydi: avval tahlil, zaxira qon, keyin operatsi
 
 ## ORM va ma’lumotlarga kirish
 
+Kod bilan baza orasidagi kutubxonalarda nima o‘zgardi. Prisma ishlatsangiz, birinchi bandni albatta o‘qing.
+
 - **Prisma 7** (2025-noyabr) to‘liq TypeScript’da. **Prisma 6** ga xavfsizlik tuzatishlari ham chiqmaydi. **Prisma 8** (2026-12-22) qaytadan yozilgan va hozircha faqat PostgreSQL uchun tayyor. `npm i prisma` endi 8 ni o‘rnatadi, mavjud loyihada `@7` deb yozib qo‘ying; 7 yana 18 oy tuzatib boriladi.
 - **Prisma Accelerate** alohida xizmat sifatida 2026-12-01 da yopildi: ulanishlarni PgBouncer yoki Prisma Postgres’ga o‘tkazing.
 - **Drizzle** 1.0 ga yaqinlashyapti, **Kysely 0.29** va **TypeORM 1.x** ham rivojlanyapti.
 
 ## Kesh va navbatlar
 
+Tez xotira va orqa fondagi ishlar uchun ishlatiladigan dasturlar:
+
 - **Redis 8.x** — har uch oyda yangi versiya. Eng foydalilari: 8.4 da qulfni xavfsiz ochish (`DELEX`), 8.8 da so‘rovlarni cheklash uchun bitta buyruq (`INCREX`).
 - **Valkey 9.0** va **9.1**: kamroq xotira, sertifikatlarni o‘zi yangilaydi.
 - **BullMQ 6** (2026-iyul): navbat PostgreSQL’da ham bo‘ladi; `repeat` o‘rniga job scheduler. **pg-boss 12**: vazifani bazadagi o‘zgarish bilan bitta tranzaksiyada qo‘shadi, outbox kerak emas.
 
 ## Konteynerlar, proxy va TLS
+
+Dasturni qadoqlaydigan, tashqaridan himoya qiladigan va `https` beradigan vositalar:
 
 - **Docker Engine 29** (2025-11): image’lar yangi usulda saqlanadi.
 - **Compose v5** (2025-12): 2.40 dan keyin darhol 5; ishlatilishi o‘zgarmadi.
@@ -76,15 +82,21 @@ Yurak jarrohligini shoshib qilishmaydi: avval tahlil, zaxira qon, keyin operatsi
 
 ## CI/CD
 
+Kodni o‘zi tekshirib, o‘zi chiqaradigan xizmatlarda nima yangi:
+
 - **GitHub Actions:** arzonlashdi; jadvalda vaqt mintaqasi bor; qadamlar bir vaqtda bajarilishi mumkin; ochiq repo’larda xavfli `pull_request_target` 2026-12-02 dan odatda o‘chiq; `ubuntu-latest` — Ubuntu 26.04.
 - **Tayyor qadamlar:** `checkout@v7` begona odamning kodini xavfli joyda ishga tushirishga yo‘l qo‘ymaydi.
 
 ## Kuzatuv
 
+Serverning ahvolini ko‘rsatib turadigan asboblar:
+
 - **OpenTelemetry JS 3.0** (2026-11): Node 22.15+, sozlash qisqardi (`startNodeSdk()`).
 - **Grafana 13**, **Prometheus 3.x**, **Sentry JS 11**, **pino 10** chiqdi.
 
 ## Obyekt ombori
+
+Fayllar saqlanadigan joyda eng katta o‘zgarish shu yili bo‘ldi: bepul MinIO tarqatilmay qoldi.
 
 - **MinIO** ning bepul versiyasi: 2025-oktyabrdan tayyor image’lar yo‘q, dekabrdan rivojlanmaydi, 2026-yilda repo yopildi.
 - **Silo** — uning davomi, buyruq va fayllari bir xil.

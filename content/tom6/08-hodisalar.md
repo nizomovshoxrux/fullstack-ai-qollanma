@@ -20,6 +20,8 @@ Maktabda qo‘ng‘iroq chalinadi. Direktor har sinfga alohida bormaydi: kim esh
 
 ## Buyruq va hodisa
 
+Ikkalasi ham xabar, ma’nosi teskari: biri kimdandir ish so‘raydi, ikkinchisi bo‘lib o‘tgan ishni e’lon qiladi. Farqni bilmasangiz, qismlar yana bir-biriga bog‘lanib qoladi.
+
 | | Buyruq | Hodisa |
 |---|---|---|
 | Ma’nosi | “Shuni qil” | “Shunday bo‘ldi” |
@@ -66,6 +68,8 @@ Outbox nega kerakligi — [simulyatsiya](#lab-outbox), kodi — [3-tom, 8-bob](#
 - Eshituvchi ulgurmasa, navbat to‘lib boradi. Yo dasturlarni ko‘paytirasiz, yo yuboruvchini sekinlatasiz (**backpressure**), masalan, `429` qaytarib.
 
 ## Navbat yoki jurnal
+
+Navbatdagi vazifa bajarilgach o‘chiriladi. Jurnaldagi yozuv esa qoladi va uni har kim o‘z tezligida qayta o‘qiy oladi.
 
 | | Navbat (BullMQ, SQS, RabbitMQ) | Jurnal (Kafka, Redis Streams) |
 |---|---|---|

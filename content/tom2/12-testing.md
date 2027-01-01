@@ -20,6 +20,8 @@ Ko‘prik ochilishidan oldin ustidan yuk mashinalari o‘tkaziladi. Odamlar usti
 
 ## Qaysi test nimani tekshiradi
 
+Testlar kattaligi bo‘yicha farq qiladi: biri bitta funksiyani, biri butun dasturni tekshiradi. Kichigi tez va ko‘p bo‘ladi, kattasi sekin va kam, lekin haqiqatga yaqinroq.
+
 ::: sim test-toplam | Test turlari nisbatini o‘zgartiring: qaysi xato qayerda ushlanadi va hammasi necha daqiqa ketadi.
 :::
 
@@ -293,6 +295,8 @@ it('cursor pagination hech narsani yo‘qotmaydi va takrorlamaydi', async () => 
 :::
 
 ## Test sifatini o‘lchash
+
+Testlar yashil, lekin ular chindan nimadir ushlaydimi? Buni tekshirishning uch usuli bor.
 
 - **Qamrov (coverage)** — kodning necha foizi testlarda ishladi. Kam bo‘lsa — yomon belgi, ko‘p bo‘lsa — kafolat emas: hech narsani tekshirmaydigan test ham qatorni “ishlatadi”.
 - **Mutatsion test** (Stryker) — kodga ataylab xato kiritadi (`>` → `>=`) va testlar buni sezadimi, qaraydi. Sezmasa, o‘sha joy tekshirilmagan ekan.

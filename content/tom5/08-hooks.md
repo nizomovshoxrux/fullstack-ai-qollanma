@@ -38,6 +38,8 @@ Skill bilan farqi:
 
 ## Asosiy hodisalar
 
+**Hodisa** — agent ishidagi aniq bir lahza: suhbat boshlandi, buyruq bajarilmoqchi, fayl o‘zgardi. Skriptni shulardan biriga bog‘laysiz. Muhim savol — u ishni **to‘xtata oladimi**.
+
 | Hodisa | Qachon ishlaydi | To‘xtata oladimi |
 |---|---|---|
 | `SessionStart` | Suhbat boshlanganda yoki davom etganda | Yo‘q; yozgani agentga boradi |

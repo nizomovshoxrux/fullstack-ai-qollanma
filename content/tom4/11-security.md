@@ -76,6 +76,8 @@ Yozma taqiq bilan to‘liq himoyalanib bo‘lmaydi. Himoya **dasturning tuzilish
 
 ## Ma’lumot sizishi va yashirin kontekst
 
+Modelga berilgan narsa bir kun javobda chiqib qolishi mumkin deb hisoblang. Shuning uchun himoya “aytma” deyish emas, ortiqchasini umuman **bermaslik**.
+
 - **Ruxsat matn yig‘ilayotganda tekshiriladi.** Model ko‘rgan narsasini aytib qo‘yishi mumkin, shuning uchun unga faqat ruxsat etilganini bering. “Boshqa tashkilot haqida gapirma” deb yozish himoya emas.
 - **Ko‘rsatma va funksiya izohlarini ochiq deb hisoblang.** Kalit, ichki manzil, boshqa mijoz ma’lumotini yozmang.
 - **Shaxsiy ma’lumotni kamaytiring.** Email, telefon, karta raqami shart bo‘lmasa, o‘rniga belgi qo‘ying, javobda qaytarib almashtiring (2-mashq).
@@ -125,6 +127,8 @@ Claude’ning o‘zida ham himoya bor: zararli so‘rovni rad etadi — `stop_re
 - yaxshi niyatli so‘rov ham rad etilishi mumkin: maqsadini aniqroq yozing. Himoyani aylanib o‘tishga urinmang, bu qoidalarga zid.
 
 ## TaskFlow: xavfsizlik tekshiruv ro‘yxati
+
+So‘rov yo‘lining har bo‘g‘inida bittadan tekshiruv turadi. Biri o‘tkazib yuborsa, keyingisi ushlaydi.
 
 | Qayerda | Nima bo‘lishi kerak |
 |---|---|

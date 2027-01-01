@@ -97,6 +97,8 @@ Kompyuteringizda ham PostgreSQL bo‘lsin: `docker run --name pg -e POSTGRES_PAS
 
 ## Ish muhiti
 
+Mashqlar brauzerda, haqiqiy PostgreSQL bilan ishlaydi. Quyidagilar o‘z kompyuteringizda davom ettirmoqchi bo‘lsangiz kerak.
+
 | Dastur | Versiya | Nima uchun |
 |---|---|---|
 | PostgreSQL | 19 (2026-noyabr) yoki 18 | Asosiy baza |
@@ -112,6 +114,8 @@ Kompyuteringizda ham PostgreSQL bo‘lsin: `docker run --name pg -e POSTGRES_PAS
 :::
 
 ## Bob va hafta xaritasi
+
+Haftalar — haftasiga 15–20 soat uchun. O‘ng ustun shu bobdan keyin loyihada nima paydo bo‘lishini aytadi.
 
 | Bob | Hafta | Loyihada nima qilasiz |
 |---|---|---|

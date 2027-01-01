@@ -20,6 +20,8 @@ Bitta ulkan daftar o‘rniga har oyga alohida daftar tutasiz: eskisini olib tash
 
 ## Ikkisini adashtirmang
 
+Ikkalasi ham “bo‘lish” deb tarjima qilinadi, lekin qiyinligi yer bilan osmoncha. Birinchisi — bir daftarni oylarga ajratish, ikkinchisi — daftarlarni har xil binoga tarqatish.
+
 ::: sim bolish-turi | Ikkalasini ham oxirigacha o‘ynating: hisobot so‘rovi qayerda bitta, qayerda uchta serverga boradi?
 :::
 

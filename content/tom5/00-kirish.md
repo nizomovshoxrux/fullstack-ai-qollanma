@@ -101,6 +101,8 @@ Mashq **qanday ishlashini** o‘rgatadi, ko‘nikma esa haqiqiy ishda paydo bo�
 
 ## Ish muhiti
 
+Bu tomdagi misollarni o‘z kompyuteringizda takrorlash uchun:
+
 | Nima | Versiya | Nima uchun |
 |---|---|---|
 | Claude Code | 2.1.358 (o‘zi yangilanadi) | Kod agenti |
@@ -116,6 +118,8 @@ Birinchi haftada agentga **kichik va tekshirsa bo‘ladigan** ish bering: yiqilg
 :::
 
 ## Bob va hafta xaritasi
+
+Haftalar — haftasiga 15–20 soat uchun. “Natija” ustunida bobdan keyin qo‘lingizda nima bo‘lishi yozilgan.
 
 | Bob | Haftasi | Natija |
 |---|---|---|

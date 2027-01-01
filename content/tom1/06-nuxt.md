@@ -853,6 +853,8 @@ Ikki bosqich: birinchisida sayt yig‘iladi, ikkinchisiga faqat tayyor natija ol
 
 ## Performance
 
+Sahifa sekin ochilsa, sababi ko‘pincha uchta: serverdan ortiqcha ma’lumot ketyapti, brauzerga ko‘p kod yuklanyapti yoki rasm og‘ir. Jadvalda har birining yechimi bor.
+
 | Muammo | Nima qilish kerak |
 |---|---|
 | HTML juda katta | Javobdan faqat kerakli maydonlarni olish: `pick`, `transform`, `serialize: false` (4.6) |

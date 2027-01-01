@@ -207,6 +207,8 @@ Bu yerda o‘ylash hisobga olinmagan, u bo‘lsa javob tomoni bir necha baravar 
 
 ## LLM nimaga yaxshi emas
 
+Model matn bilan zo‘r ishlaydi, lekin aniq hisob, yangi xabar va kafolat uning kuchli tomoni emas. Kuchsiz joyini bilsangiz, o‘sha yerga boshqa asbob qo‘yasiz.
+
 | Nimada kuchsiz | Misol | Nima qilish kerak |
 |---|---|---|
 | To‘qib chiqarish | Yo‘q funksiya yoki havolani aytadi | Manbani bering, “bilmasang, bilmayman de” deb yozing |

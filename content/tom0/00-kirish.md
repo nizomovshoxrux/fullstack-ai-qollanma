@@ -100,6 +100,8 @@ Kod yoziladigan dastur (muharrir) — [VS Code](https://code.visualstudio.com). 
 
 ## Bo‘limlar va vaqt
 
+Tom sakkizta mavzudan iborat. Vaqt — o‘qish va mashqlar bilan birga, kuniga bir-ikki soatdan hisoblangan. Tanish mavzuni faqat mashqlarini bajarib o‘tkazib yuborsangiz ham bo‘ladi.
+
 | Bob | Nimani o‘rganasiz | Vaqt |
 |---|---|---|
 | 1 · Terminal | Fayl tizimi, buyruqlar, quvurlar, ruxsatlar, jarayonlar, skriptlar | 6–8 soat |

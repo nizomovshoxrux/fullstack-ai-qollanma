@@ -59,6 +59,8 @@ export const anthropicProvider = {
 
 ## So‘rov tuzilmasi
 
+Claude’ga yuboriladigan so‘rov — oddiy JSON: qaysi model, qancha yozsin va suhbatda nima deyilgan. Shart bo‘lgani uchtagina, qolgani kerak bo‘lganda qo‘shiladi.
+
 | Nomi | Shartmi | Ma’nosi |
 |---|---|---|
 | `model` | ha | Qaysi model: `claude-opus-5-6`, `claude-sonnet-5-6` … |
@@ -82,6 +84,8 @@ Xabar matni oddiy satr yoki **bo‘laklar** ro‘yxati bo‘ladi: matn, rasm, hu
 **Suhbat o‘rtasida qoidani o‘zgartirish.** Opus 5.5 dan beri `messages` ichiga ham `{ role: 'system', content }` yozsa bo‘ladi: “endi faqat inglizcha javob ber”. Boshidagi ko‘rsatma o‘zgarmagani uchun kesh saqlanib qoladi.
 
 ## Javob tuzilmasi
+
+Javob bitta matn emas, **bo‘laklar ro‘yxati** bo‘lib keladi: avval o‘ylagani, keyin yozgani. Undan tashqari nega to‘xtagani va necha token sarflangani ham yoziladi.
 
 ```jsonc
 {
@@ -226,6 +230,8 @@ Brauzerda bu oqim `EventSource` bilan emas (u `POST` yubora olmaydi), `fetch` bi
 
 ## Xatolar va qayta urinishlar
 
+So‘rov har doim ham o‘tavermaydi. Muhim savol bitta: **qayta yuborsam, o‘zgaradimi?** Server band bo‘lsa — ha. So‘rovning o‘zi xato bo‘lsa — yo‘q, mingta urinish ham foyda bermaydi.
+
 | HTTP | Kutubxonadagi nomi | Qayta urinsinmi? | Sababi |
 |---|---|---|---|
 | 400 | `BadRequestError` | yo‘q | So‘rov noto‘g‘ri tuzilgan, sababi matnida yozilgan |
@@ -290,6 +296,8 @@ Xizmat ba’zan vaqtincha band bo‘ladi (`529`). Ko‘pincha qayta urinish yeta
 4. **Saqlagich (circuit breaker).** Ketma-ket ko‘p xato bo‘lsa, AI imkoniyatini bir muddat o‘chirib, “vaqtincha ishlamayapti” deb ko‘rsatish.
 
 ## TaskFlow: `AiService`
+
+Claude’ga murojaat loyihaning yigirma joyida sochilib yotsa, na xarajatni, na xatoni boshqarib bo‘ladi. Shuning uchun hammasi bitta xizmatdan o‘tadi: kalit, chegara, jurnal va qayta urinish shu yerda.
 
 ```ts
 @Injectable()

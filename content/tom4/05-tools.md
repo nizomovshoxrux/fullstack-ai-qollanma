@@ -161,6 +161,8 @@ Model bitta javobda **bir nechta** funksiya so‘rashi mumkin. Shunda:
 
 ## `tool_choice`
 
+Model funksiyani chaqirish-chaqirmaslikni o‘zi hal qiladi. Ba’zan siz hal qilishingiz kerak: “albatta chaqir” yoki “hozir chaqirma”. Shu sozlama buni aytadi.
+
 | Qiymati | Ma’nosi | Cheklovi |
 |---|---|---|
 | `{ type: 'auto' }` | Model o‘zi hal qiladi (odatiy) | — |
@@ -196,6 +198,8 @@ Bularni Anthropic o‘z serverida bajaradi, natija javobning ichida tayyor kelad
 - Bu natijalarni siz qayta yubormaysiz, faqat **o‘z** funksiyalaringiznikini.
 
 ## TaskFlow: AI yordamchi asboblari
+
+Yordamchiga vazifalarni topish va yaratish imkonini beramiz. Har asbobga **xavf darajasi** yozilgan: o‘qiydigani darhol ishlaydi, o‘zgartiradigani avval odamdan so‘raydi.
 
 ```ts
 // src/ai/tools/registry.ts

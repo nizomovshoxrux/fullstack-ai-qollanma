@@ -268,6 +268,8 @@ Sertifikatni qanday olish:
 
 ## Xavfsizlik header’lari va `add_header` tuzog‘i
 
+**Himoya header’lari** — brauzerga “buni qilma” deydigan qisqa ko‘rsatmalar. Ularni nginx’da bir marta yozsangiz, hamma sahifaga qo‘shiladi. Lekin nginx’ning bitta odati ularni jimgina o‘chirib qo‘yadi.
+
 ```nginx
 # snippets/security-headers.conf
 add_header Content-Security-Policy "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'" always;

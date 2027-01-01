@@ -21,6 +21,6 @@ export default {
     { id: 'err', label: 'Timeout', bad: true, steps: [
       { t: 'Handler javob bermayapti', on: 'h', d: 'Boshqa xizmat 30 soniyadan beri javob bermayapti, foydalanuvchi ham kutib o‘tiribdi.', go: [['top', 'h', 'blue', 'GET /report']], x: { h: 'bad' } },
       { t: 'timeout(5000)', on: 't', d: 'Interceptor 5 soniyadan ortiq kutmaydi va `408` qaytaradi. Osilib qolgandan ko‘ra tushunarli xato yaxshi.', go: [['h', 't', 'coral', 'TimeoutError'], ['t', 'top', 'coral', '408']], ask: { q: '408 qaytdi. Handler ichidagi so‘rov ham to‘xtadimi?', o: ['Ha, RxJS bekor qiladi', 'Yo‘q: u fonda davom etadi, `AbortSignal` bermagan bo‘lsangiz', 'Jarayon yiqiladi'], a: 1, w: 'Faqat **kutish** to‘xtadi. Ishning o‘zini to‘xtatish uchun unga “bekor qil” signalini (`AbortSignal`) uzatish kerak.' } },
-    ], end: { t: 'Xato ham shu yo‘ldan chiqadi', d: 'Xato ham shu qavatlardan o‘tadi, har biri uni ko‘rishi yoki o‘zgartirishi mumkin. Oxirgi bekat — exception filter.' } },
+    ], end: { t: 'Xato ham shu yo‘ldan chiqadi', d: 'Xato ham shu qavatlardan o‘tadi, har biri uni ko‘rishi yoki o‘zgartirishi mumkin. Oxirgi bosqich — exception filter.' } },
   ],
 }

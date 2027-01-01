@@ -160,6 +160,8 @@ setTasks(prev => prev.map(t => (t.id === id ? { ...t, status: 'done' } : t)))
 
 ## React’ga o‘tayotgan Vue dasturchisi uchun tuzoqlar
 
+Vue’da to‘g‘ri bo‘lgan odat React’da jim xato beradi: kod ishlaydi, lekin ekran yangilanmaydi yoki keragidan ko‘p chiziladi. Eng ko‘p uchraydiganlari shular.
+
 | Nima yoziladi | Nima bo‘ladi | Qanday yozish kerak |
 |---|---|---|
 | `tasks.push(x); setTasks(tasks)` | Massiv o‘sha-o‘sha, React o‘zgarishni ko‘rmaydi | Yangi massiv: `[...tasks, x]` |
@@ -197,6 +199,8 @@ Next.js’da komponent odatda **faqat serverda** ishlaydi, brauzerga tayyor nati
 :::
 
 ## Qachon qaysi birini tanlash
+
+Ikkalasi bilan ham istalgan saytni qursa bo‘ladi. Tanlov texnikadan ko‘ra vaziyatga bog‘liq: jamoa nimani biladi, kim xizmat ko‘rsatadi va qaysi tayyor kutubxona kerak.
 
 | Vaziyat | Tavsiya | Nega |
 |---|---|---|

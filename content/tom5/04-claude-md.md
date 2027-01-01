@@ -33,6 +33,8 @@ Mehmonga uy qoidalarini bir varaqqa yozib, muzlatkichga yopishtirasiz: Wi-Fi par
 
 ## Qayerda turadi va qanday yuklanadi
 
+Bitta fayl emas, bir nechta: tashkilotniki, loyihaniki, faqat sizniki. Agent hammasini birga o‘qiydi. Qoida kimga tegishli bo‘lsa, o‘sha faylga yoziladi.
+
 ::: sim xotira-qatlam | Boshlanishda, qoidalar zid kelganda va suhbat ixchamlanganda nima bo‘ladi?
 :::
 

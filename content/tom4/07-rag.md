@@ -106,6 +106,8 @@ const top = rr.data.map(d => ({ ...candidates[d.index], relevance: d.relevanceSc
 
 ## Kontekstni yig‘ish va “topilmadi”
 
+Topilgan bo‘laklar modelga qanday berilsa, javob ham shunday chiqadi. Ikki narsa shart: har bo‘lakning manbasi ko‘rinib tursin va javob topilmasa, model buni ochiq aytsin.
+
 ```ts
 const RAG_SYSTEM = `Sen TaskFlow yordam markazi yordamchisisan.
 Foydalanuvchi savoliga FAQAT <documents> ichidagi hujjatlar asosida javob ber.
@@ -183,6 +185,8 @@ Model 1 million token ko‘ra oladi, keshdan qayta o‘qish esa juda arzon. Shun
 
 ## RAG’ni baholash
 
+Javob yomon chiqdi. Kim aybdor: qidiruv kerakli betni topmadimi yoki model topilganini noto‘g‘ri o‘qidimi? Shuning uchun ikkalasi **alohida** o‘lchanadi.
+
 | Nimani o‘lchaymiz | Qanday | Nima kerak |
 |---|---|---|
 | **Qidiruvni** | **Recall@k** — kerakli bo‘laklarning qanchasi topildi; **MRR** — birinchisi nechanchi o‘rinda | 50–200 ta savol va har biriga to‘g‘ri bo‘laklar |
@@ -192,6 +196,8 @@ Model 1 million token ko‘ra oladi, keshdan qayta o‘qish esa juda arzon. Shun
 Savollarni **haqiqiy odamlardan** yig‘ing. Har o‘zgarishdan keyin (bo‘lak hajmi, model, ko‘rsatma) qayta o‘lchang. Avval qidiruvni yaxshilang: uni o‘lchash arzon va tez.
 
 ## TaskFlow: yordam markazi
+
+Foydalanuvchi savol beradi, javob esa yordam sahifalaridan olinadi va havolasi bilan ko‘rsatiladi. Butun yo‘l bitta funksiyada:
 
 ```ts
 @Post('help/ask')

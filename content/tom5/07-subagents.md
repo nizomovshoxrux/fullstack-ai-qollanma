@@ -38,6 +38,8 @@ Jurnalist uch yordamchini uch arxivga yuboradi. Ular yuzlab bet o‘qiydi, qayti
 
 ## O‘rnatilgan subagentlar
 
+Claude Code’da bir nechta tayyor yordamchi bor, ularni yozish shart emas. Agent keraklisini o‘zi chaqiradi.
+
 | Nomi | Nima qiladi | Nimaga ruxsati bor |
 |---|---|---|
 | **Explore** | Loyihadan qidiradi va tahlil qiladi | O‘qish; o‘zgartira olmaydi |
@@ -101,6 +103,8 @@ Fayl qayerda turishiga qarab: tashkilot sozlamasi > `--agents` bayrog‘i > `.cl
 
 ## Arzonroq va xavfsizroq subagentlar
 
+Har yordamchi alohida hisoblanadi: o‘nta yordamchi — o‘n baravar sarf. Bir necha sozlama buni ancha kamaytiradi.
+
 - Oddiy ishga `model: haiku` — bir necha baravar arzon.
 - Qisqa xulosa so‘rang, uzun natija asosiy suhbatni baribir to‘ldiradi.
 - Tekshiruvchiga faqat o‘qish: `tools: Read, Grep, Glob`. Buni u buza olmaydi.
@@ -109,11 +113,15 @@ Fayl qayerda turishiga qarab: tashkilot sozlamasi > `--agents` bayrog‘i > `.cl
 
 ## Fon, fork va davom ettirish
 
+Yordamchi ishlayotganda uni kutib o‘tirish shart emas. Uch imkoniyat bor:
+
 - **Fonda.** Yordamchilar odatda fonda ishlaydi, siz davom etaverasiz. Ruxsat kerak bo‘lsa, asosiy oynada so‘raydi. `Ctrl+B` — fonga o‘tkazish, `/tasks` — ro‘yxat.
 - **Fork.** Toza emas, **hozirgi suhbat nusxasi** bilan ishlaydigan yordamchi: `/subtask <vazifa>`.
 - **Davom ettirish.** Tugagan yordamchini nomi bilan yana ishga solsa bo‘ladi, u oldingisini eslaydi.
 
 ## Parallel ishning boshqa usullari
+
+Bir vaqtda bir necha ish yuritishning yagona yo‘li yordamchi agent emas. Ishlar bir-biriga tegmasligi muhim bo‘lsa, boshqasi qulayroq.
 
 | Usul | Nima | Qachon |
 |---|---|---|

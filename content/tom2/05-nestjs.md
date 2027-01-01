@@ -34,6 +34,8 @@ Kichik do‘konda bitta odam hammasini qiladi. Katta do‘konda esa qabulxona, o
 
 ## Loyiha yaratish va tuzilma
 
+NestJS loyihasi bitta buyruq bilan ochiladi va papkalari tayyor keladi. Har mavzu (vazifalar, foydalanuvchilar) o‘z papkasida turadi: nima qayerda ekanini loyihani birinchi ko‘rgan odam ham topadi.
+
 ```bash
 npm i -g @nestjs/cli
 nest new taskflow-api          # ESM yoki CommonJS tanlanadi; ESM — Vitest va oxlint bilan
@@ -357,6 +359,8 @@ To‘xtashga oid metodlar faqat `app.enableShutdownHooks()` yozilgan bo‘lsa is
 :::
 
 ## Express’dan Nest’ga: bir xil API, boshqa shakl
+
+Yangi narsa kam: 4-bobda yozganingizning har bir qismi NestJS’da ham bor, faqat nomi va joyi boshqa. Chapdagini bilsangiz, o‘ngdagisi tushunarli.
 
 | 4-bobdagi Express | NestJS |
 |---|---|

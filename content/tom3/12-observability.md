@@ -173,6 +173,8 @@ OTEL_TRACES_SAMPLER_ARG=0.1          # so‘rovlarning 10% i
 
 ## Sog‘liq tekshiruvlari
 
+Docker yoki taqsimlagich har necha soniyada dasturdan “tirikmisan?” deb so‘rab turadi. Savol ikki xil va ularni adashtirish qimmatga tushadi: birida javob bo‘lmasa dastur **qayta yoqiladi**, ikkinchisida unga shunchaki **so‘rov yuborilmay turadi**.
+
 | | **Liveness** (`/health/live`) | **Readiness** (`/health/ready`) |
 |---|---|---|
 | Savol | Dastur tirikmi? | Hozir so‘rov qabul qila oladimi? |
@@ -252,6 +254,8 @@ groups:
 - Sayt butunlay o‘chsa, ichki kuzatuv ham jim bo‘ladi: **tashqaridan** ham tekshiring. Sertifikat muddati, disk va zaxira nusxani ham.
 
 ## TaskFlow uchun kuzatuv tizimi
+
+Hamma asbobni birdan o‘rnatish shart emas. Kichigidan boshlang, sayt o‘sgani sari qo‘shib borasiz.
 
 | Yo‘l | Nima kerak | Qachon |
 |---|---|---|

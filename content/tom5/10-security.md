@@ -163,6 +163,8 @@ Sirlar uchun kamida: `Read(./.env)`, `Read(./.env.*)`, `Read(./secrets/**)`, `Re
 
 ## WebFetch va tarmoq
 
+Agent internetdan sahifa o‘qishi mumkin, u yerda esa yashirin buyruq ham, ma’lumot olib ketadigan manzil ham bo‘lishi mumkin. Shuning uchun qaysi saytlarga ruxsat borligi yoziladi.
+
 - `domain:example.com` — faqat shu sayt. Ichki domenlari uchun `domain:*.example.com`.
 - Oxiridagi `*` faqat bitta bo‘lakka: `domain:example.*` → `example.org`, lekin `example.evil.com` emas.
 - `WebFetch(domain:*)` — hammasi.

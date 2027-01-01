@@ -35,6 +35,8 @@ Nega ehtiyot bo‘lish kerak:
 
 ## AI kodidagi tipik xatolar
 
+AI xatosi odamnikiga o‘xshamaydi: kod chiroyli, izohi joyida, faqat bitta narsa yo‘q yoki o‘ylab topilgan. Eng ko‘p uchraydiganlari va qanday topish:
+
 | Xato | Qanday ko‘rinadi | Qanday topiladi |
 |---|---|---|
 | **Yo‘q paket yoki funksiya** | `import { retry } from 'axios-retry-plus'` — bunday paket yo‘q | `tsc`, paketni npm’dan tekshirish |

@@ -69,6 +69,8 @@ Yana bir narsani unutmang: agentlar **adashadi**. Tadqiqotlarda ular “kirdim�
 
 ## Afsonalar
 
+Yangi narsa atrofida mish-mish ko‘p bo‘ladi. Eng ko‘p aytiladigan gaplar va aslida qanday ekani:
+
 | Gap | Aslida |
 |---|---|
 | “ARTEX hamma himoyani buzadi” | U ochiq qolgan eshikni topadi. Yopiq bo‘lsa, aylanib yuradi |
@@ -93,6 +95,8 @@ Bitta belgi yetmaydi: tez so‘rov ofisda ham, qidiruv robotida ham bo‘ladi. B
 Oxirgi tajriba muhim: agent ataylab sekinlashtirilsa, tezlik belgisi yo‘qoladi. Shuning uchun aniqlash — yordamchi. Asosiy himoya: topgan narsasi **yo‘q** bo‘lsin, kirsa ham **hech qayerga bora olmasin**. Bu keyingi bob.
 
 ## Sizga qanchalik tegishli
+
+Vahima ham, beparvolik ham kerak emas. O‘z holatingizni toping va birinchi ishni bugun qiling.
 
 | Vaziyat | Xavf | Birinchi ish |
 |---|---|---|

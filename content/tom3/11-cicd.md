@@ -103,6 +103,8 @@ concurrency:
 
 ## TaskFlow uchun CI
 
+Bu fayl GitHub’ga aytadi: “har yangi kodda toza kompyuter ochib, shu qadamlarni ketma-ket bajar”. Bittasi yiqilsa, kod qo‘shilmaydi. Fayl loyiha ichida turadi, alohida serverga kirish shart emas.
+
 ```yaml
 name: CI
 on:

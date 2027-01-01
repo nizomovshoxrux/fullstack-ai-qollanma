@@ -52,6 +52,8 @@ Mezonlar bir-biriga zid kelishi mumkin (sifat va narx). Qaysi biri **shart**, qa
 
 ## Eval to‘plami
 
+**Eval to‘plami** — savol va to‘g‘ri javobi yozilgan misollar. Ellik-yuzta yaxshi misol mingta tasodifiysidan foydaliroq. Ularni bir necha joydan yig‘asiz:
+
 | Misollar qayerdan olinadi | Foydasi | Diqqat |
 |---|---|---|
 | **Haqiqiy xatlar** (ismlari olib tashlangan) | Hayotdagidek | Shaxsiy ma’lumot; to‘g‘ri javobini belgilash kerak |
@@ -160,6 +162,8 @@ Amalda: ikki variantni **bir xil misollarda** solishtiring; muhim qarorda har mi
 
 ## Eval jarayoni va CI
 
+Kod misollarni birma-bir modelga beradi, javobni to‘g‘risi bilan solishtiradi va foizini chiqaradi. Ko‘rsatma o‘zgargan har safar shu o‘zi ishga tushadi.
+
 ```ts
 // evals/triage.eval.ts
 const dataset = loadJsonl('evals/data/triage-v7.jsonl')               // { id, text, category, priority }
@@ -202,6 +206,8 @@ Sinov misollari — bir paytning surati. Haqiqiy odamlar esa har kuni yangi nars
 
 ## Vositalar
 
+Boshlash uchun yuz qatorlik skript yetadi. Tayyor vositalar jamoa kattalashganda va natijalarni birga ko‘rish kerak bo‘lganda foyda beradi.
+
 | Vosita | Nima uchun |
 |---|---|
 | **O‘zingiz yozgan skript** | Ko‘pincha shu yetadi |
@@ -211,6 +217,8 @@ Sinov misollari — bir paytning surati. Haqiqiy odamlar esa har kuni yangi nars
 | **Braintrust, LangSmith** | Tayyor pullik xizmatlar |
 
 ## TaskFlow: saralash eval’i
+
+Xatlarni saralash ishini shunday sinaymiz:
 
 - **Misollar:** 300 ta haqiqiy xat (ismsiz), ikki operator belgilagan; yana 40 ta qiyin va 25 ta hujum.
 - **O‘lchanadi:** turini topishi, shoshilinchlarni topishi, narxi, vaqti.

@@ -87,6 +87,8 @@ Brauzerdagi mashq g‘oyani tez sinash uchun. Haqiqiy loyihani ham birga yuritib
 
 ## Ish muhiti
 
+Mashqlarni shu sahifaning o‘zida bajarsa bo‘ladi. O‘z kompyuteringizda ham ishlamoqchi bo‘lsangiz, quyidagilarni o‘rnating.
+
 | Nima | Versiya | Nima uchun |
 |---|---|---|
 | Node.js | 26 LTS (yoki 24 LTS) | Server kodini ishga tushiradi |
@@ -99,6 +101,8 @@ Brauzerdagi mashq g‘oyani tez sinash uchun. Haqiqiy loyihani ham birga yuritib
 Kompyuterda bir necha Node.js versiyasini saqlash uchun [fnm](https://github.com/Schniz/fnm) yoki [nvm](https://github.com/nvm-sh/nvm) qulay. Loyihadagi `.node-version` faylida kerakli versiya yoziladi va jamoada hamma bir xilida ishlaydi.
 
 ## Bob va hafta xaritasi
+
+Haftalar — haftasiga 15–20 soat o‘qiydigan odam uchun. Oxirgi ustun bobdan keyin TaskFlow’da nima paydo bo‘lishini ko‘rsatadi.
 
 | Bob | Hafta | Yakuniy loyihada nima uchun |
 |---|---|---|

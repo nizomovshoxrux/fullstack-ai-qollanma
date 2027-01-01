@@ -103,6 +103,8 @@ Qaysi usul bo‘lmasin, **dalil** so‘rang: ishlatilgan buyruq va uning natijas
 
 ## O‘rganish → reja → kod → tekshiruv
 
+Katta ishni birdaniga topshirsangiz, agent shoshib, noto‘g‘ri joydan boshlashi mumkin. To‘rt bosqichga bo‘linsa, xato arzon bosqichda — hali kod yozilmasdan — bilinadi.
+
 ::: sim vazifa-yoli | Reja bilan va “darhol kodga”: xato qaysi bosqichda topildi va qancha vaqt ketdi?
 :::
 
@@ -145,6 +147,8 @@ Birinchi daqiqada kuzatib turing:
 
 ## Tipik vazifalar uchun naqshlar
 
+Har tur ishning o‘z “yaxshi so‘rovi” bor. Mosini oling va o‘z loyihangizga moslang.
+
 | Vazifa | Qanday yoziladi |
 |---|---|
 | **Xato** | Nima bo‘lyapti + qayerda + “avval xatoni takrorlaydigan test yoz, keyin tuzat, o‘tganini ko‘rsat” |
@@ -157,6 +161,8 @@ Birinchi daqiqada kuzatib turing:
 | **Hujjat** | Kim uchun + ko‘rinishi + “kodda yo‘q narsani to‘qima” |
 
 ## Endi kerak bo‘lmagan odatlar
+
+Internetdagi maslahatlarning bir qismi eski modellar uchun yozilgan. Yangi modellarda ular foyda bermaydi, ba’zilari esa zarar qiladi.
 
 | Eski maslahat | Nega endi kerak emas |
 |---|---|

@@ -37,6 +37,8 @@ Har yangi xodimga “bolg‘ani falonchidan, mixni pistonchidan ol” demaysiz: 
 
 ## Tuzilma
 
+Plugin — oddiy papka: ichida skill’lar, hook’lar, yordamchilar va bitta pasporti (`plugin.json`) bor.
+
 ```text
 taskflow-dev/
 ├── .claude-plugin/
@@ -122,6 +124,8 @@ Hook buyrug‘ida yo‘lni qo‘shtirnoqqa oling: `"\"${CLAUDE_PLUGIN_ROOT}\"/sc
 
 ## Mahalliy ishlab chiqish
 
+Plugin’ni tarqatishdan oldin o‘z kompyuteringizda sinab ko‘rasiz: o‘rnatmasdan, to‘g‘ridan-to‘g‘ri papkadan ochib.
+
 ```bash
 claude plugin validate ./taskflow-dev --strict   # manifest, yo‘llar, MCP yozuvlari; ogohlantirish = xato
 claude --plugin-dir ./taskflow-dev               # o‘rnatmasdan bitta sessiyaga yuklash
@@ -182,6 +186,8 @@ Bitta plugin’ni shunchaki sinash uchun ro‘yxat kerak emas, `--plugin-dir` ye
 
 ## O‘rnatish va ko‘lamlar
 
+Telefondagi do‘kon kabi: avval do‘kon qo‘shiladi, keyin undan kerakli dastur o‘rnatiladi. **Ko‘lam** — kimga o‘rnatilishi: faqat sizga, loyihaga yoki hammaga.
+
 ```bash
 # sessiya ichida
 /plugin                                              # Discover · Installed · Marketplaces · Errors
@@ -226,6 +232,8 @@ Bu sozlama plugin’ni hamkasblarda **yoqadi**, lekin kompyuteriga **yuklab berm
 :::
 
 ## Versiyalar va yangilanishlar
+
+Plugin o‘zgarsa, buni jamoa qachon va qanday oladi? Kutilmagan yangilanish ham, umuman yangilanmaslik ham muammo.
 
 - **O‘zi yangilanishi:** rasmiy ro‘yxatlarda yoqilgan, jamoanikida **o‘chiq**. `/plugin` → Marketplaces’dan yoqsa bo‘ladi.
 - Qo‘lda: `claude plugin update taskflow-dev@taskflow-plugins`, keyin suhbatda `/reload-plugins`.
@@ -285,6 +293,8 @@ claude plugin eval . --trust-plugin --json results.json --threshold 0.8 \
 Tugash kodi: `0` — hammasi yaxshi, `1` — natija past, `2` — pul chegarasi tugadi.
 
 ## Tashkilot
+
+Katta jamoada har kim xohlaganini o‘rnatmasin desangiz, bir necha umumiy sozlama bor:
 
 | Tashkilot sozlamasi | Nima qiladi |
 |---|---|

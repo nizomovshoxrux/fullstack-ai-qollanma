@@ -20,6 +20,8 @@ Hovuzdagi suvni boshqa hovuzga ikki xil ko‘chirasiz: hammasini bitta ulkan che
 
 ## Qaysi modul nimaga kerak
 
+**Modul** — Node.js bilan birga keladigan tayyor funksiyalar to‘plami, alohida o‘rnatilmaydi. Nomi `node:` bilan boshlanadi. Hammasini yodlamang: birinchi uchtasi har kuni kerak, qolganiga kerak bo‘lganda qaraysiz.
+
 | Modul | Nima qiladi | Qanchalik tez-tez |
 |---|---|---|
 | `node:fs/promises` | Fayl va papkalar bilan ishlash | Har loyihada |
@@ -413,6 +415,8 @@ verifyWebhook('{"event":"refund"}', imzo, sir)   // tana o‘zgargan — false
 :::
 
 ## `node:util` dan foydali yordamchilar
+
+Kichik, lekin tez-tez kerak bo‘ladigan funksiyalar. Ko‘pchilik ular uchun paket o‘rnatadi, holbuki Node.js’da tayyori bor.
 
 | Funksiya | Nima qiladi |
 |---|---|

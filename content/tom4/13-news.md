@@ -48,6 +48,8 @@ Shaharda yo‘llar o‘zgardi: eski xarita bilan yursangiz, boshi berk ko‘chag
 
 ## API va SDK
 
+So‘rov yozishda nima o‘zgardi. O‘ng ustundagi ishni qilmasangiz, eski kod xato berishi mumkin.
+
 | Sana | Nima o‘zgardi | Kodda nima qilish kerak |
 |---|---|---|
 | 2025-11-24 | `effort` (beta), funksiyalarni qidirib topish | O‘ylashni token soni bilan emas, `effort` bilan boshqarish |
@@ -91,12 +93,16 @@ await client.messages.create({ model: 'claude-sonnet-5-6', max_tokens: 1024, tem
 
 ## MCP
 
+AI dasturlarni xizmatlarga ulaydigan umumiy kelishuvdagi o‘zgarishlar:
+
 - **2025-11-25:** odamdan havola orqali so‘rash, uzoq ishlar (sinov).
 - **2026-07-28:** server **hech narsa eslamaydi**, `server/discover` qo‘shildi. Roots, Sampling, Logging va HTTP+SSE eskirdi.
 - **TypeScript kutubxonasi v2:** `@modelcontextprotocol/sdk` o‘rniga alohida `server`, `client`, `node` paketlari, Zod 4; hozir 2.6 (9-bob).
 - **Messages API connector:** `mcp-client-2025-11-20`, keyin `mcp-client-2026-09-15`.
 
 ## Embeddinglar va qidiruv
+
+Ma’no bo‘yicha qidiruv uchun modellar va bazadagi yangiliklar:
 
 - **Voyage 4** (2026-yanvar): `voyage-4-large`, `voyage-4`, `voyage-4-lite`, ochiq `voyage-4-nano`; keyin `voyage-context-4`, `voyage-code-4` va qayta saralovchi `rerank-3`.
 - **Voyage endi MongoDB Atlas ichida** (6-bob).
@@ -114,6 +120,8 @@ Vektor yasaydigan modelni almashtirsangiz, **hamma hujjatni qaytadan** aylantiri
 - **Claude:** rad etish sababi `stop_details` da; model yozgan matnda yashirin belgi (**watermark**) bor; Fable va Opus 5.6 da ma’lumot 30 kun saqlanadi; 5.6 modellarida shifrni buzishga oid so‘rovlar (`cryptanalysis`) rad etilishi mumkin.
 
 ## Eski kodni yangilash: migratsiya ro‘yxati
+
+Loyihangizda chapdagilardan biri bo‘lsa, o‘ngdagisiga almashtiring.
 
 | Eskisi | Yangisi | Nega |
 |---|---|---|

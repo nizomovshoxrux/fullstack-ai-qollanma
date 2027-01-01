@@ -177,6 +177,8 @@ Yuqoridagi hujjatlar asosida foydalanuvchi savoliga javob ber: …
 
 ## Chiqish formatini boshqarish
 
+Javob kimga kerakligini oldindan hal qiling: kod o‘qiydimi yoki odam? Shunga qarab shakl so‘raysiz.
+
 - **Javobni kod o‘qisa** — aniq shakldagi JSON so‘rang (4-bob). Erkin matndan kerakli joyni qidirib topish ko‘p buziladi.
 - **Odam o‘qisa** — qanday ko‘rinishini ayting: “bir-ikki xatboshi, ro‘yxatsiz”.
 - **Ko‘rsatmangizning ko‘rinishi javobga o‘tadi:** ro‘yxat va yulduzchalarga to‘la bo‘lsa, javob ham shunday bo‘ladi.
@@ -244,6 +246,8 @@ Yangi versiya avval testdan o‘tadi, keyin 10 foiz odamga, keyin hammaga berila
 :::
 
 ## TaskFlow: murojaatlarni saralash prompti
+
+Yordam xizmatiga kelgan xatni model o‘qib, turini va shoshilinchligini belgilaydi. Quyidagi ko‘rsatmada bobdagi hamma usul birga ishlatilgan: nega muhimligi, misollar va aniq shakl.
 
 ```ts
 export const TRIAGE_SYSTEM = `Sen TaskFlow yordam xizmatida murojaatlarni saralaydigan yordamchisan.

@@ -135,6 +135,8 @@ Demak, model `title: "Ok"` deb qaytarishi **mumkin**: API o‘tkazadi, Zod esa r
 
 ## Sxemani loyihalash
 
+**Sxema** — model to‘ldiradigan blankaning chizmasi: qanday maydonlar bor va har biriga nima yozsa bo‘ladi. Blanka qancha aniq bo‘lsa, javob shuncha kam xato chiqadi.
+
 | Qoida | Nega |
 |---|---|
 | **Hamma maydonni sanab chiqing** | Model faqat ro‘yxatdagini yoza oladi. Nomi oldindan noma’lum kalitlar (`z.record()`) bo‘sh `{}` bo‘lib qoladi, o‘rniga `[{ key, value }]` ro‘yxati |

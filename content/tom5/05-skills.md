@@ -52,6 +52,8 @@ Ikki xil bo‘ladi:
 
 ## Bosqichma-bosqich yuklanish
 
+Agentning xotirasi cheklangan, shuning uchun skill birdan o‘qilmaydi. Avval faqat nomi ko‘rinadi, kerak bo‘lsa matni, undan keyin yordamchi fayllari ochiladi. Yuzta skill ham deyarli joy olmaydi.
+
 ::: sim skill-yuklash | Bitta so‘rovda qancha joy band bo‘ladi? Izohi noaniq bo‘lgan holatni ham ko‘ring.
 :::
 
@@ -126,6 +128,8 @@ Claude ilovalari va API’da nomda `anthropic` va `claude` so‘zlari ishlatilma
 
 ## Qayerda yashaydi
 
+Skill — oddiy papka. Uni qayerga qo‘ysangiz, kim ishlata olishi shunga bog‘liq.
+
 | Kimga | Qayerda | Kim ishlatadi |
 |---|---|---|
 | **Tashkilot** | Umumiy sozlama orqali | Hamma xodim |
@@ -139,6 +143,8 @@ Nomlari bir xil bo‘lsa: tashkilotniki > shaxsiy > loyihaniki. Yangi skill ko�
 
 ## Kim chaqiradi
 
+Ba’zi skill’ni agent o‘zi kerak deb topib ochadi, ba’zisini faqat siz aytganda ochgani ma’qul. Masalan, saytni yangilash ishini u o‘zi boshlab yubormasin.
+
 | Sozlama | Agent o‘zi ochadimi | Siz `/nom` bilan | Izohi joy oladimi |
 |---|---|---|---|
 | Odatiy | Ha | Ha | Ha |
@@ -150,6 +156,8 @@ Agent so‘rovingizni izohlar bilan solishtirib tanlaydi. Izoh noaniq bo‘lsa, 
 **Biror narsani o‘zgartiradigan ishlarga** (`/deploy`, `/release`) doim `disable-model-invocation: true`: agent o‘zicha saytni chiqarib yubormasin. Birov yozgan skill’ni o‘chirib yoki cheklab qo‘yish — `settings.json` dagi `skillOverrides`.
 
 ## Skill hayot sikli
+
+Ochilgandan keyin nima bo‘ladi: matn qancha turadi, ruxsat qachon tugaydi, suhbat qisqarganda nima qoladi.
 
 1. Ochilganda matni suhbatga qo‘shiladi va oxirigacha qoladi, fayl qayta o‘qilmaydi.
 2. `allowed-tools` ruxsati keyingi xabaringizgacha amal qiladi.

@@ -51,6 +51,8 @@ Odatda ma’lumotning 20 foizi so‘rovlarning 80 foizini oladi: mashhur mahsulo
 
 ## Yangilash strategiyalari
 
+Ma’lumot o‘zgardi, keshda esa eskisi turibdi. Uni kim va qachon yangilaydi? Besh xil kelishuv bor, ko‘pchilikka birinchisi yetadi.
+
 | Nomi | Qanday ishlaydi | Qachon |
 |---|---|---|
 | **Cache-aside** | Keshda yo‘q bo‘lsa, bazadan olib qo‘yadi; yozganda keshdan **o‘chiradi** | Odatdagi tanlov. [Simulyatsiya](#lab-kesh) |

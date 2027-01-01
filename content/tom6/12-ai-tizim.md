@@ -20,6 +20,8 @@ Tashqaridan mashhur oshpaz chaqirdingiz: zo‘r pishiradi, lekin qimmat, sekin v
 
 ## AI nimasi bilan boshqacha
 
+Tizimga AI qo‘shsangiz, u oddiy xizmatga o‘xshamaydi: sekin, pullik va har safar biroz boshqacha javob beradi. Loyihani shunga moslash kerak.
+
 | Nimasi | Oddiy xizmat | AI | Shuning uchun |
 |---|---|---|---|
 | Javobi | Doim bir xil | Har safar biroz boshqa | Shaklini tekshirish, sifatini sinash |
@@ -44,6 +46,8 @@ Qoidalar:
 - Har so‘rov yozib boriladi: qaysi imkoniyat, model, prompt versiyasi, tashkilot, token, narx, vaqt.
 
 ## Avval: umuman AI kerakmi?
+
+Eng arzon AI so‘rovi — yuborilmagani. Ko‘p vazifani oddiy so‘rov yoki bitta shart hal qiladi.
 
 | Vazifa | Nima yetadi |
 |---|---|
@@ -78,6 +82,8 @@ Narxni tushiradigan to‘rt usul, eng kuchlisidan boshlab:
 Keyin **pul chegarasi**: har tashkilot va imkoniyatga kunlik miqdor. 80 % da ogohlantirish, 100 % da arzonroq modelga o‘tish, 120 % da to‘xtatish. Chegarasiz qoldirsangiz, bitta skript bir kechada minglab dollar sarflab yuboradi.
 
 ## Kechikish: kutdirmaslik usullari
+
+Model bir necha soniya o‘ylaydi. Odam esa ikki soniyadan keyin “qotib qoldi” deb o‘ylaydi. Shu oraliqni yopish usullari:
 
 | Vaziyat | Nima qilinadi |
 |---|---|

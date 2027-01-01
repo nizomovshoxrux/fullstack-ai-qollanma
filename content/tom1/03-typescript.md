@@ -721,6 +721,8 @@ Nuxt `.nuxt/tsconfig.*.json` fayllarini o‘zi yaratadi; root `tsconfig.json` ul
 
 ## TypeScript va Vue
 
+Komponentga `lang="ts"` qo‘shilsa, TypeScript unga kiradigan va undan chiqadigan ma’lumotni ham tekshiradi. Nomi xato yoki turi boshqa qiymat bersangiz, buni brauzerda emas, yozayotgan paytingizda ko‘rasiz. Quyida komponentning tip yoziladigan hamma joyi bor.
+
 ```vue [components/TaskCard.vue]
 <script setup lang="ts">
 import type { Task } from '~/shared/types/task'

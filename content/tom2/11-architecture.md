@@ -120,6 +120,8 @@ Bu yerdagi atamalar:
 
 ## Modullar orasidagi aloqa
 
+Bo‘limlar ajratildi, lekin ular bir-biridan xabar olishi kerak: vazifa biriktirilsa, xat ketsin. Uch yo‘li bor, farqi — javobni kutasizmi yoki yo‘qmi.
+
 | Usul | Qachon | Kamchiligi |
 |---|---|---|
 | **To‘g‘ridan-to‘g‘ri chaqirish** | Javob hozir kerak: “bu odam a’zomi?” | U sekinlashsa, siz ham sekinlashasiz |

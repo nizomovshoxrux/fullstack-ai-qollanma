@@ -11,7 +11,7 @@ import { cut, ft, ikon, rr } from './yuzlar.js'
 const PX = 5.2, SE = B34, DEV = 166, V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), _q = new Quaternion(), _m = new Matrix4(), _a = V(), _b = V(), _c = V()
 const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 const SETS = [[{ pw: 212, gx: 88, gy: 22, k: .8 }, { pw: 212, gx: 54, gy: 14, k: .6 }, { pw: 200, gx: 40, gy: 10, k: .5 }, { pw: 185, gx: 34, gy: 4, k: .35 }, { pw: 172, gx: 30, gy: -4, k: .4 }, { pw: 200, gx: 50, gy: 8, k: .5, H0: 460 }, { pw: 190, gx: 36, gy: 8, k: .5, W0: 860, H0: 600 }, { pw: 180, gx: 40, gy: 16, k: .3, W0: 800, H0: 420 }],
-  [{ pw: 205, gx: 16, gy: 18, k: .8 }, { pw: 190, gx: 6, gy: 6, k: .8 }, { pw: 170, gx: 6, gy: 6, k: .6 }, { pw: 165, gx: 0, gy: 0, k: .4 }, { pw: 150, gx: 8, gy: 0, k: .5 }, { pw: 160, gx: 10, gy: 10, k: .4, H0: 760 }]]
+  [{ pw: 205, gx: 16, gy: 18, k: .8 }, { pw: 190, gx: 6, gy: 6, k: .8 }, { pw: 170, gx: 6, gy: 6, k: .6 }, { pw: 165, gx: 0, gy: 0, k: .4 }, { pw: 150, gx: 8, gy: 0, k: .5 }, { pw: 160, gx: 10, gy: 10, k: .4, H0: 760 }, { pw: 190, gx: 12, gy: 26, k: .7, W0: 480, H0: 1050 }, { pw: 175, gx: 4, gy: 34, k: .7, W0: 440, H0: 1150 }, { pw: 165, gx: 22, gy: 20, k: .6, W0: 520, H0: 980 }]]
 const back = t => { const c = 1.45; t = clamp(t, 0, 1) - 1; return 1 + t * t * ((c + 1) * t + c) }
 let one = null
 function studiya() {
@@ -53,9 +53,18 @@ export class Dunyo extends World {
   /** bir necha joylashuv sinab ko‘riladi: qurilmalar iloji boricha katta, yozuvlar esa hech narsaning ustiga tushmasin */
   tune() {
     if (!this.full || !this.W || this.st.owner !== this) return; const sg = [Math.round(this.W / 40), Math.round(this.H / 40), [...this.N.keys()].join()].join('|'); if (sg === this.tuned) return; this.tuned = sg
-    const ids = this.focusIds, cam = { ...this.cam }, hand = { ...this.S.hand }, yw = this.yw, ya = this.yaw; Object.assign(this.S.hand, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }); this.yaw = this.yw = 0; let best = null, bs = -1e9; const put = P => { this.layout(P); for (const n of this.N.values()) { n.dev = this.D.get(n.id); n.dev && n.dev.put(n.x / PX, this.Y(n.gy)) } this.frame(null); this.snap() }
-    for (const P of SETS[+!!this.narrow]) { put(P); this.lk = 0; this.pose(); this.sides(); const s = this.cz * 1000 - this.clash() * .9; if (s > bs) { bs = s; best = P } }
-    put(best); this.link(); Object.assign(this.S.hand, hand); this.lk = 0; this.sn = true; this.pose(); if (ids) { Object.assign(this.cam, cam); this.yaw = ya; this.yw = yw; this.frame(ids) }
+    const ids = this.focusIds, cam = { ...this.cam }, hand = { ...this.S.hand }, yw = this.yw, ya = this.yaw; Object.assign(this.S.hand, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }); this.yaw = this.yw = 0; let best = null, bs = -1e9; this.fit = null; const put = P => { this.layout(P); for (const n of this.N.values()) { n.dev = this.D.get(n.id); n.dev && n.dev.put(n.x / PX, this.Y(n.gy)) } this.frame(null); this.snap() }
+    for (const P of SETS[+!!this.narrow]) { put(P); this.squeeze(2); this.lk = 0; this.pose(); const s = this.cz * 1000 - this.clash() * 1.25; if (s > bs) { bs = s; best = P } }
+    put(best); this.link(); this.squeeze(); Object.assign(this.S.hand, hand); this.lk = 0; this.sn = true; this.pose(); if (ids) { Object.assign(this.cam, cam); this.yaw = ya; this.yw = yw; this.frame(ids) }
+  }
+  /** umumiy ko‘rinish: qurilmalar ham, yozuvlar ham sahnaga to‘liq sig‘sin va o‘rtada tursin */
+  squeeze(N = 4) {
+    const f = this.fit = { s: 1, x: 0, y: 0 }, W = this.W, y0 = this.o.head || 14, y1 = this.H - Math.max(9, (this.o.foot || 26) - 13)
+    for (let i = 0; i <= N; i++) {
+      this.frame(null); this.snap(); if (i === N) break; this.sn = true; this.lk = 0; this.pose(); let a = 1e9, b = 1e9, c = -1e9, d = -1e9
+      for (const n of this.N.values()) { if (!n.el || !n.bx) continue; const q = n.sb || n.bx, x = n.px + (n.tx || 0), y = n.py + (n.ty || 0), w = (n.lw || 0) / 2; a = Math.min(a, q[0], x - w); c = Math.max(c, q[2], x + w); b = Math.min(b, q[1], y); d = Math.max(d, q[3], y + (n.lh || 0)) }
+      if (c < a) return; const k = Math.min((W - 18) / (c - a), (y1 - y0) / (d - b)), z = this.cam.tz; f.x += ((a + c) / 2 - W / 2) / z; f.y += ((b + d) / 2 - (y0 + y1) / 2) / z; if (k < .995 || (k > 1.03 && z < 1.15)) f.s = clamp(f.s * (k < 1 ? k : 1 + (k - 1) * .8), .6, 1.5); else if (i) break
+    }
   }
   /** yozuvlarning boshqa narsalar bilan ustma-ust tushgan yuzasi (piksel²) */
   clash() { const L = [...this.N.values()].filter(n => n.el && n.bx && n.lw); let o = 0; const lab = n => { const x = n.px + (n.tx || 0), y = n.py + (n.ty || 0); return [x - n.lw / 2, y, x + n.lw / 2, y + n.lh] }; L.forEach((a, i) => { const l = lab(a); L.forEach((b, j) => { if (i === j) return; if (i < j) o += over(l, lab(b)) * 1.4 + over(a.sb, b.sb) * 1.1; o += over(l, b.sb) }); o += a.lw * a.lh - over(l, [2, this.o.head || 14, this.W - 2, this.H - 4]) }); return o }
@@ -107,10 +116,11 @@ export class Dunyo extends World {
   still() { const st = this.st, S = this.S, p = st.owner; if (this.dead || this.gone || !this.resize() || p === this) return; const on = p && p.on; if (p) { const h = p.host; p.shot(); st.owner = null; for (const d of p.D.values()) p.out1(d); for (const q of p.K.values()) { q.c.mesh.removeFromParent(); q.c.sh.removeFromParent() } void h } this.take(); this.snap(); for (const d of this.D.values()) { d.born = 0 } this.tick(.016); this.shot(); this.freeze(); if (p && !p.dead) { p.take(); p.on = on } }
   resize() { const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return false; this.W = w; this.H = h; return true }
   /* ---------- kamera ---------- */
+  snap() { super.snap(); const c = this.cam; this.cx = c.x; this.cy = c.y; this.cz = c.z }
   bounds(ids) { const b = super.bounds(ids); b.y0 += 14; b.h -= 14; b.y += 7; return b }
   zoomFor(b, max = 1.5) { const px = this.narrow ? 12 : 34; return clamp(Math.min((this.W - px * 2) / b.w, (this.H - (this.o.head || 14) - (this.o.foot || 26) - (this.up || 0)) / b.h), .16, max) }
   aim(x, y, z, w = 3) { const c = this.cam; c.tx = x; c.ty = y + ((this.o.foot || 26) - (this.o.head || 14) - (this.up || 0)) / 2 / z; c.tz = z; c.w = w }
-  frame(ids, w = 2.4) { const list = ids && ids.length ? ids.filter(i => this.N.has(i)) : [...this.N.keys()]; this.focusIds = ids && ids.length ? list : null; for (const [id, d] of this.D) d.dimT = this.focusIds && !list.includes(id) ? .34 : 1; if (!list.length) return; this.up = this.focusIds ? 40 : 0; const b = this.bounds(list), z = this.zoomFor(b, this.focusIds ? 1.4 : 1.25) * (this.focusIds ? .87 : 1); this.aim(b.x, b.y, z, w); this.yw = this.focusIds ? (hash(list.join('').length * 3.7) - .5) * 15 : 0 }
+  frame(ids, w = 2.4) { const list = ids && ids.length ? ids.filter(i => this.N.has(i)) : [...this.N.keys()]; this.focusIds = ids && ids.length ? list : null; for (const [id, d] of this.D) d.dimT = this.focusIds && !list.includes(id) ? .34 : 1; if (!list.length) return; this.up = this.focusIds ? 40 : 0; const b = this.bounds(list), F = this.focusIds ? null : this.fit, z = F ? Math.min(1.25, this.zoomFor(b, 1.25) * F.s) : this.zoomFor(b, this.focusIds ? 1.4 : 1.25) * (this.focusIds ? .87 : 1); this.aim(b.x + (F ? F.x : 0), b.y + (F ? F.y : 0), z, w); this.yw = this.focusIds ? (hash(list.join('').length * 3.7) - .5) * 15 : 0 }
   follow(a, b) { const z = this.zoomFor(this.bounds([a, b])); return z < (this.narrow ? .66 : .62) ? { z: this.narrow ? .86 : .95 } : null }
   home() { this.S.hand === this.hand ? this.S.home() : Object.assign(this.want, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }); this.o.moved && this.o.moved(false) }
   turn(dx, dy) { if (this.st.owner !== this) return; this.S.turn(dx * -.34, dy * .24); this.mv() }
@@ -172,7 +182,7 @@ export class Dunyo extends World {
     const S = this.S, h = this.H / (this.cz * PX), yw = (this.yaw = (this.yaw || 0) + ((this.yw || 0) - (this.yaw || 0)) * (1 - Math.exp(-(S.dt || .016) * 1.6))); this.big = clamp(this.H / 470, 1, 1.45); this.floor(this.cx / PX, this.Y(this.cy), _a); S.look(_a, 0, h, yw, this.narrow ? 3 : 0, this.idle ? 1.6 : 1); S.U.expo.value = 1
     const z = this.cz * S.hand.z; for (const [id, d] of this.D) {
       const n = this.N.get(id), e = n && n.el; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; if (d.ready) { for (const p of d.P) { const [x, y] = S.px(d.m.at(p.x, p.y, p.z, _b)); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } d.scr = [x0, y0, x1, y1]; d.m.aim(S.U.eye.value, S.dt || .016); d.m.g.visible = d.m.seen = x1 > -60 && x0 < S.w + 60 && y1 > -60 && y0 < S.h + 60 }
-      this.floor(d.x, d.y, _b); const [cx, cy] = S.px(_b); if (!e) continue; const y = (d.ready ? Math.min(y1, cy + (y1 - cy) * .93) : cy + 40 * z) + 5, w = Math.max(this.narrow ? 92 : 122, Math.min(226, n.w * z * 1.02)); n.px = cx; n.py = y; n.bx = d.ready ? d.scr : [cx - 40 * z, cy - 60 * z, cx + 40 * z, y]
+      this.floor(d.x, d.y, _b); const [cx, cy] = S.px(_b); if (!e) continue; const y = (d.ready ? Math.min(y1, cy + (y1 - cy) * .93) : cy + 40 * z) + 5, w = Math.max(this.narrow ? 112 : 122, Math.min(226, n.w * z * 1.02)); n.px = cx; n.py = y; n.bx = d.ready ? d.scr : [cx - 40 * z, cy - 60 * z, cx + 40 * z, y]
       if (Math.abs((n.mw || 0) - w) > 2) { n.mw = w; e.style.maxWidth = w.toFixed(0) + 'px'; this.lk = 0 }
     }
     if ((this.lk = (this.lk || 0) - 1) < 0) { this.lk = 9; this.sides() }
@@ -180,7 +190,7 @@ export class Dunyo extends World {
   }
   /** yozuvlar joyi: odatda qurilma tagida; u yerda boshqa qurilma yoki yozuv bo‘lsa — yon tomonda */
   sides() {
-    const L = [...this.N.values()].filter(n => n.el && n.bx), W = this.W, H = this.H - (this.o.foot || 26) + 20, top = this.o.head || 14, put = []; for (const n of L) { n.lw = n.el.offsetWidth; n.lh = n.el.offsetHeight; const [x0, y0, x1, y1] = n.bx, k = (x1 - x0) * .10, m = (y1 - y0) * .12; n.sb = [x0 + k, y0 + m, x1 - k, y1 - m] }
+    const L = [...this.N.values()].filter(n => n.el && n.bx), W = this.W, H = this.H - (this.o.foot || 26) + 20, top = this.o.head || 14, put = this.narrow ? [] : [[W - 56, 0, W, 134]]; for (const n of L) { n.lw = n.el.offsetWidth; n.lh = n.el.offsetHeight; const [x0, y0, x1, y1] = n.bx, k = (x1 - x0) * .10, m = (y1 - y0) * .12; n.sb = [x0 + k, y0 + m, x1 - k, y1 - m] }
     for (const n of L.sort((a, b) => a.py - b.py)) {
       const [x0, y0, x1, y1] = n.bx, w = n.lw / 2, h = n.lh, my = (y0 + y1) / 2 - h / 2, dim = this.focusIds && !this.focusIds.includes(n.id), C = [[n.px, n.py, 0], [x1 + 5 + w, my + h * .3, 900], [x0 - 5 - w, my + h * .3, 940], [n.px + n.lw * .30, n.py, 260], [n.px - n.lw * .30, n.py, 260], [n.px, n.py + h * .5, 520]]; let best = 0, c0 = 1e12
       C.forEach(([x, y, pen], i) => { const r = [x - w, y, x + w, y + h]; let c = pen - (n.side === i ? 420 : 0); for (const q of L) if (q !== n) c += over(r, q.sb) * (dim ? .5 : 1); for (const q of put) c += over(r, q) * 1.6; if (!dim) c += (n.lw * h - over(r, [4, top, W - 4, H])) * (i ? 1.2 : .25); if (c < c0) { c0 = c; best = i } }); n.side = best; const [x, y] = C[best]; n.tx = x - n.px; n.ty = y - n.py; put.push([x - w, y, x + w, y + h])

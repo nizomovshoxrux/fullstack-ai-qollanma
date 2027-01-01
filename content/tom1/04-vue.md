@@ -932,6 +932,8 @@ width.value   // oyna o‘zgardi, ref ham
 
 ## Komponentlar muloqoti xaritasi
 
+Sahifa bir-birining ichida turgan komponentlardan yig‘iladi va ular gaplashib turishi kerak: ota bolaga ma’lumot beradi, bola “tugma bosildi” deb xabar qiladi. Har holat uchun alohida yo‘l bor, chapdan o‘zingizga mosini toping.
+
 ::: sim komponent-muloqot | To‘rt usulni almashtiring: ma’lumot qayerdan qayerga yurishini kuzating.
 :::
 
@@ -988,6 +990,8 @@ app.mount('#app')
 :::
 
 ## Performance
+
+**Performance** — sahifaning tezligi. Vue ko‘p hollarda o‘zi yetarlicha tez, shuning uchun avval sekin joyni o‘lchab toping (DevTools → Performance), keyin jadvaldan mos yechimni oling.
 
 | Muammo | Yechim |
 |---|---|

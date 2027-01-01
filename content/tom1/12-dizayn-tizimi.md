@@ -620,6 +620,8 @@ Yaxshi sahifada olti narsa bo‘ladi: **qachon** ishlatiladi, **qachon ishlatilm
 
 ## Testlar
 
+Bitta tugma yuzlab sahifada turadi, undagi xato ham yuzlab joyda chiqadi. Shuning uchun kutubxona komponentlari oddiy sahifadan qattiqroq tekshiriladi. Har tur boshqa xatoni topadi.
+
 | Test turi | Asbob | Nimani topadi |
 |---|---|---|
 | Tiplar | TypeScript, `vue-tsc` | Yo‘q variant, unutilgan majburiy prop |
@@ -655,6 +657,8 @@ for (const theme of ['light', 'dark'])
 Namuna suratlarni server bilan **bir xil muhitda** oling: macOS va Linux shriftni biroz boshqacha chizadi. Buning uchun Playwright’ning tayyor Docker image’i ishlatiladi.
 
 ## Paket va versiyalar
+
+Kutubxona alohida **paket** bo‘lib chiqadi: loyihalar uni `npm install` bilan oladi va o‘zi xohlagan paytda yangilaydi. Quyida paket ichida nima borligi va versiya raqami nimani bildirishi.
 
 ### Tuzilma
 
@@ -712,6 +716,8 @@ Eski nomdan voz kechish uch qadamda: yangisini **qo‘shish**, hammani **ko‘ch
 
 ## Boshqaruv: kim qaror qiladi
 
+“Yangi tugma kerak” degan gap har hafta chiqadi. Kim yozadi, kim rozilik beradi? Javob oldindan kelishilmasa, har jamoa o‘zinikini yasab oladi va tizim parchalanadi. Uch xil tartib uchraydi.
+
 ::: sim yangi-komponent | Loyihangizdagi oxirgi “buni kutubxonaga qo‘shaylik” degan gapni shu savollardan o‘tkazing.
 :::
 
@@ -753,6 +759,8 @@ AI yordamchi qoidangizni bilmasa, eng ko‘p uchraydigan kodni yozadi: `bg-blue-
 4. **Linter xabarida yechim ham bo‘lsin:** “`#1d4fd8` o‘rniga `var(--action-bg)`”.
 
 ## TaskFlow’da birinchi oy
+
+Ishlab turgan loyihaga dizayn tizimi bir kunda emas, qadam-baqadam kiradi: avval nima borligini sanaysiz, keyin eng ko‘p takrorlanganini birlashtirasiz. Sayt shu davrda to‘xtamaydi.
 
 1. **Sanab chiqing.** `grep -rhoiE '#[0-9a-f]{6}' src | sort | uniq -c | sort -rn | head -30` — koddagi ranglarni va har biri necha marta yozilganini ko‘rsatadi. Nechta “bir xil ko‘k” borligini ko‘rasiz.
 2. **Nom qo‘ying.** 12–15 ta rang, 8 ta masofa, 7 ta matn o‘lchami, 3 ta burchak. Qorong‘i mavzu shu bosqichda deyarli tayyor bo‘ladi.

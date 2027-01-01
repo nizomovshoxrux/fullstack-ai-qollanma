@@ -72,6 +72,8 @@ Har gapdan oldin o‘zingizdan so‘rang: “Agent buni bilmaydimi?” “PDF �
 
 ## Fayllar: ma’lumotnoma va skriptlar
 
+Hammasini bitta faylga yozsangiz, agent har safar keraksizini ham o‘qiydi. Asosiysi `SKILL.md` da, batafsili yonidagi fayllarda tursin.
+
 - `SKILL.md` **500 qatordan kam** bo‘lsin. Batafsili alohida fayllarda, havola **bir qadamda** yetib borsin (fayldan faylga zanjir emas).
 - 100 qatordan uzun faylning boshida mundarija bo‘lsin.
 - Mavzuga bo‘ling: `references/billing.md`, `references/auth.md` — agent faqat keragini o‘qiydi.
@@ -122,6 +124,8 @@ Bir nechta buyruq kerak bo‘lsa — ```` ```! ```` bilan boshlangan blok.
 
 ## Amal skill’lari: yon ta’sir va ruxsatlar
 
+**Yon ta’sir** — ish tashqaridagi narsani o‘zgartirishi: xat ketdi, sayt yangilandi, pul yechildi. Bunday skill’ga alohida ehtiyot chorasi kerak.
+
 - **`disable-model-invocation: true`** — versiya chiqarish, xabar yuborish kabi ishlar faqat siz aytganda.
 - **`allowed-tools`** — so‘ramasdan ishlatsa bo‘ladiganlari. Qolganini **taqiqlamaydi**; taqiq — `disallowed-tools` yoki `deny`.
 - **`context: fork`** — skill yordamchi agentda, alohida suhbatda bajariladi va xulosasi qaytadi. U oldingi gaplarni bilmaydi, matni to‘liq bo‘lsin.
@@ -130,6 +134,8 @@ Bir nechta buyruq kerak bo‘lsa — ```` ```! ```` bilan boshlangan blok.
 - **`paths`** — faqat mos fayllar bilan ishlaganda.
 
 ## TaskFlow skill’lari
+
+Loyihamizda beshta skill bor. Har biri bitta ishni biladi:
 
 | Skill | Kim ochadi | Nima qiladi |
 |---|---|---|
@@ -156,6 +162,8 @@ Ikki narsa tekshiriladi: **kerak paytda** ochiladimi va ochilganda **natija yaxs
 **Yordamchi vositalar:** `/skill-doctor` — qancha joy olishi va qanchalik ishlatilishi; `claude plugin eval` — avtomatik sinov; **skill-creator** (`/plugin install skill-creator@claude-plugins-official`) — sinov va solishtirishni o‘zi qiladi.
 
 ## Muammolar
+
+Skill kutilgandek ishlamasa, chapdan belgisini toping:
 
 | Belgisi | Sababi va yechimi |
 |---|---|

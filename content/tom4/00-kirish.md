@@ -109,6 +109,8 @@ Mashqlar **so‘rov va javob bilan ishlashni** o‘rgatadi. Yozgan ko‘rsatmang
 
 ## Ish muhiti
 
+Mashqlar brauzerda, o‘quv modeli bilan ishlaydi: kalit ham, pul ham kerak emas. O‘z loyihangizda davom ettirish uchun quyidagilar kerak bo‘ladi.
+
 | Nima | Versiya | Nima uchun |
 |---|---|---|
 | Node.js | 26 LTS | Kodni ishga tushirish |
@@ -127,6 +129,8 @@ O‘rganayotganda eng arzon modeldan boshlang: `claude-haiku-5-5` da yuzlab sino
 :::
 
 ## Bob va hafta xaritasi
+
+Haftalar — haftasiga 15–20 soat uchun. O‘ng ustunda bobdan keyin TaskFlow’da paydo bo‘ladigan imkoniyat.
 
 | Bob | Roadmap haftasi | TaskFlow’dagi o‘rni |
 |---|---|---|

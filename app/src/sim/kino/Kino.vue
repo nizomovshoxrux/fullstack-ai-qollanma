@@ -13,6 +13,8 @@ const d3 = ref(props.mode === '3d' && canGL() && !reduced()), moved = ref(false)
 const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value)
 const shown = computed(() => props.nodes.filter(n => !props.used || props.used.has(n.id)))
 const tint = c => TINT[c] || TINT.blue
+/** tor ekranda boshlash tugmasi sahna ustida emas, pastdagi panelda turadi */
+const footOf = () => (narrow.value && props.idle ? 22 : props.foot)
 const rowsOf = n => { const r = (props.rows && props.rows[n.id]) || 0; return r }
 let io, ro, vis = false, mod = null, making = false, dead = false
 /* ---------- dunyoni yaratish va bo‘shatish ---------- */
@@ -29,7 +31,7 @@ watch(() => props.mode, async m => { const v = m === '3d' && canGL() && !reduced
 function wake() { const s = w.value; if (s && d3.value && !s.on && !reduced()) s.start(true) }
 function layout(snap) {
   const s = w.value; if (!s || !host.value || !host.value.clientWidth) return
-  s.resize(); narrow.value = host.value.clientWidth < 560; s.o.foot = props.foot; s.o.head = props.head
+  s.resize(); narrow.value = host.value.clientWidth < 560; s.o.foot = footOf(); s.o.head = props.head
   s.setNodes(shown.value.map(n => ({ ...n, rows: rowsOf(n) })), props.links || [], narrow.value)
   for (const n of shown.value) s.el(n.id, els[n.id])
   s.idle = props.idle; s.frame(props.focus ? [...props.focus] : null); if (snap) s.snap(); if (!s.on) s.still()
@@ -59,7 +61,7 @@ function clear() { if (pk.value) pk.value.style.opacity = 0; if (wall.value) wal
 defineExpose({ fly, work, look, clear, wake, live: () => !!(w.value && w.value.on), world: () => w.value })
 
 watch(() => [props.links, shown.value], () => nextTick(() => { layout(false); feedAll() }))
-watch(() => [props.idle, props.foot], () => { if (w.value) { w.value.idle = props.idle; w.value.o.foot = props.foot; if (props.idle) w.value.frame(null) } })
+watch(() => [props.idle, props.foot], () => { if (w.value) { w.value.idle = props.idle; w.value.o.foot = footOf(); if (props.idle) w.value.frame(null) } })
 /* ---------- sichqoncha va barmoq: aylantirish (3D), surish, yaqinlashtirish, bosish ---------- */
 let drag = null, justDragged = 0; const PT = new Map(), nrm = e => { const r = host.value.getBoundingClientRect(); return [((e.clientX - r.left) / r.width - .5) * 2, (.5 - (e.clientY - r.top) / r.height) * 2] }
 const dn = e => { if (e.target.closest('button:not(.kn-n)')) return; PT.set(e.pointerId, [e.clientX, e.clientY]); wake(); if (PT.size === 2) { const [a, b] = [...PT.values()]; drag = { two: Math.hypot(a[0] - b[0], a[1] - b[1]), m: true }; return } drag = { x: e.clientX, y: e.clientY, m: false, id: e.pointerId, pan: e.button === 2 || e.button === 1 || e.shiftKey } }
@@ -96,7 +98,7 @@ onBeforeUnmount(() => { dead = true; io.disconnect(); ro.disconnect(); hide(); i
     <div ref="pk" class="kn-pk" :style="msg ? { '--c': tint(msg.c) } : null"><template v-if="msg"><span class="kn-pi"><Icon :name="msg.icon || (msg.enc ? 'lock' : 'mailS')" :size="17" :stroke="2" /></span><span class="kn-pt"><b>{{ msg.l }}</b><small v-if="msg.i">{{ msg.i }}</small></span></template></div>
     <p v-if="cap && !idle" :key="cap" class="kn-cap"><span v-html="cap"></span></p>
     <p v-if="d3 && !on" class="kn-ld"><i></i>3D sahna yuklanmoqda</p>
-    <div class="kn-ct"><button v-if="d3" type="button" title="Yaqinlashtirish" aria-label="Yaqinlashtirish" @click="zm(1.3)"><Icon name="plus" :size="17" /></button><button v-if="d3" type="button" title="Uzoqlashtirish" aria-label="Uzoqlashtirish" @click="zm(1 / 1.3)"><Icon name="minus" :size="17" /></button><button v-if="canBig" type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button><button v-if="moved" type="button" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="w.home()"><Icon name="reset" :size="16" /></button></div>
+    <div class="kn-ct"><button v-if="d3" type="button" class="zb" title="Yaqinlashtirish" aria-label="Yaqinlashtirish" @click="zm(1.3)"><Icon name="plus" :size="17" /></button><button v-if="d3" type="button" class="zb" title="Uzoqlashtirish" aria-label="Uzoqlashtirish" @click="zm(1 / 1.3)"><Icon name="minus" :size="17" /></button><button v-if="canBig" type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button><button v-if="moved" type="button" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="w.home()"><Icon name="reset" :size="16" /></button></div>
     <slot />
   </div>
 </template>

@@ -8,7 +8,7 @@ zonename: Framework
 roadmap: 7-hafta
 time: 10–12 soat
 versions: NestJS 12 · RxJS 7 · Zod 4 · class-validator 0.15
-lead: So‘rov sizning kodingizga yetguncha NestJS’da bir necha bekatdan o‘tadi va har birining bitta vazifasi bor: guard — ruxsatni, pipe — ma’lumotni tekshiradi, interceptor — ishdan oldin va keyin ishlaydi, filter — xatoni javobga aylantiradi. Bobda har biri nima qilishi, qaysi tartibda ishlashi va qaysi ishni qaysi biriga berish kerakligi tushuntiriladi.
+lead: So‘rov sizning kodingizga yetguncha NestJS’da bir necha bosqichdan o‘tadi va har birining bitta vazifasi bor: guard — ruxsatni, pipe — ma’lumotni tekshiradi, interceptor — ishdan oldin va keyin ishlaydi, filter — xatoni javobga aylantiradi. Bobda har biri nima qilishi, qaysi tartibda ishlashi va qaysi ishni qaysi biriga berish kerakligi tushuntiriladi.
 ---
 
 ::: oddiy telefon / So‘rov / keldi | darvoza / Guard / ruxsat bormi | konveyer / Pipe / to‘g‘ri yozilganmi | server / Kodingiz / bajaradi
@@ -19,6 +19,8 @@ Shifoxonada avval ro‘yxatga olishadi, keyin navbatchi hamshira ko‘radi, unda
 :::
 
 ## So‘rov qayerdan o‘tadi
+
+Har bosqich bitta savol beradi. Javob “yo‘q” bo‘lsa, so‘rov shu yerda to‘xtaydi va kodingizgacha yetmaydi. Tartibi doim shunday, yuqoridan pastga.
 
 ::: sim nest-pipeline | Avval to‘g‘ri so‘rovni kuzating, keyin tokensiz, noto‘g‘ri ma’lumotli va yo‘q vazifali so‘rovni sinang.
 :::
@@ -115,7 +117,7 @@ export class JwtAuthGuard implements CanActivate {
 `this.reflector.getAllAndOverride<boolean>(IS_PUBLIC,…` :: Metodda `@Public()` belgisi bo‘lsa, tekshirmasdan o‘tkazadi.
 `req.get('Authorization')?.match(…` :: `Bearer eyJ…` dan tokenning o‘zini ajratib oladi.
 `if (!token) throw new UnauthorizedException()` :: Token yo‘q — 401.
-`req.user = await this.tokens.verifyAccess(token)` :: Token to‘g‘ri bo‘lsa, kim ekani keyingi bekatlar uchun saqlanadi.
+`req.user = await this.tokens.verifyAccess(token)` :: Token to‘g‘ri bo‘lsa, kim ekani keyingi bosqichlar uchun saqlanadi.
 `@UseGuards(JwtAuthGuard, RolesGuard)` :: Avval kirgani, keyin roli tekshiriladi.
 :::
 
@@ -418,6 +420,8 @@ audit(@CurrentUser('id') userId: string) {}
 :::
 
 ## Qayerga ulash mumkin
+
+Bitta tekshiruvni bitta manzilga ham, butun dasturga ham ulasa bo‘ladi. Qoida: hammaga kerak bo‘lsa — umumiy, faqat bitta joyga kerak bo‘lsa — o‘sha metod ustiga.
 
 | Qayerga | Qanday yoziladi | NestJS kerakli obyektlarni beradimi |
 |---|---|---|

@@ -260,6 +260,8 @@ INSERT INTO order_items (order_id, qty, unit_price) VALUES (1, 3, 12.50) RETURNI
 
 ## Ko‘pga-ko‘p: oraliq jadval
 
+Bitta vazifada bir nechta belgi bo‘ladi, bitta belgi esa ko‘p vazifada turadi. Buni bitta ustunga sig‘dirib bo‘lmaydi. Yechim — uchinchi, **oraliq jadval**: har qatori “shu vazifada shu belgi bor” degan bitta bog‘lanish.
+
 ```sql
 CREATE TABLE labels (
   id     uuid PRIMARY KEY DEFAULT uuidv7(),

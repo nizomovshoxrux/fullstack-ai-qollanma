@@ -170,6 +170,8 @@ app.post('/mcp', verifyAccessToken, express.json(), (req, res) => node(req, res,
 
 ## Claude bilan ulash
 
+Server tayyor bo‘lgach, uni Claude’ga bir marta tanishtirasiz: manzilini berasiz va kirishni tasdiqlaysiz. Qayerda ishlatishingizga qarab yo‘li biroz farq qiladi.
+
 - **Claude Code:** `claude mcp add --transport http taskflow https://api.taskflow.uz/mcp`. O‘z kompyuteringizdagisi uchun: `claude mcp add taskflow -- node dist/mcp.js`.
 - **Claude ilovalari:** tashkilot administratori serverni **connector** qilib qo‘shadi, har odam o‘z TaskFlow hisobi bilan ruxsat beradi.
 - **Messages API** (beta, `mcp-client-2025-11-20`): so‘rovda `mcp_servers` ni ko‘rsatasiz, Anthropic o‘zi ulanadi. Faqat funksiyalar va faqat internetdagi `https` serverlar.
@@ -217,6 +219,8 @@ Xavf ikki tomondan: **siz yozgan serverga** kim nima yuboradi va **siz ulagan be
 | **Ma’lumot sizishi** | Bir serverdan o‘qilgani boshqasiga yuboriladi | Funksiyalarni ajrating, tashqariga chiqishda tasdiq |
 
 ## TaskFlow MCP serveri
+
+Endi TaskFlow’ni Claude ichidan boshqarsa bo‘ladi: “bugungi vazifalarimni ko‘rsat”. Nima ochiq va nima ataylab yopiq ekani:
 
 - **Funksiyalar:** `search_tasks`, `get_task` — o‘qish; `create_task`, `update_task` — `tasks:write` ruxsati bilan. O‘chirish ataylab **yo‘q**, u faqat saytda.
 - **Ma’lumot:** `task://{id}`, `project://{id}/summary`.
