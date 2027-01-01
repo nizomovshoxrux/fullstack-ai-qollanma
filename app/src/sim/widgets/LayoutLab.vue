@@ -9,6 +9,7 @@ const emit = defineEmits(['finish'])
 const n = ref(0), done = ref({}), hint = ref(false), root = ref(null), ok = ref(false)
 const m = computed(() => props.pack.missions[n.value])
 const st = ref({})
+const over = ref([]) // qutilar nishondan pastga toshsa, sahna osti shuncha uzayadi
 const need = ref([]) // tor ekranda nishon sahnaga sig‘masa, sahna bo‘yi o‘sadi
 const key = c => c[0] + '.' + c[1]
 const init = () => { if (need.value.length) need.value = []; st.value = Object.fromEntries(m.value.ctl.map(c => [key(c), c[3] ?? c[2][0]])); ok.value = false; hint.value = false }
@@ -24,6 +25,7 @@ function check() {
   if (!root.value) return
   const hs = [...root.value.querySelectorAll('.ll-g')].map(g => Math.max(m.value.h || 0, ...[...g.children].map(e => e.offsetTop + e.offsetHeight)))
   if (hs.join() !== need.value.join()) { need.value = hs; nextTick(check); return }
+  over.value = [...root.value.querySelectorAll('.ll-x')].map(x => { const r = x.querySelector('.ll-r'); return Math.max(0, Math.max(...[...r.children].map(e => e.offsetTop + e.offsetHeight)) - x.offsetHeight) })
   let good = true
   root.value.querySelectorAll('.ll-st').forEach(s => { const a = s.querySelectorAll('.ll-r > .ll-i'), g = s.querySelectorAll('.ll-g > .ll-i'); a.forEach((e, i) => { const x = e.getBoundingClientRect(), y = g[i].getBoundingClientRect(); if (Math.abs(x.left - y.left) > 1.6 || Math.abs(x.top - y.top) > 1.6 || Math.abs(x.width - y.width) > 1.6 || Math.abs(x.height - y.height) > 1.6) good = false }) })
   ok.value = good
@@ -47,7 +49,7 @@ const solve = () => { const g = m.value.goal, s = { ...st.value }; for (const c 
       </div>
       <div class="ll-stages">
         <div v-for="(w, k) in m.w || ['100%']" :key="k" class="ll-st" :class="{ ok }" :style="{ width: w }">
-          <div class="ll-x" :style="{ height: (need[k] || m.h) + 'px' }">
+          <div class="ll-x" :style="{ height: (need[k] || m.h) + 'px', marginBottom: (over[k] || 0) + 'px' }">
             <div class="ll-g" aria-hidden="true" :style="goalBox"><div v-for="(x, i) in m.items" :key="i" class="ll-i" :style="goalItem(i)"><span>{{ x.l }}</span></div></div>
             <div class="ll-r" :style="boxStyle"><div v-for="(x, i) in m.items" :key="i" class="ll-i" :class="'k' + (i % 5)" :style="itemStyle(i)"><span>{{ x.l }}</span></div></div>
           </div>

@@ -163,3 +163,4 @@ code { border-radius: 6px; }
   .odd-s { --hh: 104px; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 16px; } .odd-d { grid-template-columns: 124px minmax(0, 1fr); align-items: center; align-content: center; justify-items: start; text-align: left; gap: 16px; } .odd-i { width: 124px; place-items: center; } .odd-l { justify-items: start; } .odd-l b { font-size: 18px; } .odd-l small { font-size: 15.5px; } .odd-d.now img { transform: translateY(-3px) scale(1.05); }
 }
 @media (max-width: 639px) { .odd { margin: 8px -8px 12px; border-radius: 20px; } }
+.btn kbd { background: transparent; border-color: currentColor; color: inherit; opacity: .72; font-weight: 600; }

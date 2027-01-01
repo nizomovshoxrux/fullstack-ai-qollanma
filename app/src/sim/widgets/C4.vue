@@ -39,9 +39,9 @@ function to(k) { lv.value = k; sel.value = null; emit('finish') }
 const box = id => L.value.b.find(b => b[0] === id)
 // 3D xarita: har quti — supacha va ustidagi buyum; ko‘k qutining ichiga kiriladi
 const M = { user: 'user', admin: 'user', tf: 'box', mail: 'mail', ai: 'bot', pay: 'key', web: 'browser', api: 'server', wk: 'cog', db: 'database', s3: 'bucket', rd: 'zap', auth: 'lock', tasks: 'list', ev: 'queue', notif: 'chat', idx: 'search' }, KC = { p: 'teal', s: 'blue', e: 'gray', c: 'violet', d: 'amber' }
-const P3 = b => [(b[4] + b[6] / 2 - 222) / 52, 0, (b[5] - 140) / 46]
+const P3 = b => [(b[4] + b[6] / 2 - 222) / 36, 0, (b[5] - 140) / 43]
 const items = computed(() => { if (lv.value === 'code') return []; const o = [], k = lv.value
-  L.value.b.forEach(b => { const [x, , z] = P3(b), on = sel.value === b[0], c = b[8] ? 'blue' : KC[b[7]], w = Math.max(1.5, b[6] / 58); o.push({ id: `${k}-${b[0]}`, p: [x, 0, z], z: [w, .16, 1.35], c, o: b[7] === 'e' ? .5 : 1, g: on || b[8] ? .22 : 0, pick: true, fade: true }, { id: `${k}m${b[0]}`, s: 'model', m: M[b[0]] || 'box', p: [x, .16 + (b[8] ? .06 : 0), z], z: b[8] ? .72 : .56, c, pick: true, l: b[1], ls: b[2], lc: b[8] || on ? 'on' : '', la: 0, lz: 1.35 }) })
+  L.value.b.forEach(b => { const [x, , z] = P3(b), on = sel.value === b[0], c = b[8] ? 'blue' : KC[b[7]], w = Math.max(1.5, b[6] / 58); o.push({ id: `${k}-${b[0]}`, p: [x, 0, z], z: [w, .16, 1.35], c, o: b[7] === 'e' ? .5 : 1, g: on || b[8] ? .22 : 0, pick: true, fade: true }, { id: `${k}m${b[0]}`, s: 'model', m: M[b[0]] || 'box', p: [x, .16 + (b[8] ? .06 : 0), z], z: b[8] ? .72 : .56, c, pick: true, l: b[1], ls: b[2], lc: b[8] || on ? 'on' : '', la: b[8] ? 1 : 0, lz: b[8] ? 0 : 1.35 }) })
   L.value.e.forEach((e, i) => { const a = P3(box(e[0])), b = P3(box(e[1])), d = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = [(b[0] - a[0]) / d, (b[2] - a[2]) / d], off = Math.min(.95, d * .3); o.push({ id: `${k}l${i}`, s: 'link', p: [a[0] + u[0] * off, .1, a[2] + u[1] * off], b: [b[0] - u[0] * off, .1, b[2] - u[1] * off], z: .03, c: 'blue', g: .4, sh: false, fl: { n: 2, s: .32, c: 'cyan' }, ...(e[2] ? { l: e[2], lc: 'sm nh', la: 1 } : {}) }) }); return o })
 const pick = id => { const b = L.value.b.find(q => id === `${lv.value}-${q[0]}` || id === `${lv.value}m${q[0]}`); if (b) hit(b) }
 const cur = computed(() => (sel.value ? box(sel.value) : null))
@@ -53,7 +53,7 @@ const hit = b => { if (b[8]) to(b[8]); else { sel.value = b[0]; emit('finish') }
     <p class="wd-say"><b>{{ L.q }}</b> {{ L.who }}.</p>
     <pre v-if="lv === 'code'" class="c4-code"><code>{{ L.code }}</code></pre>
     <template v-else>
-      <Blocks3D :items="items" :h="430" :az="-.3" :el=".66" :floor=".8" :pad="{ x: 20, t: 18, b: 44 }" :label="L.t" @pick="pick" />
+      <Blocks3D :items="items" :h="480" :az="-.2" :el=".74" :floor=".8" :pad="{ x: 24, t: 16, b: 40 }" :label="L.t" @pick="pick" />
       <div class="cd-p"><button v-for="b in L.b" :key="b[0]" type="button" class="btn btn-sm" :class="{ 'btn-soft': sel === b[0] || b[8] }" @click="hit(b)">{{ b[1] }}<Icon v-if="b[8]" name="expand" :size="12" /></button></div>
     </template>
     <p class="wd-hint" aria-live="polite"><template v-if="cur"><b>{{ cur[1] }}.</b> {{ cur[3] }}</template><template v-else-if="lv !== 'code'"><Icon name="target" :size="13" /> Qutini bosing: ko‘k qutining ichiga kirasiz, qolganlari o‘z vazifasini aytadi.</template><template v-else>Bu — 3-darajadagi “Tasks” qutisining ichidagi kod.</template></p>
