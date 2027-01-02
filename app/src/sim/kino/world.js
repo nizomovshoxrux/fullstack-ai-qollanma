@@ -65,6 +65,8 @@ export class World {
   home() { this.user.tx = 0; this.user.ty = 0; this.user.tz = 1; this.o.moved && this.o.moved(false) }
   pan(dx, dy) { const u = this.user; u.x = u.tx = (u.tx || 0) - dx / this.cam.z; u.y = u.ty = (u.ty || 0) - dy / this.cam.z; this.o.moved && this.o.moved(true) }
   zoom(k) { const u = this.user; u.tz = clamp((u.tz || 1) * k, .5, 2.2); this.o.moved && this.o.moved(true) }
+  zm() { return this.user.tz || 1 }
+  turn(dx, dy) { this.pan(dx, dy) }
   sx(x, d = 0) { const p = 1 + d * .00045; return this.W / 2 + (x - this.cx) * this.cz * p + this.par.x * d * .32 }
   sy(y, d = 0) { const p = 1 + d * .00045; return this.H / 2 + (y - this.cy) * this.cz * p + this.par.y * d * .32 }
   /* ---------- xabar ---------- */

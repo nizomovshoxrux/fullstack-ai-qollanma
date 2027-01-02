@@ -41,7 +41,7 @@ const say = computed(() => {
   if (s.dead) return v.m === 'read' ? `Fayl **to‘liq** xotiraga o‘qildi. Serverga ${LIMIT} MB xotira ajratilgan, u tugadi va dastur o‘ldirildi. **Hamma** foydalanuvchi uzildi, birinchi bayt ham ketmagan edi.` : 'Disk tez o‘qiydi, foydalanuvchining interneti sekin. Orada qolgan ma’lumot xotirada to‘plandi. \\`res.write()\\` “to‘xtab tur” deb \\`false\\` qaytargan edi, kod e’tibor bermadi.'
   if (s.done) return v.m === 'pipe' ? `Tugadi: ${mb(v.size)} yuborildi, xotiradan esa atigi **${mb(s.peak)}** ishlatildi. Fayl 10 baravar katta bo‘lsa ham shuncha ketadi.` : `Bu safar xotira yetdi (${mb(s.peak)}). Foydalanuvchi ko‘paysa yoki fayl kattalashsa, server yiqiladi.`
   if (on.value) return v.m === 'pipe' ? 'Vaqtinchalik joy (**bufer**) to‘ldi va o‘qish **to‘xtab turibdi**. Foydalanuvchi bir bo‘lakni olgach, o‘qish davom etadi. Bu **backpressure** deyiladi: tez tomon sekinini kutadi.' : 'Xotira o‘syapti…'
-  return 'Uch usul ham faylni yuboradi, natijasi esa butunlay boshqa. “Boshlash” ni bosing, keyin usulni almashtiring.'
+  return 'Uch usul ham faylni yuboradi, natijasi esa butunlay boshqa. “O‘ynatish” ni bosing, keyin usulni almashtiring.'
 })
 </script>
 <template>
@@ -58,7 +58,7 @@ const say = computed(() => {
     </div></template></Blocks3D>
     <svg class="wst-g" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Xotira grafigi"><line x1="0" x2="300" :y1="78 - LIMIT / MAX * 74" :y2="78 - LIMIT / MAX * 74" /><path :d="line" /></svg>
     <div class="cd-lg"><span>eng ko‘p xotira — <b>{{ mb(s.peak) }}</b></span><span>birinchi bayt — <b>{{ sec(s.first) }}</b></span><span>vaqt — <b>{{ sec(s.t) }}</b></span></div>
-    <div class="cd-p"><button type="button" class="btn btn-pri" :disabled="on" @click="go"><Icon name="play" :size="15" /> {{ s.t ? 'Qayta' : 'Boshlash' }}</button></div>
+    <div class="cd-p"><button type="button" class="btn btn-pri" :disabled="on" @click="go"><Icon name="play" :size="15" /> {{ s.t ? 'Qayta ko‘rish' : 'O‘ynatish' }}</button></div>
     <p class="wd-say" aria-live="polite" v-html="fmt(say)"></p>
   </WidgetFrame>
 </template>

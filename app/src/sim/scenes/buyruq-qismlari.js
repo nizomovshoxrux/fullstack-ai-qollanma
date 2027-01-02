@@ -1,6 +1,6 @@
 export default {
   kind: 'anatomy', title: 'Buyruq qismlari',
-  intro: 'Bu buyruq `src` papkasidagi `.ts` fayllardan `TODO` so‘zini qidiradi va topganini `todo.txt` fayliga yozadi.\nHar qanday uzun buyruq ham shunga o‘xshash bo‘laklardan yig‘iladi. Bo‘lakni bosing yoki “Boshlash” ni bosib ketma-ket ko‘ring.',
+  intro: 'Bu buyruq `src` papkasidagi `.ts` fayllardan `TODO` so‘zini qidiradi va topganini `todo.txt` fayliga yozadi.\nHar qanday uzun buyruq ham shunga o‘xshash bo‘laklardan yig‘iladi. Bo‘lakni bosing yoki “O‘ynatish” ni bosib ketma-ket ko‘ring.',
   rows: [['$ ', ['grep', 'cmd'], ' ', ['-r', 'flag'], ' ', ['--include', 'long'], '=', ['"*.ts"', 'val']], [['"TODO"', 'arg'], ' ', ['src/', 'path'], ' ', ['> todo.txt', 'out']]],
   parts: {
     cmd: { t: 'Dastur', c: 'blue', d: 'Birinchi so‘z — ishga tushadigan dasturning nomi. Qolgan hamma narsa unga beriladigan ko‘rsatma.\n**Misolda:** `grep` — fayllar ichidan matn qidiradigan dastur.\n**Topilmasa:** `command not found` xatosi chiqadi. Demak, dastur o‘rnatilmagan yoki nomi noto‘g‘ri yozilgan.' },

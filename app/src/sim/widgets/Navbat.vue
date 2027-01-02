@@ -51,7 +51,7 @@ const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => 
 <template>
   <div ref="root">
     <WidgetFrame title="Server 90 % band bo‘lsa, nega hamma narsa sekinlashadi?" intro="Kassani o‘ylang: kassir vaqtining 90 foizida band bo‘lsa, navbat deyarli doim bor. Serverda ham shunday. **Bandlik** — server vaqtining necha foizida ish bilan band. Uni suring va navbat uzunligiga qarang: 70 dan 90 ga o‘tganda kutish bir necha barobar oshadi." note="Hisob navbatlar nazariyasidan olingan (M/M/c). Foydali qoida — Little qonuni: **ichkaridagi so‘rovlar soni = soniyasiga keladigani × har biri turadigan vaqt**.">
-      <template #actions><button type="button" class="btn btn-sm" @click="run ? stop() : start()"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : 'Davom' }}</button></template>
+      <template #actions><button type="button" class="btn btn-sm" @click="run ? stop() : start()"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'To‘xtatish' : 'Davom etish' }}</button></template>
       <div class="wd-c"><label><span>Bandlik: <b>{{ rho }} %</b></span><input v-model.number="rho" type="range" min="10" max="98" /></label>
         <div class="nv-s"><span>Serverlar</span><span class="ar-sg"><button v-for="n in [1, 2, 4, 8]" :key="n" type="button" :class="{ on: c === n }" @click="c = n">{{ n }}</button></span></div>
         <label class="wd-ch"><input v-model="vary" type="checkbox" /> So‘rovlar notekis keladi (haqiqiy hayotdagidek)</label></div>

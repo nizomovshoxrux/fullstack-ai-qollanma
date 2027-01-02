@@ -37,7 +37,7 @@ function onKey(e) { if (e.target.closest('input,select,textarea') || e.ctrlKey |
       <div v-if="variants.length > 1" class="sim-vars" role="tablist" aria-label="Ssenariy"><button v-for="(v, i) in variants" :key="v.id" type="button" role="tab" :aria-selected="i === vi" :class="{ on: i === vi, bad: v.bad }" @click="setV(i)">{{ v.label }}</button></div></header>
     <div class="sim-g">
       <div class="sim-main">
-        <div ref="stage" class="stp-v"><component :is="VIS[S.kind]" ref="vis" :key="vi" :scene="S" :v="V" :idx="idx" :done="done" @go="goTo" /><button v-if="!started" class="sim-go stp-go" type="button" @click="play"><Icon name="play" :size="18" /> Boshlash</button><Savol v-if="asking && st" :key="key(idx)" :q="st.ask" :a="answers[key(idx)]" :P="P" @answer="answer" /></div>
+        <div ref="stage" class="stp-v"><component :is="VIS[S.kind]" ref="vis" :key="vi" :scene="S" :v="V" :idx="idx" :done="done" @go="goTo" /><button v-if="!started" class="sim-go stp-go" type="button" @click="play"><Icon name="play" :size="18" /> O‘ynatish</button><Savol v-if="asking && st" :key="key(idx)" :q="st.ask" :a="answers[key(idx)]" :P="P" @answer="answer" /></div>
         <div class="sim-bar">
         <SimControls :P="P" :see="see" />
         <SimSteps :P="P" :steps="steps" :text="steps.length < 11" :see="see" />

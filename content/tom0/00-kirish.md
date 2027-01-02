@@ -65,7 +65,10 @@ Notanish so‘z uchrasa ham chiqib ketmang: tagiga nuqta chizilgan atamani bosin
 | **O‘ylab ko‘ring** | Ba’zi qadamlarda savol ochiladi. Javob bersangiz, izohi chiqadi; **Javobsiz davom etish** bilan o‘tkazib ham yuborsa bo‘ladi |
 | **1×** | Tezlik. 0,5× tanlansa, hammasi ikki barobar sekin yuradi |
 | **3D**, **2D**, **Sxema** | Bitta jarayonning uch ko‘rinishi. **3D** — haqiqiy qurilmalar. **2D** — yassi chizma: kim kimga ulangani aniq ko‘rinadi. **Sxema** — xabarlar yuborilgan tartibda, yuqoridan pastga |
-| **+**, **−**, sudrash | Yaqinlashtiradi, uzoqlashtiradi, sahnani aylantiradi. Ikki marta bossangiz, kamera joyiga qaytadi |
+| **Aylantirish**, **Surish** | Sahnani bosib turib sudraganda nima bo‘lishini tanlaysiz. **Aylantirish** uni har tomondan ko‘rsatadi, **Surish** istalgan tomonga siljitadi. Sichqonchaning o‘ng tugmasi bilan sudrasangiz, tanlanmagan ikkinchisi ishlaydi |
+| Ikki marta bosish | Bosilgan joy yaqinlashadi. Yana ikki marta bossangiz, umumiy ko‘rinish qaytadi |
+| **+**, **−**, g‘ildirak | Yaqinlashtiradi va uzoqlashtiradi. Tugmani bosib tursangiz, to‘xtovsiz ishlaydi. G‘ildirak kursor turgan joyni yaqinlashtiradi: `Ctrl` (Mac’da `⌘`) bilan birga yoki sahnani bir marta sudragandan keyin. Telefonda ikki barmoq bilan |
+| **Joyiga** | Kamera boshlang‘ich holatiga qaytadi. Tugma sahna siljigandan keyin chiqadi |
 | To‘liq ekran belgisi | Sahna butun oynani egallaydi, `Esc` — qaytish |
 | Qurilma yoki xabar | Bossangiz, ichi ochiladi: qanday ma’lumot bor va har qatori nimani bildiradi |
 

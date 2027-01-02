@@ -4,6 +4,8 @@ import { ref, shallowRef, computed, watch, inject, onMounted, onBeforeUnmount, n
 import Icon from '../../components/Icon.vue'
 import Body from './Body.vue'
 import { World, TINT } from './world.js'
+import Asboblar from '../Asboblar.vue'
+import { boshqar, useAsbob } from '../boshqaruv.js'
 import { reduced } from '../ekran.js'
 import { canGL } from '../three/gl.js'
 import { bosh, turi } from '../dunyo/turlar.js'
@@ -67,32 +69,24 @@ defineExpose({ fly, work, look, clear, wake, tayyor, echo, touch, live: () => !!
 watch(() => [props.links, shown.value], () => nextTick(() => { layout(false); feedAll() }))
 watch(() => props.head, () => layout(false))
 watch(() => [props.idle, props.foot], () => { if (w.value) { w.value.idle = props.idle; w.value.o.foot = footOf(); if (props.idle) w.value.frame(null) } })
-/* ---------- sichqoncha va barmoq: aylantirish (3D), surish, yaqinlashtirish, bosish ---------- */
-let drag = null, justDragged = 0; const PT = new Map(), nrm = e => { const r = host.value.getBoundingClientRect(); return [((e.clientX - r.left) / r.width - .5) * 2, (.5 - (e.clientY - r.top) / r.height) * 2] }
-const dn = e => { if (e.target.closest('button:not(.kn-n)')) return; PT.set(e.pointerId, [e.clientX, e.clientY]); wake(); if (PT.size === 2) { const [a, b] = [...PT.values()]; drag = { two: Math.hypot(a[0] - b[0], a[1] - b[1]), m: true }; return } drag = { x: e.clientX, y: e.clientY, m: false, id: e.pointerId, pan: e.button === 2 || e.button === 1 || e.shiftKey } }
-const mv = e => {
-  const s = w.value; if (!s) return; if (PT.has(e.pointerId)) PT.set(e.pointerId, [e.clientX, e.clientY])
-  if (drag && drag.two) { const [a, b] = [...PT.values()]; if (!b) return; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); s.zoom(d / drag.two); drag.two = d; return }
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.m && Math.hypot(dx, dy) < 6) return; if (!drag.m) { drag.m = true; try { host.value.setPointerCapture(drag.id) } catch { /* barmoq ketib bo‘lgan */ } } if (d3.value && !drag.pan) s.turn(dx, e.pointerType === 'touch' ? 0 : dy); else s.pan(dx, e.pointerType === 'touch' ? 0 : dy); drag.x = e.clientX; drag.y = e.clientY; if (!d3.value && !s.on) s.still(); return }
-  if (e.pointerType === 'mouse' && !d3.value) { const [x, y] = nrm(e); s.par.tx = -x; s.par.ty = y }
-}
-const up = e => { PT.delete(e.pointerId); const d = drag; drag = null; if (d && d.m) justDragged = performance.now(); else if (d && d3.value && w.value && props.clickable && e.type === 'pointerup' && !e.target.closest('.kn-n')) { const r = host.value.getBoundingClientRect(), id = w.value.hit(e.clientX - r.left, e.clientY - r.top); if (id) emit('pick', id) } }
-const pick = id => { if (performance.now() - justDragged < 250) return; emit('pick', id) }
-const lv = () => { if (w.value) w.value.par.tx = w.value.par.ty = 0 }
-const wh = e => { if (!(e.ctrlKey || e.metaKey || isBig.value) || !w.value) return; e.preventDefault(); wake(); w.value.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), ...nrm(e)) }
-const zm = k => { wake(); w.value && w.value.zoom(k) }, dbl = e => { if (d3.value && w.value && !e.target.closest('button')) w.value.home() }, cm = e => d3.value && e.preventDefault()
+/* ---------- sichqoncha va barmoq: aylantirish, surish, yaqinlashtirish, bosish (boshqaruv.js) ---------- */
+const { tool, setTool, tark } = useAsbob(), btn = e => e.target.closest('button:not(.kn-n)'); let B = null
+const ishla = { cam: () => w.value, tool: () => tool.value, flat: () => !d3.value, big: () => isBig.value, only: !!props.exact, skip: btn, wake, dbl: () => true,
+  hover: ([x, y]) => { const s = w.value; if (s && !d3.value) { s.par.tx = 1 - x / s.W * 2; s.par.ty = 1 - y / s.H * 2 } }, leave: () => { if (w.value) w.value.par.tx = w.value.par.ty = 0 },
+  tap: (p, e) => { if (d3.value && w.value && props.clickable && !e.target.closest('.kn-n')) { const id = w.value.hit(...p); if (id) emit('pick', id) } } }
+const pick = id => { if (B && B.jim()) return; emit('pick', id) }, zm = k => { wake(); if (w.value) { w.value.zoom(k); B.arm() } }
 /* sahnaga yaqinlashganda qurilma fayllari oldindan olib qo‘yiladi: ko‘ringanda tez ochilsin */
 const oldin = () => { const c = navigator.connection; if (!d3.value || (c && c.saveData)) return; for (const k of new Set(shown.value.map(n => turi(n.icon).k))) for (const e of ['json', 'webp']) fetch('./qurilma/' + k + '.' + e, { priority: 'low' }).catch(() => {}) }
 onMounted(() => {
   pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) { pre.disconnect(); if (!w.value) oldin() } }, { rootMargin: '1100px 0px' }); pre.observe(host.value)
-  io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { if (!w.value) make(); else { layout(true); if (!reduced()) w.value.start() } } else if (w.value) w.value.stop() }, { rootMargin: '40px 0px' }); io.observe(host.value)
+  io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { if (!w.value) make(); else { layout(true); if (!reduced()) w.value.start() } } else { tark(); w.value && w.value.stop() } }, { rootMargin: '40px 0px' }); io.observe(host.value)
   ro = new ResizeObserver(() => { const s = w.value; if (!s) return vis && make(); const a = s.W; s.resize(); layout(a !== s.W); if (vis && !s.on && !reduced()) s.start() }); ro.observe(host.value)
-  host.value.addEventListener('wheel', wh, { passive: false })
+  B = boshqar(host.value, ishla)
 })
-onBeforeUnmount(() => { dead = true; pre.disconnect(); io.disconnect(); ro.disconnect(); hide(); if (w.value) { w.value.dispose(); w.value = null } })
+onBeforeUnmount(() => { dead = true; B && B.dispose(); pre.disconnect(); io.disconnect(); ro.disconnect(); hide(); if (w.value) { w.value.dispose(); w.value = null } })
 </script>
 <template>
-  <div ref="host" class="kino" :class="{ idle, focusing: !!focus, d3, on, narrow }" :style="h ? { height: h + 'px' } : null" @pointerdown="dn" @pointermove="mv" @pointerup="up" @pointercancel="up" @pointerleave="lv" @dblclick="dbl" @contextmenu="cm">
+  <div ref="host" class="kino" :class="{ idle, focusing: !!focus, d3, on, narrow, 't-pan': tool === 'pan' }" :style="h ? { height: h + 'px' } : null">
     <canvas :key="'b' + cvk" ref="back" class="kn-c"></canvas>
     <component :is="clickable ? 'button' : 'div'" v-for="n in shown" :key="n.id" :ref="e => { els[n.id] = e && (e.$el || e); w && w.el(n.id, els[n.id]) }" :type="clickable ? 'button' : null" class="kn-n"
       :class="[{ dim: focus && !focus.has(n.id), hit: hit === n.id, busy: busy === n.id, pick: picked === n.id }, marks && marks[n.id] ? 'm-' + marks[n.id] : '']" :style="{ '--c': tint(n.c) }" @click="clickable && pick(n.id)">
@@ -106,7 +100,7 @@ onBeforeUnmount(() => { dead = true; pre.disconnect(); io.disconnect(); ro.disco
     <div ref="pk" class="kn-pk" :style="msg ? { '--c': tint(msg.c) } : null"><template v-if="msg"><span class="kn-pi"><Icon :name="msg.icon || (msg.enc ? 'lock' : 'mailS')" :size="17" :stroke="2" /></span><span class="kn-pt"><b>{{ msg.l }}</b><small v-if="msg.i">{{ msg.i }}</small></span></template></div>
     <p v-if="cap && !idle" :key="cap" class="kn-cap"><span v-html="cap"></span></p>
     <p v-if="d3 && !on" class="kn-ld"><i></i><span>3D sahna yuklanmoqda<template v-if="yuk[1] > 1 && yuk[0]">: {{ yuk[0] }}/{{ yuk[1] }}</template></span></p>
-    <div class="kn-ct"><button v-if="d3" type="button" class="zb" title="Yaqinlashtirish" aria-label="Yaqinlashtirish" @click="zm(1.3)"><Icon name="plus" :size="17" /></button><button v-if="d3" type="button" class="zb" title="Uzoqlashtirish" aria-label="Uzoqlashtirish" @click="zm(1 / 1.3)"><Icon name="minus" :size="17" /></button><button v-if="canBig" type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button><button v-if="moved" type="button" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="w.home()"><Icon name="reset" :size="16" /></button></div>
+    <Asboblar v-if="!exact" :tool="d3 ? tool : ''" :zoom="d3" :moved="moved" :can-big="canBig" :is-big="isBig" @tool="setTool" @zoom="zm" @home="w && w.home()" @big="toggleBig" />
     <slot />
   </div>
 </template>

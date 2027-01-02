@@ -6,6 +6,8 @@ import Icon from '../../components/Icon.vue'
 import { TINT, clamp, lerp, mj, out3 } from './world.js'
 import { bosh, surat } from '../dunyo/turlar.js'
 import { reduced } from '../ekran.js'
+import Asboblar from '../Asboblar.vue'
+import { boshqar } from '../boshqaruv.js'
 const props = defineProps({ nodes: Array, links: Array, used: Object, chips: Object, marks: Object, uis: Object, focus: Object, rows: Object, idle: Boolean, busy: String, picked: String, cap: String })
 const emit = defineEmits(['pick', 'ready'])
 const host = ref(null), pk = ref(null), els = {}, P = reactive({}), edges = shallowRef([]), W = ref(0), H = ref(0), S = ref(1), on = ref(false), hit = ref(''), msg = ref(null), hot = ref(''), trail = ref(null), narrow = ref(false), mini = ref(false)
@@ -64,6 +66,16 @@ function wire() {
   edges.value = E
 }
 
+/* ---------- surish va yaqinlashtirish: varaq bir butun siljiydi ---------- */
+const varaq = ref(null), moved = ref(false), K = { x: 0, y: 0, z: 1, tx: 0, ty: 0, tz: 1 }; let B = null, kraf = 0
+function kadr(now) { const e = reduced() ? 1 : 1 - Math.exp(-Math.min(50, now - (K.l || now - 16)) * .010); K.l = now; for (const k of ['x', 'y', 'z']) K[k] += (K['t' + k] - K[k]) * e; const t = Math.abs(K.tx - K.x) + Math.abs(K.ty - K.y) < .3 && Math.abs(K.tz - K.z) < .002; if (t) for (const k of ['x', 'y', 'z']) K[k] = K['t' + k]; if (varaq.value) varaq.value.style.transform = moved.value || !t ? `translate(${K.x.toFixed(2)}px,${K.y.toFixed(2)}px) scale(${K.z.toFixed(4)})` : ''; kraf = t || dead ? 0 : requestAnimationFrame(kadr); if (t) K.l = 0 }
+/** chegara: varaqning bir qismi doim ko‘rinib turadi */
+const ketdi = () => { K.tx = clamp(K.tx, W.value * (.5 - K.tz), W.value * .5); K.ty = clamp(K.ty, H.value * (.5 - K.tz), H.value * .5); moved.value = Math.abs(K.tz - 1) > .02 || Math.hypot(K.tx, K.ty) > 3; if (!kraf && !dead) kraf = requestAnimationFrame(kadr) }
+const kam = { turn(dx, dy) { kam.pan(dx, dy) }, pan(dx, dy) { K.tx += dx; K.ty += dy; ketdi() }, zoom(k, nx = 0, ny = 0) { const z = clamp(K.tz * k, .6, 4), cx = (nx + 1) / 2 * W.value, cy = (1 - ny) / 2 * H.value; K.tx = cx - (cx - K.tx) * z / K.tz; K.ty = cy - (cy - K.ty) * z / K.tz; K.tz = z; ketdi() }, home() { K.tx = K.ty = 0; K.tz = 1; ketdi() }, zm: () => K.tz }
+/** yangi qadam kadrdan tashqarida qolsa, varaq joyiga qaytadi */
+const topil = ids => { if (moved.value && ids && [...ids].some(i => { const n = P[i], x = n && n.x * K.tz + K.tx, y = n && n.y * K.tz + K.ty; return n && (x < 30 || x > W.value - 30 || y < 50 || y > H.value - 40) })) kam.home() }
+const zm = k => { kam.zoom(k); B.arm() }, bos = id => { if (!B || !B.jim()) emit('pick', id) }
+
 /* ---------- xabar harakati ---------- */
 const run = f => new Promise(res => { let last = performance.now(); const t = now => { const d = Math.min(64, now - last); last = now; const r = dead ? false : f(d); if (r === undefined) requestAnimationFrame(t); else res(r) }; requestAnimationFrame(t) })
 const put = (x, y, k, op, r = 0) => { const e = pk.value; if (!e) return; const w = e.offsetWidth * k / 2 + 5, h = e.offsetHeight * k / 2 + 4; e.style.transform = `translate3d(${clamp(x, w, W.value - w).toFixed(1)}px,${clamp(y, h + 48, H.value - h - 2).toFixed(1)}px,0) translate(-50%,-50%) rotate(${r}deg) scale(${k.toFixed(3)})`; e.style.opacity = op.toFixed(2) }
@@ -88,30 +100,32 @@ async function work(a, m, ctx) {
 /** qadam tugagach chiziqlarda oqim ko‘rinib turadi: kimdan kimga */
 const eko = shallowRef([]), echo = l => { eko.value = (l || []).flatMap(m => m.h.map(([a, b]) => { const e = edges.value.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)); return e ? { k: a + b, d: str(e.a === a ? e.c : rev(e.c)), c: tint(m.c) } : null }).filter(Boolean)) }
 const touch = ids => { hit.value = ''; nextTick(() => (hit.value = ids[0] || '')) }, tayyor = async ctx => { while (ctx.alive() && !on.value) await new Promise(r => setTimeout(r, 40)); return ctx.alive() }
-defineExpose({ fly, work, look() {}, clear() { hide(); eko.value = [] }, wake() {}, tayyor, echo, touch, live: () => on.value && !reduced(), world: () => null })
+defineExpose({ fly, work, look: topil, clear() { hide(); eko.value = [] }, wake() {}, tayyor, echo, touch, live: () => on.value && !reduced(), world: () => null })
 watch(() => [shown.value, props.links], () => nextTick(place))
-onMounted(() => { ro = new ResizeObserver(() => { if (host.value && (host.value.clientWidth !== W.value || host.value.clientHeight !== H.value)) place() }); ro.observe(host.value); place(); document.fonts && document.fonts.ready.then(() => !dead && place()); emit('ready') })
-onBeforeUnmount(() => { dead = true; ro.disconnect() })
+onMounted(() => { B = boshqar(host.value, { cam: () => kam, tool: () => 'pan', flat: () => true, big: () => isBig.value, skip: e => e.target.closest('button:not(.tk-n)'), dbl: () => true }); ro = new ResizeObserver(() => { if (host.value && (host.value.clientWidth !== W.value || host.value.clientHeight !== H.value)) place() }); ro.observe(host.value); place(); document.fonts && document.fonts.ready.then(() => !dead && place()); emit('ready') })
+onBeforeUnmount(() => { dead = true; cancelAnimationFrame(kraf); B && B.dispose(); ro.disconnect() })
 const load = () => { clearTimeout(load.t); load.t = setTimeout(() => !dead && place(), 60) }
 </script>
 
 <template>
-  <div ref="host" class="tk" :class="{ on, idle, narrow, mini, focusing: !!focus }">
+  <div ref="host" class="tk" :class="{ on, idle, narrow, mini, focusing: !!focus, 't-pan': moved }">
+    <div ref="varaq" class="tk-v">
     <svg class="tk-w" :width="W" :height="H" aria-hidden="true">
       <g v-for="e in edges" :key="e.k" class="tk-e" :class="{ hot: hot === e.k, dim: focus && !(focus.has(e.a) && focus.has(e.b)) }"><path class="c0" :d="e.d" /><path class="c1" :d="e.d" /><path class="ah" d="M-7 0L-16-5v10z" :transform="e.hb" /><path v-if="e.two" class="ah" d="M-7 0L-16-5v10z" :transform="e.ha" /><circle v-for="(q, i) in [0, 6]" :key="i" class="pt" :cx="e.c[q]" :cy="e.c[q + 1]" r="6" /></g>
       <path v-for="e in eko" :key="e.k" class="tk-ek" :d="e.d" :style="{ stroke: e.c }" />
       <path v-if="trail" class="tk-tr" :d="trail.d" pathLength="1" :style="{ stroke: trail.c, strokeDashoffset: 1 - trail.u }" />
     </svg>
     <button v-for="n in shown" :key="n.id" :ref="e => (els[n.id] = e)" type="button" class="tk-n" :class="[{ dim: focus && !focus.has(n.id), hit: hit === n.id, busy: busy === n.id, pick: picked === n.id }, marks && marks[n.id] ? 'm-' + marks[n.id] : '']"
-      :style="{ '--c': tint(n.c), left: (P[n.id] ? P[n.id].x : 0) + 'px', top: (P[n.id] ? P[n.id].y : 0) + 'px' }" @click="emit('pick', n.id)">
+      :style="{ '--c': tint(n.c), left: (P[n.id] ? P[n.id].x : 0) + 'px', top: (P[n.id] ? P[n.id].y : 0) + 'px' }" @click="bos(n.id)">
       <span class="tk-i"><img :src="surat(n.icon, n.c)" alt="" decoding="async" draggable="false" @load="load"></span>
       <span class="tk-t"><b>{{ bosh(n.label) }}</b><small v-if="n.sub">{{ bosh(n.sub) }}</small></span>
       <i class="tk-m" aria-hidden="true"><Icon v-if="marks && marks[n.id] === 'bad'" name="x" :size="13" :stroke="3.2" /><Icon v-else-if="marks && marks[n.id] === 'ok'" name="check" :size="13" :stroke="3.2" /></i>
       <span v-if="(chips && chips[n.id]) || (uis && uis[n.id])" class="tk-s"><span v-for="(u, k) in (uis && uis[n.id]) || []" :key="'u' + k" class="u"><b>{{ u[1] }}</b></span><span v-for="(v, k) in (chips && chips[n.id]) || {}" :key="k"><em v-if="!String(k).startsWith('_')">{{ k }}</em><b :key="v">{{ v }}</b></span></span>
     </button>
     <div ref="pk" class="tk-pk" :class="{ bad: msg && msg.bad, self: msg && msg.self }" :style="msg ? { '--c': tint(msg.c) } : null"><template v-if="msg"><i><Icon :name="msg.bad ? 'x' : msg.icon || (msg.enc ? 'lock' : msg.self ? 'cog' : 'mailS')" :size="14" :stroke="2.3" /></i><span><b>{{ msg.l }}</b><small v-if="msg.i">{{ msg.i }}</small></span></template></div>
+    </div>
     <p v-if="cap && !idle" :key="cap" class="tk-cap"><span v-html="cap"></span></p>
-    <div v-if="canBig" class="kn-ct"><button type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button></div>
+    <Asboblar :moved="moved" :can-big="canBig" :is-big="isBig" @zoom="zm" @home="kam.home()" @big="toggleBig" />
     <slot />
   </div>
 </template>

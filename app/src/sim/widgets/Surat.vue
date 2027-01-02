@@ -53,7 +53,7 @@ const f1 = x => x.toFixed(1).replace('.', ',')
 <template>
   <div ref="root"><WidgetFrame title="Bu odammi, skanermi yoki AI agentmi?" intro="Saytga bir daqiqada olti mehmon keldi. Ikkitasi hujumchi. Himoya ularning yuzini ko‘rmaydi, faqat **so‘rovlarini** ko‘radi: qanchalik tez, qanchasi xato bilan tugagan, bitta manzilni necha xil yozib ko‘rgan.
 Qoidani shunday sozlangki, hujumchilar to‘xtasin, **begunohlar esa o‘tsin**." note="O‘lchangan farq: AI agent buyruqlari orasi o‘rtacha 1,4 soniya, odamda 23,9 soniya (Bellekens, 2026-yil dekabr). Lekin hujumchi agentni ataylab sekinlashtira oladi. Shuning uchun tezlik — yordamchi belgi, yagona himoya emas.">
-    <template #actions><button type="button" class="btn btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : 'Bir daqiqani ko‘rish' }}</button></template>
+    <template #actions><button type="button" class="btn btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'To‘xtatish' : 'Bir daqiqani ko‘rish' }}</button></template>
     <Blocks3D :items="items" :h="slim ? 330 : 400" :az="-.16" :el=".74" :floor=".5" :pad="{ x: 20, t: 26, b: 16 }" label="Olti mehmonning bir daqiqadagi so‘rovlari" />
     <div class="cd-lg"><span><i style="background:var(--teal)"></i>javob topildi</span><span><i style="background:var(--coral)"></i>xato: 401, 403, 404</span></div>
     <div class="srt-c">

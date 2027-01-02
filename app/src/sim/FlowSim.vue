@@ -172,7 +172,7 @@ const hold = () => { if (P.playing.value && !P.paused.value) { keep = true; P.pa
 onMounted(loadGlossary)
 const nodeInfo = computed(() => {
   const n = S.nodes[picked.value]; if (!n) return null
-  const nm = [n.label, n.sub].filter(Boolean).map(x => x.toLowerCase()), g = (GLOSSARY.value || []).find(x => x.k.some(k => nm.some(q => q === k.toLowerCase()))) || (GLOSSARY.value || []).find(x => x.k.some(k => k.length > 3 && nm[0].split(/[ ,()]+/).includes(k.toLowerCase())))
+  const nm = [n.label, n.sub].filter(Boolean).map(x => x.toLowerCase()), G = (GLOSSARY.value || []).filter(x => x.k), g = G.find(x => x.k.some(k => nm.some(q => q === k.toLowerCase()))) || G.find(x => x.k.some(k => k.length > 3 && nm[0].split(/[ ,()]+/).includes(k.toLowerCase())))
   return { ...n, id: picked.value, def: n.d ? fmt(n.d) : g ? defHtml(refFor(g, 1)[2]) : '', ms: log.value.filter(m => m.f === picked.value || m.t === picked.value) }
 })
 function pickNode(id) { picked.value = picked.value === id ? '' : id; if (picked.value) { hold(); kn.value && kn.value.look([id]) } else { kn.value && kn.value.look(focus.value ? [...focus.value] : null); free() } }

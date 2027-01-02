@@ -65,7 +65,7 @@ const say = computed(() => ({
 </script>
 <template>
   <WidgetFrame title="Yangi versiyani qanday chiqaramiz?" intro="**Deploy** — kodning yangi versiyasini serverlarga chiqarish. 10 ta server ishlab turibdi, soniyasiga 200 so‘rov keladi. To‘rt usuldan birini tanlang, keyin **“yangi versiyada xato bor”** ni belgilang: necha kishi xatoni ko‘rishi usulga bog‘liq." note="Xatoli versiya so‘rovlarning 40 foizini buzadi, xatoni sezish 60 soniya oladi deb olingan. Baza tuzilishini o‘zgartirsangiz, hech bir usul yordam bermaydi: avval yangisini **qo‘shing**, ma’lumotni **ko‘chiring**, eskisini keyin **o‘chiring**.">
-    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : t >= 299 ? 'Qayta' : 'Boshlash' }}</button></template>
+    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'To‘xtatish' : t >= 299 ? 'Qayta ko‘rish' : 'O‘ynatish' }}</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in ST" :key="k" type="button" :class="{ on: st === k }" @click="st = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
     <label class="wd-ch"><input v-model="bug" type="checkbox" /> Yangi versiyada (v2) xato bor, testlar sezmagan</label>
     <div class="dp">

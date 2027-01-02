@@ -58,7 +58,7 @@ const say = computed(() => {
 <template>
   <WidgetFrame title="Yo‘l topish: BFS, DFS, Dijkstra, A*" intro="**Graf** — nuqtalar (tugun) va ular orasidagi bog‘lanishlar. Bu yerda har katak — tugun, yonidagi kataklarga o‘tish — bog‘lanish. To‘rt algoritm boshlanishdan manzilgacha yo‘l qidiradi.
 **Nima qilasiz:** algoritmni tanlang, kataklarni bosib devor quring yoki olib tashlang va yo‘l qanday o‘zgarishini ko‘ring." note="Graf faqat xarita emas: odamlar orasidagi do‘stlik, kutubxonalar bog‘liqligi, Git tarixi, veb-sahifalar orasidagi havolalar ham graf.">
-    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon name="play" :size="14" /> Boshlash</button></template>
+    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon name="play" :size="14" /> O‘ynatish</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in AL" :key="k" type="button" :class="{ on: alg === k }" @click="alg = k">{{ v[0] }}</button></div>
     <div class="cd-p"><button v-for="(v, k) in MN" :key="k" type="button" class="btn btn-sm" :class="{ 'btn-soft': map === k }" @click="map = k">{{ v }}</button></div>
     <Blocks3D :items="items" :h="420" :az="-.3" :el=".86" :floor=".5" :pad="{ x: 6, t: 20, b: 6 }" label="Xarita, 3D" @ground="ground" @pick="id => toggle3(+id.slice(1))"><template #flat><div class="gf" :style="{ gridTemplateColumns: `repeat(${W}, minmax(0, 1fr))` }" @pointermove="move" @pointerup="up" @pointerleave="up"><i v-for="(c, i) in cells" :key="i" :data-i="i" :class="{ w: c === '#', m: c === '~', v: seenAt.has(i) && seenAt.get(i) < t, p: pathSet.has(i), s: i === S, g: i === G }" @pointerdown.prevent="down(i)"></i></div></template></Blocks3D>

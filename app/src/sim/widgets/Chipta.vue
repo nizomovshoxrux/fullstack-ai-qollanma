@@ -58,7 +58,7 @@ const say = computed(() => ({
 </script>
 <template>
   <WidgetFrame title="Bitta o‘rindiq, minglab xaridor" intro="Soat 10:00, konsert chiptalari savdosi ochildi. Odam o‘rinni tanlaydi va bir necha daqiqa to‘laydi. **Shu daqiqalarda o‘rin kimniki?** To‘rt usulni ketma-ket sinang, xaridorlar har safar bir xil. Pastdagi kod — bazaga yuboriladigan buyruq." note="Bu yerda xaridorlarning 16 foizi sotib olmay ketadi, 10 foizi 10 daqiqadan ko‘p to‘laydi. Haqiqiy savdoda oldinda yana **kutish xonasi** bo‘ladi: 300 000 kishi birdan kirmasligi uchun navbat bilan qo‘yiladi.">
-    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'Pauza' : t >= END ? 'Qayta' : 'Boshlash' }}</button></template>
+    <template #actions><button type="button" class="btn btn-pri btn-sm" @click="play"><Icon :name="run ? 'pause' : 'play'" :size="14" /> {{ run ? 'To‘xtatish' : t >= END ? 'Qayta ko‘rish' : 'O‘ynatish' }}</button></template>
     <div class="jn-tabs"><button v-for="(v, k) in M" :key="k" type="button" :class="{ on: mode === k }" @click="mode = k">{{ v[0] }}<small>{{ v[1] }}</small></button></div>
     <pre class="c4-code cz-q"><code>{{ M[mode][2] }}</code></pre>
     <div class="wd-c"><div class="nv-s"><span>Xaridorlar</span><span class="ar-sg"><button v-for="x in [120, 240, 480]" :key="x" type="button" :class="{ on: n === x }" @click="n = x">{{ x }}</button></span></div><label v-if="mode === 'ttl'"><span>Band muddati: <b>{{ ttl }} daqiqa</b></span><input v-model.number="ttl" type="range" min="2" max="20" /></label></div>
@@ -69,7 +69,7 @@ const say = computed(() => ({
         <input v-model.number="t" type="range" min="0" :max="END" step="5" aria-label="Vaqt" @input="stop" />
         <p class="cz-k"><b>{{ clock(t) }}</b><span><i></i>bo‘sh</span><span v-if="mode === 'naive' || mode === 'late'"><i class="busy"></i>bo‘sh ko‘rinadi, lekin to‘lanyapti (son — necha kishi)</span><span v-if="mode === 'hold' || mode === 'ttl'"><i class="held"></i>band</span><span v-if="mode === 'hold'"><i class="dead"></i>egasi ketgan</span><span><i class="sold"></i>sotilgan</span><span v-if="mode === 'naive'"><i class="dup"></i>ko‘p marta sotilgan</span></p>
       </div>
-      <div class="cz-r"><b class="cz-h">{{ place(cur) }}</b><ul class="kv-g" aria-live="off"><li v-for="s in story.slice(0, 6)" :key="s.key" :class="s.c"><small>{{ s.t }}</small> <span v-html="fmt(s.x)"></span></li><li v-if="!story.length" class="wd-hint">Hali hech kim tanlamadi. “Boshlash”ni bosing yoki boshqa o‘rinni tanlang.</li></ul></div>
+      <div class="cz-r"><b class="cz-h">{{ place(cur) }}</b><ul class="kv-g" aria-live="off"><li v-for="s in story.slice(0, 6)" :key="s.key" :class="s.c"><small>{{ s.t }}</small> <span v-html="fmt(s.x)"></span></li><li v-if="!story.length" class="wd-hint">Hali hech kim tanlamadi. “O‘ynatish”ni bosing yoki boshqa o‘rinni tanlang.</li></ul></div>
     </div>
     <dl class="cd-f"><div><dt>Sotilgan o‘rin</dt><dd>{{ now.m.sold }} / {{ SEATS }}</dd></div><div><dt>Ortiqcha chipta</dt><dd :class="{ bad: now.m.dup }">{{ now.m.dup }}</dd></div><div><dt>To‘lab, joysiz qolgan</dt><dd :class="{ bad: now.m.refund > 20 }">{{ now.m.refund }}</dd></div><div><dt>Bekor band turgan</dt><dd :class="{ bad: mode === 'hold' && now.m.dead }">{{ now.m.dead }}</dd></div></dl>
     <p class="wd-say" v-html="fmt(say)"></p>

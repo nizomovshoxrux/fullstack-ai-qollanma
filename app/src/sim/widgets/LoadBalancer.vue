@@ -61,7 +61,7 @@ onBeforeUnmount(() => { running.value = false; cancelAnimationFrame(raf); io && 
   <div ref="root">
     <WidgetFrame title="So‘rovni qaysi serverga berish kerak?" intro="**Load balancer** — so‘rovlarni bir nechta server orasida bo‘lib beradigan dastur. Bu yerda 4 ta server bor, biri sekin. Usulni almashtiring va **p95** ga qarang: 100 ta so‘rovdan eng sekin 5 tasi qancha kutgani. O‘rtacha son yaxshi ko‘rinsa ham, shu 5 tasi qiynalayotgan bo‘lishi mumkin." note="Amalda ko‘pincha “kimda ish kam bo‘lsa” yoki “tasodifiy ikkitadan yaxshisi” usuli tanlanadi: ular sekin serverni o‘zi sezib, unga kamroq beradi. Nginx’da `least_conn;` deb yoziladi.">
       <template #actions>
-        <button type="button" class="btn btn-pri btn-sm" @click="start"><Icon :name="running ? 'pause' : 'play'" :size="14" /> {{ running ? 'Pauza' : 'Boshlash' }}</button>
+        <button type="button" class="btn btn-pri btn-sm" @click="start"><Icon :name="running ? 'pause' : 'play'" :size="14" /> {{ running ? 'To‘xtatish' : 'O‘ynatish' }}</button>
         <button type="button" class="btn btn-sm" aria-label="Tozalash" @click="clear"><Icon name="reset" :size="14" /></button>
       </template>
       <div class="jn-tabs"><button v-for="(v, k) in ALG" :key="k" type="button" :class="{ on: k === alg }" @click="setAlg(k)">{{ v[0] }}<small>{{ v[1] }}</small></button></div>

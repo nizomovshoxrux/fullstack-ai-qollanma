@@ -86,7 +86,7 @@ export class Stage {
   /** p — nishon nuqta, bw×bh — kadrga sig‘adigan o‘lcham (birlik), yaw/pitch — burilish (gradus) */
   look(p, bw, bh, yaw = 0, pitch = 0, k = 1) {
     const ph = this.pad / this.h, H = this.hand, vh0 = Math.max(bh / (1 - ph), bw / this.cam.aspect), vh = vh0 / H.z, Y = (yaw + H.yaw + Math.sin(this.t * .23) * 1.1 * k) * rad, P = (pitch + H.pitch + Math.sin(this.t * .19 + 1) * .6 * k) * rad, a = -A + Y, b = clamp(B + P, 5 * rad, 86 * rad), cb = Math.cos(b), d = this.d = vh / 2 / TF, D = _d.set(Math.sin(a) * cb, -Math.cos(a) * cb, Math.sin(b)); this.vh = vh; this.vh0 = vh0
-    _u.set(-Math.sin(a) * Math.sin(b), Math.cos(a) * Math.sin(b), Math.cos(b)); _r.set(Math.cos(a), Math.sin(a), 0); _t.copy(p).addScaledVector(_u, -vh * ph / 2 + H.y).addScaledVector(_r, H.x); const c = this.cam; c.position.copy(_t).addScaledVector(D, d); c.lookAt(_t); c.fov = FV; c.near = Math.max(1, d * .12); c.far = d + 900; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.U.eye.value.copy(c.position); this.view = { right: _r, up: _u, dir: D }
+    _u.set(-Math.sin(a) * Math.sin(b), Math.cos(a) * Math.sin(b), Math.cos(b)); _r.set(Math.cos(a), Math.sin(a), 0); _t.copy(p).addScaledVector(_u, -vh * ph / 2); _t.x += H.x; _t.y += H.y; this.ya = yaw; this.pi = pitch; const c = this.cam; c.position.copy(_t).addScaledVector(D, d); c.lookAt(_t); c.fov = FV; c.near = Math.max(1, d * .12); c.far = d + 900; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.U.eye.value.copy(c.position); this.view = { right: _r, up: _u, dir: D }
     if (this.bg) { const u = this.bu; u.rx.value.copy(_r).multiplyScalar(TF * c.aspect); u.ry.value.copy(_u).multiplyScalar(TF); u.rf.value.copy(D).negate() }
   }
   /** ekranda (x o‘ngga, y tepaga) T yonida turgandek ko‘rinadigan, lekin kameraga z birlik yaqin nuqta */
@@ -104,15 +104,27 @@ export class Stage {
   tune(ms) { if (ms > 250) return; this.acc += ms; if (++this.cnt < 45) return; const a = this.acc / this.cnt; this.acc = this.cnt = 0; this.fps = 1000 / a; if (a > 21 && this.q > 1) { this.q = Math.max(1, this.q - .34); this.size() } else if (a > 30 && this.q > .7) { this.q -= .15; this.size() } }
   /** yumshoq chegara: chetga yetganda qo‘l ostida sekinlashadi, qo‘yib yuborilsa qaytadi */
   turn(dyaw, dpitch) { const W = this.want, f = (k, d) => { const [a, b] = this.lim[k], v = W[k], o = v > b ? v - b : v < a ? a - v : 0; W[k] = v + d * (d * (v > 0 ? 1 : -1) > 0 ? 1 / (1 + o * .7) : 1) }; f('yaw', dyaw); f('pitch', dpitch) }
-  /** f marta yaqinlashtirish; nx, ny — kursor joyi (−1…1), o‘sha nuqta joyida qoladi */
-  zoom(f, nx = 0, ny = 0) { const W = this.want, z = clamp(W.z * f, ...this.lim.z), a = this.vh0 / W.z, b = this.vh0 / z; W.x += nx * this.cam.aspect * (a - b) / 2; W.y -= ny * (a - b) / 2; W.z = z; this.keep() }
-  pan(dx, dy) { const k = this.vh / this.h; this.want.x -= dx * k; this.want.y += dy * k; this.keep() }
-  keep() { const W = this.want, m = this.vh0 * .9; W.x = clamp(W.x, -m * this.cam.aspect, m * this.cam.aspect); W.y = clamp(W.y, -m, m) }
-  home() { Object.assign(this.want, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }) }
+  /** kamera o‘qlari (qo‘l bilan burilgani bilan birga) */
+  axes() { if (this.tekis) return AX0; const W = this.want, a = -A + ((this.ya || 0) + W.yaw) * rad, b = clamp(B + ((this.pi || 0) + W.pitch) * rad, 5 * rad, 86 * rad); return [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b)] }
+  /* Siljish (x, y) polda o‘lchanadi: surilgandan keyin aylantirilsa, sahna shu joy atrofida aylanadi. */
+  /** f marta yaqinlashtirish; nx, ny — kursor joyi (−1…1, y tepaga): kursor ostidagi narsa joyida qoladi. Joy berilmasa — ekran o‘rtasiga. tekis — 2D ko‘rinish */
+  zoom(f, nx, ny) {
+    const W = this.want, flat = this.tekis, s0 = this.vh0 / W.z / 2; if (f > 1.7 || f < .6) this.sekin = this.t + 1; W.z = clamp(W.z * f, this.lim.z[0], Math.min(this.lim.z[1], Math.max(2.5, this.vh0 / 2 / TF / 40)))
+    if (nx != null) { const [sa, ca, sb, cb] = this.axes(), m = s0 - this.vh0 / W.z / 2, R = nx * this.cam.aspect, r = m * R, u = m * (ny - (flat ? 0 : this.pad / this.h)); if (flat) this.sur(r, u, 0); else { const l = -u * cb / Math.min(-.06, -sb + ny * TF * cb); W.x += ca * r - sa * sb * u + l * (-sa * cb + ca * R * TF - sa * sb * ny * TF); W.y += sa * r + ca * sb * u + l * (ca * cb + sa * R * TF + ca * sb * ny * TF) } }
+    this.keep()
+  }
+  /** nishonni ekran bo‘ylab suradi: r — o‘ngga, u — tepaga (birlik) */
+  sur(r, u, lo = .34) { const W = this.want, [sa, ca, sb] = this.axes(), k = u / Math.max(lo, sb); W.x += ca * r - sa * k; W.y += sa * r + ca * k }
+  pan(dx, dy) { const k = this.vh0 / this.want.z / this.h; this.sur(-dx * k, dy * k); this.keep() }
+  /** 2D uchun: siljishning ekrandagi ikki qismi */
+  get xy() { const H = this.hand, [sa, ca, sb] = this.axes(); return [H.x * ca + H.y * sa, (H.y * ca - H.x * sa) * sb] }
+  keep() { const W = this.want, R = this.vh0 * Math.max(this.cam.aspect, 1.79) * .62, q = Math.hypot(W.x, W.y); if (q > R) { W.x *= R / q; W.y *= R / q } }
+  home() { this.sekin = this.t + 1.2; Object.assign(this.want, { z: 1, yaw: 0, pitch: 0, x: 0, y: 0 }) }
   get moved() { const W = this.want; return Math.abs(Math.log(W.z)) > .02 || Math.abs(W.yaw) > .6 || Math.abs(W.pitch) > .6 || Math.hypot(W.x, W.y) > this.vh0 * .01 }
-  frame(dt) { this.dt = dt; this.t += dt; const e = 1 - Math.exp(-dt * 9), W = this.want, H = this.hand; if (!this.held) for (const k of ['yaw', 'pitch']) { const [a, b] = this.lim[k]; W[k] += (clamp(W[k], a, b) - W[k]) * (1 - Math.exp(-dt * 7)) } for (const k in H) H[k] += (W[k] - H[k]) * e; this.U.time.value = this.t; this.nl = 0; this.glow.reset(); this.beams.reset(); for (const f of this.fns) f(dt, this.t); this.lamps(); this.glow.flush(); this.beams.flush(); this.post?.(); if (this.off) return; if (this.bg && this.q > .85) { this.mirror(); this.bu.rk.value = 1 } else if (this.bg) this.bu.rk.value = 0; this.r.render(this.scene, this.cam) }
+  frame(dt) { this.dt = dt; this.t += dt; const e = 1 - Math.exp(-dt * (this.t < this.sekin ? 4.6 : 9)), W = this.want, H = this.hand; if (!this.held) for (const k of ['yaw', 'pitch']) { const [a, b] = this.lim[k]; W[k] += (clamp(W[k], a, b) - W[k]) * (1 - Math.exp(-dt * 7)) } for (const k in H) if (k !== 'z') H[k] += (W[k] - H[k]) * e; H.z = 1 / (1 / H.z + (1 / W.z - 1 / H.z) * e); this.U.time.value = this.t; this.nl = 0; this.glow.reset(); this.beams.reset(); for (const f of this.fns) f(dt, this.t); this.lamps(); this.glow.flush(); this.beams.flush(); this.post?.(); if (this.off) return; if (this.bg && this.q > .85) { this.mirror(); this.bu.rk.value = 1 } else if (this.bg) this.bu.rk.value = 0; this.r.render(this.scene, this.cam) }
   /** hamma shakl va shader oldindan yuklanadi: birinchi marta ko‘ringanda kadr uzilmaydi */
   warm() { const v = []; this.scene.traverse(o => { if (!o.visible) { v.push(o); o.visible = true } }); this.glow.g.instanceCount = this.beams.g.instanceCount = 1; this.r.compile(this.scene, this.cam); this.r.render(this.scene, this.cam); for (const o of v) o.visible = false }
   dispose() { cancelAnimationFrame(this.raf); this.mrt?.dispose(); this.ro.disconnect(); this.io.disconnect(); this.scene.traverse(o => { o.geometry?.dispose(); if (o.material) { for (const u of Object.values(o.material.uniforms || {})) u.value?.isTexture && u.value.dispose(); o.material.dispose() } }); this.r.dispose(); this.r.forceContextLoss() }
 }
+const AX0 = [-Math.sin(A), Math.cos(A), Math.sin(B), Math.cos(B)]
 const FLIP = new Matrix4().makeScale(1, 1, -1), _d = new Vector3(), _u = new Vector3(), _t = new Vector3(), _r = new Vector3()

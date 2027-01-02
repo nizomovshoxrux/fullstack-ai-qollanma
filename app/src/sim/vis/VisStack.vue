@@ -2,7 +2,7 @@
 /* Qatlamlar — stoykadagi bloklar. Ishlayotgan blok javondan oldinga suriladi, xabar o‘ng tomondagi kabel bo‘ylab
    blokdan blokka yuradi. Yozuvlar oddiy HTML: har doim tiniq. Blokni bosish — o‘sha qadam. */
 import { ref, computed, watch, inject, onMounted, onBeforeUnmount } from 'vue'
-import Icon from '../../components/Icon.vue'
+import Asboblar from '../Asboblar.vue'
 import { COLORS, reduced } from '../player.js'
 import { bosh, surat } from '../dunyo/turlar.js'
 const props = defineProps({ scene: Object, v: Object, idx: Number, done: Boolean }), emit = defineEmits(['go']), S = props.scene
@@ -37,6 +37,6 @@ let ro; onMounted(() => { const f = () => host.value && (W.value = host.value.cl
       <div class="jv-c" aria-hidden="true"><i v-for="l in L" :key="l.id" :style="{ top: Y(l.id) + 'px' }" :class="{ on: pk && pk.at === l.id }"></i><u v-if="trail" :style="trail" :class="{ mv: pk && pk.mv }"></u></div>
       <div v-if="pk" class="jv-p" :class="{ bad: pk.c === 'coral', mv: pk.mv }" :style="{ top: Y(pk.to) + 'px', '--c': COLORS[pk.c] || COLORS.amber }"><i></i><b v-if="pk.l">{{ pk.l }}</b></div>
     </div>
-    <div v-if="canBig" class="kn-ct"><button type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button></div>
+    <Asboblar v-if="canBig" :zoom="false" :can-big="canBig" :is-big="isBig" @big="toggleBig" />
   </div>
 </template>

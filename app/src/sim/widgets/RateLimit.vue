@@ -66,7 +66,7 @@ onBeforeUnmount(() => { stop(); io && io.disconnect() })
 <template>
   <div ref="root">
     <WidgetFrame title="So‘rovlar sonini cheklash: uch usul" :intro="`Rate limit — bir odam ma’lum vaqtda nechta so‘rov yubora olishini cheklash. Bu yerda chegara: **${WIN} soniyada ${LIM} ta**. Tugmalar bilan so‘rov yuboring va bir xil oqimda uch usul nimani o‘tkazib yuborishini solishtiring. **Oyna chegarasi** tugmasini albatta bosing.`" note="Serverlar bir nechta bo‘lsa, hisob Redis’da yuritiladi: birinchi usul — `INCR` + `EXPIRE`, ikkinchisi — sorted set, uchinchisi — Lua skript (ikki so‘rov bir vaqtda kelganda adashmasligi uchun).">
-      <template #actions><button type="button" class="btn btn-sm" @click="running ? stop() : start()"><Icon :name="running ? 'pause' : 'play'" :size="14" /> {{ running ? 'Pauza' : 'Vaqtni yurgizish' }}</button><button type="button" class="btn btn-sm" @click="reset"><Icon name="reset" :size="14" /></button></template>
+      <template #actions><button type="button" class="btn btn-sm" @click="running ? stop() : start()"><Icon :name="running ? 'pause' : 'play'" :size="14" /> {{ running ? 'To‘xtatish' : 'Vaqtni yurgizish' }}</button><button type="button" class="btn btn-sm" @click="reset"><Icon name="reset" :size="14" /></button></template>
       <div class="rl-b">
         <button type="button" class="btn btn-soft btn-sm" @click="burst(1)">1 ta so‘rov</button>
         <button type="button" class="btn btn-soft btn-sm" @click="burst(15)">Portlash: 15 ta</button>

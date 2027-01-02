@@ -102,7 +102,7 @@ void nextTick
         <div v-if="free" class="ar-ev">
           <div class="wd-c"><label><span>Soniyasiga so‘rov: <b>{{ N(rps) }}</b></span><input v-model.number="lg" type="range" min="1" max="4.4" step="0.02" /></label></div>
           <div class="cd-p"><button v-for="e in EV" :key="e[0]" type="button" class="btn btn-sm" @click="ev(e[2])"><Icon :name="e[1]" :size="14" /> {{ e[0] }}</button><button type="button" class="btn btn-sm btn-soft" @click="heal"><Icon name="check" :size="14" /> Hammasini tiklash</button></div>
-          <div class="cd-p"><button type="button" class="btn btn-sm" @click="auto = !auto"><Icon :name="auto ? 'pause' : 'play'" :size="14" /> {{ auto ? 'Pauza' : 'Davom' }}</button><button type="button" class="btn btn-sm" :aria-pressed="fast" @click="fast = !fast"><Icon name="stepF" :size="14" /> {{ fast ? '4×' : '1×' }}</button><small class="wd-hint">Rasmdagi qismni bosing — uning bitta serveri o‘chadi.</small></div>
+          <div class="cd-p"><button type="button" class="btn btn-sm" @click="auto = !auto"><Icon :name="auto ? 'pause' : 'play'" :size="14" /> {{ auto ? 'To‘xtatish' : 'Davom etish' }}</button><button type="button" class="btn btn-sm" :aria-pressed="fast" @click="fast = !fast"><Icon name="stepF" :size="14" /> {{ fast ? '4×' : '1×' }}</button><small class="wd-hint">Rasmdagi qismni bosing — uning bitta serveri o‘chadi.</small></div>
         </div>
         <div class="ar-c">
           <fieldset v-for="g in groups" :key="g.n" :class="{ off: g.on && !st[g.on.key] }">

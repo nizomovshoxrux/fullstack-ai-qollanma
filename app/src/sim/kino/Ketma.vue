@@ -3,6 +3,7 @@
    o‘ynatilganda har chiziq o‘z navbatida chiziladi. Chiziqni bossangiz — o‘sha qadamga o‘tadi yoki xabar ichi ochiladi. */
 import { ref, reactive, computed, watch, inject, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../../components/Icon.vue'
+import Asboblar from '../Asboblar.vue'
 import { bosh, surat } from '../dunyo/turlar.js'
 import { reduced } from '../ekran.js'
 const props = defineProps({ lanes: Array, steps: Array, msgs: Array, idx: Number, done: Boolean, past: Number, active: Number, marks: Object, color: Function })
@@ -41,6 +42,6 @@ const tap = m => (m.p && (props.idx < 0 || m.n <= props.past || props.done) ? em
         </div>
       </div>
     </div>
-    <div v-if="canBig" class="kn-ct"><button type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button></div>
+    <Asboblar v-if="canBig" :zoom="false" :can-big="canBig" :is-big="isBig" @big="toggleBig" />
   </div>
 </template>
