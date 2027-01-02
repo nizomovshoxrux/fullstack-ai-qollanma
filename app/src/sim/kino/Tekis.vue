@@ -85,7 +85,10 @@ async function work(a, m, ctx) {
   const n = P[a]; if (!n || reduced() || !on.value) return null; msg.value = { ...m, self: true }; await nextTick(); let t = 0; const ms = m.ms || 1700, y = n.y - n.h / 2 - 20
   const r = await run(dt => { if (!ctx.alive()) return false; t += dt * ctx.speed.value; const q = out3(t / 380), e = mj((t - ms + 320) / 320); put(n.x, y - 6 * q - 10 * e, lerp(.7, 1, q), q * (1 - e)); if (t >= ms) return true }); hide(); if (r) { hit.value = ''; nextTick(() => (hit.value = a)) } return r
 }
-defineExpose({ fly, work, look() {}, clear: hide, wake() {}, live: () => on.value && !reduced(), world: () => null })
+/** qadam tugagach chiziqlarda oqim ko‘rinib turadi: kimdan kimga */
+const eko = shallowRef([]), echo = l => { eko.value = (l || []).flatMap(m => m.h.map(([a, b]) => { const e = edges.value.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)); return e ? { k: a + b, d: str(e.a === a ? e.c : rev(e.c)), c: tint(m.c) } : null }).filter(Boolean)) }
+const touch = ids => { hit.value = ''; nextTick(() => (hit.value = ids[0] || '')) }, tayyor = async ctx => { while (ctx.alive() && !on.value) await new Promise(r => setTimeout(r, 40)); return ctx.alive() }
+defineExpose({ fly, work, look() {}, clear() { hide(); eko.value = [] }, wake() {}, tayyor, echo, touch, live: () => on.value && !reduced(), world: () => null })
 watch(() => [shown.value, props.links], () => nextTick(place))
 onMounted(() => { ro = new ResizeObserver(() => { if (host.value && (host.value.clientWidth !== W.value || host.value.clientHeight !== H.value)) place() }); ro.observe(host.value); place(); document.fonts && document.fonts.ready.then(() => !dead && place()); emit('ready') })
 onBeforeUnmount(() => { dead = true; ro.disconnect() })
@@ -96,6 +99,7 @@ const load = () => { clearTimeout(load.t); load.t = setTimeout(() => !dead && pl
   <div ref="host" class="tk" :class="{ on, idle, narrow, mini, focusing: !!focus }">
     <svg class="tk-w" :width="W" :height="H" aria-hidden="true">
       <g v-for="e in edges" :key="e.k" class="tk-e" :class="{ hot: hot === e.k, dim: focus && !(focus.has(e.a) && focus.has(e.b)) }"><path class="c0" :d="e.d" /><path class="c1" :d="e.d" /><path class="ah" d="M-7 0L-16-5v10z" :transform="e.hb" /><path v-if="e.two" class="ah" d="M-7 0L-16-5v10z" :transform="e.ha" /><circle v-for="(q, i) in [0, 6]" :key="i" class="pt" :cx="e.c[q]" :cy="e.c[q + 1]" r="6" /></g>
+      <path v-for="e in eko" :key="e.k" class="tk-ek" :d="e.d" :style="{ stroke: e.c }" />
       <path v-if="trail" class="tk-tr" :d="trail.d" pathLength="1" :style="{ stroke: trail.c, strokeDashoffset: 1 - trail.u }" />
     </svg>
     <button v-for="n in shown" :key="n.id" :ref="e => (els[n.id] = e)" type="button" class="tk-n" :class="[{ dim: focus && !focus.has(n.id), hit: hit === n.id, busy: busy === n.id, pick: picked === n.id }, marks && marks[n.id] ? 'm-' + marks[n.id] : '']"

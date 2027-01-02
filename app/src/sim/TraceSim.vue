@@ -1,14 +1,14 @@
 <script setup>
 import Txt from './Txt.vue'
 // Kod ijrosi simulyatsiyasi: qatorma-qator bajarilish, chaqiruv steki, navbatlar, xotira va konsol.
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, reactive, computed, watch, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
-import { pref } from './three/gl.js'
+import Savol from './Savol.vue'
 import Mini from './Mini.vue'
 import { inject } from 'vue'
 const sid = inject('simId', () => '')
-import { usePlayer, fmt, COLORS, reduced, readMs } from './player.js'
+import { usePlayer, useSahna, fmt, COLORS, reduced } from './player.js'
 import { highlight } from '../lib/highlight.js'
 
 const props = defineProps({ scene: Object })
@@ -85,11 +85,13 @@ async function mutate(fn) {
   })
 }
 
-const answers = reactive({})
-let gateRes = null
-const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset } = usePlayer({
+const answers = reactive({}), akey = i => vi.value + ':' + i
+const P = usePlayer({
   total: () => steps.value.length,
   jump,
+  read: i => (steps.value[i].d || '').length,
+  ask: i => steps.value[i].ask,
+  answered: i => answers[akey(i)] != null,
   async enter(i, ctx) {
     line.value = lineOf(i)
     if (!(await ctx.sleep(reduced() ? 60 : 320))) return
@@ -98,34 +100,23 @@ const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset }
       if (!(await ctx.sleep(op[0] === 'log' ? 420 : op[0] === 'push' || op[0] === 'move' ? 900 : 560))) return
     }
   },
-  dwell: i => { const st = steps.value[i]; return readMs((st.d || '').length, 1800) },
-  gate: (i, ctx) => {
-    const st = steps.value[i]
-    if (!st.ask || answers[akey(i)] != null) return Promise.resolve(true)
-    return new Promise(res => {
-      const w = setInterval(() => { if (!ctx.alive()) { clearInterval(w); gateRes = null; res(false) } }, 150)
-      gateRes = () => { clearInterval(w); gateRes = null; ctx.sleep(1600).then(res) }
-    })
-  },
 })
+const { idx, done, asking, wait, busy, goTo, reset } = P, see = useSahna(P, grid), play = () => { P.play(); see() }
 watch(done, d => { if (d) emit('finish') })
-const akey = i => vi.value + ':' + i
-function answer(i, o) { if (answers[akey(i)] == null) { answers[akey(i)] = o; if (gateRes) gateRes() } }
-function setVariant(i) { vi.value = i; fresh(); reset(); nextTick(() => { if (!reduced()) play() }) }
+const answer = k => { if (answers[akey(idx.value)] == null) answers[akey(idx.value)] = k }
+function setVariant(i) { reset(); vi.value = i; fresh(); reset(); nextTick(() => { if (!reduced()) play() }) }
 const st = computed(() => (idx.value >= 0 ? steps.value[idx.value] : null))
 const end = computed(() => V.value.end || S.end)
 function onKey(e) {
   if (e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key === ' ' && e.target.closest('button,a,summary')) return
   if (e.key === ' ' || e.key === 'k') { e.preventDefault(); play() }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); next() }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); P.next() }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); P.prev() }
   else if (e.key === 'r') reset()
 }
 const codeEl = ref(null)
 watch(line, l => { if (!l || !codeEl.value) return; const el = codeEl.value.querySelector(`[data-l="${l[0]}"]`); if (!el) return; const c = codeEl.value; const y = el.offsetTop; if (y < c.scrollTop + 20 || y > c.scrollTop + c.clientHeight - 44) c.scrollTo({ top: y - c.clientHeight / 2, behavior: reduced() ? 'auto' : 'smooth' }) })
-let io
-onMounted(() => { io = new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing.value) pause() }, { threshold: .05 }); io.observe(root.value) })
-onBeforeUnmount(() => io && io.disconnect())
 </script>
 
 <template>
@@ -154,6 +145,7 @@ onBeforeUnmount(() => io && io.disconnect())
           <div class="tr-con"><div v-for="(o, i) in state.out" :key="i" :class="o.c">{{ o.t }}</div><span v-if="!state.out.length" class="tr-em">—</span></div>
         </section>
       </div>
+      <Savol v-if="asking && st" :key="akey(idx)" :q="st.ask" :a="answers[akey(idx)]" :P="P" @answer="answer" />
     </div>
     <div class="tr-foot">
       <div class="tr-say" aria-live="polite">
@@ -164,15 +156,11 @@ onBeforeUnmount(() => io && io.disconnect())
           <p class="sim-k">{{ idx + 1 }}-qadam <span>/ {{ steps.length }}</span></p>
           <h4 v-if="st.t" v-html="fmt(st.t)"></h4>
           <Txt :s="st.d" />
-          <div v-if="st.ask" class="sim-ask">
-            <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
-            <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null" :class="answers[akey(idx)] != null ? (k === st.ask.a ? 'ok' : k === answers[akey(idx)] ? 'no' : '') : ''" @click="answer(idx, k)" v-html="fmt(o)"></button>
-            <p v-if="answers[akey(idx)] != null" v-html="(answers[akey(idx)] === st.ask.a ? '<b class=ok>To‘g‘ri.</b> ' : '<b class=no>Aslida boshqacha.</b> ') + fmt(st.ask.w)"></p>
-          </div>
+          <div v-if="st.ask && answers[akey(idx)] != null && !asking" class="sim-ask"><b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b><p v-html="'<b class=ok>' + fmt(st.ask.o[st.ask.a]) + '.</b> ' + fmt(st.ask.w)"></p></div>
         </template>
       </div>
-      <div class="tr-prog" aria-hidden="true"><i v-for="(s, i) in steps" :key="i" :class="{ past: i <= idx || done }"></i></div>
-      <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
+      <ol class="tr-prog" aria-label="Qadamlar"><li v-for="(s, i) in steps" :key="i" :class="{ past: i < idx || done, on: i === idx && !done, run: i === idx && busy }" :style="i === idx ? { '--w': busy ? 0 : wait || 1 } : null"><button type="button" :title="`${i + 1}-qadam`" :aria-label="`${i + 1}-qadam`" @click="goTo(i), see()"></button></li></ol>
+      <SimControls :P="P" :see="see" />
     </div>
   </div>
 </template>

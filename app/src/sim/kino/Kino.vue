@@ -58,8 +58,11 @@ async function fly(a, b, m, ctx, o = {}) {
 }
 async function work(a, m, ctx) { const s = w.value; if (!s || !s.on || reduced()) return null; if (!d3.value) { await show(m); pk.value.style.opacity = 0 } const r = await s.work(a, { c: tint(m.c), ms: m.ms || 1700, msg: m }, ctx, pk.value); hide(); return r }
 function look(ids, snap) { const s = w.value; if (!s) return; s.frame(ids); if (snap || reduced() || !s.on) { s.snap(); if (!s.on) s.still() } }
-function clear() { if (pk.value) pk.value.style.opacity = 0; if (wall.value) wall.value.classList.remove('on', 'hit'); hide(); hit.value = null; if (w.value) { if (w.value.wipe) w.value.wipe(); w.value.flows.length = 0; w.value.dots.length = 0 } }
-defineExpose({ fly, work, look, clear, wake, live: () => !!(w.value && w.value.on), world: () => w.value })
+function clear() { if (pk.value) pk.value.style.opacity = 0; if (wall.value) wall.value.classList.remove('on', 'hit'); hide(); hit.value = null; echo(null); if (w.value) { if (w.value.wipe) w.value.wipe(); w.value.flows.length = 0; w.value.dots.length = 0 } }
+/** sahna yuklanib, jonlanguncha kutadi: shundan keyin bosilgan “O‘ynatish” darrov harakatdan boshlanadi */
+async function tayyor(ctx) { const t0 = performance.now(); while (ctx.alive()) { const s = w.value; if (s && on.value && (s.on || reduced())) return true; if (s && vis && !s.on && !reduced()) s.start(true); if (performance.now() - t0 > 20000) return true; await new Promise(r => setTimeout(r, 50)) } return false }
+const echo = l => w.value && w.value.setEcho && w.value.setEcho(l && l.map(m => ({ c: tint(m.c), h: m.h }))), touch = ids => ids.forEach(i => w.value && w.value.act && w.value.act(i, .9))
+defineExpose({ fly, work, look, clear, wake, tayyor, echo, touch, live: () => !!(w.value && w.value.on), world: () => w.value })
 
 watch(() => [props.links, shown.value], () => nextTick(() => { layout(false); feedAll() }))
 watch(() => [props.idle, props.foot], () => { if (w.value) { w.value.idle = props.idle; w.value.o.foot = footOf(); if (props.idle) w.value.frame(null) } })

@@ -101,3 +101,20 @@
 /* to‘liq ekran: sahna oynaning bor bo‘yini egallaydi */
 .simf.full .sim-vw :is(.kino, .tk, .kq-o) { height: max(300px, calc(100dvh - 206px)) !important; max-height: none; }
 @container sim (max-width: 1119px) { .simf.full .sim-vw :is(.kino, .tk, .kq-o) { height: max(300px, calc(100dvh - 300px)) !important; } }
+
+/* ---- pleyer: hozirgi qadam to‘lib boradi, “Keyingi” tugmasida keyingi qadamgacha qolgan vaqt ---- */
+.sim-steps .past button::before, .tr-prog .past button::before { background: color-mix(in srgb, var(--acc) 44%, #2b3037) !important; }
+.sim-steps .on button::before, .tr-prog .on button::before { background: linear-gradient(90deg, var(--acc) calc(var(--w, 1) * 100%), color-mix(in srgb, var(--acc) 26%, #2b3037) 0) !important; }
+.sim-steps.run .on button::before, .tr-prog .run button::before { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 30%, #2b3037) 30%, var(--acc) 50%, color-mix(in srgb, var(--acc) 30%, #2b3037) 70%) 100% 0 / 260% 100% !important; animation: qyur 1.5s linear infinite; } @keyframes qyur { to { background-position: -60% 0; } }
+.sim-ctl .sim-next { position: relative; overflow: hidden; } .sim-ctl .sim-next::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--acc); transform: scaleX(var(--w, 0)); transform-origin: 0 50%; } .sim-play .ic { animation: svlc .3s var(--ease) both; }
+/* ---- savol: sahna ustida ---- */
+.tr-g { position: relative; }
+.svl { position: absolute; inset: 0; z-index: 60; display: grid; padding: 12px; overflow: auto; border-radius: 16px; background: rgb(11 13 16 / .68); backdrop-filter: blur(5px); animation: svlb .35s ease both; } @keyframes svlb { from { opacity: 0; } }
+.svl-c { margin: auto; width: min(100%, 480px); padding: 15px 16px 12px; border-radius: 18px; color: #e6ebf1; background: linear-gradient(180deg, #282d34, #1b1f24); box-shadow: 0 30px 70px -24px #000, inset 0 0 0 1px rgb(255 255 255 / .08); animation: svlc .5s var(--spring, var(--ease)) both; } @keyframes svlc { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.svl .svl-k { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font: 650 13px var(--sans); color: #ffa469; } .svl h5 { margin: 0 0 11px; font: 650 16.5px/1.4 var(--sans); color: #fff; text-wrap: pretty; }
+.svl-o { display: grid; gap: 7px; } .svl-o button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border: 0; border-radius: 12px; background: #30363e; color: #eef2f7; font: 500 14.8px/1.4 var(--sans); cursor: pointer; transition: background .2s, opacity .3s, transform .2s; } .svl-o button:hover:enabled { background: #3b434d; transform: translateX(2px); } .svl-o button:disabled { cursor: default; }
+.svl-o i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px #616c79; color: #0c1410; } .svl-o .ok { background: rgb(54 199 122 / .2); } .svl-o .ok i { background: #3fd386; box-shadow: none; } .svl-o .no { background: rgb(255 98 80 / .18); } .svl-o .no i { background: #ff7361; box-shadow: none; } .svl-o .x { opacity: .5; }
+.svl .svl-w { margin: 12px 0 0; font: 400 14.8px/1.52 var(--sans); color: #cdd5de; animation: svlb .5s ease both; } .svl-w .ok { color: #62e29b; } .svl-w .no { color: #ff9d8f; }
+.svl code { font-size: .92em; background: rgb(150 170 200 / .18); color: #f2f6fb; border-radius: 5px; padding: 1px 5px; }
+.svl-n { position: relative; overflow: hidden; display: flex; align-items: center; gap: 3px; margin: 9px 0 0 auto; padding: 9px 9px 9px 13px; border: 0; border-radius: 11px; background: none; color: #a7b2bf; font: 600 14px var(--sans); cursor: pointer; } .svl-n:hover { color: #fff; } .svl-n.pri { background: var(--acc); color: var(--on-acc, #1b0f06); } .svl-n.pri::after { content: ""; position: absolute; inset: 0; background: rgb(255 255 255 / .26); transform: scaleX(var(--w, 0)); transform-origin: 0 50%; }
+@media (prefers-reduced-motion: reduce) { .sim-steps.run .on button::before, .tr-prog .run button::before { animation: none; } }

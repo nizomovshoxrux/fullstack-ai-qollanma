@@ -5,7 +5,9 @@ import Txt from './Txt.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
-import { usePlayer, fmt, COLORS, reduced, plain, readMs } from './player.js'
+import SimSteps from './SimSteps.vue'
+import Savol from './Savol.vue'
+import { usePlayer, useSahna, fmt, COLORS, reduced } from './player.js'
 import Kino from './kino/Kino.vue'
 import Tekis from './kino/Tekis.vue'
 import Ketma from './kino/Ketma.vue'
@@ -119,52 +121,57 @@ async function fly(m, ctx) {
 const hidePacket = () => { busy.value = ''; kn.value && kn.value.clear() }
 
 /* ---- pleyer ---- */
-const answers = reactive({})
-let gateRes = null
-const { idx, playing, speed, done, atEnd, play, pause, next, prev, goTo, reset } = usePlayer({
+const answers = reactive({}), stage = ref(null)
+const akey = i => vi.value + ':' + i
+const P = usePlayer({
   total: () => steps.value.length,
   jump,
+  read: i => { const s = steps.value[i]; return (s.d || '').length + (s.kv || []).length * 26 },
+  ask: i => steps.value[i].ask,
+  answered: i => answers[akey(i)] != null,
   async enter(i, ctx) {
-    if (view.value === 'net' && kn.value) kn.value.wake(); apply(steps.value[i]); picked.value = ''
-    kn.value && kn.value.look(focus.value && !msgsOf(i).length ? [...focus.value] : msgsOf(i).length ? [msgsOf(i)[0].f, msgsOf(i)[0].t] : null)
-    if (!(await ctx.sleep(reduced() ? 60 : 700))) return
-    for (const m of msgsOf(i)) {
-      const ok = await fly(m, ctx)
-      if (ok === false || !ctx.alive()) return
+    const L = msgsOf(i), net = () => (view.value === 'net' ? kn.value : null)
+    picked.value = ''; keep = false
+    if (net() && !reduced() && !(await net().tayyor(ctx))) return          // sahna yuklanmaguncha harakat boshlanmaydi
+    apply(steps.value[i])
+    if (net()) { net().echo(null); net().look(L.length ? [L[0].f, L[0].t] : focus.value ? [...focus.value] : null); net().touch(L.length ? [L[0].f] : [...(focus.value || [])]) }
+    if (!(await ctx.sleep(reduced() ? 60 : L.length ? 140 : 1100))) return
+    for (const m of L) {
+      for (;;) {                                                            // sahna ekrandan chiqib, harakat uzilib qolsa — shu xabar qaytadan yuriladi
+        const ok = await fly(m, ctx)
+        if (!ctx.alive()) return
+        if (ok !== false) break
+        if (!(await ctx.go()) || (net() && !(await net().tayyor(ctx)))) return
+      }
       active.value = null
       apply(m)
       log.value.push(m)
       scrollLogs()
-      if (!(await ctx.sleep(m.p || m.i ? 760 : 520))) return
+      if (!(await ctx.sleep(m === L[L.length - 1] ? 380 : 560))) return
     }
-  },
-  dwell: i => { const st = steps.value[i]; const n = (st.d || '').length + (st.kv || []).length * 26; return readMs(n) },
-  gate: (i, ctx) => {
-    const st = steps.value[i]
-    if (!st.ask || answers[akey(i)] != null) return Promise.resolve(true)
-    return new Promise(res => {
-      const w = setInterval(() => { if (!ctx.alive()) { clearInterval(w); gateRes = null; res(false) } }, 150)
-      gateRes = () => { clearInterval(w); gateRes = null; ctx.sleep(1600).then(res) }
-    })
+    if (net()) net().echo(L.filter(m => !m.x).map(m => ({ c: kindOf(m.k)[1], h: hops(m) })))
   },
 })
+const { idx, done, asking, goTo, reset } = P, see = useSahna(P, stage)
+const play = () => { P.play(); see() }
 watch(done, d => { if (d) emit('finish') })
-const akey = i => vi.value + ':' + i
-function answer(i, o) { if (answers[akey(i)] == null) { answers[akey(i)] = o; if (gateRes) gateRes() } }
-function setVariant(i) { vi.value = i; reset(); nextTick(() => { if (!reduced()) play() }) }
+const answer = k => { if (answers[akey(idx.value)] == null) answers[akey(idx.value)] = k }
+function setVariant(i) { reset(); vi.value = i; reset(); nextTick(() => { if (!reduced()) play() }) }
 
 /* ---- ko‘rinish: sahna yoki ketma-ketlik ---- */
 const gl = canGL() && !reduced(), view = ref('net'), mode = ref(gl && !pref.flat ? '3d' : '2d')
-function look(v) { const n = v === 'seq' ? 'seq' : 'net'; if (n !== view.value) { pause(); view.value = n } if (n === 'net' && v !== 'net' && v !== mode.value) { pause(); mode.value = v; pref.flat = v === '2d' } }
+function look(v) { view.value = v === 'seq' ? 'seq' : 'net'; if (v === '2d' || v === '3d') { mode.value = v; pref.flat = v === '2d' } }
 // panelni bosish: bu qurilma nima, hozir unda nima bor, qaysi xabarlar o‘tdi
 const picked = ref('')
+let keep = false // panel yopilgach simulyatsiya o‘zi davom etsinmi
+const hold = () => { if (P.playing.value && !P.paused.value) { keep = true; P.pause() } }, free = () => { if (keep) { keep = false; P.resume() } }
 onMounted(loadGlossary)
 const nodeInfo = computed(() => {
   const n = S.nodes[picked.value]; if (!n) return null
   const nm = [n.label, n.sub].filter(Boolean).map(x => x.toLowerCase()), g = (GLOSSARY.value || []).find(x => x.k.some(k => nm.some(q => q === k.toLowerCase()))) || (GLOSSARY.value || []).find(x => x.k.some(k => k.length > 3 && nm[0].split(/[ ,()]+/).includes(k.toLowerCase())))
   return { ...n, id: picked.value, def: n.d ? fmt(n.d) : g ? defHtml(refFor(g, 1)[2]) : '', ms: log.value.filter(m => m.f === picked.value || m.t === picked.value) }
 })
-function pickNode(id) { if (playing.value) pause(); picked.value = picked.value === id ? '' : id; if (picked.value) kn.value.look([id]); else kn.value.look(focus.value ? [...focus.value] : null) }
+function pickNode(id) { picked.value = picked.value === id ? '' : id; if (picked.value) { hold(); kn.value && kn.value.look([id]) } else { kn.value && kn.value.look(focus.value ? [...focus.value] : null); free() } }
 const logBody = ref(null)
 const lanes = computed(() => {
   const list = S.seq || (() => { const o = []; for (const m of allMsgs.value) for (const n of [m.f, m.t]) if (!o.includes(n)) o.push(n); return o })()
@@ -175,39 +182,34 @@ function scrollLogs() { nextTick(() => { if (logBody.value) logBody.value.scroll
 /* ---- inspektor ---- */
 const insp = ref(null)
 const inspMsg = computed(() => (insp.value ? allMsgs.value.find(m => m.n === insp.value) : null))
-function openInsp(m) { pause(); insp.value = m.n; nextTick(() => { const b = root.value && root.value.querySelector('.sim-in-x'); b && b.focus() }) }
+function closeInsp() { insp.value = null; free() }
+function openInsp(m) { hold(); insp.value = m.n; nextTick(() => { const b = root.value && root.value.querySelector('.sim-in-x'); b && b.focus() }) }
 function stepInsp(d) { const a = allMsgs.value.filter(m => m.p); const i = a.findIndex(m => m.n === insp.value); const x = a[(i + d + a.length) % a.length]; if (x) insp.value = x.n }
 
 /* ---- klaviatura va ko‘rinib turish ---- */
 const root = ref(null)
 function onKey(e) {
   if (e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return
-  if (insp.value) { if (e.key === 'Escape') { insp.value = null; e.preventDefault() } return }
+  if (insp.value) { if (e.key === 'Escape') { closeInsp(); e.preventDefault() } return }
+  if (e.key === ' ' && e.target.closest('button,a,summary')) return   // fokusdagi tugmaning o‘zi ishlaydi
   if (e.key === ' ' || e.key === 'k') { e.preventDefault(); play() }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); next() }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); P.next() }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); P.prev() }
   else if (e.key === 'r') reset()
   else if (e.key === 's') look(view.value === 'seq' ? 'net' : 'seq')
 }
-let io
-onMounted(() => {
-  io = new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing.value) pause() }, { threshold: .05 })
-  io.observe(root.value)
-})
-onBeforeUnmount(() => { io && io.disconnect() })
-
 const st = computed(() => (idx.value >= 0 ? steps.value[idx.value] : null))
 // jurnalda faqat bor ma’lumot ustunlari ko‘rinsin; vaqt ham, ichki matn ham bo‘lmasa, jurnal yig‘ilgan turadi
 const col = computed(() => ({ at: allMsgs.value.some(m => m.at), sz: allMsgs.value.some(m => m.sz), p: allMsgs.value.some(m => m.p) }))
 const lastMsg = computed(() => { const m = log.value[log.value.length - 1]; return m && idx.value >= 0 && m.si === idx.value ? m : null })
-// savol qadamdagi hamma xabarlar yetib borgach ko‘rinadi
-const askReady = computed(() => { const s = st.value; if (!s || !s.ask) return false; const k = msgsOf(idx.value); return !k.length || log.value.some(m => m.n === k[k.length - 1].n) })
+// savol sahna ustida ochiladi; javob berilgach matn yonida izohi bilan qoladi
+const asked = computed(() => !!(st.value && st.value.ask && answers[akey(idx.value)] != null && !asking.value))
 const panel = ref(null)
-watch([askReady, idx], () => nextTick(() => { if (panel.value) panel.value.scrollTop = 0 }))
+watch([asked, idx], () => nextTick(() => { if (panel.value) panel.value.scrollTop = 0 }))
 const end = computed(() => V.value.end || S.end)
 const legend = computed(() => { const u = new Set(allMsgs.value.map(m => m.k)); return Object.entries(S.kinds || {}).filter(([k]) => u.has(k)).map(([k, v]) => ({ k, label: v[0], c: COLORS[v[1]] })) })
 const lbl = id => (S.nodes[id] ? S.nodes[id].label : id)
-defineExpose({ play, pause })
+defineExpose({ play, pause: P.pause })
 </script>
 
 <template>
@@ -221,7 +223,7 @@ defineExpose({ play, pause })
 
     <div class="sim-g">
       <div class="sim-main">
-        <div class="sim-vw">
+        <div ref="stage" class="sim-vw">
         <div class="sim-top">
           <div class="sim-view" role="tablist" aria-label="Ko‘rinish">
             <button v-if="gl" type="button" role="tab" :aria-selected="view === 'net' && mode === '3d'" @click="look('3d')">3D</button>
@@ -240,16 +242,12 @@ defineExpose({ play, pause })
         </div>
 
         <Ketma v-if="view === 'seq'" :lanes="lanes" :steps="steps" :msgs="allMsgs" :idx="idx" :done="done" :past="log.length" :active="active ? active.n : 0" :marks="marks" :color="color" @go="goTo" @open="openInsp" @pick="pickNode" />
-
+        <Savol v-if="asking && st" :key="akey(idx)" :q="st.ask" :a="answers[akey(idx)]" :P="P" @answer="answer" />
         </div>
 
         <div class="sim-bar">
-        <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = pref.speed = v)" />
-        <ol class="sim-steps" aria-label="Qadamlar">
-          <li v-for="(s, i) in steps" :key="i" :class="{ on: i === idx, past: i < idx || done }">
-            <button type="button" :title="`${i + 1}. ${plain(s.t)}`" @click="goTo(i)"><span>{{ i + 1 }}</span><em>{{ plain(s.t) }}</em></button>
-          </li>
-        </ol>
+        <SimControls :P="P" :see="see" />
+        <SimSteps :P="P" :steps="steps" :see="see" />
         </div>
       </div>
 
@@ -285,13 +283,8 @@ defineExpose({ play, pause })
           <h4 v-html="fmt(st.t)"></h4>
           <p v-if="st.s" class="sim-s">{{ st.s }}</p>
           <Txt :s="st.d" /></div>
-          <div v-if="askReady || lastMsg || st.kv || st.n" class="sim-dr">
-          <div v-if="askReady" class="sim-ask">
-            <b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b>
-            <button v-for="(o, k) in st.ask.o" :key="k" type="button" :disabled="answers[akey(idx)] != null"
-              :class="answers[akey(idx)] != null ? (k === st.ask.a ? 'ok' : k === answers[akey(idx)] ? 'no' : '') : ''" @click="answer(idx, k)" v-html="fmt(o)"></button>
-            <p v-if="answers[akey(idx)] != null" v-html="(answers[akey(idx)] === st.ask.a ? '<b class=ok>To‘g‘ri.</b> ' : '<b class=no>Aslida boshqacha.</b> ') + fmt(st.ask.w)"></p>
-          </div>
+          <div v-if="asked || lastMsg || st.kv || st.n" class="sim-dr">
+          <div v-if="asked" class="sim-ask"><b><Icon name="bulb" :size="15" /> <span v-html="fmt(st.ask.q)"></span></b><p v-html="'<b class=ok>' + fmt(st.ask.o[st.ask.a]) + '.</b> ' + fmt(st.ask.w)"></p></div>
           <button v-if="lastMsg" type="button" class="sim-msg" :style="{ '--c': color(lastMsg.k) }" :disabled="!lastMsg.p" @click="openInsp(lastMsg)">
             <span class="sim-ml">{{ lastMsg.l }}</span><span class="sim-mr">{{ lbl(lastMsg.f) }} → {{ lbl(lastMsg.t) }}</span>
             <span v-if="lastMsg.i" class="sim-mi">{{ lastMsg.i }}</span>
@@ -329,7 +322,7 @@ defineExpose({ play, pause })
         <div><b>{{ inspMsg.l }}</b><small>{{ lbl(inspMsg.f) }} → {{ lbl(inspMsg.t) }} · {{ kindOf(inspMsg.k)[0] }}<template v-if="inspMsg.sz"> · {{ inspMsg.sz }}</template></small></div>
         <button type="button" class="ib" aria-label="Oldingi xabar" @click="stepInsp(-1)"><Icon name="chevL" /></button>
         <button type="button" class="ib" aria-label="Keyingi xabar" @click="stepInsp(1)"><Icon name="chevR" /></button>
-        <button type="button" class="ib sim-in-x" aria-label="Yopish" @click="insp = null"><Icon name="x" /></button>
+        <button type="button" class="ib sim-in-x" aria-label="Yopish" @click="closeInsp()"><Icon name="x" /></button>
       </header>
       <div class="sim-in-b">
         <p v-if="inspMsg.i" class="sim-in-i" v-html="fmt(inspMsg.i)"></p>

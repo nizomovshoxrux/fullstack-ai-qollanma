@@ -31,14 +31,15 @@ const STAGES = [
   { id: 'limit', t: 'LIMIT', d: '**LIMIT** — nechtasi. Eng oxirida birinchi bir nechta qator qoladi. `ORDER BY` yozilmasa, qaysi qatorlar qolishi tasodifiy bo‘ladi.' },
 ]
 const stage = ref(-1)
-const { idx, playing, speed, done, atEnd, play, next, prev, goTo, reset } = usePlayer({
+const P = usePlayer({
   total: () => STAGES.length,
   jump: i => { stage.value = i },
   async enter(i, ctx) { stage.value = i; await ctx.sleep(900) },
-  dwell: i => 1500 + STAGES[i].d.length * 22,
+  read: i => STAGES[i].d.length,
 })
+const { idx, done, goTo } = P
 watch(done, d => d && emit('finish'))
-watch([status, minH, lim], () => { if (idx.value >= 0) goTo(STAGES.length - 1) })
+watch([status, minH, lim], () => { if (idx.value >= 0) P.show(STAGES.length - 1) })
 const kept = computed(() => ROWS.filter(r => r.s === status.value))
 const groups = computed(() => {
   const g = new Map()
@@ -79,7 +80,7 @@ const items = computed(() => { const o = []
           <p v-if="stage < 0">12 ta vazifa. Savol: <b>har loyihada qancha vaqt sarflangan</b> — faqat bajarilganlar, eng ko‘pidan.</p>
           <template v-else><h4>{{ stage + 1 }}. {{ STAGES[stage].t }}</h4><p v-html="fmt(STAGES[stage].d)"></p></template>
         </div>
-        <SimControls :playing="playing" :done="done" :idx="idx" :at-end="atEnd" :speed="speed" @play="play" @next="next" @prev="prev" @reset="reset" @speed="v => (speed = v)" />
+        <SimControls :P="P" />
       </div>
       <div class="sq-r">
         <ol class="sq-st"><li v-for="(s, i) in STAGES" :key="s.id" :class="{ on: i === stage, past: i < stage }"><button type="button" @click="goTo(i)">{{ s.t }}</button></li></ol>
