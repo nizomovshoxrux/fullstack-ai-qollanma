@@ -8,6 +8,7 @@ import { Badge, Slab, paint } from '../film/karta.js'
 import { Jihoz, ISSIQ, QIZIL, rgb } from './jihozlar.js'
 import { Ombor } from './ombor.js'
 import { cut, ft, ikon, rr } from './yuzlar.js'
+import { POL, RZ, devor, ichida, razyom, sigim } from './ulanish.js'
 const PX = 5.2, SE = B34, DEV = 166, V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), _q = new Quaternion(), _m = new Matrix4(), _a = V(), _b = V(), _c = V()
 const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 const SETS = [[{ pw: 212, gx: 88, gy: 22, k: .8 }, { pw: 212, gx: 54, gy: 14, k: .6 }, { pw: 200, gx: 40, gy: 10, k: .5 }, { pw: 185, gx: 34, gy: 4, k: .35 }, { pw: 172, gx: 30, gy: -4, k: .4 }, { pw: 200, gx: 50, gy: 8, k: .5, H0: 460 }, { pw: 190, gx: 36, gy: 8, k: .5, W0: 860, H0: 600 }, { pw: 180, gx: 40, gy: 16, k: .3, W0: 800, H0: 420 }],
@@ -74,46 +75,60 @@ export class Dunyo extends World {
   }
   /** qurilma yuklandi: kabellar uning haqiqiy o‘lchamiga ulanadi */
   loaded(d) { if (this.st.owner !== this) this.out1(d); clearTimeout(this.lt); this.lt = setTimeout(() => { if (this.gone || this.dead) return; this.link(); if (this.full && this.st.owner === this) this.tune(); if (!this.on && this.W) this.still() }, 30); if ([...this.D.values()].every(x => x.ready || x.fail) && !this.full) { this.full = true; this.o.ready && this.o.ready() } }
-  port(n, side, o) { const d = n.dev, b = (d && d.hi && (d.box2 || (d.box2 = d.sides()))) || { x: 13, y: 10, cx: 0, cy: 0 }, x = n.x + b.cx * PX, y = n.gy - b.cy * PX * SE, k = PX * SE; return side === 'r' ? [x + b.x * PX, y + o, 1, 0] : side === 'l' ? [x - b.x * PX, y + o, -1, 0] : side === 'b' ? [x + o, y + b.y * k, 0, 1] : [x + o, y - b.y * k, 0, -1] }
-  /** kabel yo‘li: boshqa qurilma va yozuvlar ustidan o‘tmaydigan, qisqa va tekis egri chiziq */
+  /** devordagi ulanish joyi; l — razyom uchining joylashuv tekisligidagi o‘rni, d — simning chiqish yo‘nalishi */
+  wall(n, side, off = 0) { const d = n.dev, w = devor(d.F, d.s, side, off), [r, a] = this.to2(w.x + w.nx * RZ, w.y + w.ny * RZ), [u, v] = this.to2(w.nx, w.ny); w.l = [n.x + r * PX, n.gy - a * PX * SE]; w.d = [u, -v * SE]; return w }
+  path(A, B, bend) { const p = A.l, q = B.l, D = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = clamp(D * .42, 26, 250), nx = -(q[1] - p[1]) / D * bend, ny = (q[0] - p[0]) / D * bend; return [p[0], p[1], p[0] + A.d[0] * d + nx, p[1] + A.d[1] * d + ny, q[0] + B.d[0] * d + nx, q[1] + B.d[1] * d + ny, q[0], q[1]] }
+  /** kabel yo‘li: har bir sim qurilmaning eng qulay devoridan chiqadi, boshqa qurilma va yozuvlar ustidan o‘tmaydi, iloji bo‘lsa boshqa simni kesmaydi */
   route(pairs) {
-    this.lanes.clear(); const seen = new Set(), N = [...this.N.values()], R = new Map(N.map(n => { const d = n.dev, b = (d && d.box2) || { x: 15, y: 11, cx: 0, cy: 0 }, x = n.x + b.cx * PX, y = n.gy - b.cy * PX * SE, hx = b.x * PX + 9, hy = b.y * PX * SE + 8, tp = d && d.hi ? (d.top * .83) * PX : 90, l = Math.min(86, this.narrow ? 76 : 86); return [n, { dev: [x - hx, y - hy, x + hx, y + hy], up: [x - hx * .8, y - tp, x + hx * .8, y - hy], lab: [n.x - l, y + hy + 4, n.x + l, n.y + n.h / 2] }] })), inn = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3]
-    for (const [p, q] of pairs) {
-      if (p === q || !this.N.has(p) || !this.N.has(q)) continue; const k = p < q ? p + '|' + q : q + '|' + p; if (seen.has(k)) continue; seen.add(k); const a = this.N.get(p), b = this.N.get(q), dx = b.x - a.x, dy = b.gy - a.gy, H = [dx > 0 ? 'r' : 'l', dx > 0 ? 'l' : 'r'], Q = [dy > 0 ? 'b' : 't', dy > 0 ? 't' : 'b'], wide = Math.abs(dx) > 120
-      const C = [[H[0], H[1], wide ? 0 : 260], [H[0], Q[1], 70], [Q[0], H[1], 70], [Q[0], Q[1], wide ? 240 : 60], ['l', 'l', 170], ['r', 'r', 170]]; let best = null, cost = 1e9
-      for (const [sa, sb, pen] of C) for (const bend of [0, 36, -36, 80, -80, 140, -140]) {
-        const c = this.curve(a, b, sa, sb, bend, 0); let h = 0, len = 0, px = c[0], py = c[1]; for (let i = 1; i <= 30; i++) { const t = i / 30, [x, y] = bez(c, t); len += Math.hypot(x - px, y - py); px = x; py = y; for (const n of N) { const r = R.get(n), own = n === a || n === b; if (own ? t > .1 && t < .9 && inn(r.dev, x, y) : inn(r.dev, x, y)) h += 200; else if (inn(r.lab, x, y)) h += own ? 70 : 90; else if (!own && inn(r.up, x, y)) h += 26 } }
-        const s = h + len + Math.abs(bend) * .7 + pen; if (s < cost) { cost = s; best = c } }
-      for (const [u, v, c] of [[a, b, best], [b, a, [best[6], best[7], best[4], best[5], best[2], best[3], best[0], best[1]]]]) this.lanes.set(u.id + '>' + v.id, { id: u.id + '>' + v.id, c, a: u, b: v, len: 0, ph: 0 })
+    this.lanes.clear(); const N = [...this.N.values()].filter(n => n.dev), seen = new Set(), E = [], W = new Map(), M = 26, SD = ['r', 'l', 'f', 'b'], inn = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3]
+    const R = new Map(N.map(n => { const d = n.dev, b = d.hi ? d.box2 || (d.box2 = d.sides()) : { x: 15, y: 11, cx: 0, cy: 0 }, x = n.x + b.cx * PX, y = n.gy - b.cy * PX * SE, hx = b.x * PX + 9, hy = b.y * PX * SE + 8, tp = d.hi ? d.top * .83 * PX : 90, l = this.narrow ? 76 : 86; return [n, { up: [x - hx * .8, y - tp, x + hx * .8, y - hy], lab: [n.x - l, y + hy + 4, n.x + l, n.y + n.h / 2] }] }))
+    for (const [p, q] of pairs) { if (p === q) continue; const a = this.N.get(p), b = this.N.get(q); if (!a || !b || !a.dev || !b.dev) continue; const k = p < q ? p + '|' + q : q + '|' + p; if (seen.has(k)) continue; seen.add(k); E.push(p < q ? { k, a, b } : { k, a: b, b: a }) }
+    E.sort((x, y) => Math.hypot(x.b.x - x.a.x, x.b.gy - x.a.gy) - Math.hypot(y.b.x - y.a.x, y.b.gy - y.a.gy))
+    const use = (n, s) => { const k = n.id + s; if (!W.has(k)) W.set(k, []); return W.get(k) }, line = c => { const L = []; for (let i = 0; i <= 12; i++) L.push(bez(c, i / 12)); return L }, side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    const cross = (A, B) => { let n = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (side(A[i], A[i + 1], B[j]) * side(A[i], A[i + 1], B[j + 1]) < 0 && side(B[j], B[j + 1], A[i]) * side(B[j], B[j + 1], A[i + 1]) < 0) n++; return n }
+    const rate = (e, A, B, bend, top) => {
+      const c = this.path(A, B, bend); let h = Math.abs(bend) * .6, len = 0, px = c[0], py = c[1]
+      for (let i = 1; i < M; i++) { const t = i / M, [x, y] = bez(c, t); len += Math.hypot(x - px, (y - py) * 1.25); px = x; py = y; for (const n of N) { const r = R.get(n), own = n === e.a || n === e.b, wx = (x - n.x) / PX, wy = -(y - n.gy) / PX / SE; if (ichida(n.dev.F, n.dev.s, wx * RIGHT.x + wy * AWAY.x, wx * RIGHT.y + wy * AWAY.y, own ? .6 : 2.2)) h += 210; else if (inn(r.lab, x, y)) h += own ? 46 : 64; else if (!own && inn(r.up, x, y)) h += 24 } if (h + len > top) return [1e9, c] }
+      const L = line(c); for (const q of E) if (q !== e && q.L) h += cross(L, q.L) * 150; return [h + len, c, L]
     }
+    const pick = (e, sa, sb) => { let best = null, cost = 1e9; for (const u of sa) for (const v of sb) { const oa = e.oa || 0, ob = e.ob || 0, A = this.wall(e.a, u, oa), B = this.wall(e.b, v, ob), pen = (e.a.dev.F.p[u] || 0) + (e.b.dev.F.p[v] || 0) + (sa.length > 1 ? use(e.a, u).length * 46 : 0) + (sb.length > 1 ? use(e.b, v).length * 46 : 0); for (const bend of [0, 30, -30, 70, -70, 130, -130]) { const [h, c, L] = rate(e, A, B, bend, cost - pen); if (h + pen < cost) { cost = h + pen; best = { u, v, A, B, c, L } } } } return best }
+    for (const e of E) { const b = pick(e, SD, SD); if (!b) continue; Object.assign(e, b); use(e.a, e.u).push([e, 'oa']); use(e.b, e.v).push([e, 'ob']) }
+    /* bitta devorga bir nechta sim kirsa: yonma-yon, narigi uchining joyiga qarab tartiblanadi */
+    for (const [, L] of W) { if (L.length < 2) continue; const [e0, k0] = L[0], n = k0 === 'oa' ? e0.a : e0.b, s = k0 === 'oa' ? e0.u : e0.v, w0 = this.wall(n, s, -1).l, w1 = this.wall(n, s, 1).l, ux = w1[0] - w0[0], uy = w1[1] - w0[1], at = ([e, k]) => { const c = e.c, p = k === 'oa' ? bez(c, .45) : bez(c, .55); return p[0] * ux + p[1] * uy }; L.sort((a, b) => at(a) - at(b)); const st = Math.min(5.4, sigim(n.dev.F, n.dev.s, s) / (L.length - 1 || 1)); L.forEach(([e, k], i) => { e[k] = (i - (L.length - 1) / 2) * st }) }
+    for (const e of E) if (e.c && (e.oa || e.ob)) Object.assign(e, pick(e, [e.u], [e.v]) || {})
+    for (const e of E) if (e.c) this.lanes.set(e.k, e)
   }
   link() {
     this.route(this.pairs || []); const keep = new Set()
-    for (const L of this.lanes.values()) {
-      const [a, b] = [L.a.id, L.b.id], k = a < b ? a + '|' + b : b + '|' + a; if (keep.has(k)) continue; keep.add(k); const c = a < b ? L.c : [L.c[6], L.c[7], L.c[4], L.c[5], L.c[2], L.c[3], L.c[0], L.c[1]], sig = c.map(v => v.toFixed(0)).join(); let q = this.K.get(k); if (q && q.sig === sig) continue; if (q) this.cut(q)
-      const R = [], M = 90; for (let i = 0; i <= M; i++) { const t = i / M, [x, y] = bez(c, t), z = .40 + .9 * (1 - ss(0, .10, t)) + .9 * ss(.90, 1, t); R.push(this.floor(x / PX, this.Y(y)).setZ(z)) } let len = 0; const S = [0]; for (let i = 1; i <= M; i++) { len += R[i].distanceTo(R[i - 1]); S.push(len) } const P = []; let j = 0; for (let i = 0; i <= 140; i++) { const s = len * i / 140; while (j < M - 1 && S[j + 1] < s) j++; P.push(R[j].clone().lerp(R[j + 1], (s - S[j]) / Math.max(1e-6, S[j + 1] - S[j]))) }
-      q = { k, sig, c: new Cable(this.S, null, .40, P, len), ids: [a < b ? a : b, a < b ? b : a], ph: hash(k.length * 3.1 + k.charCodeAt(0)) }; this.K.set(k, q); if (this.st.owner !== this) { q.c.mesh.removeFromParent(); q.c.sh.removeFromParent() }
+    for (const e of this.lanes.values()) {
+      const { k, a, b, A, B, c } = e, sig = [...c, A.z, B.z, e.oa || 0, e.ob || 0].map(v => v.toFixed(1)).join(); keep.add(k); let q = this.K.get(k); if (q && q.sig === sig) continue; const g = q ? q.g : 0; if (q) this.cut(q)
+      const O = [[this.floor(a.x / PX, this.Y(a.gy)), A], [this.floor(b.x / PX, this.Y(b.gy)), B]], R = [], put = (i, t) => { const [o, w] = O[i]; R.push(V(o.x + w.x + w.nx * t, o.y + w.y + w.ny * t, w.z)) }; for (let i = 0; i <= 5; i++) put(0, lerp(-.5, RZ, i / 5)); const m0 = R.length; for (let i = 1; i < 96; i++) { const [x, y] = bez(c, i / 96); R.push(this.floor(x / PX, this.Y(y)).setZ(POL)) } const m1 = R.length; for (let i = 0; i <= 5; i++) put(1, lerp(RZ, -.5, i / 5))
+      const S = [0]; for (let i = 1; i < R.length; i++) S.push(S[i - 1] + Math.hypot(R[i].x - R[i - 1].x, R[i].y - R[i - 1].y)); const s0 = S[m0 - 1], s1 = S[m1], h = (s1 - s0) * .5, da = Math.min(h, clamp(A.z * 2.4, 3, 15)), db = Math.min(h, clamp(B.z * 2.4, 3, 15)); for (let i = m0; i < m1; i++) R[i].z = POL + (A.z - POL) * (1 - ss(0, da, S[i] - s0)) + (B.z - POL) * (1 - ss(0, db, s1 - S[i]))
+      let len = 0; S.length = 1; for (let i = 1; i < R.length; i++) { len += R[i].distanceTo(R[i - 1]); S.push(len) } const P = [], K = 170; let j = 0; for (let i = 0; i <= K; i++) { const s = len * i / K; while (j < R.length - 2 && S[j + 1] < s) j++; P.push(R[j].clone().lerp(R[j + 1], (s - S[j]) / Math.max(1e-6, S[j + 1] - S[j]))) }
+      const pl = [0, 1].map(i => { const [o, w] = O[i]; return razyom(this.S, { ...w, x: o.x + w.x, y: o.y + w.y }) }); q = { k, sig, g, pl, c: new Cable(this.S, null, POL, P, len), ids: [a.id, b.id], ph: hash(k.length * 3.1 + k.charCodeAt(0)) }; q.parts = [q.c.sh, q.c.mesh, ...pl]; q.nx = q.c.mesh.geometry.index.count; this.K.set(k, q); if (this.st.owner === this) this.S.scene.add(...pl); else this.off1(q)
     }
     for (const [k, q] of this.K) if (!keep.has(k)) { this.cut(q); this.K.delete(k) }
   }
-  cut(q) { for (const m of [q.c.mesh, q.c.sh]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose() } }
+  on1(q) { this.S.scene.add(...q.parts) }
+  off1(q) { for (const m of q.parts) m.removeFromParent() }
+  cut(q) { this.off1(q); for (const m of q.parts) { if (!q.pl.includes(m)) m.geometry.dispose(); m.material.dispose() } }
   cab(a, b) { const k = a < b ? a + '|' + b : b + '|' + a, q = this.K.get(k); return q ? { q, c: q.c, rev: q.ids[0] !== a } : null }
   /* ---------- kanvasni olish va qaytarish ---------- */
   in1(d) { if (d.m) { this.S.scene.add(d.m.g); if (!this.S.models.includes(d.m)) this.S.models.push(d.m) } }
   out1(d) { if (d.m) { d.m.g.removeFromParent(); const i = this.S.models.indexOf(d.m); if (i >= 0) this.S.models.splice(i, 1) } }
   take() {
     const st = this.st, S = this.S; if (st.owner === this) { S.attach(this.host); S.idle = false; return } const p = st.owner; if (p) p.freeze(); st.owner = this; S.attach(this.host); S.hand = this.hand; S.want = this.want; S.pad = 0; S.models.length = 0
-    for (const d of this.D.values()) this.in1(d); for (const q of this.K.values()) S.scene.add(q.c.sh, q.c.mesh); this.back.style.visibility = 'hidden'; S.idle = false; this.tune()
+    for (const d of this.D.values()) this.in1(d); for (const q of this.K.values()) this.on1(q); this.back.style.visibility = 'hidden'; S.idle = false; this.tune()
   }
   /** oxirgi kadr suratga olinadi va kanvas bo‘shatiladi */
   freeze() {
-    const st = this.st, S = this.S; if (st.owner !== this) return; this.shot(); this.on = false; for (const a of this.anims.splice(0)) a.res(false); this.wipe(); st.owner = null; S.idle = true; for (const d of this.D.values()) this.out1(d); for (const q of this.K.values()) { q.c.mesh.removeFromParent(); q.c.sh.removeFromParent() }
+    const st = this.st, S = this.S; if (st.owner !== this) return; this.shot(); this.on = false; for (const a of this.anims.splice(0)) a.res(false); this.wipe(); st.owner = null; S.idle = true; for (const d of this.D.values()) this.out1(d); for (const q of this.K.values()) this.off1(q)
   }
   shot() { const c = this.S.r.domElement, B = this.back; if (!this.W) return; try { this.S.frame(0); B.width = c.width; B.height = c.height; this.g2.drawImage(c, 0, 0); B.style.visibility = 'visible' } catch { /* kanvas bo‘sh */ } }
   start(force) { const st = this.st; if (this.gone || this.dead) return; this.resize(); if (!this.W) return; if (st.owner && st.owner !== this && !force && st.owner.on) { st.wait.add(this); return this.still() } st.wait.delete(this); this.take(); this.on = true }
   stop() { const st = this.st; st.wait.delete(this); if (st.owner === this) { this.freeze(); const n = [...st.wait].pop(); if (n) { st.wait.delete(n); setTimeout(() => !st.owner && !n.dead && n.start(), 0) } } this.on = false }
   /** navbatda turgan sahna uchun bitta kadr */
-  still() { const st = this.st, S = this.S, p = st.owner; if (this.dead || this.gone || !this.resize() || p === this) return; const on = p && p.on; if (p) { const h = p.host; p.shot(); st.owner = null; for (const d of p.D.values()) p.out1(d); for (const q of p.K.values()) { q.c.mesh.removeFromParent(); q.c.sh.removeFromParent() } void h } this.take(); this.snap(); for (const d of this.D.values()) { d.born = 0 } this.tick(.016); this.shot(); this.freeze(); if (p && !p.dead) { p.take(); p.on = on } }
+  still() { const st = this.st, S = this.S, p = st.owner; if (this.dead || this.gone || !this.resize() || p === this) return; const on = p && p.on; if (p) { const h = p.host; p.shot(); st.owner = null; for (const d of p.D.values()) p.out1(d); for (const q of p.K.values()) p.off1(q); void h } this.take(); this.snap(); for (const d of this.D.values()) { d.born = 0 } for (const q of this.K.values()) q.g = 1; this.tick(.016); this.shot(); this.freeze(); if (p && !p.dead) { p.take(); p.on = on } }
   resize() { const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return false; this.W = w; this.H = h; return true }
   /* ---------- kamera ---------- */
   snap() { super.snap(); const c = this.cam; this.cx = c.x; this.cy = c.y; this.cz = c.z }
@@ -198,7 +213,8 @@ export class Dunyo extends World {
   }
   draw(dt) {
     const S = this.S, t = S.t, v = S.view, foc = this.focusIds; S.pools.reset(); for (const d of this.D.values()) d.tick(dt, t)
-    for (const q of this.K.values()) { const c = q.c; c.begin(); const near = !foc || q.ids.every(i => foc.includes(i)); if (c.hit) { const [u, dir, C, a] = c.hit; c.pulse(u, dir, C, a, 15, 1.25) } else if (near) { const u = (t * (this.idle ? .17 : .12) + q.ph * 1.7) % 1.7; if (u < 1.05) c.pulse(u, 1, ISSIQ, (this.idle ? .55 : .26) * Math.sin(Math.PI * clamp(u, 0, 1)), 7, .62) } c.end() }
+    for (const q of this.K.values()) { const c = q.c; if (q.g < 1 || q.g0 !== q.g) { const a = this.D.get(q.ids[0]), b = this.D.get(q.ids[1]); if (a && b && (a.fail || a.ready && t - a.born > .30) && (b.fail || b.ready && t - b.born > .30)) q.g = Math.min(1, q.g + dt / .95); q.g0 = q.g; const e = mj(q.g), rs = c.mesh.geometry.parameters.radialSegments * 6, ss0 = c.sh.geometry.index.count; c.mesh.geometry.setDrawRange(0, q.g >= 1 ? q.nx : Math.floor(e * q.nx / rs) * rs); c.sh.geometry.setDrawRange(0, q.g >= 1 ? ss0 : Math.floor(e * ss0 / 6) * 6); q.pl[0].scale.setScalar(Math.max(.001, ss(0, .16, e))); q.pl[1].scale.setScalar(Math.max(.001, ss(.86, 1, e))) }
+      c.begin(); const near = !foc || q.ids.every(i => foc.includes(i)); if (c.hit) { const [u, dir, C, a] = c.hit; c.pulse(u, dir, C, a, 15, 1.25) } else if (near) { const u = (t * (this.idle ? .17 : .12) + q.ph * 1.7) % 1.7; if (u < 1.05) c.pulse(u, 1, ISSIQ, (this.idle ? .55 : .26) * Math.sin(Math.PI * clamp(u, 0, 1)), 7, .62) } c.end(); q.pl.forEach((m, i) => { const h = m.material.uniforms.hot.value, H = c.hit, to = H ? H[3] * Math.exp(-Math.abs((i ? 1 - H[0] : H[0]) * c.L) / 5) : 0; if (H && to > h[3]) { h[0] = H[2][0]; h[1] = H[2][1]; h[2] = H[2][2] } h[3] = Math.max(to, h[3] * Math.exp(-dt * 3.4)) }) }
     const k = S.vh / S.h; for (let i = this.P.length - 1; i >= 0; i--) { const p = this.P[i]; p.l -= dt * 1.15; if (p.l <= 0) { this.P.splice(i, 1); continue } p.v.multiplyScalar(Math.pow(.93, dt * 60)); p.v.z -= dt * 13; p.p.addScaledVector(p.v, dt); if (p.p.z < .2) { p.p.z = .2; p.v.z *= -.35 } S.glow.add(p.p.x, p.p.y, p.p.z, p.s * 2.6 * k * 2.2, p.c, Math.min(1, p.l * 1.8) * .9, 0, 3) }
     for (let i = this.rip.length - 1; i >= 0; i--) { const r = this.rip[i]; r.t += dt * 1.7; if (r.t >= 1) { this.rip.splice(i, 1); continue } const e = out3(r.t); S.glow.add(r.p.x, r.p.y, r.p.z, (3 + 15 * e) * r.k, r.c, .6 * (1 - r.t), 2, 6); S.glow.add(r.p.x, r.p.y, r.p.z, 15 * r.k, r.c, .55 * (1 - r.t) * (1 - r.t), 0, 6) }
     const b = this.bd; if (b) { const s = b.sl; if (s && this.cards.has(s)) b.on(s, s.w / 2 - .6, s.h / 2 - .4, spring(S.t - b.t0, 7, 15)); else b.m.visible = false } void v; S.pools.flush()

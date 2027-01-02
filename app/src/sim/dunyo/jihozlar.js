@@ -6,8 +6,9 @@ import { plastina } from '../film/qurilma.js'
 import { Yuz } from './yuzlar.js'
 import { kichik } from './ombor.js'
 import { turi } from './turlar.js'
+import { asos } from './ulanish.js'
 /** sahnadagi kattaligi */
-const S = { laptop: 1.0, telefon: 1.55, odam: 2.05, server: .72, hdd: 2.35, ai: 1.78, xotira: 1.62, darvoza: 1.06, qulf: 1.2, javon: .86, globus: 1.06, router: 1.0, konveyer: .84, konteyner: .88, hujjat: .98, protsessor: 1.36, quti: .84 }
+export const S = { laptop: 1.0, telefon: 1.55, odam: 2.05, server: .72, hdd: 2.35, ai: 1.78, xotira: 1.62, darvoza: 1.06, qulf: 1.2, javon: .86, globus: 1.06, router: 1.0, konveyer: .84, konteyner: .88, hujjat: .98, protsessor: 1.36, quti: .84 }
 export const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
 export const QIZIL = [1, .24, .16], YASHIL = [.24, .88, .50], ISSIQ = [1, .55, .18], KOK = [.34, .62, 1]
 const MV = { vh: 'uniform mat4 m1, m2;', move: 'if (g > 1.5) { p = (m2 * vec4(p, 1.)).xyz; n = mat3(m2) * n; } else if (g > .5) { p = (m1 * vec4(p, 1.)).xyz; n = mat3(m1) * n; }', head: 'uniform float dim; uniform vec3 tn;', body: 'c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .3 + .7 * dim) * tn * (.38 + .62 * dim);' }
@@ -19,7 +20,7 @@ const spin = (m, p, ax, a) => m.makeRotationAxis(ax, a).premultiply(_m.makeTrans
 
 export class Jihoz {
   /** D — dunyo (stage, ombor), n — tugun: {icon, c, label, sub} */
-  constructor(D, n) { const { k, v } = turi(n.icon); Object.assign(this, { D, st: D.S, kind: k, view: v, n, s: S[k], tint: rgb(D.tint(n.c)), hex: D.tint(n.c), a: 0, hot: 0, x: 0, y: 0, dz: 0, born: -1, mark: '', dim: 1, dimT: 1, info: {} }); this.key = n.icon + n.c; this.ready = false; D.ombor.get(k).then(e => { if (!this.dead) this.build(e) }, () => { this.fail = true; D.loaded(this) }) }
+  constructor(D, n) { const { k, v } = turi(n.icon); Object.assign(this, { D, st: D.S, kind: k, view: v, n, s: S[k], F: asos(k), tint: rgb(D.tint(n.c)), hex: D.tint(n.c), a: 0, hot: 0, x: 0, y: 0, dz: 0, born: -1, mark: '', dim: 1, dimT: 1, info: {} }); this.key = n.icon + n.c; this.ready = false; D.ombor.get(k).then(e => { if (!this.dead) this.build(e) }, () => { this.fail = true; D.loaded(this) }) }
   async build(e) {
     this.e = e; this.D.ombor.use(this.kind); const J = e.J, st = this.st, s = this.s; this.u = { m1: { value: new Matrix4() }, m2: { value: new Matrix4() }, dim: { value: 1 }, tn: { value: V(1, 1, 1) } }; const m = (this.m = new Model(st, { t0: J.t0, scale: s, at: [0, 0, 0], order: 1 })); this.v = e.v.share()
     m.part(e.geo.asos, { views: this.v, gloss: .6, bias: e.s * .0017, uniforms: this.u, ...MV }); if (e.v2) { this.v2 = e.v2.share(); m.part(e.geo.hara, { views: this.v2, gloss: .8, bias: e.s * .0017, order: 1, uniforms: this.u, ...MV }) } m.floor(e.soya, J.soya.c)
@@ -31,8 +32,6 @@ export class Jihoz {
   get top() { return this.hi ? (this.hi.z - 0) * this.s : 18 }
   /** karta shu nuqtadan chiqadi va shu yerga kiradi */
   mouth(out, o = V()) { if (!this.ready) return this.D.floor(this.x, this.y, o).setZ(8); const f = this.f.mouth; return f ? f(out, o) : this.at(this.e.J.t0[0], this.e.J.t0[1], this.hi.z * .7, o) }
-  /** kabel ulanadigan joy: dx, dy — narigi qurilma tomonga yo‘nalish */
-  port(dx, dy, o = V()) { const c = this.D.floor(this.x, this.y, o), b = this.box2 || (this.hi && (this.box2 = this.sides())) || { x: 15, y: 11 }, l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const k = Math.min(b.x / Math.max(Math.abs(dx), 1e-3), b.y / Math.max(Math.abs(dy), 1e-3)); this.D.floor(this.x + dx * k + (b.cx || 0), this.y + dy * k + (b.cy || 0), c); return c.setZ(1.1) }
   /** qurilmaning kameraga nisbatan eni va bo‘yi */
   sides() { const t = this.e.J.t0, s = this.s, R = [1e9, -1e9, 1e9, -1e9]; for (const p of this.P) { const x = (p.x - t[0]) * s, y = (p.y - t[1]) * s, r = this.D.to2(x, y); R[0] = Math.min(R[0], r[0]); R[1] = Math.max(R[1], r[0]); R[2] = Math.min(R[2], r[1]); R[3] = Math.max(R[3], r[1]) } return { x: (R[1] - R[0]) / 2 * .80, y: (R[3] - R[2]) / 2 * .78, cx: (R[0] + R[1]) / 2, cy: (R[2] + R[3]) / 2 } }
   set(o) { Object.assign(this.info, o); if (o.mark != null) this.mark = o.mark; this.sync() }
