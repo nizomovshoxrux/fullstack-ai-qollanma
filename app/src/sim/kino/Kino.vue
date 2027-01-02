@@ -6,22 +6,22 @@ import Body from './Body.vue'
 import { World, TINT } from './world.js'
 import { reduced } from '../ekran.js'
 import { canGL } from '../three/gl.js'
-import { bosh } from '../dunyo/turlar.js'
+import { bosh, turi } from '../dunyo/turlar.js'
 const props = defineProps({ nodes: Array, links: Array, used: Object, chips: Object, marks: Object, uis: Object, focus: Object, feed: Object, rows: Object, idle: Boolean, busy: String, picked: String, foot: { type: Number, default: 26 }, head: { type: Number, default: 14 }, h: Number, clickable: { type: Boolean, default: true }, cap: String, mode: { type: String, default: '3d' }, exact: Array, shift: Number, tor: { type: Boolean, default: null } })
 const emit = defineEmits(['ready', 'pick', 'flat'])
 const host = ref(null), back = ref(null), front = ref(null), pk = ref(null), wall = ref(null), w = shallowRef(null), els = {}
-const d3 = ref(props.mode === '3d' && canGL() && !reduced()), moved = ref(false), msg = ref(null), stopBy = ref(''), narrow = ref(false), hit = ref(null), on = ref(false), cvk = ref(0)
+const d3 = ref(props.mode === '3d' && canGL() && !reduced()), moved = ref(false), msg = ref(null), stopBy = ref(''), narrow = ref(false), hit = ref(null), on = ref(false), cvk = ref(0), yuk = ref([0, 0])
 const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value)
 const shown = computed(() => props.nodes.filter(n => !props.used || props.used.has(n.id)))
 const tint = c => TINT[c] || TINT.blue
 /** tor ekranda boshlash tugmasi sahna ustida emas, pastdagi panelda turadi */
 const footOf = () => (narrow.value ? (props.idle ? 22 : 76) : props.foot)
 const rowsOf = n => { const r = (props.rows && props.rows[n.id]) || 0; return r }
-let io, ro, vis = false, mod = null, making = false, dead = false
+let io, pre, ro, vis = false, mod = null, making = false, dead = false
 /* ---------- dunyoni yaratish va bo‘shatish ---------- */
 async function make() {
   if (w.value || making || dead || !host.value || !host.value.clientWidth) return; making = true
-  try { if (d3.value) { mod = mod || await import('../dunyo/dunyo.js'); if (dead || !host.value) return } w.value = new (d3.value ? mod.Dunyo : World)(host.value, back.value, front.value, { foot: props.foot, head: props.head, exact: props.exact, shift: props.shift, tint, moved: v => (moved.value = v), ready: () => (on.value = true), vis: () => vis, lost: () => { w.value = null; flat() } }) } catch (e) { if (d3.value) { making = false; return flat() } throw e } finally { making = false }
+  try { if (d3.value) { mod = mod || await import('../dunyo/dunyo.js'); if (dead || !host.value) return } w.value = new (d3.value ? mod.Dunyo : World)(host.value, back.value, front.value, { foot: props.foot, head: props.head, exact: props.exact, shift: props.shift, tint, moved: v => (moved.value = v), ready: () => (on.value = true), load: (a, b) => (yuk.value = [a, b]), vis: () => vis, lost: () => { w.value = null; flat() } }) } catch (e) { if (d3.value) { making = false; return flat() } throw e } finally { making = false }
   layout(true); feedAll(); if (vis && !reduced()) w.value.start(); if (!d3.value) on.value = true; emit('ready')
 }
 function drop() { const s = w.value; if (!s) return; w.value = null; on.value = false; moved.value = false; s.dispose(); cvk.value++ }
@@ -80,12 +80,15 @@ const pick = id => { if (performance.now() - justDragged < 250) return; emit('pi
 const lv = () => { if (w.value) w.value.par.tx = w.value.par.ty = 0 }
 const wh = e => { if (!(e.ctrlKey || e.metaKey || isBig.value) || !w.value) return; e.preventDefault(); wake(); w.value.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), ...nrm(e)) }
 const zm = k => { wake(); w.value && w.value.zoom(k) }, dbl = e => { if (d3.value && w.value && !e.target.closest('button')) w.value.home() }, cm = e => d3.value && e.preventDefault()
+/* sahnaga yaqinlashganda qurilma fayllari oldindan olib qo‘yiladi: ko‘ringanda tez ochilsin */
+const oldin = () => { const c = navigator.connection; if (!d3.value || (c && c.saveData)) return; for (const k of new Set(shown.value.map(n => turi(n.icon).k))) for (const e of ['json', 'webp']) fetch('./qurilma/' + k + '.' + e, { priority: 'low' }).catch(() => {}) }
 onMounted(() => {
+  pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) { pre.disconnect(); if (!w.value) oldin() } }, { rootMargin: '1100px 0px' }); pre.observe(host.value)
   io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { if (!w.value) make(); else { layout(true); if (!reduced()) w.value.start() } } else if (w.value) w.value.stop() }, { rootMargin: '40px 0px' }); io.observe(host.value)
   ro = new ResizeObserver(() => { const s = w.value; if (!s) return vis && make(); const a = s.W; s.resize(); layout(a !== s.W); if (vis && !s.on && !reduced()) s.start() }); ro.observe(host.value)
   host.value.addEventListener('wheel', wh, { passive: false })
 })
-onBeforeUnmount(() => { dead = true; io.disconnect(); ro.disconnect(); hide(); if (w.value) { w.value.dispose(); w.value = null } })
+onBeforeUnmount(() => { dead = true; pre.disconnect(); io.disconnect(); ro.disconnect(); hide(); if (w.value) { w.value.dispose(); w.value = null } })
 </script>
 <template>
   <div ref="host" class="kino" :class="{ idle, focusing: !!focus, d3, on, narrow }" :style="h ? { height: h + 'px' } : null" @pointerdown="dn" @pointermove="mv" @pointerup="up" @pointercancel="up" @pointerleave="lv" @dblclick="dbl" @contextmenu="cm">
@@ -101,7 +104,7 @@ onBeforeUnmount(() => { dead = true; io.disconnect(); ro.disconnect(); hide(); i
     <div ref="wall" class="kn-w"><i></i><span v-if="stopBy"><Icon name="shield" :size="13" :stroke="2.4" /> {{ stopBy }}</span></div>
     <div ref="pk" class="kn-pk" :style="msg ? { '--c': tint(msg.c) } : null"><template v-if="msg"><span class="kn-pi"><Icon :name="msg.icon || (msg.enc ? 'lock' : 'mailS')" :size="17" :stroke="2" /></span><span class="kn-pt"><b>{{ msg.l }}</b><small v-if="msg.i">{{ msg.i }}</small></span></template></div>
     <p v-if="cap && !idle" :key="cap" class="kn-cap"><span v-html="cap"></span></p>
-    <p v-if="d3 && !on" class="kn-ld"><i></i>3D sahna yuklanmoqda</p>
+    <p v-if="d3 && !on" class="kn-ld"><i></i><span>3D sahna yuklanmoqda<template v-if="yuk[1] > 1 && yuk[0]">: {{ yuk[0] }}/{{ yuk[1] }}</template></span></p>
     <div class="kn-ct"><button v-if="d3" type="button" class="zb" title="Yaqinlashtirish" aria-label="Yaqinlashtirish" @click="zm(1.3)"><Icon name="plus" :size="17" /></button><button v-if="d3" type="button" class="zb" title="Uzoqlashtirish" aria-label="Uzoqlashtirish" @click="zm(1 / 1.3)"><Icon name="minus" :size="17" /></button><button v-if="canBig" type="button" :title="isBig ? 'Kichraytirish (Esc)' : 'To‘liq ekran'" :aria-label="isBig ? 'Kichraytirish' : 'To‘liq ekran'" @click="toggleBig"><Icon :name="isBig ? 'shrink' : 'expand'" :size="16" /></button><button v-if="moved" type="button" title="Kamerani joyiga qaytarish" aria-label="Kamerani joyiga qaytarish" @click="w.home()"><Icon name="reset" :size="16" /></button></div>
     <slot />
   </div>

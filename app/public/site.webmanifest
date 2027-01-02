@@ -1,7 +1,7 @@
 {
   "name": "Qo‘llanma: full-stack va AI",
   "short_name": "Qo‘llanma",
-  "description": "Frontend, backend, ma’lumotlar, AI va xavfsizlik: o‘zbekcha interaktiv qo‘llanma.",
+  "description": "Noldan dasturchigacha: full-stack va AI bo‘yicha o‘zbekcha interaktiv qo‘llanma.",
   "lang": "uz",
   "start_url": "./",
   "display": "standalone",

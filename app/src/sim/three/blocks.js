@@ -39,7 +39,22 @@ export class Blocks {
     this.root.add(e.g); this.patch(e, it); Object.assign(e.C, { x: e.T.x, y: e.T.y + (it.from ?? 0), z: e.T.z, w: e.T.w, h: e.T.h, d: e.T.d, rx: e.T.rx, ry: e.T.ry, rz: e.T.rz, o: e.T.o, gl: e.T.gl, bx: e.T.bx, by: e.T.by, bz: e.T.bz }); if (e.T.c) e.C.c = e.T.c.clone(); e.dirty = true
     return e
   }
+  /** Sim uchi eng yaqin buyumning ichiga kiradi: orada bo‘shliq qolmaydi. Ataylab ochiq qoldirilgan chiziqda `fix: true`. */
+  ends(it) {
+    const P = [V(...it.p), V(...it.b)], u = P[1].clone().sub(P[0]), L = u.length(); if (it.fix || L < .05) return P; u.divideScalar(L)
+    for (const i of [0, 1]) {
+      const E = P[i], d = i ? u : u.clone().negate(), R = Math.min(1.5, Math.max(.5, L * .6)); let best = 1e9, to = null
+      for (const o of this.items) {
+        if (o.s === 'link' || o.s === 'ring' || o.out || (o.o ?? 1) < .08) continue; const z = o.z ?? 1, M = o.s === 'model', [w, h, q] = M ? [1.3 * (Array.isArray(z) ? z[0] : z), 1.3 * (Array.isArray(z) ? z[0] : z), 1.1 * (Array.isArray(z) ? z[0] : z)] : o.s === 'ball' ? [z * 2, z * 2, z * 2] : Array.isArray(z) ? z : [z, z, z]; if (Math.max(w, q) < .2) continue
+        const [cx, cy, cz] = o.p || [0, 0, 0]; let a = -1e9, b = 1e9; for (const [e, n, lo, hi] of [[E.x, d.x, cx - w / 2, cx + w / 2], [E.z, d.z, cz - q / 2, cz + q / 2], [E.y, d.y, cy - .4, cy + h + .4]]) { if (Math.abs(n) < 1e-4) { if (e < lo || e > hi) a = 1e9; continue } const s = (lo - e) / n, t = (hi - e) / n; a = Math.max(a, Math.min(s, t)); b = Math.min(b, Math.max(s, t)) }
+        if (a >= b || b < -.02 || a > R || a >= best) continue; best = a; const t = Math.max(0, M ? Math.max(a, Math.min(b, (cx - E.x) * d.x + (cz - E.z) * d.z)) : a + Math.min(.24, (b - a) * .45)); to = E.clone().addScaledVector(d, t); to.y = M ? cy + h * .22 : Math.max(cy + Math.min(.05, h * .4), Math.min(cy + h * .8, to.y))
+      }
+      if (to) P[i] = to
+    }
+    return P
+  }
   patch(e, it) {
+    if (it.b) { const [a, b] = this.ends(it); it = { ...it, p: a.toArray(), b: b.toArray() } }
     const z = it.z ?? 1, [w, h, d] = Array.isArray(z) ? z : [z, z, z], [x, y, q] = it.p || [0, 0, 0], [rx = 0, ry = 0, rz = 0] = it.r || [], T = e.T; e.it = it; e.gone = false
     Object.assign(T, { x, y, z: q, w, h, d, rx, ry, rz, o: it.o ?? 1, gl: it.g ?? 0, k: 1, c: this.color(it.c || (it.m ? tint(it.m) : null)) }); if (it.b) { [T.bx, T.by, T.bz] = it.b; if (it.fl || e.dt) this.dots(e, it.fl) } e.dirty = true
     if (it.snap && e.C.x != null) Object.assign(e.C, { x, y, z: q })
