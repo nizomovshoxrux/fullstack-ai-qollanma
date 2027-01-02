@@ -66,9 +66,10 @@ const sahnadanKeyin = () => new Promise(done => {
   addEventListener('film-tayyor', ok)
 })
 onMounted(async () => {
-  const authReady = BACKEND ? initAuth() : null
   window.addEventListener('keydown', onKey)
   document.addEventListener('click', onDocClick)
+  // hisob va progress sinxroni tomlarni ham, 3D sahnani ham kutmaydi
+  const synced = (BACKEND ? initAuth() : Promise.resolve()).then(startSync)
   if (route.vol != null && route.vol !== 1) loadVolume(route.vol)
   await loadVolume(1)
   // Qolgan tomlar orqa fonda yuklanadi: qidiruv, takrorlash va umumiy hisob ularni ko‘radi. Bosh sahifada avval 3D sahna yuklansin.
@@ -76,8 +77,7 @@ onMounted(async () => {
   if (route.name === 'home') await sahnadanKeyin()
   await Promise.all(VOLUMES.filter(v => v.file && v.n !== 1).map(v => loadVolume(v.n)))
   checkAchievements()
-  if (authReady) await authReady
-  startSync().then(checkAchievements)
+  synced.then(checkAchievements)
 })
 onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.removeEventListener('click', onDocClick) })
 </script>
