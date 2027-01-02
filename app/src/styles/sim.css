@@ -584,8 +584,8 @@
 .wd .ll-x .ll-i { min-width: auto; }
 .ll-i { border: 2px solid transparent; border-radius: 9px; font: 600 14px var(--sans); display: grid; align-content: center; justify-items: center; box-sizing: border-box; padding: 0 8px; transition: background .2s; }
 .ll-i > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.ll-r > .ll-i { background: color-mix(in srgb, var(--blue-s) 88%, transparent); color: #fff; }
-.ll-r > .k1 { background: color-mix(in srgb, var(--teal-s) 88%, transparent); } .ll-r > .k2 { background: color-mix(in srgb, #7c3aed 86%, transparent); } .ll-r > .k3 { background: color-mix(in srgb, var(--coral-s) 88%, transparent); } .ll-r > .k4 { background: color-mix(in srgb, #0e7490 88%, transparent); }
+.ll-r > .ll-i { background: color-mix(in srgb, var(--blue-s) 88%, transparent); color: #16100b; }
+.ll-r > :is(.k1, .k2, .k3, .k4) { color: #fff; } .ll-r > .k1 { background: color-mix(in srgb, var(--teal-s) 88%, transparent); } .ll-r > .k2 { background: color-mix(in srgb, #7c3aed 86%, transparent); } .ll-r > .k3 { background: color-mix(in srgb, var(--coral-s) 88%, transparent); } .ll-r > .k4 { background: color-mix(in srgb, #0e7490 88%, transparent); }
 .ll-g > .ll-i { border: 2px dashed rgb(255 255 255 / .72); color: transparent; filter: drop-shadow(0 0 1px #000); }
 .ll-i[style*="display: block"] { justify-items: normal; text-align: center; }
 .ll-i[style*="display: block"] > span { display: block; max-width: none; }

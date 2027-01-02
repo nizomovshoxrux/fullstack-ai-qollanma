@@ -5,7 +5,7 @@
 .tl-n button { min-width: 30px; height: 30px; padding: 0 8px; display: inline-grid; place-items: center; font: 700 13px var(--mono); color: var(--body); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; transition: background .15s, border-color .15s; }
 .tl-n button:hover { border-color: var(--blue); }
 .tl-n .ok { color: var(--v2); border-color: color-mix(in srgb, var(--v2) 45%, var(--line)); background: var(--v2-bg); }
-.tl-n .on { background: var(--blue-s); border-color: var(--blue-s); color: #fff; }
+.tl-n .on { background: var(--blue-s); border-color: var(--blue-s); color: var(--on-acc); }
 .tl-n .tl-free { font-family: var(--sans); font-weight: 600; padding: 0 11px; }
 .tl-m { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; padding: 13px 16px 14px; border-bottom: 1px solid var(--line); transition: background .3s; }
 .tl-m.won { background: var(--v2-bg); }
