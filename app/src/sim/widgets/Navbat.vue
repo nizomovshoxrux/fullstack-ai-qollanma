@@ -44,8 +44,8 @@ onMounted(() => { clear(); if (reduced()) return; io = new IntersectionObserver(
 onBeforeUnmount(() => { stop(); io && io.disconnect() })
 const items = computed(() => { tick.value; const n = c.value, o = [], X = i => 3.2 + Math.floor(i / 4) * 2.3, Z = i => ((i % 4) - (Math.min(n, 4) - 1) / 2) * 2.1
   for (let i = 0; i < n; i++) { const r = Q.s[i]; o.push({ id: 's' + i, s: 'model', m: 'server', p: [X(i), 0, Z(i)], z: .9, c: r ? 'teal' : 'gray', o: r ? 1 : .7 }); if (r) { const k = Math.max(.25, Math.min(1, r.left / r.tot)); o.push({ id: 'r' + r.id, s: 'ball', p: [X(i), 1.42, Z(i)], z: .1 + .2 * k, c: 'green', g: .45, k: 5 }) } }
-  Q.q.slice(0, 40).forEach((r, i) => { const row = Math.floor(i / 12), q = i % 12, x = row % 2 ? 1.4 - (11 - q) * .62 : 1.4 - q * .62; o.push({ id: 'r' + r.id, s: 'ball', p: [x, .02, row * .72 - .7], z: .24, c: i > 11 ? 'coral' : 'amber', k: 4.4, from: 1.6 }) })
-  o.push({ id: 'way', p: [-2, 0, .3], z: [7.9, .05, 3.1], c: 'body2', sh: false, l: `navbat: ${Q.q.length} ta`, la: 0, lc: Q.q.length > 12 ? 'bad' : '' }); return o })
+  Q.q.slice(0, 40).forEach((r, i) => { const row = Math.floor(i / 12), q = i % 12, x = row % 2 ? 1.4 - (11 - q) * .62 : 1.4 - q * .62; o.push({ id: 'r' + r.id, s: 'ball', p: [x, .07, row * .72 - .7], z: .24, c: i > 11 ? 'coral' : 'amber', k: 4.4, from: 1.6 }) })
+  for (let r = 0; r < 4; r++) o.push({ id: 'yo' + r, p: [-2, 0, r * .72 - .7], z: [7.7, .07, .58], c: Q.q.length > r * 12 ? '#3d4651' : '#262c33', k: 5, ...(r === 3 ? { l: `navbat: ${Q.q.length} ta`, la: 0, lc: Q.q.length > 12 ? 'bad' : '' } : {}) }); return o })
 const dots = computed(() => { tick.value; return Q.q.slice(0, 24).map((r, i) => ({ id: r.id, x: 262 - (i % 12) * 20, y: i < 12 ? 40 : 62 })) })
 </script>
 <template>
