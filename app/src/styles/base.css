@@ -93,7 +93,7 @@ td code,th code{font-size:.84em;white-space:nowrap}
 .box-new{border-color:var(--blue-ln);border-left-color:var(--navy);background:var(--bg)}
 .box-q{border-color:var(--line);border-left-color:var(--head);background:var(--panel)}
 .box-rule{border-color:var(--line);border-left-color:var(--teal);background:var(--bg)}
-.box-tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff;background:var(--amber)}
+.box-tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--on-v);background:var(--amber)}
 .box-sec .box-tag{background:var(--coral)}
 .box-new .box-tag{background:var(--navy);color:#fff}
 .box .code,.box .tw{margin-bottom:12px}

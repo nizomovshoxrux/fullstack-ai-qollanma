@@ -99,6 +99,10 @@
 .stp .sim-go, .s3 .sim-go { color: #14171a; background: #f4f8ff; box-shadow: 0 14px 40px -10px rgb(110 166 255 / .75); } .stp .sim-go .ic { color: #1d4ed8; }
 @media (prefers-reduced-motion: reduce) { .tr-l.on::after { display: none; } .kino *, .kino *::before, .kino *::after { animation: none !important; transition: none !important; } }
 /* to‘liq ekran: sahna oynaning bor bo‘yini egallaydi */
+/* qurilma ko‘p bo‘lsa, sahna balandroq */
+@container sim (min-width: 561px) and (max-width: 1239px) { .many .sim-vw :is(.kino, .tk, .kq-o) { height: clamp(430px, calc(100vh - 220px), 520px); } .much .sim-vw :is(.kino, .tk, .kq-o) { height: clamp(430px, calc(100vh - 220px), 580px); } }
+@container sim (max-width: 560px) { .many .sim-vw :is(.kino, .tk, .kq-o) { height: clamp(450px, calc(100svh - 264px), 530px); } .much .sim-vw :is(.kino, .tk, .kq-o) { height: clamp(460px, calc(100svh - 264px), 590px); } }
+@container sim (min-width: 1240px) { .many .sim-vw :is(.kino, .tk, .kq-o) { min-height: 520px; } .much .sim-vw :is(.kino, .tk, .kq-o) { min-height: 560px; } }
 .simf.full .sim-vw :is(.kino, .tk, .kq-o) { height: max(300px, calc(100dvh - 206px)) !important; max-height: none; }
 @container sim (max-width: 1119px) { .simf.full .sim-vw :is(.kino, .tk, .kq-o) { height: max(300px, calc(100dvh - 300px)) !important; } }
 

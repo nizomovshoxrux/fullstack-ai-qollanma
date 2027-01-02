@@ -121,7 +121,11 @@ async function fly(m, ctx) {
 const hidePacket = () => { busy.value = ''; kn.value && kn.value.clear() }
 
 /* ---- pleyer ---- */
-const answers = reactive({}), stage = ref(null)
+const answers = reactive({}), stage = ref(null), topEl = ref(null), head = ref(58)
+/** tepadagi tugma va izohlar ikki qatorga tushsa, qurilmalar ularning ostida qolmaydi */
+let topRo
+onMounted(() => { topRo = new ResizeObserver(() => { if (topEl.value) head.value = Math.max(58, topEl.value.offsetHeight + 20) }); topRo.observe(topEl.value) })
+onBeforeUnmount(() => topRo && topRo.disconnect())
 const akey = i => vi.value + ':' + i
 const P = usePlayer({
   total: () => steps.value.length,
@@ -213,7 +217,7 @@ defineExpose({ play, pause: P.pause })
 </script>
 
 <template>
-  <div ref="root" class="sim sim-fl" tabindex="0" @keydown="onKey">
+  <div ref="root" class="sim sim-fl" :class="{ many: nodes.length > 5, much: nodes.length > 7 }" tabindex="0" @keydown="onKey">
     <header class="sim-h">
       <div class="sim-ttl"><span class="sim-tag"><Icon name="scene" :size="13" /> Simulyatsiya</span><b>{{ S.title }}</b></div>
       <div v-if="variants.length > 1" class="sim-vars" role="tablist" aria-label="Ssenariy">
@@ -224,7 +228,7 @@ defineExpose({ play, pause: P.pause })
     <div class="sim-g">
       <div class="sim-main">
         <div ref="stage" class="sim-vw">
-        <div class="sim-top">
+        <div ref="topEl" class="sim-top">
           <div class="sim-view" role="tablist" aria-label="Ko‘rinish">
             <button v-if="gl" type="button" role="tab" :aria-selected="view === 'net' && mode === '3d'" @click="look('3d')">3D</button>
             <button type="button" role="tab" :aria-selected="view === 'net' && mode === '2d'" @click="look('2d')">2D</button>
@@ -234,10 +238,10 @@ defineExpose({ play, pause: P.pause })
         </div>
         <div v-show="view === 'net'" class="sim-kn">
           <Tekis v-if="mode === '2d'" ref="k2" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :cap="st ? fmt(st.t) : ''" @pick="pickNode">
-            <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
+            <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> O‘ynatish</button>
           </Tekis>
-          <Kino v-else ref="k3" mode="3d" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="58" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode" @flat="mode = '2d'">
-            <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> Ishga tushirish</button>
+          <Kino v-else ref="k3" mode="3d" :nodes="nodes" :links="pairs" :used="usedNodes" :chips="chips" :marks="marks" :uis="uis" :focus="focus" :feed="feed" :rows="rows" :idle="idx < 0" :busy="busy" :picked="picked" :head="head" :foot="idx < 0 ? 84 : 50" :cap="st ? fmt(st.t) : ''" @pick="pickNode" @flat="mode = '2d'">
+            <button v-if="idx < 0" class="kn-go" type="button" @click="play"><Icon name="play" :size="18" /> O‘ynatish</button>
           </Kino>
         </div>
 

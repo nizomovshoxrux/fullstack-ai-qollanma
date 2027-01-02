@@ -58,7 +58,7 @@
 .rv-fc b { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; min-height: 1.3em; }
 .rev-v { margin-top: 24px; }
 .rev-v h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font: 750 18px var(--display); color: var(--head); }
-.rev-v h2 span { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; background: var(--vc); color: #fff; font: 800 13px var(--display); }
+.rev-v h2 span { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; background: var(--vc); color: var(--on-v); font: 800 13px var(--display); }
 .rev-v ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0 26px; }
 .rev-v li a { display: grid; grid-template-columns: minmax(0, 1fr) 84px 36px; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .rev-v li a:hover b { color: var(--blue); }

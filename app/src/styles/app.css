@@ -225,7 +225,7 @@ main { flex: 1; outline: none; }
 .chc:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--z) 45%, var(--line)); }
 .chc.here { border-color: var(--z); box-shadow: 0 0 0 3px color-mix(in srgb, var(--z) 16%, transparent); }
 .chc-st { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--z); color: var(--z); font: 800 14px var(--sans); background: var(--bg); }
-.chc.done .chc-st { background: var(--z); color: #fff; }
+.chc.done .chc-st { background: var(--z); color: var(--on-v); }
 .chc-b { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .chc-z { font-size: 11.5px; color: var(--muted); font-weight: 600; }
 .chc-t { font-size: 16px; color: var(--ink); line-height: 1.25; }
@@ -341,7 +341,7 @@ a.nw-st:hover .nw-dot, a.nw-st:focus-visible .nw-dot { stroke-width: 4.5; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .chv-k { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; color: var(--z); }
 .z-navy-ink { color: var(--head); }
-.chv-st { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--z); color: #fff; font-weight: 800; font-size: 13.5px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--z) 18%, transparent); }
+.chv-st { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--z); color: var(--on-v); font-weight: 800; font-size: 13.5px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--z) 18%, transparent); }
 .chv-dot { opacity: .5; }
 .chv-t { font: 800 clamp(30px, 4.2vw, 46px)/1.06 var(--display); letter-spacing: -.022em; color: var(--head); margin: 14px 0 6px; max-width: 24ch; text-wrap: balance; }
 .chv-en { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
@@ -380,7 +380,7 @@ a.nw-st:hover .nw-dot, a.nw-st:focus-visible .nw-dot { stroke-width: 4.5; }
 
 .chv-end { display: flex; gap: 16px; margin: 48px 0 20px; padding: 22px; border-radius: 18px; background: var(--zb); border: 1px solid color-mix(in srgb, var(--z) 30%, var(--line)); }
 .chv-end-st { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; border: 4px solid var(--z); color: var(--z); background: var(--bg); }
-.chv-end.is-read .chv-end-st { background: var(--z); color: #fff; }
+.chv-end.is-read .chv-end-st { background: var(--z); color: var(--on-v); }
 .chv-end.pop .chv-end-st { animation: pop .55s var(--ease); }
 .ch-body .chv-end-t { margin: 4px 0 6px; font-size: 21px; }
 .chv-end p { margin: 0 0 14px; }
@@ -559,13 +559,13 @@ pre.wk-pre code { background: none; padding: 0; font-size: inherit; color: inher
 .exr { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line2); align-items: start; }
 .exr:last-of-type { border-bottom: 0; }
 .exr-l { display: flex; gap: 7px; align-items: center; font-size: 13px; color: var(--ink); font-weight: 600; text-decoration: none !important; min-width: 0; padding-top: 2px; }
-.exr-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--z); color: #fff; font-size: 11px; font-weight: 800; flex: none; }
+.exr-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--z) 84%, #000); color: var(--on-v); font-size: 11px; font-weight: 800; flex: none; }
 .exr-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .exr-c { display: flex; flex-wrap: wrap; gap: 4px; }
 .cell { position: relative; width: 27px; height: 27px; border-radius: 8px; display: grid; place-items: center; font: 650 11px var(--mono); color: var(--muted); background: var(--panel2); text-decoration: none !important; transition: transform .12s var(--ease), background .2s, color .2s; }
 .cell:hover { transform: scale(1.12); color: var(--ink); }
 .cell.run::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
-.cell.done { background: var(--z, var(--teal-s)); color: #fff; }
+.cell.done { background: var(--z, var(--teal-s)); color: var(--on-v); }
 .cell.done.run::after { background: #fff; }
 .cell.review { box-shadow: inset 0 0 0 2px var(--amber); color: var(--amber); }
 .cell.dim { opacity: .22; }

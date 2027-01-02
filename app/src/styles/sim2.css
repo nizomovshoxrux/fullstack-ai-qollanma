@@ -1,6 +1,6 @@
 /* Ikkinchi to‘plam simulyatorlari. Har birining prefiksi alohida: w + ikki harf */
 /* ---------- umumiy ---------- */
-.ll-n button.miss { background: var(--coral-bg); color: var(--coral); border-color: var(--coral); } .ll-n button.miss.on { background: var(--coral); color: #fff; }
+.ll-n button.miss { background: var(--coral-bg); color: var(--coral); border-color: var(--coral); } .ll-n button.miss.on { background: var(--coral); color: var(--on-v); }
 
 /* ---------- Rerender ---------- */
 .wrr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 12px; }

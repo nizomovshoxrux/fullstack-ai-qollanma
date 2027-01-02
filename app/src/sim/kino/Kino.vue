@@ -65,6 +65,7 @@ const echo = l => w.value && w.value.setEcho && w.value.setEcho(l && l.map(m => 
 defineExpose({ fly, work, look, clear, wake, tayyor, echo, touch, live: () => !!(w.value && w.value.on), world: () => w.value })
 
 watch(() => [props.links, shown.value], () => nextTick(() => { layout(false); feedAll() }))
+watch(() => props.head, () => layout(false))
 watch(() => [props.idle, props.foot], () => { if (w.value) { w.value.idle = props.idle; w.value.o.foot = footOf(); if (props.idle) w.value.frame(null) } })
 /* ---------- sichqoncha va barmoq: aylantirish (3D), surish, yaqinlashtirish, bosish ---------- */
 let drag = null, justDragged = 0; const PT = new Map(), nrm = e => { const r = host.value.getBoundingClientRect(); return [((e.clientX - r.left) / r.width - .5) * 2, (.5 - (e.clientY - r.top) / r.height) * 2] }
