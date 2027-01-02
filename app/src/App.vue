@@ -62,8 +62,8 @@ function onDocClick(e) {
 /** 3D sahna tayyor bo‘lishini kutadi. Foydalanuvchi boshqa sahifa yoki qidiruvni ochsa yoki 8 soniya o‘tsa — kutmaydi */
 const sahnadanKeyin = () => new Promise(done => {
   const stop = watch(() => [route.name, search.value], ok), t = setTimeout(ok, 8000)
-  function ok() { stop(); clearTimeout(t); removeEventListener('film-tayyor', ok); done() }
-  addEventListener('film-tayyor', ok)
+  function ok() { stop(); clearTimeout(t); removeEventListener('sahna-tayyor', ok); done() }
+  addEventListener('sahna-tayyor', ok)
 })
 onMounted(async () => {
   window.addEventListener('keydown', onKey)

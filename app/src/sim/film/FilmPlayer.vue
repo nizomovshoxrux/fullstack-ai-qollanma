@@ -3,7 +3,7 @@
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 const props = defineProps({ auto: { type: Boolean, default: true } })
 const host = ref(null), err = ref(false); let api, io, dead = false
-onMounted(() => { io = new IntersectionObserver(async ([e]) => { if (!e.isIntersecting) return; io.disconnect(); try { const { mount } = await import('./pleyer.js'); if (dead) return; api = await mount(host.value, { base: './film/', auto: props.auto, lit: true }); if (dead) api?.dispose() } catch (x) { console.warn(x); err.value = true } finally { dispatchEvent(new Event('film-tayyor')) } }, { rootMargin: '200px' }); io.observe(host.value) })
+onMounted(() => { io = new IntersectionObserver(async ([e]) => { if (!e.isIntersecting) return; io.disconnect(); try { const { mount } = await import('./pleyer.js'); if (dead) return; api = await mount(host.value, { base: './film/', auto: props.auto, lit: true }); if (dead) api?.dispose() } catch (x) { console.warn(x); err.value = true } }, { rootMargin: '200px' }); io.observe(host.value) })
 onBeforeUnmount(() => { dead = true; io?.disconnect(); api?.dispose() })
 </script>
 <template>

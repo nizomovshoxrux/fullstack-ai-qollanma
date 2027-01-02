@@ -59,7 +59,10 @@ Notanish so‘z uchrasa ham chiqib ketmang: tagiga nuqta chizilgan atamani bosin
 
 | Tugma | Nima qiladi |
 |---|---|
-| **O‘ynatish**, **Qadam** | Jarayonni oxirigacha ko‘rsatadi yoki har bosganda bitta qadam yuradi. Pastdagi chiziqlardan birini bossangiz, o‘sha qadamga o‘tasiz |
+| **O‘ynatish**, **To‘xtatish** | Simulyatsiya oxirigacha o‘zi yuradi. To‘xtatsangiz, harakat turgan joyida qotadi, **Davom etish** esa aynan o‘sha joydan davom ettiradi |
+| **Keyingi** | Navbatdagi qadamga o‘tadi, o‘ynash to‘xtamaydi. Tugma tagidagi chiziq to‘lganda keyingi qadam o‘zi boshlanadi |
+| Qadamlar yo‘lagi | Sahna tagidagi chiziqlardan birini bossangiz, o‘sha qadam boshidan ko‘rsatiladi |
+| **O‘ylab ko‘ring** | Ba’zi qadamlarda savol ochiladi. Javob bersangiz, izohi chiqadi; **Javobsiz davom etish** bilan o‘tkazib ham yuborsa bo‘ladi |
 | **1×** | Tezlik. 0,5× tanlansa, hammasi ikki barobar sekin yuradi |
 | **3D**, **2D**, **Sxema** | Bitta jarayonning uch ko‘rinishi. **3D** — haqiqiy qurilmalar. **2D** — yassi chizma: kim kimga ulangani aniq ko‘rinadi. **Sxema** — xabarlar yuborilgan tartibda, yuqoridan pastga |
 | **+**, **−**, sudrash | Yaqinlashtiradi, uzoqlashtiradi, sahnani aylantiradi. Ikki marta bossangiz, kamera joyiga qaytadi |

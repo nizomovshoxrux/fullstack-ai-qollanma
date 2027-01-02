@@ -89,11 +89,21 @@ export function hlVue(src) {
   return out
 }
 
-function hlCss(s) {
-  return esc(s).replace(/(\/\*[\s\S]*?\*\/)|([\w-]+)(\s*:)(?![^{]*\{)|(#[\da-f]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|ms|s)?\b)/gi,
-    (all, c, prop, colon, num) => c ? `<span class="c1">${c}</span>` : prop ? `<span class="na">${prop}</span>${colon}` : `<span class="m">${num}</span>`)
+/* CSS: selektor, xossa va qiymat har biri o‘z rangida; yozib tugatilmagan kod ham buzilmaydi */
+const CSSV_RE = /(\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(#[\da-f]{3,8}\b|(?<![\w-])[+-]?(?:\d+\.?\d*|\.\d+)(?:%|[a-z]+)?)|(--[\w-]+)|(![a-z]+)|([a-z][\w-]*)(\()?|([^\sa-z\d"'#!-]+|[#!-])/gi
+const cssVal = s => tokenize(s, CSSV_RE, m => m[1] ? span('c1', m[1]) : m[2] ? span('s1', m[2]) : m[3] ? span('m', m[3]) : m[4] ? span('vi', m[4]) : m[5] ? span('k', m[5]) : m[6] ? (m[7] ? span('nf', m[6]) + '(' : span('s1', m[6])) : span('o', m[8]))
+export function hlCss(src) {
+  let out = '', i = 0
+  while (i < src.length) {
+    const ws = /^\s+/.exec(src.slice(i)); if (ws) { out += ws[0]; i += ws[0].length; continue }
+    if (src.startsWith('/*', i)) { const e = src.indexOf('*/', i + 2), j = e < 0 ? src.length : e + 2; out += span('c1', src.slice(i, j)); i = j; continue }
+    if ('{};'.includes(src[i])) { out += span('o', src[i++]); continue }
+    const m = /^(?:"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\*[\s\S]*?(?:\*\/|$)|[^{};"'/]|\/(?!\*))+/.exec(src.slice(i)), t = m ? m[0] : src[i], sel = src[i + t.length] === '{', c = t.indexOf(':')
+    out += t[0] === '@' ? t.replace(/^(@[\w-]*)([\s\S]*)$/, (_, n, r) => span('k', n) + cssVal(r)) : sel ? span('nt', t) : c > 0 ? span('na', t.slice(0, c)) + ':' + cssVal(t.slice(c + 1)) : span('na', t)
+    i += t.length
+  }
+  return out
 }
-
 
 /* ---------- SQL (PostgreSQL) ---------- */
 const SQL_KW = new Set(('select from where and or not in is null as on join inner left right full outer cross lateral using natural group by having order asc desc nulls first last limit offset fetch next rows only ' +
@@ -177,6 +187,6 @@ export function hlSh(src) {
 }
 
 export function highlight(src, lang) {
-  return lang === 'sh' ? hlSh(src) : lang === 'html' ? hlVue(src) : lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : lang === 'dockerfile' ? hlDockerfile(src)
+  return lang === 'sh' ? hlSh(src) : lang === 'css' ? hlCss(src) : lang === 'html' ? hlVue(src) : lang === 'vue' ? hlVue(src) : lang === 'sql' ? hlSql(src) : lang === 'dockerfile' ? hlDockerfile(src)
     : lang === 'yaml' ? hlYaml(src) : lang === 'nginx' ? hlNginx(src) : lang === 'md' ? hlMd(src) : hlJs(src)
 }

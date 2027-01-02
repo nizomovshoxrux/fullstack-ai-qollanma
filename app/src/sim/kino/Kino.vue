@@ -7,7 +7,7 @@ import { World, TINT } from './world.js'
 import { reduced } from '../ekran.js'
 import { canGL } from '../three/gl.js'
 import { bosh } from '../dunyo/turlar.js'
-const props = defineProps({ nodes: Array, links: Array, used: Object, chips: Object, marks: Object, uis: Object, focus: Object, feed: Object, rows: Object, idle: Boolean, busy: String, picked: String, foot: { type: Number, default: 26 }, head: { type: Number, default: 14 }, h: Number, clickable: { type: Boolean, default: true }, cap: String, mode: { type: String, default: '3d' } })
+const props = defineProps({ nodes: Array, links: Array, used: Object, chips: Object, marks: Object, uis: Object, focus: Object, feed: Object, rows: Object, idle: Boolean, busy: String, picked: String, foot: { type: Number, default: 26 }, head: { type: Number, default: 14 }, h: Number, clickable: { type: Boolean, default: true }, cap: String, mode: { type: String, default: '3d' }, exact: Array, shift: Number, tor: { type: Boolean, default: null } })
 const emit = defineEmits(['ready', 'pick', 'flat'])
 const host = ref(null), back = ref(null), front = ref(null), pk = ref(null), wall = ref(null), w = shallowRef(null), els = {}
 const d3 = ref(props.mode === '3d' && canGL() && !reduced()), moved = ref(false), msg = ref(null), stopBy = ref(''), narrow = ref(false), hit = ref(null), on = ref(false), cvk = ref(0)
@@ -21,7 +21,7 @@ let io, ro, vis = false, mod = null, making = false, dead = false
 /* ---------- dunyoni yaratish va bo‘shatish ---------- */
 async function make() {
   if (w.value || making || dead || !host.value || !host.value.clientWidth) return; making = true
-  try { if (d3.value) { mod = mod || await import('../dunyo/dunyo.js'); if (dead || !host.value) return } w.value = new (d3.value ? mod.Dunyo : World)(host.value, back.value, front.value, { foot: props.foot, head: props.head, tint, moved: v => (moved.value = v), ready: () => (on.value = true), vis: () => vis, lost: () => { w.value = null; flat() } }) } catch (e) { if (d3.value) { making = false; return flat() } throw e } finally { making = false }
+  try { if (d3.value) { mod = mod || await import('../dunyo/dunyo.js'); if (dead || !host.value) return } w.value = new (d3.value ? mod.Dunyo : World)(host.value, back.value, front.value, { foot: props.foot, head: props.head, exact: props.exact, shift: props.shift, tint, moved: v => (moved.value = v), ready: () => (on.value = true), vis: () => vis, lost: () => { w.value = null; flat() } }) } catch (e) { if (d3.value) { making = false; return flat() } throw e } finally { making = false }
   layout(true); feedAll(); if (vis && !reduced()) w.value.start(); if (!d3.value) on.value = true; emit('ready')
 }
 function drop() { const s = w.value; if (!s) return; w.value = null; on.value = false; moved.value = false; s.dispose(); cvk.value++ }
@@ -32,7 +32,7 @@ watch(() => props.mode, async m => { const v = m === '3d' && canGL() && !reduced
 function wake() { const s = w.value; if (s && d3.value && !s.on && !reduced()) s.start(true) }
 function layout(snap) {
   const s = w.value; if (!s || !host.value || !host.value.clientWidth) return
-  s.resize(); narrow.value = host.value.clientWidth < 560; s.o.foot = footOf(); s.o.head = props.head
+  s.resize(); narrow.value = props.tor ?? host.value.clientWidth < 560; s.o.foot = footOf(); s.o.head = props.head; s.o.exact = props.exact; s.o.shift = props.shift
   s.setNodes(shown.value.map(n => ({ ...n, rows: rowsOf(n) })), props.links || [], narrow.value)
   for (const n of shown.value) s.el(n.id, els[n.id])
   s.idle = props.idle; s.frame(props.focus ? [...props.focus] : null); if (snap) s.snap(); if (!s.on) s.still()

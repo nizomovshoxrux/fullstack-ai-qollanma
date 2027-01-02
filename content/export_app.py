@@ -132,10 +132,12 @@ XP_BY_LVL = {"oson": 10, "o‘rta": 20, "qiyin": 30}
 
 def main():
     catalog = {"exercises": {}, "chapters": [], "cards": []}
+    vols = {}
     for vol, src, out_name in VOLS:
         data = export(vol, src, out_name)
         if not data:
             continue
+        vols[vol] = [len(data["chapters"]), len(data["exercises"])]
         for ex_id, ex in data["exercises"].items():
             catalog["exercises"][ex_id] = XP_BY_LVL.get(ex.get("lvl"), 10)
         catalog["cards"] += data.pop("cards")
@@ -147,7 +149,7 @@ def main():
         cat.write_text(json.dumps(catalog, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
         print("catalog.json", len(catalog["exercises"]), "exercises", len(catalog["chapters"]), "chapters", len(catalog["cards"]), "cards")
     # bosh sahifa jami sonlarni tomlar yuklanishini kutmasdan ko‘rsatadi
-    jami = {"ex": len(catalog["exercises"]), "ch": len(catalog["chapters"]), "cards": len(catalog["cards"])}
+    jami = {"ex": len(catalog["exercises"]), "ch": len(catalog["chapters"]), "cards": len(catalog["cards"]), "vols": vols}
     (REPO / "app" / "src" / "lib" / "jami.json").write_text(json.dumps(jami, sort_keys=True) + "\n", encoding="utf-8")
     if build.QA_MISSING:
         raise SystemExit(f"javobsiz nazorat savollari: {len(build.QA_MISSING)} — {', '.join(build.QA_MISSING[:6])}. Savol ostiga `   = javob` yozing.")

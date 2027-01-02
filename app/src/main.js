@@ -15,6 +15,7 @@ import './styles/term.css'
 import './styles/xavf.css'
 import './styles/dizayn.css'
 import './styles/film.css'
+import './styles/bosh.css'
 // shriftlar: mustaqil versiyada o‘zimizdan (fonts.css), artifact’da Google Fonts — vite.config.js’dagi alias tanlaydi
 import '@fonts'
 
