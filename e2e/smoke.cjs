@@ -45,6 +45,16 @@ const PASS = 'qovun anor uzum shaftoli'
   try {
     // 1-qurilma: mehmon sifatida mashq yechadi
     const A = await open()
+    // bosh sahifa: sarlavha, tom tanlash va shu yerda yoziladigan mashq
+    await A.goto(BASE)
+    await A.waitForSelector('.yl h1', { timeout: 30000 })
+    assert.match((await A.textContent('.yl h1')).replace(/\s+/g, ' '), /Noldan dasturchigacha/)
+    await A.locator('.yl button', { hasText: 'Backend' }).first().click()
+    await A.waitForSelector('.yl-v a[href="#tom-2"]')
+    await A.fill('.snv .ed-ta', '.tugma {\n  background: orange;\n  border-radius: 16px;\n}')
+    await A.waitForSelector('.snv-w', { timeout: 5000 })
+    step('bosh sahifa: tom tanlandi, kichik mashq tekshirildi')
+
     await A.goto(BASE + EX_HASH)
     await A.waitForSelector('.exv-d .ed-ta', { timeout: 30000 })
     await A.fill('.exv-d .ed-ta', solution(EX))
@@ -117,7 +127,18 @@ const PASS = 'qovun anor uzum shaftoli'
     await B.waitForSelector('.sim-next', { timeout: 15000 })
     await B.click('.sim-next')
     await B.waitForSelector('.sim-ctl .ib:not([disabled])')
-    step('laboratoriya simulyatsiyasi ishlaydi')
+    // “Keyingi” o‘ynashni o‘chirmaydi, “To‘xtatish” joyida qoldiradi
+    const qadam = () => B.evaluate(() => [...document.querySelectorAll('.sim-steps li')].findIndex(x => x.classList.contains('on')))
+    await B.click('.sim-play')
+    await B.waitForSelector('.sim-play.s-play')
+    await B.click('.sim-next')
+    await B.waitForSelector('.sim-play.s-play')
+    await B.click('.sim-play')
+    await B.waitForSelector('.sim-play.s-pause')
+    const joy = await qadam()
+    await B.waitForTimeout(2500)
+    assert.equal(await qadam(), joy)
+    step('laboratoriya: o‘ynatish, keyingi qadam va to‘xtatish')
 
     await B.goto(BASE + '#reyting')
     await B.waitForSelector('.lb-list', { timeout: 10000 })

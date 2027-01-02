@@ -1,7 +1,9 @@
-/* WebGL bormi va bir vaqtda nechta 3D sahna ochiq — kutubxonaning o‘zini yuklamasdan bilish uchun. */
+/* WebGL bormi va bir vaqtda nechta 3D sahna ochiq — kutubxonaning o‘zini yuklamasdan bilish uchun.
+   Videokartasiz (protsessorda) chiziladigan WebGL juda sekin: bunday qurilmada 2D ko‘rinish ochiladi. Majburlab yoqish: localStorage['fq-3d'] = '1'. */
 let ok = null
+const sekin = g => { const e = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER))) }
 export function canGL() {
-  if (ok == null) try { const c = document.createElement('canvas').getContext('webgl2'); ok = !!c; c && c.getExtension('WEBGL_lose_context')?.loseContext() } catch { ok = false }
+  if (ok == null) try { const c = document.createElement('canvas').getContext('webgl2'); ok = !!c && (import.meta.env.DEV || get('fq-3d', '') === '1' || !sekin(c)); c && c.getExtension('WEBGL_lose_context')?.loseContext() } catch { ok = false }
   return ok
 }
 // brauzer ~8–16 ta kontekstdan keyin eskisini o‘zi o‘chiradi; undan oldin ekrandan uzoqdagisini bo‘shatamiz

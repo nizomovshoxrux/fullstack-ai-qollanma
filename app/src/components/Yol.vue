@@ -49,13 +49,17 @@ async function tour() {
 }
 function ready() { const s = () => { const w = kn.value && kn.value.world(); if (!w) return; if (!w.full) return void setTimeout(s, 80); live.value = true; dispatchEvent(new Event('sahna-tayyor')); setTimeout(tour, 500) }; s() }
 const move = e => { const w = kn.value && kn.value.world(); if (e.pointerType !== 'mouse' || !w || !live.value) return; const r = root.value.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5; if (pick.value == null && !e.buttons) w.yw = -x * 9; const s = w.host.getBoundingClientRect(), id = e.target.closest('.yl-t') ? null : w.hit(e.clientX - s.left, e.clientY - s.top); if (id !== hov.value) { hov.value = id; id && w.act(id, .5) } }
+/* aylantirib qo‘yib yuborilsa, sahna birozdan keyin o‘z joyiga qaytadi */
+let back = 0
+const hold = () => clearTimeout(back)
+const drop = () => { clearTimeout(back); back = setTimeout(() => { const w = kn.value && kn.value.world(); if (w && live.value) w.home() }, 1600) }
 const leave = () => { hov.value = null; const w = kn.value && kn.value.world(); if (w && pick.value == null) w.yw = 0 }
 onMounted(() => { fit(); ro = new ResizeObserver(fit); ro.observe(root.value); if (!gl.value) dispatchEvent(new Event('sahna-tayyor')) })
-onBeforeUnmount(() => { run++; ro && ro.disconnect(); removeEventListener('keydown', esc) })
+onBeforeUnmount(() => { run++; clearTimeout(back); ro && ro.disconnect(); removeEventListener('keydown', esc) })
 defineExpose({ choose })
 </script>
 <template>
-  <section ref="root" class="yl" :class="[lay, { live, qisqa, 'yl-in': V, hov }]" @pointermove="move" @pointerleave="leave">
+  <section ref="root" class="yl" :class="[lay, { live, qisqa, 'yl-in': V, hov }]" @pointermove="move" @pointerleave="leave" @pointerdown="hold" @pointerup="drop" @pointercancel="drop">
     <div class="yl-t"><Transition name="yl-x" mode="out-in">
       <div v-if="!V || !wide" key="t" class="yl-b"><slot /></div>
       <div v-else :key="V.n" class="yl-b yl-v" aria-live="polite">
