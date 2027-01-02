@@ -70,7 +70,8 @@ Notanish so‘z uchrasa ham chiqib ketmang: tagiga nuqta chizilgan atamani bosin
 | **+**, **−**, g‘ildirak | Yaqinlashtiradi va uzoqlashtiradi. Tugmani bosib tursangiz, to‘xtovsiz ishlaydi. G‘ildirak kursor turgan joyni yaqinlashtiradi: `Ctrl` (Mac’da `⌘`) bilan birga yoki sahnani bir marta sudragandan keyin. Telefonda ikki barmoq bilan |
 | **Joyiga** | Kamera boshlang‘ich holatiga qaytadi. Tugma sahna siljigandan keyin chiqadi |
 | To‘liq ekran belgisi | Sahna butun oynani egallaydi, `Esc` — qaytish |
-| Qurilma yoki xabar | Bossangiz, ichi ochiladi: qanday ma’lumot bor va har qatori nimani bildiradi |
+| Qurilma | Bossangiz, sahnaning o‘zida izohi chiqadi: bu nima va shu jarayonda nima ish qiladi. Hammasining ro‘yxati sahna ostida, **Sahnadagi qurilmalar** bo‘limida |
+| Xabar | Bossangiz, ichi ochiladi: qanday ma’lumot bor va har qatori nimani bildiradi |
 
 Hamma simulyatsiyada hamma tugma bo‘lavermaydi: masalan, **Sxema** faqat qismlar bir-biriga xabar yuboradigan jarayonlarda bor.
 

@@ -162,7 +162,7 @@ const PASS = 'qovun anor uzum shaftoli'
     await B.waitForTimeout(700)
     assert.ok(Math.abs((await karta())[0] - x) < 3)
     await B.click('.tk-n >> nth=0')
-    await B.waitForSelector('.sim-nd b')
+    await B.waitForFunction(() => { const p = document.querySelector('.sim-iz p'); return p && p.textContent.trim().length > 20 })
     step('sahna suriladi, kursor turgan joy yaqinlashadi, qurilma ma’lumoti ochiladi')
 
     await B.goto(BASE + '#reyting')

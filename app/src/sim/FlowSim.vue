@@ -2,7 +2,7 @@
 import Txt from './Txt.vue'
 // Oqim simulyatsiyasi: tugunlar orasida harakatlanuvchi xabarlar, ketma-ketlik ko‘rinishi,
 // hodisalar jurnali va har bir xabarning ichini qatorma-qator tushuntiruvchi inspektor.
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, reactive, shallowRef, computed, watch, inject, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Icon from '../components/Icon.vue'
 import SimControls from './SimControls.vue'
 import SimSteps from './SimSteps.vue'
@@ -13,6 +13,7 @@ import Tekis from './kino/Tekis.vue'
 import Ketma from './kino/Ketma.vue'
 import { pref, canGL } from './three/gl.js'
 import { GLOSSARY, loadGlossary, refFor, defHtml } from '../lib/terms.js'
+import { surat } from './dunyo/turlar.js'
 
 const props = defineProps({ scene: Object })
 const emit = defineEmits(['finish'])
@@ -169,13 +170,20 @@ function look(v) { view.value = v === 'seq' ? 'seq' : 'net'; if (v === '2d' || v
 const picked = ref('')
 let keep = false // panel yopilgach simulyatsiya o‘zi davom etsinmi
 const hold = () => { if (P.playing.value && !P.paused.value) { keep = true; P.pause() } }, free = () => { if (keep) { keep = false; P.resume() } }
-onMounted(loadGlossary)
+const simId = inject('simId', () => ''), izoh = shallowRef({}) // har qurilmaning “bu nima, shu yerda nima ish qiladi” izohi
+onMounted(() => { loadGlossary(); import('./qismlar.js').then(m => { izoh.value = m.default[simId()] || {} }, () => {}) })
 const nodeInfo = computed(() => {
   const n = S.nodes[picked.value]; if (!n) return null
   const nm = [n.label, n.sub].filter(Boolean).map(x => x.toLowerCase()), G = (GLOSSARY.value || []).filter(x => x.k), g = G.find(x => x.k.some(k => nm.some(q => q === k.toLowerCase()))) || G.find(x => x.k.some(k => k.length > 3 && nm[0].split(/[ ,()]+/).includes(k.toLowerCase())))
-  return { ...n, id: picked.value, def: n.d ? fmt(n.d) : g ? defHtml(refFor(g, 1)[2]) : '', ms: log.value.filter(m => m.f === picked.value || m.t === picked.value) }
+  return { ...n, id: picked.value, def: izoh.value[picked.value] || n.d ? fmt(izoh.value[picked.value] || n.d) : g ? defHtml(refFor(g, 1)[2]) : '', ms: log.value.filter(m => m.f === picked.value || m.t === picked.value) }
 })
+// 2D’da tanlangan karta pastda bo‘lsa, izoh uni yopib qo‘ymasligi uchun tepada chiqadi
+const tepada = ref(false)
+watch(picked, () => { tepada.value = false; nextTick(() => { const v = stage.value, e = v && v.querySelector('.tk-n.pick'), k = v && v.querySelector('.sim-iz'); if (!e || !k) return; const a = k.getBoundingClientRect(), b = e.getBoundingClientRect(); const past = b.bottom - a.top, yuqori = v.getBoundingClientRect().top + head.value + 4 + a.height - b.top; tepada.value = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && past > -12 && yuqori < past }) })
 function pickNode(id) { picked.value = picked.value === id ? '' : id; if (picked.value) { hold(); kn.value && kn.value.look([id]) } else { kn.value && kn.value.look(focus.value ? [...focus.value] : null); free() } }
+// boshlashdan oldingi tanishtiruv: shu ssenariyda qatnashadigan qurilmalar
+const qismlar = computed(() => nodes.filter(n => usedNodes.value.has(n.id) && izoh.value[n.id])), keng = typeof matchMedia === 'undefined' || matchMedia('(min-width: 700px)').matches
+function korsat(id) { if (view.value === 'seq') look('net'); pickNode(id); if (picked.value) see() }
 const logBody = ref(null)
 const lanes = computed(() => {
   const list = S.seq || (() => { const o = []; for (const m of allMsgs.value) for (const n of [m.f, m.t]) if (!o.includes(n)) o.push(n); return o })()
@@ -246,6 +254,7 @@ defineExpose({ play, pause: P.pause })
         </div>
 
         <Ketma v-if="view === 'seq'" :lanes="lanes" :steps="steps" :msgs="allMsgs" :idx="idx" :done="done" :past="log.length" :active="active ? active.n : 0" :marks="marks" :color="color" @go="goTo" @open="openInsp" @pick="pickNode" />
+        <div v-if="nodeInfo && !asking" :key="nodeInfo.id" class="sim-iz" :class="{ up: tepada }" :style="tepada ? { top: head + 4 + 'px' } : null" role="status"><b>{{ nodeInfo.label }}<small v-if="nodeInfo.sub">{{ nodeInfo.sub }}</small></b><p v-if="nodeInfo.def" v-html="nodeInfo.def"></p><button type="button" aria-label="Izohni yopish" @click="pickNode(nodeInfo.id)"><Icon name="x" :size="15" :stroke="2.4" /></button></div>
         <Savol v-if="asking && st" :key="akey(idx)" :q="st.ask" :a="answers[akey(idx)]" :P="P" @answer="answer" />
         </div>
 
@@ -256,12 +265,10 @@ defineExpose({ play, pause: P.pause })
       </div>
 
       <div class="sim-dw"><aside ref="panel" class="sim-d" aria-live="polite">
-        <div v-if="nodeInfo" class="sim-nd">
-          <header><Icon :name="nodeInfo.icon" :size="20" /><b>{{ nodeInfo.label }}<small v-if="nodeInfo.sub">{{ nodeInfo.sub }}</small></b><button type="button" class="ib" aria-label="Yopish" @click="pickNode(nodeInfo.id)"><Icon name="x" /></button></header>
-          <p v-if="nodeInfo.def" v-html="nodeInfo.def"></p>
+        <div v-if="nodeInfo && (nodeInfo.ms.length || chips[nodeInfo.id])" class="sim-nd">
+          <header><Icon :name="nodeInfo.icon" :size="20" /><b>{{ nodeInfo.label }}<small>{{ nodeInfo.ms.length ? 'olgan va yuborgan xabarlari' : 'hozirgi holati' }}</small></b><button type="button" class="ib" aria-label="Yopish" @click="pickNode(nodeInfo.id)"><Icon name="x" /></button></header>
           <table v-if="chips[nodeInfo.id]" class="sim-kv"><tr v-for="(v, k) in chips[nodeInfo.id]" :key="k"><th>{{ String(k).startsWith('_') ? 'holat' : k }}</th><td>{{ v }}</td></tr></table>
           <button v-for="m in nodeInfo.ms" :key="m.n" type="button" class="sim-msg" :style="{ '--c': color(m.k) }" :disabled="!m.p" @click="openInsp(m)"><span class="sim-ml">{{ m.l }}</span><span class="sim-mr">{{ lbl(m.f) }} → {{ lbl(m.t) }}</span></button>
-          <p v-if="!nodeInfo.ms.length" class="sim-note">Bu qism hali xabar olmadi va yubormadi.</p>
         </div>
         <template v-if="idx < 0">
           <div class="sim-dl"><p class="sim-k">Nimani ko‘ramiz</p>
@@ -270,6 +277,10 @@ defineExpose({ play, pause: P.pause })
           <div v-if="S.facts || S.watch" class="sim-dr">
           <table v-if="S.facts" class="sim-kv"><tr v-for="f in S.facts" :key="f[0]"><th>{{ f[0] }}</th><td v-html="fmt(f[1])"></td></tr></table>
           <div v-if="S.watch" class="sim-watch"><b><Icon name="eye" :size="14" /> Nimaga e’tibor bering</b><ul><li v-for="w in S.watch" :key="w" v-html="fmt(w)"></li></ul></div></div>
+          <details v-if="qismlar.length" class="sim-qs" :open="keng">
+            <summary><Icon name="chevD" :size="15" /> Sahnadagi qurilmalar <span>{{ qismlar.length }} ta</span><em>bossangiz, sahnada ko‘rsatadi</em></summary>
+            <ul><li v-for="n in qismlar" :key="n.id"><button type="button" :aria-pressed="picked === n.id" @click="korsat(n.id)"><img :src="surat(n.icon, n.c)" alt="" loading="lazy" decoding="async"><span><b>{{ n.label }}</b><span v-html="fmt(izoh[n.id])"></span></span></button></li></ul>
+          </details>
         </template>
         <template v-else-if="done && end">
           <div class="sim-dl"><p class="sim-k ok"><Icon name="check" :size="13" :stroke="3" /> Xulosa</p>

@@ -146,12 +146,12 @@ export class Dunyo extends World {
   pan(dx, dy) { if (this.st.owner === this) { this.S.pan(dx, dy); this.mv() } }
   zoom(k, nx, ny) { if (this.st.owner === this) { this.S.zoom(k, nx, ny); this.mv() } }
   zm() { return this.want.z }
-  /** foydalanuvchi boshqa joyga yaqinlashtirib qo‘ygan bo‘lsa ham, yangi qadam ko‘rinmay qolmaydi: voqea kadrdan tashqarida bo‘lsa, kamera unga qaytadi (burilish saqlanadi) */
+  /** foydalanuvchi boshqa joyga yaqinlashtirib qo‘ygan bo‘lsa ham, yangi qadam ko‘rinmay qolmaydi: voqea kadrdan tashqarida bo‘lsa, kamera unga qaytadi va qurilmalar to‘liq sig‘adigan darajagacha uzoqlashadi (burilish saqlanadi) */
   topil(ids) {
     const W = this.want, S = this.S; if (this.o.exact || this.st.owner !== this || (Math.abs(W.z - 1) < .02 && Math.hypot(W.x, W.y) < .5)) return
     const c = this.cam, T = this.floor(c.tx / PX, this.Y(c.ty)), vh = this.H / (c.tz * PX), [sa, ca, sb] = S.axes()
     const yoq = (z, x, y) => ids.some(i => { const n = this.N.get(i), d = this.floor(n.x / PX, this.Y(n.gy), _b), X = d.x - T.x - x, Y = d.y - T.y - y; return Math.abs(X * ca + Y * sa) > vh / z * this.W / this.H * .44 || Math.abs((Y * ca - X * sa) * sb) > vh / z * .42 })
-    if (!yoq(W.z, W.x, W.y)) return; S.sekin = S.t + 1.2; W.x = W.y = 0; if (yoq(W.z, 0, 0)) W.z = 1; this.mv()
+    if (!yoq(W.z, W.x, W.y)) return; S.sekin = S.t + 1.2; W.x = W.y = 0; W.z = Math.min(W.z, Math.max(1, this.zoomFor(this.bounds(ids), 9) / c.tz)); this.mv()
   }
   mv() { const m = this.S.moved; if (m !== this.mvd) { this.mvd = m; this.o.moved && this.o.moved(m) } }
   /* ---------- xabar ---------- */
@@ -167,7 +167,7 @@ export class Dunyo extends World {
   fly(a, b, { c = TINT.blue, stop, first = true, last = true, msg = {} }, ctx) {
     const L = this.cab(a, b), A = this.D.get(a), B = this.D.get(b); if (!L || !this.on || !A || !B || !A.ready || !B.ready) return null
     const W = this, S = this.S, C = rgb(c), na = this.N.get(a), nb = this.N.get(b), fo = this.follow(a, b), len = L.c.L, D = clamp(len * 15 + 620, 1050, 2500), txt = String(msg.i || '').length + String(msg.l || '').length, T = [first ? 560 : 0, first ? 620 + Math.min(700, txt * 16) : 0, D, last || stop ? 420 : 60, stop ? 1350 : last ? 560 : 0, stop ? 700 : last ? 430 : 0], E = T.reduce((r, v) => (r.push(r[r.length - 1] + v), r), [0]), s = first ? this.card({ ...msg, x: stop ? msg.x || true : 0 }, c) : (this.carry || this.card({ ...msg, x: stop ? msg.x || true : 0 }, c)); this.carry = null; let t = -(fo ? 420 : 260), st = 0, bad = null, em = 0
-    if (fo) this.aim(na.x, na.y, fo.z, 3.2); else this.frame([a, b], 2.8); for (const [id, d] of this.D) d.dimT = id === a || id === b ? 1 : .34
+    if (fo) { this.aim(na.x, na.y, fo.z, 3.2); this.topil([a]) } else this.frame([a, b], 2.8); for (const [id, d] of this.D) d.dimT = id === a || id === b ? 1 : .34
     const at = u => L.c.at(L.rev ? 1 - u : u, V()), dir = L.rev ? -1 : 1, P0 = V(), P1 = V(), run = p => p.addScaledVector(S.view.up, 27 * S.vh / S.h * (this.big || 1))
     return new Promise(res => this.anims.push({ res, step(dt) {
       if (!ctx.alive()) { W.kill(s); W.carry = null; res(false); return true } t += dt * 1000 * ctx.speed.value; if (t < 0) return false

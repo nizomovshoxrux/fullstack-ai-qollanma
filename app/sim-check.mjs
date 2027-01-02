@@ -11,6 +11,7 @@ await import(pathToFileURL(path.join(root, 'src/runner/shell.js')))
 await import(pathToFileURL(path.join(root, 'src/runner/git-emu.js')))
 const { boot, solve, context } = await import(pathToFileURL(path.join(root, 'src/sim/terminal/pack.js')))
 let tasks = 0
+const QISM = (await import(pathToFileURL(path.join(root, 'src/sim/qismlar.js')))).default
 const seen = new Set()
 let steps = 0, msgs = 0
 const icons = new Set([...readFileSync(path.join(root, 'src/lib/icons.js'), 'utf8').matchAll(/^\s{2}(\w+): '/gm)].map(m => m[1]))
@@ -119,6 +120,7 @@ for (const [, id, kind, , , dir, file] of entries) {
       }
     }
   }
+  if (S.nodes) { const q = QISM[id] || {}; for (const k of Object.keys(S.nodes)) if (!q[k] || q[k].length < 20) e(`${k}: izohi yo‘q (src/sim/qismlar.js)`); for (const k of Object.keys(q)) if (!S.nodes[k]) e(`qismlar.js: ${k} sahnada yo‘q`); tick(id + ' izohlari', { title: Object.values(q) }) }
   if (S.nodes) for (const [k, n] of Object.entries(S.nodes)) { if (!icons.has(n.icon)) e(`${k}: ikona ${n.icon}`); if (n.c && !COLORS.includes(n.c)) e(`${k}: rang ${n.c}`) }
   if (S.kinds) for (const [k, v] of Object.entries(S.kinds)) if (!COLORS.includes(v[1])) e(`tur ${k}: rang ${v[1]}`)
 }

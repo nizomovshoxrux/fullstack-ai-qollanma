@@ -1,11 +1,11 @@
 <script setup>
 // Deklarativ 3D sahna komponenti: <Blocks3D :items="…" /> — elementlar o‘zgarsa, sahna silliq moslashadi.
 // Yorliqlar HTML’da: element.l — nomi, element.ls — kichik yozuv, element.la — langar balandligi (0 — ost, 1 — ust).
-import { ref, shallowRef, computed, watch, inject, getCurrentInstance, onMounted, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, computed, watch, inject, getCurrentInstance, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { canGL, claim, release, pref } from './gl.js'
 import Asboblar from '../Asboblar.vue'
 import { boshqar, useAsbob } from '../boshqaruv.js'
-const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String, tor: { type: [Boolean, Object], default: true }, el2: Number })
+const props = defineProps({ items: Array, h: { type: Number, default: 340 }, az: { type: Number, default: -.45 }, el: { type: Number, default: .62 }, fov: { type: Number, default: 28 }, floor: { default: true }, pad: Object, live: Boolean, focus: Function, span: Number, k: Number, label: String, tor: { type: [Boolean, Object], default: true }, el2: Number, step: Number })
 const emit = defineEmits(['pick', 'ready', 'ground', 'hover'])
 const big = inject('simBig', null), canBig = !!big, isBig = computed(() => !!(big && big.value)), toggleBig = () => (big.value = !big.value), HH = computed(() => (big && big.value ? Math.max(props.h, Math.min(780, innerHeight - 300)) : props.h))
 const host = ref(null), cv = ref(null), S = shallowRef(null), ready = ref(false), moved = ref(false), fit = ref(0), gl = canGL(), L = {}, flat = ref(!!pref.flat)
@@ -51,6 +51,7 @@ const api = { drop, onScreen: () => vis }
 watch(HH, () => (fit.value = 0)); watch(() => props.items, v => S.value && S.value.set(v || []), { deep: false }); watch(() => props.live, v => { if (S.value) { S.value.o.live = v; S.value.wake(1) } })
 watch(() => JSON.stringify(props.pad || 0), () => { if (S.value) { S.value.o.pad = props.pad; S.value.aim(); S.value.wake(2) } })
 watch(() => props.focus, f => { if (S.value) { S.value.o.focus = f; S.value.aim(); S.value.wake(2) } })
+watch(() => props.step, () => nextTick(() => { if (S.value && S.value.topil()) belgi() })) // qadam almashdi: voqea kadrdan chiqib ketgan bo‘lsa, kamera unga qaytadi
 const lost = e => { e.preventDefault(); if (dead || !S.value || e.target !== cv.value) return; drop(); if (vis) setTimeout(make, 400) } // brauzer kontekstni tortib oldi (telefonda ilova fonga o‘tsa bo‘ladi)
 function bind(c) {
   off && off(); let hov = null

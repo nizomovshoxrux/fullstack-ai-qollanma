@@ -12,5 +12,5 @@ const focus = computed(() => { const i = cur.value, all = props.idx < 0; return 
 </script>
 <template>
   <div class="vt"><div class="vt-k"><span v-for="c in S.cats" :key="c[0]"><i :class="'c-' + c[1]"></i>{{ c[0] }}</span></div>
-  <Blocks3D :items="items" :h="430" :az="-.32" :el=".42" :floor="false" :tor="false" :focus="focus" :span="E.length * SX * .62" :pad="{ x: 40, t: 54, b: idx < 0 ? 62 : 16 }" :label="S.title" @pick="id => emit('go', +String(id).slice(1))" /></div>
+  <Blocks3D :items="items" :h="430" :az="-.32" :el=".42" :floor="false" :tor="false" :focus="focus" :span="E.length * SX * .62" :pad="{ x: 40, t: 54, b: idx < 0 ? 62 : 16 }" :step="idx" :label="S.title" @pick="id => emit('go', +String(id).slice(1))" /></div>
 </template>

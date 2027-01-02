@@ -27,7 +27,7 @@ export class Blocks {
   retheme() { const it = this.items; this.clear(); this.boot(); this.first = true; this.set(it) }
   /** Yangi holat. Bir xil `id` — o‘sha buyum, yangi joyiga silliq boradi. */
   set(items) {
-    this.items = items; const keep = new Set()
+    this.items = items; this.gen = (this.gen || 0) + 1; const keep = new Set()
     for (const it of items) { keep.add(it.id); const e = this.map.get(it.id); if (e && e.s === (it.s || 'box') + (it.m || '')) this.patch(e, it); else { e && this.kill(e); this.map.set(it.id, this.make(it)) } }
     for (const [id, e] of this.map) if (!keep.has(id)) { e.gone = true; e.T.k = 0 }
     const B = this.box(), key = Object.values(B).map(v => v.toFixed(2)).join(); if (key !== this.bk || this.first) { this.bk = key; this.aim() } this.wake(1.2)
@@ -57,7 +57,7 @@ export class Blocks {
   }
   patch(e, it) {
     if (it.b) { const P = this.ends(it); e.tie = P.tie[0] != null || P.tie[1] != null ? P.tie : null; it = { ...it, p: P[0].toArray(), b: P[1].toArray() } }
-    const z = it.z ?? 1, [w, h, d] = Array.isArray(z) ? z : [z, z, z], [x, y, q] = it.p || [0, 0, 0], [rx = 0, ry = 0, rz = 0] = it.r || [], T = e.T; e.it = it; e.gone = false
+    const z = it.z ?? 1, [w, h, d] = Array.isArray(z) ? z : [z, z, z], [x, y, q] = it.p || [0, 0, 0], [rx = 0, ry = 0, rz = 0] = it.r || [], T = e.T, sg = [x, y, q, w, h, d, (it.o ?? 1) > .4, (it.g ?? 0) > 0, it.c, it.lc].join(); e.it = it; e.gone = false; if (sg !== e.sg) { e.sg = sg; e.ch = this.gen }
     Object.assign(T, { x, y, z: q, w, h, d, rx, ry, rz, o: it.o ?? 1, gl: it.g ?? 0, k: 1, c: this.color(it.c || (it.m ? tint(it.m) : null)) }); if (it.b) { [T.bx, T.by, T.bz] = it.b; if (it.fl || e.dt) this.dots(e, it.fl) } e.dirty = true
     if (it.snap && e.C.x != null) Object.assign(e.C, { x, y, z: q })
     if (e.m.isMesh && T.o < 1 && !e.m.material.transparent) { e.m.material.transparent = true; e.m.material.needsUpdate = true }
@@ -115,6 +115,13 @@ export class Blocks {
   view(flat) { this.zm = 1; this.of.set(0, 0, 0); if (flat !== this.flat) this.tp = 0; this.flat = flat; this.fovT = flat ? 3.2 : this.o.fov || 28; if (!flat) { this.azT = this.o.az ?? -.45; this.elT = this.o.el ?? .62 } this.aim(); this.wake(4) }
   orbit(dx, dy) { if (this.flat) return; this.azT = Math.max(-1.4, Math.min(1.4, this.azT - dx * .006)); this.elT = Math.max(.08, Math.min(1.4, this.elT + dy * .005)); this.aim(); this.wake(2) }
   home() { this.view(this.flat) }
+  /** Sahna surilgan yoki yaqinlashtirilgan bo‘lsa ham, yangi qadam ko‘rinmay qolmaydi: o‘zgargan buyum kadrdan tashqarida bo‘lsa, umumiy ko‘rinish qaytadi (burilish saqlanadi). */
+  topil() {
+    if (!this.fc || (Math.abs(this.zm - 1) < .02 && this.of.length() < this.zB * .02)) return false; const H = [...this.map.values()].filter(e => e.ch === this.gen && !e.gone && e.it.s !== 'link' && e.T.o > .4); if (!H.length) return false
+    const c = this.fc; c.fov = this.fovT; c.aspect = this.sw / this.sh; c.updateProjectionMatrix(); c.position.copy(this.lookT).addScaledVector(this.dir(this.azT, this.elT), this.szT / Math.tan(this.fovT * Math.PI / 360)); c.lookAt(this.lookT); c.updateMatrixWorld()
+    if (!H.some(e => { const q = V(e.T.x, e.T.y + (e.it.s === 'model' ? .7 * e.T.w : e.T.h / 2), e.T.z).project(c); return Math.abs(q.x) > .88 || q.y > .7 || q.y < -.9 })) return false
+    this.zm = 1; this.of.set(0, 0, 0); this.aim(); this.wake(4); return true
+  }
   wake(s = 1) { this.until = Math.max(this.until || 0, this.t + s); if (!this.raf && this.live) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick) } }
   start() { this.live = true; this.wake(3) }
   stop() { this.live = false; cancelAnimationFrame(this.raf); this.raf = 0 }

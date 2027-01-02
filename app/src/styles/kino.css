@@ -92,6 +92,25 @@
 @container sim (max-width: 560px) { .sim-vw { margin: 8px 8px 0; } .sim-vw .kino, .sim-vw .sim-seq { height: 450px; } .sim-fl .sim-leg { display: none; } .sim-fl .sim-view button { padding: 4px 8px; font-size: 12px; } }
 @container sim (min-width: 1240px) { .sim-vw .kino, .sim-vw .sim-seq { height: min(700px, calc(100vh - 270px)); min-height: 460px; } }
 .sim-nd { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; background: var(--bg); } .sim-nd header { display: flex; align-items: center; gap: 9px; } .sim-nd header b { flex: 1; font-size: 16px; color: var(--head); } .sim-nd header small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); } .sim-nd .ic { color: var(--blue); }
+/* bosilgan qurilmaning izohi sahnaning o‘zida turadi: pastga tushmasdan o‘qiladi */
+.sim-iz { position: absolute; z-index: 12; left: 12px; bottom: 12px; width: min(410px, calc(100% - 24px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; padding: 9px 9px 13px 15px; border-radius: 14px; color: #dfe8f7; background: rgb(24 28 33 / .95); box-shadow: inset 0 0 0 1px rgb(150 180 235 / .26), 0 18px 44px -16px rgb(0 0 0 / .8); animation: simiz .42s var(--ease) both; }
+.sim-iz.up { bottom: auto; top: 62px; }
+@keyframes simiz { from { opacity: 0; transform: translateY(10px); } }
+.sim-iz b { align-self: center; font: 700 16px/1.3 var(--sans); color: #fff; } .sim-iz b small { margin-left: 8px; font: 450 13px var(--sans); color: #a9bbd9; }
+.sim-iz p { grid-column: 1 / -1; grid-row: 2; margin: 0 6px 0 0; font: 450 14.8px/1.5 var(--sans); } .sim-iz code { color: #ffd9bf; background: rgb(255 255 255 / .08); } .sim-iz b b, .sim-iz p b { color: #fff; }
+.sim-iz button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 10px; color: #a9bbd9; background: none; cursor: pointer; } .sim-iz button:hover { color: #fff; background: rgb(255 255 255 / .09); }
+.sim-vw:has(.sim-iz) :is(.kn-cap, .tk-cap) { display: none; }
+@container sim (max-width: 960px) { .sim-vw:has(.sim-iz) .kn-go { display: none; } }
+@container sim (max-width: 640px) { .sim-iz { left: 9px; bottom: 9px; width: calc(100% - 18px); } .sim-iz p { font-size: 14.4px; } }
+@media (prefers-reduced-motion: reduce) { .sim-iz { animation: none; } }
+/* boshlashdan oldingi tanishtiruv: sahnada nimalar bor va har biri nima ish qiladi */
+.sim-qs { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--line); padding-top: 4px; } .sim-qs summary { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-weight: 650; font-size: 14.5px; color: var(--head); list-style: none; } .sim-qs summary::-webkit-details-marker { display: none; }
+.sim-qs summary .ic { transition: transform .3s var(--ease); transform: rotate(-90deg); color: var(--muted); } .sim-qs[open] summary .ic { transform: none; } .sim-qs summary span { font-weight: 500; color: var(--muted); } .sim-qs summary em { margin-left: auto; font-style: normal; font-weight: 400; font-size: 12.8px; color: var(--muted); }
+.sim-qs ul { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; } .sim-qs li { margin: 0; min-width: 0; display: grid; }
+.sim-qs li button { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 11px; align-items: start; padding: 9px 11px 10px 9px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s var(--ease), background .25s var(--ease); }
+.sim-qs li button:hover { background: color-mix(in srgb, var(--bg) 88%, var(--ink)); } .sim-qs li button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--acc); }
+.sim-qs img { width: 50px; height: 50px; object-fit: contain; padding: 5px; border-radius: 10px; background: linear-gradient(180deg, #2b3138, #1c2025); } .sim-qs li span { min-width: 0; } .sim-qs li b { display: block; font-size: 14.5px; line-height: 1.35; color: var(--head); } .sim-qs li span > span { display: block; font-size: 14px; line-height: 1.45; }
+@container sim (max-width: 640px) { .sim-qs summary em { display: none; } }
 /* ---------- kod ijrosi va anatomiya: o‘sha studiya ---------- */
 .tr-g { color-scheme: dark; --bg: #191d21; --code-bg: #15181b; --code-h: #24292f; margin: 10px 12px 0; border-radius: 16px; overflow: hidden; background: radial-gradient(70% 62% at 70% 40%, rgb(58 92 160 / .3), transparent 72%), linear-gradient(180deg, #1e2227, #14171a); box-shadow: inset 0 0 0 1px rgb(150 180 235 / .14); color: #dbe6f8; }
 .tr-g .tr-code { background: rgb(16 18 21 / .6); } .tr-g .tr-side { background: none; padding: 12px; gap: 10px; } .tr-g .tr-l { transition: background .45s, border-color .45s; } .tr-g .tr-l.on { background: linear-gradient(90deg, rgb(255 192 92 / .3), rgb(255 192 92 / .06)); position: relative; } .tr-g .tr-l.on::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 226 170 / .34), transparent) no-repeat; background-size: 34% 100%; animation: trscan .9s ease-out both; } @keyframes trscan { from { background-position: -50% 0; } to { background-position: 150% 0; opacity: 0; } }
@@ -113,7 +132,7 @@
 .sim-ctl .sim-next { position: relative; overflow: hidden; } .sim-ctl .sim-next::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--acc); transform: scaleX(var(--w, 0)); transform-origin: 0 50%; } .sim-play .ic { animation: svlc .3s var(--ease) both; }
 /* ---- savol: sahna ustida ---- */
 .tr-g { position: relative; }
-.svl { position: absolute; inset: 0; z-index: 60; display: grid; padding: 12px; overflow: auto; border-radius: 16px; background: rgb(11 13 16 / .68); backdrop-filter: blur(5px); animation: svlb .35s ease both; } @keyframes svlb { from { opacity: 0; } }
+.svl { position: absolute; inset: 0; z-index: 95; display: grid; padding: 12px; overflow: auto; border-radius: 16px; background: rgb(11 13 16 / .68); backdrop-filter: blur(5px); animation: svlb .35s ease both; } @keyframes svlb { from { opacity: 0; } }
 .svl-c { margin: auto; width: min(100%, 480px); padding: 15px 16px 12px; border-radius: 18px; color: #e6ebf1; background: linear-gradient(180deg, #282d34, #1b1f24); box-shadow: 0 30px 70px -24px #000, inset 0 0 0 1px rgb(255 255 255 / .08); animation: svlc .5s var(--spring, var(--ease)) both; } @keyframes svlc { from { opacity: 0; transform: translateY(14px) scale(.96); } }
 .svl .svl-k { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font: 650 13px var(--sans); color: #ffa469; } .svl h5 { margin: 0 0 11px; font: 650 16.5px/1.4 var(--sans); color: #fff; text-wrap: pretty; }
 .svl-o { display: grid; gap: 7px; } .svl-o button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border: 0; border-radius: 12px; background: #30363e; color: #eef2f7; font: 500 14.8px/1.4 var(--sans); cursor: pointer; transition: background .2s, opacity .3s, transform .2s; } .svl-o button:hover:enabled { background: #3b434d; transform: translateX(2px); } .svl-o button:disabled { cursor: default; }
@@ -124,11 +143,15 @@
 @media (prefers-reduced-motion: reduce) { .sim-steps.run .on button::before, .tr-prog .run button::before { animation: none; } }
 
 /* ---------- sahna asboblari: aylantirish yoki surish, yaqinlik, to‘liq ekran ---------- */
+/* sahnadagi qatlamlar faqat sahna ichida solishtiriladi: tugmalar sahifaning yuqori paneli ustiga chiqib qolmaydi */
+.sim-vw, .stp-v, .b3, .fp-st { isolation: isolate; }
 .ab { position: absolute; right: 11px; top: 11px; z-index: 90; display: flex; gap: 6px; }
 .ab-g { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: rgb(13 15 18 / .84); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .11); }
 .ab button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 33px; height: 32px; padding: 0 7px; border: 0; border-radius: 10px; background: none; color: #dfe5ee; font: 650 13px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
 .ab button:hover { background: rgb(255 255 255 / .15); color: #fff; } .ab button:active { background: rgb(255 255 255 / .24); } .ab button[aria-pressed=true] { background: #f4f6f8; color: #14171b; } .ab button:focus-visible { outline: 2px solid #7db4ff; outline-offset: 1px; }
 .ab .ab-h, .ab .ab-h:hover { position: absolute; right: 0; top: calc(100% + 7px); height: 34px; padding: 0 13px 0 11px; border-radius: 12px; background: var(--acc); color: var(--on-acc); animation: abh .35s var(--spring) both; } @keyframes abh { from { opacity: 0; transform: translateY(-6px) scale(.9); } }
+.ab-y { position: absolute; right: 0; top: calc(100% + 7px); width: max-content; display: grid; gap: 5px; margin: 0; padding: 9px 13px 10px 11px; border-radius: 13px; white-space: nowrap; pointer-events: none; font: 450 13px/1.35 var(--sans); color: #c3cddd; background: rgb(13 15 18 / .88); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .11); animation: abh .45s var(--ease) both; } .ab-y > span { display: flex; align-items: center; gap: 8px; } .ab-y b { font-weight: 650; color: #fff; } .ab-y .ic { color: var(--acc); flex: none; }
+:is(.kino, .tk):not(.idle) .ab-y { display: none; } /* harakat boshlangach, maslahat qurilmani yopmaydi */
 .ab-tx { display: none; } .sim-fl .sim-leg:not(:empty) { padding: 5px 11px; border-radius: 11px; background: rgb(20 23 27 / .58); }
 .kino, .tk, .b3 { container: sahna / inline-size; } @container sahna (min-width: 860px) { .ab button[aria-pressed=true] .ab-tx { display: inline; } } @container sahna (max-width: 500px) { .ab-z { display: none; } }
 @container sim (min-width: 884px) and (max-width: 1119px) { .sim-fl .sim-top { right: 306px; } } @container sim (min-width: 1225px) { .sim-fl .sim-top { right: 306px; } }
